@@ -12,6 +12,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class BucketListPage extends StatefulWidget {
@@ -23,7 +24,8 @@ class BucketListPage extends StatefulWidget {
 
 class _BucketListPageState extends State<BucketListPage>
     with SingleTickerProviderStateMixin {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseFirestore _db = // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final TextEditingController _itemCtrl = TextEditingController();
   final TextEditingController _searchCtrl = TextEditingController();
@@ -72,7 +74,8 @@ class _BucketListPageState extends State<BucketListPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('bucket_list'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('bucket_list'));
     _fadeCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 420),
@@ -108,7 +111,7 @@ class _BucketListPageState extends State<BucketListPage>
             return;
           }
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[BucketList] Firestore load failed: $e');
       }
     }
@@ -129,7 +132,7 @@ class _BucketListPageState extends State<BucketListPage>
       return decoded
           .map((entry) => Map<String, dynamic>.from(entry as Map))
           .toList();
-    } catch (_) {
+    } catch (_, st) {
       return <Map<String, dynamic>>[];
     }
   }
@@ -144,7 +147,7 @@ class _BucketListPageState extends State<BucketListPage>
           'items': encoded,
           'updatedAt': FieldValue.serverTimestamp(),
         });
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[BucketList] Firestore sync failed: $e');
       }
     }
@@ -156,7 +159,7 @@ class _BucketListPageState extends State<BucketListPage>
     if (_itemCtrl.text.trim().isEmpty) {
       return;
     }
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() {
       _items.add(<String, dynamic>{
         'id': DateTime.now().millisecondsSinceEpoch.toString(),
@@ -174,11 +177,11 @@ class _BucketListPageState extends State<BucketListPage>
   }
 
   Future<void> _toggle(int index) async {
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     final item = Map<String, dynamic>.from(_items[index]);
     item['done'] = !(item['done'] as bool? ?? false);
     if (item['done'] == true) {
-      HapticFeedback.heavyImpact();
+      HapticGate.run(HapticFeedback.heavyImpact);
     }
     setState(() => _items[index] = item);
     await _sync();

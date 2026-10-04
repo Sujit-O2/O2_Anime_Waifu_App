@@ -69,6 +69,9 @@ class _ContactsLookupPageState extends State<ContactsLookupPage> {
     });
   }
 
+  // AO24/AO25: tel:/sms:/mailto: are dedicated confirmed flows (user-initiated
+  // call/message actions). No http(s) or custom-scheme URLs are launched from
+  // user input here — any future http link must go via UrlAllowlist.sanitize.
   Future<void> _call() async {
     if (_phone == null) return;
     final uri = Uri(scheme: 'tel', path: _phone);
@@ -103,7 +106,8 @@ class _ContactsLookupPageState extends State<ContactsLookupPage> {
             expandedHeight: 120,
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
-              title: Text('Contacts Lookup',
+              title: // TODO(i18n): wrap with AppLocalizations
+ Text('Contacts Lookup',
                   style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
               background: Container(
                 decoration: BoxDecoration(
@@ -254,7 +258,9 @@ class _ContactCard extends StatelessWidget {
                     child: FilledButton.icon(
                       onPressed: onCall,
                       icon: const Icon(Icons.call, size: 18),
-                      label: Text('Call', style: GoogleFonts.outfit()),
+                      label: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Call', style: GoogleFonts.outfit()),
                       style: FilledButton.styleFrom(
                           backgroundColor: Colors.green),
                     ),
@@ -266,7 +272,9 @@ class _ContactCard extends StatelessWidget {
                     child: FilledButton.icon(
                       onPressed: onMessage,
                       icon: const Icon(Icons.message, size: 18),
-                      label: Text('Message', style: GoogleFonts.outfit()),
+                      label: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Message', style: GoogleFonts.outfit()),
                       style: FilledButton.styleFrom(
                           backgroundColor: cs.primary),
                     ),
@@ -277,7 +285,9 @@ class _ContactCard extends StatelessWidget {
                     child: OutlinedButton.icon(
                       onPressed: onEmail,
                       icon: const Icon(Icons.mail_outline, size: 18),
-                      label: Text('Email', style: GoogleFonts.outfit()),
+                      label: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Email', style: GoogleFonts.outfit()),
                     ),
                   ),
                 ],
@@ -293,7 +303,9 @@ class _ContactCard extends StatelessWidget {
     Clipboard.setData(ClipboardData(text: value));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-          content: Text('Copied to clipboard', style: GoogleFonts.outfit()),
+          content: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Copied to clipboard', style: GoogleFonts.outfit()),
           duration: const Duration(seconds: 2)),
     );
   }
@@ -364,10 +376,12 @@ class _SearchHint extends StatelessWidget {
             Icon(Icons.contacts_outlined,
                 size: 72, color: cs.onSurfaceVariant.withAlpha(80)),
             const SizedBox(height: 16),
+            // TODO(i18n): wrap with AppLocalizations
             Text('Search your contacts',
                 style: GoogleFonts.outfit(
                     fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
+            // TODO(i18n): wrap with AppLocalizations
             Text('Type a name to find contact details,\nphone numbers and emails.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.outfit(
@@ -395,6 +409,7 @@ class _NoResult extends StatelessWidget {
             Icon(Icons.person_search_outlined,
                 size: 64, color: cs.onSurfaceVariant.withAlpha(80)),
             const SizedBox(height: 16),
+            // TODO(i18n): wrap with AppLocalizations
             Text('No contact found for "$query"',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.outfit(

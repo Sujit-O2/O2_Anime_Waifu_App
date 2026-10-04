@@ -119,7 +119,7 @@ class RagEmbeddingService {
       }
       buf.writeln();
       return buf.toString();
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('General', 'RAG context build failed: $e');
       return '';
     }
@@ -154,7 +154,7 @@ class RagEmbeddingService {
       }
       await _saveStore(store);
       _cache = store;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('General', 'RAG assistant ingest failed: $e');
     }
   }
@@ -189,7 +189,7 @@ class RagEmbeddingService {
         _cache = store;
 
         await Future.delayed(const Duration(milliseconds: 300));
-      } catch (e) {
+      } catch (e, st) {
         AppLogger.debug('General', 'RAG bulk ingest error: $e');
       }
     }
@@ -220,7 +220,7 @@ class RagEmbeddingService {
         AppLogger.debug('General', 'Embedding API ${resp.statusCode}');
       }
       return null;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('General', 'Embedding API failed: $e');
       return null;
     }
@@ -249,7 +249,7 @@ class RagEmbeddingService {
       final list = jsonDecode(raw) as List;
       _cache = list.map((j) => RagChunk.fromJson(j as Map<String, dynamic>)).toList();
       return _cache!;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('General', 'RAG store load failed: $e');
       return [];
     }
@@ -260,7 +260,7 @@ class RagEmbeddingService {
       final prefs = PrefsCache.instance;
       final json = jsonEncode(store.map((c) => c.toJson()).toList());
       await prefs.setString(_storageKey, json);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('General', 'RAG store save failed: $e');
     }
   }

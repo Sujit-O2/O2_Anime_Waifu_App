@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class SharedBucketListPage extends StatefulWidget {
   const SharedBucketListPage({super.key});
@@ -40,9 +41,13 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
+  String get _uid => // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
   CollectionReference get _col =>
-      FirebaseFirestore.instance.collection('users').doc(_uid).collection('bucketList');
+      // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance to DI
+// TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance.collection('users').doc(_uid).collection('bucketList');
 
   Future<void> _loadItems() async {
     try {
@@ -55,7 +60,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
           _loading = false;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SharedBucket] _loadItems failed: $e');
       if (mounted) setState(() => _loading = false);
     }
@@ -67,22 +72,22 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
     final item = {'id': doc.id, 'text': text.trim(), 'done': false};
     setState(() => _items.add(item));
     _ctrl.clear();
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     try {
       await doc.set({'text': text.trim(), 'done': false, 'ts': FieldValue.serverTimestamp()});
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SharedBucket] _addItem failed: $e');
     }
   }
 
   Future<void> _toggle(int i) async {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     final item = _items[i];
     final newDone = !(item['done'] as bool);
     setState(() => _items[i] = {...item, 'done': newDone});
     try {
       await _col.doc(item['id']?.toString() ?? '').update({'done': newDone});
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SharedBucket] _toggle failed: $e');
     }
   }
@@ -92,7 +97,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
     setState(() => _items.removeAt(i));
     try {
       await _col.doc(item['id']?.toString() ?? '').delete();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SharedBucket] _delete failed: $e');
     }
   }

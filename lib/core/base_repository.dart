@@ -2,11 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
+import 'async/safe_async.dart';
 import 'error_handler.dart';
+import 'offline/offline_cache_store.dart';
 
 /// Base Repository Abstract Class
 /// Provides common CRUD operations for all repositories
@@ -20,22 +21,22 @@ abstract class BaseRepository<T> {
   }) : firestore = firestore ?? FirebaseFirestore.instance;
 
   /// Convert Firestore document to model
-  T fromFirestore(Map<String, dynamic> data);
+  T fromFirestore(Map<String, Object?> data);
 
   /// Convert model to Firestore document
-  Map<String, dynamic> toFirestore(T item);
+  Map<String, Object?> toFirestore(T item);
 
   /// Maps query documents to models, skipping any single document that fails
   /// to parse instead of letting one malformed document throw and poison the
   /// entire result set.
   List<T> _mapDocsSafely(
-    Iterable<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+    Iterable<QueryDocumentSnapshot<Map<String, Object?>>> docs,
   ) {
     final items = <T>[];
     for (final doc in docs) {
       try {
         items.add(fromFirestore(doc.data()));
-      } catch (e) {
+      } catch (e, st) {
         AppLogger.warn('Repository', 'Skipping unparseable doc ${doc.id} in $collectionName: $e');
       }
     }
@@ -155,7 +156,7 @@ abstract class BaseRepository<T> {
             final raw = doc.data();
             if (raw == null) return null;
             // Null guard before cast — doc.data() may be null (fix #10)
-            final data = raw as Map<String, dynamic>;
+            final data = raw as Map<String, Object?>;
             return fromFirestore(data);
           })
           .whereType<T>()
@@ -275,32 +276,43 @@ abstract class BaseRepository<T> {
   }
 }
 
-/// Offline Repository Implementation
-/// Can work with local cache when offline
+/// Offline-first repository implementation (AL7/AL26).
 ///
-/// TODO(#43): [_offlineCache] is currently in-memory only and is lost on
-/// app restart. Persist to SharedPreferences/SQLite (e.g. via
-/// [_persistOfflineCache]/[_restoreOfflineCache] stubs below) so offline
-/// creations survive restarts. Until then, offline writes are best-effort.
+/// Works from the local cache when offline: writes made offline are queued
+/// in [_offlineCache], mirrored to sqflite via [AppDB] (surviving restarts),
+/// and flushed with [syncOfflineChanges] when connectivity returns.
 class OfflineCapableRepository<T> extends BaseRepository<T> {
   static const int _maxOfflineCacheSize = 100;
   final Map<String, T> _offlineCache = {};
   bool _isOnline = true;
 
+  /// Persistence backend (AL7/AL26). Defaults to sqflite via
+  /// [AppDbOfflineCacheStore]; inject [InMemoryOfflineCacheStore] in tests.
+  late final OfflineCacheStore _store;
+
+  /// AN2: completes when the disk-backed restore finishes. Await before
+  /// reading offline-first in startup paths to avoid racing the sqflite load.
+  late final Future<void> ready;
+
   OfflineCapableRepository({
     required super.collectionName,
     super.firestore,
+    OfflineCacheStore? store,
   }) {
-    unawaited(_restoreOfflineCache());
+    _store = store ?? AppDbOfflineCacheStore();
+    // AL19: restore errors are reported, never unhandled async exceptions.
+    ready = _restoreOfflineCache();
+    safeUnawaited(() => ready,
+        context: 'Repository.restore:$collectionName');
   }
 
   @override
-  T fromFirestore(Map<String, dynamic> data) {
+  T fromFirestore(Map<String, Object?> data) {
     throw UnimplementedError('Subclasses must implement fromFirestore');
   }
 
   @override
-  Map<String, dynamic> toFirestore(T item) {
+  Map<String, Object?> toFirestore(T item) {
     throw UnimplementedError('Subclasses must implement toFirestore');
   }
 
@@ -375,35 +387,62 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
     return _offlineCache.length;
   }
 
-  // ── Persistence (TODO #43) ──────────────────────────────────────────────
+  /// AN2: explicit re-restore from disk (e.g. after a failed persist or in
+  /// tests simulating a restart without constructing a new repository).
+  Future<void> restoreOfflineCache() => _restoreOfflineCache();
+
+  /// AN2/AN4: drops one queued offline write (memory + disk).
+  Future<void> removeOfflineEntry(String documentId) async {
+    _offlineCache.remove(documentId);
+    await _persistOfflineCache();
+  }
+
+  /// AN2/AN4: clears the whole offline queue (memory + disk), e.g. on logout.
+  Future<void> clearOfflineCache() async {
+    _offlineCache.clear();
+    await _persistOfflineCache();
+  }
+
+  // ── Persistence (AL7/AL26: sqflite-backed, survives restarts) ──────────
+  //
+  // Offline-first wiring: the in-memory [_offlineCache] is mirrored through
+  // [_store] ([AppDbOfflineCacheStore] → sqflite `kv` table in production,
+  // in-memory in tests) on every mutation and rehydrated in the
+  // constructor, so offline writes survive process death. Serialization goes
+  // through [toFirestore]/[fromFirestore], keeping one canonical mapping.
   Future<void> _persistOfflineCache() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
       final encoded = <String, String>{};
       for (final entry in _offlineCache.entries) {
-        encoded[entry.key] = jsonEncode(toFirestore(entry.value));
+        try {
+          encoded[entry.key] = jsonEncode(toFirestore(entry.value));
+        } catch (e, st) {
+          AppLogger.warn('Repository',
+              'Skipping unserializable offline entry ${entry.key}: $e', e, st);
+        }
       }
-      await prefs.setString('offline_cache_$collectionName', jsonEncode(encoded));
-    } catch (e) {
-      AppLogger.warn('Repository', 'Failed to persist offline cache: $e');
+      await _store.save(collectionName, encoded);
+    } catch (e, st) {
+      AppLogger.warn(
+          'Repository', 'Failed to persist offline cache: $e', e, st);
     }
   }
 
   Future<void> _restoreOfflineCache() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString('offline_cache_$collectionName');
-      if (raw == null || raw.isEmpty) return;
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final decoded = await _store.load(collectionName);
       for (final entry in decoded.entries) {
         try {
-          _offlineCache[entry.key] = fromFirestore(jsonDecode(entry.value) as Map<String, dynamic>);
-        } catch (e) {
-          AppLogger.warn('Repository', 'Skipping offline cache entry ${entry.key}: $e');
+          final map = jsonDecode(entry.value) as Map<String, Object?>;
+          _offlineCache[entry.key] = fromFirestore(map);
+        } catch (e, st) {
+          AppLogger.warn('Repository',
+              'Skipping offline cache entry ${entry.key}: $e', e, st);
         }
       }
-    } catch (e) {
-      AppLogger.warn('Repository', 'Failed to restore offline cache: $e');
+    } catch (e, st) {
+      AppLogger.warn(
+          'Repository', 'Failed to restore offline cache: $e', e, st);
     }
   }
 }

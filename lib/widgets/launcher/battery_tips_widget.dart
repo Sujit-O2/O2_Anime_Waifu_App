@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:battery_plus/battery_plus.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
@@ -15,22 +17,36 @@ class BatteryTipsWidget extends StatefulWidget {
 }
 
 class _BatteryTipsWidgetState extends State<BatteryTipsWidget> {
+  final Battery _battery = Battery();
+  StreamSubscription<BatteryState>? _batteryStateSub;
   BatteryInfo _batteryInfo = const BatteryInfo(level: -1, isCharging: false);
 
   @override
   void initState() {
     super.initState();
     _loadBattery();
+    _batteryStateSub = _battery.onBatteryStateChanged.listen((state) {
+      if (!mounted) return;
+      _loadBattery(); // re-fetch level and charging status
+    });
+  }
+  
+  @override
+  void dispose() {
+    _batteryStateSub?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadBattery() async {
     try {
-      final info = await AndroidBridge.instance.getBatteryInfo();
+      final info = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getBatteryInfo();
       if (mounted) setState(() => _batteryInfo = info);
     } catch (e, st) { AppLogger.warn('BatteryTipsWidget', 'Caught: $e', e, st); }
   }
 
   String get _tip {
+      // TODO(i18n): Translate this string
     if (_batteryInfo.level < 0) return 'Checking battery...';
     if (_batteryInfo.isCharging) return 'Charging — all good! ⚡';
     if (_batteryInfo.level > 80) return 'Full charge — you\'re set! 🔋';

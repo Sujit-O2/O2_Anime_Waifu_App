@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// AI PHOTO ANIME-IFIER
@@ -75,7 +76,7 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
 
   void _transform() {
     if (_originalImage == null || _isTransforming) return;
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     setState(() => _isTransforming = true);
     _transformCtrl.forward(from: 0).then((_) {
       if (mounted) setState(() => _isTransforming = false);
@@ -179,7 +180,7 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                           final selected = _selectedStyle == i;
                           return GestureDetector(
                             onTap: () {
-                              HapticFeedback.lightImpact();
+                              HapticGate.run(HapticFeedback.lightImpact);
                               setState(() => _selectedStyle = i);
                             },
                             child: AnimatedContainer(

@@ -9,10 +9,13 @@ import 'package:path_provider/path_provider.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/utilities_core/image_gen_service.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// AI Anime Art Generator — Generate custom waifu art via AI.
 /// User types a prompt → AI generates anime-style art.
 class AiArtGeneratorPage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const AiArtGeneratorPage({super.key});
 
   @override
@@ -69,7 +72,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
       _generating = true;
       _error = null;
     });
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
 
     try {
       final fullPrompt = '$prompt, $_selectedStyle, high quality, masterpiece';
@@ -89,13 +92,14 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
             ),
           );
         });
-        HapticFeedback.heavyImpact();
+        HapticGate.run(HapticFeedback.heavyImpact);
       } else {
         setState(() {
           _error = 'Generation failed. Tap ✨ to retry with a different seed.';
         });
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error(\'Error in ai_art_generator_page\', error: e, stackTrace: st);
       if (mounted) setState(() => _error = 'Failed: $e. Tap ✨ to retry.');
     }
 
@@ -123,14 +127,16 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
         }
         final extFile = File('${extDir.path}/$fileName');
         await extFile.writeAsBytes(art.bytes);
-      } catch (e) {
+      } catch (e, st) {
+      AppLogger.error(\'Error in ai_art_generator_page\', error: e, stackTrace: st);
         if (kDebugMode) AppLogger.debug('Auto', '[AiArt] external save failed: $e');
       }
 
       if (mounted) {
         showSuccessSnackbar(context, 'Image saved to Pictures/AnimeWaifu!');
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error(\'Error in ai_art_generator_page\', error: e, stackTrace: st);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -185,7 +191,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                           if (!mounted) return;
                           setState(() => _gallery.remove(art));
                           Navigator.pop(ctx);
-                          HapticFeedback.lightImpact();
+                          HapticGate.run(HapticFeedback.lightImpact);
                         },
                         child: Container(
                           width: 44,
@@ -262,6 +268,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
+                          // TODO(i18n): extract string
                           Text(
                             'AI Art Generator',
                             style: GoogleFonts.outfit(
@@ -298,7 +305,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                     return GestureDetector(
                       behavior: HitTestBehavior.translucent,
                       onTap: () {
-                        HapticFeedback.selectionClick();
+                        HapticGate.run(HapticFeedback.selectionClick);
                         setState(() => _selectedStyle = p.suffix);
                       },
                       child: Padding(
@@ -458,6 +465,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                               style: TextStyle(fontSize: 54),
                             ),
                             const SizedBox(height: 16),
+                            // TODO(i18n): extract string
                             Text(
                               'Type a prompt to generate art',
                               style: GoogleFonts.outfit(
@@ -518,7 +526,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                                       child: GestureDetector(
                                         onTap: () {
                                           setState(() => _gallery.removeAt(i));
-                                          HapticFeedback.lightImpact();
+                                          HapticGate.run(HapticFeedback.lightImpact);
                                         },
                                         child: Container(
                                           width: 44,

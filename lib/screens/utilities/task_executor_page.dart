@@ -88,7 +88,7 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
             _history.add(item);
           }        }
       });
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[TaskExecutor] History load failed: $e');
     }
   }

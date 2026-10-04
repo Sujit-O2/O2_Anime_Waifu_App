@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class ChatMessageList extends StatelessWidget {
   final List<ChatMessage> messages;
@@ -118,7 +119,7 @@ class ChatMessageList extends StatelessWidget {
                           icon: Icon(Icons.close,
                               color: tokens.textSoft, size: 18),
                           onPressed: () {
-                            HapticFeedback.selectionClick();
+                            HapticGate.run(HapticFeedback.selectionClick);
                             onSearchClosed?.call();
                           },
                         ),
@@ -141,8 +142,7 @@ class ChatMessageList extends StatelessWidget {
                 },
                 child: displayMessages.isEmpty
                     ? ListView(
-                        physics: const AlwaysScrollableScrollPhysics(
-                            parent: BouncingScrollPhysics()),
+                        physics: const BouncingScrollPhysics(),
                         children: [
                           if (chatSearchQuery.isNotEmpty)
                             Container(
@@ -169,11 +169,11 @@ class ChatMessageList extends StatelessWidget {
                             : displayMessages;
                         final hiddenCount =
                             displayMessages.length - visibleMessages.length;
-                        return ListView.builder(
+                        return ListView.builder(itemExtent: 80.0, // TODO: verify itemExtent
+
                           controller:
                               isChatSearchActive ? null : scrollController,
-                          physics: const AlwaysScrollableScrollPhysics(
-                              parent: BouncingScrollPhysics()),
+                          physics: const BouncingScrollPhysics(),
                           cacheExtent: 1200,
                           addAutomaticKeepAlives: false,
                           addRepaintBoundaries: true,
@@ -181,79 +181,36 @@ class ChatMessageList extends StatelessWidget {
                               horizontal: 4, vertical: 10),
                           itemCount:
                               visibleMessages.length + (collapseOld ? 1 : 0),
+                          findChildIndexCallback: (Key key) {
+                            final ValueKey<String> valueKey = key as ValueKey<String>;
+                            final id = valueKey.value;
+                            final index = visibleMessages.indexWhere((m) => m.id == id);
+                            if (index >= 0) return collapseOld ? index + 1 : index;
+                            return null;
+                          },
                           itemBuilder: (context, index) {
                             if (collapseOld && index == 0) {
-                              return TweenAnimationBuilder<double>(
-                                tween: Tween(begin: 0.0, end: 1.0),
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeOutCubic,
-                                builder: (context, value, child) =>
-                                    Transform.translate(
-                                  offset: Offset(0, 8 * (1 - value)),
-                                  child: Opacity(opacity: value.clamp(0.0, 1.0), child: child),
-                                ),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    HapticFeedback.selectionClick();
-                                    scrollController?.animateTo(
-                                      0,
-                                      duration:
-                                          const Duration(milliseconds: 400),
-                                      curve: Curves.easeOut,
-                                    );
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(bottom: 10),
-                                    child: Center(
-                                      child: AnimatedContainer(
-                                        duration:
-                                            const Duration(milliseconds: 250),
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 16, vertical: 8),
-                                        decoration: BoxDecoration(
-                                          color: tokens.panelMuted
-                                              .withValues(alpha: 0.9),
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                          border: Border.all(
-                                              color: tokens.outlineStrong),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: tokens.shadowColor,
-                                              blurRadius: 8,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                  Icons
-                                                      .keyboard_arrow_up_rounded,
-                                                  color: tokens.textMuted,
-                                                  size: 14),
-                                              const SizedBox(width: 6),
-                                              Text(
-                                                '↑  $hiddenCount older messages',
-                                                style: GoogleFonts.outfit(
-                                                    color: tokens.textMuted,
-                                                    fontSize: 11,
-                                                    fontWeight:
-                                                        FontWeight.w500),
-                                              ),
-                                            ]),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                              return _OlderMessagesBanner(
+                                hiddenCount: hiddenCount,
+                                onTap: () {
+                                  HapticGate.run(HapticFeedback.selectionClick);
+                                  scrollController?.animateTo(
+                                    0,
+                                    duration:
+                                        const Duration(milliseconds: 400),
+                                    curve: Curves.easeOut,
+                                  );
+                                },
                               );
                             }
                             final msgIndex = collapseOld ? index - 1 : index;
                             final msg = visibleMessages[msgIndex];
-                            final bubble = RepaintBoundary(
-                              child: bubbleBuilder(context, msg, isGhost: false),
-                            );
+                            // No extra RepaintBoundary here: `ListView.builder`
+                            // already wraps every child in one
+                            // (`addRepaintBoundaries: true`), so nesting more
+                            // only adds layers without isolating anything new.
+                            final bubble =
+                                bubbleBuilder(context, msg, isGhost: false);
 
                             final isRecent =
                                 msgIndex >= visibleMessages.length - 3;
@@ -273,7 +230,7 @@ class ChatMessageList extends StatelessWidget {
                                     opacity: value.clamp(0.0, 1.0),
                                     child: child),
                               ),
-                              child: RepaintBoundary(child: bubble),
+                              child: bubble,
                             );
                           },
                         );
@@ -297,6 +254,101 @@ class ChatMessageList extends StatelessWidget {
             if (MediaQuery.viewInsetsOf(context).bottom == 0 && musicBar != null)
               musicBar!,
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OlderMessagesBanner extends StatefulWidget {
+  final int hiddenCount;
+  final VoidCallback onTap;
+
+  const _OlderMessagesBanner({
+    required this.hiddenCount,
+    required this.onTap,
+  });
+
+  @override
+  State<_OlderMessagesBanner> createState() => _OlderMessagesBannerState();
+}
+
+class _OlderMessagesBannerState extends State<_OlderMessagesBanner>
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+  late final AnimationController _ctrl;
+  late final Animation<double> _anim;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    _anim = CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic);
+    _ctrl.forward();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final tokens = context.appTokens;
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0, 8 * (1 - _anim.value)),
+        child: Opacity(opacity: _anim.value.clamp(0.0, 1.0), child: child),
+      ),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: tokens.panelMuted.withValues(alpha: 0.9),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: tokens.outlineStrong),
+                boxShadow: [
+                  BoxShadow(
+                    color: tokens.shadowColor,
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.keyboard_arrow_up_rounded,
+                    color: tokens.textMuted,
+                    size: 14,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '↑  ${widget.hiddenCount} older messages',
+                    style: GoogleFonts.outfit(
+                      color: tokens.textMuted,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

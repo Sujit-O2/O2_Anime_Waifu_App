@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// ZeroTwoCompanionWidget — the launcher's waifu personality.
 ///
@@ -89,14 +91,14 @@ class _ZeroTwoCompanionWidgetState extends State<ZeroTwoCompanionWidget>
         p.setInt(_kStreak, _streak);
       }
       p.setInt(_kLastDay, _todayIndex);
-    } catch (_) {
+    } catch (_, st) {
       // Prefs unavailable — fall back to safe defaults, never throw.
     }
     if (mounted) setState(() {});
   }
 
   void _pet() {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final p = PrefsCache.instance;
     setState(() {
       _affection = (_affection + 1).clamp(0, 999);

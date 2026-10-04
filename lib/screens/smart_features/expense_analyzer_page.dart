@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/services/smart_features/expense_analyzer_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class ExpenseAnalyzerPage extends StatefulWidget {
   const ExpenseAnalyzerPage({super.key});
@@ -42,7 +43,8 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('expense_analyzer'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('expense_analyzer'));
     _animCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800));
     _fadeAnim = CurvedAnimation(parent: _animCtrl, curve: Curves.easeInOut);
@@ -96,14 +98,15 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
         });
         _animCtrl.forward();
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Auto', 'Error in expense_analyzer_page.dart', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[ExpenseAnalyzer] Load error: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
 
   Future<void> _scanReceipt() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final picker = ImagePicker();
     final image = await picker.pickImage(source: ImageSource.camera);
     if (image == null) return;
@@ -119,7 +122,8 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
         setState(() => _loading = false);
         _showAddExpenseSheet();
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Auto', 'Error in expense_analyzer_page.dart', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[ExpenseAnalyzer] Receipt scan error: $e');
       if (mounted) setState(() => _loading = false);
     }
@@ -153,6 +157,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
                 ),
               ),
               const SizedBox(height: 20),
+              // TODO(i18n): Extract hardcoded string
               Text('Add Expense',
                   style: GoogleFonts.outfit(
                       color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
@@ -186,6 +191,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
+                  // TODO(i18n): Extract hardcoded string
                   child: Text('Save Expense',
                       style: GoogleFonts.outfit(
                           color: Colors.white, fontWeight: FontWeight.w600)),
@@ -220,6 +226,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
       _loadData();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
+          // TODO(i18n): Extract hardcoded string
           content: Text('Expense added!', style: GoogleFonts.outfit()),
           backgroundColor: Colors.green,
           behavior: SnackBarBehavior.floating,
@@ -254,6 +261,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // TODO(i18n): Extract hardcoded string
         Text('Category', style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 14)),
         const SizedBox(height: 8),
         Wrap(
@@ -290,6 +298,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
+        // TODO(i18n): Extract hardcoded string
         title: Text('Expense Analyzer', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
@@ -304,6 +313,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
         onPressed: _showAddExpenseSheet,
         backgroundColor: _accent,
         icon: const Icon(Icons.add, color: Colors.white),
+        // TODO(i18n): Extract hardcoded string
         label: Text('Add', style: GoogleFonts.outfit(color: Colors.white)),
       ),
       body: _loading
@@ -363,6 +373,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              // TODO(i18n): Extract hardcoded string
               Text('${s.period} Spend',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
               GestureDetector(
@@ -377,6 +388,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
                     children: [
                       const Icon(Icons.camera_alt, color: Colors.white, size: 16),
                       const SizedBox(width: 4),
+                      // TODO(i18n): Extract hardcoded string
                       Text('Scan', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
                     ],
                   ),
@@ -385,6 +397,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
             ],
           ),
           const SizedBox(height: 8),
+          // TODO(i18n): Extract hardcoded string
           Text('₹${s.total.toStringAsFixed(2)}',
               style: GoogleFonts.outfit(
                   color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold)),
@@ -424,6 +437,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
           children: [
             Icon(Icons.receipt_long, size: 64, color: Colors.grey[700]),
             const SizedBox(height: 16),
+            // TODO(i18n): Extract hardcoded string
             Text('No expenses yet', style: GoogleFonts.outfit(color: Colors.grey[500], fontSize: 16)),
           ],
         ),
@@ -469,6 +483,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
                   ],
                 ),
               ),
+              // TODO(i18n): Extract hardcoded string
               Text('₹${e.amount.toStringAsFixed(2)}',
                   style: GoogleFonts.outfit(
                       color: _accent, fontWeight: FontWeight.bold, fontSize: 16)),

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
@@ -72,7 +73,8 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('multiple_personas'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('multiple_personas'));
     _loadActive();
   }
 
@@ -107,8 +109,8 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
       ]);
       if (!mounted) return;
       setState(() => _preview = reply);
-      AffectionService.instance.addPoints(2);
-    } catch (_) {
+AffectionService.instance.addPoints(2);
+    } catch (_, st) {
       if (!mounted) return;
       setState(() => _preview = p.sampleLine);
     } finally {

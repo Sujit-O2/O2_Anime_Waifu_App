@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Plugin System v2 — Community-extensible command/API framework with
 /// animated cards, search, and Zero Two context.
@@ -72,7 +74,7 @@ class _PluginSystemPageState extends State<PluginSystemPage>
 
       if (!mounted) return;
       setState(() => _plugins = [...builtIns, ...userPlugins]);
-    } catch (_) {
+    } catch (_, st) {
       if (mounted) setState(() => _plugins = List.from(_builtInPlugins));
     }
   }
@@ -326,7 +328,7 @@ class _PluginSystemPageState extends State<PluginSystemPage>
             ])),
             Switch(
               value: p['enabled'] == true,
-              onChanged: (v) { HapticFeedback.selectionClick(); setState(() => p['enabled'] = v); _save(); },
+              onChanged: (v) { HapticGate.run(HapticFeedback.selectionClick); setState(() => p['enabled'] = v); _save(); },
               activeColor: Colors.cyanAccent,
             ),
             if (p['builtIn'] != true)

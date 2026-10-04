@@ -94,5 +94,77 @@
   "waifuSubtitleEvening": "おかえり、ダーリン ♡",
   "waifuSubtitleNight": "まだ起きてるの、ダーリン？",
   "offlineModeBanner": "インターネット接続なし — オフラインモードです",
-  "backOnline": "オンラインに戻りました ✨"
+  "backOnline": "オンラインに戻りました ✨",
+  "aiFeedbackThinking": "考え中…",
+  "aiFeedbackListening": "聞き取り中…",
+  "aiFeedbackGenerating": "生成中…",
+  "aiFeedbackNoResults": "結果なし — 別のキーワードで試してね",
+  "aiFeedbackSearchHint": "「先週の日曜 レストラン」を試してね",
+  "aiFeedbackShared": "共有しました",
+  "aiFeedbackDraftRestored": "下書きを復元しました",
+  "aiFeedbackLoadFailed": "エラー — 引っ張って再試行",
+  "gamesTitle": "ゲームゾーン",
+  "gamesArcadeMood": "アーケード気分",
+  "gamesHubTitle": "ゲームハブ",
+  "gamesHubDesc": "アーケードの雰囲気そのままに、リフレックスもパズルもクイズも。",
+  "gamesCategories": "ゲームカテゴリー",
+  "gamesSearchHint": "ゲームを検索...",
+  "gamesSortLabel": "並び替え",
+  "gamesSortLevel": "最高レベル",
+  "gamesSortPlayed": "よく遊ぶ",
+  "gamesSortName": "名前",
+  "gamesQuickPlay": "クイックプレイ",
+  "gamesNew": "新着",
+  "gamesUpdated": "更新",
+  "gamesOffline": "オフライン",
+  "gamesLoadFailed": "記録を読み込めませんでした",
+  "gamesCatAll": "すべて",
+  "gamesCatPuzzle": "パズル",
+  "gamesCatAction": "アクション",
+  "gamesCatQuiz": "クイズ",
+  "gamesCatArcade": "アーケード",
+  "adminHubTitle": "管理ハブ",
+  "adminHubSubtitle": "システム制御・監視・連携",
+  "adminHeaderBlurb": "運用・連携・システムの可視化のための専用ツール。",
+  "adminToolsCount": "{count} 件のツール",
+  "@adminToolsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSearchHint": "管理ツールを検索...",
+  "adminEmptyTitle": "ツールが見つかりません",
+  "adminEmptySubtitle": "別のキーワードかカテゴリをお試しください。",
+  "adminClearSearch": "検索をクリア",
+  "adminEmptyCategoryTitle": "まだ何もありません",
+  "adminEmptyCategorySubtitle": "このカテゴリにはツールが設定されていません。",
+  "adminConfirmTitle": "「{label}」を実行しますか？",
+  "@adminConfirmTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "adminConfirmBody": "これはセンシティブな管理操作です。続行しますか？",
+  "adminSystemOk": "システムは最適に稼働しています",
+  "adminBackupInfo": "最終バックアップ: 今日 10:30",
+  "adminCategoryUserManagement": "👤 ユーザー管理",
+  "adminCategoryUsersShort": "ユーザー",
+  "adminCategoryIntegrations": "🎮 連携",
+  "adminCategoryIntegrationsShort": "連携",
+  "adminCategorySystem": "📊 システム",
+  "adminCategorySystemShort": "システム",
+  "adminToolDashboardTitle": "管理ダッシュボード",
+  "adminToolDashboardSubtitle": "モデレーション・分析・機能フラグ",
+  "adminToolDiscordTitle": "Discord Webhook",
+  "adminToolDiscordSubtitle": "イベント配信と実績共有",
+  "adminToolSystemHealthTitle": "システムヘルス",
+  "adminToolSystemHealthSubtitle": "アプリのパフォーマンスと健全性を監視",
+  "adminToolBackupTitle": "バックアップと復元",
+  "adminToolBackupSubtitle": "クラウド設定の同期とバックアップ",
+  "adminToolSystemLogsTitle": "ライブシステムログ",
+  "adminToolSystemLogsSubtitle": "リアルタイムログと診断ストリーム"
 }

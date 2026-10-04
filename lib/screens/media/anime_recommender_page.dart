@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class AnimeRecommenderPage extends StatefulWidget {
@@ -35,7 +36,8 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('anime_recommender'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('anime_recommender'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
     _restoreState();
@@ -87,24 +89,25 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
       if (mode == 'Search') {
         final q = _searchCtrl.text.trim();
         results = q.isEmpty
-            ? await FreeApisService.instance.getTopAnime()
-            : await FreeApisService.instance.searchAnime(q);
+            ? awaitFreeApisService.instance.getTopAnime()
+            : awaitFreeApisService.instance.searchAnime(q);
       } else if (mode == 'Top Anime') {
-        results = await FreeApisService.instance.getTopAnime(limit: 12);
+        results = awaitFreeApisService.instance.getTopAnime(limit: 12);
       } else {
         final genre = mode == 'Romance'
             ? 'romance'
             : mode == 'Action'
                 ? 'action'
                 : 'fantasy';
-        results = await FreeApisService.instance.searchAnime(genre, limit: 10);
+        results = awaitFreeApisService.instance.searchAnime(genre, limit: 10);
       }
       if (mounted) {
         setState(() => _animeList = results);
         _fadeCtrl.forward();
-        AffectionService.instance.addPoints(1);
+AffectionService.instance.addPoints(1);
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error in anime_recommender_page.dart', error: e, stackTrace: st);
       if (kDebugMode) AppLogger.debug('Auto', '[AnimeRecommender] _load failed: $e');
       if (mounted) setState(() => _animeList = []);
     } finally {
@@ -214,12 +217,14 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Anime Discovery',
+                  Text(// TODO(i18n):
+'Anime Discovery',
                       style: GoogleFonts.outfit(
                           color: theme.colorScheme.onSurface,
                           fontSize: 18,
                           fontWeight: FontWeight.w800)),
-                  Text('Find your next favorite',
+                  Text(// TODO(i18n):
+'Find your next favorite',
                       style: GoogleFonts.outfit(
                           color: tokens.textSoft,
                           fontSize: 12,
@@ -250,7 +255,8 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
                 const Icon(Icons.api_rounded,
                     color: Colors.deepPurpleAccent, size: 14),
                 const SizedBox(width: 6),
-                Text('Jikan',
+                Text(// TODO(i18n):
+'Jikan',
                     style: GoogleFonts.outfit(
                         color: Colors.deepPurpleAccent,
                         fontSize: 12,
@@ -318,7 +324,8 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
                                         size: 16),
                                     const SizedBox(width: 8),
                                     Text(
-                                      'DISCOVERY MODE',
+                                      // TODO(i18n):
+'DISCOVERY MODE',
                                       style: GoogleFonts.outfit(
                                         color: tokens.textSoft,
                                         fontSize: 11,
@@ -383,7 +390,8 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '${_animeList.length}',
+                                  // TODO(i18n):
+'${_animeList.length}',
                                   style: GoogleFonts.outfit(
                                     color: theme.colorScheme.onSurface,
                                     fontSize: 16,
@@ -391,7 +399,8 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
                                   ),
                                 ),
                                 Text(
-                                  'Anime',
+                                  // TODO(i18n):
+'Anime',
                                   style: GoogleFonts.outfit(
                                     color: tokens.textMuted,
                                     fontSize: 9,
@@ -450,7 +459,8 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
 
               // Premium mode selector
               const SizedBox(height: 16),
-              Text('DISCOVERY MODES',
+              Text(// TODO(i18n):
+'DISCOVERY MODES',
                   style: GoogleFonts.outfit(
                     color: tokens.textSoft,
                     fontSize: 12,
@@ -601,7 +611,7 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
     final score = (anime['score'] as double? ?? 0.0);
     return GestureDetector(
       onTap: () {
-        HapticFeedback.selectionClick();
+        HapticGate.run(HapticFeedback.selectionClick);
         _showDetail(anime);
       },
       child: Container(
@@ -624,7 +634,8 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
                   : Container(
                       color: Colors.deepPurpleAccent.withValues(alpha: 0.1),
                       child: const Center(
-                          child: Text('??', style: TextStyle(fontSize: 40))),
+                          child: Text(// TODO(i18n):
+'??', style: TextStyle(fontSize: 40))),
                     ),
               if (score > 0)
                 Positioned(
@@ -674,7 +685,8 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
               ],
               if (anime['episodes'] != null && anime['episodes'] != '?') ...[
                 const SizedBox(height: 2),
-                Text('${anime['episodes']} eps',
+                Text(// TODO(i18n):
+'${anime['episodes']} eps',
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
               ],
@@ -767,7 +779,8 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
             ]),
             const SizedBox(height: 16),
             if (anime['synopsis'] != null && anime['synopsis'].isNotEmpty) ...[
-              Text('SYNOPSIS',
+              Text(// TODO(i18n):
+'SYNOPSIS',
                   style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.54), fontSize: 11, letterSpacing: 1.5)),
               const SizedBox(height: 8),

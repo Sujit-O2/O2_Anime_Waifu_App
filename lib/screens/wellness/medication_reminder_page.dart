@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class MedicationReminderPage extends StatefulWidget {
@@ -36,7 +37,8 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('medication_reminder'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('medication_reminder'));
     _ringCtrl =
         AnimationController(vsync: this, duration: const Duration(seconds: 1));
     _load();
@@ -60,7 +62,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
     try {
       final decoded = jsonDecode(p.getString('medication_data') ?? '[]') as List;
       _meds = decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[MedReminder] _load decode failed: $e');
     }
     _waterGlasses = p.getInt('water_intake_$_today') ?? 0;
@@ -85,7 +87,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
 
   void _addMed() {
     if (_nameCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     if (!mounted) return;
     setState(() => _meds.add({
           'name': _nameCtrl.text.trim(),
@@ -101,7 +103,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
   }
 
   void _toggleTaken(int i) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     final taken = List<String>.from(_meds[i]['taken'] ?? []);
     taken.contains(_today) ? taken.remove(_today) : taken.add(_today);
     if (!mounted) return;
@@ -114,7 +116,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
 
   void _addWater() {
     if (_waterGlasses >= _waterGoal) return;
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _waterGlasses++);
     _ringCtrl.reset();
     _ringCtrl.forward();
@@ -128,7 +130,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
   }
 
   void _deleteMed(int i) {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _meds.removeAt(i));
     _save();
   }

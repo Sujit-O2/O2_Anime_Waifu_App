@@ -12,6 +12,7 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// AI Writing Coach — Analyze and improve your writing with Groq AI-powered feedback.
 /// Falls back to local heuristics when no API key is configured.
@@ -65,7 +66,8 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('ai_writing_coach'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('ai_writing_coach'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
     _loadHistory();
@@ -86,7 +88,7 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
       _history = (jsonDecode(raw) as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[WritingCoach] Load failed: $e');
     }
     if (mounted) setState(() {});
@@ -109,13 +111,13 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
       _usedAi = false;
     });
     _focusNode.unfocus();
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
 
     Map<String, dynamic> analysis;
     try {
       analysis = await _callAiApi(text, _selectedMode);
       _usedAi = true;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[WritingCoach] API failed, using local: $e');
       analysis = _performLocalAnalysis(text, _selectedMode);
       _usedAi = false;
@@ -754,7 +756,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
             ),
             GestureDetector(
               onTap: () {
-                HapticFeedback.mediumImpact();
+                HapticGate.run(HapticFeedback.mediumImpact);
                 _inputCtrl.text = improved;
                 _inputCtrl.selection = TextSelection.fromPosition(
                     TextPosition(offset: improved.length));

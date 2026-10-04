@@ -6,6 +6,7 @@ import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'launcher_widget_spacing.dart';
 import 'premium_glass_card.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// MagicEightBall — Interactive fortune/magic 8-ball with premium glass UI.
 class MagicEightBall extends StatefulWidget {
@@ -59,7 +60,7 @@ class _MagicEightBallState extends State<MagicEightBall>
   }
 
   void _shake() {
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     if (_shakeController.isAnimating) _shakeController.stop();
     _shakeController.reset();
     _shakeController.forward().then((_) {

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -47,7 +48,7 @@ class _NotesWidgetState extends State<NotesWidget>
           .map((e) => Note.fromMap(e as Map<String, dynamic>))
           .toList();
       if (mounted) setState(() => _notes = list);
-    } catch (_) {
+    } catch (_, st) {
       if (mounted) setState(() => _notes = []);
     }
   }

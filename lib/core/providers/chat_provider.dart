@@ -15,11 +15,25 @@ import '../../models/chat_message.dart';
 /// _ChatHomePageState methods read/write through this provider instead of
 /// maintaining their own duplicate variables.
 /// ─────────────────────────────────────────────────────────────────────────────
+import 'package:anime_waifu/core/repositories/chat_storage_repository.dart';
+import 'package:anime_waifu/core/repositories/persona_repository.dart';
+
 class ChatProvider extends ChangeNotifier {
+  final ChatStorageRepository _storageRepo;
+  final PersonaRepository _personaRepo;
+
+  ChatProvider({
+    ChatStorageRepository? storageRepo,
+    PersonaRepository? personaRepo,
+  })  : _storageRepo = storageRepo ?? ChatStorageRepository(),
+        _personaRepo = personaRepo ?? PersonaRepository();
   // ── Message lists ──────────────────────────────────────────────────────────
-  final List<ChatMessage> messages = [];
-  final List<ChatMessage> pastMessages = []; // older messages from prev session
-  final List<ChatMessage> pinnedMessages = [];
+  final List<ChatMessage> _messages = [];
+  List<ChatMessage> get messages => List.unmodifiable(_messages);
+  final List<ChatMessage> _pastMessages = [];
+  List<ChatMessage> get pastMessages => List.unmodifiable(_pastMessages); // older messages from prev session
+  final List<ChatMessage> _pinnedMessages = [];
+  List<ChatMessage> get pinnedMessages => List.unmodifiable(_pinnedMessages);
 
   // ── Busy / speaking state ──────────────────────────────────────────────────
   bool _isBusy = false;
@@ -48,7 +62,6 @@ class ChatProvider extends ChangeNotifier {
   }
 
   // ── Pull-to-refresh counter ────────────────────────────────────────────────
-  int swipeCount = 0;
 
   // ── User message counter ───────────────────────────────────────────────────
   int userMessageCount = 0;
@@ -108,6 +121,7 @@ class ChatProvider extends ChangeNotifier {
   String waifuPromptOverride = '';
 
   // ── API key status ─────────────────────────────────────────────────────────
+      // TODO(i18n): Translate this string
   String _apiKeyStatus = 'Checking...';
   String get apiKeyStatus => _apiKeyStatus;
   set apiKeyStatus(String v) {
@@ -129,7 +143,7 @@ class ChatProvider extends ChangeNotifier {
   String get waifuId => WaifuProfiles.normalize(_selectedPersona);
 
   /// Full re-skin profile for the active persona.
-  WaifuProfile get waifu => WaifuProfiles.getById(_selectedPersona);
+  WaifuProfile get waifu => _personaRepo.getWaifuById(_selectedPersona);
 
   // ── Sleep mode ─────────────────────────────────────────────────────────────
   bool _sleepModeEnabled = false;
@@ -165,52 +179,48 @@ class ChatProvider extends ChangeNotifier {
   /// Called once at provider creation via `ChatProvider()..loadPersistedState()`.
   Future<void> loadPersistedState() async {
     try {
-      final prefs = PrefsCache.instance;
-      idleTimerEnabled = prefs.getBool('idle_timer_enabled') ?? true;
-      idleDurationSeconds = prefs.getInt('idle_duration_seconds') ?? 600;
-      proactiveIntervalSeconds =
-          prefs.getInt('proactive_interval_seconds') ?? 1800;
-      proactiveEnabled = prefs.getBool('proactive_enabled') ?? true;
-      proactiveRandomEnabled =
-          prefs.getBool('proactive_random_enabled') ?? true;
-      _selectedPersona =
-          prefs.getString('selected_persona_v1') ?? 'Default';
-      _sleepModeEnabled = prefs.getBool('sleep_mode_enabled_v1') ?? false;
+      final state = await _storageRepo.loadChatPersistedState();
+      idleTimerEnabled = state['idle_timer_enabled'] as bool;
+      idleDurationSeconds = state['idle_duration_seconds'] as int;
+      proactiveIntervalSeconds = state['proactive_interval_seconds'] as int;
+      proactiveEnabled = state['proactive_enabled'] as bool;
+      proactiveRandomEnabled = state['proactive_random_enabled'] as bool;
+      _selectedPersona = state['selected_persona_v1'] as String;
+      _sleepModeEnabled = state['sleep_mode_enabled_v1'] as bool;
       notifyListeners();
-    } catch (e) {
-      AppLogger.warn('ChatProvider', 'Failed to load persisted state, using defaults: $e');
-      // If SharedPreferences fails, defaults are fine.
+    } catch (e, st) {
+      AppLogger.error('ChatProvider', 'Failed to load persisted state', e, st);
     }
   }
 
+
   // ── Convenience: add a message and notify ──────────────────────────────────
   void addMessage(ChatMessage msg) {
-    messages.add(msg);
+    _messages.add(msg);
     notifyListeners();
   }
 
   void clearMessages() {
-    messages.clear();
-    pastMessages.clear();
-    pinnedMessages.clear();
+    _messages.clear();
+    _pastMessages.clear();
+    _pinnedMessages.clear();
     userMessageCount = 0;
     notifyListeners();
   }
 
   /// Remove messages by ID from both active and past lists.
   void deleteMessages(Set<String> idsToDelete) {
-    messages.removeWhere((m) => idsToDelete.contains(m.id));
-    pastMessages.removeWhere((m) => idsToDelete.contains(m.id));
-    pinnedMessages.removeWhere((m) => idsToDelete.contains(m.id));
+    _messages.removeWhere((m) => idsToDelete.contains(m.id));
+    _pastMessages.removeWhere((m) => idsToDelete.contains(m.id));
+    _pinnedMessages.removeWhere((m) => idsToDelete.contains(m.id));
     notifyListeners();
   }
 
 
   void insertPastMessages() {
-    if (pastMessages.isNotEmpty) {
-      messages.insertAll(0, pastMessages);
-      pastMessages.clear();
-      swipeCount = 0;
+    if (_pastMessages.isNotEmpty) {
+      _messages.insertAll(0, _pastMessages);
+      _pastMessages.clear();
       notifyListeners();
     }
   }
@@ -223,9 +233,9 @@ class ChatProvider extends ChangeNotifier {
 
   @override
   void dispose() {
-    messages.clear();
-    pastMessages.clear();
-    pinnedMessages.clear();
+    _messages.clear();
+    _pastMessages.clear();
+    _pinnedMessages.clear();
     _selectedImage = null;
     super.dispose();
   }

@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/smart_features/smart_study_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class SmartStudyPage extends StatefulWidget {
   const SmartStudyPage({super.key});
@@ -50,7 +51,8 @@ class _SmartStudyPageState extends State<SmartStudyPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('smart_study'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('smart_study'));
     _tabs = TabController(length: 5, vsync: this);
     _init();
   }
@@ -120,15 +122,15 @@ class _SmartStudyPageState extends State<SmartStudyPage>
           });
         }
       }
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] File pick error: $e');
+    } catch (e, st) {
+      AppLogger.error('Error in lib/screens/smart_features/smart_study_page.dart', error: e, stackTrace: st); AppLogger.debug('Auto', '[SmartStudy] File pick error: $e');
     }
   }
 
   Future<void> _generateFlashcards() async {
     final content = _contentCtrl.text.trim();
     if (content.isEmpty) return;
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _loading = true);
     await _service.generateFlashcards(content);
     await _refreshData();
@@ -145,7 +147,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
   Future<void> _generateQuiz() async {
     final content = _contentCtrl.text.trim();
     if (content.isEmpty) return;
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _loading = true);
     final quiz = await _service.generateQuiz(content);
     await _refreshData();
@@ -166,7 +168,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
   Future<void> _generateSummary() async {
     final content = _contentCtrl.text.trim();
     if (content.isEmpty) return;
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() {
       _summaryLoading = true;
       _summary = '';
@@ -182,7 +184,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
   }
 
   void _nextCard() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     if (_currentCardIndex < _flashcards.length - 1) {
       setState(() {
         _currentCardIndex++;
@@ -192,7 +194,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
   }
 
   void _prevCard() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     if (_currentCardIndex > 0) {
       setState(() {
         _currentCardIndex--;
@@ -202,7 +204,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
   }
 
   Future<void> _markCardLearned(bool learned) async {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     final card = _flashcards[_currentCardIndex];
     if (learned) {
       await _service.markFlashcardLearned(card.id);
@@ -212,13 +214,13 @@ class _SmartStudyPageState extends State<SmartStudyPage>
   }
 
   void _selectQuizAnswer(String answer) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _selectedAnswer = answer);
   }
 
   Future<void> _submitQuizAnswer() async {
     if (_selectedAnswer == null || _activeQuiz == null) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final question = _activeQuiz!.questions[_currentQuestionIndex];
     final correct = _selectedAnswer == question.correctAnswer;
     if (correct) {
@@ -289,6 +291,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              // TODO(i18n): wrap with AppLocalizations
               Text('Card ${_currentCardIndex + 1}/${_flashcards.length}',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
               Container(
@@ -309,7 +312,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
           Expanded(
             child: GestureDetector(
               onTap: () {
-                HapticFeedback.lightImpact();
+                HapticGate.run(HapticFeedback.lightImpact);
                 setState(() => _showAnswer = !_showAnswer);
               },
               child: Container(
@@ -349,6 +352,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
                           children: [
                             const Icon(Icons.check_circle, color: Colors.green, size: 16),
                             const SizedBox(width: 8),
+                            // TODO(i18n): wrap with AppLocalizations
                             Text('Deck: ${card.deck}',
                                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
                           ],
@@ -356,6 +360,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
                       ),
                     ],
                     const SizedBox(height: 16),
+                    // TODO(i18n): wrap with AppLocalizations
                     Text('Tap to ${_showAnswer ? "see question" : "reveal answer"}',
                         style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                   ],
@@ -380,7 +385,9 @@ class _SmartStudyPageState extends State<SmartStudyPage>
                       foregroundColor: Colors.orange,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: Text('Still Learning', style: GoogleFonts.outfit(fontSize: 12)),
+                    child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Still Learning', style: GoogleFonts.outfit(fontSize: 12)),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
@@ -390,7 +397,9 @@ class _SmartStudyPageState extends State<SmartStudyPage>
                       foregroundColor: Colors.green,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: Text('I Know This', style: GoogleFonts.outfit(fontSize: 12)),
+                    child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('I Know This', style: GoogleFonts.outfit(fontSize: 12)),
                   ),
                 ],
               ),
@@ -455,9 +464,11 @@ class _SmartStudyPageState extends State<SmartStudyPage>
         children: [
           Row(
             children: [
+              // TODO(i18n): wrap with AppLocalizations
               Text('Question ${_currentQuestionIndex + 1}/${_activeQuiz!.questions.length}',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
               const Spacer(),
+              // TODO(i18n): wrap with AppLocalizations
               Text('Score: $_quizScore',
                   style: GoogleFonts.outfit(color: const Color(0xFF00BCD4), fontSize: 13, fontWeight: FontWeight.w600)),
             ],
@@ -590,6 +601,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
           ],
         ),
         const SizedBox(height: 20),
+        // TODO(i18n): wrap with AppLocalizations
         Text('Quiz Performance',
             style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
         const SizedBox(height: 12),
@@ -602,7 +614,9 @@ class _SmartStudyPageState extends State<SmartStudyPage>
             border: Border.all(color: Colors.white12),
           ),
           child: _quizResults.isEmpty
-              ? Center(child: Text('No quiz data yet', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))))
+              ? Center(child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('No quiz data yet', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))))
               : LineChart(
                   LineChartData(
                     gridData: const FlGridData(show: false),
@@ -637,6 +651,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
         ),
         const SizedBox(height: 20),
         if (_weakTopics.isNotEmpty) ...[
+          // TODO(i18n): wrap with AppLocalizations
           Text('Topics Needing Revision',
               style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
@@ -686,7 +701,8 @@ class _SmartStudyPageState extends State<SmartStudyPage>
           icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('SMART STUDY',
+        title: // TODO(i18n): wrap with AppLocalizations
+ Text('SMART STUDY',
             style: GoogleFonts.outfit(
                 color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
         centerTitle: true,
@@ -741,7 +757,9 @@ class _SmartStudyPageState extends State<SmartStudyPage>
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddMaterialSheet,
         icon: const Icon(Icons.add),
-        label: Text('Add Material', style: GoogleFonts.outfit()),
+        label: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Add Material', style: GoogleFonts.outfit()),
         backgroundColor: const Color(0xFF00BCD4),
         foregroundColor: Colors.white,
       ),
@@ -797,6 +815,7 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
             ),
           ),
           const SizedBox(height: 16),
+          // TODO(i18n): wrap with AppLocalizations
           Text('Add Study Material',
               style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
           const SizedBox(height: 16),
@@ -838,7 +857,9 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
                 child: ElevatedButton.icon(
                   onPressed: widget.onPickFile,
                   icon: const Icon(Icons.attach_file, size: 16),
-                  label: Text('Import File', style: GoogleFonts.outfit(fontSize: 12)),
+                  label: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Import File', style: GoogleFonts.outfit(fontSize: 12)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.06),
                     foregroundColor: Colors.white.withValues(alpha: 0.7),
@@ -876,7 +897,9 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
                     foregroundColor: Colors.purpleAccent,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text('Flashcards', style: GoogleFonts.outfit(fontSize: 12)),
+                  child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Flashcards', style: GoogleFonts.outfit(fontSize: 12)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -888,7 +911,9 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
                     foregroundColor: Colors.blueAccent,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text('Quiz', style: GoogleFonts.outfit(fontSize: 12)),
+                  child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Quiz', style: GoogleFonts.outfit(fontSize: 12)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -900,7 +925,9 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
                     foregroundColor: Colors.greenAccent,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text('Summary', style: GoogleFonts.outfit(fontSize: 12)),
+                  child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Summary', style: GoogleFonts.outfit(fontSize: 12)),
                 ),
               ),
             ],
@@ -911,7 +938,9 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
             child: FilledButton.icon(
               onPressed: widget.onSubmit,
               icon: const Icon(Icons.save),
-              label: Text('Save Material', style: GoogleFonts.outfit()),
+              label: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Save Material', style: GoogleFonts.outfit()),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF00BCD4),
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -1022,7 +1051,8 @@ class _QuizCard extends StatelessWidget {
                     color: Colors.green.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text('Score: ${quiz.score}/${quiz.questions.length}',
+                  child: // TODO(i18n): wrap with AppLocalizations
+ Text('Score: ${quiz.score}/${quiz.questions.length}',
                       style: GoogleFonts.outfit(
                           color: Colors.green, fontSize: 11, fontWeight: FontWeight.w600)),
                 ),
@@ -1127,6 +1157,7 @@ class _QuizResultView extends StatelessWidget {
               Icon(percentage >= 70 ? Icons.emoji_events : Icons.refresh,
                   size: 64, color: resultColor),
               const SizedBox(height: 16),
+              // TODO(i18n): wrap with AppLocalizations
               Text('Quiz Complete!',
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700)),
               const SizedBox(height: 20),
@@ -1165,13 +1196,16 @@ class _QuizResultView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // TODO(i18n): wrap with AppLocalizations
                   Text('Q${e.key + 1}: ${q.question}',
                       style: GoogleFonts.outfit(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
+                  // TODO(i18n): wrap with AppLocalizations
                   Text('Your answer: $userAns',
                       style: GoogleFonts.outfit(
                           color: correct ? Colors.green : Colors.red, fontSize: 12)),
                   if (!correct)
+                    // TODO(i18n): wrap with AppLocalizations
                     Text('Correct: ${q.correctAnswer}',
                         style: GoogleFonts.outfit(color: Colors.green, fontSize: 12)),
                   const SizedBox(height: 4),
@@ -1191,7 +1225,9 @@ class _QuizResultView extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              child: Text('Back to Quizzes', style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
+              child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Back to Quizzes', style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
             ),
           ),
         ],

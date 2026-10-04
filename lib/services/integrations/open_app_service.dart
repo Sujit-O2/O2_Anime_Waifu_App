@@ -81,7 +81,7 @@ class OpenAppService {
         return OpenAppActionResult(
             launched: true, assistantMessage: 'Opened ${_titleCase(appName)}.');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] openAppByName failed for $appName: $e');
     }
     return OpenAppActionResult(
@@ -123,7 +123,7 @@ class OpenAppService {
             assistantMessage: 'Sent your mail to $mail~ 💌');
       }
       return OpenAppActionResult(launched: false, assistantMessage: res);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] sendMail failed: $e');
       return const OpenAppActionResult(
           launched: false,
@@ -167,7 +167,7 @@ class OpenAppService {
               launched: true,
               assistantMessage: 'Calling $number now~ 📞');
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] makePhoneCall failed: $e');
       }
     }
@@ -181,7 +181,7 @@ class OpenAppService {
             launched: true,
             assistantMessage: 'Opening dialer for $number — tap call to dial~ 📞');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] dialer launch failed: $e');
     }
     return OpenAppActionResult(
@@ -208,7 +208,7 @@ class OpenAppService {
         return OpenAppActionResult(
             launched: true, assistantMessage: 'Searching for "$query".');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] webSearch failed: $e');
     }
     return const OpenAppActionResult(
@@ -234,7 +234,7 @@ class OpenAppService {
         return OpenAppActionResult(
             launched: true, assistantMessage: 'Opening $url.');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] openUrl failed: $e');
     }
     return const OpenAppActionResult(
@@ -265,7 +265,7 @@ class OpenAppService {
       await launchUrl(mapsUri, mode: LaunchMode.externalApplication);
       return OpenAppActionResult(
           launched: true, assistantMessage: 'Opening maps for $place.');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] mapsNavigate failed: $e');
     }
     return OpenAppActionResult(
@@ -316,7 +316,7 @@ class OpenAppService {
             launched: true,
             assistantMessage: 'Alarm set $displayStr, Darling.');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] setAlarm failed: $e');
     }
     return OpenAppActionResult(
@@ -368,7 +368,7 @@ class OpenAppService {
         return OpenAppActionResult(
             launched: true, assistantMessage: 'Timer set for $durationStr.');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] setTimer failed: $e');
     }
     return const OpenAppActionResult(
@@ -389,7 +389,7 @@ class OpenAppService {
       await _nativeChannel.invokeMethod('shareText', {'text': text});
       return const OpenAppActionResult(
           launched: true, assistantMessage: 'Sharing that for you.');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] shareText failed: $e');
     }
     return const OpenAppActionResult(
@@ -419,7 +419,7 @@ class OpenAppService {
           .invokeMethod<String>('openAppByName', {'query': 'calendar'});
       return const OpenAppActionResult(
           launched: true, assistantMessage: 'Opening calendar.');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] openCalendar failed: $e');
     }
     return const OpenAppActionResult(
@@ -456,7 +456,7 @@ class OpenAppService {
             launched: true,
             assistantMessage: turnOn ? 'Flashlight on.' : 'Flashlight off.');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] flashlight failed: $e');
     }
     return OpenAppActionResult(
@@ -480,7 +480,7 @@ class OpenAppService {
         return OpenAppActionResult(
             launched: true, assistantMessage: '$emoji Battery is at $level%.');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] batteryStatus failed: $e');
     }
     return const OpenAppActionResult(
@@ -505,7 +505,7 @@ class OpenAppService {
       await _nativeChannel.invokeMethod('setVolume', {'level': level});
       return OpenAppActionResult(
           launched: true, assistantMessage: 'Volume set to $level%.');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] volumeSet failed: $e');
     }
     return const OpenAppActionResult(
@@ -525,7 +525,7 @@ class OpenAppService {
           assistantMessage: connected
               ? '📶 Connected to WiFi.'
               : '📵 Not connected to WiFi right now.');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] wifiCheck failed: $e');
     }
     return const OpenAppActionResult(
@@ -584,7 +584,7 @@ class OpenAppService {
                   ? 'Previous track.'
                   : 'Music control applied.';
       return OpenAppActionResult(launched: true, assistantMessage: msg);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] musicControl failed: $e');
     }
     return const OpenAppActionResult(
@@ -744,7 +744,7 @@ $reminderText''';
       await launchUrl(ytWeb, mode: LaunchMode.externalApplication);
       return OpenAppActionResult(
           launched: true, assistantMessage: 'Opening YouTube for "$query".');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] youtubePlay failed: $e');
     }
     return const OpenAppActionResult(
@@ -777,7 +777,7 @@ $reminderText''';
         return const OpenAppActionResult(
             launched: true, assistantMessage: 'Opening WhatsApp.');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] whatsapp failed: $e');
     }
     return const OpenAppActionResult(
@@ -808,7 +808,7 @@ $reminderText''';
                 ? 'Opening DND settings. Toggle it on there, Darling.'
                 : 'Opening DND settings. Toggle it off there, Darling.');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] dndToggle failed: $e');
     }
     return const OpenAppActionResult(
@@ -840,7 +840,7 @@ $reminderText''';
             launched: true,
             assistantMessage: 'Adding "$title" to your calendar.');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] addCalendarEvent failed: $e');
     }
     // Fallback: open calendar
@@ -852,7 +852,7 @@ $reminderText''';
           'category': 'android.intent.category.APP_CALENDAR'
         },
       );
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] calendar fallback failed: $e');
     }
     return OpenAppActionResult(
@@ -938,7 +938,7 @@ $reminderText''';
           return OpenAppActionResult(
               launched: true, assistantMessage: 'Translation: **$translated**');
         }
-      }    } catch (e) {
+      }    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] translate failed: $e');
     }
     return const OpenAppActionResult(
@@ -966,7 +966,7 @@ $reminderText''';
           launched: true,
           assistantMessage:
               '🍅 Pomodoro started! I\'ll remind you in $minutes minutes, Darling. Stay focused~ 💪');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] pomodoro failed: $e');
     }
     return OpenAppActionResult(
@@ -1014,7 +1014,7 @@ $reminderText''';
       return const OpenAppActionResult(
           launched: true,
           assistantMessage: 'Your clipboard is empty, Darling.');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] clipboard failed: $e');
       return const OpenAppActionResult(
           launched: false,
@@ -1061,7 +1061,7 @@ $reminderText''';
       return OpenAppActionResult(
           launched: true,
           assistantMessage: 'Here are your recent notifications:\n$lines');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] readNotifications failed: $e');
       return const OpenAppActionResult(
           launched: false,
@@ -1087,7 +1087,7 @@ $reminderText''';
       }
       return const OpenAppActionResult(
           launched: true, assistantMessage: 'No messages found, Darling.');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] readSms failed: $e');
       return const OpenAppActionResult(
           launched: false,
@@ -1119,7 +1119,7 @@ $reminderText''';
       return OpenAppActionResult(
           launched: true,
           assistantMessage:
-              'I couldn\'t find anyone named "$name" in your contacts.');    } catch (e) {
+              'I couldn\'t find anyone named "$name" in your contacts.');    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] contactLookup failed: $e');
       return const OpenAppActionResult(
           launched: false, assistantMessage: 'I need contacts permission to look that up.');
@@ -1183,7 +1183,7 @@ $reminderText''';
     try {
       final w = await WeatherService.getWeather('Bhubaneswar');
       weatherInfo = w;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] morningRoutine weather failed: $e');
     }
 
@@ -1191,12 +1191,12 @@ $reminderText''';
     try {
       final q = QuoteService.getDailyQuote();
       quoteInfo = '\n\nQuote for today: "$q"';
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] morningRoutine quote failed: $e');
     }
 
     // Reward for checking in morning
-    await AffectionService.instance.addPoints(10);
+    awaitAffectionService.instance.addPoints(10);
 
     return OpenAppActionResult(
         launched: false,
@@ -1210,7 +1210,7 @@ $reminderText''';
     if (!_actionPattern('NIGHT_ROUTINE').hasMatch(reply)) return null;
 
     // Reward for checking in before bed
-    await AffectionService.instance.addPoints(10);
+    awaitAffectionService.instance.addPoints(10);
 
     return const OpenAppActionResult(
         launched: false,

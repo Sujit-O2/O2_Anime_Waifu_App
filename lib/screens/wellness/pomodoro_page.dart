@@ -11,6 +11,7 @@ import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/utils/persistent_timer_state.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class PomodoroPage extends StatefulWidget {
   const PomodoroPage({super.key});
@@ -43,7 +44,8 @@ class _PomodoroPageState extends State<PomodoroPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('pomodoro'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('pomodoro'));
     _pulseCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 900))
       ..repeat(reverse: true);
@@ -100,7 +102,8 @@ class _PomodoroPageState extends State<PomodoroPage>
         _log = decoded;
         _logLoadError = null;
       });
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('PomodoroPage._loadLog: decode failed', error: e, stackTrace: st);
       if (kDebugMode) AppLogger.debug('Auto', '[Pomodoro] _loadLog decode failed: $e');
       if (!mounted) return;
       setState(() => _logLoadError = 'Saved sessions corrupted — showing empty log. Error: $e');
@@ -109,7 +112,8 @@ class _PomodoroPageState extends State<PomodoroPage>
 
   Future<void> _saveLog() async {
     final p = PrefsCache.instance;
-    await p.setString('pomodoro_log', jsonEncode(_log));
+    final encoded = await Isolate.run(() => jsonEncode(_log));
+    await p.setString('pomodoro_log', encoded);
   }
 
   int get _totalSeconds => _isBreak
@@ -130,7 +134,7 @@ class _PomodoroPageState extends State<PomodoroPage>
       }
       if (_remaining <= 1) {
         t.cancel();
-        HapticFeedback.heavyImpact();
+        HapticGate.run(HapticFeedback.heavyImpact);
         unawaited(_onComplete());
       } else {
         setState(() => _remaining--);
@@ -166,7 +170,7 @@ class _PomodoroPageState extends State<PomodoroPage>
       _remaining = _workMins * 60;
     }
     unawaited(_stateStore.clear());
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
   }
 
   void _pause() {
@@ -235,12 +239,14 @@ class _PomodoroPageState extends State<PomodoroPage>
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                    // TODO(i18n): Wrap strings with AppLocalizations
                     Text('POMODORO TIMER',
                         style: GoogleFonts.outfit(
                             color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.5)),
+                    // TODO(i18n): Wrap strings with AppLocalizations
                     Text(
                         '$_session sessions completed${_session >= 4 ? ' ??' : ''}',
                         style: GoogleFonts.outfit(

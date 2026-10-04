@@ -86,7 +86,8 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('workflow_engine'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('workflow_engine'));
     _load();
   }
 
@@ -157,7 +158,7 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
       } else if (lower.contains('calendar')) {
         await launchUrl(Uri.parse('content://com.android.calendar/time/'));
       }
-    } catch (e) {
+    } catch (e, st) {
       // Just fail silently if app is not installed
       if (kDebugMode) AppLogger.debug('Auto', 'Intent failed: \$e');
     }

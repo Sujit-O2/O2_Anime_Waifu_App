@@ -43,7 +43,8 @@ class AuditLoggingService {
     Map<String, dynamic>? metadata,
   }) async {
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
+      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) return;
 
       final log = {
@@ -60,7 +61,7 @@ class AuditLoggingService {
 
       await _db.collection('audit_logs').add(log);
       if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] $event (severity: $severity)');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error logging event: $e');
     }
   }
@@ -124,7 +125,7 @@ class AuditLoggingService {
 
       final snapshot = await query.orderBy('timestamp', descending: true).limit(limit).get();
       return snapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error querying logs: $e');
       return [];
     }
@@ -163,7 +164,7 @@ class AuditLoggingService {
       }
 
       return summary;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error generating summary: $e');
       return {};
     }
@@ -191,7 +192,7 @@ class AuditLoggingService {
 
       if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Purged $deleted old logs');
       return deleted;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error purging logs: $e');
       return 0;
     }
@@ -210,7 +211,7 @@ class AuditLoggingService {
       };
 
       return export.toString(); // In production, use jsonEncode
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error exporting logs: $e');
       return '{}';
     }
@@ -232,7 +233,7 @@ class AuditLoggingService {
       });
 
       if (kDebugMode) AppLogger.debug('Auto', '[Security] Flagged suspicious activity: $reason');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error flagging activity: $e');
     }
   }

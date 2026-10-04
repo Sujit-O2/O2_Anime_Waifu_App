@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class ConversationModePage extends StatefulWidget {
   const ConversationModePage({super.key});
@@ -49,7 +50,7 @@ class _ConversationModePageState extends State<ConversationModePage> {
   }
 
   void _select(ConversationMode mode) {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     _service.setMode(mode);
     setState(() => _current = mode);
     showSuccessSnackbar(context, '${mode.emoji} ${mode.label} mode activated');
@@ -103,6 +104,7 @@ class _ConversationModePageState extends State<ConversationModePage> {
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                            // TODO(i18n): extract string
                             Text('Active mode',
                                 style: GoogleFonts.outfit(
                                     color: tokens.textSoft,
@@ -170,7 +172,8 @@ class _ConversationModePageState extends State<ConversationModePage> {
           // ── Mode list ────────────────────────────────────────────────────
           AnimatedEntry(
             index: 3,
-            child: Text('SELECT MODE',
+            child: // TODO(i18n): extract string
+ Text('SELECT MODE',
                 style: GoogleFonts.outfit(
                     color: tokens.textSoft,
                     fontSize: 11,
@@ -249,7 +252,8 @@ class _ConversationModePageState extends State<ConversationModePage> {
                         decoration: BoxDecoration(
                             color: color.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(20)),
-                        child: Text('Active',
+                        child: // TODO(i18n): extract string
+ Text('Active',
                             style: GoogleFonts.outfit(
                                 color: color,
                                 fontWeight: FontWeight.w700,

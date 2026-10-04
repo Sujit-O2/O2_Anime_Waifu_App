@@ -9,6 +9,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class AiTherapistPage extends StatefulWidget {
   const AiTherapistPage({super.key});
@@ -60,7 +61,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
 
   Future<void> _send(String text) async {
     if (text.trim().isEmpty || _loading) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     _inputCtrl.clear();
 
     setState(() {
@@ -97,16 +98,17 @@ class _AiTherapistPageState extends State<AiTherapistPage>
           .timeout(const Duration(seconds: 30));
 
       if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body);
-        final content = data['choices']?[0]?['message']?['content'] ??
-            'I\'m here for you. Can you tell me more?';
+        final data = jsonDecode(resp.body) as Map<String, dynamic>;
+        final choices = data['choices'] as List<dynamic>?;
+        final message = (choices != null && choices.isNotEmpty) ? choices[0]['message'] as Map<String, dynamic>? : null;
+        final content = message?['content'] as String? ?? 'I\'m here for you. Can you tell me more?';
         if (mounted) {
           setState(
               () => _messages.add({'role': 'assistant', 'content': content}));
         }
       }
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AiTherapist] _send failed: $e');
+    } catch (e, st) {
+      AppLogger.error('AiTherapist.send', error: e, stackTrace: st);
       if (mounted) {
         setState(() => _messages.add({
               'role': 'assistant',
@@ -194,6 +196,8 @@ class _AiTherapistPageState extends State<AiTherapistPage>
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // TODO(i18n): extract strings
+              // TODO(i18n): extract string
               Text('AI Therapist',
                   style: GoogleFonts.outfit(
                       color: tokens.onSurface,
@@ -299,6 +303,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
                       child: Text('💜', style: TextStyle(fontSize: 40))),
                 ),
                 const SizedBox(height: 16),
+                // TODO(i18n): extract strings
                 Text('I\'m here to listen',
                     style: GoogleFonts.outfit(
                         color: tokens.onSurface,
@@ -337,6 +342,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
                     child: CircularProgressIndicator(
                         strokeWidth: 2, color: tokens.textMuted)),
                 const SizedBox(width: 8),
+                // TODO(i18n): extract string
                 Text('Thinking...',
                     style: GoogleFonts.outfit(
                         color: tokens.textMuted, fontSize: 13)),
@@ -447,6 +453,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
             child: TextField(
               controller: _inputCtrl,
               style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14),
+              // TODO(i18n): extract string
               decoration: InputDecoration(
                 hintText: 'Share your thoughts...',
                 hintStyle: GoogleFonts.outfit(color: tokens.textMuted),

@@ -17,8 +17,8 @@ class SuggestionEngine {
   }
 
   static String resolveUserName() {
-    return UserProfileService.instance.name.isNotEmpty
-        ? UserProfileService.instance.name
+    returnUserProfileService.instance.name.isNotEmpty
+        ?UserProfileService.instance.name
         : '';
   }
 
@@ -39,7 +39,7 @@ class SuggestionEngine {
       final hour = DateTime.now().hour;
 
       final hourly =
-          await LauncherMemoryService.instance.getHourlySuggestions(hour);
+          awaitLauncherMemoryService.instance.getHourlySuggestions(hour);
       for (var i = 0; i < hourly.length; i++) {
         add(
           hourly[i]['package_name'] as String? ?? '',
@@ -59,7 +59,7 @@ class SuggestionEngine {
         add(recents[i].packageName, recents[i].name,
             (recents.length - i) * 0.8);
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Auto', 'SuggestionEngine.loadSmartSuggestions failed: $e');
     }
 

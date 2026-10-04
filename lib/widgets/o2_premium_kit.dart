@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// O2 PREMIUM UI KIT — v15.02
@@ -83,7 +84,7 @@ class NeumorphicCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         child: InkWell(
           onTap: () {
-            HapticFeedback.lightImpact();
+            HapticGate.run(HapticFeedback.lightImpact);
             onTap!();
           },
           borderRadius: BorderRadius.circular(radius),
@@ -382,7 +383,7 @@ class _FloatingActionChipState extends State<FloatingActionChip>
         borderRadius: BorderRadius.circular(30),
         child: InkWell(
           onTap: () {
-            HapticFeedback.selectionClick();
+            HapticGate.run(HapticFeedback.selectionClick);
             widget.onTap();
           },
           borderRadius: BorderRadius.circular(30),

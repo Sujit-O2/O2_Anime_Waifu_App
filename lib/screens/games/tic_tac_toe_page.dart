@@ -65,7 +65,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
           _draws = (snap['draws'] as int?) ?? 0;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[TTT] _loadStats Firestore failed: $e');
     }
     final rec = await GameProgressDB.instance.load('ttt');
@@ -81,7 +81,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
       await FirebaseFirestore.instance.collection('users').doc(_uid).collection('tttStats').doc('record').set({
         'wins': _wins, 'losses': _losses, 'draws': _draws, 'updatedAt': FieldValue.serverTimestamp(),
       });
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[TTT] _saveStats failed: $e');
     }
   }
@@ -182,7 +182,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
       _playerTurn = true;
       _gameOver = false;
       _winLine = null;
-      _status = 'Your turn, Darling~';
+      _status = /* TODO(i18n): */ 'Your turn, Darling~';
     });
   }
 
@@ -199,7 +199,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
           child: Row(children: [
             IconButton(icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.54), size: 20), onPressed: () => Navigator.pop(context)),
             const Spacer(),
-            Text('❌⭕ Tic-Tac-Toe', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(/* TODO(i18n): */ '❌⭕ Tic-Tac-Toe', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
             const Spacer(),
             const SizedBox(width: 44),
           ]),
@@ -208,8 +208,8 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            _scoreChip('You', _wins, Colors.cyanAccent, primary),
-            _scoreChip('Draw', _draws, Colors.white.withValues(alpha: 0.54), primary),
+            _scoreChip(/* TODO(i18n): */ 'You', _wins, Colors.cyanAccent, primary),
+            _scoreChip(/* TODO(i18n): */ 'Draw', _draws, Colors.white.withValues(alpha: 0.54), primary),
             _scoreChip(WaifuProfiles.current.name, _losses, primary, primary),
           ]),
         ),
@@ -229,7 +229,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
                 ),
               ),
               Text(
-                _gameOver ? 'Final' : 'Live',
+                _gameOver ? /* TODO(i18n): */ 'Final' : /* TODO(i18n): */ 'Live',
                 style: GoogleFonts.outfit(
                   color: primary,
                   fontSize: 11,
@@ -313,7 +313,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
                 borderRadius: BorderRadius.circular(30),
                 boxShadow: [BoxShadow(color: primary.withValues(alpha: 0.4), blurRadius: 16)],
               ),
-              child: Text('Play Again 🔄', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+              child: Text(/* TODO(i18n): */ 'Play Again 🔄', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
             ),
           ),
       ])),

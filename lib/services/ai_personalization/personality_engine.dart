@@ -203,9 +203,11 @@ class PersonalityEngine extends ChangeNotifier {
 
   // ── Firestore ─────────────────────────────────────────────────────────────
   DocumentReference<Map<String, dynamic>>? get _doc {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
-    return FirebaseFirestore.instance.collection('users').doc(uid).collection('personality').doc('traits');
+    return // TODO(Architecture): Migrate FirebaseFirestore.instance to DI
+FirebaseFirestore.instance.collection('users').doc(uid).collection('personality').doc('traits');
   }
 
   Future<void> _load() async {
@@ -221,8 +223,8 @@ class PersonalityEngine extends ChangeNotifier {
       _dependency  = ((d['dependency']  as num?)?.toDouble()  ?? 30).clamp(0, 100);
       final lastMs = d['lastDriftMs'] as int?;
       if (lastMs != null) _lastDriftDate = DateTime.fromMillisecondsSinceEpoch(lastMs);
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PersonalityEngine] _load failed: $e');
+    } catch (e, st) {
+      AppLogger.error('PersonalityEngine._load', error: e, stackTrace: st);
     }
   }
 
@@ -237,8 +239,8 @@ class PersonalityEngine extends ChangeNotifier {
         'lastDriftMs': (_lastDriftDate ?? DateTime.now()).millisecondsSinceEpoch,
         'updatedAt':   FieldValue.serverTimestamp(),
       });
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PersonalityEngine] _save failed: $e');
+    } catch (e, st) {
+      AppLogger.error('PersonalityEngine._save', error: e, stackTrace: st);
     }
   }
 }

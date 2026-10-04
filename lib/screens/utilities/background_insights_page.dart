@@ -9,6 +9,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Background Insights v2 — AI processes past interactions and generates random insights.
 /// "I realized something about you..."
@@ -26,7 +27,8 @@ class _BackgroundInsightsPageState extends State<BackgroundInsightsPage> with Ti
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('background_insights'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('background_insights'));
     _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..forward();
     _load();
   }
@@ -46,7 +48,7 @@ class _BackgroundInsightsPageState extends State<BackgroundInsightsPage> with Ti
   }
 
   void _generateInsight() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _generating = true);
     await Future.delayed(const Duration(seconds: 2));
 

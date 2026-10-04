@@ -13,7 +13,16 @@ class SleepStoryPage extends StatefulWidget {
 
 class _SleepStoryPageState extends State<SleepStoryPage>
     with SingleTickerProviderStateMixin {
-  static const Duration _kStoryStepInterval = Duration(seconds: 8);
+  // V19 — no fixed step interval. Each step's display duration is derived
+  // from its narration metadata (word count ≈ audio length at ~133wpm +
+  // 4s breathing pause), scaled by the user-selected speech rate.
+  // Per-story `stepSeconds` metadata (e.g. from TTS/audio duration)
+  // overrides the estimate when present.
+  static const double _kSecsPerWord = 0.45;
+  static const int _kBasePauseSecs = 4;
+  static const int _kMinStepSecs = 4;
+  static const int _kMaxStepSecs = 15;
+  double _speechRate = 1.0;
   bool _playing = false;
   int _currentStep = 0;
   Timer? _storyTimer;
@@ -106,20 +115,67 @@ class _SleepStoryPageState extends State<SleepStoryPage>
     });
 
     _storyTimer?.cancel();
-    // TODO(#96): Calculate interval from story metadata instead of using _kStoryStepInterval.
-    _storyTimer = Timer.periodic(_kStoryStepInterval, (t) {
-      if (!mounted) { t.cancel(); return; }
+    _scheduleNextStep();
+  }
+
+  /// V19 — dynamic per-step timing: explicit `stepSeconds` metadata wins,
+  /// otherwise estimate from narration length (words × rate + pause).
+  Duration _stepDurationFor(Map<String, dynamic> story, int step) {
+    final meta = story['stepSeconds'];
+    if (meta is List && step < meta.length && meta[step] is num) {
+      final s = (meta[step] as num).toDouble() / _speechRate;
+      return Duration(
+          milliseconds: (s * 1000).clamp(2000, 30000).toInt());
+    }
+    final steps = story['steps'] as List;
+    final text = steps[step].toString();
+    final words = text
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .length;
+    final secs =
+        (_kBasePauseSecs + words * _kSecsPerWord) / _speechRate;
+    return Duration(
+        milliseconds:
+            (secs * 1000).clamp(_kMinStepSecs * 1000, _kMaxStepSecs * 1000).toInt());
+  }
+
+  int _totalStorySecs(Map<String, dynamic> story) {
+    var total = 0;
+    final steps = story['steps'] as List;
+    for (var i = 0; i < steps.length; i++) {
+      total += _stepDurationFor(story, i).inSeconds;
+    }
+    return total;
+  }
+
+  void _scheduleNextStep() {
+    final story = _stories[_selectedStory];
+    _storyTimer = Timer(_stepDurationFor(story, _currentStep), () {
+      if (!mounted) return;
       final steps = _stories[_selectedStory]['steps'] as List;
       if (_currentStep < steps.length - 1) {
         setState(() {
           _currentStep++;
           _currentText = steps[_currentStep] as String;
         });
+        _scheduleNextStep();
       } else {
         setState(() => _playing = false);
-        _storyTimer?.cancel();
       }
     });
+  }
+
+  void _cycleSpeed() {
+    setState(() {
+      _speechRate = _speechRate == 1.0 ? 1.25 : (_speechRate == 1.25 ? 0.75 : 1.0);
+    });
+    // Re-time the current step at the new rate.
+    if (_playing) {
+      _storyTimer?.cancel();
+      _scheduleNextStep();
+    }
   }
 
   void _stopStory() {
@@ -195,7 +251,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(s['title'] as String, style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 16)),
-                              Text('${(s['steps'] as List).length} steps • ${(s['steps'] as List).length * 8}s', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+                              Text('${(s['steps'] as List).length} steps • ~${_totalStorySecs(s as Map<String, dynamic>)}s at ${_speechRate}x', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
                             ],
                           ),
                         ),
@@ -236,7 +292,22 @@ class _SleepStoryPageState extends State<SleepStoryPage>
             children: [
               IconButton(onPressed: _stopStory, icon: Icon(Icons.arrow_back, color: tokens.onSurface, size: 20)),
               const SizedBox(width: 8),
-              Text(story['title'] as String, style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 18, fontWeight: FontWeight.w700)),
+              Expanded(child: Text(story['title'] as String, style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 18, fontWeight: FontWeight.w700))),
+              // V19 — narration speed scales dynamic step timing.
+              GestureDetector(
+                onTap: _cycleSpeed,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8)),
+                  child: Text('${_speechRate}x',
+                      style: GoogleFonts.outfit(
+                          color: tokens.onSurface,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700)),
+                ),
+              ),
             ],
           ),
         ),

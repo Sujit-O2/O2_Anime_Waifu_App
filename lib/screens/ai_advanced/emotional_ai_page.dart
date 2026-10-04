@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class EmotionalAiPage extends StatefulWidget {
   const EmotionalAiPage({super.key});
@@ -62,7 +63,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
   Future<void> _analyze() async {
     final text = _inputCtrl.text.trim();
     if (text.isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _analyzing = true);
     final detected = await _service.detectEmotion(text);
     final results = await Future.wait([
@@ -115,6 +116,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                     child: Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          // TODO(i18n): extract string
                           Text('Emotion scanner', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 6),
                           Text(
@@ -141,6 +143,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                             _detected == null ? '--' : '${(_detected!.intensity * 100).toStringAsFixed(0)}%',
                             style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 16, fontWeight: FontWeight.w800),
                           ),
+                          // TODO(i18n): extract string
                           Text('Intensity', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10)),
                         ]),
                       ),
@@ -176,6 +179,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                 AnimatedEntry(
                   index: 3,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    // TODO(i18n): extract string
                     Text('YOUR FEELINGS', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                     const SizedBox(height: 8),
                     TextField(
@@ -208,6 +212,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                   AnimatedEntry(
                     index: 4,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      // TODO(i18n): extract string
                       Text('EMOTION BREAKDOWN', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                       const SizedBox(height: 10),
                       GlassCard(
@@ -249,6 +254,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                   AnimatedEntry(
                     index: 5,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      // TODO(i18n): extract string
                       Text('COPING STRATEGIES', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                       const SizedBox(height: 10),
                       ..._strategies.toList().asMap().entries.map((entry) => AnimatedEntry(
@@ -285,6 +291,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                   AnimatedEntry(
                     index: 9,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      // TODO(i18n): extract string
                       Text('ANIME FOR YOUR MOOD', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                       const SizedBox(height: 10),
                       GlassCard(
@@ -314,6 +321,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                   AnimatedEntry(
                     index: 10,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      // TODO(i18n): extract string
                       Text('30-DAY BREAKDOWN', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                       const SizedBox(height: 10),
                       GlassCard(

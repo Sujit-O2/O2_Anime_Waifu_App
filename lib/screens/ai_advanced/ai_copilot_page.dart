@@ -22,7 +22,8 @@ class _AiCopilotPageState extends State<AiCopilotPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('🧠 AI Copilot'),
+        title: const // TODO(i18n): 🧠 AI Copilot
+Text('🧠 AI Copilot'),
         backgroundColor: Colors.indigo,
       ),
       body: SingleChildScrollView(
@@ -31,7 +32,8 @@ class _AiCopilotPageState extends State<AiCopilotPage> {
           children: [
             Card(
               child: ListTile(
-                title: const Text('Copilot Status'),
+                title: const // TODO(i18n): Copilot Status
+Text('Copilot Status'),
                 subtitle: Text(_isActive ? 'Active' : 'Inactive'),
                 trailing: Switch(
                   value: _isActive,
@@ -53,7 +55,8 @@ class _AiCopilotPageState extends State<AiCopilotPage> {
               onPressed: () {
                 setState(() => _suggestion = 'Suggestion for: ${_controller.text}');
               },
-              child: const Text('Get Suggestion'),
+              child: const // TODO(i18n): Get Suggestion
+Text('Get Suggestion'),
             ),
             const SizedBox(height: 16),
             if (_suggestion.isNotEmpty)

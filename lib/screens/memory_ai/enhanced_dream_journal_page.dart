@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class EnhancedDreamJournalPage extends StatefulWidget {
   const EnhancedDreamJournalPage({super.key});
@@ -46,7 +47,7 @@ class _EnhancedDreamJournalPageState extends State<EnhancedDreamJournalPage>
 
   Future<void> _saveDream() async {
     if (_descCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _service.addDream(
       title: _titleCtrl.text.trim().isEmpty
           ? 'Untitled Dream'
@@ -80,7 +81,7 @@ class _EnhancedDreamJournalPageState extends State<EnhancedDreamJournalPage>
             ),
           ),
         ),
-        title: Text('Dream Journal',
+        title: Text(/* TODO(i18n) */ 'Dream Journal',
             style: GoogleFonts.outfit(
                 fontWeight: FontWeight.bold, color: Colors.white)),
         iconTheme: const IconThemeData(color: Colors.white),
@@ -149,7 +150,7 @@ class _RecordTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Dream Mood',
+                Text(/* TODO(i18n) */ 'Dream Mood',
                     style: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold, fontSize: 15)),
                 const SizedBox(height: 12),
@@ -160,7 +161,7 @@ class _RecordTab extends StatelessWidget {
                     final selected = mood == m;
                     return GestureDetector(
                       onTap: () {
-                        HapticFeedback.selectionClick();
+                        HapticGate.run(HapticFeedback.selectionClick);
                         onMoodChanged(m);
                       },
                       child: AnimatedContainer(
@@ -176,7 +177,7 @@ class _RecordTab extends StatelessWidget {
                               ? Border.all(color: cs.primary, width: 2)
                               : null,
                         ),
-                        child: Text('${m.emoji} ${m.label}',
+                        child: Text(/* TODO(i18n) */ '${m.emoji} ${m.label}',
                             style: GoogleFonts.outfit(
                                 fontWeight: selected
                                     ? FontWeight.bold
@@ -202,7 +203,7 @@ class _RecordTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Record Your Dream',
+                Text(/* TODO(i18n) */ 'Record Your Dream',
                     style: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold, fontSize: 15)),
                 const SizedBox(height: 12),
@@ -246,7 +247,7 @@ class _RecordTab extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onSave,
                     icon: const Icon(Icons.save_rounded),
-                    label: Text('Save Dream',
+                    label: Text(/* TODO(i18n) */ 'Save Dream',
                         style: GoogleFonts.outfit(
                             fontWeight: FontWeight.w600)),
                   ),
@@ -276,12 +277,12 @@ class _DreamsTab extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🌙', style: TextStyle(fontSize: 64)),
+            const Text(/* TODO(i18n) */ '🌙', style: TextStyle(fontSize: 64)),
             const SizedBox(height: 12),
-            Text('No dreams recorded yet',
+            Text(/* TODO(i18n) */ 'No dreams recorded yet',
                 style: GoogleFonts.outfit(
                     fontSize: 18, color: Colors.grey)),
-            Text('Record your first dream to start finding patterns',
+            Text(/* TODO(i18n) */ 'Record your first dream to start finding patterns',
                 style: GoogleFonts.outfit(color: Colors.grey),
                 textAlign: TextAlign.center),
           ],
@@ -327,7 +328,7 @@ class _DreamsTab extends StatelessWidget {
                     IconButton(
                       icon: const Icon(Icons.delete_outline_rounded),
                       onPressed: () async {
-                        HapticFeedback.mediumImpact();
+                        HapticGate.run(HapticFeedback.mediumImpact);
                         await service.deleteDream(dream.id);
                         onRefresh();
                       },
@@ -438,16 +439,16 @@ class _PatternsTab extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  const Text('🌙', style: TextStyle(fontSize: 32)),
+                  const Text(/* TODO(i18n) */ '🌙', style: TextStyle(fontSize: 32)),
                   const SizedBox(width: 12),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('This Week',
+                      Text(/* TODO(i18n) */ 'This Week',
                           style: GoogleFonts.outfit(
                               fontWeight: FontWeight.bold,
                               color: cs.onSecondaryContainer)),
-                      Text('${recentDreams.length} dreams recorded',
+                      Text(/* TODO(i18n) */ '${recentDreams.length} dreams recorded',
                           style: GoogleFonts.outfit(
                               color: cs.onSecondaryContainer
                                   .withAlpha(180))),
@@ -470,11 +471,11 @@ class _PatternsTab extends StatelessWidget {
                   const Icon(Icons.auto_awesome_outlined,
                       size: 48, color: Colors.grey),
                   const SizedBox(height: 12),
-                  Text('No patterns yet',
+                  Text(/* TODO(i18n) */ 'No patterns yet',
                       style: GoogleFonts.outfit(
                           fontSize: 16, color: Colors.grey)),
                   Text(
-                      'Record at least 2 dreams with similar themes to detect patterns',
+                      /* TODO(i18n) */ 'Record at least 2 dreams with similar themes to detect patterns',
                       style: GoogleFonts.outfit(color: Colors.grey),
                       textAlign: TextAlign.center),
                 ],
@@ -482,7 +483,7 @@ class _PatternsTab extends StatelessWidget {
             ),
           )
         else ...[
-          Text('Recurring Patterns',
+          Text(/* TODO(i18n) */ 'Recurring Patterns',
               style: GoogleFonts.outfit(
                   fontWeight: FontWeight.bold, fontSize: 16)),
           const SizedBox(height: 8),
@@ -507,7 +508,7 @@ class _PatternsTab extends StatelessWidget {
                         textStyle: const TextStyle(
                             textBaseline: TextBaseline.alphabetic))),
                 subtitle: Text(
-                    '${isSymbol ? 'Symbol' : 'Theme'} • ${pattern.occurrences} appearances',
+                    /* TODO(i18n) */ '${isSymbol ? 'Symbol' : 'Theme'} • ${pattern.occurrences} appearances',
                     style: GoogleFonts.outfit(fontSize: 12)),
                 trailing: Container(
                   padding: const EdgeInsets.symmetric(
@@ -516,7 +517,7 @@ class _PatternsTab extends StatelessWidget {
                     color: cs.primaryContainer,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text('×${pattern.occurrences}',
+                  child: Text(/* TODO(i18n) */ '×${pattern.occurrences}',
                       style: GoogleFonts.outfit(
                           fontWeight: FontWeight.bold,
                           color: cs.onPrimaryContainer)),

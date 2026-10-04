@@ -31,7 +31,8 @@ class _DiscordIntegrationPanelPageState
   bool _hadLoadError = false;
 
   /// Current signed-in user id (falls back to `anon` when not authenticated).
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
+  String get _uid => // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
 
   @override
   void initState() {
@@ -50,7 +51,7 @@ class _DiscordIntegrationPanelPageState
           _hadLoadError = false;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error loading Discord settings: $e');
       if (mounted) {
         setState(() {
@@ -66,7 +67,8 @@ class _DiscordIntegrationPanelPageState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content:
-                Text('Please enter webhook URL', style: GoogleFonts.outfit())),
+                // TODO(i18n): Please enter webhook URL
+Text('Please enter webhook URL', style: GoogleFonts.outfit())),
       );
       return;
     }
@@ -143,7 +145,8 @@ class _DiscordIntegrationPanelPageState
                     _buildCard(
                       title: '🔗 Webhook Configuration',
                       children: [
-                        Text(
+                        // TODO(i18n): Discord Webhook URL
+Text(
                           'Discord Webhook URL',
                           style: GoogleFonts.outfit(
                               color: colors.onSurface, fontSize: 12),
@@ -169,11 +172,13 @@ class _DiscordIntegrationPanelPageState
                           child: FilledButton.icon(
                             onPressed: _setupWebhook,
                             icon: const Icon(Icons.wifi_tethering_rounded),
-                            label: const Text('Connect Webhook'),
+                            label: const // TODO(i18n): Connect Webhook
+Text('Connect Webhook'),
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Text(
+                        // TODO(i18n): Create a webhook inside your Discord server integrations, then paste the generated endpoint here.
+Text(
                           'Create a webhook inside your Discord server integrations, then paste the generated endpoint here.',
                           style: GoogleFonts.outfit(
                               color: tokens.textMuted,
@@ -250,7 +255,8 @@ class _DiscordIntegrationPanelPageState
                               ? () {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text(
+                                      content: // TODO(i18n): ✅ Test message sent to Discord!
+Text(
                                           '✅ Test message sent to Discord!',
                                           style: GoogleFonts.outfit()),
                                       backgroundColor: Colors.greenAccent,
@@ -280,7 +286,8 @@ class _DiscordIntegrationPanelPageState
                               ),
                             ),
                             child: Center(
-                              child: Text(
+                              child: // TODO(i18n): Send Test Message
+Text(
                                 'Send Test Message',
                                 style: GoogleFonts.outfit(
                                   color: _webhookEnabled
@@ -303,7 +310,8 @@ class _DiscordIntegrationPanelPageState
                           setState(() => _webhookEnabled = false);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('❌ Webhook disconnected',
+                              content: // TODO(i18n): ❌ Webhook disconnected
+Text('❌ Webhook disconnected',
                                   style: GoogleFonts.outfit()),
                               backgroundColor: Colors.red,
                             ),
@@ -318,7 +326,8 @@ class _DiscordIntegrationPanelPageState
                                 color: colors.error.withValues(alpha: 0.22)),
                           ),
                           child: Center(
-                            child: Text(
+                            child: // TODO(i18n): Disconnect Webhook
+Text(
                               'Disconnect Webhook',
                               style: GoogleFonts.outfit(
                                 color: colors.error,

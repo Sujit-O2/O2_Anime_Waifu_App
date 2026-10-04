@@ -72,7 +72,8 @@ class AuthGateProvider extends ChangeNotifier {
 
   /// Subscribes to auth changes and runs the first check. Idempotent.
   void start() {
-    _authSub ??= FirebaseAuth.instance.authStateChanges().listen((user) {
+    _authSub ??= // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.authStateChanges().listen((user) {
       unawaited(checkAuth());
     });
     unawaited(checkAuth());
@@ -84,7 +85,8 @@ class AuthGateProvider extends ChangeNotifier {
     if (_checkingAuth) return;
     _checkingAuth = true;
     try {
-      final user = FirebaseAuth.instance.currentUser;
+      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
       if (user == null) {
         _onboardingNeeded = false;
         _profileSetupNeeded = false;
@@ -93,9 +95,9 @@ class AuthGateProvider extends ChangeNotifier {
         return;
       }
       // Load profile from Firestore/local cache BEFORE checking setup status
-      await UserProfileService.instance.load();
+      awaitUserProfileService.instance.load();
       // Check if profile setup is needed
-      final setupComplete = await UserProfileService.instance.isSetupComplete();
+      final setupComplete = awaitUserProfileService.instance.isSetupComplete();
       AppLogger.info(
         'Profile',
         'Profile setup complete: $setupComplete, name: "${UserProfileService.instance.name}"',
@@ -103,12 +105,13 @@ class AuthGateProvider extends ChangeNotifier {
       final onboardingDone = _settingsProvider.onboardingCompleted;
       // Check if a persona/companion has been selected
       final selectedPersona =
-          PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? '';
+          // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? '';
       _profileSetupNeeded = !setupComplete;
       _onboardingNeeded = !onboardingDone;
       _personaNeeded = selectedPersona.isEmpty;
       _resolve();
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.info('Auth', 'Auth check error: $e');
       // Previous behaviour: the check is considered finished and the flags
       // keep whatever the last successful check produced.
@@ -143,8 +146,9 @@ class AuthGateProvider extends ChangeNotifier {
   /// screen rather than throw inside `build`.
   bool get _isSignedIn {
     try {
-      return FirebaseAuth.instance.currentUser != null;
-    } catch (e) {
+      return // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser != null;
+    } catch (e, st) {
       if (kDebugMode) {
         AppLogger.debug('Auth', 'FirebaseAuth unavailable: $e');
       }

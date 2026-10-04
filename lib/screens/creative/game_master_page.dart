@@ -27,7 +27,8 @@ class _GameMasterPageState extends State<GameMasterPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('game_master'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('game_master'));
     _tabs = TabController(length: 3, vsync: this);
     _init();
   }

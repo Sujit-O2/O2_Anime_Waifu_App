@@ -38,7 +38,8 @@ class _CharacterDatabasePageState extends State<CharacterDatabasePage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('character_db'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('character_db'));
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 800),
       vsync: this,
@@ -73,7 +74,7 @@ class _CharacterDatabasePageState extends State<CharacterDatabasePage>
         }
         _animationController.forward();
         return;
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[CharDB] cache parse failed: $e');
       }
     }
@@ -96,7 +97,7 @@ class _CharacterDatabasePageState extends State<CharacterDatabasePage>
         }
         _animationController.forward();
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[CharDB] API fetch failed: $e');
       if (mounted) setState(() => _loading = false);
     }

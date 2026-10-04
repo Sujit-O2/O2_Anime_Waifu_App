@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'launcher_widget_spacing.dart';
 import 'premium_glass_card.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class ProductivityHubWidget extends StatefulWidget {
   const ProductivityHubWidget({super.key});
@@ -19,7 +20,7 @@ class _ProductivityHubWidgetState extends State<ProductivityHubWidget> {
   void _addTask(String task) {
     final trimmed = task.trim();
     if (trimmed.isEmpty) return;
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() {
       _tasks.add(trimmed);
       _taskController.clear();
@@ -27,7 +28,7 @@ class _ProductivityHubWidgetState extends State<ProductivityHubWidget> {
   }
 
   void _completeTask(int index) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _tasks.removeAt(index));
   }
 

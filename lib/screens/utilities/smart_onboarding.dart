@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -108,7 +109,7 @@ class _SmartOnboardingState extends State<SmartOnboarding>
   }
 
   void _next() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     if (_page < _steps.length - 1) {
       _pageCtrl.nextPage(
           duration: const Duration(milliseconds: 400),

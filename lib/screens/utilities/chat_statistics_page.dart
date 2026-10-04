@@ -83,6 +83,7 @@ class ChatStatisticsPage extends StatelessWidget {
                           
                           children: <Widget>[
                             Text(
+                              // TODO(i18n): extract string
                               'Conversation Snapshot',
                               style: GoogleFonts.outfit(
                                 color: Colors.white,
@@ -211,6 +212,7 @@ class ChatStatisticsPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
+                            // TODO(i18n): extract string
                             'Top Topics',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
@@ -221,6 +223,7 @@ class ChatStatisticsPage extends StatelessWidget {
                           const SizedBox(height: 12),
                           if (topWords.isEmpty)
                             Text(
+                              // TODO(i18n): extract string
                               'There is not enough text yet to detect recurring topics.',
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.60),
@@ -275,6 +278,7 @@ class ChatStatisticsPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
+                            // TODO(i18n): extract string
                             'Hourly Activity',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
@@ -284,6 +288,7 @@ class ChatStatisticsPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
+                            // TODO(i18n): extract string
                             'Your most active hour is ${peakHour == null ? '--' : peakHour.key.toString().padLeft(2, '0')}:00.',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.60),
@@ -345,6 +350,7 @@ class ChatStatisticsPage extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: <Widget>[
                               Text(
+                                // TODO(i18n): extract string
                                 '12 AM',
                                 style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.30),
@@ -352,6 +358,7 @@ class ChatStatisticsPage extends StatelessWidget {
                                 ),
                               ),
                               Text(
+                                // TODO(i18n): extract string
                                 '12 PM',
                                 style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.30),
@@ -359,6 +366,7 @@ class ChatStatisticsPage extends StatelessWidget {
                                 ),
                               ),
                               Text(
+                                // TODO(i18n): extract string
                                 '11 PM',
                                 style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.30),

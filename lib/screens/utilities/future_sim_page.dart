@@ -9,6 +9,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Future You Simulation v2 — "If I keep doing this, where will I be?"
 /// Uses your habits, streak, and time usage to make predictions with animated visualizations.
@@ -29,7 +30,8 @@ class _FutureSimPageState extends State<FutureSimPage> with TickerProviderStateM
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('future_sim'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('future_sim'));
     _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..forward();
     _shakeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
@@ -39,12 +41,12 @@ class _FutureSimPageState extends State<FutureSimPage> with TickerProviderStateM
   void dispose() { _fadeCtrl.dispose(); _shakeCtrl.dispose(); super.dispose(); }
 
   Future<void> _simulate(int months) async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() { _simulating = true; _selectedMonths = months; });
     await Future.delayed(const Duration(seconds: 2));
 
-    final streak = AffectionService.instance.streakDays;
-    final xp = AffectionService.instance.points;
+    final streak =AffectionService.instance.streakDays;
+    final xp =AffectionService.instance.points;
     final prefs = PrefsCache.instance;
     final goalsJson = prefs.getString('goal_tracker_goals');
     int goalCount = 0;

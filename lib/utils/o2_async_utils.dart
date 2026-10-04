@@ -32,7 +32,7 @@ Future<T> retry<T>(
   for (int attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       return await fn();
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
       // Don't retry if retryIf says no
       if (retryIf != null && !retryIf(e)) rethrow;
 

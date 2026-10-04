@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// DATA VAULT ? Secret panel (tap version label 7 times in About page)
 /// All Firestore paths are in sync with FirestoreService:
@@ -28,7 +29,8 @@ class DataVaultPage extends StatefulWidget {
 
 class _DataVaultPageState extends State<DataVaultPage>
     with SingleTickerProviderStateMixin {
-  final _db = FirebaseFirestore.instance;
+  final _db = // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance;
   final _auth = FirebaseAuth.instance;
   late final AnimationController _glowCtrl;
   late final Animation<double> _glowAnim;
@@ -188,7 +190,7 @@ class _DataVaultPageState extends State<DataVaultPage>
                 final decoded = jsonDecode(field);
                 if (decoded is List) count = decoded.length;
                 if (decoded is Map) count = decoded.length;
-              } catch (e) {
+              } catch (e, st) {
                 if (kDebugMode) AppLogger.debug('Auto', '[DataVault] countField parse failed: $e');
               }
             } else if (field != null) {
@@ -222,7 +224,7 @@ class _DataVaultPageState extends State<DataVaultPage>
                 final m = jsonDecode(raw) as Map;
                 count = m.length;
               }
-            } catch (e) {
+            } catch (e, st) {
               if (kDebugMode) AppLogger.debug('Auto', '[DataVault] memory facts parse failed: $e');
             }
           }
@@ -234,12 +236,12 @@ class _DataVaultPageState extends State<DataVaultPage>
                 final list = jsonDecode(raw) as List;
                 count = list.length;
               }
-            } catch (e) {
+            } catch (e, st) {
               if (kDebugMode) AppLogger.debug('Auto', '[DataVault] mood entries parse failed: $e');
             }
           }
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[DataVault] _loadStats failed: $e');
       }
       cats[def.key] = _VaultCategory(
@@ -260,14 +262,14 @@ class _DataVaultPageState extends State<DataVaultPage>
     if (uid == null) return;
     final confirmed = await _showConfirm(cat.def.label);
     if (!confirmed) return;
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     if (!mounted) return;
     setState(() => _deletingKey = cat.def.key);
     try {
       await _db.collection(cat.def.collection).doc(uid).delete();
       _snack('? ${cat.def.label} deleted!', cat.def.color);
       await _loadStats();
-    } catch (e) {
+    } catch (e, st) {
       _snack('? Error: $e', Colors.redAccent);
     } finally {
       if (mounted) setState(() => _deletingKey = null);
@@ -308,7 +310,7 @@ class _DataVaultPageState extends State<DataVaultPage>
     final uid = _uid;
     if (uid == null) return;
 
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     if (!mounted) return;
     setState(() => _loading = true);
     try {
@@ -316,13 +318,13 @@ class _DataVaultPageState extends State<DataVaultPage>
       for (final col in collections) {
         try {
           await _db.collection(col).doc(uid).delete();
-        } catch (e) {
+        } catch (e, st) {
           if (kDebugMode) AppLogger.debug('Auto', '[DataVault] deleteAll $col failed: $e');
         }
       }
       _snack('? All data deleted from cloud', const Color(0xFFFF0057));
       await _loadStats();
-    } catch (e) {
+    } catch (e, st) {
       _snack('? Error: $e', Colors.redAccent);
     } finally {
       if (mounted) setState(() => _loading = false);

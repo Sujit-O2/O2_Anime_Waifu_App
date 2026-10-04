@@ -38,7 +38,7 @@ class BattleAndRaidSystem {
     if (stored != null) {
       try {
         return PlayerBattleStats.fromJson(jsonDecode(stored));
-      } catch (e) {
+      } catch (e, st) {
         AppLogger.debug('BattleSystem', 'getPlayerStats decode failed: $e');
       }
     }
@@ -83,9 +83,9 @@ class BattleAndRaidSystem {
     // Player attack sound
     if (playerDamage > 0) {
       if (playerDamage > battle.enemy.defense * 2) {
-        await GameSoundsService.instance.playCriticalHit(); // Critical hit!
+        awaitGameSoundsService.instance.playCriticalHit(); // Critical hit!
       } else {
-        await GameSoundsService.instance.playBattleHit(); // Normal hit
+        awaitGameSoundsService.instance.playBattleHit(); // Normal hit
       }
     }
 
@@ -93,9 +93,9 @@ class BattleAndRaidSystem {
     
     // Enemy counter-attack sound
     if (enemyDamage > 0) {
-      await GameSoundsService.instance.playEnemyAttack();
+      awaitGameSoundsService.instance.playEnemyAttack();
     } else {
-      await GameSoundsService.instance.playBlock(); // Blocked attack
+      awaitGameSoundsService.instance.playBlock(); // Blocked attack
     }
 
     battle.playerStats.hp -= enemyDamage;
@@ -114,11 +114,11 @@ class BattleAndRaidSystem {
     // Check battle end
     if (battle.enemy.hp <= 0) {
       battle.battleState = 'won';
-      await GameSoundsService.instance.playBattleVictory(); // Victory fanfare
+      awaitGameSoundsService.instance.playBattleVictory(); // Victory fanfare
       await _rewardBattleWin(battle);
     } else if (battle.playerStats.hp <= 0) {
       battle.battleState = 'lost';
-      await GameSoundsService.instance.playBattleDefeat(); // Defeat sound
+      awaitGameSoundsService.instance.playBattleDefeat(); // Defeat sound
     }
 
     return BattleTurnResult(
@@ -164,7 +164,7 @@ class BattleAndRaidSystem {
       raid.totalDamage += 0;
       
       // 🎮 SOUND: Raid start / player joined
-      await GameSoundsService.instance.playRaidStart();
+      awaitGameSoundsService.instance.playRaidStart();
     }
 
     await _prefs.setString('raid_progress:$userId:$raidId', jsonEncode(raid.toJson()));
@@ -174,7 +174,7 @@ class BattleAndRaidSystem {
     final raid = _raids.firstWhere((r) => r.raidId == raidId);
     
     // 🎮 SOUND: Damage hit in raid
-    await GameSoundsService.instance.playBattleHit();
+    awaitGameSoundsService.instance.playBattleHit();
     
     raid.totalDamage += damage;
     raid.participantDamage[userId] = (raid.participantDamage[userId] ?? 0) + damage;
@@ -183,7 +183,7 @@ class BattleAndRaidSystem {
       raid.isCompleted = true;
       
       // 🎮 SOUND: Raid completed - victory!
-      await GameSoundsService.instance.playRaidComplete();
+      awaitGameSoundsService.instance.playRaidComplete();
       
       await _distributeRaidRewards(raid);
     }
@@ -199,7 +199,7 @@ class BattleAndRaidSystem {
     final reward = (baseReward * contributionPercentage).toInt();
 
     // 🎮 SOUND: Treasure found!
-    await GameSoundsService.instance.playRaidTreasure();
+    awaitGameSoundsService.instance.playRaidTreasure();
 
     return RaidReward(
       raidId: raidId,
@@ -293,7 +293,7 @@ class BattleAndRaidSystem {
     stats.coins += 100;
 
     // 🎮 SOUND: Reward collection
-    await GameSoundsService.instance.playRewardCollect();
+    awaitGameSoundsService.instance.playRewardCollect();
 
     while (stats.experience >= stats.nextLevelExperience) {
       stats.experience -= stats.nextLevelExperience;
@@ -304,7 +304,7 @@ class BattleAndRaidSystem {
       stats.nextLevelExperience = (stats.nextLevelExperience * 1.1).toInt();
       
       // 🎮 SOUND: Level up!
-      await GameSoundsService.instance.playLevelUp();
+      awaitGameSoundsService.instance.playLevelUp();
     }
 
     await updatePlayerStats(battle.playerId, stats);

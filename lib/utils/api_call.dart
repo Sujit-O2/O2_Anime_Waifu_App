@@ -77,6 +77,20 @@ class ApiService {
   // Dynamic timeout handled by _getDynamicTimeout
 
   Duration _getDynamicTimeout(String modelName) {
+    final base = _baseTimeoutFor(modelName);
+    // AB83: adaptive timeouts — scale the per-model base by the rolling
+    // average of real request latencies (tighten when fast, widen when slow,
+    // clamped to [6 s, 2× base]) instead of trusting fixed 6–8 s guesses.
+    if (_responseLatencyMs.isEmpty) return base;
+    final avg = _responseLatencyMs.reduce((a, b) => a + b) /
+        _responseLatencyMs.length;
+    final scaled = (base.inMilliseconds * (avg / 4000))
+        .round()
+        .clamp(6000, base.inMilliseconds * 2);
+    return Duration(milliseconds: scaled);
+  }
+
+  Duration _baseTimeoutFor(String modelName) {
     final lower = modelName.toLowerCase();
     if (lower.contains('120b') || lower.contains('70b') || lower.contains('opus') || lower.contains('pro')) {
       return const Duration(seconds: 35);
@@ -84,6 +98,17 @@ class ApiService {
       return const Duration(seconds: 20);
     }
     return const Duration(seconds: 12);
+  }
+
+  /// AB83: rolling window of completed request latencies driving [_getDynamicTimeout].
+  final List<int> _responseLatencyMs = <int>[];
+  static const int _kLatencyWindow = 20;
+
+  void _recordLatency(int ms) {
+    _responseLatencyMs.add(ms);
+    if (_responseLatencyMs.length > _kLatencyWindow) {
+      _responseLatencyMs.removeAt(0);
+    }
   }
 
 
@@ -130,7 +155,7 @@ class ApiService {
       _urlOverride = urlOverride;
     }
     // Keep EmailService in sync
-    EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
+EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
   }
 
   Future<String> sendConversation(
@@ -143,7 +168,7 @@ class ApiService {
       if (connectivityResult.contains(ConnectivityResult.none) || connectivityResult.isEmpty) {
         if (kDebugMode) AppLogger.warn('API', 'No network detected. Circuit breaker tripped -> OfflineAiService');
         final lastUserMsg = messages.isNotEmpty ? messages.last['content']?.toString() ?? '' : '';
-        return await OfflineAiService.instance.generateLocalResponse(lastUserMsg, 'Normal');
+        return awaitOfflineAiService.instance.generateLocalResponse(lastUserMsg, 'Normal');
       }
     } catch (e, st) { AppLogger.warn('ApiCall', 'Caught: $e', e, st); }
 
@@ -182,7 +207,7 @@ class ApiService {
     if (keys.isEmpty) {
       final lastUserMsg = messages.last['content']?.toString() ?? '';
       AppLogger.debug('API', 'No API keys configured — using offline fallback');
-      return OfflineAiService.instance.generateLocalResponse(
+      returnOfflineAiService.instance.generateLocalResponse(
         lastUserMsg,
         'Normal',
       );
@@ -219,7 +244,7 @@ class ApiService {
     String lastUserMsg = '';
     if (messages.isNotEmpty && messages.last['role'] == 'user') {
       lastUserMsg = messages.last['content'].toString();
-      _updateBrainArchitecture(lastUserMsg);
+      unawaited(_updateBrainArchitecture(lastUserMsg));
     }
 
     // Phase 3: Deep Vector Long-Term Memory Injection
@@ -233,7 +258,7 @@ class ApiService {
           if (kDebugMode)
             AppLogger.debug('MemoryVault', 'Injected context: $factStr');
         }
-      } catch (e) {
+      } catch (e, st) {
         AppLogger.error('MemoryVault', 'Override error', e);
       }
     }
@@ -261,6 +286,7 @@ class ApiService {
         await Future.delayed(Duration(milliseconds: backoffMs));
       }
       try {
+        final reqSw = Stopwatch()..start();
         final res = await _clientManager.client
             .post(
               Uri.parse(_effectiveUrl),
@@ -271,6 +297,8 @@ class ApiService {
               body: jsonEncode(payload),
             )
             .timeout(_getDynamicTimeout(payload['model'].toString()));
+        reqSw.stop();
+        _recordLatency(reqSw.elapsedMilliseconds);
 
         if (kDebugMode) {
           AppLogger.debug(
@@ -339,7 +367,7 @@ class ApiService {
           }
         }
         return content; // Return success immediately
-      } on TimeoutException catch (e) {
+      } on TimeoutException catch (e, st) {
         if (kDebugMode)
           AppLogger.warn('API', 'Key ${idx + 1}/${keys.length} timeout: $e');
         AppLogger.error('API', 'Key ${idx + 1}/${keys.length} timeout', e);
@@ -445,6 +473,7 @@ class ApiService {
         fallbackPayload['messages'] = fallbackMessages;
 
         final apiKey = keys[_secureRandom.nextInt(keys.length)];
+        final fbSw = Stopwatch()..start();
         final res = await _clientManager.client
             .post(
               Uri.parse(_effectiveUrl),
@@ -455,6 +484,8 @@ class ApiService {
               body: jsonEncode(fallbackPayload),
             )
             .timeout(_getDynamicTimeout(fallbackPayload['model'].toString()));
+        fbSw.stop();
+        _recordLatency(fbSw.elapsedMilliseconds);
 
         if (res.statusCode == 200) {
           final data = jsonDecode(res.body) as Map<String, dynamic>;
@@ -515,7 +546,7 @@ class ApiService {
       final lastUserMsg = messages.isNotEmpty
           ? messages.last['content'].toString()
           : '';
-      return await OfflineAiService.instance.generateLocalResponse(
+      return awaitOfflineAiService.instance.generateLocalResponse(
         lastUserMsg,
         'Normal',
       );
@@ -530,7 +561,7 @@ class ApiService {
   /// Sends a styled email notification via Brevo.
   /// Delegates to [EmailService] which handles the provider fallback chain.
   Future<String> sendMail(String mailId, String body, String head) async {
-    final result = await EmailService.instance.sendMail(
+    final result = awaitEmailService.instance.sendMail(
       to: mailId,
       subject: head,
       body: body,
@@ -540,7 +571,7 @@ class ApiService {
 
   /// Sends a test email to verify the email service is working.
   Future<String> sendTestMail() async {
-    final result = await EmailService.instance.sendTestMail();
+    final result = awaitEmailService.instance.sendTestMail();
     return result.message;
   }
 

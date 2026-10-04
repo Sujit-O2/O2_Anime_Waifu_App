@@ -26,7 +26,8 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('episode_alerts'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('episode_alerts'));
     _tabController = TabController(length: 2, vsync: this);
     _load();
   }
@@ -350,7 +351,8 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Last known episode: ${anime.lastKnownEpisode}',
+                        // TODO(i18n):
+'Last known episode: ${anime.lastKnownEpisode}',
                         style: GoogleFonts.outfit(
                           color: V2Theme.secondaryColor,
                           fontSize: 12,
@@ -393,7 +395,8 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
             child: TextButton.icon(
               onPressed: _clearAlerts,
               icon: const Icon(Icons.done_all_rounded),
-              label: const Text('Mark all read'),
+              label: const Text(// TODO(i18n):
+'Mark all read'),
               style: TextButton.styleFrom(
                 foregroundColor: V2Theme.primaryColor,
               ),
@@ -450,7 +453,8 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Episode ${alert.newEpisode} is out now.',
+                            // TODO(i18n):
+'Episode ${alert.newEpisode} is out now.',
                             style: GoogleFonts.outfit(
                               color: Colors.orangeAccent,
                               fontWeight: FontWeight.w700,
@@ -458,7 +462,8 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Previous checkpoint: ${alert.previousEpisode} • ${_timeAgo(alert.createdAt)}',
+                            // TODO(i18n):
+'Previous checkpoint: ${alert.previousEpisode} • ${_timeAgo(alert.createdAt)}',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 12,

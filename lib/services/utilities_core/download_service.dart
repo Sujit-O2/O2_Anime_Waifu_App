@@ -64,7 +64,7 @@ class DownloadService {
       );
       await _saveDownloadItem(item);
       return item;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Download failed: $e');
       return null;
     } finally {
@@ -118,7 +118,7 @@ class DownloadService {
                 await File('${epDir.path}/segment_$i.ts')
                     .writeAsBytes(tsResp.bodyBytes);
               }
-            } catch (e) { if (kDebugMode) AppLogger.debug('Auto', 'Download segment failed: $e'); }
+            } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', 'Download segment failed: $e'); }
             onProgress?.call((i + 1) / tsUrls.length);
           }
         }
@@ -144,7 +144,7 @@ class DownloadService {
       );
       await _saveDownloadItem(item);
       return item;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Anime download failed: $e');
       return null;
     }
@@ -163,7 +163,7 @@ class DownloadService {
     DownloadItem? item;
     try {
       item = items.firstWhere((e) => e.id == id);
-    } catch (_) {
+    } catch (_, st) {
       item = null;
     }
     if (item != null) {

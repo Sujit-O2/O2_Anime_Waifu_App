@@ -3,6 +3,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class BreathingExercisePage extends StatefulWidget {
   const BreathingExercisePage({super.key});
@@ -58,7 +59,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
   Future<void> _startCycle() async {
     _cancelled = false;
     while (_cyclesLeft > 0 && !_cancelled) {
-      HapticFeedback.selectionClick();
+      HapticGate.run(HapticFeedback.selectionClick);
       setState(() => _running = true);
 
       setState(() {
@@ -137,7 +138,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                   color: Colors.lightBlueAccent, size: 18),
             ),
             const SizedBox(width: 10),
-            Text('MINDFUL BREATHING',
+            /* TODO(i18n) */ Text('MINDFUL BREATHING',
                 style: GoogleFonts.outfit(
                   color: theme.colorScheme.onSurface,
                   fontWeight: FontWeight.w900,
@@ -209,6 +210,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                                 color: Colors.lightBlueAccent, size: 14),
                             const SizedBox(width: 6),
                             Text(
+                              // TODO(i18n): extract string
                               '4-7-8 BREATHING',
                               style: GoogleFonts.outfit(
                                 color: tokens.textSoft,
@@ -233,6 +235,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                         ),
                         const SizedBox(height: 10),
                         Text(
+                          // TODO(i18n): extract string
                           'Five guided cycles with a simple 4 second inhale, 7 second hold, and 8 second exhale.',
                           style: GoogleFonts.outfit(
                             color: tokens.textSoft,
@@ -272,6 +275,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                           ),
                         ),
                         Text(
+                          // TODO(i18n): extract string
                           'Done',
                           style: GoogleFonts.outfit(
                             color: tokens.textMuted,
@@ -344,6 +348,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
               child: Column(
                 children: [
                   Text(
+                    // TODO(i18n): extract string
                     '4 - 7 - 8 Breathing',
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.38),
@@ -410,6 +415,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                                 ),
                                 if (!_running)
                                   Text(
+                                    // TODO(i18n): extract string
                                     'Tap to start',
                                     style: GoogleFonts.outfit(
                                       color: Colors.white.withValues(alpha: 0.54),

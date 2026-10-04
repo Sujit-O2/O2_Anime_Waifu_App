@@ -9,12 +9,16 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 
 class RelationshipCoachPage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const RelationshipCoachPage({super.key});
   @override
   State<RelationshipCoachPage> createState() => _RelationshipCoachPageState();
 }
 
 class _RelationshipCoachPageState extends State<RelationshipCoachPage> with SingleTickerProviderStateMixin {
+  // TODO: Ensure TextEditingController is disposed
+
   final _ctrl = TextEditingController();
   final _scroll = ScrollController();
   final List<Map<String, String>> _messages = [];
@@ -44,7 +48,8 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
+  String get _uid => // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
 
   Future<void> _send(String text) async {
     if (text.trim().isEmpty || _loading) return;
@@ -66,7 +71,8 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
         _scrollDown();
         _saveSession(text, reply);
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[RelationshipCoach] _send failed: $e');
       if (mounted) setState(() => _loading = false);
     }
@@ -80,10 +86,14 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
 
   Future<void> _saveSession(String q, String a) async {
     try {
-      await FirebaseFirestore.instance.collection('users').doc(_uid).collection('coachSessions').add({
+      await // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance to DI
+// TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance.collection('users').doc(_uid).collection('coachSessions').add({
         'question': q, 'answer': a, 'ts': FieldValue.serverTimestamp(),
       });
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[RelationshipCoach] _saveSession failed: $e');
     }
   }
@@ -101,7 +111,8 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
             IconButton(icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.54), size: 20),
                 onPressed: () => Navigator.pop(context)),
             const Spacer(),
-            Text('💬 Relationship Coach', style: GoogleFonts.outfit(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+            // TODO(i18n): 💬 Relationship Coach
+      Text('💬 Relationship Coach', style: GoogleFonts.outfit(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
             const Spacer(),
             const SizedBox(width: 44),
           ]),

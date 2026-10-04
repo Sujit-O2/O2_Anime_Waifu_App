@@ -1,4 +1,4 @@
-import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/services/database_storage/user_data_wipe_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -44,7 +44,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final d = DateTime.parse(isoDate);
       final diff = DateTime.now().difference(d).inDays;
       return '${d.day}/${d.month}/${d.year} ($diff days together)';
-    } catch (_) {
+    } catch (_, st) {
       return isoDate;
     }
   }
@@ -53,7 +53,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final accent = theme.colorScheme.primary;
-    final user = FirebaseAuth.instance.currentUser;
+    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
     final affection = AffectionService.instance;
     final achievements = AchievementsService.instance;
 
@@ -324,14 +325,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         );
                         if (confirm == true) {
                           try {
-                            await FirebaseAuth.instance.signOut();
-                          } catch (e) {
+                            await // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.signOut();
+                          } catch (e, st) {
                             if (kDebugMode) AppLogger.debug('Auto', '[Profile] signOut failed: $e');
                           }
                           try {
-                            final prefs = PrefsCache.instance;
-                            await prefs.clear();
-                          } catch (e) {
+                            // AN4: transactional wipe — prefs, AppDB SQLite,
+                            // large blobs, chat cache, memory DBs in one loop.
+                            final result = await UserDataWipeService.instance
+                                .wipeOnLogout();
+                            if (!result.ok && kDebugMode) {
+                              AppLogger.debug('Auto',
+                                  '[Profile] partial wipe: ${result.failedSteps}');
+                            }
+                          } catch (e, st) {
                             if (kDebugMode) AppLogger.debug('Auto', '[Profile] prefs.clear failed: $e');
                           }
                           if (!context.mounted) return;

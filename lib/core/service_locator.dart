@@ -22,7 +22,7 @@ class ServiceLocator {
   ServiceLocator._internal();
 
   // Service storage — keyed by string to allow multiple registrations per type
-  final Map<String, dynamic> _services = {};
+  final Map<String, Object> _services = {};
 
   /// Register a singleton service
   void registerSingleton<T>(T instance) {

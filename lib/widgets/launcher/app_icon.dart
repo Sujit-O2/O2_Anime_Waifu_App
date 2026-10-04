@@ -30,7 +30,8 @@ class AppIcon extends StatefulWidget {
   static Future<Uint8List?> _load(String pkg) {
     if (_cache.containsKey(pkg)) return Future.value(_cache[pkg]);
     return _inflight.putIfAbsent(pkg, () async {
-      final bytes = await AndroidBridge.instance.getAppIcon(pkg);
+      final bytes = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getAppIcon(pkg);
       _cache[pkg] = bytes;
       _inflight.remove(pkg);
       return bytes;

@@ -1,6 +1,7 @@
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'dart:math';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -9,14 +10,19 @@ import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class MultiTurnReasoningPage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const MultiTurnReasoningPage({super.key});
   @override
   State<MultiTurnReasoningPage> createState() => _MultiTurnReasoningPageState();
 }
 
 class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with TickerProviderStateMixin {
+  // TODO: Ensure TextEditingController is disposed
+
   final _inputCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
   final List<Map<String, String>> _messages = [];
@@ -46,7 +52,7 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
     final text = _inputCtrl.text.trim();
     if (text.isEmpty || _loading) return;
 
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     _inputCtrl.clear();
 
     setState(() {
@@ -92,7 +98,8 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
           setState(() => _messages.add({'role': 'assistant', 'content': 'Error: Failed to get response (${resp.statusCode})'}));
         }
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (mounted) {
         setState(() => _messages.add({'role': 'assistant', 'content': 'Error: $e'}));
       }
@@ -158,8 +165,8 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
           Icon(Icons.psychology, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              'Multi-Turn Reasoning',
+            child: // TODO(i18n): Multi-Turn Reasoning
+      Text('Multi-Turn Reasoning',
               style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 18, fontWeight: FontWeight.w800),
             ),
           ),
@@ -182,8 +189,8 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
         children: [
           Icon(Icons.timeline, color: theme.colorScheme.primary, size: 16),
           const SizedBox(width: 8),
-          Text(
-            'Turn $_turnCount • Chain of Thought',
+          // TODO(i18n): Turn $_turnCount • Chain of Thought
+      Text('Turn $_turnCount • Chain of Thought',
             style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ],
@@ -241,10 +248,11 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
                 ],
               ),
               const SizedBox(height: 12),
-              Text('Complex questions, broken down', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
+              // TODO(i18n): Complex questions, broken down
+      Text('Complex questions, broken down', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
-              Text(
-                'Ask anything that benefits from step-by-step reasoning.',
+              // TODO(i18n): Ask anything that benefits from step-by-step reasoning.
+      Text('Ask anything that benefits from step-by-step reasoning.',
                 style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
@@ -300,7 +308,8 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
                     children: [
                       Icon(Icons.smart_toy, size: 14, color: tokens.textMuted),
                       const SizedBox(width: 4),
-                      Text('Reasoning Chain', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10, fontWeight: FontWeight.w600)),
+                      // TODO(i18n): Reasoning Chain
+      Text('Reasoning Chain', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -339,7 +348,8 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
               child: CircularProgressIndicator(strokeWidth: 2, color: tokens.textMuted),
             ),
             const SizedBox(width: 8),
-            Text('Thinking step by step...', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
+            // TODO(i18n): Thinking step by step...
+      Text('Thinking step by step...', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
           ],
         ),
       ),

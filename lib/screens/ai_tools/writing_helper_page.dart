@@ -11,11 +11,14 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 /// Writing Helper v2 — AI-powered writing assistant with type/tone selection,
 /// history persistence, copy-to-clipboard, word stats, and Zero Two voice.
 class WritingHelperPage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const WritingHelperPage({super.key});
   @override
   State<WritingHelperPage> createState() => _WritingHelperPageState();
@@ -55,7 +58,8 @@ class _WritingHelperPageState extends State<WritingHelperPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('writing_helper'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('writing_helper'));
     _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..forward();
     _loadHistory();
   }
@@ -71,7 +75,8 @@ class _WritingHelperPageState extends State<WritingHelperPage>
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('writing_helper_history_v2');
     if (raw != null && mounted) {
-      try { setState(() => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>()); } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[WritingHelper] _loadHistory parse failed: $e'); }
+      try { setState(() => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>()); } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st); if (kDebugMode) AppLogger.debug('Auto', '[WritingHelper] _loadHistory parse failed: $e'); }
     }
   }
 
@@ -85,13 +90,14 @@ class _WritingHelperPageState extends State<WritingHelperPage>
     if (topic.isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Enter a topic, Darling!', style: GoogleFonts.outfit(color: Colors.white)),
+        content: // TODO(i18n): Enter a topic, Darling!
+      Text('Enter a topic, Darling!', style: GoogleFonts.outfit(color: Colors.white)),
         backgroundColor: Theme.of(context).colorScheme.primary, behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ));
       return;
     }
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() { _loading = true; _result = ''; });
     try {
       final type = _types[_selectedType];
@@ -101,7 +107,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
       final reply = await ApiService().sendConversation([{'role': 'user', 'content': prompt}]);
       if (!mounted) return;
       setState(() => _result = reply);
-      AffectionService.instance.addPoints(3);
+AffectionService.instance.addPoints(3);
       _history.insert(0, {
         'topic': topic,
         'type': type['label'],
@@ -110,7 +116,8 @@ class _WritingHelperPageState extends State<WritingHelperPage>
         'time': DateTime.now().toIso8601String(),
       });
       _saveHistory();
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (!mounted) return;
       setState(() => _result = 'Quill slipped, Darling~ Try again!');
     } finally {
@@ -121,10 +128,11 @@ class _WritingHelperPageState extends State<WritingHelperPage>
   void _copyResult() {
     if (_result.isEmpty) return;
     Clipboard.setData(ClipboardData(text: _result));
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('Copied to clipboard~ 📋', style: GoogleFonts.outfit(color: Colors.white)),
+      content: // TODO(i18n): Copied to clipboard~ 📋
+      Text('Copied to clipboard~ 📋', style: GoogleFonts.outfit(color: Colors.white)),
       backgroundColor: Colors.purpleAccent.withValues(alpha: 0.9),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -156,8 +164,10 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                   ),
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('WRITING HELPER', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
-                    Text('${_history.length} pieces written • +3 XP each', style: GoogleFonts.outfit(color: Colors.purpleAccent.withValues(alpha: 0.7), fontSize: 10)),
+                    // TODO(i18n): WRITING HELPER
+      Text('WRITING HELPER', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                    // TODO(i18n): ${_history.length} pieces written • +3 XP each
+      Text('${_history.length} pieces written • +3 XP each', style: GoogleFonts.outfit(color: Colors.purpleAccent.withValues(alpha: 0.7), fontSize: 10)),
                   ])),
                   if (_result.isNotEmpty)
                     GestureDetector(
@@ -174,7 +184,8 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                 padding: const EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   // ── Type Selection ──
-                  Text('TYPE OF WRITING', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                  // TODO(i18n): TYPE OF WRITING
+      Text('TYPE OF WRITING', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                   const SizedBox(height: 8),
                   SizedBox(
                     height: 60,
@@ -186,7 +197,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                         final sel = i == _selectedType;
                         final color = Color(t['color'] as int);
                         return GestureDetector(
-                          onTap: () { HapticFeedback.lightImpact(); setState(() => _selectedType = i); },
+                          onTap: () { HapticGate.run(HapticFeedback.lightImpact); setState(() => _selectedType = i); },
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 200),
                             margin: const EdgeInsets.only(right: 8),
@@ -209,12 +220,13 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                   const SizedBox(height: 14),
 
                   // ── Tone Selection ──
-                  Text('TONE', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                  // TODO(i18n): TONE
+      Text('TONE', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, runSpacing: 6, children: _tones.asMap().entries.map((e) {
                     final sel = e.key == _selectedTone;
                     return GestureDetector(
-                      onTap: () { HapticFeedback.lightImpact(); setState(() => _selectedTone = e.key); },
+                      onTap: () { HapticGate.run(HapticFeedback.lightImpact); setState(() => _selectedTone = e.key); },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -223,7 +235,8 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                           color: sel ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.04),
                           border: Border.all(color: sel ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5) : Colors.white12),
                         ),
-                        child: Text('${e.value['emoji']} ${e.value['label']}',
+                        child: // TODO(i18n): ${e.value[
+      Text('${e.value['emoji']} ${e.value['label']}',
                           style: GoogleFonts.outfit(color: sel ? Theme.of(context).colorScheme.primary : Colors.white.withValues(alpha: 0.54), fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
                       ),
                     );
@@ -231,7 +244,8 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                   const SizedBox(height: 14),
 
                   // ── Input ──
-                  Text('TOPIC OR PROMPT', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                  // TODO(i18n): TOPIC OR PROMPT
+      Text('TOPIC OR PROMPT', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                   const SizedBox(height: 8),
                   Container(
                     decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.04), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.purpleAccent.withValues(alpha: 0.15))),
@@ -281,9 +295,11 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                       ),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
-                          Text('📝 Result', style: GoogleFonts.outfit(color: Colors.purpleAccent, fontSize: 12, fontWeight: FontWeight.w800)),
+                          // TODO(i18n): 📝 Result
+      Text('📝 Result', style: GoogleFonts.outfit(color: Colors.purpleAccent, fontSize: 12, fontWeight: FontWeight.w800)),
                           const Spacer(),
-                          Text('${_result.split(' ').length} words', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
+                          // TODO(i18n): ${_result.split(
+      Text('${_result.split('').length} words', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
                         ]),
                         const SizedBox(height: 10),
                         Text(_result, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.7)),
@@ -291,25 +307,29 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                     ),
                     const SizedBox(height: 6),
                     Align(alignment: Alignment.centerRight,
-                      child: Text('+3 XP 💕', style: GoogleFonts.outfit(color: Colors.purpleAccent.withValues(alpha: 0.5), fontSize: 10))),
+                      child: // TODO(i18n): +3 XP 💕
+      Text('+3 XP 💕', style: GoogleFonts.outfit(color: Colors.purpleAccent.withValues(alpha: 0.5), fontSize: 10))),
                   ],
 
                   // ── History ──
                   if (_history.isNotEmpty) ...[
                     const SizedBox(height: 20),
-                    Text('RECENT WRITINGS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                    // TODO(i18n): RECENT WRITINGS
+      Text('RECENT WRITINGS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                     const SizedBox(height: 8),
                     ..._history.take(5).map((h) => Container(
                       margin: const EdgeInsets.only(bottom: 6),
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.03), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white.withValues(alpha: 0.06))),
                       child: Row(children: [
-                        const Text('📝', style: TextStyle(fontSize: 14)),
+                        const // TODO(i18n): 📝
+      Text('📝', style: TextStyle(fontSize: 14)),
                         const SizedBox(width: 8),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(h['topic']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12, fontWeight: FontWeight.w600)),
-                          Text('${h['type']} • ${h['tone']}', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 9)),
+                          // TODO(i18n): ${h[
+      Text('${h['type']} • ${h['tone']}', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 9)),
                         ])),
                       ]),
                     )),

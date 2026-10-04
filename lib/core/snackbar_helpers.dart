@@ -83,7 +83,7 @@ void showUndoSnackbar(BuildContext context, String message, VoidCallback onUndo)
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         content: Text(message),
         action: SnackBarAction(
-          label: 'Undo',
+          label: 'Undo', // TODO(i18n): wrap with AppLocalizations
           textColor: theme.colorScheme.tertiary,
           onPressed: onUndo,
         ),

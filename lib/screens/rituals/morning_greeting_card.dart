@@ -125,7 +125,8 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('morning_greeting'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('morning_greeting'));
     _ctrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),

@@ -70,7 +70,8 @@ class LauncherSearchService {
     // ── Contacts (async, via bridge) ───────────────────────────────
     if (lower.length >= 2) {
       try {
-        final contacts = await AndroidBridge.instance.lookupContact(lower);
+        final contacts = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.lookupContact(lower);
         for (final c in contacts) {
           results.add(SearchResult(
             type: SearchResultType.contact,

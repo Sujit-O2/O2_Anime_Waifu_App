@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -5,6 +6,7 @@ import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'premium_glass_card.dart';
 import 'launcher_widget_spacing.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// AnalyticsDashboard — shows widget interaction analytics.
 ///
@@ -85,9 +87,9 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
 
   Future<void> _loadAnalytics() async {
     try {
-      final summary = await LauncherMemoryService.instance.getWidgetTapSummary();
+      final summary = awaitLauncherMemoryService.instance.getWidgetTapSummary();
       final recent =
-          await LauncherMemoryService.instance.getWidgetAnalytics(limit: 10);
+          awaitLauncherMemoryService.instance.getWidgetAnalytics(limit: 10);
       if (mounted) {
         setState(() {
           _tapSummary = summary;
@@ -95,7 +97,7 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
           _isLoading = false;
         });
       }
-    } catch (_) {
+    } catch (_, st) {
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -174,7 +176,7 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
               const SizedBox(width: LauncherWidgetSpacing.tiny),
               GestureDetector(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  HapticGate.run(HapticFeedback.lightImpact);
                   setState(() => _expanded = !_expanded);
                 },
                 child: Icon(

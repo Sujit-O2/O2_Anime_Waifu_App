@@ -79,11 +79,11 @@ class EmotionalRecoveryService {
       case RecoveryPhase.reduce:
         _phase = RecoveryPhase.rebuild;
         // Restore some trust
-        await RelationshipProgressionService.instance.addTrust(8);
+        awaitRelationshipProgressionService.instance.addTrust(8);
         break;
       case RecoveryPhase.rebuild:
         _phase = RecoveryPhase.none; // Recovery complete
-        await RelationshipProgressionService.instance.addTrust(5);
+        awaitRelationshipProgressionService.instance.addTrust(5);
         break;
       case RecoveryPhase.none:
         break;
@@ -114,13 +114,14 @@ class EmotionalRecoveryService {
     required String personaName,
     required int gapHours,
   }) async {
-    return PresenceMessageGenerator.instance.generate(
+    return // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
+PresenceMessageGenerator.instance.generate(
       messageType: 'recovery',
       personaName: personaName,
       context: {
         'gapHours': gapHours,
         'phase': _phase.name,
-        'trust': RelationshipProgressionService.instance.trustScore,
+        'trust':RelationshipProgressionService.instance.trustScore,
       },
     );
   }
@@ -214,7 +215,8 @@ class SignatureMomentsEngine {
         final checkedYear = prefs.getInt(_checkedBirthdayYearKey) ?? 0;
         if (month == now.month && day == now.day && now.year != checkedYear) {
           await prefs.setInt(_checkedBirthdayYearKey, now.year);
-          return PresenceMessageGenerator.instance.generate(
+          return // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
+PresenceMessageGenerator.instance.generate(
             messageType: 'signature',
             personaName: personaName,
             context: {'sigType': 'birthday'},
@@ -235,7 +237,8 @@ class SignatureMomentsEngine {
           now.year != firstChat.year) {
         await prefs.setBool(annivKey, true);
         final days = now.difference(firstChat).inDays;
-        return PresenceMessageGenerator.instance.generate(
+        return // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
+PresenceMessageGenerator.instance.generate(
           messageType: 'signature',
           personaName: personaName,
           context: {'sigType': 'anniversary', 'days': days},
@@ -251,7 +254,8 @@ class SignatureMomentsEngine {
       if (now.millisecondsSinceEpoch - lastChecked >
           const Duration(days: 7).inMilliseconds) {
         await prefs.setInt(key, now.millisecondsSinceEpoch);
-        return PresenceMessageGenerator.instance.generate(
+        return // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
+PresenceMessageGenerator.instance.generate(
           messageType: 'signature',
           personaName: personaName,
           context: {'sigType': 'long_absence'},
@@ -267,7 +271,8 @@ class SignatureMomentsEngine {
       if (now.millisecondsSinceEpoch - lastMs >
           const Duration(hours: 48).inMilliseconds) {
         await prefs.setInt(key, now.millisecondsSinceEpoch);
-        return PresenceMessageGenerator.instance.generate(
+        return // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
+PresenceMessageGenerator.instance.generate(
           messageType: 'signature',
           personaName: personaName,
           context: {'sigType': 'deep_talk'},
@@ -283,7 +288,8 @@ class SignatureMomentsEngine {
       if (now.millisecondsSinceEpoch - lastMs >
           const Duration(hours: 6).inMilliseconds) {
         await prefs.setInt(key, now.millisecondsSinceEpoch);
-        return PresenceMessageGenerator.instance.generate(
+        return // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
+PresenceMessageGenerator.instance.generate(
           messageType: 'signature',
           personaName: personaName,
           context: {'sigType': 'upset'},

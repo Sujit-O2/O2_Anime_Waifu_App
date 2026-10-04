@@ -61,7 +61,8 @@ class _ImagePackPageState extends State<ImagePackPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('image_pack'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('image_pack'));
     _currentBgUrl = context.read<ThemeProvider>().customBackgroundUrl;
     _animationController = AnimationController(
       vsync: this,

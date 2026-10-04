@@ -5,10 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
+import 'package:anime_waifu/widgets/shimmer_loading.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
+
+const String _tag = 'AnimeCalendar';
 
 /// Anime Calendar v2 — Weekly airing schedule with dark glass cards,
 /// today indicator, score badges, staggered animations, and haptics.
@@ -20,66 +24,123 @@ class AnimeCalendarPage extends StatefulWidget {
 
 class _AnimeCalendarPageState extends State<AnimeCalendarPage>
     with TickerProviderStateMixin {
-  late TabController _tabCtrl;
-  late AnimationController _fadeCtrl;
-  final Map<String, List<Map<String, dynamic>>> _schedule = {};
+  late final TabController _tabCtrl;
+  late final AnimationController _entranceCtrl;
+    final Map<String, List<Map<String, dynamic>>> _schedule = {};
   bool _loading = true;
+
+  /// True from [dispose] onwards. Every async continuation checks it before
+  /// touching state, so a response that lands after the page is gone is
+  /// dropped instead of calling setState on a dead State.
+  bool _disposed = false;
+
+  /// Monotonic id of the newest [_loadSchedule] run. Incremented by both
+  /// [_loadSchedule] and [dispose] so a late reply from a superseded run
+  /// (e.g. the refresh button while the first load is still in flight) can
+  /// never overwrite fresher data.
+  int _requestId = 0;
 
   static const _days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
   static const _dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   static const _dayEmojis = ['🌙', '🔥', '💧', '🌿', '⚡', '🌸', '☀️'];
 
+  /// Today's weekday mapped onto [_days]. Clamped against the *real* list
+  /// length (not a hardcoded 6) so a timezone/DST/locale shift can never push
+  /// the index past the end of the tab controller, with an explicit fallback
+  /// for an empty list.
+  int get _todayIndex {
+    if (_days.isEmpty) return 0;
+    return (DateTime.now().weekday - 1).clamp(0, _days.length - 1);
+  }
+
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('anime_calendar'));
-    final todayIndex = DateTime.now().weekday - 1;
-    _tabCtrl = TabController(length: 7, vsync: this, initialIndex: todayIndex);
-    _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..forward();
+    // Usage telemetry must never break the page (and never surfaces an
+    // unhandled async error when the local DB is unavailable).
+    unawaited(
+      // TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('anime_calendar').catchError((Object e) {
+        AppLogger.debug(_tag, 'recordUsage failed: $e');
+      }),
+    );
+    _tabCtrl = TabController(
+      length: _days.length,
+      vsync: this,
+      initialIndex: _todayIndex,
+    );
+    _entranceCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 560),
+    );
     _loadSchedule();
   }
 
   @override
   void dispose() {
+    _disposed = true;
+    // Invalidate anything still in flight for this run.
+    _requestId++;
     _tabCtrl.dispose();
-    _fadeCtrl.dispose();
+    _entranceCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _loadSchedule() async {
-    setState(() => _loading = true);
+    final requestId = ++_requestId;
+    if (mounted) setState(() => _loading = true);
     try {
       // Fetch all days in parallel with staggered delays for Jikan rate limit
-      final futures = _days.asMap().entries.map((entry) async {
-        final i = entry.key;
-        final day = entry.value;
-        await Future.delayed(Duration(milliseconds: i * 350));
-        try {
-          final resp = await secureHttpClient.get(
-            Uri.parse('https://api.jikan.moe/v4/schedules?filter=$day&limit=20'),
-            headers: {'User-Agent': 'AnimeWaifuApp/3.0'},
-          ).timeout(const Duration(seconds: 10));
-          if (resp.statusCode == 200) {
-            final data = jsonDecode(resp.body)['data'] as List? ?? [];
-            _schedule[day] = data.map((e) => Map<String, dynamic>.from(e as Map? ?? {})).toList();
-            if (mounted) setState(() {});
-          }
-        } catch (e) {
-          if (kDebugMode) AppLogger.debug('Auto', '[AnimeCalendar] _loadSchedule day fetch failed: $e');
-        }
-      });
-      await Future.wait(futures);
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AnimeCalendar] _loadSchedule failed: $e');
+      await Future.wait(<Future<void>>[
+        for (var i = 0; i < _days.length; i++)
+          _loadDay(i, _days[i], requestId),
+      ]);
+    } catch (e, st) {
+      AppLogger.warn(_tag, 'schedule load failed: $e', e, st);
     }
-    if (mounted) setState(() => _loading = false);
+    // A newer run (or a dispose) superseded this one — leave its state alone.
+    if (!mounted || requestId != _requestId) return;
+    setState(() => _loading = false);
+    // S5: the route transition already fades the whole page in, so a fade
+    // that started at mount would stack two fades. The controller stays at
+    // 0 while the skeleton is up and is only started here, i.e. once the
+    // schedule arrives (long after the route fade has completed) — so
+    // exactly one fade is ever on screen at a time, and the skeleton→content
+    // swap is the only other transition.
+    _entranceCtrl.forward(from: 0);
+  }
+
+  /// Fetches one weekday. [requestId] identifies the run this belongs to;
+  /// every await point re-checks it so cancelled/superseded work is dropped.
+  Future<void> _loadDay(int index, String day, int requestId) async {
+    await Future.delayed(Duration(milliseconds: index * 350));
+    if (_disposed || requestId != _requestId) return;
+    try {
+      final resp = await secureHttpClient
+          .get(
+            Uri.parse('https://api.jikan.moe/v4/schedules?filter=$day&limit=20'),
+            headers: const {'User-Agent': 'AnimeWaifuApp/3.0'},
+          )
+          .timeout(const Duration(seconds: 10));
+      // The page may have been disposed, or a refresh started, while this
+      // request was in flight.
+      if (_disposed || requestId != _requestId) return;
+      if (resp.statusCode == 200) {
+        final data = jsonDecode(resp.body)['data'] as List? ?? [];
+        _schedule[day] = data.map((e) => Map<String, dynamic>.from(e as Map? ?? {})).toList();
+        if (mounted) setState(() {});
+      }
+    } catch (e, st) {
+      AppLogger.error('Error in anime_calendar_page.dart', error: e, stackTrace: st);
+      if (kDebugMode) AppLogger.debug('Auto', '[AnimeCalendar] _loadSchedule day fetch failed: $e');
+    }
   }
 
   int get _totalAiring => _schedule.values.fold(0, (sum, list) => sum + list.length);
 
   @override
   Widget build(BuildContext context) {
-    final todayIndex = DateTime.now().weekday - 1;
+    final todayIndex = _todayIndex;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -87,9 +148,7 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
         opacity: 0.06,
         tint: const Color(0xFF060A14),
         child: SafeArea(
-          child: FadeTransition(
-            opacity: _fadeCtrl,
-            child: Column(children: [
+          child: Column(children: [
               // ── Header ──
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
@@ -103,11 +162,13 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
                   ),
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('ANIME CALENDAR', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
-                    Text('$_totalAiring anime airing this week', style: GoogleFonts.outfit(color: Colors.indigoAccent.withValues(alpha: 0.7), fontSize: 10)),
+                    Text(// TODO(i18n):
+'ANIME CALENDAR', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                    Text(// TODO(i18n):
+'$_totalAiring anime airing this week', style: GoogleFonts.outfit(color: Colors.indigoAccent.withValues(alpha: 0.7), fontSize: 10)),
                   ])),
                   GestureDetector(
-                    onTap: () { HapticFeedback.lightImpact(); _loadSchedule(); },
+                    onTap: () { HapticGate.run(HapticFeedback.lightImpact); _loadSchedule(); },
                     child: Container(
                       width: 36, height: 36,
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
@@ -118,7 +179,7 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
 
               // ── Day Tabs ──
               Padding(
-                padding: const EdgeInsets.fromLTRB(0, 12, 0, 0),
+                padding: const EdgeInsets.only(top: 12),
                 child: TabBar(
                   controller: _tabCtrl,
                   isScrollable: true,
@@ -127,9 +188,10 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
                   labelColor: Colors.white,
                   unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
                   labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 12),
-                  tabs: List.generate(7, (i) => Tab(
+                  tabs: List.generate(_days.length, (i) => Tab(
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text('${_dayEmojis[i]} ${_dayLabels[i]}'),
+                      Text(// TODO(i18n):
+'${_dayEmojis[i]} ${_dayLabels[i]}'),
                       if (i == todayIndex)
                         Container(
                           margin: const EdgeInsets.only(left: 4),
@@ -144,16 +206,47 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
               // ── Content ──
               Expanded(
                 child: _loading
-                  ? Center(child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-                      const CircularProgressIndicator(color: Colors.indigoAccent),
-                      const SizedBox(height: 12),
-                      Text('Loading schedule...', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12)),
-                    ]))
+                  ? _buildSkeleton()
                   : TabBarView(
                       controller: _tabCtrl,
                       children: _days.map((day) => _buildDayList(day)).toList(),
                     ),
               ),
+            ]),
+        ),
+      ),
+    );
+  }
+
+  /// Skeleton with the exact shape of a real tile (same list padding, tile
+  /// padding, 50×70 cover, three text rows and the trailing 32×32 badge) so
+  /// the layout does not jump when the schedule arrives.
+  Widget _buildSkeleton() {
+    return ListView.builder(
+      padding: const EdgeInsets.all(12),
+      itemCount: 6,
+      itemBuilder: (_, _) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: ShimmerLoading(
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            child: const Row(children: [
+              ShimmerBox(width: 50, height: 70, borderRadius: 10),
+              SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ShimmerBox(height: 13),
+                    SizedBox(height: 8),
+                    ShimmerBox(height: 12, width: 96),
+                    SizedBox(height: 8),
+                    ShimmerBox(height: 10, width: 150),
+                  ],
+                ),
+              ),
+              SizedBox(width: 8),
+              ShimmerBox(width: 32, height: 32, borderRadius: 8),
             ]),
           ),
         ),
@@ -165,11 +258,14 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
     final anime = _schedule[day] ?? [];
     if (anime.isEmpty) {
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text('📺', style: TextStyle(fontSize: 48)),
+        const Text(// TODO(i18n):
+'📺', style: TextStyle(fontSize: 48)),
         const SizedBox(height: 12),
-        Text('No anime scheduled', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 14)),
+        Text(// TODO(i18n):
+'No anime scheduled', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 14)),
         const SizedBox(height: 4),
-        Text('Check other days~', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
+        Text(// TODO(i18n):
+'Check other days~', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
       ]));
     }
 
@@ -184,11 +280,9 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
         final eps = a['episodes']?.toString() ?? '?';
         final genres = (a['genres'] as List?)?.map((g) => g['name']?.toString() ?? '').take(2).join(', ') ?? '';
 
-        return TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
-          duration: Duration(milliseconds: 300 + i * 50),
-          curve: Curves.easeOut,
-          builder: (_, val, child) => Opacity(opacity: val, child: Transform.translate(offset: Offset(0, 12 * (1 - val)), child: child)),
+        return _EntranceFade(
+          animation: _entranceCtrl,
+          index: i,
           child: Container(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(10),
@@ -222,7 +316,8 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
                     ),
                     const SizedBox(width: 6),
                   ],
-                  Text('$eps ep', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
+                  Text(// TODO(i18n):
+'$eps ep', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                 ]),
                 if (genres.isNotEmpty) ...[
                   const SizedBox(height: 2),
@@ -242,5 +337,79 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
   }
 }
 
+/// Staggered entrance for one schedule tile.
+///
+/// S2: the fade is a [FadeTransition] driven by a single state-level
+/// [AnimationController] (shared by every tile) instead of a per-item
+/// [TweenAnimationBuilder] wrapping an [Opacity] widget. That means one
+/// controller for the whole day instead of one per item, and the opacity is
+/// applied by the render layer instead of rebuilding the tile subtree on every
+/// frame. The staggered curve is built once per tile (not per build) so the
+/// [FadeTransition] never has to re-subscribe to its animation.
+class _EntranceFade extends StatefulWidget {
+  const _EntranceFade({
+    required this.animation,
+    required this.index,
+    required this.child,
+  });
 
+  final Animation<double> animation;
+  final int index;
+  final Widget child;
 
+  /// Items beyond this share the last slot, so a 20-item day still finishes
+  /// its stagger inside the controller duration.
+  static const int _slots = 10;
+
+  /// Share of the duration used by the stagger ramp; the remainder is the
+  /// per-item fade window.
+  static const double _spread = 0.55;
+
+  @override
+  State<_EntranceFade> createState() => _EntranceFadeState();
+}
+
+class _EntranceFadeState extends State<_EntranceFade> {
+  late Animation<double> _fade;
+  late Animation<Offset> _slide;
+
+  @override
+  void initState() {
+    super.initState();
+    _bindAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant _EntranceFade oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.index != widget.index ||
+        oldWidget.animation != widget.animation) {
+      _bindAnimation();
+    }
+  }
+
+  void _bindAnimation() {
+    final slot = widget.index.clamp(0, _EntranceFade._slots - 1);
+    final start = (slot / _EntranceFade._slots) * _EntranceFade._spread;
+    _fade = CurvedAnimation(
+      parent: widget.animation,
+      curve: Interval(
+        start,
+        start + (1 - _EntranceFade._spread),
+        curve: Curves.easeOut,
+      ),
+    );
+    _slide = Tween<Offset>(
+      begin: const Offset(0, 0.12),
+      end: Offset.zero,
+    ).animate(_fade);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _fade,
+      child: SlideTransition(position: _slide, child: widget.child),
+    );
+  }
+}

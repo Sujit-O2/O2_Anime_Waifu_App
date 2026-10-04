@@ -76,7 +76,7 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
         _isLoading = false;
         _isRefreshing = false;
       });
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error loading best records: $e');
       if (!mounted || generation != _loadGeneration) return;
       setState(() {

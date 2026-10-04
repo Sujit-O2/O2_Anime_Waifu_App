@@ -1,6 +1,7 @@
 import 'dart:convert';
+import 'package:equatable/equatable.dart';
 
-class CustomPersona {
+class CustomPersona extends Equatable {
   final String id;
   final String name;
   final String gender;
@@ -9,7 +10,7 @@ class CustomPersona {
   final String backstory;
   final String? avatarPath;
 
-  CustomPersona({
+  const CustomPersona({
     required this.id,
     required this.name,
     required this.gender,
@@ -67,4 +68,7 @@ class CustomPersona {
   String toJson() => json.encode(toMap());
 
   factory CustomPersona.fromJson(String source) => CustomPersona.fromMap(json.decode(source));
+
+  @override
+  List<Object?> get props => [id, name, gender, relationship, traits, backstory, avatarPath];
 }

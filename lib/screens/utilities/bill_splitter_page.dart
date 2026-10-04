@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class BillSplitterPage extends StatefulWidget {
@@ -52,7 +53,8 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('bill_splitter'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('bill_splitter'));
     _load();
   }
 
@@ -86,7 +88,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
           _people.add('You');
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[BillSplitter] _load failed: $e');
     }
 
@@ -111,7 +113,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
   }
 
   Future<void> _refresh() async {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     if (mounted) {
       setState(() {});
     }
@@ -130,7 +132,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
       return;
     }
 
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _people.add(name));
     _personCtrl.clear();
     _save();
@@ -142,7 +144,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
       return;
     }
     final removed = _people[index];
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _people.removeAt(index));
     _save();
     showUndoSnackbar(
@@ -178,7 +180,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
     }
 
     Share.share(buffer.toString());
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     showSuccessSnackbar(context, 'Split summary ready to share.');
   }
 
@@ -242,7 +244,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                       if (_total > 0)
                         IconButton(
                           onPressed: () {
-                            HapticFeedback.mediumImpact();
+                            HapticGate.run(HapticFeedback.mediumImpact);
                             setState(() {
                               _totalCtrl.clear();
                               _tipPct = 10;
@@ -502,7 +504,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                             fontWeight: FontWeight.w700,
                           ),
                           onSelected: (_) {
-                            HapticFeedback.selectionClick();
+                            HapticGate.run(HapticFeedback.selectionClick);
                             setState(() => _tipPct = value);
                             _save();
                           },
@@ -529,7 +531,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                       value: _includeTax,
                       activeColor: Colors.amberAccent,
                       onChanged: (value) {
-                        HapticFeedback.selectionClick();
+                        HapticGate.run(HapticFeedback.selectionClick);
                         setState(() => _includeTax = value);
                         _save();
                       },
@@ -605,7 +607,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                               (p) => p.toLowerCase() == name.toLowerCase()))
                           .map((name) => GestureDetector(
                                 onTap: () {
-                                  HapticFeedback.lightImpact();
+                                  HapticGate.run(HapticFeedback.lightImpact);
                                   setState(() => _people.add(name));
                                   _save();
                                   showSuccessSnackbar(context, '$name joined the split.');

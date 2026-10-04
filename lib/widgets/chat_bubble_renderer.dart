@@ -9,7 +9,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../core/providers/theme_provider.dart';
+import '../core/widgets/optimized_image.dart';
 import '../utils/highlight_text.dart';
+import '../utils/o2_haptics.dart';
+import 'chat/bubble_image_prefetch.dart';
+import 'chat/markdown_message_body.dart';
 
 String formatChatTime(DateTime? time) {
   if (time == null) return '';
@@ -43,6 +47,13 @@ class ChatBubbleRenderer extends StatelessWidget {
     required String? customPath,
   }) imageProviderFor;
 
+  /// L15 — retry affordance for a user message whose send failed.
+  ///
+  /// Shown only for `CONNECTION_SYNC_ERROR:` bubbles (the same convention the
+  /// error styling already uses) belonging to the user, i.e. exactly the
+  /// optimistic messages that never reached the server.
+  final ValueChanged<ChatMessage>? onRetryFailedMessage;
+
   const ChatBubbleRenderer({
     super.key,
     required this.msg,
@@ -60,6 +71,7 @@ class ChatBubbleRenderer extends StatelessWidget {
     required this.chatImageAsset,
     required this.effectiveChatCustomPath,
     required this.imageProviderFor,
+    this.onRetryFailedMessage,
   });
 
   @override
@@ -86,6 +98,44 @@ class ChatBubbleRenderer extends StatelessWidget {
       math.min(screenWidth * widthFactor, screenWidth * 0.78),
     );
 
+    // L22 — warm the images this bubble (and therefore the *next* AI bubble,
+    // which reuses the same avatar) is about to need. Fire-and-forget from
+    // build: it never blocks layout and never throws into the widget tree.
+    // See lib/widgets/chat/bubble_image_prefetch.dart for why there is no
+    // "next expression" lookup to do here.
+    final avatarProvider = imageProviderFor(
+      assetPath: chatImageAsset,
+      customPath: effectiveChatCustomPath,
+    );
+    final mediaQuery = MediaQuery.of(context);
+    final avatarDecodeWidth =
+        decodePixelsForSize(32, devicePixelRatio: mediaQuery.devicePixelRatio);
+    final prefetch = <BubbleImagePrefetch>[
+      BubbleImagePrefetch(
+        // Keyed on the resolved outfit rather than the message id: the avatar is
+        // shared by every AI bubble, so it is warmed exactly once per session.
+        key: 'avatar:$chatImageAsset|${effectiveChatCustomPath ?? ''}',
+        // Matches the widget's own `cacheWidth` (the framework wraps the
+        // provider in the same `ResizeImage`), so warming and painting share a
+        // single ImageCache entry instead of decoding the full-size source.
+        provider: ResizeImage(avatarProvider, width: avatarDecodeWidth),
+      ),
+      if (msg.imageUrl != null)
+        BubbleImagePrefetch(
+          key: 'attach-net:${msg.imageUrl}',
+          // Exactly the provider the bubble paints (`Image.network` below), so
+          // the warm entry *is* the entry the bubble resolves — scrolling a
+          // freshly appended attachment into view costs zero network.
+          provider: NetworkImage(msg.imageUrl!),
+        ),
+      if (msg.imagePath != null && msg.imagePath!.isNotEmpty)
+        BubbleImagePrefetch(
+          key: 'attach-file:${msg.imagePath}',
+          provider: FileImage(File(msg.imagePath!)),
+        ),
+    ];
+    precacheBubbleImages(context, prefetch);
+
     final radius = BorderRadius.only(
       topLeft: Radius.circular(style.cornerRadius),
       topRight: Radius.circular(style.cornerRadius),
@@ -99,6 +149,9 @@ class ChatBubbleRenderer extends StatelessWidget {
 
     final isError = msg.content.contains('CONNECTION_SYNC_ERROR');
     final scaffold = theme.scaffoldBackgroundColor;
+
+    // L15: only the *user's* failed send is retryable.
+    final showRetry = isError && isUser && onRetryFailedMessage != null;
 
     Color bubbleReadabilityColor() {
       Color tone;
@@ -166,24 +219,16 @@ class ChatBubbleRenderer extends StatelessWidget {
       shadows: [textShadow],
     );
 
-    final textWidget = chatSearchQuery.isNotEmpty && !isError
-        ? Text.rich(
-            TextSpan(
-              children: buildHighlightedSpans(
-                textContent,
-                chatSearchQuery,
-                baseStyle,
-                Colors.yellowAccent.withValues(alpha: 0.5),
-                context: context,
-              ),
-            ),
-            softWrap: true,
-          )
-        : Text(
-            textContent,
-            style: baseStyle,
-            softWrap: true,
-          );
+    final textWidget = _buildTextBody(
+      context: context,
+      isUser: isUser,
+      isError: isError,
+      isMultiSelectMode: isMultiSelectMode,
+      textContent: textContent,
+      baseStyle: baseStyle,
+      chatSearchQuery: chatSearchQuery,
+      highlightColor: Colors.yellowAccent.withValues(alpha: 0.5),
+    );
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,17 +243,55 @@ class ChatBubbleRenderer extends StatelessWidget {
                 const Icon(Icons.error_outline,
                     color: Colors.redAccent, size: 14),
                 const SizedBox(width: 6),
-                Text(
-                  'NEURAL_LINK_BROKEN',
-                  style: style.font(9, Colors.redAccent).copyWith(
-                        letterSpacing: 1.2,
-                        fontWeight: FontWeight.bold,
-                      ),
+                // Flexible so the badge ellipsizes instead of overflowing the
+                // bubble when the label meets a narrow bubble or a large text
+                // scale.
+                Flexible(
+                  child: Text(
+                    'NEURAL_LINK_BROKEN',
+                    overflow: TextOverflow.ellipsis,
+                    style: style.font(9, Colors.redAccent).copyWith(
+                          letterSpacing: 1.2,
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
                 ),
               ],
             ),
           ),
         textWidget,
+        if (showRetry)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Semantics(
+              button: true,
+              label: 'Retry sending this message',
+              child: GestureDetector(
+                onTap: () {
+                  O2Haptics.light(); // L19
+                  onRetryFailedMessage!(msg);
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.refresh_rounded,
+                        color: Colors.redAccent, size: 13),
+                    const SizedBox(width: 5),
+                    Text(
+                      'Tap to retry',
+                      style: style.font(9, Colors.redAccent).copyWith(
+                        letterSpacing: 0.8,
+                        fontWeight: FontWeight.w600,
+                        decoration: TextDecoration.underline,
+                        decorationColor:
+                            Colors.redAccent.withValues(alpha: 0.6),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         if (msg.imagePath != null && msg.imagePath!.isNotEmpty) ...[
           const SizedBox(height: 10),
           GestureDetector(
@@ -240,6 +323,12 @@ class ChatBubbleRenderer extends StatelessWidget {
                 width: 200,
                 height: 200,
                 fit: BoxFit.cover,
+                // AQ60: bound the decode so a 12MP camera photo does not
+                // allocate ~48MB for a 200pt bubble while scrolling.
+                cacheWidth: ImageDecodeBudget.tile(
+                    200, MediaQuery.devicePixelRatioOf(context)),
+                cacheHeight: ImageDecodeBudget.tile(
+                    200, MediaQuery.devicePixelRatioOf(context)),
                 errorBuilder: (_, _, _) => Container(
                   width: 200,
                   height: 60,
@@ -291,6 +380,8 @@ class ChatBubbleRenderer extends StatelessWidget {
                                 icon: Icon(Icons.download_rounded,
                                     color: colors.onSurface, size: 18),
                                 onPressed: () {
+                                  // L19: saving an attachment is a file write.
+                                  O2Haptics.light();
                                   onDownloadImage(msg.imageUrl!);
                                 },
                               ),
@@ -321,6 +412,11 @@ class ChatBubbleRenderer extends StatelessWidget {
                 width: 240,
                 height: 240,
                 fit: BoxFit.cover,
+                // AQ60: cap the decode at the rendered size.
+                cacheWidth: ImageDecodeBudget.tile(
+                    240, MediaQuery.devicePixelRatioOf(context)),
+                cacheHeight: ImageDecodeBudget.tile(
+                    240, MediaQuery.devicePixelRatioOf(context)),
                 loadingBuilder: (ctx, child, progress) {
                   if (progress == null) return child;
                   return SizedBox(
@@ -377,6 +473,7 @@ class ChatBubbleRenderer extends StatelessWidget {
             children: [
               GestureDetector(
                 onTap: () {
+                  O2Haptics.tap(); // L19: pin toggle is a selection.
                   onTogglePin(msg);
                 },
                 child: Icon(
@@ -392,6 +489,7 @@ class ChatBubbleRenderer extends StatelessWidget {
               const SizedBox(width: 8),
               GestureDetector(
                 onTap: () {
+                  O2Haptics.light(); // L19: opening the picker.
                   onShowReactionPicker(context, msg);
                 },
                 child: msg.reaction != null
@@ -686,11 +784,13 @@ class ChatBubbleRenderer extends StatelessWidget {
     Widget wrapWithSelection(Widget child) {
       return GestureDetector(
         onLongPress: () {
+          O2Haptics.light(); // L19: entering multi-select is a mode switch.
           onEnterMultiSelectMode();
           onToggleMessageSelection(msg.id);
         },
         onTap: isMultiSelectMode
             ? () {
+                O2Haptics.tap(); // L19: selecting/deselecting a message.
                 onToggleMessageSelection(msg.id);
               }
             : null,
@@ -748,9 +848,14 @@ class ChatBubbleRenderer extends StatelessWidget {
                     ),
                     child: ClipOval(
                       child: Image(
-                        image: imageProviderFor(
-                          assetPath: chatImageAsset,
-                          customPath: effectiveChatCustomPath,
+                        // L4/L22: decode the 32pt avatar at device resolution
+                        // instead of the full-size source image. (The bare
+                        // `Image` widget takes no cacheWidth — only the
+                        // file/asset/network constructors do — so the provider
+                        // is wrapped explicitly.)
+                        image: ResizeImage(
+                          avatarProvider,
+                          width: avatarDecodeWidth,
                         ),
                         width: 32,
                         height: 32,
@@ -817,5 +922,77 @@ class ChatBubbleRenderer extends StatelessWidget {
         ],
       ),
     ));
+  }
+
+  /// L12/L14 — the bubble body.
+  ///
+  /// Three paths, cheapest first:
+  ///  1. **markdown** — AI replies that [looksLikeMarkdown], rendered by
+  ///     [MarkdownMessageBody] with a themed `MarkdownStyleSheet`;
+  ///  2. **plain selectable** — `SelectableText` / `SelectableText.rich` so users
+  ///     can copy a reply (the search-highlight span path keeps working: it only
+  ///     builds a `TextSpan`, which `SelectableText.rich` consumes unchanged);
+  ///  3. **plain non-interactive** — while multi-select mode is active.
+  ///
+  /// Why selection is disabled in multi-select mode: `SelectableText` installs
+  /// its own tap recogniser, which wins the gesture arena over the bubble's
+  /// `GestureDetector.onTap` (used to toggle the message selection). Leaving it
+  /// enabled would make taps on a bubble do nothing in the multi-select bar.
+  /// Same reasoning for markdown: `Markdown(selectable: false)` renders plain
+  /// text nodes with no selection gestures, so long-press still reaches the
+  /// bubble.
+  ///
+  /// Trade-off (unavoidable when text becomes selectable): a long press that
+  /// *lands on the text* now starts a text selection instead of entering
+  /// multi-select mode. Multi-select is still one long press away on the bubble
+  /// padding, avatar, timestamp and reaction row.
+  Widget _buildTextBody({
+    required BuildContext context,
+    required bool isUser,
+    required bool isError,
+    required bool isMultiSelectMode,
+    required String textContent,
+    required TextStyle baseStyle,
+    required String chatSearchQuery,
+    required Color highlightColor,
+  }) {
+    // Error bodies are engine-generated notices, never user markdown, and they
+    // must stay plain so the prefix-stripped text reads as one sentence.
+    if (isError) {
+      return Text(textContent, style: baseStyle, softWrap: true);
+    }
+
+    if (isMultiSelectMode) {
+      return Text(textContent, style: baseStyle, softWrap: true);
+    }
+
+    // Markdown only for the waifu's side of the conversation, and never while a
+    // search highlight is active — the highlighter works on a single flat span
+    // tree and markdown would reinterpret the injected `**`/backticks.
+    if (!isUser && chatSearchQuery.isEmpty && looksLikeMarkdown(textContent)) {
+      return MarkdownMessageBody(
+        data: textContent,
+        fontSize: baseStyle.fontSize ?? 14,
+        textColor: baseStyle.color ?? Theme.of(context).colorScheme.onSurface,
+        selectable: true,
+      );
+    }
+
+    if (chatSearchQuery.isNotEmpty) {
+      return SelectableText.rich(
+        TextSpan(
+          children: buildHighlightedSpans(
+            textContent,
+            chatSearchQuery,
+            baseStyle,
+            highlightColor,
+            context: context,
+          ),
+        ),
+        style: baseStyle,
+      );
+    }
+
+    return SelectableText(textContent, style: baseStyle);
   }
 }

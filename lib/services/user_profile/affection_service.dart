@@ -40,11 +40,13 @@ int get points => _affectionPoints;
 
   AffectionService._internal() {
     try {
-      _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
+      _authSubscription = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.authStateChanges().listen((user) {
         unawaited(_enqueue(() => _reloadForUser(user)));
       });
-      unawaited(_enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser)));
-    } catch (_) {
+      unawaited(_enqueue(() => _reloadForUser(// TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser)));
+    } catch (_, st) {
       // Firebase not available (e.g. in tests) — run without auth sync
     }
   }
@@ -218,7 +220,8 @@ int get points => _affectionPoints;
       );
 
       String? uid;
-      try { uid = FirebaseAuth.instance.currentUser?.uid; } catch (e, st) { AppLogger.warn('AffectionService', 'Caught: $e', e, st); }
+      try { uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid; } catch (e, st) { AppLogger.warn('AffectionService', 'Caught: $e', e, st); }
       await _writeLocalSnapshot(prefs, uid, snapshot);
 
       try {
@@ -226,7 +229,7 @@ int get points => _affectionPoints;
           await _pushSnapshot(snapshot);
         }
       } catch (e, st) { AppLogger.warn('AffectionService', 'Caught: $e', e, st); }
-    } catch (_) {
+    } catch (_, st) {
       // Save failed — in-memory state is still updated
     }
   }

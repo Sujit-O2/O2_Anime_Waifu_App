@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'dart:ui';
@@ -85,14 +86,16 @@ class _LoginScreenState extends State<LoginScreen>
     _setLoading(true);
     try {
       if (_isSignUp) {
-        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        await // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.createUserWithEmailAndPassword(
             email: email, password: pass);
       } else {
-        await FirebaseAuth.instance.signInWithEmailAndPassword(
+        await // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.signInWithEmailAndPassword(
             email: email, password: pass);
       }
       if (mounted) widget.onDone?.call();
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException catch (e, st) {
       if (!mounted) return;
       String msg = e.message ?? 'Authentication failed.';
       if (e.code == 'weak-password') msg = 'Password is too weak (min 6 chars).';
@@ -102,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen>
       if (e.code == 'invalid-email') msg = 'Invalid email address.';
       if (e.code == 'network-request-failed') msg = 'No internet connection.';
       setState(() => _error = msg);
-    } catch (_) {
+    } catch (_, st) {
       if (mounted) setState(() => _error = 'Something went wrong. Try again.');
     } finally {
       _setLoading(false);
@@ -117,17 +120,18 @@ class _LoginScreenState extends State<LoginScreen>
     }
     _setLoading(true);
     try {
-      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      await // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.sendPasswordResetEmail(email: email);
       if (mounted) {
         setState(() => _error = null);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Reset email sent!', style: GoogleFonts.outfit()),
+          content: Text('Reset email sent!' /* TODO(i18n): extract string */, style: GoogleFonts.outfit()),
           backgroundColor: Colors.green.shade700,
         ));
       }
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException catch (e, st) {
       if (mounted) setState(() => _error = e.message ?? 'Reset failed.');
-    } catch (_) {
+    } catch (_, st) {
       if (mounted) setState(() => _error = 'Unexpected error.');
     } finally {
       _setLoading(false);
@@ -246,7 +250,7 @@ class _LoginScreenState extends State<LoginScreen>
                                       ),
                                     ),
                                     const SizedBox(width: 6),
-                                    Text('NEURAL CORE ONLINE',
+                                    Text('NEURAL CORE ONLINE' /* TODO(i18n): extract string */,
                                         style: GoogleFonts.jetBrainsMono(
                                           color: Colors.white.withValues(alpha: 0.6),
                                           fontSize: 9,
@@ -270,7 +274,7 @@ class _LoginScreenState extends State<LoginScreen>
                                 colors: [tokens.glowColor, const Color(0xFFFF6BA8), tokens.tertiary],
                               ).createShader(b),
                               child: Text(
-                                '02',
+                                '02' /* TODO(i18n): extract string */,
                                 style: GoogleFonts.outfit(
                                   color: Colors.white,
                                   fontSize: 64,
@@ -283,7 +287,7 @@ class _LoginScreenState extends State<LoginScreen>
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'O2-WAIFU',
+                            'O2-WAIFU' /* TODO(i18n): extract string */,
                             style: GoogleFonts.jetBrainsMono(
                               color: Colors.white.withValues(alpha: 0.3),
                               fontSize: 11,
@@ -480,7 +484,7 @@ class _LoginScreenState extends State<LoginScreen>
                       onTap: _resetPassword,
                       child: Padding(
                         padding: const EdgeInsets.only(top: 8),
-                        child: Text('Forgot password?',
+                        child: Text('Forgot password?' /* TODO(i18n): extract string */,
                             style: GoogleFonts.outfit(
                               color: tokens.glowColor.withValues(alpha: 0.7),
                               fontSize: 12,
@@ -535,7 +539,7 @@ class _LoginScreenState extends State<LoginScreen>
 
                 const SizedBox(height: 20),
                 Center(
-                  child: Text('${sl<AppConfig>().appVersion} · Zero Two',
+                  child: Text('${sl<AppConfig>().appVersion} · Zero Two' /* TODO(i18n): extract string */,
                       style: GoogleFonts.jetBrainsMono(
                         color: Colors.white.withValues(alpha: 0.12),
                         fontSize: 9,

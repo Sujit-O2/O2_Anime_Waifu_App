@@ -7,6 +7,7 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 import 'package:anime_waifu/services/smart_features/voice_automation_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class VoiceAutomationPage extends StatefulWidget {
   const VoiceAutomationPage({super.key});
@@ -35,7 +36,8 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('voice_automation'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('voice_automation'));
     _pulseCtrl =
         AnimationController(vsync: this, duration: const Duration(seconds: 2))
           ..repeat(reverse: true);
@@ -91,7 +93,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
   }
 
   Future<void> _toggleListening() async {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     if (_isListening) {
       _speech.stop();
       setState(() => _isListening = false);
@@ -148,7 +150,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
   Future<void> _submitTextInput() async {
     final text = _textCtrl.text.trim();
     if (text.isEmpty) return;
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     _textCtrl.clear();
     await _processCommand(text);
   }
@@ -218,6 +220,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
                     onPressed: () => Navigator.pop(context),
                   ),
                   const Spacer(),
+                  // TODO(i18n): wrap with AppLocalizations
                   Text('VOICE AUTOMATION',
                       style: GoogleFonts.outfit(
                           color: Colors.white,
@@ -271,7 +274,8 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Center(
-            child: Text('Tap a command or use voice input',
+            child: // TODO(i18n): wrap with AppLocalizations
+ Text('Tap a command or use voice input',
                 style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
           ),
@@ -291,7 +295,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
               final color = _getCommandColor(cmd);
               return GestureDetector(
                 onTap: () {
-                  HapticFeedback.selectionClick();
+                  HapticGate.run(HapticFeedback.selectionClick);
                   final examples =
                       (cmd['examples'] as List?)?.first?.toString() ?? '';
                   if (examples.isNotEmpty) {
@@ -349,6 +353,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // TODO(i18n): wrap with AppLocalizations
                 Text('QUICK EXAMPLES',
                     style: GoogleFonts.outfit(
                         color: const Color(0xFF00BCD4),
@@ -404,10 +409,12 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
                 const Icon(Icons.history_rounded,
                     color: Colors.white12, size: 64),
                 const SizedBox(height: 12),
+                // TODO(i18n): wrap with AppLocalizations
                 Text('No commands yet',
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.38), fontSize: 16)),
                 const SizedBox(height: 4),
+                // TODO(i18n): wrap with AppLocalizations
                 Text('Your voice commands will appear here',
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),

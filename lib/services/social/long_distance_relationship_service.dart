@@ -323,7 +323,7 @@ Partner 2: $timezone2
         'completedDates': _completedDates,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[LDRTools] Save error: $e');
     }
   }
@@ -353,7 +353,7 @@ Partner 2: $timezone2
         _totalDates = data['totalDates'] as int;
         _completedDates = data['completedDates'] as int;
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[LDRTools] Load error: $e');
     }
   }

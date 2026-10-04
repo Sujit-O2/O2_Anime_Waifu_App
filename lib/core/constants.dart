@@ -9,22 +9,47 @@ export 'prefs_keys.dart';
 export 'api_config.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
-// APP LIMITS & THRESHOLDS
+// APP LIMITS & THRESHOLDS (AL4: every public member documented; AL29: magic
+// numbers carry their derivation so tuning is deliberate, not guesswork)
 // ═══════════════════════════════════════════════════════════════════════════
 
+/// Process-wide caps, thresholds, and cadences shared by all features.
 class AppLimits {
+  /// Maximum conversation messages retained in memory per chat (50 keeps
+  /// prompt assembly under ~8k tokens for the default persona + history).
   static const int maxConversationMessages = 50;
+
+  /// Messages forwarded to the LLM per request (20 balances context quality
+  /// against per-call cost/latency on mobile networks).
   static const int maxPayloadMessages = 20;
+
+  /// Short-term memory messages scanned for fact extraction (15 covers a
+  /// typical back-and-forth without re-reading the whole session).
   static const int maxMemoryMessages = 15;
+
+  /// Scheduled-message cache ceiling (1000 entries ≈ days of reminders;
+  /// evicted FIFO to bound sqflite growth).
   static const int maxScheduledMsgCacheSize = 1000;
 
+  /// First achievement tier (points).
   static const int achievement100Points = 100;
+
+  /// Mid achievement tier (points).
   static const int achievement500Points = 500;
+
+  /// Top achievement tier (points).
   static const int achievement1000Points = 1000;
+
+  /// Score equality tolerance (points) absorbing float rounding in streak
+  /// multipliers before comparing against tiers.
   static const int achievementPointTolerance = 5;
 
+  /// Minimum gap between wake-word detections (4s) — suppresses double
+  /// triggers from echo/reverb while staying responsive.
   static const Duration wakeDetectCooldown = Duration(seconds: 4);
 
+  /// Proactive-engagement jitter schedule (seconds: 45m, 90m, 3h, 5h, 8h).
+  /// Randomized slot picked per day so check-ins feel organic, not cron-like.
   static const List<int> proactiveRandomIntervals = [
     2700, 5400, 10800, 18000, 28800,
   ];

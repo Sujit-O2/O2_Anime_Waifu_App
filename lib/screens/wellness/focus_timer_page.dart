@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/utils/persistent_timer_state.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class FocusTimerPage extends StatefulWidget {
   const FocusTimerPage({super.key});
@@ -95,7 +96,7 @@ class _FocusTimerPageState extends State<FocusTimerPage>
         setState(() => _currentSeconds--);
         _persistState();
       } else if (_currentSeconds <= 0) {
-        HapticFeedback.heavyImpact();
+        HapticGate.run(HapticFeedback.heavyImpact);
         if (_isFocus) {
           setState(() {
             _sessions++;

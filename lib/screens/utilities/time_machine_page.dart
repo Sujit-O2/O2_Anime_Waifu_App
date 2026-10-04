@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
@@ -67,7 +68,8 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('time_machine'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('time_machine'));
     _loadForDate(_selectedDate);
   }
 
@@ -84,7 +86,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
                     MapEntry(key.toString(), value),
               ))
           .toList();
-    } catch (_) {
+    } catch (_, st) {
       return <Map<String, dynamic>>[];
     }
   }

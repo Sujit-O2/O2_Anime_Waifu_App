@@ -6,6 +6,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/services/games_gamification/game_sounds_service.dart';
 import 'package:anime_waifu/widgets/chat/reaction_emoji_picker.dart';
+import 'package:anime_waifu/core/widgets/optimized_image.dart';
 
 class EnhancedChatBubble extends StatelessWidget {
   final ChatMessage message;
@@ -42,12 +43,12 @@ class EnhancedChatBubble extends StatelessWidget {
           Flexible(
             child: GestureDetector(
               onTap: () {
-                GameSoundsService.instance.playTap();
+GameSoundsService.instance.playTap();
               },
               onLongPress: isOutgoing
                   ? null
                   : () {
-                      GameSoundsService.instance.playReveal();
+GameSoundsService.instance.playReveal();
                       _showReactions(context, message.id);
                     },
               child: Column(
@@ -111,7 +112,10 @@ class EnhancedChatBubble extends StatelessWidget {
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(12),
                                 child: Image.network(message.imageUrl!,
-                                    height: 180, fit: BoxFit.cover),
+                                    height: 180, fit: BoxFit.cover,
+                                    // AQ58: bound the decode to the rendered height.
+                                    cacheHeight: ImageDecodeBudget.tile(
+                                        180, MediaQuery.devicePixelRatioOf(context))),
                               ),
                             ],
                           ],
@@ -154,7 +158,7 @@ class EnhancedChatBubble extends StatelessWidget {
       backgroundColor: Colors.transparent,
       builder: (_) => ReactionEmojiPicker(
         onSelected: (emoji) {
-          GameSoundsService.instance.playTap();
+GameSoundsService.instance.playTap();
           Navigator.pop(context);
         },
         onClose: () => Navigator.pop(context),

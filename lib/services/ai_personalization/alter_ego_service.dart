@@ -18,7 +18,7 @@ class AlterEgoService {
 
   /// Private constructor starts async load without awaiting (Dart constructors
   /// cannot be async). Callers that need guaranteed state must `await
-  /// AlterEgoService.instance.ready` before reading [currentMode]/[isAutoMode].
+  ///AlterEgoService.instance.ready` before reading [currentMode]/[isAutoMode].
   /// The [ready] future completes once [_load] finishes (#162).
   AlterEgoService._() { _ready = _load(); }
 

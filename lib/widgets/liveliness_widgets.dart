@@ -1,10 +1,10 @@
-import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// EmotionBubbleTheme
@@ -568,7 +568,7 @@ class ParticleOverlayState extends State<ParticleOverlay>
       _isAnimating = true;
       _ctrl.repeat();
     }
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
   }
 
   static List<String> _emojisFor(String emotion) {
@@ -631,14 +631,20 @@ class ParticleOverlayState extends State<ParticleOverlay>
       child: IgnorePointer(
         child: Stack(
           children: _particles.map((p) {
+            // AQ70: each particle gets its own RepaintBoundary and a cached
+            // TextStyle. Previously every particle rebuilt its TextStyle and
+            // dirtied the shared overlay layer, so one moving emoji repainted
+            // all of them.
             return Positioned(
               left: p.x * size.width - p.size / 2,
               top: p.y * size.height - p.size / 2,
-              child: Opacity(
-                opacity: p.opacity.clamp(0.0, 1.0),
-                child: Transform.rotate(
-                  angle: p.rotation,
-                  child: Text(p.emoji, style: TextStyle(fontSize: p.size)),
+              child: RepaintBoundary(
+                child: Opacity(
+                  opacity: p.opacity.clamp(0.0, 1.0),
+                  child: Transform.rotate(
+                    angle: p.rotation,
+                    child: Text(p.emoji, style: _styleFor(p.size)),
+                  ),
                 ),
               ),
             );
@@ -646,6 +652,17 @@ class ParticleOverlayState extends State<ParticleOverlay>
         ),
       ),
     );
+  }
+
+  /// Memoised emoji styles keyed by font size (AQ70).
+  ///
+  /// `TextStyle` equality is structural, so identical sizes share one instance
+  /// and the [Text] element can skip relayout when only the transform changes.
+  final Map<int, TextStyle> _styleCache = {};
+
+  TextStyle _styleFor(double size) {
+    final key = size.round();
+    return _styleCache.putIfAbsent(key, () => TextStyle(fontSize: size));
   }
 }
 
@@ -666,7 +683,7 @@ class EnhancedTypingIndicator extends StatefulWidget {
 
 class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
     with TickerProviderStateMixin {
-  late final List<AnimationController> _dotCtrls;
+  late final AnimationController _syncCtrl;
   late final List<Animation<double>> _dotAnims;
   late AnimationController _blushCtrl;
   late Animation<double> _blushAnim;
@@ -707,48 +724,35 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
   void initState() {
     super.initState();
     final speed = _speedMs(widget.moodLabel);
-    _dotCtrls = List.generate(
-        3,
-        (i) => AnimationController(
-              vsync: this,
-              duration: Duration(milliseconds: speed),
-            ));
-    _dotAnims = _dotCtrls
-        .map((c) => Tween<double>(begin: 0, end: -8)
-            .animate(CurvedAnimation(parent: c, curve: Curves.easeInOut)))
-        .toList();
+    // L20: Single staggered controller
+    _syncCtrl = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: speed * 3),
+    )..repeat();
+    
+    _dotAnims = List.generate(3, (i) {
+      final start = (i * 0.2);
+      final end = start + 0.6;
+      return TweenSequence<double>([
+        TweenSequenceItem(tween: Tween(begin: 0.0, end: -8.0).chain(CurveTween(curve: Curves.easeOut)), weight: 50),
+        TweenSequenceItem(tween: Tween(begin: -8.0, end: 0.0).chain(CurveTween(curve: Curves.easeIn)), weight: 50),
+      ]).animate(CurvedAnimation(
+        parent: _syncCtrl,
+        curve: Interval(start, end.clamp(0.0, 1.0)),
+      ));
+    });
+
     _blushCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..repeat(reverse: true);
     _blushAnim = Tween<double>(begin: 0.3, end: 0.7).animate(
         CurvedAnimation(parent: _blushCtrl, curve: Curves.easeInOutSine));
-    _startBounce();
-  }
-
-  Timer? _bounceTimer;
-
-  void _startBounce() {
-    final speed = _speedMs(widget.moodLabel);
-    _bounceTimer = Timer.periodic(Duration(milliseconds: speed + 100), (timer) async {
-      if (!mounted) { timer.cancel(); return; }
-      for (int i = 0; i < 3; i++) {
-        if (!mounted) { timer.cancel(); return; }
-        unawaited(_dotCtrls[i].forward().then((_) {
-          if (mounted) _dotCtrls[i].reverse();
-        }));
-        await Future.delayed(Duration(milliseconds: (speed * 0.6).round()));
-        if (!mounted) { timer.cancel(); return; }
-      }
-    });
   }
 
   @override
   void dispose() {
-    _bounceTimer?.cancel();
-    for (final c in _dotCtrls) {
-      c.dispose();
-    }
+    _syncCtrl.dispose();
     _blushCtrl.dispose();
     super.dispose();
   }
@@ -976,7 +980,7 @@ class _MessageReactionBarState extends State<MessageReactionBar>
             final scale = Curves.elasticOut.transform(progress);
             return GestureDetector(
               onTap: () {
-                HapticFeedback.mediumImpact();
+                HapticGate.run(HapticFeedback.mediumImpact);
                 widget.onReact(emoji);
                 if (!mounted) return;
                 Navigator.pop(context);
@@ -1035,7 +1039,7 @@ class _SurpriseMeButtonState extends State<SurpriseMeButton>
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return GestureDetector(
       onTap: () {
-        HapticFeedback.mediumImpact();
+        HapticGate.run(HapticFeedback.mediumImpact);
         widget.onPressed();
       },
       child: AnimatedBuilder(
@@ -1158,7 +1162,7 @@ class _EmotionStickerBarState extends State<EmotionStickerBar>
                   child: _StickerChip(
                     label: s,
                     onTap: () {
-                      HapticFeedback.lightImpact();
+                      HapticGate.run(HapticFeedback.lightImpact);
                       widget.onSend(s);
                     },
                   ),

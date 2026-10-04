@@ -97,7 +97,7 @@ class TournamentManagementSystem {
       tournament.status = 'ongoing';
       
       // 🎮 SOUND: Tournament begins!
-      await GameSoundsService.instance.playTournamentStart();
+      awaitGameSoundsService.instance.playTournamentStart();
       
       // Generate bracket
       final bracket = _generateBracket(tournament);
@@ -138,7 +138,7 @@ class TournamentManagementSystem {
     loser.losses++;
 
     // 🎮 SOUND: Tournament match won!
-    await GameSoundsService.instance.playTournamentWin();
+    awaitGameSoundsService.instance.playTournamentWin();
 
     // Record match
     final match = TournamentMatch(
@@ -163,7 +163,7 @@ class TournamentManagementSystem {
       tournament.winner = winner.userName;
       
       // 🎮 SOUND: Tournament champion - ultimate victory!
-      await GameSoundsService.instance.playTournamentChampion();
+      awaitGameSoundsService.instance.playTournamentChampion();
       
       // Distribute prizes
       await _distributePrizes(tournament);

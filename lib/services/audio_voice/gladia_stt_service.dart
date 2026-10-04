@@ -159,7 +159,7 @@ class GladiaSttService {
       });
 
       return true;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Start error: $e');
       listening = false;
       _starting = false;
@@ -208,7 +208,7 @@ class GladiaSttService {
     } on TimeoutException {
       if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Session init timed out');
       return null;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Session init error: $e');
       return null;
     }
@@ -249,7 +249,7 @@ class GladiaSttService {
           }));
           bytesSent = length;
         }
-      } catch (e) {
+      } catch (e, st) {
         // File might be locked by recorder — just retry next cycle
       }
     });
@@ -299,7 +299,7 @@ class GladiaSttService {
         if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Server error: $errorMsg');
         if (onError != null) onError!('gladia_server_error: $errorMsg');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Parse error: $e');
     }
   }
@@ -315,14 +315,14 @@ class GladiaSttService {
     try {
       _ws?.sink.add(jsonEncode({'type': 'stop_recording'}));
       // Give server a moment to send final transcript          await Future.delayed(const Duration(milliseconds: 500));
-        } catch (e) {
+        } catch (e, st) {
           if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] stop signal failed: $e');
         }
 
     // Stop recording
     try {
       await _recorder.stop();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Recorder stop error: $e');
     }
 
@@ -340,7 +340,7 @@ class GladiaSttService {
     _wsSub = null;
     try {
       _ws?.sink.close();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] finalize ws close failed: $e');
     }
     _ws = null;
@@ -367,14 +367,14 @@ class GladiaSttService {
 
     try {
       _ws?.sink.close();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] cancel ws close failed: $e');
     }
     _ws = null;
 
     try {
       if (listening) await _recorder.stop();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] cancel recorder stop failed: $e');
     }
 
@@ -404,7 +404,7 @@ class GladiaSttService {
       try {
         final f = File(path);
         if (await f.exists()) await f.delete();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] _deleteFile failed: $e');
       }
     }();

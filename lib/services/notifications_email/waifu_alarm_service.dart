@@ -59,7 +59,7 @@ class WaifuAlarmService {
       final hhmm =
           '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
       return "⏰ Alarm set for **$hhmm**! I'll wake you up then, darling~ 💕";
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Alarm error: $e');
       return "❌ Couldn't set the alarm. Make sure you allowed the app to schedule alarms in settings.";
     }
@@ -81,7 +81,7 @@ class WaifuAlarmService {
         flags: <int>[268435456], // FLAG_ACTIVITY_NEW_TASK
       );
       await intent.launch();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error launching app from alarm: $e');
     }
   }

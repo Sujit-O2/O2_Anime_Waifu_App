@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -31,6 +32,13 @@ class PressableScale extends StatefulWidget {
   /// Whether to trigger haptic feedback on press. Default: false
   final bool hapticFeedback;
 
+  /// Screen-reader label for the pressable (AL14). When null, semantics
+  /// are inherited from the child.
+  final String? semanticLabel;
+
+  /// Caller-owned focus node for keyboard navigation (AL13).
+  final FocusNode? focusNode;
+
   const PressableScale({
     super.key,
     required this.child,
@@ -39,6 +47,8 @@ class PressableScale extends StatefulWidget {
     this.pressedScale = 0.96,
     this.animationDuration = const Duration(milliseconds: 100),
     this.hapticFeedback = false,
+    this.semanticLabel,
+    this.focusNode,
   });
 
   @override
@@ -47,11 +57,22 @@ class PressableScale extends StatefulWidget {
 
 class _PressableScaleState extends State<PressableScale> {
   bool _isPressed = false;
+  FocusNode? _ownedNode;
+
+  FocusNode get _node => widget.focusNode ?? (_ownedNode ??= FocusNode());
+
+  @override
+  void dispose() {
+    _ownedNode?.dispose();
+    _ownedNode = null;
+    super.dispose();
+  }
 
   void _onTapDown(TapDownDetails details) {
     setState(() => _isPressed = true);
     if (widget.hapticFeedback) {
-      HapticFeedback.lightImpact();
+      // AL23: haptic honors the user preference via HapticGate.
+      HapticGate.run(HapticFeedback.lightImpact);
     }
   }
 
@@ -66,7 +87,7 @@ class _PressableScaleState extends State<PressableScale> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final Widget tappable = GestureDetector(
       onTapDown: widget.onTap != null ? _onTapDown : null,
       onTapUp: widget.onTap != null ? _onTapUp : null,
       onTapCancel: widget.onTap != null ? _onTapCancel : null,
@@ -80,6 +101,27 @@ class _PressableScaleState extends State<PressableScale> {
           duration: widget.animationDuration,
           child: widget.child,
         ),
+      ),
+    );
+    // AL13: keyboard-focusable with Enter/Space activation.
+    // AL14: exposes button semantics with the provided label.
+    return Semantics(
+      button: widget.onTap != null,
+      enabled: widget.onTap != null,
+      label: widget.semanticLabel,
+      child: Focus(
+        focusNode: _node,
+        onKeyEvent: (node, event) {
+          if (widget.onTap == null) return KeyEventResult.ignored;
+          if (event is KeyDownEvent &&
+              (event.logicalKey == LogicalKeyboardKey.enter ||
+                  event.logicalKey == LogicalKeyboardKey.space)) {
+            widget.onTap!();
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: tappable,
       ),
     );
   }

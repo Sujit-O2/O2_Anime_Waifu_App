@@ -8,15 +8,20 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class JournalingAssistantPage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const JournalingAssistantPage({super.key});
   @override
   State<JournalingAssistantPage> createState() => _JournalingAssistantPageState();
 }
 
 class _JournalingAssistantPageState extends State<JournalingAssistantPage> with TickerProviderStateMixin {
+  // TODO: Ensure TextEditingController is disposed
+
   final _entryCtrl = TextEditingController();
   List<Map<String, dynamic>> _entries = [];
   String _selectedMood = '';
@@ -62,7 +67,8 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
       _entries = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
       _entries.sort((a, b) => (b['time'] as int).compareTo(a['time'] as int));
       _calculateStreak();
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[Journaling] _loadEntries failed: $e');
     }
     if (mounted) setState(() {});
@@ -87,7 +93,7 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
 
   Future<void> _saveEntry() async {
     if (_entryCtrl.text.trim().isEmpty || _selectedMood.isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
 
     final entry = {
       'text': _entryCtrl.text.trim(),
@@ -156,8 +162,8 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
           const SizedBox(width: 8),
           Icon(Icons.auto_stories, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          Text(
-            'Journal Assistant',
+          // TODO(i18n): Journal Assistant
+      Text('Journal Assistant',
             style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800),
           ),
         ],
@@ -238,8 +244,8 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
                       Text(entry['mood'] ?? '', style: const TextStyle(fontSize: 20)),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
-                          '${time.day}/${time.month}/${time.year} • ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+                        child: // TODO(i18n): ${time.day}/${time.month}/${time.year} • ${time.hour.toString().padLeft(2, 
+      Text('${time.day}/${time.month}/${time.year} • ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
                           style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11),
                         ),
                       ),
@@ -285,9 +291,11 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
                 ],
               ),
               const SizedBox(height: 12),
-              Text('No entries yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
+              // TODO(i18n): No entries yet
+      Text('No entries yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
-              Text('Start journaling to build your streak!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+              // TODO(i18n): Start journaling to build your streak!
+      Text('Start journaling to build your streak!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
             ],
           ),
         );

@@ -36,7 +36,8 @@ class _ThoughtToTextPageState extends State<ThoughtToTextPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('thought_to_text'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('thought_to_text'));
     _loadHistory();
   }
 

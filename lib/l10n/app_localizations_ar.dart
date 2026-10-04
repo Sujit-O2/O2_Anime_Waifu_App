@@ -295,4 +295,185 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backOnline => 'تم استعادة الاتصال ✨';
+
+  @override
+  String get aiFeedbackThinking => '…أفكر';
+
+  @override
+  String get aiFeedbackListening => '…أستمع';
+
+  @override
+  String get aiFeedbackGenerating => '…جارٍ التوليد';
+
+  @override
+  String get aiFeedbackNoResults => 'لا نتائج — جرّب بحثًا مختلفًا';
+
+  @override
+  String get aiFeedbackSearchHint => 'جرّب \"مطعم الأحد الماضي\"';
+
+  @override
+  String get aiFeedbackShared => 'تمت المشاركة';
+
+  @override
+  String get aiFeedbackDraftRestored => 'تمت استعادة المسودة';
+
+  @override
+  String get aiFeedbackLoadFailed => 'حدث خطأ — اسحب لإعادة المحاولة';
+
+  @override
+  String get gamesTitle => 'منطقة الألعاب';
+
+  @override
+  String get gamesArcadeMood => 'مزاج الأركيد';
+
+  @override
+  String get gamesHubTitle => 'مركز الألعاب';
+
+  @override
+  String get gamesHubDesc =>
+      'تنقّل بين أوضاع السرعة والألغاز والاختبارات مع أجواء الأركيد.';
+
+  @override
+  String get gamesCategories => 'فئات الألعاب';
+
+  @override
+  String get gamesSearchHint => 'ابحث في الألعاب...';
+
+  @override
+  String get gamesSortLabel => 'ترتيب';
+
+  @override
+  String get gamesSortLevel => 'أعلى مستوى';
+
+  @override
+  String get gamesSortPlayed => 'الأكثر لعبًا';
+
+  @override
+  String get gamesSortName => 'الاسم';
+
+  @override
+  String get gamesQuickPlay => 'لعب سريع';
+
+  @override
+  String get gamesNew => 'جديد';
+
+  @override
+  String get gamesUpdated => 'محدّث';
+
+  @override
+  String get gamesOffline => 'دون اتصال';
+
+  @override
+  String get gamesLoadFailed => 'تعذّر تحميل إحصائياتك';
+
+  @override
+  String get gamesCatAll => 'الكل';
+
+  @override
+  String get gamesCatPuzzle => 'ألغاز';
+
+  @override
+  String get gamesCatAction => 'أكشن';
+
+  @override
+  String get gamesCatQuiz => 'اختبار';
+
+  @override
+  String get gamesCatArcade => 'أركيد';
+
+  @override
+  String get adminHubTitle => 'مركز الإدارة';
+
+  @override
+  String get adminHubSubtitle => 'التحكم بالنظام والمراقبة والتكاملات';
+
+  @override
+  String get adminHeaderBlurb =>
+      'أدوات مخصّصة للعمليات والتكاملات ورؤية النظام.';
+
+  @override
+  String adminToolsCount(int count) {
+    return '$count أدوات';
+  }
+
+  @override
+  String get adminSearchHint => 'ابحث في أدوات الإدارة...';
+
+  @override
+  String get adminEmptyTitle => 'لم يتم العثور على أدوات';
+
+  @override
+  String get adminEmptySubtitle => 'جرّب بحثًا مختلفًا أو اختر فئة أخرى.';
+
+  @override
+  String get adminClearSearch => 'مسح البحث';
+
+  @override
+  String get adminEmptyCategoryTitle => 'لا شيء هنا بعد';
+
+  @override
+  String get adminEmptyCategorySubtitle => 'لا توجد أدوات مضبوطة لهذه الفئة.';
+
+  @override
+  String adminConfirmTitle(String label) {
+    return 'تشغيل \"$label\"؟';
+  }
+
+  @override
+  String get adminConfirmBody => 'هذا إجراء إداري حسّاس. هل تريد المتابعة؟';
+
+  @override
+  String get adminSystemOk => 'النظام يعمل بشكل ممتاز';
+
+  @override
+  String get adminBackupInfo => 'آخر نسخة احتياطية: اليوم الساعة 10:30 صباحًا';
+
+  @override
+  String get adminCategoryUserManagement => '👤 إدارة المستخدمين';
+
+  @override
+  String get adminCategoryUsersShort => 'المستخدمون';
+
+  @override
+  String get adminCategoryIntegrations => '🎮 التكاملات';
+
+  @override
+  String get adminCategoryIntegrationsShort => 'التكاملات';
+
+  @override
+  String get adminCategorySystem => '📊 النظام';
+
+  @override
+  String get adminCategorySystemShort => 'النظام';
+
+  @override
+  String get adminToolDashboardTitle => 'لوحة تحكم الإدارة';
+
+  @override
+  String get adminToolDashboardSubtitle => 'الإشراف والتحليلات وعلامات الميزات';
+
+  @override
+  String get adminToolDiscordTitle => 'ويبهوك دسكورد';
+
+  @override
+  String get adminToolDiscordSubtitle => 'بث الأحداث ومشاركة الإنجازات';
+
+  @override
+  String get adminToolSystemHealthTitle => 'صحة النظام';
+
+  @override
+  String get adminToolSystemHealthSubtitle => 'مراقبة أداء التطبيق وصحته';
+
+  @override
+  String get adminToolBackupTitle => 'النسخ الاحتياطي والاستعادة';
+
+  @override
+  String get adminToolBackupSubtitle =>
+      'مزامنة الإعدادات السحابية والنسخ الاحتياطي';
+
+  @override
+  String get adminToolSystemLogsTitle => 'سجلات النظام المباشرة';
+
+  @override
+  String get adminToolSystemLogsSubtitle => 'سجلات فورية وتدفق تشخيصي';
 }

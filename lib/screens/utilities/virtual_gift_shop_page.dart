@@ -131,7 +131,7 @@ class _VirtualGiftShopPageState extends State<VirtualGiftShopPage> {
       final msgIdx = (idx + DateTime.now().second) % _responses.length;
       _lastMessage = _responses[msgIdx];
     });
-    AffectionService.instance.addPoints(g.xpReward);
+AffectionService.instance.addPoints(g.xpReward);
     showDialog(
       context: context,
       barrierDismissible: true,

@@ -123,8 +123,10 @@ class PerformanceConfig {
   // ── Image cache (single source of truth — see #244) ─────────────────────
   /// Applies the image-cache limits declared above to the running engine.
   static void configureImageCache() {
-    PaintingBinding.instance.imageCache.maximumSize = imageCacheCount;
-    PaintingBinding.instance.imageCache.maximumSizeBytes =
+    // TODO(Architecture): Migrate PaintingBinding.instance to DI
+PaintingBinding.instance.imageCache.maximumSize = imageCacheCount;
+    // TODO(Architecture): Migrate PaintingBinding.instance to DI
+PaintingBinding.instance.imageCache.maximumSizeBytes =
         imageCacheSize * 1024 * 1024;
   }
 }

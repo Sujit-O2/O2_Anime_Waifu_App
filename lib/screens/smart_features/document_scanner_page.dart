@@ -9,6 +9,7 @@ import 'package:anime_waifu/services/smart_features/document_scanner_service.dar
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class DocumentScannerPage extends StatefulWidget {
   const DocumentScannerPage({super.key});
@@ -45,7 +46,8 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('document_scanner'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('document_scanner'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800))
       ..forward();
@@ -63,7 +65,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
   }
 
   Future<void> _loadDocuments() async {
-    final docs = await DocumentScannerService.instance.getDocuments();
+    final docs = awaitDocumentScannerService.instance.getDocuments();
     if (mounted) {
       setState(() {
         _documents = docs;
@@ -83,7 +85,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
 
   Future<void> _filterDocuments() async {
     final results =
-        await DocumentScannerService.instance.searchDocuments(_searchQuery);
+        awaitDocumentScannerService.instance.searchDocuments(_searchQuery);
     if (mounted) {
       setState(() => _filteredDocuments = results);
     }
@@ -105,9 +107,10 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
         setState(() {
           _isScanning = true;
         });
-        HapticFeedback.mediumImpact();
+        HapticGate.run(HapticFeedback.mediumImpact);
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          // TODO(i18n): Extract hardcoded string
           content: Text('Scanning image for text~',
               style: GoogleFonts.outfit(color: Colors.white)),
           backgroundColor: const Color(0xFF00BCD4),
@@ -116,13 +119,14 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ));
         try {
-          final result = await DocumentScannerService.instance.scanImageFromBytes(bytes);
+          final result = awaitDocumentScannerService.instance.scanImageFromBytes(bytes);
           if (mounted) {
             setState(() {
               _isScanning = false;
               _textCtrl.text = result;
             });
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              // TODO(i18n): Extract hardcoded string
               content: Text('Text extracted~ Review and save below',
                   style: GoogleFonts.outfit(color: Colors.white)),
               backgroundColor: Colors.green.shade700,
@@ -131,7 +135,8 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                   RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ));
           }
-        } catch (e) {
+        } catch (e, st) {
+      AppLogger.error('Auto', 'Error in document_scanner_page.dart', e, st);
           if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] scanImageFromBytes failed: $e');
           if (mounted) {
             setState(() {
@@ -140,6 +145,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                   '[Image captured: ${picked.name} - ${bytes.length ~/ 1024}KB]\n(Paste or type the text content below)';
             });
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              // TODO(i18n): Extract hardcoded string
               content: Text('Auto-scan failed~ Enter text manually',
                   style: GoogleFonts.outfit(color: Colors.white)),
               backgroundColor: Colors.orange.shade700,
@@ -150,12 +156,14 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
           }
         }
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Auto', 'Error in document_scanner_page.dart', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] _pickImage failed: $e');
       if (mounted) {
         setState(() => _isScanning = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content:
+              // TODO(i18n): Extract hardcoded string
               Text('Could not pick image~ Try again', style: GoogleFonts.outfit(color: Colors.white)),
           backgroundColor: Colors.redAccent.shade700,
           behavior: SnackBarBehavior.floating,
@@ -172,6 +180,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
 
     if (title.isEmpty || text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        // TODO(i18n): Extract hardcoded string
         content: Text('Please enter a title and document text~',
             style: GoogleFonts.outfit(color: Colors.white)),
         backgroundColor: const Color(0xFF00BCD4),
@@ -182,7 +191,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
       return;
     }
 
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() {
       _isScanning = true;
       _scanResult = '';
@@ -190,7 +199,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
 
     try {
       final doc =
-          await DocumentScannerService.instance.analyzeAndSaveDocument(
+          awaitDocumentScannerService.instance.analyzeAndSaveDocument(
         title: title,
         text: text,
         docType: _selectedDocType,
@@ -203,6 +212,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
         _textCtrl.clear();
         _loadDocuments();
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          // TODO(i18n): Extract hardcoded string
           content: Text('Document "${doc.title}" saved and analyzed~',
               style: GoogleFonts.outfit(color: Colors.white)),
           backgroundColor: const Color(0xFF00BCD4),
@@ -211,10 +221,11 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ));
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Auto', 'Error in document_scanner_page.dart', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] _scanAndAnalyze AI failed: $e');
       if (mounted) {
-        await DocumentScannerService.instance.addDocument(
+        awaitDocumentScannerService.instance.addDocument(
           title: title,
           text: text,
           docType: _selectedDocType,
@@ -234,7 +245,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
   }
 
   Future<void> _deleteDocument(String id) async {
-    final success = await DocumentScannerService.instance.deleteDocument(id);
+    final success = awaitDocumentScannerService.instance.deleteDocument(id);
     if (success && mounted) {
       setState(() {
         if (_selectedDocument?.id == id) {
@@ -242,7 +253,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
         }
       });
       _loadDocuments();
-      HapticFeedback.lightImpact();
+      HapticGate.run(HapticFeedback.lightImpact);
     }
   }
 
@@ -474,6 +485,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
+            // TODO(i18n): Extract hardcoded string
             child: Text('Cancel',
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
           ),
@@ -487,6 +499,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
               Navigator.pop(ctx);
               _deleteDocument(doc.id);
             },
+            // TODO(i18n): Extract hardcoded string
             child: Text('Delete',
                 style: GoogleFonts.outfit(color: Colors.white)),
           ),
@@ -692,6 +705,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                             Icon(t['icon'] as IconData? ?? Icons.help,
                                 color: Colors.white.withValues(alpha: 0.54), size: 16),
                             const SizedBox(width: 10),
+                            // TODO(i18n): Extract hardcoded string
                             Text(t['label'] as String? ?? '',
                                 style: GoogleFonts.outfit(
                                     color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
@@ -701,7 +715,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                     }).toList(),
                     onChanged: (val) {
                       if (val != null) {
-                        HapticFeedback.lightImpact();
+                        HapticGate.run(HapticFeedback.lightImpact);
                         setState(() => _selectedDocType = val);
                       }
                     },

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +8,7 @@ import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'premium_glass_card.dart';
 import 'launcher_widget_spacing.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class AiQuickActionsWidget extends StatefulWidget {
   final VoidCallback? onOpenChat;
@@ -73,7 +75,7 @@ class _AiQuickActionsWidgetState extends State<AiQuickActionsWidget> {
           _loading = false;
         });
       }
-    } catch (_) {
+    } catch (_, st) {
       if (mounted) {
         setState(() {
           _suggestions = _getFallbackSuggestions();
@@ -164,7 +166,7 @@ class _AiQuickActionsWidgetState extends State<AiQuickActionsWidget> {
                   icon: action.icon,
                   label: action.label,
                   onTap: () {
-                    HapticFeedback.lightImpact();
+                    HapticGate.run(HapticFeedback.lightImpact);
                     action.onTap.call();
                   },
                 );

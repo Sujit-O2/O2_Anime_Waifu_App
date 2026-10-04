@@ -59,14 +59,58 @@ step "Getting packages"
 flutter pub get
 success "Packages ready"
 
-# ── Build release APK (arm64-v8a only, R8 minified) ──────────────────────────
-step "Building Release APK (arm64-v8a · R8 minify · shrink resources)"
+# =============================================================================
+# AJ6 — WebP Asset Optimisation (run BEFORE building to shrink APK 30–50%)
+# =============================================================================
+# The app bundles 19 GIFs + 19 JPGs (~60–80 MB total). Converting to WebP
+# typically brings the APK below 45 MB. Run optimise_assets.sh first:
+#
+#   # Dry-run (shows savings, no files changed)
+#   bash optimise_assets.sh
+#
+#   # Apply conversion (requires: sudo apt-get install webp imagemagick)
+#   bash optimise_assets.sh --apply
+#
+# Conversion details:
+#   GIF  → animated WebP  (cwebp -lossless or gif2webp -lossy -q 80)
+#   JPG  → static WebP    (cwebp -q 82 -m 6 -mt)
+#   PNG  → static WebP    (cwebp -lossless)
+#
+# After conversion, update Dart asset references from *.gif/*.jpg → *.webp.
+# See docs/asset_migration_guide.md for the full step-by-step guide.
+# =============================================================================
+
+# =============================================================================
+# AJ7 — --dart-define Secret Migration (replaces .env file in APK)
+# =============================================================================
+# The flutter_dotenv approach bundles .env inside the APK binary — secrets
+# are trivially extractable with `apktool`. Migrate to --dart-define:
+#
+#   flutter build apk --release \
+#     --dart-define=GROQ_API_KEY=$GROQ_API_KEY \
+#     --dart-define=BREVO_API_KEY=$BREVO_API_KEY \
+#     --dart-define=OPENWEATHER_API_KEY=$OPENWEATHER_API_KEY \
+#     --dart-define=CLOUDINARY_URL=$CLOUDINARY_URL
+#
+# In CI (GitHub Actions), store secrets in repository Settings → Secrets and
+# inject them as env vars, then pass via --dart-define in the workflow step.
+# In Dart code, read with: const String.fromEnvironment('GROQ_API_KEY').
+#
+# Full migration guide: docs/dart_define_migration.md
+# Security audit:       docs/SECURITY_DART_DEFINE_MIGRATION.md
+# =============================================================================
+
+# ── Build release APK (arm64-v8a only, R8 minified, obfuscated) ──────────────
+step "Building Release APK (arm64-v8a · R8 minify · obfuscate · split-debug-info)"
 warn "This may take 5–10 minutes depending on your machine..."
+info "Debug symbols → ./debug_info/ (upload to Play Console for de-obfuscation)"
 
 flutter build apk \
     --release \
     --split-per-abi \
     --target-platform android-arm64 \
+    --obfuscate \
+    --split-debug-info=./debug_info \
     --android-skip-build-dependency-validation
 
 # ── Find and report output ────────────────────────────────────────────────────

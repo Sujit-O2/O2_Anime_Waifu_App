@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class InvestmentCompanionPage extends StatefulWidget {
   const InvestmentCompanionPage({super.key});
@@ -51,7 +52,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
   Future<void> _createPortfolio() async {
     final amount = double.tryParse(_amountCtrl.text.trim()) ?? 0;
     if (_nameCtrl.text.trim().isEmpty || amount <= 0) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _saving = true);
     try {
       await _service.createPortfolio(
@@ -63,8 +64,8 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
       );
       _nameCtrl.clear();
       _amountCtrl.clear();
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'InvestmentCompanion: $e');
+    } catch (e, st) {
+      AppLogger.error('InvestmentCompanionPage._createPortfolio', error: e, stackTrace: st);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -72,7 +73,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
 
   Future<void> _addWatch() async {
     if (_symbolCtrl.text.trim().isEmpty) return;
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     final symbol = _symbolCtrl.text.trim().toUpperCase();
     try {
       await _service.addToWatchlist(
@@ -83,8 +84,8 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
       );
       _symbolCtrl.clear();
       if (mounted) setState(() {});
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'InvestmentCompanion: $e');
+    } catch (e, st) {
+      AppLogger.error('InvestmentCompanionPage._addWatch', error: e, stackTrace: st);
     }
   }
 
@@ -173,7 +174,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
                 final sel = _portfolioType == t;
                 return GestureDetector(
                   onTap: () {
-                    HapticFeedback.selectionClick();
+                    HapticGate.run(HapticFeedback.selectionClick);
                     setState(() => _portfolioType = t);
                   },
                   child: AnimatedContainer(

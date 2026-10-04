@@ -451,7 +451,7 @@ class RelationshipHeatmapService {
         'sessions': _sessions.map((s) => s.toJson()).toList(),
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Heatmap', 'Save error: $e');
     }
   }
@@ -473,7 +473,7 @@ class RelationshipHeatmapService {
         _sessions.addAll((data['sessions'] as List<dynamic>).map(
             (s) => ConversationSession.fromJson(s as Map<String, dynamic>)));
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Heatmap', 'Load error: $e');
     }
   }

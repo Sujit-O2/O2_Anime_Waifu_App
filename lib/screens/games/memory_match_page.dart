@@ -117,7 +117,7 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text('🎉 Level $_level Complete!', style: GoogleFonts.outfit(color: const Color(0xFFFFD700), fontSize: 22)),
+        title: Text('🎉 Level $_level Complete!', style: GoogleFonts.outfit(color: const Color(0xFFFFD700) /* TODO(i18n) */, fontSize: 22)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -133,7 +133,7 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
               setState(() => _level++);
               _initBoard();
             },
-            child: Text('Level ${_level + 1}', style: const TextStyle(color: Color(0xFFFFD700))),
+            child: Text('Level ${_level + 1}', style: const TextStyle(color: Color(0xFFFFD700) /* TODO(i18n) */)),
           ),
         ],
       ),
@@ -155,8 +155,8 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.appTokens;
-    final theme = Theme.of(context);
+    final AppDesignTokens tokens = context.appTokens;
+    final ThemeData theme = Theme.of(context);
     final cols = _cards.length <= 8 ? 4 : _cards.length <= 12 ? 4 : 4;
 
     return Scaffold(
@@ -182,7 +182,7 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
                     const SizedBox(width: 8),
                     Icon(Icons.grid_view, color: theme.colorScheme.primary, size: 24),
                     const SizedBox(width: 8),
-                    Text('Memory Match', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+                    Text('Memory Match', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800) /* TODO(i18n) */),
                     const Spacer(),
                     _stat('🏆', '$_score', tokens),
                     _stat('🔄', '$_moves', tokens),
@@ -212,7 +212,7 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
                       children: [
                         const Icon(Icons.star, color: Color(0xFFFFD700), size: 16),
                         const SizedBox(width: 6),
-                        Text('Level $_level • ${_cards.length ~/ 2} Pairs', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+                        Text('Level $_level • ${_cards.length ~/ 2} Pairs', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14) /* TODO(i18n) */),
                       ],
                     ),
                   ),
@@ -245,7 +245,7 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
   Widget _stat(String emoji, String value, AppDesignTokens tokens) {
     return Padding(
       padding: const EdgeInsets.only(left: 8),
-      child: Text('$emoji $value', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+      child: Text('$emoji $value', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14) /* TODO(i18n) */),
     );
   }
 

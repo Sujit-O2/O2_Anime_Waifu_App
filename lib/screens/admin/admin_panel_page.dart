@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/services/security/admin_gate.dart';
 
 /// Admin Dashboard Panel - Moderation, User Management, Analytics
 class AdminPanelPage extends StatefulWidget {
@@ -28,6 +29,18 @@ class _AdminPanelPageState extends State<AdminPanelPage>
   @override
   void initState() {
     super.initState();
+    // AO11: non-admins must never reach cleanup/destructive actions.
+    try {
+      AdminGate.ensureAdmin();
+    } catch (_, st) {
+      // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.of(context).maybePop();
+      });
+      _tabCtrl = TabController(length: 4, vsync: this);
+      _loading = false;
+      return;
+    }
     _tabCtrl = TabController(length: 4, vsync: this);
     _loadDashboard();
   }
@@ -46,12 +59,13 @@ class _AdminPanelPageState extends State<AdminPanelPage>
       String cacheStatus = 'OK';
       // Real health check: probe Firestore connectivity.
       try {
-        await FirebaseFirestore.instance
+        await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
             .collection('__health_probe__')
             .limit(1)
             .get()
             .timeout(const Duration(seconds: 5));
-      } catch (e) {
+      } catch (e, st) {
         dbStatus = 'Unavailable';
         status = 'degraded';
         if (kDebugMode) AppLogger.debug('Auto', 'Health check Firestore unavailable: $e');
@@ -68,7 +82,7 @@ class _AdminPanelPageState extends State<AdminPanelPage>
         _loading = false;
         _hadLoadError = false;
       });
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error loading dashboard: $e');
       if (mounted) {
         setState(() {
@@ -183,7 +197,8 @@ class _AdminPanelPageState extends State<AdminPanelPage>
                                       () {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                          content: Text('Loading users...',
+                                          content: // TODO(i18n): Loading users...
+Text('Loading users...',
                                               style: GoogleFonts.outfit())),
                                     );
                                   }),
@@ -221,7 +236,8 @@ class _AdminPanelPageState extends State<AdminPanelPage>
                                       () {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                          content: Text(
+                                          content: // TODO(i18n): Loading report queue...
+Text(
                                               'Loading report queue...',
                                               style: GoogleFonts.outfit())),
                                     );
@@ -351,7 +367,8 @@ class _AdminPanelPageState extends State<AdminPanelPage>
                                   Builder(
                                     builder: (context) {
                                       final tokens = context.appTokens;
-                                      return Text(
+                                      return // TODO(i18n): Recent admin actions logged and tracked
+Text(
                                         'Recent admin actions logged and tracked',
                                         style: GoogleFonts.outfit(
                                             color: tokens.textMuted),
@@ -574,7 +591,8 @@ class _AdminPanelPageState extends State<AdminPanelPage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    // TODO(i18n): Operations Overview
+Text(
                       'Operations Overview',
                       style: GoogleFonts.outfit(
                         color: colors.onSurface,
@@ -583,7 +601,8 @@ class _AdminPanelPageState extends State<AdminPanelPage>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    // TODO(i18n): Monitor health, manage people, and ship admin actions without leaving this surface.
+Text(
                       'Monitor health, manage people, and ship admin actions without leaving this surface.',
                       style: GoogleFonts.outfit(
                         color: tokens.textMuted,

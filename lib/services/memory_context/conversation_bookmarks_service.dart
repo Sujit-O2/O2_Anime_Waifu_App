@@ -325,7 +325,7 @@ class ConversationBookmarksService {
         'collections': _collections,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Bookmarks', 'Save error: $e');
     }
   }
@@ -349,7 +349,7 @@ class ConversationBookmarksService {
           _collections[k] = List<String>.from(v as List);
         });
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Bookmarks', 'Load error: $e');
     }
   }

@@ -47,8 +47,10 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
-  CollectionReference get _col => FirebaseFirestore.instance
+  String get _uid => // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
+  CollectionReference get _col => // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
       .collection('users')
       .doc(_uid)
       .collection('conversationSummaries');
@@ -69,7 +71,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
               .toList();
         });
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ConvSummary] _loadHistory failed: $e');
     }
   }
@@ -88,7 +90,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
     });
     try {
       await doc.set(data);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ConvSummary] _saveSummary failed: $e');
     }
   }
@@ -145,8 +147,8 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
       if (!mounted) return;
       setState(() => _summary = reply);
       await _saveSummary(text.length > 100 ? '${text.substring(0, 100)}...' : text, reply, topics);
-      AffectionService.instance.addPoints(2);
-    } catch (e) {
+AffectionService.instance.addPoints(2);
+    } catch (e, st) {
       if (!mounted) return;
       setState(
           () => _summary = 'Something went wrong, Darling~ Please try again!');

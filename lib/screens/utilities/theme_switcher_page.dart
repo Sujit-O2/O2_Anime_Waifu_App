@@ -171,7 +171,8 @@ class ThemeSwitcherPage extends StatefulWidget {
 }
 
 class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
-  AppThemeVariant _selected = AppThemeNotifier.instance.current;
+  AppThemeVariant _selected = // TODO(Architecture): Migrate AppThemeNotifier.instance to DI
+AppThemeNotifier.instance.current;
 
   String get _commentaryMood =>
       _selected == AppThemeVariant.zerTwo ? 'relaxed' : 'motivated';
@@ -180,7 +181,8 @@ class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
     setState(() => _selected = variant);
     final themeProvider = context.read<ThemeProvider>();
     await Future.wait([
-      AppThemeNotifier.instance.set(variant),
+      // TODO(Architecture): Migrate AppThemeNotifier.instance to DI
+AppThemeNotifier.instance.set(variant),
       themeProvider.setMode(variant.themeMode),
     ]);
     if (!mounted) {

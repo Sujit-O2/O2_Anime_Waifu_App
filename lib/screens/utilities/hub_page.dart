@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 // --- Models ------------------------------------------------------------------
 
 class HubFeature {
@@ -86,7 +87,7 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
   }
 
   void _toggleGroup(int index) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _openGroupIndex = _openGroupIndex == index ? null : index);
   }
 
@@ -496,7 +497,7 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
     final tokens = context.appTokens;
     return InkWell(
       onTap: () {
-        HapticFeedback.selectionClick();
+        HapticGate.run(HapticFeedback.selectionClick);
         Navigator.pop(context);
         feature.onTap();
       },

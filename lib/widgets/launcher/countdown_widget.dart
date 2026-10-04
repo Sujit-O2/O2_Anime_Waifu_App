@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// CountdownWidget — counts down to a user-set event.
 ///
@@ -37,7 +39,7 @@ class _CountdownWidgetState extends State<CountdownWidget> {
       _name = p.getString(_kName) ?? '';
       final ms = p.getInt(_kDate);
       if (ms != null) _target = DateTime.fromMillisecondsSinceEpoch(ms);
-    } catch (_) {
+    } catch (_, st) {
       // Prefs unavailable — keep empty state, never throw.
     }
     if (mounted) setState(() {});
@@ -66,7 +68,7 @@ class _CountdownWidgetState extends State<CountdownWidget> {
   }
 
   Future<void> _edit() async {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     final nameCtrl = TextEditingController(text: _name);
     final result = await showModalBottomSheet<bool>(
       context: context,

@@ -113,7 +113,8 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
 
     try {
       await _webViewController!.evaluateJavascript(source: jsInjection);
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error in hianime_webview_page.dart', error: e, stackTrace: st);
       if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] _injectCleanAdblockJs failed: $e');
     }
   }

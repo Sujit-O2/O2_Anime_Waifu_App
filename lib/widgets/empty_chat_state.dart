@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/core/widgets/optimized_image.dart';
 
 /// Empty Chat State Widget
 /// Shows when there are no messages in chat
@@ -41,7 +42,16 @@ class EmptyChatState extends StatelessWidget {
                 child: Container(
                   decoration: const BoxDecoration(shape: BoxShape.circle, color: LauncherColors.darkSurface),
                   clipBehavior: Clip.antiAlias,
-                  child: Image.asset(waifu.avatar, fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(Icons.favorite_rounded, size: 56, color: tokens.glowColor)),
+                  child: Image.asset(cacheWidth: 300, cacheHeight: 300, 
+                    waifu.avatar,
+                    fit: BoxFit.cover,
+                    // AQ63: the avatar renders at 132pt; without a decode hint a
+                    // multi-megabyte portrait is decoded at full resolution.
+                    cacheWidth: ImageDecodeBudget.tile(
+                        132, MediaQuery.devicePixelRatioOf(context)),
+                    cacheHeight: ImageDecodeBudget.tile(
+                        132, MediaQuery.devicePixelRatioOf(context)),
+                    errorBuilder: (_, _, _) => Icon(Icons.favorite_rounded, size: 56, color: tokens.glowColor)),
                 ),
               ),
             ),

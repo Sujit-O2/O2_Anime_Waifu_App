@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class ArRulerPage extends StatefulWidget {
   const ArRulerPage({super.key});
@@ -192,7 +193,7 @@ class _ArRulerPageState extends State<ArRulerPage> {
                     itemCount: _cats.length,
                     itemBuilder: (BuildContext c, int i) => GestureDetector(
                       onTap: () {
-                        HapticFeedback.lightImpact();
+                        HapticGate.run(HapticFeedback.lightImpact);
                         setState(() {
                           _selectedCat = i;
                           _selectedUnit = 0;
@@ -291,7 +292,7 @@ class _ArRulerPageState extends State<ArRulerPage> {
                           children: unitList.asMap().entries.map((MapEntry<int, Map<String, dynamic>> e) =>
                               GestureDetector(
                             onTap: () {
-                              HapticFeedback.lightImpact();
+                              HapticGate.run(HapticFeedback.lightImpact);
                               setState(() => _selectedUnit = e.key);
                               _convert();
                             },
@@ -370,7 +371,7 @@ class _ArRulerPageState extends State<ArRulerPage> {
                                           onTap: () {
                                             Clipboard.setData(
                                                 ClipboardData(text: line));
-                                            HapticFeedback.lightImpact();
+                                            HapticGate.run(HapticFeedback.lightImpact);
                                           },
                                           child: Icon(
                                             Icons.copy_rounded,

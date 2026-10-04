@@ -21,12 +21,26 @@ include: package:flutter_lints/flutter.yaml
 
 linter:
   rules:
+    # ── AL3: strict async hygiene ──
+    unawaited_futures: true
+    cancel_subscriptions: true
+    close_sinks: true
+    await_only_futures: true
+    avoid_void_async: true
+    # ── AL3: no prints in production code ──
+    avoid_print: true
+    # ── AL3: dispose hygiene (AL18/AL22/AL33) ──
+    # (enforced via OwnedAnimationMixin/SubscriptionTrackerMixin +
+    # code review; no single lint covers controller ownership)
     # Performance
     avoid_unnecessary_containers: true
     sized_box_for_whitespace: true
     prefer_const_constructors: true
     prefer_const_declarations: true
     prefer_const_literals_to_create_immutables: true
+    # AL24: uniform const constructors
+    prefer_const_constructors_in_immutables: true
+    prefer_final_fields: true
     
     # Null safety
     prefer_is_empty: true
@@ -42,7 +56,6 @@ linter:
     curly_braces_in_flow_control_structures: false
     
     # Readability
-    prefer_const_constructors_in_immutables: true
     unnecessary_this: true
     prefer_if_null_operators: true
     prefer_null_aware_operators: true

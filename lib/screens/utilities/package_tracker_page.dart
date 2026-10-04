@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class PackageTrackerPage extends StatefulWidget {
@@ -41,7 +42,8 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('package_tracker'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('package_tracker'));
     _load();
   }
 
@@ -58,7 +60,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
       _packages =
           (jsonDecode(p.getString('package_tracker_data') ?? '[]') as List)
               .cast<Map<String, dynamic>>();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[PackageTracker] _load failed: $e');
     }
     if (!mounted) return;
@@ -72,7 +74,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
 
   void _addPackage() {
     if (_trackCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _packages.insert(0, {
           'tracking': _trackCtrl.text.trim(),
           'label': _labelCtrl.text.trim().isEmpty
@@ -92,7 +94,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
   }
 
   void _updateStatus(int pkgIdx, int newStatus) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     final updates =
         List<Map<String, dynamic>>.from(_packages[pkgIdx]['updates'] ?? []);
     updates.add(
@@ -105,7 +107,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
   }
 
   void _deletePackage(int i) {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _packages.removeAt(i));
     _save();
   }

@@ -1,5 +1,8 @@
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:flutter/services.dart';
 
+/// Legacy haptic entry point. AL23: all triggers honor [HapticGate] —
+/// when the user disables haptics, [trigger] is a no-op.
 class HapticFeedbackService {
   static final HapticFeedbackService _instance = HapticFeedbackService._();
   factory HapticFeedbackService() => _instance;
@@ -19,9 +22,10 @@ class HapticFeedbackService {
   };
 
   Future<void> trigger(String type) async {
+    if (!HapticGate.enabled) return;
     final haptic = _hapticPatterns[type];
     if (haptic == null) return;
-    
+
     haptic.impact();
   }
 

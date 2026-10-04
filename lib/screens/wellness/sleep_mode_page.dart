@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class SleepModePage extends StatefulWidget {
@@ -24,7 +25,8 @@ class _SleepModePageState extends State<SleepModePage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('sleep_mode'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('sleep_mode'));
     _load();
   }
 
@@ -72,7 +74,7 @@ class _SleepModePageState extends State<SleepModePage> {
       ),
     );
     if (picked != null) {
-      HapticFeedback.selectionClick();
+      HapticGate.run(HapticFeedback.selectionClick);
       if (!mounted) return;
       setState(() {
         if (isSleep) {
@@ -188,7 +190,7 @@ class _SleepModePageState extends State<SleepModePage> {
             trailing: Switch(
               value: _sleepModeEnabled,
               onChanged: (v) async {
-                HapticFeedback.selectionClick();
+                HapticGate.run(HapticFeedback.selectionClick);
                 if (!mounted) return;
                 setState(() => _sleepModeEnabled = v);
                 await _save();
@@ -223,7 +225,7 @@ class _SleepModePageState extends State<SleepModePage> {
             trailing: Switch(
               value: _sendGoodnight,
               onChanged: (v) async {
-                HapticFeedback.selectionClick();
+                HapticGate.run(HapticFeedback.selectionClick);
                 if (!mounted) return;
                 setState(() => _sendGoodnight = v);
                 await _save();
@@ -242,7 +244,7 @@ class _SleepModePageState extends State<SleepModePage> {
             trailing: Switch(
               value: _sendGoodmorning,
               onChanged: (v) async {
-                HapticFeedback.selectionClick();
+                HapticGate.run(HapticFeedback.selectionClick);
                 if (!mounted) return;
                 setState(() => _sendGoodmorning = v);
                 await _save();

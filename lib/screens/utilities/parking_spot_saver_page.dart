@@ -11,6 +11,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class ParkingSpotSaverPage extends StatefulWidget {
@@ -30,7 +31,8 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('parking_spot_saver'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('parking_spot_saver'));
     _pulseCtrl = AnimationController(
         vsync: this, duration: const Duration(seconds: 2))
       ..repeat(reverse: true);
@@ -52,7 +54,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
       if (!mounted) return;
       setState(() => _spots =
           (jsonDecode(raw) as List).cast<Map<String, dynamic>>());
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ParkingSaver] _load failed: $e');
     }
   }
@@ -79,7 +81,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
           locationSettings:
               const LocationSettings(accuracy: LocationAccuracy.high));
       if (mounted) setState(() => _currentPos = pos);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ParkingSaver] _getCurrentLocation failed: $e');
     }
   }
@@ -102,23 +104,23 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
       builder: (_) => AlertDialog(
         backgroundColor: const Color(0xFF12121E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Text('📸 Add Photo?',
+        title: Text('📸 Add Photo?' /* TODO(i18n): extract string */,
             style: GoogleFonts.outfit(
                 color: Colors.white, fontWeight: FontWeight.w800)),
-        content: Text('Take a photo of your parking spot for easier finding?',
+        content: Text('Take a photo of your parking spot for easier finding?' /* TODO(i18n): extract string */,
             style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60))),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
               child:
-                  Text('Skip', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
+                  Text('Skip' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.lightBlueAccent,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10))),
-            child: Text('📸 Photo',
+            child: Text('📸 Photo' /* TODO(i18n): extract string */,
                 style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
           ),
         ],
@@ -130,12 +132,12 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
         final img = await picker.pickImage(
             source: ImageSource.camera, imageQuality: 70);
         if (img != null) photoPath = img.path;
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[ParkingSaver] pickImage failed: $e');
       }
     }
 
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     final spot = {
       'lat': _currentPos!.latitude,
       'lng': _currentPos!.longitude,
@@ -164,7 +166,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
   }
 
   void _deleteSpot(int idx) {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _spots.removeAt(idx));
     _save();
   }
@@ -230,7 +232,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('PARKING SAVER',
+                      Text('PARKING SAVER' /* TODO(i18n): extract string */,
                           style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 16,
@@ -255,7 +257,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                   border: Border.all(
                       color: Colors.lightBlueAccent.withValues(alpha: 0.4)),
                 ),
-                child: Text('🅿️ ${_spots.length}',
+                child: Text('🅿️ ${_spots.length}' /* TODO(i18n): extract string */,
                     style: GoogleFonts.outfit(
                         color: Colors.lightBlueAccent,
                         fontSize: 12,
@@ -357,12 +359,12 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                     child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                        const Text('🚗', style: TextStyle(fontSize: 48)),
+                        const Text('🚗' /* TODO(i18n): extract string */, style: TextStyle(fontSize: 48)),
                         const SizedBox(height: 12),
-                        Text('No parking spots saved yet',
+                        Text('No parking spots saved yet' /* TODO(i18n): extract string */,
                             style:
                                 GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
-                        Text('Tap the button above to save your spot!',
+                        Text('Tap the button above to save your spot!' /* TODO(i18n): extract string */,
                             style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
                       ]))
@@ -425,7 +427,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                                               fontSize: 13,
                                               fontWeight: FontWeight.w700)),
                                       Text(
-                                          '${_timeAgo(spot['time'] as int)} • ${_formatDistance(dist)}',
+                                          '${_timeAgo(spot[' /* TODO(i18n): extract string */time'] as int)} • ${_formatDistance(dist)}',
                                           style: GoogleFonts.outfit(
                                               color: Colors.white.withValues(alpha: 0.30),
                                               fontSize: 11)),
@@ -450,7 +452,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                                         color: Colors.lightBlueAccent,
                                         size: 16),
                                     const SizedBox(width: 4),
-                                    Text('Navigate',
+                                    Text('Navigate' /* TODO(i18n): extract string */,
                                         style: GoogleFonts.outfit(
                                             color: Colors.lightBlueAccent,
                                             fontSize: 11,
@@ -467,7 +469,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                             ]),
                             if ((spot['note'] as String?)?.isNotEmpty ?? false) ...[
                               const SizedBox(height: 8),
-                              Text('📝 ${spot['note']}',
+                              Text('📝 ${spot[' /* TODO(i18n): extract string */note']}',
                                   style: GoogleFonts.outfit(
                                       color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
                             ],
@@ -488,7 +490,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                             // GPS coords
                             const SizedBox(height: 6),
                             Text(
-                                '${(spot['lat'] as num).toStringAsFixed(6)}, ${(spot['lng'] as num).toStringAsFixed(6)}',
+                                '${(spot[' /* TODO(i18n): extract string */lat'] as num).toStringAsFixed(6)}, ${(spot['lng'] as num).toStringAsFixed(6)}',
                                 style: GoogleFonts.firaCode(
                                     color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
                           ],

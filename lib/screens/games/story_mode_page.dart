@@ -66,7 +66,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
           _chapters = (data['chapters'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
         });
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[StoryMode] _loadLastStory failed: $e');
     }
   }
@@ -92,7 +92,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
         await Future.delayed(const Duration(milliseconds: 100));
         if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[StoryMode] _continueStory failed: $e');
       if (mounted) setState(() => _loading = false);
     }
@@ -112,7 +112,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
         final ref = await FirebaseFirestore.instance.collection('users').doc(_uid).collection('storyChapters').add(data);
         _docId = ref.id;
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[StoryMode] _saveStory failed: $e');
     }
   }

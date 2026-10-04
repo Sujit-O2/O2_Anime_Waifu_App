@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class AnimeMatchmakerPage extends StatefulWidget {
   const AnimeMatchmakerPage({super.key});
@@ -62,7 +63,8 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('anime_matchmaker'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('anime_matchmaker'));
     _fadeCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 450),
@@ -98,7 +100,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
   }
 
   Future<void> _refresh() async {
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     await _restoreRequests();
   }
 
@@ -117,7 +119,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
 
   Future<void> _sendRequest(Map<String, dynamic> match) async {
     final name = match['name'].toString();
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _requested.add(name));
     await _saveRequests();
     if (mounted) {
@@ -163,7 +165,8 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              'ANIME MATCHMAKER',
+                              // TODO(i18n):
+'ANIME MATCHMAKER',
                               style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontSize: 16,
@@ -172,7 +175,8 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                               ),
                             ),
                             Text(
-                              'Find your next binge soulmate',
+                              // TODO(i18n):
+'Find your next binge soulmate',
                               style: GoogleFonts.outfit(
                                 color: tokens.glowColor.withValues(alpha: 0.7),
                                 fontSize: 11,
@@ -187,7 +191,8 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: V2SearchBar(
-                    hintText: 'Search by vibe, anime, or name...',
+                    hintText: // TODO(i18n):
+'Search by vibe, anime, or name...',
                     onChanged: (value) {
                       if (!mounted) return;
                       setState(() => _searchQuery = value.trim());
@@ -349,7 +354,8 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Text(
-                  '${match['similarity']}%',
+                  // TODO(i18n):
+'${match['similarity']}%',
                   style: GoogleFonts.outfit(
                     color: Colors.greenAccent,
                     fontWeight: FontWeight.w700,
@@ -388,7 +394,8 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
             children: <Widget>[
               Expanded(
                 child: Text(
-                  '${match['energy']} energy',
+                  // TODO(i18n):
+'${match['energy']} energy',
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 11,

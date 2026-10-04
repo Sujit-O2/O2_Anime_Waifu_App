@@ -10,6 +10,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 /// Habit Tracker — saves habits to Firestore (habits/{uid}) + local cache
@@ -22,7 +23,8 @@ class HabitTrackerPage extends StatefulWidget {
 
 class _HabitTrackerPageState extends State<HabitTrackerPage>
     with SingleTickerProviderStateMixin {
-  final _db = FirebaseFirestore.instance;
+  final _db = // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance;
   final _auth = FirebaseAuth.instance;
   final _habitCtrl = TextEditingController();
   List<Map<String, dynamic>> _habits = [];
@@ -68,7 +70,8 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('habit_tracker'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('habit_tracker'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
     final now = DateTime.now();
@@ -100,9 +103,9 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
             return;
           }
         }
-      } catch (e) {
-        if (kDebugMode) AppLogger.debug('Auto', 'HabitTracker load Firestore error: $e');
-      }
+      } catch (e, st) {
+      AppLogger.error('Catch error', error: e, stackTrace: st);
+    }
     }
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('habits_data') ?? '[]';
@@ -110,8 +113,8 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
       _habits = (jsonDecode(raw) as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'HabitTracker load local error: $e');
+    } catch (e, st) {
+      AppLogger.error('Catch error', error: e, stackTrace: st);
     }
     if (mounted) {
       setState(() => _loading = false);
@@ -129,16 +132,16 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
           'habits': encoded,
           'updatedAt': FieldValue.serverTimestamp(),
         });
-      } catch (e) {
-        if (kDebugMode) AppLogger.debug('Auto', 'HabitTracker save Firestore error: $e');
-      }
+      } catch (e, st) {
+      AppLogger.error('Catch error', error: e, stackTrace: st);
+    }
     }
   }
 
   void _addHabit() {
     final name = _habitCtrl.text.trim();
     if (name.isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() {
       _habits.add({
         'id': DateTime.now().millisecondsSinceEpoch.toString(),
@@ -157,7 +160,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
     // Recalculate today key to handle past-midnight toggles (#99).
     final now = DateTime.now();
     _todayKey = '${now.year}-${now.month}-${now.day}';
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     final habit = Map<String, dynamic>.from(_habits[idx]);
     final completedOn = List<String>.from(habit['completedOn'] as List);
     final isCompleted = completedOn.contains(_todayKey);
@@ -166,7 +169,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
       completedOn.remove(_todayKey);
     } else {
       completedOn.add(_todayKey);
-      HapticFeedback.heavyImpact();
+      HapticGate.run(HapticFeedback.heavyImpact);
     }
     habit['completedOn'] = completedOn;
     // Recalculate streak with O(1) lookup via Set and cache (#98).
@@ -239,6 +242,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
+                            // TODO(i18n): extract string
                             'Daily momentum',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.7),
@@ -295,6 +299,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                             ),
                           ),
                           Text(
+                            // TODO(i18n): extract string
                             'Done',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.54),
@@ -436,7 +441,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                           children: [
                           const Text('💪', style: TextStyle(fontSize: 48)),
                           const SizedBox(height: 12),
-                          Text('Add your first habit above!',
+                          /* TODO(i18n) */ Text('Add your first habit above!',
                               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                         ]))
                   : FadeTransition(

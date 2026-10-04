@@ -367,7 +367,7 @@ class SkillGapAnalyzerService {
         'totalAssessments': _totalAssessments,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('SkillGapAnalyzer', 'Save error: $e');
     }
   }
@@ -394,7 +394,7 @@ class SkillGapAnalyzerService {
 
         _totalAssessments = data['totalAssessments'] as int? ?? 0;
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('SkillGapAnalyzer', 'Load error: $e');
     }
   }

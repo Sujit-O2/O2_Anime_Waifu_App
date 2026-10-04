@@ -134,7 +134,7 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
       }
 
       await _initPlayer(_sources[_currentSourceIndex]);
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) {
         setState(() {
         _loading = false;
@@ -227,7 +227,7 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
       });
 
       if (mounted) setState(() => _loading = false);
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) {
         setState(() {
         _loading = false;
@@ -268,7 +268,7 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
               backgroundColor: Colors.orange),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AnimePlayer] _enterPip failed: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

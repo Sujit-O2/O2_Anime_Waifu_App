@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 /// A premium shimmer loading effect widget.
 /// Use instead of CircularProgressIndicator for a modern, polished feel.
@@ -57,8 +58,18 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
     final tokens = Theme.of(context).extension<AppDesignTokens>();
     final base = widget.baseColor ?? tokens?.panel ?? const Color(0xFF1A1A2E);
     final highlight = widget.highlightColor ?? tokens?.panelElevated ?? const Color(0xFF2A2A4E);
-    return AnimatedBuilder(
-      animation: _animation,
+    return VisibilityDetector(
+      key: Key('shimmer_${widget.hashCode}'),
+      onVisibilityChanged: (info) {
+        if (!mounted) return;
+        if (info.visibleFraction > 0.05 && !_ctrl.isAnimating) {
+          _ctrl.repeat();
+        } else if (info.visibleFraction <= 0.05 && _ctrl.isAnimating) {
+          _ctrl.stop();
+        }
+      },
+      child: AnimatedBuilder(
+        animation: _animation,
       builder: (context, child) => ShaderMask(
         blendMode: BlendMode.srcATop,
         shaderCallback: (bounds) => LinearGradient(
@@ -79,6 +90,7 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
         child: child!,
       ),
       child: widget.child,
+      ),
     );
   }
 }

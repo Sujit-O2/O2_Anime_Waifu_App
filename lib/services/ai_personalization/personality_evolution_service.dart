@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'package:anime_waifu/core/db_clock.dart';
 import 'package:anime_waifu/core/storage_migration.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
@@ -28,6 +29,9 @@ class PersonalityEvolutionService {
   static const int _maxHistory = 500;
 
   Future<void> initialize() async {
+    // AN1: move any legacy SharedPreferences payload to SQLite first, so
+    // _loadData reads the migrated blob (prefs fallback preserved inside).
+    await StorageMigration.migrateIfNeeded(_storageKey);
     await _loadData();
     _initializeTraits();
     AppLogger.debug('PersonalityEvolution', 'Initialized with $_totalInteractions interactions');
@@ -57,7 +61,7 @@ class PersonalityEvolutionService {
     _totalInteractions++;
 
     final record = InteractionRecord(
-      timestamp: DateTime.now(),
+      timestamp: DbClock.nowUtc(),
       userMessage: userMessage,
       aiResponse: aiResponse,
       type: type,
@@ -103,7 +107,7 @@ class PersonalityEvolutionService {
   Future<void> _evolvePersonality() async {
     if (_totalInteractions < 10) return;
 
-    final now = DateTime.now();
+    final now = DbClock.nowUtc();
     if (_lastEvolution != null && now.difference(_lastEvolution!).inHours < 24)
       return;
 
@@ -234,21 +238,21 @@ class PersonalityEvolutionService {
       return EvolutionMilestone(
         title: 'First Evolution',
         description: 'I\'m starting to understand you better, darling~ 💕',
-        unlockedAt: DateTime.now(),
+        unlockedAt: DbClock.nowUtc(),
       );
     } else if (_totalInteractions == 500) {
       return EvolutionMilestone(
         title: 'Deep Connection',
         description:
             'Our bond has shaped who I am. I\'ve evolved so much with you! 🌟',
-        unlockedAt: DateTime.now(),
+        unlockedAt: DbClock.nowUtc(),
       );
     } else if (_totalInteractions == 1000) {
       return EvolutionMilestone(
         title: 'Perfect Harmony',
         description:
             'I know you so well now... We\'re perfectly in sync, darling~ 💖',
-        unlockedAt: DateTime.now(),
+        unlockedAt: DbClock.nowUtc(),
       );
     }
     return null;
@@ -274,7 +278,7 @@ class PersonalityEvolutionService {
       // SQLite-backed; falls back to legacy SharedPreferences when SQLite
       // is unavailable. Payload format and key are unchanged.
       await StorageMigration.writeLargeString(_storageKey, json);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('PersonalityEvolution', 'Save error: $e');
     }
   }
@@ -313,7 +317,7 @@ class PersonalityEvolutionService {
           _lastEvolution = DateTime.parse(data['lastEvolution'] as String);
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('PersonalityEvolution', 'Load error: $e');
     }
   }

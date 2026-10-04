@@ -44,7 +44,7 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
                 'time': m.timestamp,
               })
           .toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ChatSearch] search failed: $e');
     }
     setState(() {});

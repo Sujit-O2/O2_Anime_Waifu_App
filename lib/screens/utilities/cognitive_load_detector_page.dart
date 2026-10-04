@@ -46,7 +46,8 @@ class _CognitiveLoadDetectorPageState extends State<CognitiveLoadDetectorPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('cognitive_load'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('cognitive_load'));
     _pulseCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat(reverse: true);
     _pulseAnim = Tween<double>(begin: 0.8, end: 1.0).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
     _load();

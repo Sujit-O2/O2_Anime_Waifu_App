@@ -71,7 +71,7 @@ class DocumentScannerService {
       return decoded
           .map((e) => ScannedDocument.fromJson(e as Map<String, dynamic>))
           .toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] _loadDocuments failed: $e');
       return [];
     }
@@ -109,7 +109,7 @@ class DocumentScannerService {
       final summary = await ApiService()
           .sendConversation([{'role': 'user', 'content': prompt}]);
       return summary;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] summarizeDocument failed: $e');
       return 'Unable to generate summary. Please try again.';
     }
@@ -122,7 +122,7 @@ class DocumentScannerService {
       final result = await ApiService()
           .sendConversation([{'role': 'user', 'content': prompt}]);
       return result;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] extractKeyInfo failed: $e');
       return 'Unable to extract key information. Please try again.';
     }
@@ -144,7 +144,7 @@ class DocumentScannerService {
       final results = await Future.wait([summaryFuture, keyInfoFuture]);
       summary = results[0];
       keyInfo = results[1];
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] analyzeAndSaveDocument failed: $e');
       summary = 'Summary pending';
       keyInfo = 'Key info pending';
@@ -173,7 +173,7 @@ class DocumentScannerService {
     final documents = await _loadDocuments();
     try {
       return documents.firstWhere((d) => d.id == id);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] getDocumentById failed: $e');
       return null;
     }
@@ -242,7 +242,7 @@ class DocumentScannerService {
         }
       ]);
       return result;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] scanImageFromBytes failed: $e');
       return 'Failed to scan image. Please try again.';
     }

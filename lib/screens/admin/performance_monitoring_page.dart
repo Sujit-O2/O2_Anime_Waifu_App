@@ -42,7 +42,8 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Text('Performance Monitor', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        title: // TODO(i18n): Performance Monitor
+Text('Performance Monitor', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
       ),
       body: _loading
           ? const ListSkeleton()
@@ -54,12 +55,14 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
                   _buildSummaryRow(),
                   const SizedBox(height: 20),
                   if (_alerts.isNotEmpty) ...[
-                    Text('Active Alerts', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+                    // TODO(i18n): Active Alerts
+Text('Active Alerts', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
                     const SizedBox(height: 8),
                     ..._alerts.take(5).map((a) => _buildAlertCard(a)),
                     const SizedBox(height: 20),
                   ],
-                  Text('Metrics', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+                  // TODO(i18n): Metrics
+Text('Metrics', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
                   const SizedBox(height: 8),
                   if (_metrics.isEmpty)
                     _buildEmptyMetrics()
@@ -113,7 +116,8 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
           children: [
             Icon(Icons.show_chart_rounded, size: 32, color: Colors.white.withValues(alpha: 0.24)),
             const SizedBox(height: 8),
-            Text('No metrics recorded yet', style: GoogleFonts.outfit(fontSize: 12, color: Colors.white.withValues(alpha: 0.38))),
+            // TODO(i18n): No metrics recorded yet
+Text('No metrics recorded yet', style: GoogleFonts.outfit(fontSize: 12, color: Colors.white.withValues(alpha: 0.38))),
           ],
         ),
       ),
@@ -154,7 +158,8 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
           Expanded(
             child: Text(m.metricName, style: GoogleFonts.outfit(fontSize: 11, color: Colors.white.withValues(alpha: 0.7))),
           ),
-          Text('${m.value}${m.unit}', style: GoogleFonts.orbitron(fontSize: 11, fontWeight: FontWeight.w600, color: LauncherColors.secondary.withValues(alpha: 0.8))),
+          // TODO(i18n): ${m.value}${m.unit}
+Text('${m.value}${m.unit}', style: GoogleFonts.orbitron(fontSize: 11, fontWeight: FontWeight.w600, color: LauncherColors.secondary.withValues(alpha: 0.8))),
         ],
       ),
     );

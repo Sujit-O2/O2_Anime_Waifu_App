@@ -69,13 +69,15 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
   }
 
   Future<void> _load() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
     if (user == null) {
       setState(() => _loading = false);
       return;
     }
     try {
-      final snap = await FirebaseFirestore.instance
+      final snap = await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
           .collection('scheduled_messages')
           .doc(user.uid)
           .get();
@@ -86,16 +88,18 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
             .map((e) => _ScheduledMsg.fromMap(e as Map<String, dynamic>))
             .toList());
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'ScheduledMessages load error: $e');
     }
     setState(() => _loading = false);
   }
 
   Future<void> _save() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
     if (user == null) return;
-    await FirebaseFirestore.instance
+    await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
         .collection('scheduled_messages')
         .doc(user.uid)
         .set({
@@ -147,9 +151,9 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
         _messages.insert(0, msg);
         _isCreating = false;
       });
-      AffectionService.instance.addPoints(2);
+AffectionService.instance.addPoints(2);
       await _save();
-    } catch (_) {
+    } catch (_, st) {
       final msg = _ScheduledMsg(
         id: 'msg_${DateTime.now().millisecondsSinceEpoch}',
         prompt: prompt,

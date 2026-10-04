@@ -40,7 +40,8 @@ class _AutoWorkflowBuilderPageState extends State<AutoWorkflowBuilderPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('auto_workflow'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('auto_workflow'));
     _load();
   }
 

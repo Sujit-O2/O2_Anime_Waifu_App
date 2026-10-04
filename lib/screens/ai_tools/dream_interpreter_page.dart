@@ -8,14 +8,19 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class DreamInterpreterPage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const DreamInterpreterPage({super.key});
   @override
   State<DreamInterpreterPage> createState() => _DreamInterpreterPageState();
 }
 
 class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
+  // TODO: Ensure TextEditingController is disposed
+
   final _ctrl = TextEditingController();
   final _scroll = ScrollController();
   List<Map<String, String>> _history = [];
@@ -34,11 +39,13 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
+  String get _uid => // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
 
   Future<void> _loadHistory() async {
     try {
-      final snap = await FirebaseFirestore.instance
+      final snap = await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
           .collection('users')
           .doc(_uid)
           .collection('dreamInterpretations')
@@ -55,7 +62,8 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
               .toList();
         });
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[DreamInterpreter] _loadHistory failed: $e');
     }
   }
@@ -63,7 +71,7 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
   Future<void> _interpret() async {
     final dream = _ctrl.text.trim();
     if (dream.isEmpty) return;
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _loading = true);
     try {
       final prompt =
@@ -72,7 +80,8 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
         {'role': 'user', 'content': prompt}
       ]);
       final entry = {'dream': dream, 'interpretation': result};
-      await FirebaseFirestore.instance
+      await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
           .collection('users')
           .doc(_uid)
           .collection('dreamInterpretations')
@@ -88,7 +97,8 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
         _scroll.animateTo(0,
             duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[DreamInterpreter] _interpret failed: $e');
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -122,7 +132,8 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
                   onPressed: () => Navigator.pop(context),
                 ),
                 const Spacer(),
-                Text('Dream Interpreter',
+                // TODO(i18n): Dream Interpreter
+      Text('Dream Interpreter',
                     style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 18,
@@ -139,14 +150,16 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('Dream archive',
+                    // TODO(i18n): Dream archive
+      Text('Dream archive',
                         style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.54),
                             fontSize: 12,
                             letterSpacing: 1.2,
                             fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
-                    Text('Mystic readings with memory',
+                    // TODO(i18n): Mystic readings with memory
+      Text('Mystic readings with memory',
                         style: GoogleFonts.outfit(
                             color: Colors.white,
                             fontSize: 20,
@@ -250,7 +263,8 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                Text('Dream',
+                                // TODO(i18n): Dream
+      Text('Dream',
                                     style: GoogleFonts.outfit(
                                         color: Colors.white.withValues(alpha: 0.54),
                                         fontSize: 11,

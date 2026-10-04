@@ -111,7 +111,7 @@ void callbackDispatcher() {
               .timeout(_apiTimeout);
           if (resp.statusCode == 200) break;
           await Future.delayed(Duration(seconds: 1 << attempt));
-        } on TimeoutException catch (e) {
+        } on TimeoutException catch (e, st) {
           if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] API timeout attempt ${attempt + 1}: $e');
           if (attempt == _maxApiRetries - 1) rethrow;
         }
@@ -138,7 +138,7 @@ void callbackDispatcher() {
       }
 
       return true;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] Background task error: $e');
       return false;
     }
@@ -233,6 +233,10 @@ FlutterLocalNotificationsPlugin get _flutterLocalNotificationsPlugin {
   return _notifPlugin!;
 }
 
+// K7/timezone: immediate `show()` only — `tz.local` is irrelevant here, and
+// this runs in the workmanager background isolate where the tz database is not
+// even initialised. A `zonedSchedule` would need
+// `NotificationService().ensureTimeZoneInitialized()` in the same isolate.
 // ignore: unused_element
 Future<void> _showNotification(String message) async {
   final flutterLocalNotificationsPlugin = _flutterLocalNotificationsPlugin;
@@ -292,15 +296,15 @@ Future<void> _showNotification(String message) async {
     ByteData? largeIconAsset;
     try {
       largeIconAsset = await rootBundle.load('assets/img/$waifuId/avatar.jpg');
-    } catch (_) {
+    } catch (_, st) {
       try {
         largeIconAsset = await rootBundle.load(WaifuProfiles.current.avatar);
-      } catch (_) {
+      } catch (_, st) {
         largeIconAsset = null;
       }
     }
     if (largeIconAsset != null) largeIconBytes = largeIconAsset.buffer.asUint8List();
-  } catch (_) {
+  } catch (_, st) {
     largeIconBytes = null;
   }
 
@@ -383,7 +387,7 @@ Future<void> _saveToNotifHistory(String title, String message) async {
     });
     if (pendingList.length > 50) pendingList.removeRange(0, pendingList.length - 50);
     await prefs.setString('pending_proactive_messages', jsonEncode(pendingList));
-  } catch (e) {
+  } catch (e, st) {
     if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] _saveToNotifHistory failed: $e');
   }
 }

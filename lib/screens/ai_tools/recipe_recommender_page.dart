@@ -7,6 +7,7 @@ import 'package:anime_waifu/services/anime_media/free_apis_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -17,6 +18,8 @@ import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class RecipeRecommenderPage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const RecipeRecommenderPage({super.key});
   @override
   State<RecipeRecommenderPage> createState() => _RecipeRecommenderPageState();
@@ -114,7 +117,8 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
       } else {
         if (mounted) setState(() => _aiRecipe = 'Could not fetch suggestion (${resp.statusCode}). Try again darling~');
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (mounted) setState(() => _aiRecipe = 'Error: $e');
     } finally {
       if (mounted) setState(() => _aiLoading = false);
@@ -157,7 +161,8 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
         final txt = data['choices']?[0]?['message']?['content']?.toString() ?? '';
         if (mounted) setState(() => _aiRecipe = txt);
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (mounted) setState(() => _aiRecipe = 'Photo error: $e');
     } finally {
       if (mounted) setState(() => _aiLoading = false);
@@ -224,11 +229,11 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
     if (!mounted) return;
     _fadeCtrl.reset();
     try {
-      final meal = await FreeApisService.instance.getRandomMeal();
+      final meal = awaitFreeApisService.instance.getRandomMeal();
       if (mounted) {
         setState(() => _meal = meal);
         _fadeCtrl.forward();
-        AffectionService.instance.addPoints(1);
+AffectionService.instance.addPoints(1);
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -270,13 +275,15 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('RECIPE AI',
+                      // TODO(i18n): RECIPE AI
+      Text('RECIPE AI',
                           style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 1.5)),
-                      Text('TheMealDB ? Real recipes',
+                      // TODO(i18n): TheMealDB ? Real recipes
+      Text('TheMealDB ? Real recipes',
                           style: GoogleFonts.outfit(
                               color: Colors.orangeAccent.withValues(alpha: 0.6),
                               fontSize: 10)),
@@ -297,7 +304,8 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                     const Icon(Icons.shuffle_rounded,
                         color: Colors.orangeAccent, size: 16),
                     const SizedBox(width: 6),
-                    Text('Surprise me!',
+                    // TODO(i18n): Surprise me!
+      Text('Surprise me!',
                         style: GoogleFonts.outfit(
                             color: Colors.orangeAccent,
                             fontSize: 12,
@@ -325,7 +333,8 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                     children: [
                       Icon(Icons.auto_awesome_rounded, color: Colors.orangeAccent.withValues(alpha: 0.8), size: 16),
                       const SizedBox(width: 6),
-                      Text('Ask what to make — quick & per your taste',
+                      // TODO(i18n): Ask what to make — quick & per your taste
+      Text('Ask what to make — quick & per your taste',
                           style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.82), fontSize: 11, fontWeight: FontWeight.w700)),
                       const Spacer(),
                       GestureDetector(
@@ -336,7 +345,8 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             Icon(Icons.photo_camera_rounded, color: tokens.glowColor, size: 12),
                             const SizedBox(width: 4),
-                            Text('Photo', style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 10, fontWeight: FontWeight.w700)),
+                            // TODO(i18n): Photo
+      Text('Photo', style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 10, fontWeight: FontWeight.w700)),
                           ]),
                         ),
                       ),
@@ -401,7 +411,8 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                               : Row(mainAxisSize: MainAxisSize.min, children: [
                                   const Icon(Icons.bolt_rounded, color: Colors.white, size: 14),
                                   const SizedBox(width: 4),
-                                  Text('Ask', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                                  // TODO(i18n): Ask
+      Text('Ask', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
                                 ]),
                         ),
                       ),
@@ -424,12 +435,14 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                         Row(children: [
                           const Icon(Icons.restaurant_rounded, color: Colors.orangeAccent, size: 14),
                           const SizedBox(width: 6),
-                          Text('For you — per your prefs ($_selectedDiet, $_selectedCuisine, $_selectedTime)', style: GoogleFonts.outfit(color: Colors.orangeAccent, fontSize: 10, fontWeight: FontWeight.w700)),
+                          // TODO(i18n): For you — per your prefs ($_selectedDiet, $_selectedCuisine, $_selectedTime)
+      Text('For you — per your prefs ($_selectedDiet, $_selectedCuisine, $_selectedTime)', style: GoogleFonts.outfit(color: Colors.orangeAccent, fontSize: 10, fontWeight: FontWeight.w700)),
                           const Spacer(),
                           GestureDetector(
                             onTap: () {
                               Clipboard.setData(ClipboardData(text: _aiRecipe));
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Copied!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)));
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: // TODO(i18n): Copied!
+      Text('Copied!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)));
                             },
                             child: const Icon(Icons.copy_rounded, color: Colors.white54, size: 14),
                           ),
@@ -440,7 +453,8 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                     ),
                   ],
                   const SizedBox(height: 6),
-                  Text('Tip: leave empty and tap Ask for daily 15-30 min ideas based on saved prefs. Photo works both ways — dish → recipe & ingredients → dish.',
+                  // TODO(i18n): Tip: leave empty and tap Ask for daily 15-30 min ideas based on saved prefs. Photo works both ways — dish → recipe & ingredients → dish.
+      Text('Tip: leave empty and tap Ask for daily 15-30 min ideas based on saved prefs. Photo works both ways — dish → recipe & ingredients → dish.',
                       style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.32), fontSize: 10)),
                 ],
               ),
@@ -457,14 +471,16 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                         const CircularProgressIndicator(
                             strokeWidth: 2, color: Colors.orangeAccent),
                         const SizedBox(height: 14),
-                        Text('Finding a recipe for you, Darling~',
+                        // TODO(i18n): Finding a recipe for you, Darling~
+      Text('Finding a recipe for you, Darling~',
                             style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                       ]))
                 : _meal == null
                     ? Center(
                         child: GestureDetector(
                             onTap: _loadMeal,
-                            child: Text('Tap to load recipe ??',
+                            child: // TODO(i18n): Tap to load recipe ??
+      Text('Tap to load recipe ??',
                                 style:
                                     GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))))
                     : FadeTransition(

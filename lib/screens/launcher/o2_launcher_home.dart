@@ -61,6 +61,7 @@ import 'package:anime_waifu/services/launcher/suggestion_engine.dart';
 import 'package:anime_waifu/screens/launcher/widgets/launcher_top_bar.dart';
 import 'package:anime_waifu/screens/launcher/widgets/launcher_ai_orb.dart';
 import 'package:anime_waifu/screens/launcher/widgets/launcher_widget_grid.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 // TODO(#298) God Object — this file was 2801 lines (#74). Incremental fix:
 // Extracted LauncherGreetingHero to lib/widgets/launcher/launcher_greeting_hero.dart.
@@ -171,7 +172,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addObserver(this);
     // Hide system navigation bar for true launcher immersion
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _widgetOrder = List.from(_defaultWidgetOrder);
@@ -201,18 +203,20 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   void _initMemoryService() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
-        await LauncherMemoryService.instance.initialize();
+        awaitLauncherMemoryService.instance.initialize();
         if (mounted) await _loadSmartSuggestions();
-      } catch (e) {
+      } catch (e, st) {
+      AppLogger.error('Error in o2_launcher_home.dart', error: e, stackTrace: st);
         AppLogger.warn('O2LauncherHome', '_initMemoryService failed: $e');
       }
     });
   }
 
   Future<void> _loadWidgetOrder() async {
-    final saved = await LauncherMemoryService.instance.getWidgetOrder();
+    final saved = awaitLauncherMemoryService.instance.getWidgetOrder();
     if (saved.isNotEmpty && mounted) {
       setState(() {
         _widgetOrder = saved
@@ -226,7 +230,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   Future<void> _loadHiddenSections() async {
-    final saved = await LauncherMemoryService.instance.getHiddenSections();
+    final saved = awaitLauncherMemoryService.instance.getHiddenSections();
     if (saved.isNotEmpty && mounted) {
       setState(() => _hiddenSections.addAll(saved));
     }
@@ -318,7 +322,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           _notificationCount = _recentNotifs.length;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error in o2_launcher_home.dart', error: e, stackTrace: st);
       AppLogger.warn('O2LauncherHome', '_loadData failed: $e');
     } finally {
       _isLoadingData = false;
@@ -332,7 +337,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.removeObserver(this);
     _clockTimer?.cancel();
     _loadDataDebounce?.cancel();
     _fadeController.dispose();
@@ -352,8 +358,10 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     // #71 TickerMode: automatically mutes tickers when widget is off-screen
     // or app is backgrounded (paired with WidgetsBindingObserver above).
     final bool tickerEnabled =
-        WidgetsBinding.instance.lifecycleState == null ||
-        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.lifecycleState == null ||
+        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     return TickerMode(
       enabled: tickerEnabled,
       child: FadeTransition(
@@ -486,9 +494,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   ),
                 ),
               ),
-            // Scroll-to-top — premium glass
-            Positioned(
-              right: 20,
+            // Scroll-to-top — premium glass (N10: directional so RTL mirrors it).
+            PositionedDirectional(
+              end: 20,
               bottom: 100,
               child: AnimatedOpacity(
                 opacity: _showScrollToTop ? 1.0 : 0.0,
@@ -676,7 +684,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Ask ${WaifuProfiles.current.name}, search apps & web…',
+                  // TODO(i18n):
+'Ask ${WaifuProfiles.current.name}, search apps & web…',
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 14,
@@ -771,7 +780,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   int _orbTapCount = 0;
 
   void _onOrbTap() {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     _trackInteraction('ai_orb', 'tap');
     final now = DateTime.now();
     if (_lastOrbTap != null &&
@@ -790,12 +799,12 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   void _triggerConfetti() {
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     setState(() => _showConfetti = true);
   }
 
   void _onOrbLongPress() {
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     _trackInteraction('ai_orb', 'long_press');
     _showOrbContextMenu();
   }
@@ -861,7 +870,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 color: LauncherColors.cyan,
                 onTap: () {
                   Navigator.pop(context);
-                  AndroidBridge.instance.openApp('com.android.camera');
+                  // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openApp('com.android.camera');
                 },
               ),
               _orbMenuItem(
@@ -1022,7 +1032,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                '${_todayEvents.length}',
+                // TODO(i18n):
+'${_todayEvents.length}',
                 style: GoogleFonts.orbitron(
                   color: Colors.white.withValues(alpha: 0.55),
                   fontSize: 10,
@@ -1220,7 +1231,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'More widgets coming soon',
+                  // TODO(i18n):
+'More widgets coming soon',
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontSize: 14,
@@ -1229,7 +1241,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Customize your launcher — add Notes, Crypto, AI Insights and more from the Customize sheet. ${WaifuProfiles.currentPetName}, make it yours ♡',
+                  // TODO(i18n):
+'Customize your launcher — add Notes, Crypto, AI Insights and more from the Customize sheet. ${WaifuProfiles.currentPetName}, make it yours ♡',
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.45),
                     fontSize: 12,
@@ -1255,7 +1268,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      'Open Customize',
+                      // TODO(i18n):
+'Open Customize',
                       style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 12,
@@ -1304,7 +1318,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                '${_recentNotifs.length}',
+                // TODO(i18n):
+'${_recentNotifs.length}',
                 style: GoogleFonts.orbitron(
                   color: Colors.white.withValues(alpha: 0.5),
                   fontSize: 10,
@@ -1323,12 +1338,13 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               key: ValueKey('notif_$index'),
               direction: DismissDirection.endToStart,
               onDismissed: (_) {
-                HapticFeedback.mediumImpact();
+                HapticGate.run(HapticFeedback.mediumImpact);
                 setState(() => _dismissedNotifs.add(index));
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      'Notification dismissed',
+                      // TODO(i18n):
+'Notification dismissed',
                       style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 12,
@@ -1409,7 +1425,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${notif.appName} • ${notif.title}',
+                            // TODO(i18n):
+'${notif.appName} • ${notif.title}',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.85),
                               fontSize: 12,
@@ -1531,7 +1548,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     final from = visible.indexOf(key);
     final to = from + dir;
     if (from < 0 || to < 0 || to >= visible.length) return;
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() {
       final a = _widgetOrder.indexOf(visible[from]);
       final b = _widgetOrder.indexOf(visible[to]);
@@ -1539,7 +1556,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       _widgetOrder[a] = _widgetOrder[b];
       _widgetOrder[b] = tmp;
     });
-    LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
+LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
   }
 
   String _sectionDragId(String key) => 'sec:$key';
@@ -1556,7 +1573,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         accent,
       ),
       childWhenDragging: Opacity(opacity: 0.3, child: child),
-      onDragStarted: () => HapticFeedback.mediumImpact(),
+      onDragStarted: () => HapticGate.run(HapticFeedback.mediumImpact),
       child: DragTarget<String>(
         onWillAcceptWithDetails: (d) =>
             d.data.startsWith('sec:') && d.data != _sectionDragId(key),
@@ -1597,7 +1614,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     final from = visible.indexOf(fromKey);
     final to = visible.indexOf(targetKey);
     if (from < 0 || to < 0) return;
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() {
       final a = _widgetOrder.indexOf(visible[from]);
       final b = _widgetOrder.indexOf(visible[to]);
@@ -1605,14 +1622,14 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       _widgetOrder[a] = _widgetOrder[b];
       _widgetOrder[b] = tmp;
     });
-    LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
+LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
   }
 
   void _swapWidgetDrag(String dragId, String targetKey, SettingsProvider sp) {
     if (!dragId.startsWith('wid:')) return;
     final fromKey = dragId.substring(4);
     if (fromKey == targetKey) return;
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() {
       final order = sp.launcherWidgetOrder;
       final a = order.indexOf(fromKey);
@@ -1671,24 +1688,24 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
   // ── analytics ──
   void _trackInteraction(String widgetId, [String action = 'tap']) {
-    LauncherMemoryService.instance.trackWidgetInteraction(widgetId, action);
+LauncherMemoryService.instance.trackWidgetInteraction(widgetId, action);
   }
 
   // ── actions ──
   void _openNotifications() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     _trackInteraction('notifications', 'open');
     widget.onCommand?.call('summarize notifications');
   }
 
   void _openSearch() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     _trackInteraction('search', 'open');
     LauncherSearchBar.show(context);
   }
 
   void _openCustomizeSheet() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     _trackInteraction('customize', 'open');
     final sp = context.read<SettingsProvider>();
     showModalBottomSheet(
@@ -1707,7 +1724,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           setState(() {
             if (!_hiddenSections.remove(key)) _hiddenSections.add(key);
           });
-          LauncherMemoryService.instance.saveHiddenSections(_hiddenSections);
+LauncherMemoryService.instance.saveHiddenSections(_hiddenSections);
         },
         onMoveSection: (key, up) => _moveSectionRelative(key, up ? -1 : 1),
         onToggleWidget: (key) => sp.toggleLauncherWidget(key),
@@ -1732,7 +1749,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   void _handleSuggestion(String suggestion) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     _trackInteraction('suggestion', suggestion);
     final lower = suggestion.toLowerCase();
     if (lower.contains('notification')) {
@@ -1751,7 +1768,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   void _onScrollUpdate() {
     if (_scrollUpdatePending) return;
     _scrollUpdatePending = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollUpdatePending = false;
       if (mounted) {
         final offset = _scrollController.offset;
@@ -1767,7 +1785,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   void _scrollToTop() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     _scrollController.animateTo(
       0,
       duration: const Duration(milliseconds: 500),
@@ -1782,18 +1800,18 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       final currentDivider = (pixels / dividerSpacing).floor();
       if (currentDivider != _lastDividerIndex && currentDivider >= 0) {
         _lastDividerIndex = currentDivider;
-        HapticFeedback.selectionClick();
+        HapticGate.run(HapticFeedback.selectionClick);
       }
     }
   }
 
   void _openAppDrawer() {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     widget.onOpenAppsDrawer?.call();
   }
 
   Future<void> _onRefresh() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _loadData();
     await Future.delayed(const Duration(milliseconds: 800));
     if (mounted) setState(() {});
@@ -1856,7 +1874,7 @@ class _BentoTileState extends State<_BentoTile>
       onTapDown: (_) => _pressController.forward(),
       onTapUp: (_) {
         _pressController.reverse();
-        HapticFeedback.lightImpact();
+        HapticGate.run(HapticFeedback.lightImpact);
         widget.onTap();
       },
       onTapCancel: () => _pressController.reverse(),
@@ -1983,7 +2001,7 @@ class _GradientChipState extends State<_GradientChip>
       onTapDown: (_) => _pressController.forward(),
       onTapUp: (_) {
         _pressController.reverse();
-        HapticFeedback.lightImpact();
+        HapticGate.run(HapticFeedback.lightImpact);
         widget.onTap?.call();
       },
       onTapCancel: () => _pressController.reverse(),
@@ -2454,7 +2472,8 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Customize Launcher',
+                        // TODO(i18n):
+'Customize Launcher',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 17,
@@ -2462,7 +2481,8 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
                         ),
                       ),
                       Text(
-                        'Show, hide, reorder and resize anything',
+                        // TODO(i18n):
+'Show, hide, reorder and resize anything',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.4),
                           fontSize: 11,
@@ -2561,7 +2581,8 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
-              '$count',
+              // TODO(i18n):
+'$count',
               style: GoogleFonts.orbitron(
                 color: Colors.white.withValues(alpha: 0.45),
                 fontSize: 10,
@@ -2735,7 +2756,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
           const SizedBox(width: 8),
           GestureDetector(
             onTap: () {
-              HapticFeedback.mediumImpact();
+              HapticGate.run(HapticFeedback.mediumImpact);
               if (isWidget)
                 _toggleWidget(key);
               else
@@ -2762,7 +2783,8 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
                   const Icon(Icons.add_rounded, color: Colors.white, size: 14),
                   const SizedBox(width: 4),
                   Text(
-                    'Add back',
+                    // TODO(i18n):
+'Add back',
                     style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontSize: 11,
@@ -2885,7 +2907,8 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Widget Size',
+                // TODO(i18n):
+'Widget Size',
                 style: GoogleFonts.outfit(
                   color: Colors.white,
                   fontSize: 16,

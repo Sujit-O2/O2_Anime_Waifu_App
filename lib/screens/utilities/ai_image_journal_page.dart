@@ -85,11 +85,12 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
       });
       _promptCtrl.clear();
       _loadEntries();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AiImageJournal] _generate failed: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Generation failed')),
+          const SnackBar(content: // TODO(i18n):
+ Text('Generation failed')),
         );
       }
     } finally {

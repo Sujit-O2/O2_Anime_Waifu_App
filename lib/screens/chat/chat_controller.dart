@@ -137,7 +137,8 @@ class ChatController {
   /// Pure predicate extracted from `_ChatHomePageState._updateMoodLabel`.
   ///
   /// The original method did `if (label != _currentMoodLabel) setState(...)`
-  /// after reading `PersonalityEngine.instance.mood.label`. The pure decision
+  /// after reading `// TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.mood.label`. The pure decision
   /// is whether an update is needed.
   static bool shouldUpdateMoodLabel(String currentLabel, String newLabel) =>
       currentLabel != newLabel;
@@ -237,4 +238,152 @@ class ChatController {
     }
     return remaining;
   }
+  static bool canStartManualMic({
+    required bool isBusy,
+    required bool isSpeaking,
+    required bool isListening,
+    required bool isManualMicSession,
+  }) {
+    return !isBusy && !isSpeaking && !isListening && !isManualMicSession;
+  }
+
+  static bool canShowProactiveInAppMessage({
+    required bool proactiveEnabled,
+    required bool isChatScreenVisible,
+    required bool isAppForeground,
+    required bool isBusy,
+  }) {
+    if (!proactiveEnabled) return false;
+    if (!isAppForeground) return true;
+    if (isBusy) return false;
+    return !isChatScreenVisible;
+  }
+
+  static bool shouldUseLightweightResponse(String text) {
+    final value = text.trim().toLowerCase();
+    if (value.isEmpty) return false;
+    if (value.length > 24) return false;
+
+    final greetings = {
+      'hi',
+      'hello',
+      'hey',
+      'hii',
+      'hiii',
+      'yo',
+      'hola',
+      'hey there',
+      'hello there',
+      'hi there',
+      'hey there!'
+    };
+
+    return greetings.contains(value) ||
+        value.startsWith('hi ') ||
+        value.startsWith('hello ') ||
+        value.startsWith('hey ') ||
+        value.startsWith('hii ') ||
+        value.startsWith('yo ');
+  }
+
+  static bool canSend({
+    required bool hasText,
+    required bool isListening,
+    required bool isBusy,
+    bool isSubmitting = false,
+  }) {
+    return hasText && !isListening && !isBusy && !isSubmitting;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // L18 — send de-duplication
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  /// Minimum gap between two accepted sends.
+  ///
+  /// `_isSubmittingText`/`_isBusy` already block a *concurrent* second send, but
+  /// a double tap can also land in the same frame **after** the first send has
+  /// already short-circuited (keyword fast-paths, slash commands and `_resetInputLock`
+  /// all clear the flags within the same tap). A short wall-clock floor makes
+  /// that window impossible without adding any perceptible delay to a genuine
+  /// follow-up message.
+  static const Duration minimumSendInterval = Duration(milliseconds: 350);
+
+  /// Whether a send triggered at [now] should be accepted.
+  ///
+  /// Always true when [lastSendAt] is `null` (first send of the session).
+  static bool canSendNow({
+    required DateTime? lastSendAt,
+    required DateTime now,
+    Duration minInterval = minimumSendInterval,
+  }) {
+    if (lastSendAt == null) return true;
+    final elapsed = now.difference(lastSendAt);
+    if (elapsed.isNegative) return true; // clock moved back — do not lock the UI
+    return elapsed >= minInterval;
+  }
+
+  /// Milliseconds the caller should wait before a rejected send is allowed
+  /// through again, or `null` when the send may proceed immediately.
+  static int? remainingSendCooldownMs({
+    required DateTime? lastSendAt,
+    required DateTime now,
+    Duration minInterval = minimumSendInterval,
+  }) {
+    if (canSendNow(lastSendAt: lastSendAt, now: now, minInterval: minInterval)) {
+      return null;
+    }
+    final remaining = minInterval - now.difference(lastSendAt!);
+    return remaining.inMilliseconds.clamp(1, minInterval.inMilliseconds);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // L15 — optimistic user messages
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  /// Prefix that marks a user message whose send never reached the server.
+  ///
+  /// Reuses the convention `ChatBubbleRenderer` already renders as an error
+  /// bubble (red text + `NEURAL_LINK_BROKEN` badge) instead of inventing a new
+  /// failure representation.
+  static const String optimisticFailurePrefix = 'CONNECTION_SYNC_ERROR: ';
+
+  /// Body used when a send failed but carried no text to restore (an
+  /// image-only send, or whitespace). [recoverFailedContent] treats it as
+  /// non-retryable so retry is a no-op instead of refilling the composer with
+  /// an engine message.
+  static const String optimisticEmptyFailureBody =
+      'Message could not be sent.';
+
+  /// Builds the content of a user message that failed to send, preserving the
+  /// original text so the retry path can resend it verbatim.
+  static String optimisticFailureContent(String originalText) {
+    final trimmed = originalText.trim();
+    return '$optimisticFailurePrefix'
+        '${trimmed.isEmpty ? optimisticEmptyFailureBody : trimmed}';
+  }
+
+  /// Extracts the original text from a failed optimistic message, or `null`
+  /// when [content] is not a retryable failed-send marker.
+  static String? recoverFailedContent(String content) {
+    if (!content.startsWith(optimisticFailurePrefix)) return null;
+    final original = content.substring(optimisticFailurePrefix.length).trim();
+    if (original.isEmpty || original == optimisticEmptyFailureBody) {
+      return null;
+    }
+    return original;
+  }
+
+  /// Whether [message] is a user message still awaiting server confirmation.
+  static bool isPendingOptimistic(String id) => id.startsWith(pendingIdPrefix);
+
+  /// Marks an id as "optimistic, not yet confirmed". The page swaps it for a
+  /// real uuid once the dispatch resolves.
+  static const String pendingIdPrefix = 'pending_';
+
+  /// The persisted id an optimistic message is promoted to on success.
+  static String confirmedIdFor(String pendingId) =>
+      pendingId.startsWith(pendingIdPrefix)
+          ? pendingId.substring(pendingIdPrefix.length)
+          : pendingId;
 }

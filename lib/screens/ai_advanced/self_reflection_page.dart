@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class SelfReflectionPage extends StatefulWidget {
   const SelfReflectionPage({super.key});
@@ -37,7 +38,7 @@ class _SelfReflectionPageState extends State<SelfReflectionPage> {
   }
 
   Future<void> _simulate() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _service.recordSession(messageCount: 12, topEmotion: 'happy', totalCharsTyped: 450, sessionStart: DateTime.now());
     await _service.recordTopicMentioned('anime');
     await _load();
@@ -83,6 +84,7 @@ class _SelfReflectionPageState extends State<SelfReflectionPage> {
                       ),
                       const SizedBox(width: 14),
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        // TODO(i18n): extract string
                         Text('AI observations', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 4),
                         Text(_observations.isEmpty ? 'No observations yet' : '${_observations.length} new observations', style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w800, fontSize: 18)),
@@ -151,6 +153,7 @@ class _SelfReflectionPageState extends State<SelfReflectionPage> {
                   AnimatedEntry(
                     index: 9,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      // TODO(i18n): extract string
                       Text('BEHAVIOUR INSIGHTS', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                       const SizedBox(height: 10),
                       GlassCard(
@@ -175,6 +178,7 @@ class _SelfReflectionPageState extends State<SelfReflectionPage> {
                   child: GlassCard(
                     margin: EdgeInsets.zero,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      // TODO(i18n): extract string
                       Text('RECORD A SESSION', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                       const SizedBox(height: 8),
                       Text('Observations are generated automatically as you chat. Tap below to simulate a session for testing.', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12, height: 1.4)),
@@ -184,7 +188,8 @@ class _SelfReflectionPageState extends State<SelfReflectionPage> {
                         child: FilledButton.icon(
                           onPressed: _simulate,
                           icon: const Icon(Icons.psychology_rounded, size: 18),
-                          label: Text('Simulate Session', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+                          label: // TODO(i18n): extract string
+ Text('Simulate Session', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
                         ),
                       ),
                     ]),

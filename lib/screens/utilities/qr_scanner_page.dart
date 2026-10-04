@@ -10,6 +10,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class QrScannerPage extends StatefulWidget {
@@ -38,7 +39,8 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('qr_scanner'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('qr_scanner'));
     _tabCtrl = TabController(length: 2, vsync: this);
     _load();
   }
@@ -48,7 +50,7 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
 
   Future<void> _load() async {
     final p = PrefsCache.instance;
-    try { _history = (jsonDecode(p.getString('qr_history_data') ?? '[]') as List).cast<Map<String, dynamic>>(); } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[QR] _load failed: $e'); }
+    try { _history = (jsonDecode(p.getString('qr_history_data') ?? '[]') as List).cast<Map<String, dynamic>>(); } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[QR] _load failed: $e'); }
     if (!mounted) return;
     setState(() {});
   }
@@ -86,7 +88,7 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
       type = 'phone';
     }
 
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     _stopScanner();
     setState(() { _scannedData = data; _scannedType = type; });
     _history.insert(0, {'data': data, 'type': type, 'time': DateTime.now().millisecondsSinceEpoch});
@@ -97,7 +99,7 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
     if (_scannedData == null) return;
     switch (_scannedType) {
       case 'url':
-        try { await launchUrl(Uri.parse(_scannedData!), mode: LaunchMode.externalApplication); } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[QR] launchUrl failed: $e'); }
+        try { await launchUrl(Uri.parse(_scannedData!), mode: LaunchMode.externalApplication); } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[QR] launchUrl failed: $e'); }
         break;
       default:
         Clipboard.setData(ClipboardData(text: _scannedData!));
@@ -115,7 +117,7 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
       data = 'BEGIN:VCARD\nVERSION:3.0\nFN:${_genCtrl.text}\nEND:VCARD';
     }
     if (data.isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _generatedData = data);
   }
 

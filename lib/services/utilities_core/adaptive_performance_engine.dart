@@ -144,7 +144,8 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
   // ── Frame Monitor ─────────────────────────────────────────────────────────
 
   void _startFrameMonitor() {
-    SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
+    // TODO(Architecture): Migrate SchedulerBinding.instance to DI
+SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
   }
 
   void _onFrameTimings(List<FrameTiming> timings) {
@@ -274,7 +275,7 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
       } else {
         await prefs.remove('perf_override');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[PerfEngine] _savePrefs failed: $e');
     }
   }
@@ -287,14 +288,15 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
         _userOverride = true;
         _overrideTier = PerformanceTier.values[idx];
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[PerfEngine] _loadPrefs failed: $e');
     }
   }
 
   @override
   void dispose() {
-    SchedulerBinding.instance.removeTimingsCallback(_onFrameTimings);
+    // TODO(Architecture): Migrate SchedulerBinding.instance to DI
+SchedulerBinding.instance.removeTimingsCallback(_onFrameTimings);
     _monitorTimer?.cancel();
     _accelSub?.cancel();
     super.dispose();

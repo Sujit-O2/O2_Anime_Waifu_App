@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:http/http.dart' as http;
 
 import 'package:anime_waifu/models/anime_models.dart';
 import 'package:anime_waifu/services/anime_providers/anime_provider.dart';
@@ -11,6 +11,34 @@ import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 class AniListProvider implements AnimeProvider {
   static const String _base = 'https://graphql.anilist.co';
   static final HiAnimeProvider _hianime = HiAnimeProvider();
+
+  /// AB89: cap search strings — AniList POST bodies don't hit 414s, but
+  /// unbounded titles waste bandwidth and break the variables JSON shape.
+  static const int _kMaxQueryLength = 100;
+
+  /// AB94: search cancellation token — fast typing fires overlapping
+  /// searches; stale runs return [] instead of racing the UI.
+  int _searchToken = 0;
+
+  /// AB94: invalidate any in-flight [searchAnime].
+  void cancelSearch() => _searchToken++;
+
+  /// AB88-analogue: AniList allows ~90 req/min — keep a 300 ms floor between
+  /// calls so bursts from trending+popular+search don't 429.
+  DateTime? _lastCallAt;
+  static const Duration _kMinGap = Duration(milliseconds: 300);
+
+  Future<void> _rateLimit() async {
+    final last = _lastCallAt;
+    if (last != null) {
+      final waitMs = _kMinGap.inMilliseconds -
+          DateTime.now().difference(last).inMilliseconds;
+      if (waitMs > 0) {
+        await Future<void>.delayed(Duration(milliseconds: waitMs));
+      }
+    }
+    _lastCallAt = DateTime.now();
+  }
 
   Map<String, String> get _headers => const {
         'Content-Type': 'application/json',
@@ -24,6 +52,7 @@ class AniListProvider implements AnimeProvider {
     String query,
     Map<String, dynamic> variables,
   ) async {
+    await _rateLimit();
     try {
       final resp = await secureHttpClient
           .post(
@@ -32,14 +61,34 @@ class AniListProvider implements AnimeProvider {
             body: jsonEncode({'query': query, 'variables': variables}),
           )
           .timeout(const Duration(seconds: 12));
-      if (resp.statusCode != 200) return [];
+      // AB97: log exact status codes — 429 vs 5xx need different handling.
+      if (resp.statusCode != 200) {
+        AppLogger.warn('AniList', '_gql HTTP ${resp.statusCode}');
+        return [];
+      }
 
-      final json = jsonDecode(resp.body) as Map<String, dynamic>;
-      final page = json['data']?['Page'] as Map<String, dynamic>? ?? {};
+      // AB81: HTML intercept pages inside 200 OK must not crash parsing.
+      final trimmed = resp.body.trimLeft();
+      if (trimmed.startsWith('<')) {
+        AppLogger.warn(
+            'AniList', '_gql 200 OK with HTML body — probable intercept, ignoring');
+        return [];
+      }
+      dynamic decoded;
+      try {
+        decoded = jsonDecode(resp.body);
+      } catch (e, st) {
+        AppLogger.error('AniList', '_gql jsonDecode failed', e, st);
+        return [];
+      }
+      if (decoded is! Map<String, dynamic>) return [];
+      final page = decoded['data']?['Page'] as Map<String, dynamic>? ?? {};
       final media = page['media'] as List? ?? [];
+      // AB95: whereType is lazy — single terminal toList().
       return media.whereType<Map<String, dynamic>>().map(_fromAniList).toList();
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AniList] _gql failed: $e');
+    } catch (e, st) {
+      // AB85: production telemetry via AppLogger, not debug-only prints.
+      AppLogger.error('AniList', '_gql failed', e, st);
       return [];
     }
   }
@@ -58,6 +107,10 @@ class AniListProvider implements AnimeProvider {
 
   @override
   Future<List<AnimeItem>> searchAnime(String title, {int limit = 24}) async {
+    // AB94: claim a token; AB89: cap the query length.
+    final token = ++_searchToken;
+    final capped =
+        title.trim().length > _kMaxQueryLength ? title.trim().substring(0, _kMaxQueryLength) : title.trim();
     const query = '''
       query(\$search: String, \$perPage: Int) {
         Page(perPage: \$perPage) {
@@ -67,7 +120,12 @@ class AniListProvider implements AnimeProvider {
         }
       }
     ''';
-    return _gql(query, {'search': title, 'perPage': limit});
+    final result = await _gql(query, {'search': capped, 'perPage': limit});
+    if (token != _searchToken) {
+      AppLogger.debug('AniList', 'dropping stale search result for "$capped"');
+      return [];
+    }
+    return result;
   }
 
   @override
@@ -122,8 +180,8 @@ class AniListProvider implements AnimeProvider {
           title: 'Episode ${index + 1}',
         ),
       );
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AniList] getEpisodes failed: $e');
+    } catch (e, st) {
+      AppLogger.error('AniList', 'getEpisodes failed', e, st);
       return [];
     }
   }
@@ -166,8 +224,8 @@ class AniListProvider implements AnimeProvider {
       );
 
       return await _hianime.getVideoSourcesForType(targetEpisode.id, type: type);
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AniList] getVideoSourcesForType failed: $e');
+    } catch (e, st) {
+      AppLogger.error('AniList', 'getVideoSourcesForType failed', e, st);
       return [];
     }
   }
@@ -219,22 +277,39 @@ class AniListProvider implements AnimeProvider {
       }
     ''';
 
-    final resp = await secureHttpClient
-        .post(
-          Uri.parse(_base),
-          headers: _headers,
-          body: jsonEncode({
-            'query': query,
-            'variables': {'id': int.tryParse(animeId) ?? 0},
-          }),
-        )
-        .timeout(const Duration(seconds: 10));
+    await _rateLimit();
+    http.Response resp;
+    try {
+      resp = await secureHttpClient
+          .post(
+            Uri.parse(_base),
+            headers: _headers,
+            body: jsonEncode({
+              'query': query,
+              'variables': {'id': int.tryParse(animeId) ?? 0},
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+    } catch (e, st) {
+      AppLogger.error('AniList', '_fetchMediaMeta request failed', e, st);
+      return null;
+    }
     if (resp.statusCode != 200) {
+      // AB97: exact code for rate-limit debugging.
+      AppLogger.warn('AniList', '_fetchMediaMeta HTTP ${resp.statusCode}');
       return null;
     }
 
-    final json = jsonDecode(resp.body) as Map<String, dynamic>;
-    final media = json['data']?['Media'] as Map<String, dynamic>?;
+    // AB81: defensive decode — never trust a 200 body blindly.
+    dynamic decoded;
+    try {
+      decoded = jsonDecode(resp.body);
+    } catch (e, st) {
+      AppLogger.error('AniList', '_fetchMediaMeta jsonDecode failed', e, st);
+      return null;
+    }
+    if (decoded is! Map<String, dynamic>) return null;
+    final media = decoded['data']?['Media'] as Map<String, dynamic>?;
     if (media == null) {
       return null;
     }

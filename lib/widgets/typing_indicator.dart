@@ -113,7 +113,10 @@ class _TypingIndicatorState extends State<TypingIndicator>
     final theme = Theme.of(context);
     final dotColor = widget.color ?? theme.colorScheme.primary;
 
-    return Padding(
+    return Semantics(
+      label: widget.customText ?? '${WaifuProfiles.current.name} is typing',
+      liveRegion: true,
+      child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -177,6 +180,7 @@ class _TypingIndicatorState extends State<TypingIndicator>
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -220,6 +224,7 @@ class _TypingIndicatorState extends State<TypingIndicator>
         child: widget.avatarUrl != null
             ? Image.asset(
                 widget.avatarUrl!,
+                cacheWidth: 96,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => _buildDefaultAvatar(theme),
               )
@@ -279,7 +284,10 @@ class _CompactTypingIndicatorState extends State<CompactTypingIndicator>
     final theme = Theme.of(context);
     final dotColor = widget.color ?? theme.colorScheme.primary;
 
-    return AnimatedBuilder(
+    return Semantics(
+      label: 'Typing indicator',
+      liveRegion: true,
+      child: AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
         return Row(
@@ -305,6 +313,7 @@ class _CompactTypingIndicatorState extends State<CompactTypingIndicator>
           }),
         );
       },
+    ),
     );
   }
 }

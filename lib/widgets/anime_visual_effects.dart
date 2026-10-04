@@ -117,7 +117,6 @@ class _ParticleOverlayState extends State<ParticleOverlay>
         _particles[i].y = -0.05;
       }
     }
-    if (mounted) setState(() {});
   }
 
   @override
@@ -130,8 +129,11 @@ class _ParticleOverlayState extends State<ParticleOverlay>
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: SizedBox.expand(
-        child: CustomPaint(
-          painter: _ParticlePainter(_particles, widget.emoji),
+        child: AnimatedBuilder(
+          animation: _ctrl,
+          builder: (context, _) => CustomPaint(
+            painter: _ParticlePainter(_particles, widget.emoji, _ctrl.value),
+          ),
         ),
       ),
     );
@@ -147,7 +149,8 @@ class _Particle {
 class _ParticlePainter extends CustomPainter {
   final List<_Particle> particles;
   final String emoji;
-  _ParticlePainter(this.particles, this.emoji);
+  final double progress;
+  _ParticlePainter(this.particles, this.emoji, this.progress);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -164,7 +167,7 @@ class _ParticlePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ParticlePainter old) => true; // particles mutate in-place, must repaint on tick
+  bool shouldRepaint(covariant _ParticlePainter old) => old.progress != progress;
 }
 
 /// Glassmorphic overlay — frosted glass effect for headers and cards.

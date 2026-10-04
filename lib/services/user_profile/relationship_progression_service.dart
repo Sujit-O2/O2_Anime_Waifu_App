@@ -20,8 +20,9 @@ class RelationshipProgressionService {
 
   RelationshipProgressionService._() {
     try {
-      unawaited(_enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser)));
-    } catch (_) {
+      unawaited(_enqueue(() => _reloadForUser(// TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser)));
+    } catch (_, st) {
       // Firebase not available (e.g. in tests) — run without auth sync
     }
   }
@@ -83,7 +84,7 @@ class RelationshipProgressionService {
   ];
 
   RelationshipStage get currentStage {
-    final pts = AffectionService.instance.points;
+    final pts =AffectionService.instance.points;
     return stages.lastWhere(
       (stage) => pts >= stage.threshold,
       orElse: () => stages.first,
@@ -94,7 +95,8 @@ class RelationshipProgressionService {
   RelationshipState get state => _state;
 
   Future<void> load() {
-    return _enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser));
+    return _enqueue(() => _reloadForUser(// TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser));
   }
 
   Future<void> addTrust(int delta) {
@@ -160,7 +162,8 @@ class RelationshipProgressionService {
     RelationshipStage newStage,
     String personaName,
   ) {
-    return PresenceMessageGenerator.instance.generate(
+    return // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
+PresenceMessageGenerator.instance.generate(
       messageType: 'signature',
       personaName: personaName,
       context: {
@@ -195,7 +198,8 @@ class RelationshipProgressionService {
 
   Future<void> _saveCurrentState() async {
     final prefs = PrefsCache.instance;
-    await _writeLocalState(prefs, FirebaseAuth.instance.currentUser?.uid, _state);
+    await _writeLocalState(prefs, // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid, _state);
 
     if (FirestoreService().isSignedIn) {
       await _pushState(_state);
@@ -242,7 +246,7 @@ class RelationshipProgressionService {
       return RelationshipState.fromJson(
         jsonDecode(raw) as Map<String, dynamic>,
       );
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Relationship] _readLocalState failed: $e');
       return RelationshipState.initial();
     }

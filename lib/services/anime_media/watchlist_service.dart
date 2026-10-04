@@ -84,6 +84,7 @@ class WatchlistItem {
   final String coverUrl;
   final String type; // 'anime' or 'manga'
   final DateTime addedAt;
+  late final String searchTitle = title.toLowerCase();
 
   WatchlistItem({
     required this.id,

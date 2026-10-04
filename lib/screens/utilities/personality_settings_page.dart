@@ -14,8 +14,8 @@ class PersonalitySettingsPage extends StatefulWidget {
 }
 
 class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
-  AlterEgoMode _selectedMode = AlterEgoService.instance.currentMode;
-  bool _autoMode = AlterEgoService.instance.isAutoMode;
+  AlterEgoMode _selectedMode =AlterEgoService.instance.currentMode;
+  bool _autoMode =AlterEgoService.instance.isAutoMode;
 
   @override
   void initState() {
@@ -30,13 +30,13 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
     }
     if (!mounted) return;
     setState(() {
-      _selectedMode = AlterEgoService.instance.currentMode;
-      _autoMode = AlterEgoService.instance.isAutoMode;
+      _selectedMode =AlterEgoService.instance.currentMode;
+      _autoMode =AlterEgoService.instance.isAutoMode;
     });
   }
 
   Future<void> _setAutoMode(bool value) async {
-    await AlterEgoService.instance.setAutoMode(value);
+    awaitAlterEgoService.instance.setAutoMode(value);
     if (!mounted) {
       return;
     }
@@ -45,7 +45,7 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
   }
 
   Future<void> _setMode(AlterEgoMode mode) async {
-    await AlterEgoService.instance.setMode(mode);
+    awaitAlterEgoService.instance.setMode(mode);
     if (!mounted) {
       return;
     }
@@ -308,7 +308,8 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
                                 trait: trait,
                                 value: value,
                                 onChanged: (next) async {
-                                  await PersonalityEngine.instance.setTrait(
+                                  await // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.setTrait(
                                     affection:
                                         trait.key == 'affection' ? next : null,
                                     jealousy:

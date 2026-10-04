@@ -8,6 +8,7 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Pinned Messages v2 — Saved chat pins with search, staggered animations,
 /// swipe-to-unpin, role-based styling, and WaifuBackground.
@@ -44,13 +45,15 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
   }
 
   Future<void> _load() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
     if (user == null) {
       setState(() => _loading = false);
       return;
     }
     try {
-      final snap = await FirebaseFirestore.instance
+      final snap = await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
           .collection('pinned_messages')
           .doc(user.uid)
           .get();
@@ -60,19 +63,21 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
         setState(() => _pins =
             list.map((e) => Map<String, dynamic>.from(e as Map)).toList());
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[PinnedMessages] _load failed: $e');
     }
     setState(() => _loading = false);
   }
 
   Future<void> _unpin(int idx) async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final removed = _pins[idx];
     setState(() => _pins.removeAt(idx));
-    final user = FirebaseAuth.instance.currentUser;
+    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
     if (user == null) return;
-    await FirebaseFirestore.instance
+    await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
         .collection('pinned_messages')
         .doc(user.uid)
         .set(
@@ -92,7 +97,8 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
           onPressed: () {
             if (!mounted) return;
             setState(() => _pins.insert(idx, removed));
-            FirebaseFirestore.instance
+            // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
                 .collection('pinned_messages')
                 .doc(user.uid)
                 .set({'pins': _pins, 'updatedAt': FieldValue.serverTimestamp()},

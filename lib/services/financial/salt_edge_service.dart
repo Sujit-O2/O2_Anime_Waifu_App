@@ -36,7 +36,7 @@ class SaltEdgeService {
         return jsonDecode(response.body)['data']['id'];
       }
       return null;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Auto', 'SaltEdge Error (Customer): $e');
       return null;
     }
@@ -69,7 +69,7 @@ class SaltEdgeService {
         }
       }
       return null;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Auto', 'SaltEdge Error (Session): $e');
       return null;
     }
@@ -117,7 +117,7 @@ class SaltEdgeService {
         }
       }
       return allTxns;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Auto', 'SaltEdge Error (Transactions): $e');
       return [];
     }

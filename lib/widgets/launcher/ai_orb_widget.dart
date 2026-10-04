@@ -283,7 +283,8 @@ class AiOrbWidget extends StatelessWidget {
                 color: LauncherColors.cyan,
                 onTap: () {
                   Navigator.pop(context);
-                  AndroidBridge.instance.openApp('com.android.camera');
+                  // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openApp('com.android.camera');
                 },
               ),
               _orbMenuItem(

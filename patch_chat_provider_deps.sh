@@ -1,0 +1,4 @@
+#!/bin/bash
+sed -i 's/class ChatProvider extends ChangeNotifier {/import '\''package:anime_waifu\/core\/repositories\/chat_storage_repository.dart'\'';\nimport '\''package:anime_waifu\/core\/repositories\/persona_repository.dart'\'';\n\nclass ChatProvider extends ChangeNotifier {\n  final ChatStorageRepository _storageRepo;\n  final PersonaRepository _personaRepo;\n\n  ChatProvider({\n    ChatStorageRepository? storageRepo,\n    PersonaRepository? personaRepo,\n  })  : _storageRepo = storageRepo ?? ChatStorageRepository(),\n        _personaRepo = personaRepo ?? PersonaRepository();/g' lib/core/providers/chat_provider.dart
+
+sed -i 's/WaifuProfile get waifu => WaifuProfiles.getById(_selectedPersona);/WaifuProfile get waifu => _personaRepo.getWaifuById(_selectedPersona);/g' lib/core/providers/chat_provider.dart

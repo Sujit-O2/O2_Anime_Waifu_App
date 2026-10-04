@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class QuoteOfDayPage extends StatefulWidget {
   const QuoteOfDayPage({super.key});
@@ -79,7 +80,8 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('quote_of_day'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('quote_of_day'));
     _bounceCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 600));
     _bounceAnim = Tween(begin: 0.8, end: 1.0).animate(
@@ -123,7 +125,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
         final pick = _ztQuotes[DateTime.now().millisecond % _ztQuotes.length];
         result = {'quote': pick.$1, 'author': pick.$2};
       } else {
-        result = await FreeApisService.instance.getRandomQuote();
+        result = awaitFreeApisService.instance.getRandomQuote();
       }
       final today = DateTime.now().toIso8601String().substring(0, 10);
       await prefs.setString('quote_today', result['quote']!);
@@ -140,9 +142,10 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
           }
         });
         _bounceCtrl.forward(from: 0);
-        AffectionService.instance.addPoints(1);
+AffectionService.instance.addPoints(1);
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Auto', 'Error in quote_of_day_page.dart', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[QuoteOfDay] _fetchQuote failed: $e');
       if (mounted) {
         final pick = _ztQuotes[DateTime.now().second % _ztQuotes.length];
@@ -158,21 +161,22 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
   }
 
   void _toggleLike() async {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _liked = !_liked);
     final prefs = PrefsCache.instance;
     final today = DateTime.now().toIso8601String().substring(0, 10);
     await prefs.setBool('quote_liked_$today', _liked);
-    if (_liked) AffectionService.instance.addPoints(1);
+    if (_liked)AffectionService.instance.addPoints(1);
   }
 
   void _copyQuote() {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     if (_quote.isEmpty) return;
     Clipboard.setData(ClipboardData(text: '"$_quote" ? $_author'));
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        // TODO(i18n): Extract hardcoded string
         content: Text('Quote copied to clipboard.',
             style: GoogleFonts.outfit(color: Colors.white)),
         backgroundColor: tokens.glowColor,
@@ -215,6 +219,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                     ),
                     const SizedBox(width: 12),
                     Expanded(
+                      // TODO(i18n): Extract hardcoded string
                       child: Text('QUOTE OF THE DAY',
                           style: GoogleFonts.outfit(
                               color: Colors.white,
@@ -222,6 +227,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                               fontWeight: FontWeight.w900,
                               letterSpacing: 1.5)),
                     ),
+                    // TODO(i18n): Extract hardcoded string
                     const Text('??', style: TextStyle(fontSize: 22)),
                   ],
                 ),
@@ -279,6 +285,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                 child: CircularProgressIndicator(
                                     strokeWidth: 2, color: tokens.glowColor)),
                             const SizedBox(height: 12),
+                            // TODO(i18n): Extract hardcoded string
                             Text('Finding wisdom for you, ${WaifuProfiles.currentPetName}~',
                                 style:
                                     GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
@@ -317,6 +324,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  // TODO(i18n): Extract hardcoded string
                                   Text('"',
                                       style: GoogleFonts.outfit(
                                           color: tokens.glowColor
@@ -345,6 +353,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                             .withValues(alpha: 0.4),
                                       ),
                                       const SizedBox(width: 10),
+                                      // TODO(i18n): Extract hardcoded string
                                       Text('? $_author',
                                           style: GoogleFonts.outfit(
                                               color: tokens.glowColor,
@@ -380,6 +389,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                         Icon(Icons.refresh_rounded,
                                             color: tokens.glowColor, size: 18),
                                         const SizedBox(width: 8),
+                                        // TODO(i18n): Extract hardcoded string
                                         Text('New Quote',
                                             style: GoogleFonts.outfit(
                                                 color: tokens.glowColor,
@@ -437,6 +447,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                           if (_history.length > 1) ...[
                             const SizedBox(height: 20),
                             Row(children: [
+                              // TODO(i18n): Extract hardcoded string
                               Text('RECENT QUOTES',
                                   style: GoogleFonts.outfit(
                                       color: Colors.white.withValues(alpha: 0.30),
@@ -458,6 +469,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
+                                        // TODO(i18n): Extract hardcoded string
                                         Text('"${h['quote']}"',
                                             style: GoogleFonts.outfit(
                                                 color: Colors.white.withValues(alpha: 0.54),
@@ -466,6 +478,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis),
                                         const SizedBox(height: 4),
+                                        // TODO(i18n): Extract hardcoded string
                                         Text('? ${h['author']}',
                                             style: GoogleFonts.outfit(
                                                 color: tokens.glowColor

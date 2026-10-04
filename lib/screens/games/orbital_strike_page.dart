@@ -114,7 +114,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('☄️ Orbital Strike',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFFFF4500), fontWeight: FontWeight.bold)),
+                color: const Color(0xFFFF4500) /* TODO(i18n) */, fontWeight: FontWeight.bold)),
         iconTheme: const IconThemeData(color: Color(0xFFFF4500)),
       ),
       body: SingleChildScrollView(
@@ -204,10 +204,10 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Text('ORBITAL CHARGE',
               style: GoogleFonts.orbitron(
-                  color: const Color(0xFFFF4500), fontSize: 12)),
+                  color: const Color(0xFFFF4500) /* TODO(i18n) */, fontSize: 12)),
           Text('${(_ultimateMeter * 100).toInt()}%',
               style: GoogleFonts.orbitron(
-                  color: Colors.white, fontWeight: FontWeight.bold)),
+                  color: Colors.white, fontWeight: FontWeight.bold) /* TODO(i18n) */),
         ]),
         const SizedBox(height: 8),
         ClipRRect(
@@ -226,7 +226,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
             const Icon(Icons.timer, color: Colors.grey, size: 14),
             const SizedBox(width: 4),
             Text('Cooldown: $_cooldownSec s',
-                style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                style: const TextStyle(color: Colors.grey, fontSize: 12) /* TODO(i18n) */),
           ]),
         ],
       ]),
@@ -254,7 +254,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
         child: ElevatedButton.icon(
           onPressed: _onCooldown || _striking ? null : _chargeUltimate,
           icon: const Icon(Icons.bolt),
-          label: const Text('CHARGE'),
+          label: const Text('CHARGE') /* TODO(i18n) */,
           style: ElevatedButton.styleFrom(
             backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             foregroundColor: Colors.white,
@@ -269,7 +269,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
               ? _fireOrbitalStrike
               : null,
           icon: const Icon(Icons.rocket_launch),
-          label: const Text('FIRE!'),
+          label: const Text('FIRE!') /* TODO(i18n) */,
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFFFF4500),
             foregroundColor: Colors.white,
@@ -319,7 +319,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('ABILITY INFO',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFFFF4500), fontSize: 11)),
+                color: const Color(0xFFFF4500) /* TODO(i18n) */, fontSize: 11)),
         const SizedBox(height: 8),
         Text(
           '• Charge meter by tapping CHARGE (5 taps = full)\n'
@@ -327,7 +327,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
           '• Deals 800–1200 damage in 120m radius\n'
           '• 30-second cooldown after each strike\n'
           '• Telegraphed by warning circle — enemies can evade!',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */, fontSize: 12, height: 1.6),
         ),
       ]),
     );

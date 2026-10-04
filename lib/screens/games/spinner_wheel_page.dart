@@ -129,7 +129,7 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
                       color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
-                      letterSpacing: 1.5)),
+                      letterSpacing: 1.5) /* TODO(i18n) */),
             ]),
           ),
           Padding(
@@ -213,7 +213,7 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
                 ),
                 child:
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  const Text('??', style: TextStyle(fontSize: 22)),
+                  const Text('??', style: TextStyle(fontSize: 22) /* TODO(i18n) */),
                   const SizedBox(width: 12),
                   Text(_result!,
                       style: GoogleFonts.outfit(

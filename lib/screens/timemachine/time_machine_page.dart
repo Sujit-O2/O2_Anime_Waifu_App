@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/timemachine/phone_time_machine.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class TimeMachinePage extends StatefulWidget {
   const TimeMachinePage({super.key});
@@ -22,21 +23,25 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
   void initState() { super.initState(); _load(); }
 
   Future<void> _load() async {
-    await PhoneTimeMachine.instance.init();
-    final s = await PhoneTimeMachine.instance.getSnapshots();
+    await // TODO(Architecture): Migrate PhoneTimeMachine.instance to DI
+PhoneTimeMachine.instance.init();
+    final s = await // TODO(Architecture): Migrate PhoneTimeMachine.instance to DI
+PhoneTimeMachine.instance.getSnapshots();
     if (mounted) setState(() { _snaps = s; _loading = false; });
   }
 
   Future<void> _takeSnap() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _loading = true);
-    await PhoneTimeMachine.instance.takeSnapshot(manual: true);
+    await // TODO(Architecture): Migrate PhoneTimeMachine.instance to DI
+PhoneTimeMachine.instance.takeSnapshot(manual: true);
     await _load();
   }
 
   Future<void> _showDiff(dynamic snap) async {
     if (_snaps.length < 2) return;
-    final d = await PhoneTimeMachine.instance.getDiff(sinceId: snap?.id ?? snap?['id'] ?? '');
+    final d = await // TODO(Architecture): Migrate PhoneTimeMachine.instance to DI
+PhoneTimeMachine.instance.getDiff(sinceId: snap?.id ?? snap?['id'] ?? '');
     if (mounted) setState(() => _diff = d as Map<String, dynamic>?);
     if (_diff != null && mounted) {
       showModalBottomSheet(context: context, backgroundColor: Colors.transparent, builder: (_) => Container(
@@ -66,7 +71,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
         top: false,
         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           SizedBox(height: MediaQuery.paddingOf(context).top + 12),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.08), Colors.white.withValues(alpha: 0.04)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: accent.withValues(alpha: 0.14), width: 0.9)), child: Row(children: [
+          Container(margin: const EdgeInsets.symmetric(horizontal: 16), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.08), Colors.white.withValues(alpha: 0.04)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: accent.withValues(alpha: 0.14), width: 0.9)), child: Row(children: [
             Container(width: 42, height: 42, decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12), border: Border.all(color: accent.withValues(alpha: 0.18), width: 0.8)), child: Icon(Icons.history_rounded, color: accent, size: 20)),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -74,7 +79,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
               Text('Git for your phone', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.55), fontSize: 11)),
             ])),
             IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.close_rounded, color: Colors.white.withValues(alpha: 0.7))),
-          ]))),
+          ])),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), child: Row(children: [
             Expanded(child: ElevatedButton.icon(onPressed: _takeSnap, icon: const Icon(Icons.camera_alt_rounded, size: 16), label: Text('Snapshot Now', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)), style: ElevatedButton.styleFrom(backgroundColor: accent, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))))),
             const SizedBox(width: 10),

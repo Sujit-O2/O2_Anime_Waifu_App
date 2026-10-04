@@ -18,6 +18,20 @@ class WeatherService {
   static String _cityOverride = '';
   static String _unit = 'C';
 
+  // AB54: once the OS reports permanently-denied, never call
+  // requestPermission() again from polling paths (getWeather/getForecast may
+  // run on every chatbot turn). Reset via [resetLocationPermissionCache],
+  // e.g. after the user returns from system settings.
+  static bool _locationPermanentlyDenied = false;
+
+  /// AB54: clears the permanently-denied latch so GPS may be tried again.
+  static void resetLocationPermissionCache() {
+    _locationPermanentlyDenied = false;
+  }
+
+  /// AB54: whether location is latched as permanently denied.
+  static bool get isLocationPermanentlyDenied => _locationPermanentlyDenied;
+
   static void configure({String? city, String? unit}) {
     if (city != null) _cityOverride = city;
     if (unit != null) _unit = unit;
@@ -34,7 +48,7 @@ class WeatherService {
     Position? position;
     try {
       position = await _getCurrentPosition();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'WeatherService GPS error: $e');
     }
 
@@ -73,21 +87,37 @@ class WeatherService {
   }
 
   static Future<Position?> _getCurrentPosition() async {
+    // AB54: fast-path out when permanently denied — no re-request loops.
+    if (_locationPermanentlyDenied) return null;
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       return null;
     }
 
     var permission = await Geolocator.checkPermission();
+    // AB54: permanently denied → latch and return. Re-requesting can never
+    // succeed; the user must flip it in system settings.
+    if (permission == LocationPermission.deniedForever) {
+      _locationPermanentlyDenied = true;
+      if (kDebugMode) {
+        AppLogger.debug('Auto',
+            'WeatherService location permanently denied — will not re-request');
+      }
+      return null;
+    }
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.deniedForever) {
+        _locationPermanentlyDenied = true;
+        if (kDebugMode) {
+          AppLogger.debug('Auto',
+              'WeatherService location permanently denied — will not re-request');
+        }
+        return null;
+      }
       if (permission == LocationPermission.denied) {
         return null;
       }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-      return null;
     }
 
     return Geolocator.getCurrentPosition(
@@ -108,7 +138,7 @@ class WeatherService {
       if (res.statusCode == 200) {
         return _parseOpenWeather(jsonDecode(res.body) as Map<String, dynamic>);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'WeatherService coord fetch error: $e');
     }
     return null;
@@ -124,7 +154,7 @@ class WeatherService {
       if (res.statusCode == 200) {
         return _parseOpenWeather(jsonDecode(res.body) as Map<String, dynamic>);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'WeatherService city fetch error: $e');
     }
     return null;
@@ -143,7 +173,7 @@ class WeatherService {
       if (res.statusCode == 200) {
         return _parseWttr(jsonDecode(res.body) as Map<String, dynamic>);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'WeatherService wttr fetch error: $e');
     }
     return null;
@@ -212,7 +242,7 @@ class WeatherService {
           };
         }).toList();
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'WeatherService forecast error: $e');
     }
     return [];

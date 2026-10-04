@@ -375,7 +375,7 @@ class CollaborativeStorytellingService {
         'totalWords': _totalWords,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Storytelling', 'Save error: $e');
     }
   }
@@ -400,7 +400,7 @@ class CollaborativeStorytellingService {
         _totalChapters = data['totalChapters'] as int;
         _totalWords = data['totalWords'] as int;
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Storytelling', 'Load error: $e');
     }
   }

@@ -607,7 +607,7 @@ class GameMasterService {
         'totalNPCs': _totalNPCs,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('GameMaster', 'Save error: $e');
     }
   }
@@ -639,7 +639,7 @@ class GameMasterService {
         _totalCampaigns = data['totalCampaigns'] as int? ?? 0;
         _totalNPCs = data['totalNPCs'] as int? ?? 0;
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('GameMaster', 'Load error: $e');
     }
   }

@@ -177,7 +177,7 @@ class StressDetectionService {
         'lastAssessment': _lastAssessment?.toIso8601String(),
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[StressDetection] Save error: $e');
     }
   }
@@ -204,7 +204,7 @@ class StressDetectionService {
           _lastAssessment = DateTime.parse(data['lastAssessment'] as String);
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[StressDetection] Load error: $e');
     }
   }

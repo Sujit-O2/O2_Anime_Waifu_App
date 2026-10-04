@@ -49,7 +49,7 @@ class _RelationshipHeatmapPageState extends State<RelationshipHeatmapPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Relationship Heatmap'),
+        title: const Text(/* TODO(i18n) */ 'Relationship Heatmap'),
         backgroundColor: tokens.glowColor,
         actions: [
           IconButton(
@@ -69,15 +69,15 @@ class _RelationshipHeatmapPageState extends State<RelationshipHeatmapPage> {
                   _StatsGrid(
                       stats: stats, streak: _service.getCurrentStreakDays()),
                   const SizedBox(height: 16),
-                  Text('Last 4 Weeks', style: theme.textTheme.titleMedium),
+                  Text(/* TODO(i18n) */ 'Last 4 Weeks', style: theme.textTheme.titleMedium),
                   const SizedBox(height: 10),
                   _HeatmapGrid(values: heatmap.values.toList()),
                   const SizedBox(height: 18),
-                  Text('Care Signals', style: theme.textTheme.titleMedium),
+                  Text(/* TODO(i18n) */ 'Care Signals', style: theme.textTheme.titleMedium),
                   const SizedBox(height: 8),
                   ...actions.map((action) => _ActionTile(action: action)),
                   const SizedBox(height: 18),
-                  Text('Recent Sessions', style: theme.textTheme.titleMedium),
+                  Text(/* TODO(i18n) */ 'Recent Sessions', style: theme.textTheme.titleMedium),
                   const SizedBox(height: 8),
                   ..._service.getRecentSessions(limit: 5).map(_SessionTile.new),
                   if (_service.getRecentSessions(limit: 1).isEmpty)
@@ -193,7 +193,7 @@ class _ActionTile extends StatelessWidget {
         ),
         title: Text(action.title),
         subtitle: Text(action.detail),
-        trailing: Text('${(action.priority * 100).round()}%'),
+        trailing: Text(/* TODO(i18n) */ '${(action.priority * 100).round()}%'),
       ),
     );
   }
@@ -210,9 +210,9 @@ class _SessionTile extends StatelessWidget {
     return Card(
       child: ListTile(
         leading: const Icon(Icons.history_rounded),
-        title: Text('${session.messageCount} messages, $minutes min'),
+        title: Text(/* TODO(i18n) */ '${session.messageCount} messages, $minutes min'),
         subtitle: Text(
-          'Intensity ${(session.emotionalIntensity * 100).round()}% at ${session.hour.toString().padLeft(2, '0')}:00',
+          /* TODO(i18n) */ 'Intensity ${(session.emotionalIntensity * 100).round()}% at ${session.hour.toString().padLeft(2, '0')}:00',
         ),
       ),
     );
@@ -228,7 +228,7 @@ class _EmptyState extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.all(18),
         child: Text(
-          'No sessions yet. Tap the chat icon above to log a sample check-in and see the heatmap come alive.',
+          /* TODO(i18n) */ 'No sessions yet. Tap the chat icon above to log a sample check-in and see the heatmap come alive.',
         ),
       ),
     );

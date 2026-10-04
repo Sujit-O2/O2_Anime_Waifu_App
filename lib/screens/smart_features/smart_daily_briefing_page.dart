@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/smart_features/daily_briefing_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class SmartDailyBriefingPage extends StatefulWidget {
   const SmartDailyBriefingPage({super.key});
@@ -26,7 +27,8 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('daily_briefing'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('daily_briefing'));
     _animCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
@@ -52,7 +54,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
   }
 
   Future<void> _generateBriefing() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _loading = true);
     try {
       final briefing = await _service.generateBriefing();
@@ -64,11 +66,12 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
         _animCtrl.reset();
         _animCtrl.forward();
       }
-    } catch (e) {
-      if (mounted) {
+    } catch (e, st) {
+      AppLogger.error('Error in lib/screens/smart_features/smart_daily_briefing_page.dart', error: e, stackTrace: st);if (mounted) {
         setState(() => _loading = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Failed to generate briefing',
+          content: // TODO(i18n): wrap with AppLocalizations
+ Text('Failed to generate briefing',
               style: GoogleFonts.outfit(color: Colors.white)),
           backgroundColor: Colors.redAccent,
           behavior: SnackBarBehavior.floating,
@@ -165,6 +168,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                     ),
                   ),
                   const SizedBox(height: 20),
+                  // TODO(i18n): wrap with AppLocalizations
                   Text('Generating your briefing...',
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.7),
@@ -219,6 +223,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                   fontWeight: FontWeight.w700,
                   fontSize: 22)),
           const SizedBox(height: 8),
+          // TODO(i18n): wrap with AppLocalizations
           Text('Tap the button below to generate your daily briefing',
               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
               textAlign: TextAlign.center),
@@ -272,7 +277,8 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                   color: _accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Text('Today',
+                child: // TODO(i18n): wrap with AppLocalizations
+ Text('Today',
                     style: GoogleFonts.outfit(
                         color: _accent,
                         fontWeight: FontWeight.w700,
@@ -312,8 +318,10 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
         children: [
           Row(
             children: [
-              const Text('🌤️', style: TextStyle(fontSize: 18)),
+              const // TODO(i18n): wrap with AppLocalizations
+ Text('🌤️', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
+              // TODO(i18n): wrap with AppLocalizations
               Text('Weather',
                   style: GoogleFonts.outfit(
                       color: Colors.white,
@@ -350,6 +358,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                             color: Colors.white.withValues(alpha: 0.7),
                             fontWeight: FontWeight.w500,
                             fontSize: 13)),
+                    // TODO(i18n): wrap with AppLocalizations
                     Text('Feels like $feelsLike°C',
                         style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
@@ -417,8 +426,10 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
         children: [
           Row(
             children: [
-              const Text('📅', style: TextStyle(fontSize: 18)),
+              const // TODO(i18n): wrap with AppLocalizations
+ Text('📅', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
+              // TODO(i18n): wrap with AppLocalizations
               Text('Today\'s Schedule',
                   style: GoogleFonts.outfit(
                       color: Colors.white,
@@ -483,8 +494,10 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
         children: [
           Row(
             children: [
-              const Text('✅', style: TextStyle(fontSize: 18)),
+              const // TODO(i18n): wrap with AppLocalizations
+ Text('✅', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
+              // TODO(i18n): wrap with AppLocalizations
               Text('Tasks',
                   style: GoogleFonts.outfit(
                       color: Colors.white,
@@ -554,8 +567,10 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
           children: [
             Row(
               children: [
-                const Text('🔔', style: TextStyle(fontSize: 18)),
+                const // TODO(i18n): wrap with AppLocalizations
+ Text('🔔', style: TextStyle(fontSize: 18)),
                 const SizedBox(width: 8),
+                // TODO(i18n): wrap with AppLocalizations
                 Text('Reminders',
                     style: GoogleFonts.outfit(
                         color: Colors.white,
@@ -567,8 +582,10 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
             Center(
               child: Column(
                 children: [
-                  const Text('🎉', style: TextStyle(fontSize: 32)),
+                  const // TODO(i18n): wrap with AppLocalizations
+ Text('🎉', style: TextStyle(fontSize: 32)),
                   const SizedBox(height: 8),
+                  // TODO(i18n): wrap with AppLocalizations
                   Text('No reminders for today!',
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.54),
@@ -594,8 +611,10 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
         children: [
           Row(
             children: [
-              const Text('🔔', style: TextStyle(fontSize: 18)),
+              const // TODO(i18n): wrap with AppLocalizations
+ Text('🔔', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
+              // TODO(i18n): wrap with AppLocalizations
               Text('Reminders',
                   style: GoogleFonts.outfit(
                       color: Colors.white,
@@ -656,8 +675,10 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
           children: [
             Row(
               children: [
-                const Text('💭', style: TextStyle(fontSize: 18)),
+                const // TODO(i18n): wrap with AppLocalizations
+ Text('💭', style: TextStyle(fontSize: 18)),
                 const SizedBox(width: 8),
+                // TODO(i18n): wrap with AppLocalizations
                 Text('Memories',
                     style: GoogleFonts.outfit(
                         color: Colors.white,
@@ -669,8 +690,10 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
             Center(
               child: Column(
                 children: [
-                  const Text('📝', style: TextStyle(fontSize: 32)),
+                  const // TODO(i18n): wrap with AppLocalizations
+ Text('📝', style: TextStyle(fontSize: 32)),
                   const SizedBox(height: 8),
+                  // TODO(i18n): wrap with AppLocalizations
                   Text('No recent memories',
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.54),
@@ -696,8 +719,10 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
         children: [
           Row(
             children: [
-              const Text('💭', style: TextStyle(fontSize: 18)),
+              const // TODO(i18n): wrap with AppLocalizations
+ Text('💭', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
+              // TODO(i18n): wrap with AppLocalizations
               Text('Memories',
                   style: GoogleFonts.outfit(
                       color: Colors.white,
@@ -795,7 +820,8 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
       child: ElevatedButton.icon(
         onPressed: _generateBriefing,
         icon: const Icon(Icons.refresh_rounded, size: 18),
-        label: Text('Generate Briefing',
+        label: // TODO(i18n): wrap with AppLocalizations
+ Text('Generate Briefing',
             style: GoogleFonts.outfit(
                 fontWeight: FontWeight.w700, fontSize: 15)),
         style: ElevatedButton.styleFrom(

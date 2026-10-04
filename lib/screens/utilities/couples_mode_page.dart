@@ -12,6 +12,7 @@ import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// COUPLES MODE — Shared Relationship Dashboard
@@ -95,7 +96,8 @@ class _CouplesModePageState extends State<CouplesModePage>
     _roomSub?.cancel();
     _roomSub = FirestoreService().watchCoupleRoom(code)?.listen((data) {
       if (!mounted || data.isEmpty) return;
-      final uid = FirebaseAuth.instance.currentUser?.uid;
+      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
       // Determine partner name (the "other" person)
       String partner = '';
       if (data['partner1Uid'] == uid) {
@@ -160,7 +162,7 @@ class _CouplesModePageState extends State<CouplesModePage>
   // ── Actions ────────────────────────────────────────────────────────────
 
   Future<void> _sendThinkingOfYou() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final msg = _ThinkingOfYou(
       message: 'Thinking of you! 💕',
       time: DateTime.now(),
@@ -194,7 +196,7 @@ class _CouplesModePageState extends State<CouplesModePage>
       _anniversary = anniversary;
       _setupDone = true;
     });
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
 
     // Try to create a Firestore room
     if (FirestoreService().isSignedIn) {
@@ -222,7 +224,7 @@ class _CouplesModePageState extends State<CouplesModePage>
           ));
         }
         return;
-      } catch (e) {
+      } catch (e, st) {
         // Fall back to local mode
       }
     }

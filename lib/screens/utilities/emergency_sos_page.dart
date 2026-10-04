@@ -11,6 +11,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class EmergencySosPage extends StatefulWidget {
@@ -40,7 +41,8 @@ class _EmergencySosPageState extends State<EmergencySosPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('emergency_sos'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('emergency_sos'));
     _pulseCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800))
       ..repeat(reverse: true);
@@ -62,13 +64,13 @@ class _EmergencySosPageState extends State<EmergencySosPage>
     try {
       _contacts = (jsonDecode(p.getString('sos_contacts_data') ?? '[]') as List<dynamic>)
           .cast<Map<String, dynamic>>();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SOS] _load contacts failed: $e');
     }
     try {
       _medInfo = Map<String, String>.from(
           jsonDecode(p.getString('sos_medical_info') ?? '{}'));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SOS] _load medInfo failed: $e');
     }
     _shakeEnabled = p.getBool('sos_shake_enabled') ?? false;
@@ -86,7 +88,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
 
   void _addContact() {
     if (_nameCtrl.text.trim().isEmpty || _phoneCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _contacts
         .add({'name': _nameCtrl.text.trim(), 'phone': _phoneCtrl.text.trim()}));
     _nameCtrl.clear();
@@ -95,7 +97,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
   }
 
   void _deleteContact(int i) {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _contacts.removeAt(i));
     _save();
   }
@@ -131,7 +133,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
       return;
     }
     if (_sendingSos) return;
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     setState(() {
       _sendingSos = true;
       _countdown = 3;
@@ -142,7 +144,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
         _sendSos();
       } else {
         setState(() => _countdown--);
-        HapticFeedback.heavyImpact();
+        HapticGate.run(HapticFeedback.heavyImpact);
       }
     });
   }
@@ -164,7 +166,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
             locationSettings: const LocationSettings(
                 accuracy: LocationAccuracy.high,
                 timeLimit: Duration(seconds: 5)));
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[SOS] getCurrentPosition failed: $e');
       }
 
@@ -184,7 +186,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
         final smsUri = Uri.parse('sms:$allPhones?body=${Uri.encodeComponent(message)}');
         try {
           await launchUrl(smsUri);
-        } catch (e) {
+        } catch (e, st) {
           if (kDebugMode) AppLogger.debug('Auto', '[SOS] launchUrl failed: $e');
         }
       }
@@ -195,7 +197,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
         _countdown = 0;
       });
       _snack('🆘 SOS sent to ${_contacts.length} contacts!', Colors.redAccent);
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) setState(() {
         _sendingSos = false;
         _countdown = 0;

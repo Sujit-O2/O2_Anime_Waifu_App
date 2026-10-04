@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// ENHANCED CHAT THEME — v2 Premium Bubbles & Micro-interactions
@@ -153,7 +154,7 @@ class _AnimatedBubbleState extends State<_AnimatedBubble>
               widget.isUser ? Alignment.centerRight : Alignment.centerLeft,
           child: GestureDetector(
             onLongPress: () {
-              HapticFeedback.mediumImpact();
+              HapticGate.run(HapticFeedback.mediumImpact);
               widget.onLongPress?.call();
             },
             child: Padding(
@@ -404,7 +405,7 @@ class _QuickReplyChipsState extends State<_QuickReplyChips>
               child: _QuickReplyChip(
                 text: widget.replies[i],
                 onTap: () {
-                  HapticFeedback.selectionClick();
+                  HapticGate.run(HapticFeedback.selectionClick);
                   widget.onTap(widget.replies[i]);
                 },
                 theme: theme,

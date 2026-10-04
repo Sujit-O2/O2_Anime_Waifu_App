@@ -28,7 +28,8 @@ class _CollaborativeStorytellingPageState
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('collab_story'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('collab_story'));
     _tabs = TabController(length: 2, vsync: this);
     _init();
   }

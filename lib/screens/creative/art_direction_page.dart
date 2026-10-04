@@ -24,7 +24,8 @@ class _ArtDirectionPageState extends State<ArtDirectionPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('art_direction'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('art_direction'));
     _load();
   }
 

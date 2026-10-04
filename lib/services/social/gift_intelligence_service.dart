@@ -351,7 +351,7 @@ class GiftIntelligenceService {
         'personPreferences': _personPreferences,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GiftIntelligence] Save error: $e');
     }
   }
@@ -379,7 +379,7 @@ class GiftIntelligenceService {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GiftIntelligence] Load error: $e');
     }
   }

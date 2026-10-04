@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
@@ -34,18 +35,18 @@ class _ConversationContextWidgetState
   void _loadContext() {
     try {
       final affectionService = AffectionService.instance;
-      final stage = RelationshipProgressionService.instance.currentStage;
+      final stage =RelationshipProgressionService.instance.currentStage;
       const stages = RelationshipProgressionService.stages;
       final level = stages.indexOf(stage) + 1;
       final affectionLevel = (affectionService.points / 1000.0).clamp(0.0, 1.0);
       _affectionLabel = 'Level $level - ${stage.name} (${(affectionLevel * 100).round()}%)';
-    } catch (_) {
+    } catch (_, st) {
       _affectionLabel = 'Level 1 - Acquaintance';
     }
     try {
       final mood = MoodService().currentMood.value;
       _moodLabel = MoodService.moodDisplay(mood);
-    } catch (_) {
+    } catch (_, st) {
       _moodLabel = '☀️ Energetic';
     }
   }

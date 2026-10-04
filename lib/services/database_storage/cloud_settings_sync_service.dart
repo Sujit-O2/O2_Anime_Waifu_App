@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:anime_waifu/services/security/cloud_sync_policy.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,7 +30,7 @@ class CloudSettingsSyncService {
       _syncEnabled = _prefs.getBool('cloud_sync_enabled') ?? false;
       _lastSyncTime = _getLastSyncTime();
       AppLogger.debug('Cloud Settings Sync', 'Initialized (Sync: $_syncEnabled)');
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Error: $e');
     }
   }
@@ -46,7 +47,7 @@ class CloudSettingsSyncService {
 
       AppLogger.debug('General', '✅ Cloud sync enabled for user: $userId');
       return true;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Enable error: $e');
       return false;
     }
@@ -58,7 +59,7 @@ class CloudSettingsSyncService {
       await _prefs.setBool('cloud_sync_enabled', false);
       AppLogger.debug('General', '✅ Cloud sync disabled');
       return true;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Disable error: $e');
       return false;
     }
@@ -92,7 +93,7 @@ class CloudSettingsSyncService {
           'cloud_settings_last_backup', _lastSyncTime!.toIso8601String());
 
       AppLogger.debug('General', '✅ Settings backed up to cloud');
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Backup error: $e');
     }
   }
@@ -127,7 +128,7 @@ class CloudSettingsSyncService {
 
       AppLogger.debug('General', '✅ Settings restored from cloud');
       return settings;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Restore error: $e');
       return null;
     }
@@ -137,6 +138,11 @@ class CloudSettingsSyncService {
   Future<void> syncSpecificSetting(
       String userId, String settingKey, dynamic value) async {
     if (!_syncEnabled) return;
+    // AO17: refuse non-allowlisted / secret keys at the call site too.
+    if (!CloudSyncPolicy.isSyncable(settingKey)) {
+      AppLogger.warn('CloudSync', 'blocked non-allowlisted key: $settingKey');
+      return;
+    }
 
     try {
       await _db.collection('user_settings_sync').doc(userId).set({
@@ -145,7 +151,7 @@ class CloudSettingsSyncService {
       }, SetOptions(merge: true));
 
       AppLogger.debug('General', '✅ Setting synced: $settingKey');
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Sync error: $e');
     }
   }
@@ -157,7 +163,7 @@ class CloudSettingsSyncService {
 
       final settings = doc['settings'] as Map<String, dynamic>;
       return settings[settingKey];
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Fetch error: $e');
       return null;
     }
@@ -186,7 +192,7 @@ class CloudSettingsSyncService {
       }
 
       return conflicts;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Conflict detection error: $e');
       return [];
     }
@@ -215,7 +221,7 @@ class CloudSettingsSyncService {
       }
 
       AppLogger.debug('General', '✅ Conflict resolved: ${conflict.key} (using ${useLocal ? 'local' : 'cloud'})');
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Resolution error: $e');
     }
   }
@@ -231,7 +237,7 @@ class CloudSettingsSyncService {
           .toList();
 
       return devices;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Device fetch error: $e');
       return [];
     }
@@ -257,7 +263,7 @@ class CloudSettingsSyncService {
       });
 
       AppLogger.debug('General', '✅ Device registered: $deviceName');
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Device registration error: $e');
     }
   }
@@ -269,7 +275,7 @@ class CloudSettingsSyncService {
       settings['exportedAt'] = DateTime.now().toIso8601String();
       settings['format'] = 'json';
       return jsonEncode(settings);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Export error: $e');
       return '{}';
     }
@@ -284,7 +290,7 @@ class CloudSettingsSyncService {
       await _applySettings(settings);
       AppLogger.debug('General', '✅ Settings imported from JSON');
       return true;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Import error: $e');
       return false;
     }
@@ -318,7 +324,10 @@ class CloudSettingsSyncService {
       settings[key] = _prefs.get(key);
     }
 
-    return settings;
+    // AO15-AO18 + AO37: defense-in-depth allowlist on top of the denylist —
+    // even if a sensitive pattern is missed or rules lapse, only explicitly
+    // syncable keys leave the device. Health/usage/location never sync.
+    return CloudSyncPolicy.filter(settings);
   }
 
   Future<void> _applySettings(Map<String, dynamic> settings) async {

@@ -31,7 +31,8 @@ class BudgetCoachService {
   static const int _maxTransactions = 1000;
 
   Future<void> initialize() async {
-    await AppDB.instance.recordUsage('budget_coach');
+    await // TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('budget_coach');
     await _loadData();
     await _loadFromFirestore();
     await _migrateLegacyBudgetTracker();
@@ -551,8 +552,10 @@ class BudgetCoachService {
         'totalSaved': _totalSaved,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-      await AppDB.instance.setMap(_dbStorageKey, data);
-      await AppDB.instance.saveFeatureStats(
+      await // TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.setMap(_dbStorageKey, data);
+      await // TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.saveFeatureStats(
         'budget_coach',
         totalPlayed: _totalTransactions,
         extra: {
@@ -564,14 +567,15 @@ class BudgetCoachService {
       );
       // Sync to Firestore in background
       _syncToFirestore(data);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('BudgetCoach', 'Save error: $e');
     }
   }
 
   Future<void> _syncToFirestore(Map<String, dynamic> data) async {
     try {
-      final user = FirebaseAuth.instance.currentUser;
+      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
       if (user == null) return;
       await FirebaseFirestore.instance
           .collection('users')
@@ -582,14 +586,15 @@ class BudgetCoachService {
         ...data,
         'lastSynced': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('BudgetCoach', 'Firestore sync error: $e');
     }
   }
 
   Future<void> _loadFromFirestore() async {
     try {
-      final user = FirebaseAuth.instance.currentUser;
+      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
       if (user == null) return;
       final doc = await FirebaseFirestore.instance
           .collection('users')
@@ -624,7 +629,7 @@ class BudgetCoachService {
       _totalSpent = (data['totalSpent'] as num?)?.toDouble() ?? 0;
       _totalSaved = (data['totalSaved'] as num?)?.toDouble() ?? 0;
       _recalculateTotals();
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('BudgetCoach', 'Firestore load error: $e');
     }
   }
@@ -632,7 +637,8 @@ class BudgetCoachService {
   Future<void> _loadData() async {
     try {
       final prefs = PrefsCache.instance;
-      final dbData = await AppDB.instance.getMap(_dbStorageKey);
+      final dbData = await // TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.getMap(_dbStorageKey);
       final jsonString =
           dbData.isNotEmpty ? jsonEncode(dbData) : prefs.getString(_storageKey);
 
@@ -661,7 +667,7 @@ class BudgetCoachService {
         _totalSaved = (data['totalSaved'] as num?)?.toDouble() ?? 0;
         _recalculateTotals();
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('BudgetCoach', 'Load error: $e');
     }
   }
@@ -702,7 +708,7 @@ class BudgetCoachService {
 
       await importTransactions(migrated);
       await prefs.setBool(_legacyMigratedKey, true);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('BudgetCoach', 'Legacy migration error: $e');
     }
   }

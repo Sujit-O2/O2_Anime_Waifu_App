@@ -50,8 +50,8 @@ class _ChatCardsPageState extends State<ChatCardsPage>
     try {
       final decoded = jsonDecode(raw) as List;
       _cards = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[ChatCards] _loadCards decode failed: $e');
+    } catch (e, st) {
+      AppLogger.error('Error in lib/screens/social/chat_cards_page.dart', error: e, stackTrace: st); AppLogger.debug('Auto', '[ChatCards] _loadCards decode failed: $e');
     }
     if (mounted) setState(() {});
   }
@@ -79,7 +79,9 @@ class _ChatCardsPageState extends State<ChatCardsPage>
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text('Cancel', style: TextStyle(color: Colors.white.withValues(alpha: 0.54)))),
+          TextButton(onPressed: () => Navigator.pop(context), child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Cancel', style: TextStyle(color: Colors.white.withValues(alpha: 0.54)))),
           TextButton(
             onPressed: () {
               if (textCtrl.text.trim().isNotEmpty) {
@@ -97,7 +99,9 @@ class _ChatCardsPageState extends State<ChatCardsPage>
               }
               Navigator.pop(context);
             },
-            child: Text('Create', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+            child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Create', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
           ),
         ],
       ),
@@ -108,7 +112,9 @@ class _ChatCardsPageState extends State<ChatCardsPage>
     final text = '${card['icon']} ${card['title']}\n\n${card['message']}\n\n— ${card['from']}';
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Card copied to clipboard!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)),
+      SnackBar(content: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Card copied to clipboard!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)),
     );
   }
 
@@ -136,7 +142,9 @@ class _ChatCardsPageState extends State<ChatCardsPage>
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('Your Cards', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+                  child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Your Cards', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
                 ),
               ),
               const SizedBox(height: 8),
@@ -232,7 +240,11 @@ class _ChatCardsPageState extends State<ChatCardsPage>
           children: [
             Icon(Icons.style, size: 48, color: tokens.textMuted),
             const SizedBox(height: 8),
+            // TODO(i18n): wrap with AppLocalizations
+            // TODO(i18n): wrap with AppLocalizations
             Text('No cards yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14)),
+            // TODO(i18n): wrap with AppLocalizations
+            // TODO(i18n): wrap with AppLocalizations
             Text('Tap a template above to create one!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
           ],
         ),
@@ -270,6 +282,8 @@ class _ChatCardsPageState extends State<ChatCardsPage>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(card['title'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 16)),
+                          // TODO(i18n): wrap with AppLocalizations
+                          // TODO(i18n): wrap with AppLocalizations
                           Text('From: ${card['from']}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
                         ],
                       ),

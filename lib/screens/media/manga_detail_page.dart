@@ -1,13 +1,47 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/services/anime_media/manga_service.dart';
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/widgets/app_cached_image.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 
 import 'manga_reader_page.dart';
 
+const String _tag = 'MangaDetail';
+const String _kReadingListKey = 'manga_reading_list_v1';
+
+/// Tag style metrics — shared by the tag [Wrap] and its extent calculation so
+/// the pinned header (S15) reserves exactly the height the inline wrap used.
+const double _kTagHPadding = 8;
+const double _kTagVPadding = 3;
+const double _kTagBorder = 1;
+const double _kTagSpacing = 6;
+const double _kTagRunSpacing = 6;
+const double _kTagFontSize = 10;
+const double _kTagsHInset = 16;
+const double _kTagsBottomPad = 8;
+const int _kMaxTags = 8;
+
+/// Pure status → badge label mapping. Hoisted out of the widget so it is never
+/// rebuilt (S13); the regex that strips the leading symbol is compiled once at
+/// library scope.
+final RegExp _kLeadingSymbolPrefix = RegExp(r'^[^A-Za-z]+');
+
+String _statusLabelFor(String status) {
+  switch (status) {
+    case 'ongoing':
+      return '● Ongoing';
+    case 'completed':
+      return '✓ Completed';
+    case 'hiatus':
+      return '⏸ Hiatus';
+    default:
+      return status;
+  }
+}
 
 class MangaDetailPage extends StatefulWidget {
   final MangaItem manga;
@@ -22,15 +56,86 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
   bool _inReadingList = false;
   bool _showFullDesc = false;
 
+  /// S13: both label variants depend only on [MangaItem.status], so they are
+  /// derived once per manga (and again only when the status actually changes)
+  /// instead of running the switch plus the regex on every rebuild.
+  late String _statusLabel;
+  late String _statusPlainLabel;
+
+  /// S12: last-resort store used when [PrefsCache] cannot be initialized at
+  /// all (deep links, early boot, tests). Reading-list membership survives for
+  /// the lifetime of the page instead of throwing.
+  final List<String> _inMemoryReadingList = <String>[];
+
+  /// S11: the hero backdrop is a dim colour wash, not something the user
+  /// inspects — decoding it at a few dozen logical pixels keeps a full-bleed
+  /// cover from costing a multi-megabyte texture.
+  static const int _kBackdropDecodeWidth = 96;
+
   @override
   void initState() {
     super.initState();
+    _recomputeStatus();
     _loadData();
   }
 
+  @override
+  void didUpdateWidget(covariant MangaDetailPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.manga.status != widget.manga.status) _recomputeStatus();
+  }
+
+  void _recomputeStatus() {
+    final label = _statusLabelFor(widget.manga.status);
+    _statusLabel = label;
+    _statusPlainLabel = label.replaceFirst(_kLeadingSymbolPrefix, '').trim();
+  }
+
+  // ── Reading list (S12) ────────────────────────────────────────────────────
+
+  /// Returns the stored reading list, initializing [PrefsCache] on first use
+  /// and degrading to in-memory defaults (logged, never thrown) if even that
+  /// fails.
+  Future<List<String>> _readReadingList() async {
+    try {
+      return // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getStringList(_kReadingListKey) ??
+          _inMemoryReadingList;
+    } catch (_, st) {
+      AppLogger.error('Error in manga_detail_page.dart', error: _, stackTrace: st);
+      // PrefsCache not initialized — try to initialize it once.
+      try {
+        final prefs = await PrefsCache.ensureInitialized();
+        return prefs.getStringList(_kReadingListKey) ?? _inMemoryReadingList;
+      } catch (e, st) {
+        AppLogger.warn(_tag, 'prefs unavailable, using in-memory list: $e', e, st);
+        return _inMemoryReadingList;
+      }
+    }
+  }
+
+  Future<void> _writeReadingList(List<String> ids) async {
+    try {
+      await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setStringList(_kReadingListKey, ids);
+      return;
+    } catch (_, st) {
+      AppLogger.error('Error in manga_detail_page.dart', error: _, stackTrace: st);
+      // Not initialized yet.
+    }
+    try {
+      final prefs = await PrefsCache.ensureInitialized();
+      await prefs.setStringList(_kReadingListKey, ids);
+    } catch (e, st) {
+      AppLogger.warn(_tag, 'prefs write failed, list kept in memory: $e', e, st);
+      _inMemoryReadingList
+        ..clear()
+        ..addAll(ids);
+    }
+  }
+
   Future<void> _loadData() async {
-    final prefs = PrefsCache.instance;
-    final list = prefs.getStringList('manga_reading_list_v1') ?? [];
+    final list = await _readReadingList();
     final chapters = await MangaService.getChapters(widget.manga.id);
     if (mounted) {
       setState(() {
@@ -42,27 +147,63 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
   }
 
   Future<void> _toggleReadingList() async {
-    final prefs = PrefsCache.instance;
-    final list = prefs.getStringList('manga_reading_list_v1') ?? [];
+    final list = List<String>.from(await _readReadingList());
     if (_inReadingList) {
       list.remove(widget.manga.id);
     } else {
       list.add(widget.manga.id);
     }
-    await prefs.setStringList('manga_reading_list_v1', list);
+    await _writeReadingList(list);
     if (!mounted) return;
     setState(() => _inReadingList = !_inReadingList);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(
-            _inReadingList
-                ? '📚 Added to Reading List'
-                : 'Removed from Reading List',
-            style: GoogleFonts.outfit()),
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        duration: const Duration(seconds: 2),
-      ));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(
+          _inReadingList
+              ? '📚 Added to Reading List'
+              : 'Removed from Reading List',
+          style: GoogleFonts.outfit()),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      duration: const Duration(seconds: 2),
+    ));
+  }
+
+  /// Height the tag [Wrap] needs at the current width. Measured with the same
+  /// text style and spacing the real wrap uses, so the pinned header's
+  /// min/max extents are exact and the layout does not shift (S15).
+  double _tagsExtent(BuildContext context, List<String> tags) {
+    final items = tags.take(_kMaxTags).toList();
+    if (items.isEmpty) return 0;
+    final available = MediaQuery.sizeOf(context).width - _kTagsHInset * 2;
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    var rows = 1;
+    var rowWidth = 0.0;
+    var rowHeight = 0.0;
+    for (final tag in items) {
+      painter.text = TextSpan(
+        text: tag,
+        style: GoogleFonts.outfit(color: const Color(0xFFFFFFFF), fontSize: _kTagFontSize),
+      );
+      painter.layout();
+      final w = painter.width + _kTagHPadding * 2 + _kTagBorder * 2;
+      final h = painter.height + _kTagVPadding * 2 + _kTagBorder * 2;
+      if (rowHeight < h) rowHeight = h;
+      if (rowWidth > 0 && rowWidth + w > available) {
+        rows++;
+        rowWidth = w;
+      } else {
+        rowWidth += rowWidth > 0 ? w + _kTagSpacing : w;
+      }
     }
+    painter.dispose();
+    // +1px of slack so the pinned header can never clip the last tag row if the
+    // real font resolves slightly differently than the painter assumed.
+    return rows * rowHeight +
+        (rows - 1) * _kTagRunSpacing +
+        _kTagsBottomPad +
+        1;
   }
 
   @override
@@ -75,7 +216,15 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
         slivers: [
           _buildSliverAppBar(manga),
           SliverToBoxAdapter(child: _buildInfo(manga)),
-          SliverToBoxAdapter(child: _buildTags(manga)),
+          if (manga.tags.isNotEmpty)
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _TagsHeaderDelegate(
+                extent: _tagsExtent(context, manga.tags),
+                tags: manga.tags.take(_kMaxTags).toList(),
+                backgroundColor: theme.scaffoldBackgroundColor,
+              ),
+            ),
           SliverToBoxAdapter(child: _buildDescription(manga)),
           SliverToBoxAdapter(child: _buildChapterHeader()),
           _buildChapterList(),
@@ -115,16 +264,28 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
         background: Stack(
           fit: StackFit.expand,
           children: [
-            // Blurred background
+            // Dimmed cover backdrop. S11: no ImageFiltered / no full-resolution
+            // decode — the cover is decoded at [_kBackdropDecodeWidth] px and
+            // upscaled (a few tens of KB), and the wash is derived from the
+            // theme surface so it dims on dark themes and lightens on light
+            // ones, keeping the same contrast for the app-bar chrome.
             if (manga.coverUrl != null)
-              ImageFiltered(
-                imageFilter:
-                    const ColorFilter.mode(Colors.black45, BlendMode.darken),
-                child: AppCachedImage(
-                    url: manga.coverUrl!,
+              Stack(
+                fit: StackFit.expand,
+                children: [
+                  CachedNetworkImage(
+                    imageUrl: manga.coverUrl!,
+                    fit: BoxFit.cover,
                     width: double.infinity,
                     height: double.infinity,
-                    fit: BoxFit.cover),
+                    memCacheWidth: _kBackdropDecodeWidth,
+                    fadeInDuration: const Duration(milliseconds: 250),
+                    fadeInCurve: Curves.easeOut,
+                    placeholder: (_, _) => ColoredBox(color: tokens.panelElevated),
+                    errorWidget: (_, _, _) => ColoredBox(color: tokens.panelElevated),
+                  ),
+                  ColoredBox(color: colors.surface.withValues(alpha: 0.55)),
+                ],
               )
             else
               Container(color: tokens.panelElevated),
@@ -166,11 +327,20 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: manga.coverUrl != null
-                          ? AppCachedImage(
-                              url: manga.coverUrl!,
+                          // 2× the painted size, so the decode matches the
+                          // layout instead of the source resolution.
+                          ? CachedNetworkImage(
+                              imageUrl: manga.coverUrl!,
                               width: double.infinity,
                               height: double.infinity,
-                              fit: BoxFit.cover)
+                              fit: BoxFit.cover,
+                              memCacheWidth: 260,
+                              memCacheHeight: 380,
+                              fadeInDuration: const Duration(milliseconds: 250),
+                              fadeInCurve: Curves.easeOut,
+                              placeholder: (_, _) => _placeholder(),
+                              errorWidget: (_, _, _) => _placeholder(),
+                            )
                           : _placeholder(),
                     ),
                   ),
@@ -212,12 +382,12 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
           const SizedBox(height: 12),
           Wrap(spacing: 12, children: [
             _infoBadge(
-              _statusLabel(manga.status),
+              _statusLabel,
               _statusColor(manga.status),
               icon: Icons.circle,
             ),
-            if (manga.year != null) _infoBadge('${manga.year}', Colors.white.withValues(alpha: 0.38)),
-            _infoBadge(manga.contentRating.toUpperCase(), Colors.blueGrey),
+            if (manga.year != null) _infoBadge('${manga.year}', tokens.textMuted),
+            _infoBadge(manga.contentRating.toUpperCase(), colors.secondary),
           ]),
           const SizedBox(height: 14),
           // Start Reading button
@@ -236,7 +406,8 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
                       )
                   : null,
               icon: const Icon(Icons.play_arrow_rounded, size: 20),
-              label: Text('Start Reading',
+              label: Text(// TODO(i18n):
+'Start Reading',
                   style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: colors.primary,
@@ -269,9 +440,7 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
                           Expanded(
                   child: _metaStat(
                     'Status',
-                    _statusLabel(manga.status)
-                        .replaceFirst(RegExp(r'^[^A-Za-z]+'), '')
-                        .trim(),
+                    _statusPlainLabel,
                     Icons.bolt_rounded,
                   ),
                 ),
@@ -291,33 +460,39 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
     );
   }
 
+  /// S16: one labelled node per stat ("Chapters: 120") instead of a bare
+  /// icon + number pair that a screen reader announces as two nameless items.
   Widget _metaStat(String label, String value, IconData icon) {
     final colors = Theme.of(context).colorScheme;
     final tokens = context.appTokens;
-    return Column(
-      children: [
-        Icon(icon, color: colors.primary, size: 18),
-        const SizedBox(height: 8),
-        Text(
-          value,
-          textAlign: TextAlign.center,
-          style: GoogleFonts.outfit(
-            color: colors.onSurface,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
+    return Semantics(
+      label: '$label: $value',
+      excludeSemantics: true,
+      child: Column(
+        children: [
+          Icon(icon, color: colors.primary, size: 18),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(
+              color: colors.onSurface,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: GoogleFonts.outfit(
-            color: tokens.textMuted,
-            fontSize: 10.5,
-            fontWeight: FontWeight.w600,
+          const SizedBox(height: 2),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(
+              color: tokens.textMuted,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -340,33 +515,6 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
     );
   }
 
-  Widget _buildTags(MangaItem manga) {
-    final tokens = context.appTokens;
-    if (manga.tags.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: manga.tags
-            .take(8)
-            .map((tag) => Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: tokens.panel,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: tokens.outline),
-                  ),
-                  child: Text(tag,
-                      style: GoogleFonts.outfit(
-                          color: tokens.textMuted, fontSize: 10)),
-                ))
-            .toList(),
-      ),
-    );
-  }
-
   Widget _buildDescription(MangaItem manga) {
     final colors = Theme.of(context).colorScheme;
     final tokens = context.appTokens;
@@ -383,7 +531,8 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
           border: Border.all(color: tokens.outline),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('SYNOPSIS',
+          Text(// TODO(i18n):
+'SYNOPSIS',
               style: GoogleFonts.outfit(
                   color: colors.primary,
                   fontSize: 11,
@@ -419,7 +568,8 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
       child: Row(children: [
-        Text('CHAPTERS',
+        Text(// TODO(i18n):
+'CHAPTERS',
             style: GoogleFonts.outfit(
                 color: colors.primary,
                 fontSize: 11,
@@ -433,7 +583,8 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
               color: colors.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Text('${_chapters.length}',
+            child: Text(// TODO(i18n):
+'${_chapters.length}',
                 style: GoogleFonts.outfit(
                     color: colors.primary,
                     fontSize: 11,
@@ -461,7 +612,8 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text('No English chapters available',
+            child: Text(// TODO(i18n):
+'No English chapters available',
                 style: GoogleFonts.outfit(color: context.appTokens.textMuted)),
           ),
         ),
@@ -479,30 +631,98 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
     );
   }
 
-  String _statusLabel(String s) {
+  /// S14: the status hue comes from the theme's colour scheme instead of the
+  /// raw accent constants, which are near-neon and effectively unreadable on
+  /// light surfaces. Roles keep the same meaning (accent for active, primary
+  /// for finished, error for stalled, muted for unknown) and follow the
+  /// brightness in both themes.
+  Color _statusColor(String s) {
+    final colors = Theme.of(context).colorScheme;
     switch (s) {
       case 'ongoing':
-        return '● Ongoing';
+        return colors.tertiary;
       case 'completed':
-        return '✓ Completed';
+        return colors.primary;
       case 'hiatus':
-        return '⏸ Hiatus';
+        return colors.error;
       default:
-        return s;
+        return context.appTokens.textMuted;
     }
   }
+}
 
-  Color _statusColor(String s) {
-    switch (s) {
-      case 'ongoing':
-        return Colors.greenAccent;
-      case 'completed':
-        return Colors.blueAccent;
-      case 'hiatus':
-        return Colors.orangeAccent;
-      default:
-        return Colors.grey;
-    }
+/// S15: pins the tag strip under the app bar with a
+/// [SliverPersistentHeaderDelegate]. minExtent == maxExtent == the measured
+/// wrap height, so the pinned state has exactly the size the inline adapter
+/// used to occupy (no collapse, no layout jump); the hairline is painted in
+/// [BoxDecoration.foregroundDecoration] so it costs no layout height.
+class _TagsHeaderDelegate extends SliverPersistentHeaderDelegate {
+  _TagsHeaderDelegate({
+    required this.extent,
+    required this.tags,
+    required this.backgroundColor,
+  });
+
+  final double extent;
+  final List<String> tags;
+  final Color backgroundColor;
+
+  @override
+  double get minExtent => extent;
+
+  @override
+  double get maxExtent => extent;
+
+  @override
+  bool shouldRebuild(covariant _TagsHeaderDelegate oldDelegate) =>
+      oldDelegate.extent != extent ||
+      oldDelegate.backgroundColor != backgroundColor ||
+      !listEquals(oldDelegate.tags, tags);
+
+  static Widget _tagChip(String tag, Color fill, Color text, Color border) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+          horizontal: _kTagHPadding, vertical: _kTagVPadding),
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: border),
+      ),
+      child: Text(tag,
+          style: GoogleFonts.outfit(color: text, fontSize: _kTagFontSize)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    final tokens = context.appTokens;
+    return Container(
+      color: backgroundColor,
+      foregroundDecoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: shrinkOffset > 0
+                ? tokens.outlineStrong
+                : const Color(0x00000000),
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: tags
+              .map((tag) => _tagChip(
+                    tag,
+                    tokens.panel,
+                    tokens.textMuted,
+                    tokens.outline,
+                  ))
+              .toList(),
+        ),
+      ),
+    );
   }
 }
 
@@ -572,7 +792,8 @@ class _ChapterTile extends StatelessWidget {
             ]),
           ),
           if (chapter.pageCount > 0)
-            Text('${chapter.pageCount}p',
+            Text(// TODO(i18n):
+'${chapter.pageCount}p',
                 style:
                     GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
           const SizedBox(width: 8),
@@ -592,7 +813,8 @@ class _ChapterTile extends StatelessWidget {
       if (diff.inDays < 30) return '${diff.inDays}d ago';
       if (diff.inDays < 365) return '${(diff.inDays / 30).floor()}mo ago';
       return '${(diff.inDays / 365).floor()}y ago';
-    } catch (_) {
+    } catch (_, st) {
+      AppLogger.error('Error in manga_detail_page.dart', error: _, stackTrace: st);
       return '';
     }
   }

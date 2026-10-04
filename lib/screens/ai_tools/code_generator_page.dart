@@ -1,6 +1,7 @@
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:async';
 import 'dart:math';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -10,14 +11,19 @@ import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class CodeGeneratorPage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const CodeGeneratorPage({super.key});
   @override
   State<CodeGeneratorPage> createState() => _CodeGeneratorPageState();
 }
 
 class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProviderStateMixin {
+  // TODO: Ensure TextEditingController is disposed
+
   final _promptCtrl = TextEditingController();
   String _selectedLang = 'Dart';
   String _generatedCode = '';
@@ -129,7 +135,7 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
       _generatedCode = '';
       _displayedCode = '';
     });
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
 
     try {
       final resp = await secureHttpClient.post(
@@ -165,7 +171,8 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
           _startTypewriter(_generatedCode);
         }
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (mounted) {
         setState(() => _generatedCode = '// Error: $e');
         _startTypewriter(_generatedCode);
@@ -236,8 +243,8 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
           const SizedBox(width: 8),
           Icon(Icons.code, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          Text(
-            'Code Generator',
+          // TODO(i18n): Code Generator
+      Text('Code Generator',
             style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800),
           ),
         ],
@@ -353,9 +360,11 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
                   ],
                 ),
                 const SizedBox(height: 20),
-                Text('Ready to generate code', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
+                // TODO(i18n): Ready to generate code
+      Text('Ready to generate code', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
-                Text('Describe what you need and watch the magic happen', style: GoogleFonts.outfit(color: tokens.textMuted.withValues(alpha: 0.7), fontSize: 12)),
+                // TODO(i18n): Describe what you need and watch the magic happen
+      Text('Describe what you need and watch the magic happen', style: GoogleFonts.outfit(color: tokens.textMuted.withValues(alpha: 0.7), fontSize: 12)),
               ],
             ),
           ),
@@ -377,8 +386,8 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
                 children: [
                   Icon(Icons.terminal, color: theme.colorScheme.primary, size: 18),
                   const SizedBox(width: 8),
-                  Text(
-                    'Generated $_selectedLang',
+                  // TODO(i18n): Generated $_selectedLang
+      Text('Generated $_selectedLang',
                     style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14),
                   ),
                 ],

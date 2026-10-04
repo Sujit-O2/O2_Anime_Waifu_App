@@ -126,8 +126,8 @@ class _RhythmGamePageState extends State<RhythmGamePage>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.appTokens;
-    final theme = Theme.of(context);
+    final AppDesignTokens tokens = context.appTokens;
+    final ThemeData theme = Theme.of(context);
 
     return Scaffold(
       body: Container(
@@ -208,9 +208,9 @@ class _RhythmGamePageState extends State<RhythmGamePage>
             children: [
               Icon(Icons.music_off, size: 48, color: tokens.textMuted),
               const SizedBox(height: 16),
-              Text('Game Over', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 24, fontWeight: FontWeight.w800)),
+              Text('Game Over', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 24, fontWeight: FontWeight.w800) /* TODO(i18n) */),
               const SizedBox(height: 8),
-              Text('Score: $_score | Max Combo: $_maxCombo', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14)),
+              Text('Score: $_score | Max Combo: $_maxCombo', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14) /* TODO(i18n) */),
               const SizedBox(height: 20),
               PremiumButton(text: 'Play Again', icon: Icons.replay, onPressed: _startGame),
             ],
@@ -302,9 +302,9 @@ class _RhythmGamePageState extends State<RhythmGamePage>
                       children: [
                         Icon(Icons.music_note, size: 48, color: theme.colorScheme.primary),
                         const SizedBox(height: 12),
-                        Text('Rhythm Arena', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+                        Text('Rhythm Arena', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800) /* TODO(i18n) */),
                         const SizedBox(height: 8),
-                        Text('Tap lanes to hit notes!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
+                        Text('Tap lanes to hit notes!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13) /* TODO(i18n) */),
                         const SizedBox(height: 16),
                         PremiumButton(text: 'Start', icon: Icons.play_arrow, onPressed: _startGame),
                       ],

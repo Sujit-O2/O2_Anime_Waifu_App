@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/repositories/user_settings_repository.dart';
@@ -16,6 +17,8 @@ import 'package:workmanager/workmanager.dart';
 
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/core/services/storage_maintenance_service.dart';
+import 'package:anime_waifu/core/services/widget_refresh_coordinator.dart';
 import 'package:anime_waifu/utils/pii_sanitizer.dart';
 import 'package:anime_waifu/core/image_cache_manager.dart';
 import 'package:anime_waifu/core/di/service_locator.dart' as di;
@@ -43,26 +46,21 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 
-const Set<AppThemeMode> _activeThemeModes = {
-  AppThemeMode.zeroTwo,
-  AppThemeMode.cyberPhantom,
-  AppThemeMode.velvetNoir,
-  AppThemeMode.toxicVenom,
-  AppThemeMode.astralDream,
-  AppThemeMode.infernoCore,
-  AppThemeMode.arcticBlade,
-  AppThemeMode.goldenEmperor,
-  AppThemeMode.phantomViolet,
-  AppThemeMode.oceanAbyss,
-};
 
 class AppBootstrapper {
   static Future<void> bootstrapAllServices() async {
+    // K1: this method is scheduled from a post-frame callback in `main.dart`,
+    // so the root `MaterialApp` is already mounted and its Navigator can accept
+    // a push. Signalling here unblocks `NotificationService`'s cold-start
+    // notification drain immediately (its 5s fail-safe timeout still applies if
+    // this bootstrap never runs). Idempotent, so warm starts are harmless.
+    NotificationService().signalRouterReady();
+
     // Initialize get_it DI container first
     try {
       await di.initServiceLocator();
       if (kDebugMode) AppLogger.debug('Bootstrap', 'DI container initialized');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode)
         AppLogger.debug('Bootstrap', 'DI container init failed: $e');
     }
@@ -71,8 +69,14 @@ class AppBootstrapper {
       'workmanager',
       'smartNotification',
     ]);
-    unawaited(proactive_worker.ensureProactiveBackgroundHealthy());
-    unawaited(runDailyStorageMaintenance());
+    // AL19: fire-and-forget with guaranteed error reporting (never raw
+    // `unawaited` for fallible futures).
+    safeUnawaited(
+      () => proactive_worker.ensureProactiveBackgroundHealthy(),
+      context: 'Bootstrap.proactive',
+    );
+    safeUnawaited(StorageMaintenanceService.runDailyStorageMaintenance,
+        context: 'Bootstrap.storageMaintenance');
 
     unawaited(
       HomeWidgetService.updateQuoteWidget(
@@ -86,7 +90,7 @@ class AppBootstrapper {
       }),
     );
     unawaited(
-      refreshAllWidgets().catchError((Object e, StackTrace st) {
+      WidgetRefreshCoordinator.refreshAllWidgets().catchError((Object e, StackTrace st) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'Widget bootstrap failed: $e\n$st');
       }),
@@ -101,41 +105,42 @@ class AppBootstrapper {
     unawaited(() async {
       try {
         await PerformanceMonitoringService.logAppLaunch();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'PerformanceMonitoring failed: $e');
       }
       // ⚡ Adaptive performance engine — battery/frame-aware quality scaling
       try {
         await AdaptivePerformanceEngine().initialize();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'AdaptivePerformanceEngine failed: $e');
       }
       // 📍 Geo Intelligence — location clustering, geo-fencing, heatmaps
       try {
         await GeoIntelligenceService().initialize();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'GeoIntelligenceService failed: $e');
       }
       // Android Bridge — event stream for native → Flutter communication
       try {
-        await AndroidBridge.instance.initialize();
-      } catch (e) {
+        await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.initialize();
+      } catch (e, st) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'AndroidBridge init failed: $e');
       }
       // 📞 Call Monitor — AI auto-SMS on missed calls (native service handles detection)
       try {
         await CallMonitorService.instance.initialize();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Bootstrap', 'CallMonitor failed: $e');
       }
       try {
         final orchestrator = MegaPowerfulServicesOrchestrator();
         await orchestrator.initializeAll();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Orchestrator', 'init failed: $e');
       }
     }());
@@ -149,7 +154,7 @@ class AppBootstrapper {
     try {
       await NotificationService().initialize();
       if (kDebugMode) AppLogger.debug('Auto', 'O2TRACE: FCM initialized');
-    } catch (fcmError) {
+    } catch (fcmError, st) {
       if (kDebugMode)
         AppLogger.debug('Auto', 'O2TRACE: FCM init failed: $fcmError');
     }
@@ -161,14 +166,16 @@ class AppBootstrapper {
       await dotenv.load(fileName: '.env');
       if (kDebugMode) AppLogger.debug('Env', 'Loaded from assets');
       return;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Env', 'Asset load failed: $e');
     }
-    // Fallback: load from file system (works in debug on device)
+    // Fallback: load from file system (works in debug on device).
+    // AL32: Platform.environment is dart:io-only — never touch it on Web.
+    if (kIsWeb) return;
     try {
       await dotenv.load(fileName: '.env', mergeWith: Platform.environment);
       if (kDebugMode) AppLogger.debug('Env', 'Loaded with platform merge');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Env', 'All load attempts failed: $e');
     }
   }
@@ -181,7 +188,7 @@ class AppBootstrapper {
       final savedTheme =
           AppThemeMode.values[index % AppThemeMode.values.length];
 
-      if (_activeThemeModes.contains(savedTheme)) {
+      if (AppThemes.activeThemeModes.contains(savedTheme)) {
         themeNotifier.value = savedTheme;
       } else {
         themeNotifier.value = defaultThemeMode;
@@ -217,7 +224,8 @@ class AppBootstrapper {
           details.stack,
         );
         unawaited(
-          FirebaseCrashlytics.instance.recordError(
+          // TODO(Architecture): Migrate FirebaseCrashlytics.instance to DI
+FirebaseCrashlytics.instance.recordError(
             details.exception,
             details.stack,
             reason: sanitizedMessage,
@@ -225,11 +233,13 @@ class AppBootstrapper {
           ),
         );
       };
-      PlatformDispatcher.instance.onError = (error, stack) {
+      // TODO(Architecture): Migrate PlatformDispatcher.instance to DI
+PlatformDispatcher.instance.onError = (error, stack) {
         final sanitizedMessage = PiiSanitizer.sanitize('$error');
         AppLogger.error('PlatformError', sanitizedMessage, error, stack);
         unawaited(
-          FirebaseCrashlytics.instance.recordError(
+          // TODO(Architecture): Migrate FirebaseCrashlytics.instance to DI
+FirebaseCrashlytics.instance.recordError(
             error,
             stack,
             reason: sanitizedMessage,
@@ -279,59 +289,6 @@ class AppBootstrapper {
     }
   }
 
-  static Future<void> runDailyStorageMaintenance() async {
-    const lastRunKey = 'storage_maintenance_last_run_epoch_ms';
-    const lastResultKey = 'storage_maintenance_last_result';
-    const minIntervalMs = 24 * 60 * 60 * 1000;
-    try {
-      final prefs = PrefsCache.instance;
-      final now = DateTime.now().millisecondsSinceEpoch;
-      final lastRun = prefs.getInt(lastRunKey) ?? 0;
-      if (now - lastRun < minIntervalMs) return;
-
-      final cacheManager = ImageCacheManager();
-      await cacheManager.initialize();
-      cacheManager.cleanupExpiredCache();
-      final tempDir = await getTemporaryDirectory();
-      await pruneOldTempFiles(tempDir, maxAge: const Duration(days: 7));
-      await prefs.setInt(lastRunKey, now);
-      await prefs.setString(lastResultKey, 'ok');
-    } catch (e, st) {
-      if (kDebugMode)
-        AppLogger.debug('Storage', 'Daily storage maintenance failed: $e\n$st');
-      try {
-        final prefs = PrefsCache.instance;
-        await prefs.setString(lastResultKey, 'error: $e');
-      } catch (e2) {
-        if (kDebugMode)
-          AppLogger.debug('StorageMaintenance', 'Failed to record error: $e2');
-      }
-    }
-  }
-
-  static Future<void> pruneOldTempFiles(
-    Directory dir, {
-    required Duration maxAge,
-  }) async {
-    final now = DateTime.now();
-    final entities = await dir
-        .list(recursive: true, followLinks: false)
-        .toList();
-    for (final entity in entities) {
-      if (entity is! File) continue;
-      try {
-        final stat = await entity.stat();
-        final age = now.difference(stat.modified);
-        if (age > maxAge) {
-          await entity.delete();
-        }
-      } catch (e) {
-        if (kDebugMode)
-          AppLogger.debug('StorageMaintenance', 'Temp file delete failed: $e');
-      }
-    }
-  }
-
   static void registerLazyPlatformServices() {
     LazyServiceLoader.register('musicPlayer', () async {
       try {
@@ -366,7 +323,7 @@ class AppBootstrapper {
     LazyServiceLoader.register('smartNotification', () async {
       try {
         await SmartNotificationService.instance.recordAppOpen();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
           AppLogger.debug(
             'Bootstrap',
@@ -376,8 +333,8 @@ class AppBootstrapper {
     });
     LazyServiceLoader.register('reminderService', () async {
       try {
-        ReminderService.instance.restoreActiveReminders();
-      } catch (e) {
+ReminderService.instance.restoreActiveReminders();
+      } catch (e, st) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'ReminderService restore failed: $e');
       }
@@ -385,12 +342,14 @@ class AppBootstrapper {
 
     LazyServiceLoader.register('workmanager', () async {
       try {
-        Workmanager().initialize(callbackDispatcher, isInDebugMode: false);
+        // AL19 (unawaited_futures): awaited — init must complete before the
+        // task configuration below runs.
+        await Workmanager().initialize(callbackDispatcher, isInDebugMode: false);
         // Auto-enable background proactive on every startup
         final prefs = PrefsCache.instance;
         await prefs.setBool('true_background_proactive_enabled', true);
         await proactive_worker.configureProactiveBackgroundTask(enabled: true);
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'Workmanager bootstrap failed: $e');
       }
@@ -398,94 +357,4 @@ class AppBootstrapper {
   }
 
   /// Fetches weather directly from OpenWeatherMap and pushes to widget
-  static Future<void> refreshWeatherWidget() async {
-    if (!WeatherService.isConfigured) {
-      AppLogger.info('Weather', 'OPENWEATHER_API_KEY not set, skipping');
-      return;
-    }
-    try {
-      // Call API directly to get structured JSON instead of parsing formatted string
-      final apiKey =
-          dotenv.env['OPENWEATHER_API_KEY']?.replaceAll('"', '').trim() ?? '';
-      if (apiKey.isEmpty) return;
-      final uri = Uri.parse(
-        'https://api.openweathermap.org/data/2.5/weather?q=${sl<UserSettingsRepository>().defaultCity}&appid=$apiKey&units=metric&lang=en',
-      );
-      final res = await secureHttpClient
-          .get(uri)
-          .timeout(const Duration(seconds: 10));
-      if (res.statusCode == 200) {
-        final data = jsonDecode(res.body) as Map<String, dynamic>;
-        final main = data['main'] as Map<String, dynamic>?;
-        final weatherList = (data['weather'] as List<dynamic>?);
-        final weather = (weatherList != null && weatherList.isNotEmpty)
-            ? weatherList.first as Map<String, dynamic>?
-            : null;
-        final temp = main?['temp']?.toStringAsFixed(0) ?? '?';
-        final desc = weather?['description'] ?? 'unknown';
-        // Capitalize first letter of description
-        final descCap = desc.toString().isNotEmpty
-            ? '${desc.toString()[0].toUpperCase()}${desc.toString().substring(1)}'
-            : 'Unknown';
-        await HomeWidgetService.updateWeather('$temp°C', descCap);
-        if (kDebugMode)
-          AppLogger.debug('Weather', 'Widget updated: $temp°C, $descCap');
-      } else {
-        if (kDebugMode)
-          AppLogger.debug('Weather', 'API returned ${res.statusCode}');
-        await HomeWidgetService.updateWeather('--°', 'Unable to fetch');
-      }
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Weather', 'Widget refresh error: $e');
-    }
-  }
-
-  /// Refreshes ALL widget data — called on startup and periodically
-  static Future<void> refreshAllWidgets() async {
-    // Weather
-    await refreshWeatherWidget();
-    // Streak & Mood
-    try {
-      final svc = AffectionService.instance;
-      final levelName = svc.levelName;
-      // Map-based emoji lookup instead of nested ternary chain
-      final emoji =
-          [
-            '💍',
-            '🥂',
-            '💕',
-            '💖',
-            '💞',
-            '👑',
-          ].where((e) => levelName.contains(e)).firstOrNull ??
-          '♾️';
-      await HomeWidgetService.updateStreakAndMood(
-        svc.streakDays,
-        levelName,
-        emoji,
-      );
-    } catch (e) {
-      if (kDebugMode)
-        AppLogger.debug('Widgets', 'Streak/Mood widget update error: $e');
-    }
-    // Affection
-    try {
-      await HomeWidgetService.updateAffectionWidget();
-    } catch (e) {
-      if (kDebugMode)
-        AppLogger.debug('Widgets', 'Affection widget update error: $e');
-    }
-    // Quote
-    try {
-      await HomeWidgetService.updateQuoteWidget(QuoteService.getDailyQuote());
-    } catch (e) {
-      if (kDebugMode)
-        AppLogger.debug('Widgets', 'Quote widget update error: $e');
-    }
-  }
-
-  /// #49: Entire codebase migrated to [AppLockScope] InheritedWidget.
-  /// The `GlobalKey` is owned by that scope (`lib/main.dart`), so widget-tree
-  /// callers use `AppLockScope.keyOf(context).currentState` — there is no
-  /// top-level global left to mutate imperatively (see [#49 InheritedWidget migration]).
 }

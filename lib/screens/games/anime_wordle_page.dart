@@ -113,7 +113,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
           _target = _AnimeTarget.fromJson(p);
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Wordle] _loadDailyAnime failed: $e');
     }
     // Fallback: use hardcoded anime if API fails
@@ -160,7 +160,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
             .map((dynamic a) => _AnimeTarget.fromJson(a as Map<String, dynamic>))
             .toList());
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Wordle] _searchSuggestions failed: $e');
     }
   }

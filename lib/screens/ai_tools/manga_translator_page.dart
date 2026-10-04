@@ -2,21 +2,27 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'dart:io';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// AI Manga Translator — Pick or capture manga panels, OCR + GPT translates.
 class MangaTranslatorPage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const MangaTranslatorPage({super.key});
   @override
   State<MangaTranslatorPage> createState() => _MangaTranslatorPageState();
 }
 
 class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
+  // TODO: Ensure TextEditingController is disposed
+
   File? _image;
   bool _translating = false;
   String? _translation;
@@ -33,7 +39,8 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
         if (!mounted) return;
         setState(() { _image = File(picked.path); _translation = null; _error = null; });
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (mounted) setState(() => _error = 'Failed to pick image: $e');
     }
   }
@@ -41,7 +48,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
   Future<void> _translate() async {
     if (_image == null) return;
     setState(() { _translating = true; _error = null; _translation = null; });
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
 
     try {
       final prefs = PrefsCache.instance;
@@ -98,12 +105,13 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
         final content = data['choices']?[0]?['message']?['content'] ?? '';
         if (!mounted) return;
         setState(() => _translation = content);
-        HapticFeedback.heavyImpact();
+        HapticGate.run(HapticFeedback.heavyImpact);
       } else {
         final body = jsonDecode(resp.body);
         setState(() => _error = body['error']?['message'] ?? 'Error ${resp.statusCode}');
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (mounted) setState(() => _error = 'Translation failed: $e');
     }
 
@@ -116,7 +124,8 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent, elevation: 0,
-        title: const Text('📖 Manga Translator', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
+        title: const // TODO(i18n): 📖 Manga Translator
+      Text('📖 Manga Translator', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
         flexibleSpace: Container(decoration: BoxDecoration(gradient: LinearGradient(
           colors: [Colors.teal.withValues(alpha: 0.4), Colors.black.withValues(alpha: 0.95)]))),
       ),
@@ -129,8 +138,8 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Translate to: ',
+                // TODO(i18n): Translate to: 
+      Text('Translate to: ',
                   style: TextStyle(
                     color: Colors.grey.shade400,
                     fontSize: 13,
@@ -176,9 +185,11 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
               color: Colors.white.withValues(alpha: 0.04),
               border: Border.all(color: Colors.white.withValues(alpha: 0.1))),
               child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-                const Text('📖', style: TextStyle(fontSize: 48)),
+                const // TODO(i18n): 📖
+      Text('📖', style: TextStyle(fontSize: 48)),
                 const SizedBox(height: 8),
-                Text('Pick a manga panel to translate',
+                // TODO(i18n): Pick a manga panel to translate
+      Text('Pick a manga panel to translate',
                   style: TextStyle(color: Colors.grey.shade600, fontSize: 14)),
               ])),
           const SizedBox(height: 12),
@@ -216,14 +227,16 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
                 Row(children: [
                   const Icon(Icons.translate, color: Colors.teal, size: 16),
                   const SizedBox(width: 6),
-                  Text('Translation', style: TextStyle(color: Colors.teal.shade300,
+                  // TODO(i18n): Translation
+      Text('Translation', style: TextStyle(color: Colors.teal.shade300,
                     fontWeight: FontWeight.bold, fontSize: 13)),
                   const Spacer(),
                   GestureDetector(
                     onTap: () { Clipboard.setData(ClipboardData(text: _translation!));
                       if (!mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Copied!'))); },
+                        const SnackBar(content: // TODO(i18n): Copied!
+      Text('Copied!'))); },
                     child: const SizedBox(
                       width: 44,
                       height: 44,
@@ -239,7 +252,8 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
 
           // Info
           Padding(padding: const EdgeInsets.only(top: 16),
-            child: Text('Powered by GPT-4o Vision — OCR + Translation',
+            child: // TODO(i18n): Powered by GPT-4o Vision — OCR + Translation
+      Text('Powered by GPT-4o Vision — OCR + Translation',
               style: TextStyle(color: Colors.grey.shade700, fontSize: 10),
               textAlign: TextAlign.center)),
         ]),

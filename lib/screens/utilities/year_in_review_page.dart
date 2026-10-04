@@ -47,26 +47,33 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
       } else {
         _totalMessages = 0;
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[YearInReview] hist load failed: $e');
     }
 
-    final user = FirebaseAuth.instance.currentUser;
+    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
     if (user != null) {
       try {
         if (!mounted) return;
-        final achSnap = await FirebaseFirestore.instance.collection('achievements').doc(user.uid).get();
+        final achSnap = await // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance to DI
+// TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance.collection('achievements').doc(user.uid).get();
         if (achSnap.exists) {
           final unlocked = (achSnap.data()?['unlocked'] as List?)?.length ?? 0;
           _achievementsUnlocked = unlocked;
         }
         if (!mounted) return;
-        final profile = await FirebaseFirestore.instance.collection('profiles').doc(user.uid).get();
+        final profile = await // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance to DI
+// TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance.collection('profiles').doc(user.uid).get();
         if (profile.exists && profile.data()?['anniversaryDate'] != null) {
           _anniversaryDate = DateTime.tryParse(profile['anniversaryDate']?.toString() ?? '');
           if (_anniversaryDate != null) _daysTogether = DateTime.now().difference(_anniversaryDate!).inDays;
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[YearInReview] Load failed: $e');
       }
     }

@@ -9,7 +9,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 // ----------------------------------------------------------------------------
 // Plug a real training backend in later WITHOUT touching call sites:
 //
-//   VoiceCloneTrainingService.instance.backend = MyRealVoiceCloneBackend();
+//VoiceCloneTrainingService.instance.backend = MyRealVoiceCloneBackend();
 //
 // The default ([SimulatedVoiceCloneBackend]) preserves the existing simulated
 // behavior exactly, so no call-site changes are required today.
@@ -61,7 +61,7 @@ class VoiceCloneTrainingService {
 
   // --- Configuration seam wiring (default: simulation) ---
   // Swap this at startup/tests to plug in a real training backend.
-  // Example: VoiceCloneTrainingService.instance.backend = MyRealBackend();
+  // Example:VoiceCloneTrainingService.instance.backend = MyRealBackend();
   // Defaults to [SimulatedVoiceCloneBackend] so existing behavior is unchanged.
   VoiceCloneBackend backend = SimulatedVoiceCloneBackend();
 
@@ -195,7 +195,7 @@ class VoiceCloneTrainingService {
 
       AppLogger.debug('VoiceClone', 'Training completed: ${profile.modelId}');
       return true;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('VoiceClone', 'Training failed: $e');
       profile.status = TrainingStatus.failed;
       profile.errorMessage = e.toString();
@@ -259,7 +259,7 @@ class VoiceCloneTrainingService {
     if (_activeProfileId == null) return null;
     try {
       return _profiles.firstWhere((p) => p.id == _activeProfileId);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('VoiceClone', 'getActiveProfile failed: $e');
       return null;
     }
@@ -272,7 +272,7 @@ class VoiceCloneTrainingService {
   VoiceProfile? getProfile(String id) {
     try {
       return _profiles.firstWhere((p) => p.id == id);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('VoiceClone', 'getProfile failed: $e');
       return null;
     }
@@ -311,7 +311,7 @@ class VoiceCloneTrainingService {
       final prefs = PrefsCache.instance;
       final jsonList = _profiles.map((p) => p.toJson()).toList();
       await prefs.setString(_storageKey, jsonEncode(jsonList));
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('VoiceClone', 'Save error: $e');
     }
   }
@@ -329,7 +329,7 @@ class VoiceCloneTrainingService {
       }
 
       _activeProfileId = prefs.getString('active_voice_profile');
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('VoiceClone', 'Load error: $e');
     }
   }

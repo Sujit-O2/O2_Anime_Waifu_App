@@ -7,6 +7,7 @@ import 'package:flutter_device_apps/flutter_device_apps.dart';
 import 'package:anime_waifu/services/launcher/launcher_search_service.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// LauncherSearchBar — Full-screen search overlay with real-time results.
 ///
@@ -54,7 +55,8 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
 
   Future<Uint8List?> _getAppIcon(String packageName) async {
     if (_appIconCache.containsKey(packageName)) return _appIconCache[packageName];
-    final icon = await AndroidBridge.instance.getAppIcon(packageName);
+    final icon = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getAppIcon(packageName);
     _appIconCache[packageName] = icon;
     return icon;
   }
@@ -62,7 +64,8 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
       _focusNode.requestFocus();
     });
   }
@@ -87,7 +90,7 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
 
     setState(() => _isSearching = true);
     _debounce = Timer(const Duration(milliseconds: 150), () async {
-      final results = await LauncherSearchService.instance.search(query);
+      final results = awaitLauncherSearchService.instance.search(query);
       if (mounted) {
         setState(() {
           _results = results;
@@ -98,7 +101,7 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
   }
 
   void _onResultTap(SearchResult result) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     Navigator.of(context).pop();
 
     switch (result.type) {
@@ -109,7 +112,8 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
         break;
       case SearchResultType.contact:
         if (result.subtitle.isNotEmpty) {
-          AndroidBridge.instance.makeCall(result.subtitle);
+          // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.makeCall(result.subtitle);
         }
         break;
       case SearchResultType.setting:
@@ -124,30 +128,38 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
   void _openSetting(String title) {
     final lower = title.toLowerCase();
     if (lower.contains('wifi')) {
-      AndroidBridge.instance.openApp('com.android.settings');
+      // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openApp('com.android.settings');
     } else if (lower.contains('bluetooth')) {
-      AndroidBridge.instance.openApp('com.android.settings');
+      // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openApp('com.android.settings');
     } else if (lower.contains('brightness')) {
-      AndroidBridge.instance.openApp('com.android.settings');
+      // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openApp('com.android.settings');
     }
   }
 
   void _handleQuickAction(String key) {
     switch (key) {
       case 'flashlight':
-        AndroidBridge.instance.toggleFlashlight();
+        // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.toggleFlashlight();
         break;
       case 'calculator':
-        AndroidBridge.instance.openApp('com.android.calculator2');
+        // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openApp('com.android.calculator2');
         break;
       case 'clock':
-        AndroidBridge.instance.openApp('com.google.android.deskclock');
+        // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openApp('com.google.android.deskclock');
         break;
       case 'calendar':
-        AndroidBridge.instance.openApp('com.google.android.calendar');
+        // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openApp('com.google.android.calendar');
         break;
       case 'camera':
-        AndroidBridge.instance.openApp('com.android.camera');
+        // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openApp('com.android.camera');
         break;
       case 'record':
         break;

@@ -23,7 +23,8 @@ class _WhyDetailsPageState extends State<WhyDetailsPage> {
   }
 
   Future<void> _load() async {
-    final exp = await WhyEngine.instance.explainBatteryDrop();
+    final exp = await // TODO(Architecture): Migrate WhyEngine.instance to DI
+WhyEngine.instance.explainBatteryDrop();
     if (!mounted) return;
     setState(() {
       _explanation = exp;

@@ -55,7 +55,8 @@ class _NotesPadPageState extends State<NotesPadPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('notes_pad'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('notes_pad'));
     _load();
   }
 
@@ -69,7 +70,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
         setState(() => _notes = list
             .map((e) => _Note.fromJson(e as Map<String, dynamic>))
             .toList());
-      } catch (e) {
+      } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[NotesPad] _load failed: $e');
     }
     }
@@ -228,7 +229,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
           leading: IconButton(
               icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
               onPressed: () => Navigator.pop(context)),
-          title: Text('NOTES',
+          title: Text('NOTES' /* TODO(i18n): extract string */,
               style: GoogleFonts.outfit(
                   color: Colors.white,
                   fontWeight: FontWeight.w800,
@@ -244,7 +245,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
           onPressed: () => _openNote(null),
           backgroundColor: tokens.glowColor,
           icon: const Icon(Icons.edit_outlined, color: Colors.white),
-          label: Text('Note', style: GoogleFonts.outfit(color: Colors.white))),
+          label: Text('Note' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white))),
       body: Column(children: [
         Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -272,7 +273,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
                     child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                        const Text('📝', style: TextStyle(fontSize: 48)),
+                        const Text('📝' /* TODO(i18n): extract string */, style: TextStyle(fontSize: 48)),
                         const SizedBox(height: 12),
                         Text(
                             _notes.isEmpty
@@ -300,7 +301,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
                             Clipboard.setData(
                                 ClipboardData(text: '${n.title}\n${n.body}'));
                             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                content: Text('Copied!',
+                                content: Text('Copied!' /* TODO(i18n): extract string */,
                                     style: GoogleFonts.outfit()),
                                 backgroundColor: tokens.glowColor,
                                 behavior: SnackBarBehavior.floating,
@@ -338,7 +339,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
                                             overflow: TextOverflow.fade)),
                                     const SizedBox(height: 6),
                                     Text(
-                                        '${months[n.date.month - 1]} ${n.date.day}',
+                                        '${months[n.date.month - 1]} ${n.date.day}' /* TODO(i18n): extract string */,
                                         style: GoogleFonts.outfit(
                                             color: Colors.white.withValues(alpha: 0.24),
                                             fontSize: 10)),

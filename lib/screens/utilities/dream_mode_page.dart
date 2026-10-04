@@ -12,6 +12,7 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Dream Mode v2 — AI-generated dream journal with emotion tracking,
 /// animated starfield, dream categories, save/archive, and ambient effects.
@@ -42,7 +43,8 @@ class _DreamModePageState extends State<DreamModePage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('dream_mode'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('dream_mode'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800))
       ..forward();
@@ -70,7 +72,7 @@ class _DreamModePageState extends State<DreamModePage>
         if (!mounted) return;
         setState(() =>
             _dreams = (jsonDecode(raw) as List).cast<Map<String, dynamic>>());
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[DreamMode] _loadDreams failed: $e');
       }
     }
@@ -113,9 +115,9 @@ class _DreamModePageState extends State<DreamModePage>
           'saved': false,
         });
       });
-      AffectionService.instance.addPoints(3);
+AffectionService.instance.addPoints(3);
       _saveDreams();
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) setState(() {
         _dreams.insert(0, {
           'dream':
@@ -135,7 +137,7 @@ class _DreamModePageState extends State<DreamModePage>
   void _toggleSave(Map<String, dynamic> dream) {
     final targetTime = dream['time']?.toString() ?? '';
     final targetText = dream['dream']?.toString() ?? '';
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() {
       final index = _dreams.indexWhere((item) =>
           item['time']?.toString() == targetTime &&
@@ -268,7 +270,7 @@ class _DreamModePageState extends State<DreamModePage>
                       label: const Text('Saved only'),
                       selected: _savedOnly,
                       onSelected: (selected) {
-                        HapticFeedback.selectionClick();
+                        HapticGate.run(HapticFeedback.selectionClick);
                         setState(() => _savedOnly = selected);
                       },
                       selectedColor:
@@ -288,7 +290,7 @@ class _DreamModePageState extends State<DreamModePage>
                           label: Text(mood),
                           selected: isSelected,
                           onSelected: (_) {
-                            HapticFeedback.selectionClick();
+                            HapticGate.run(HapticFeedback.selectionClick);
                             setState(() => _selectedMood = mood);
                           },
                           selectedColor:

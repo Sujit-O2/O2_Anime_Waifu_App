@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show ChangeNotifier, kDebugMode;
+import 'package:anime_waifu/core/services/achievement_guard.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
@@ -32,6 +33,8 @@ class AchievementsService extends ChangeNotifier {
   Future<void> get ready => _ready;
 
   AchievementsService._internal() {
+    // AL10: allow-list known badge ids for the client-side guard.
+    AchievementGuard.registerCatalog(all.map((d) => d.id));
     _ready = load();
   }
 
@@ -42,8 +45,13 @@ class AchievementsService extends ChangeNotifier {
 
   bool isUnlocked(String id) => _unlocked.contains(id);
 
-  /// Unlock an achievement and notify listeners
+  /// Unlock an achievement and notify listeners.
+  ///
+  /// AL10: client requests pass through [AchievementGuard] (unknown ids and
+  /// unlock bursts are rejected locally). Authoritative scoring must move to
+  /// Cloud Functions — see the rules snippet in `achievement_guard.dart`.
   Future<bool> unlock(String id) async {
+    if (!AchievementGuard.check(id)) return false;
     final wasNew = await FirestoreService().unlockAchievement(id);
     if (wasNew) {
       _unlocked.add(id);
@@ -125,7 +133,7 @@ class AchievementsService extends ChangeNotifier {
   static AchievementDef? getById(String id) {
     try {
       return all.firstWhere((a) => a.id == id);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Achievements] getById failed: $e');
       return null;
     }

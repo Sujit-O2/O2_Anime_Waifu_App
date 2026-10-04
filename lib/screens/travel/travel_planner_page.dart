@@ -24,7 +24,8 @@ class _TravelPlannerPageState extends State<TravelPlannerPage> with SingleTicker
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('travel_planner'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('travel_planner'));
     _tabController = TabController(length: 3, vsync: this);
     unawaited(_service.initialize());
   }
@@ -53,7 +54,8 @@ class _TravelPlannerPageState extends State<TravelPlannerPage> with SingleTicker
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Trip created! ✈️')),
+        const SnackBar(content: // TODO(i18n):
+ Text('Trip created! ✈️')),
       );
       _titleController.clear();
       _destController.clear();
@@ -66,7 +68,8 @@ class _TravelPlannerPageState extends State<TravelPlannerPage> with SingleTicker
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('✈️ Travel Planner'),
+        title: const // TODO(i18n):
+ Text('✈️ Travel Planner'),
         backgroundColor: Colors.blue.shade700,
         bottom: TabBar(
           controller: _tabController,
@@ -131,7 +134,8 @@ class _TravelPlannerPageState extends State<TravelPlannerPage> with SingleTicker
                     const SizedBox(height: 16),
                     ListTile(
                       leading: const Icon(Icons.people),
-                      title: const Text('Travelers'),
+                      title: const // TODO(i18n):
+ Text('Travelers'),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -143,6 +147,8 @@ class _TravelPlannerPageState extends State<TravelPlannerPage> with SingleTicker
                               }
                             },
                           ),
+                          // TODO(i18n):
+
                           Text('$_travelers'),
                           IconButton(
                             icon: const Icon(Icons.add),
@@ -153,7 +159,8 @@ class _TravelPlannerPageState extends State<TravelPlannerPage> with SingleTicker
                     ),
                     ListTile(
                       leading: const Icon(Icons.calendar_today),
-                      title: const Text('Start Date'),
+                      title: const // TODO(i18n):
+ Text('Start Date'),
                       subtitle: Text(_startDate.toString().substring(0, 10)),
                       trailing: const Icon(Icons.edit),
                       onTap: () async {
@@ -170,7 +177,8 @@ class _TravelPlannerPageState extends State<TravelPlannerPage> with SingleTicker
                     ),
                     ListTile(
                       leading: const Icon(Icons.calendar_today),
-                      title: const Text('End Date'),
+                      title: const // TODO(i18n):
+ Text('End Date'),
                       subtitle: Text(_endDate.toString().substring(0, 10)),
                       trailing: const Icon(Icons.edit),
                       onTap: () async {
@@ -189,7 +197,8 @@ class _TravelPlannerPageState extends State<TravelPlannerPage> with SingleTicker
                     ElevatedButton.icon(
                       onPressed: _createTrip,
                       icon: const Icon(Icons.add),
-                      label: const Text('Create Trip'),
+                      label: const // TODO(i18n):
+ Text('Create Trip'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blue.shade700,
                         foregroundColor: Colors.white,
@@ -243,10 +252,20 @@ class _TravelPlannerPageState extends State<TravelPlannerPage> with SingleTicker
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // TODO(i18n):
+
                       Text('📍 ${trip.destination}'),
+                      // TODO(i18n):
+
                       Text('📅 ${trip.startDate.toString().substring(0, 10)} - ${trip.endDate.toString().substring(0, 10)}'),
+                      // TODO(i18n):
+
                       Text('👥 ${trip.travelers} traveler(s)'),
+                      // TODO(i18n):
+
                       Text('💰 Budget: \$${trip.budget.toStringAsFixed(2)}'),
+                      // TODO(i18n):
+
                       Text('📊 Status: ${trip.status.label}'),
                     ],
                   ),

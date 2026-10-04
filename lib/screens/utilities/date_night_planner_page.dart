@@ -12,6 +12,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Date Night Planner v2 — AI-powered date planning with vibe/setting/budget
 /// selectors, history persistence, copy, staggered animations, and FeaturePageV2.
@@ -55,7 +56,8 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('date_night_planner'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('date_night_planner'));
     _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..forward();
     _loadHistory();
   }
@@ -67,7 +69,7 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('date_planner_history_v2');
     if (raw != null && mounted) {
-      try { setState(() => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>()); } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[DateNight] _loadHistory parse failed: $e'); }
+      try { setState(() => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>()); } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[DateNight] _loadHistory parse failed: $e'); }
     }
   }
 
@@ -77,7 +79,7 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
   }
 
   Future<void> _generatePlan() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() { _loading = true; _plan = ''; });
     try {
       final vibe = _vibes[_selectedVibe];
@@ -97,14 +99,14 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
       final reply = await ApiService().sendConversation([{'role': 'user', 'content': prompt}]);
       if (!mounted) return;
       setState(() => _plan = reply);
-      AffectionService.instance.addPoints(5);
+AffectionService.instance.addPoints(5);
       _history.insert(0, {
         'vibe': vibe['label'], 'setting': setting['label'], 'budget': budget,
         'preview': reply.length > 120 ? '${reply.substring(0, 120)}...' : reply,
         'time': DateTime.now().toIso8601String(),
       });
       _saveHistory();
-    } catch (_) {
+    } catch (_, st) {
       if (!mounted) return;
       setState(() => _plan = 'Something went wrong~ Let me think of something else!');
     } finally {
@@ -115,7 +117,7 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
   void _copyPlan() {
     if (_plan.isEmpty) return;
     Clipboard.setData(ClipboardData(text: _plan));
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text('Date plan copied~ 💌', style: GoogleFonts.outfit(color: Colors.white)),
       backgroundColor: V2Theme.primaryColor.withValues(alpha: 0.9),
@@ -174,7 +176,7 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
               final sel = e.key == _selectedVibe;
               final color = Color(e.value['color'] as int);
               return GestureDetector(
-                onTap: () { HapticFeedback.lightImpact(); setState(() => _selectedVibe = e.key); },
+                onTap: () { HapticGate.run(HapticFeedback.lightImpact); setState(() => _selectedVibe = e.key); },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -196,7 +198,7 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
             Wrap(spacing: 8, runSpacing: 6, children: _settings.asMap().entries.map((e) {
               final sel = e.key == _selectedSetting;
               return GestureDetector(
-                onTap: () { HapticFeedback.lightImpact(); setState(() => _selectedSetting = e.key); },
+                onTap: () { HapticGate.run(HapticFeedback.lightImpact); setState(() => _selectedSetting = e.key); },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -218,7 +220,7 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
             Wrap(spacing: 8, runSpacing: 6, children: _budgets.asMap().entries.map((e) {
               final sel = e.key == _selectedBudget;
               return GestureDetector(
-                onTap: () { HapticFeedback.lightImpact(); setState(() => _selectedBudget = e.key); },
+                onTap: () { HapticGate.run(HapticFeedback.lightImpact); setState(() => _selectedBudget = e.key); },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),

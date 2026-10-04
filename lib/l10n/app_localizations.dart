@@ -671,6 +671,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back online ✨'**
   String get backOnline;
+
+  /// No description provided for @aiFeedbackThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get aiFeedbackThinking;
+
+  /// No description provided for @aiFeedbackListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get aiFeedbackListening;
+
+  /// No description provided for @aiFeedbackGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating…'**
+  String get aiFeedbackGenerating;
+
+  /// No description provided for @aiFeedbackNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results — try a different search'**
+  String get aiFeedbackNoResults;
+
+  /// No description provided for @aiFeedbackSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try \"restaurant last Sunday\"'**
+  String get aiFeedbackSearchHint;
+
+  /// No description provided for @aiFeedbackShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get aiFeedbackShared;
+
+  /// No description provided for @aiFeedbackDraftRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft restored'**
+  String get aiFeedbackDraftRestored;
+
+  /// No description provided for @aiFeedbackLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong — pull to retry'**
+  String get aiFeedbackLoadFailed;
+
+  /// No description provided for @gamesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GAME ZONE'**
+  String get gamesTitle;
+
+  /// No description provided for @gamesArcadeMood.
+  ///
+  /// In en, this message translates to:
+  /// **'ARCADE MOOD'**
+  String get gamesArcadeMood;
+
+  /// No description provided for @gamesHubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Game Hub'**
+  String get gamesHubTitle;
+
+  /// No description provided for @gamesHubDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump between reflex, puzzle, and quiz modes without losing the arcade vibe.'**
+  String get gamesHubDesc;
+
+  /// No description provided for @gamesCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'GAME CATEGORIES'**
+  String get gamesCategories;
+
+  /// No description provided for @gamesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search games...'**
+  String get gamesSearchHint;
+
+  /// No description provided for @gamesSortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get gamesSortLabel;
+
+  /// No description provided for @gamesSortLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest level'**
+  String get gamesSortLevel;
+
+  /// No description provided for @gamesSortPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Most played'**
+  String get gamesSortPlayed;
+
+  /// No description provided for @gamesSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get gamesSortName;
+
+  /// No description provided for @gamesQuickPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Play'**
+  String get gamesQuickPlay;
+
+  /// No description provided for @gamesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get gamesNew;
+
+  /// No description provided for @gamesUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'UPDATED'**
+  String get gamesUpdated;
+
+  /// No description provided for @gamesOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get gamesOffline;
+
+  /// No description provided for @gamesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your stats'**
+  String get gamesLoadFailed;
+
+  /// No description provided for @gamesCatAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get gamesCatAll;
+
+  /// No description provided for @gamesCatPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Puzzle'**
+  String get gamesCatPuzzle;
+
+  /// No description provided for @gamesCatAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get gamesCatAction;
+
+  /// No description provided for @gamesCatQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get gamesCatQuiz;
+
+  /// No description provided for @gamesCatArcade.
+  ///
+  /// In en, this message translates to:
+  /// **'Arcade'**
+  String get gamesCatArcade;
+
+  /// No description provided for @adminHubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin Hub'**
+  String get adminHubTitle;
+
+  /// No description provided for @adminHubSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System control, monitoring, and integrations'**
+  String get adminHubSubtitle;
+
+  /// No description provided for @adminHeaderBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Focused tools for operations, integrations, and system visibility.'**
+  String get adminHeaderBlurb;
+
+  /// No description provided for @adminToolsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tools'**
+  String adminToolsCount(int count);
+
+  /// No description provided for @adminSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search admin tools...'**
+  String get adminSearchHint;
+
+  /// No description provided for @adminEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No tools found'**
+  String get adminEmptyTitle;
+
+  /// No description provided for @adminEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different search or pick another category.'**
+  String get adminEmptySubtitle;
+
+  /// No description provided for @adminClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get adminClearSearch;
+
+  /// No description provided for @adminEmptyCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get adminEmptyCategoryTitle;
+
+  /// No description provided for @adminEmptyCategorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This category has no tools configured.'**
+  String get adminEmptyCategorySubtitle;
+
+  /// No description provided for @adminConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run \"{label}\"?'**
+  String adminConfirmTitle(String label);
+
+  /// No description provided for @adminConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a sensitive admin action. Do you want to continue?'**
+  String get adminConfirmBody;
+
+  /// No description provided for @adminSystemOk.
+  ///
+  /// In en, this message translates to:
+  /// **'System is running optimally'**
+  String get adminSystemOk;
+
+  /// No description provided for @adminBackupInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: Today at 10:30 AM'**
+  String get adminBackupInfo;
+
+  /// No description provided for @adminCategoryUserManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'👤 User Management'**
+  String get adminCategoryUserManagement;
+
+  /// No description provided for @adminCategoryUsersShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get adminCategoryUsersShort;
+
+  /// No description provided for @adminCategoryIntegrations.
+  ///
+  /// In en, this message translates to:
+  /// **'🎮 Integrations'**
+  String get adminCategoryIntegrations;
+
+  /// No description provided for @adminCategoryIntegrationsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrations'**
+  String get adminCategoryIntegrationsShort;
+
+  /// No description provided for @adminCategorySystem.
+  ///
+  /// In en, this message translates to:
+  /// **'📊 System'**
+  String get adminCategorySystem;
+
+  /// No description provided for @adminCategorySystemShort.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get adminCategorySystemShort;
+
+  /// No description provided for @adminToolDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin Dashboard'**
+  String get adminToolDashboardTitle;
+
+  /// No description provided for @adminToolDashboardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderation, analytics, feature flags'**
+  String get adminToolDashboardSubtitle;
+
+  /// No description provided for @adminToolDiscordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discord Webhooks'**
+  String get adminToolDiscordTitle;
+
+  /// No description provided for @adminToolDiscordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Event streaming & achievement sharing'**
+  String get adminToolDiscordSubtitle;
+
+  /// No description provided for @adminToolSystemHealthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System Health'**
+  String get adminToolSystemHealthTitle;
+
+  /// No description provided for @adminToolSystemHealthSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor app performance & health'**
+  String get adminToolSystemHealthSubtitle;
+
+  /// No description provided for @adminToolBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & Restore'**
+  String get adminToolBackupTitle;
+
+  /// No description provided for @adminToolBackupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud settings sync & backup'**
+  String get adminToolBackupSubtitle;
+
+  /// No description provided for @adminToolSystemLogsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live System Logs'**
+  String get adminToolSystemLogsTitle;
+
+  /// No description provided for @adminToolSystemLogsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time logs & diagnostic stream'**
+  String get adminToolSystemLogsSubtitle;
 }
 
 class _AppLocalizationsDelegate

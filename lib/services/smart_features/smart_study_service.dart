@@ -76,7 +76,7 @@ Respond with ONLY the JSON array, no other text.''';
       _flashcards.addAll(cards);
       await _saveData();
       return cards;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Flashcard generation error: $e');
       return [];
     }
@@ -123,7 +123,7 @@ Respond with ONLY the JSON array, no other text.''';
       _quizzes.insert(0, quiz);
       await _saveData();
       return quiz;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Quiz generation error: $e');
       return null;
     }
@@ -142,7 +142,7 @@ Respond with ONLY the summary, no other text.''';
         {'role': 'user', 'content': prompt},
       ]);
       return response;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Summary generation error: $e');
       return 'Unable to generate summary at this time, ${WaifuProfiles.currentPetName}~';
     }
@@ -224,7 +224,7 @@ Respond with ONLY the summary, no other text.''';
         return 0;
       }
       return streak;
-    } catch (e) {
+    } catch (e, st) {
       return 0;
     }
   }
@@ -246,7 +246,7 @@ Respond with ONLY the summary, no other text.''';
       }
       await prefs.setString(_lastStudyDateKey, today);
       await prefs.setInt(_streakKey, streak);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Streak update error: $e');
     }
   }
@@ -294,7 +294,7 @@ Respond with ONLY the summary, no other text.''';
       await prefs.setString(_flashcardsKey, jsonEncode(_flashcards.take(200).map((f) => f.toJson()).toList()));
       await prefs.setString(_quizzesKey, jsonEncode(_quizzes.take(30).map((q) => q.toJson()).toList()));
       await prefs.setString(_quizResultsKey, jsonEncode(_quizResults.take(50).map((r) => r.toJson()).toList()));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Save error: $e');
     }
   }
@@ -314,7 +314,7 @@ Respond with ONLY the summary, no other text.''';
       _quizResults.clear();
       _quizResults.addAll((jsonDecode(prefs.getString(_quizResultsKey) ?? '[]') as List)
           .map((r) => QuizResult.fromJson(r as Map<String, dynamic>)));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Load error: $e');
     }
   }

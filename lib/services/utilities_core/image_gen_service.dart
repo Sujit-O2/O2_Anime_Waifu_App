@@ -53,7 +53,7 @@ class ImageGenService {
             return ImageGenResult(url: url, bytes: response.bodyBytes);
           }
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[ImageGen] Model $model failed: $e');
       }
 

@@ -1,7 +1,9 @@
 /// Core data models for the Anime Streaming Engine.
 library;
 
-class AnimeItem {
+import 'package:equatable/equatable.dart';
+
+class AnimeItem with EquatableMixin {
   final String id;       // MAL ID or provider-specific ID
   final String title;
   final String description;
@@ -71,9 +73,12 @@ class AnimeItem {
       ),
     );
   }
+
+  @override
+  List<Object?> get props => [id, title, description, coverUrl, status, totalEpisodes, score, genres];
 }
 
-class AnimeEpisode {
+class AnimeEpisode with EquatableMixin {
   final String id;       // Episode identifier (for fetching sources)
   final int number;
   final String title;
@@ -115,9 +120,12 @@ class AnimeEpisode {
       isFiller: (map['isFiller'] as bool?) ?? false,
     );
   }
+
+  @override
+  List<Object?> get props => [id, number, title, isFiller];
 }
 
-class AnimeVideoSource {
+class AnimeVideoSource with EquatableMixin {
   final String url;
   final String quality;  // '1080p', '720p', 'default', etc.
   final bool isM3U8;
@@ -150,12 +158,17 @@ class AnimeVideoSource {
         headers: headers ?? this.headers,
       );
 
-  factory AnimeVideoSource.fromJson(Map<String, dynamic> map) => AnimeVideoSource(
-        url: (map['url'] ?? '').toString(),
-        quality: (map['quality'] ?? 'default').toString(),
-        isM3U8: (map['isM3U8'] as bool?) ?? true,
-        headers: (map['headers'] as Map?)?.cast<String, String>(),
-      );
+  factory AnimeVideoSource.fromJson(Map<String, dynamic> map) {
+    final rawHeaders = map['headers'] as Map?;
+    final safeHeaders = rawHeaders?.map((key, value) => MapEntry(key.toString(), value.toString()));
+    return AnimeVideoSource(
+      url: (map['url'] ?? '').toString(),
+      quality: (map['quality'] ?? 'default').toString(),
+      isM3U8: (map['isM3U8'] as bool?) ?? true,
+      headers: safeHeaders,
+    );
+  }
+
+  @override
+  List<Object?> get props => [url, quality, isM3U8, headers];
 }
-
-

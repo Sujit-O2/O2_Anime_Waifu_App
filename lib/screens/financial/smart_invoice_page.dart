@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class SmartInvoicePage extends StatefulWidget {
   const SmartInvoicePage({super.key});
@@ -32,7 +33,7 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
 
   void _addItem() {
     if (_descCtrl.text.trim().isEmpty || _amountCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() {
       _items.add({
         'desc': _descCtrl.text.trim(),

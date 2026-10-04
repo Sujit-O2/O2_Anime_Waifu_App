@@ -43,7 +43,8 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
 
     service.onTranscriptionReady = _handleAITranscript;
     service.addListener(_onServiceStateChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) => service.startConversation());
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) => service.startConversation());
   }
 
   Future<String> _handleAITranscript(String transcript) async {
@@ -58,7 +59,8 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
       _turns.last = _ConversationTurn(userText: transcript, aiText: aiText);
       _scrollToBottom();
       return aiText;
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error(\'Error in voice_conversation_page\', error: e, stackTrace: st);
       const errText = 'Sorry, I had trouble processing that.';
       _turns.last = _ConversationTurn(userText: transcript, aiText: errText);
       _scrollToBottom();
@@ -100,7 +102,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
         }
       }
       return '';
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Auto', '[VoiceConversation] API call failed: $e');
       return '';
     }
@@ -111,7 +113,8 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
   }
 
   void _scrollToBottom() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
@@ -158,6 +161,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
             onPressed: () => Navigator.pop(context),
           ),
           const Spacer(),
+          // TODO(i18n): extract string
           Text(
             'Voice Mode',
             style: GoogleFonts.outfit(
@@ -170,6 +174,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // TODO(i18n): extract string
               Text(
                 'Auto',
                 style: GoogleFonts.outfit(

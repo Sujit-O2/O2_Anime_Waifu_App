@@ -47,9 +47,10 @@ class ImageCacheManager {
       startAutoCleanup(interval: const Duration(hours: 2));
 
       AppLogger.info('ImageCache', 'Image Cache Manager initialized');
-    } catch (e) {
-      if (kDebugMode)
-        AppLogger.error('ImageCache', 'Error initializing Image Cache Manager', e);
+    } catch (e, st) {
+      if (kDebugMode) {
+        AppLogger.error('ImageCache', 'Error initializing Image Cache Manager', error: e, stackTrace: st);
+      }
     }
   }
 
@@ -142,13 +143,13 @@ class ImageCacheManager {
       final data = await file.readAsBytes();
       return Result.success(data);
     } on SocketException catch (e, stackTrace) {
-      AppLogger.error('ImageCache', 'Network error downloading image $url', e);
+      AppLogger.error('ImageCache', 'Network error downloading image $url', error: e, stackTrace: stackTrace);
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
     } on TimeoutException catch (e, stackTrace) {
-      AppLogger.error('ImageCache', 'Download timed out for $url', e);
+      AppLogger.error('ImageCache', 'Download timed out for $url', error: e, stackTrace: stackTrace);
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
     } catch (e, stackTrace) {
-      AppLogger.error('ImageCache', 'Error downloading image', e);
+      AppLogger.error('ImageCache', 'Error downloading image', error: e, stackTrace: stackTrace);
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
@@ -165,8 +166,8 @@ class ImageCacheManager {
     try {
       await _cacheManager?.emptyCache();
       AppLogger.debug('ImageCache', 'Disk cache cleared');
-    } catch (e) {
-      AppLogger.error('ImageCache', 'Error clearing disk cache', e);
+    } catch (e, st) {
+      AppLogger.error('ImageCache', 'Error clearing disk cache', error: e, stackTrace: st);
     }
   }
 
@@ -194,8 +195,8 @@ class ImageCacheManager {
         diskCacheSize: diskCacheSize,
         totalSize: memoryCacheSize + diskCacheSize,
       );
-    } catch (e) {
-      AppLogger.error('ImageCache', 'Error getting cache statistics', e);
+    } catch (e, st) {
+      AppLogger.error('ImageCache', 'Error getting cache statistics', error: e, stackTrace: st);
       return CacheStatistics(
         memoryCacheSize: 0,
         diskCacheSize: 0,
@@ -239,8 +240,8 @@ class ImageCacheManager {
       _memoryCache.remove(imageUrl);
       await _cacheManager?.removeFile(imageUrl);
       AppLogger.debug('ImageCache', 'Image removed from cache: $imageUrl');
-    } catch (e) {
-      AppLogger.error('ImageCache', 'Error removing image', e);
+    } catch (e, st) {
+      AppLogger.error('ImageCache', 'Error removing image', error: e, stackTrace: st);
     }
   }
 

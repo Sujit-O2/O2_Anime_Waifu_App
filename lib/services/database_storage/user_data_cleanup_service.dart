@@ -61,7 +61,7 @@ class UserDataCleanupService {
           await _db.collection(collection).doc(uid).delete();
           deletedCount++;
           if (kDebugMode) AppLogger.debug('Auto', '[UserDataCleanup] Deleted $collection/$uid');
-        } catch (e) {
+        } catch (e, st) {
           if (kDebugMode) AppLogger.debug('Auto', '[UserDataCleanup] Error deleting $collection: $e');
         }
       }
@@ -76,7 +76,7 @@ class UserDataCleanupService {
               await doc.reference.delete();
               if (kDebugMode) AppLogger.debug('Auto', '[UserDataCleanup] Deleted users/$uid/$nestedCol/${doc.id}');
             }
-          } catch (e) {
+          } catch (e, st) {
             if (kDebugMode) AppLogger.debug('Auto', '[UserDataCleanup] Error deleting nested $nestedCol: $e');
           }
         }
@@ -93,17 +93,17 @@ class UserDataCleanupService {
             'photoUrl': FieldValue.delete(),
           });
           if (kDebugMode) AppLogger.debug('Auto', '[UserDataCleanup] Anonymized users/$uid');
-        } catch (e) {
+        } catch (e, st) {
           if (kDebugMode) AppLogger.debug('Auto', '[UserDataCleanup] Error anonymizing user profile: $e');
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[UserDataCleanup] Error handling users collection: $e');
       }
 
       // Log the deletion (in case we want audit trail)
       await _logDeletion(uid, deletedCount);
       if (kDebugMode) AppLogger.debug('Auto', '[UserDataCleanup] Completed deletion for uid: $uid (deleted $deletedCount collections)');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[UserDataCleanup] Fatal error: $e');
       rethrow;
     }
@@ -114,7 +114,7 @@ class UserDataCleanupService {
     try {
       await _db.collection(collectionName).doc(uid).delete();
       if (kDebugMode) AppLogger.debug('Auto', '[UserDataCleanup] Deleted $collectionName/$uid');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[UserDataCleanup] Error deleting $collectionName: $e');
     }
   }
@@ -127,7 +127,7 @@ class UserDataCleanupService {
       try {
         final doc = await _db.collection(collection).doc(uid).get();
         status[collection] = doc.exists;
-      } catch (e) {
+      } catch (e, st) {
         status[collection] = false;
       }
     }
@@ -136,7 +136,7 @@ class UserDataCleanupService {
       final userRef = _db.collection('users').doc(uid);
       final userDoc = await userRef.get();
       status['users/$uid'] = userDoc.exists;
-    } catch (e) {
+    } catch (e, st) {
       status['users/$uid'] = false;
     }
 
@@ -152,7 +152,7 @@ class UserDataCleanupService {
         'timestamp': FieldValue.serverTimestamp(),
         'ip': 'mobile_app',
       });
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[UserDataCleanup] Error logging deletion: $e');
     }
   }
@@ -160,10 +160,12 @@ class UserDataCleanupService {
   /// Integration point: Call from Firebase Auth deletion flow
   /// Example:
   /// ```dart
-  /// final user = FirebaseAuth.instance.currentUser;
+  /// final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
   /// if (user != null) {
   ///   await UserDataCleanupService().deleteAllUserData(user.uid);
-  ///   await FirebaseAuth.instance.currentUser?.delete();
+  ///   await // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.delete();
   /// }
   /// ```
 }

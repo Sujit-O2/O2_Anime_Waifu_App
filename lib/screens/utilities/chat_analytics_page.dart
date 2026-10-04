@@ -71,10 +71,14 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
       }
       // Last resort: if still empty, try direct Firestore doc field `messages`
       if (docsData.isEmpty) {
-        final user = FirebaseAuth.instance.currentUser;
+        final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
         if (user != null) {
           try {
-            final doc = await FirebaseFirestore.instance.collection('chats').doc(user.uid).get().timeout(const Duration(seconds: 3));
+            final doc = await // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance to DI
+// TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance.collection('chats').doc(user.uid).get().timeout(const Duration(seconds: 3));
             final msgs = (doc.data()?['messages'] as List?) ?? [];
             if (msgs.isNotEmpty) {
               docsData = msgs.map((e) => Map<String, dynamic>.from(e as Map)).toList();
@@ -152,10 +156,10 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
         _totalWords = totalWords;
         _topEmojis = Map<String, int>.fromEntries(sortedEmoji.take(5));
         _weekActivity = weekDays;
-        _longestStreak = AffectionService.instance.streakDays;
+        _longestStreak =AffectionService.instance.streakDays;
         _loading = false;
       });
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) {
         setState(() {
           _loading = false;

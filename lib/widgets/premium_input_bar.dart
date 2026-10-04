@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class PremiumChatInputBar extends StatefulWidget {
   final TextEditingController controller;
@@ -83,13 +85,23 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
   void dispose() {
     widget.controller.removeListener(_onText);
     widget.focusNode?.removeListener(_onFocus);
+    _sendDebounce?.cancel();
     super.dispose();
   }
 
+  bool _isSending = false;
+  Timer? _sendDebounce;
+
   void _send() {
-    if (!_hasText) return;
-    HapticFeedback.mediumImpact();
+    if (!_hasText || _isSending) return;
+    _isSending = true;
+    HapticGate.run(HapticFeedback.mediumImpact);
     widget.onSend();
+    // L18: 500ms send debounce so a double-tap cannot fire a duplicate request.
+    _sendDebounce?.cancel();
+    _sendDebounce = Timer(const Duration(milliseconds: 500), () {
+      if (mounted) _isSending = false;
+    });
   }
 
   @override
@@ -154,7 +166,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
                     border: Border.all(color: accent.withValues(alpha: 0.7)),
                   ),
                   child: ClipOval(
-                    child: Image.asset(profile.avatar, fit: BoxFit.cover),
+                    child: Image.asset(profile.avatar, cacheWidth: 96, fit: BoxFit.cover),
                   ),
                 ),
               ),
@@ -260,7 +272,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
         label: label,
         child: InkResponse(
           onTap: () {
-            HapticFeedback.selectionClick();
+            HapticGate.run(HapticFeedback.selectionClick);
             onTap();
           },
           radius: 26,
@@ -366,7 +378,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
               padding: const EdgeInsets.only(right: 8),
               child: GestureDetector(
                 onTap: () {
-                  HapticFeedback.selectionClick();
+                  HapticGate.run(HapticFeedback.selectionClick);
                   widget.onSmartReply?.call(r);
                 },
                 child: Container(

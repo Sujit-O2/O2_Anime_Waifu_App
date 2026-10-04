@@ -12,6 +12,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class QuickPayPage extends StatefulWidget {
   const QuickPayPage({super.key});
@@ -84,7 +85,7 @@ class _QuickPayPageState extends State<QuickPayPage>
 
   Future<void> _loadData() async {
     await _upiService.initialize();
-    await BudgetCoachService.instance.initialize();
+    awaitBudgetCoachService.instance.initialize();
     try {
       final prefs = PrefsCache.instance;
       _myUpiId = prefs.getString(_myUpiKey) ?? '';
@@ -105,7 +106,7 @@ class _QuickPayPageState extends State<QuickPayPage>
         _receivedPayments.addAll(list.map(
             (e) => ReceivedPayment.fromJson(e as Map<String, dynamic>)));
       }
-    } catch (e, st) { AppLogger.warn('QuickPay', 'Caught: $e', e, st); }
+    } catch (e, st) { AppLogger.error('QuickPayPage', error: e, stackTrace: st); }
     if (mounted) setState(() => _loading = false);
   }
 
@@ -114,7 +115,7 @@ class _QuickPayPageState extends State<QuickPayPage>
       final prefs = PrefsCache.instance;
       final data = _payees.map((p) => p.toJson()).toList();
       await prefs.setString(_payeesKey, jsonEncode(data));
-    } catch (e, st) { AppLogger.warn('QuickPay', 'Caught: $e', e, st); }
+    } catch (e, st) { AppLogger.error('QuickPayPage', error: e, stackTrace: st); }
   }
 
   Future<void> _saveReceived() async {
@@ -122,7 +123,7 @@ class _QuickPayPageState extends State<QuickPayPage>
       final prefs = PrefsCache.instance;
       final data = _receivedPayments.map((r) => r.toJson()).toList();
       await prefs.setString(_receivedKey, jsonEncode(data));
-    } catch (e, st) { AppLogger.warn('QuickPay', 'Caught: $e', e, st); }
+    } catch (e, st) { AppLogger.error('QuickPayPage', error: e, stackTrace: st); }
   }
 
   Future<void> _saveMyUpiId(String upiId, String name) async {
@@ -137,7 +138,7 @@ class _QuickPayPageState extends State<QuickPayPage>
 
   // ── Add Payee ─────────────────────────────────────────────────────────────
   void _showAddPayeeSheet() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     _nameCtrl.clear();
     _upiIdCtrl.clear();
     _phoneCtrl.clear();
@@ -234,7 +235,7 @@ class _QuickPayPageState extends State<QuickPayPage>
     if (barcode == null || barcode.rawValue == null) return;
 
     final data = barcode.rawValue!;
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     _stopScanner();
 
     if (data.startsWith('upi://') || data.toLowerCase().contains('upi')) {
@@ -261,7 +262,7 @@ class _QuickPayPageState extends State<QuickPayPage>
 
       final amount = amountStr != null ? double.tryParse(amountStr) : null;
       _showPayWithUpiId(upiId, name, amount, note: note);
-    } catch (_) {
+    } catch (_, st) {
       _showSnackBar('Invalid QR code format.');
     }
   }
@@ -399,7 +400,7 @@ class _QuickPayPageState extends State<QuickPayPage>
       // Auto-sync completed payment to Budget Coach
       if (status == UpiPaymentStatus.completed) {
         final payment = recent.first;
-        await BudgetCoachService.instance.addTransaction(
+        awaitBudgetCoachService.instance.addTransaction(
           description: 'UPI to ${payment.recipientName}',
           amount: payment.amount,
           category: 'Other',
@@ -468,7 +469,7 @@ class _QuickPayPageState extends State<QuickPayPage>
     await _saveReceived();
 
     // Auto-sync to Budget Coach as income
-    await BudgetCoachService.instance.addTransaction(
+    awaitBudgetCoachService.instance.addTransaction(
       description: 'Received from $from',
       amount: amount,
       category: 'Other',

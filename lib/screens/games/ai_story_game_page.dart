@@ -97,7 +97,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
       if (mounted) {
         setState(() {});
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[StoryGame] _loadHistory decode failed: $e');
     }
   }
@@ -150,7 +150,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
       _storyLog.add(<String, dynamic>{'role': 'ai', 'text': response});
       _turnCount++;
       AffectionService.instance.addPoints(2);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[StoryGame] _sendAction failed: $e');
       _storyLog.add(<String, dynamic>{
         'role': 'ai',

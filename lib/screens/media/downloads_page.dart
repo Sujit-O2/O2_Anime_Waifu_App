@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Downloads v2 — Offline content manager with storage stats, grid/list toggle,
 /// animated cards, search, and storage visualization.
@@ -34,7 +35,8 @@ class _DownloadsPageState extends State<DownloadsPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('downloads'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('downloads'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800))
       ..forward();
@@ -84,7 +86,7 @@ class _DownloadsPageState extends State<DownloadsPage>
   }
 
   void _toggleLayout() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _gridView = !_gridView);
     _saveViewPrefs();
   }
@@ -148,7 +150,7 @@ class _DownloadsPageState extends State<DownloadsPage>
                       label: Text(type),
                       selected: isSelected,
                       onSelected: (_) {
-                        HapticFeedback.selectionClick();
+                        HapticGate.run(HapticFeedback.selectionClick);
                         setState(() => _selectedType = type);
                         _saveViewPrefs();
                       },
@@ -182,7 +184,8 @@ class _DownloadsPageState extends State<DownloadsPage>
                     GoogleFonts.outfit(color: Colors.white, fontSize: 13),
                 cursorColor: Colors.greenAccent,
                 decoration: InputDecoration(
-                    hintText: 'Search downloads...',
+                    hintText: // TODO(i18n):
+'Search downloads...',
                     hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                     border: InputBorder.none,
                     icon: Icon(Icons.search,
@@ -219,9 +222,11 @@ class _DownloadsPageState extends State<DownloadsPage>
                   margin: EdgeInsets.zero,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                     Row(children: [
-                      const Text('💾', style: TextStyle(fontSize: 14)),
+                      const Text(// TODO(i18n):
+'💾', style: TextStyle(fontSize: 14)),
                       const SizedBox(width: 6),
-                      Text('Storage Used',
+                      Text(// TODO(i18n):
+'Storage Used',
                           style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
                       const Spacer(),
@@ -314,7 +319,8 @@ class _DownloadsPageState extends State<DownloadsPage>
               color: color.withValues(alpha: 0.05),
               border: Border.all(color: color.withValues(alpha: 0.15))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text('$emoji $value',
+            Text(// TODO(i18n):
+'$emoji $value',
                 style: GoogleFonts.outfit(
                     color: color, fontSize: 11, fontWeight: FontWeight.w700)),
             Text(label,
@@ -413,7 +419,7 @@ class _DownloadsPageState extends State<DownloadsPage>
         key: Key(item.id),
         direction: DismissDirection.endToStart,
         onDismissed: (_) {
-          HapticFeedback.mediumImpact();
+          HapticGate.run(HapticFeedback.mediumImpact);
           _delete(item);
         },
         background: Container(
@@ -461,12 +467,14 @@ class _DownloadsPageState extends State<DownloadsPage>
                   const SizedBox(height: 4),
                   Row(children: [
                     Text(
-                        '${item.type == 'manga' ? '📖' : '📺'} ${item.type.toUpperCase()}',
+                        // TODO(i18n):
+'${item.type == 'manga' ? '📖' : '📺'} ${item.type.toUpperCase()}',
                         style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                     if (item.pageCount > 0) ...[
                       const SizedBox(width: 6),
-                      Text('· ${item.pageCount} pages',
+                      Text(// TODO(i18n):
+'· ${item.pageCount} pages',
                           style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
                     ],
@@ -486,23 +494,27 @@ class _DownloadsPageState extends State<DownloadsPage>
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20)),
-              title: Text('Delete Download?',
+              title: Text(// TODO(i18n):
+'Delete Download?',
                   style: GoogleFonts.outfit(
                       color: Colors.white, fontWeight: FontWeight.w800)),
-              content: Text('Remove "${item.title}" from offline storage?',
+              content: Text(// TODO(i18n):
+'Remove "${item.title}" from offline storage?',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: Text('Cancel',
+                    child: Text(// TODO(i18n):
+'Cancel',
                         style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)))),
                 TextButton(
                   onPressed: () {
                     Navigator.pop(context);
                     _delete(item);
-                    HapticFeedback.mediumImpact();
+                    HapticGate.run(HapticFeedback.mediumImpact);
                   },
-                  child: Text('Delete',
+                  child: Text(// TODO(i18n):
+'Delete',
                       style: GoogleFonts.outfit(
                           color: Colors.redAccent,
                           fontWeight: FontWeight.w700)),

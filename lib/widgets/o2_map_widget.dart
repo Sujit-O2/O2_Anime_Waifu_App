@@ -2,6 +2,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/utilities_core/geo_intelligence_service.dart';
@@ -72,11 +73,24 @@ class _O2MapWidgetState extends State<O2MapWidget>
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    return GlassPanel(
-      padding: EdgeInsets.zero,
-      radius: 24,
-      accentColor: O2Colors.neonCyan,
-      showTopAccent: true,
+    return VisibilityDetector(
+      key: Key('o2map_${widget.hashCode}'),
+      onVisibilityChanged: (info) {
+        if (!mounted) return;
+        final visible = info.visibleFraction > 0;
+        if (visible && !_pulseCtrl.isAnimating) {
+          _pulseCtrl.repeat();
+          _pathCtrl.forward();
+        } else if (!visible && _pulseCtrl.isAnimating) {
+          _pulseCtrl.stop();
+          _pathCtrl.stop();
+        }
+      },
+      child: GlassPanel(
+        padding: EdgeInsets.zero,
+        radius: 24,
+        accentColor: O2Colors.neonCyan,
+        showTopAccent: true,
       child: SizedBox(
         height: widget.height,
         child: ClipRRect(
@@ -147,8 +161,9 @@ class _O2MapWidgetState extends State<O2MapWidget>
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildStatsBar() {
     final clusters = _geo.clusters;

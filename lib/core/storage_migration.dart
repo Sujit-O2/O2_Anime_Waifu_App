@@ -41,6 +41,28 @@ class StorageMigration {
   static bool shouldMigrate(String jsonString) =>
       jsonString.length > kPrefsSoftCapBytes;
 
+  /// Migrates every legacy prefs key in [prefsKeys] into SQLite.
+  ///
+  /// AN1 startup entry-point: call once at boot (or service `initialize()`)
+  /// so pre-existing SharedPreferences payloads move to [LargeBlobStore]
+  /// before any read. Returns the keys still holding a value afterwards.
+  static Future<List<String>> ensureMigrated(List<String> prefsKeys) async {
+    final pending = <String>[];
+    for (final key in prefsKeys) {
+      try {
+        final ok = await migrateIfNeeded(key);
+        if (!ok) {
+          final legacy = await _readLegacyPrefs(key);
+          if (legacy != null && legacy.isNotEmpty) pending.add(key);
+        }
+      } catch (e, st) {
+      AppLogger.error('StorageMigration', 'ensureMigrated $key failed: $e', error: e, stackTrace: st);
+      pending.add(key);
+    }
+    }
+    return pending;
+  }
+
   /// Migrates the legacy SharedPreferences value at [prefsKey] into SQLite.
   ///
   /// Returns true when a value is present in SQLite afterwards (already
@@ -51,18 +73,18 @@ class StorageMigration {
       final legacy = await _readLegacyPrefs(prefsKey);
       if (legacy == null || legacy.isEmpty) {
         // Nothing legacy — migrated if SQLite already holds a value.
-        return await LargeBlobStore.instance.contains(prefsKey);
+        return await // TODO(Architecture): Migrate LargeBlobStore.instance to DI
+LargeBlobStore.instance.contains(prefsKey);
       }
-      await LargeBlobStore.instance.write(prefsKey, legacy);
+      await // TODO(Architecture): Migrate LargeBlobStore.instance to DI
+LargeBlobStore.instance.write(prefsKey, legacy);
       await _removeLegacyPrefs(prefsKey);
       return true;
-    } on TimeoutException catch (e) {
-      AppLogger.warn('StorageMigration', 'migrate $prefsKey timed out: $e');
-      AppLogger.debug('Auto', '[StorageMigration] migrate $prefsKey failed: $e');
+    } on TimeoutException catch (e, st) {
+      AppLogger.error('StorageMigration', 'migrate $prefsKey timed out: $e', error: e, stackTrace: st);
       return false;
-    } catch (e) {
-      AppLogger.warn('StorageMigration', 'migrate $prefsKey failed: $e');
-      AppLogger.debug('Auto', '[StorageMigration] migrate $prefsKey failed: $e');
+    } catch (e, st) {
+      AppLogger.error('StorageMigration', 'migrate $prefsKey failed: $e', error: e, stackTrace: st);
       return false;
     }
   }
@@ -74,27 +96,25 @@ class StorageMigration {
   /// in both stores.
   static Future<String?> readLargeString(String key) async {
     try {
-      final fromSqlite = await LargeBlobStore.instance.read(key);
+      final fromSqlite = await // TODO(Architecture): Migrate LargeBlobStore.instance to DI
+LargeBlobStore.instance.read(key);
       if (fromSqlite != null) return fromSqlite;
-    } on TimeoutException catch (e) {
-      AppLogger.warn('StorageMigration', 'SQLite read $key timed out: $e');
-      AppLogger.debug('Auto', '[StorageMigration] SQLite read $key failed: $e');
-    } catch (e) {
-      AppLogger.warn('StorageMigration', 'SQLite read $key failed: $e');
-      AppLogger.debug('Auto', '[StorageMigration] SQLite read $key failed: $e');
+    } on TimeoutException catch (e, st) {
+      AppLogger.error('StorageMigration', 'SQLite read $key timed out: $e', error: e, stackTrace: st);
+    } catch (e, st) {
+      AppLogger.error('StorageMigration', 'SQLite read $key failed: $e', error: e, stackTrace: st);
     }
     final legacy = await _readLegacyPrefs(key);
     if (legacy == null || legacy.isEmpty) return null;
     // Opportunistic forward-migration; still return legacy on failure.
     try {
-      await LargeBlobStore.instance.write(key, legacy);
+      await // TODO(Architecture): Migrate LargeBlobStore.instance to DI
+LargeBlobStore.instance.write(key, legacy);
       await _removeLegacyPrefs(key);
-    } on TimeoutException catch (e) {
-      AppLogger.warn('StorageMigration', 'forward-migrate $key timed out: $e');
-      AppLogger.debug('Auto', '[StorageMigration] forward-migrate $key failed: $e');
-    } catch (e) {
-      AppLogger.warn('StorageMigration', 'forward-migrate $key failed: $e');
-      AppLogger.debug('Auto', '[StorageMigration] forward-migrate $key failed: $e');
+    } on TimeoutException catch (e, st) {
+      AppLogger.error('StorageMigration', 'forward-migrate $key timed out: $e', error: e, stackTrace: st);
+    } catch (e, st) {
+      AppLogger.error('StorageMigration', 'forward-migrate $key failed: $e', error: e, stackTrace: st);
     }
     return legacy;
   }
@@ -106,17 +126,14 @@ class StorageMigration {
   /// payload format are unchanged — only the backend differs.
   static Future<void> writeLargeString(String key, String value) async {
     try {
-      await LargeBlobStore.instance.write(key, value);
+      await // TODO(Architecture): Migrate LargeBlobStore.instance to DI
+LargeBlobStore.instance.write(key, value);
       await _removeLegacyPrefs(key);
       return;
-    } on TimeoutException catch (e) {
-      AppLogger.warn('StorageMigration', 'SQLite write $key timed out, using prefs fallback: $e');
-      AppLogger.debug('Auto', '[StorageMigration] SQLite write $key failed, '
-          'using prefs fallback: $e');
-    } catch (e) {
-      AppLogger.warn('StorageMigration', 'SQLite write $key failed, using prefs fallback: $e');
-      AppLogger.debug('Auto', '[StorageMigration] SQLite write $key failed, '
-          'using prefs fallback: $e');
+    } on TimeoutException catch (e, st) {
+      AppLogger.error('StorageMigration', 'SQLite write $key timed out, using prefs fallback: $e', error: e, stackTrace: st);
+    } catch (e, st) {
+      AppLogger.error('StorageMigration', 'SQLite write $key failed, using prefs fallback: $e', error: e, stackTrace: st);
     }
     await _writeLegacyPrefs(key, value);
   }
@@ -124,13 +141,12 @@ class StorageMigration {
   /// Removes a large blob from both SQLite and legacy prefs.
   static Future<void> deleteLargeString(String key) async {
     try {
-      await LargeBlobStore.instance.delete(key);
-    } on TimeoutException catch (e) {
-      AppLogger.warn('StorageMigration', 'SQLite delete $key timed out: $e');
-      AppLogger.debug('Auto', '[StorageMigration] SQLite delete $key failed: $e');
-    } catch (e) {
-      AppLogger.warn('StorageMigration', 'SQLite delete $key failed: $e');
-      AppLogger.debug('Auto', '[StorageMigration] SQLite delete $key failed: $e');
+      await // TODO(Architecture): Migrate LargeBlobStore.instance to DI
+LargeBlobStore.instance.delete(key);
+    } on TimeoutException catch (e, st) {
+      AppLogger.error('StorageMigration', 'SQLite delete $key timed out: $e', error: e, stackTrace: st);
+    } catch (e, st) {
+      AppLogger.error('StorageMigration', 'SQLite delete $key failed: $e', error: e, stackTrace: st);
     }
     await _removeLegacyPrefs(key);
   }
@@ -155,8 +171,8 @@ class StorageMigration {
   static SharedPreferences? _syncPrefsOrNull() {
     try {
       return PrefsCache.instance;
-    } catch (e) {
-      AppLogger.warn('StorageMigration', 'PrefsCache unavailable: $e');
+    } catch (e, st) {
+      AppLogger.error('StorageMigration', 'PrefsCache unavailable: $e', error: e, stackTrace: st);
       return null;
     }
   }
@@ -166,13 +182,11 @@ class StorageMigration {
     if (sync != null) return sync;
     try {
       return await SharedPreferences.getInstance();
-    } on TimeoutException catch (e) {
-      AppLogger.warn('StorageMigration', 'SharedPreferences timed out: $e');
-      AppLogger.debug('Auto', '[StorageMigration] SharedPreferences unavailable: $e');
+    } on TimeoutException catch (e, st) {
+      AppLogger.error('StorageMigration', 'SharedPreferences timed out: $e', error: e, stackTrace: st);
       return null;
-    } catch (e) {
-      AppLogger.warn('StorageMigration', 'SharedPreferences unavailable: $e');
-      AppLogger.debug('Auto', '[StorageMigration] SharedPreferences unavailable: $e');
+    } catch (e, st) {
+      AppLogger.error('StorageMigration', 'SharedPreferences unavailable: $e', error: e, stackTrace: st);
       return null;
     }
   }
@@ -181,13 +195,11 @@ class StorageMigration {
     try {
       final prefs = await _prefsAsync();
       return prefs?.getString(key);
-    } on FormatException catch (e) {
-      AppLogger.warn('StorageMigration', 'legacy prefs read $key bad format: $e');
-      AppLogger.debug('Auto', '[StorageMigration] legacy prefs read $key failed: $e');
+    } on FormatException catch (e, st) {
+      AppLogger.error('StorageMigration', 'legacy prefs read $key bad format: $e', error: e, stackTrace: st);
       return null;
-    } catch (e) {
-      AppLogger.warn('StorageMigration', 'legacy prefs read $key failed: $e');
-      AppLogger.debug('Auto', '[StorageMigration] legacy prefs read $key failed: $e');
+    } catch (e, st) {
+      AppLogger.error('StorageMigration', 'legacy prefs read $key failed: $e', error: e, stackTrace: st);
       return null;
     }
   }
@@ -196,9 +208,8 @@ class StorageMigration {
     try {
       final prefs = await _prefsAsync();
       await prefs?.setString(key, value);
-    } catch (e) {
-      AppLogger.warn('StorageMigration', 'legacy prefs write $key failed: $e');
-      AppLogger.debug('Auto', '[StorageMigration] legacy prefs write $key failed: $e');
+    } catch (e, st) {
+      AppLogger.error('StorageMigration', 'legacy prefs write $key failed: $e', error: e, stackTrace: st);
     }
   }
 
@@ -206,9 +217,8 @@ class StorageMigration {
     try {
       final prefs = await _prefsAsync();
       await prefs?.remove(key);
-    } catch (e) {
-      AppLogger.warn('StorageMigration', 'legacy prefs remove $key failed: $e');
-      AppLogger.debug('Auto', '[StorageMigration] legacy prefs remove $key failed: $e');
+    } catch (e, st) {
+      AppLogger.error('StorageMigration', 'legacy prefs remove $key failed: $e', error: e, stackTrace: st);
     }
   }
 }

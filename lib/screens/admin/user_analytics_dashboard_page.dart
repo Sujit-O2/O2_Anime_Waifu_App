@@ -72,7 +72,8 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(
+                          // TODO(i18n): Analytics Dashboard
+Text(
                             'Analytics Dashboard',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
@@ -80,7 +81,8 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          Text(
+                          // TODO(i18n): Momentum, affection, and relationship health at a glance.
+Text(
                             'Momentum, affection, and relationship health at a glance.',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.54),
@@ -105,7 +107,8 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            Text(
+                            // TODO(i18n): $level
+Text(
                               '$level',
                               style: GoogleFonts.outfit(
                                 color: Colors.white,
@@ -113,7 +116,8 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            Text(
+                            // TODO(i18n): Level
+Text(
                               'Level',
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.54),
@@ -128,7 +132,8 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text(
+                            // TODO(i18n): Relationship Overview
+Text(
                               'Relationship Overview',
                               style: GoogleFonts.outfit(
                                 color: Colors.white,
@@ -214,7 +219,8 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
+                      // TODO(i18n): Weekly Intensity
+Text(
                         'Weekly Intensity',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
@@ -223,7 +229,8 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
+                      // TODO(i18n): A lightweight pulse view of how often you tend to show up across the week.
+Text(
                         'A lightweight pulse view of how often you tend to show up across the week.',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.60),
@@ -281,7 +288,8 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
+                      // TODO(i18n): Peak Hours
+Text(
                         'Peak Hours',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
@@ -290,7 +298,8 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
+                      // TODO(i18n): The brighter columns show when you are most likely to interact.
+Text(
                         'The brighter columns show when you are most likely to interact.',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.60),
@@ -337,7 +346,8 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
+                      // TODO(i18n): Growth Signals
+Text(
                         'Growth Signals',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
@@ -484,7 +494,8 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Text(
+        // TODO(i18n): ${(value.clamp(0.0, 1.0) * 100).round()}%
+Text(
           '${(value.clamp(0.0, 1.0) * 100).round()}%',
           style: GoogleFonts.outfit(
             color: color,

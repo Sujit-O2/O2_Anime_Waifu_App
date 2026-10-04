@@ -6,6 +6,7 @@ import 'package:anime_waifu/services/utilities_core/quote_service.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'premium_glass_card.dart';
 import 'launcher_widget_spacing.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// DailyQuoteWidget — Shows a random inspirational quote with premium glass UI.
 class DailyQuoteWidget extends StatefulWidget {
@@ -24,7 +25,7 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
   }
 
   void _nextQuote() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() {
       _currentQuoteText = QuoteService.getDailyQuote();
     });
@@ -50,7 +51,7 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
               const Spacer(),
               GestureDetector(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  HapticGate.run(HapticFeedback.lightImpact);
                   Share.share(_currentQuoteText);
                 },
                 child: Container(

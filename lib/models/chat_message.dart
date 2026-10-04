@@ -1,7 +1,8 @@
 import 'package:uuid/uuid.dart';
+import 'package:equatable/equatable.dart';
 
 /// Model for chat messages in the conversation
-class ChatMessage {
+class ChatMessage extends Equatable {
   /// #273: reuse a single [Uuid] instance instead of constructing one on every
   /// message creation (and again in [fromJson]) — `const Uuid()` allocates a
   /// fresh RNG each call, which is wasteful at high message volume.
@@ -40,7 +41,7 @@ class ChatMessage {
   final String? videoUrl;
 
   /// Ghost/thinking placeholder
-  bool isGhost;
+  final bool isGhost;
 
   /// Optional internal thought (hidden reasoning/internal monologue)
   final String? internalThought;
@@ -140,7 +141,7 @@ class ChatMessage {
   /// #256: Firestore exports epoch values that may be seconds (10 digits) or
   /// milliseconds (13 digits). Treating a seconds value as milliseconds puts
   /// every restored message in 1970, so detect the unit by magnitude.
-  static DateTime _parseTimestamp(dynamic raw) {
+  static DateTime _parseTimestamp(Object? raw) {
     if (raw == null) return DateTime.now();
     if (raw is DateTime) return raw;
     if (raw is int) {
@@ -177,4 +178,7 @@ class ChatMessage {
     }
     return clean.trim();
   }
+
+  @override
+  List<Object?> get props => [id, role, content, timestamp, isPinned, reaction, imagePath, imageUrl, audioUrl, videoUrl, internalThought];
 }

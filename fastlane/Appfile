@@ -1,0 +1,4 @@
+# fastlane/Appfile
+# Application identifiers — used by supply (Play Store) and firebase_app_distribution.
+
+package_name("com.example.anime_waifu")   # Replace with your production package name

@@ -14,6 +14,7 @@ import 'package:anime_waifu/services/ai_personalization/emotional_memory_service
 import 'package:anime_waifu/services/utilities_core/proactive_engine_service.dart';
 import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -94,7 +95,8 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('life_os_dashboard'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('life_os_dashboard'));
     _breathCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 3000))
       ..repeat(reverse: true);
@@ -111,7 +113,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
     _loadData();
 
     // Wire proactive engine → show card when message fires
-    _removeProactiveListener = ProactiveEngineService.instance.addListener(
+    _removeProactiveListener =ProactiveEngineService.instance.addListener(
       (msg, trigger) async {
         if (!mounted) return;
         // Persist so it survives hot reload/restart
@@ -125,7 +127,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
         });
       },
     );
-    ProactiveEngineService.instance.start();
+ProactiveEngineService.instance.start();
   }
 
   void Function()? _removeProactiveListener;
@@ -175,14 +177,15 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
     // Memories — load from EmotionalMemoryService, fall back to defaults
     List<String> mems;
     try {
-      final emotionalMems = await EmotionalMemoryService.instance.getTopMemories();
+      final emotionalMems = awaitEmotionalMemoryService.instance.getTopMemories();
       if (emotionalMems.isNotEmpty) {
         mems = emotionalMems.map((m) => m.text).toList();
       } else {
         mems = prefs.getStringList('los_memories') ??
             ['First conversation with Zero Two 💕', 'Reached Companion level 🌟', 'Shared a dream together 🌙'];
       }
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.warning('Ignored exception', error: e, stackTrace: st);
       mems = prefs.getStringList('los_memories') ??
           ['First conversation with Zero Two 💕', 'Reached Companion level 🌟', 'Shared a dream together 🌙'];
     }
@@ -245,13 +248,13 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
       _taskCtrl.clear();
     });
     await _saveTasks();
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
   }
 
   Future<void> _toggleTask(int i) async {
     setState(() => _tasks[i]['done'] = !(_tasks[i]['done'] as bool));
     await _saveTasks();
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
   }
 
   Future<void> _saveTasks() async {
@@ -339,7 +342,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Zero Two says',
+            /* TODO(i18n) */ Text('Zero Two says',
                 style: TextStyle(color: triggerColor, fontSize: 11,
                     fontWeight: FontWeight.bold, letterSpacing: 0.5)),
             const SizedBox(height: 3),
@@ -406,7 +409,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
         snap: true,
         elevation: 0,
         title: Row(children: [
-          Text('LIFE OS',
+          /* TODO(i18n) */ Text('LIFE OS',
               style: GoogleFonts.orbitron(
                   color: _pink,
                   fontSize: 16,
@@ -571,7 +574,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
               final resolvedColor = rawColor == 0xFFFF4FA8 ? _pink : rawColor == 0xFFBB52FF ? tokens.tertiary : Color(rawColor);
               return GestureDetector(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  HapticGate.run(HapticFeedback.lightImpact);
                   final route = a['route'] as String;
                   if (route == '/') {
                     Navigator.pop(context);
@@ -718,7 +721,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
             _sectionLabel('MEMORY HIGHLIGHTS', const Color(0xFFB388FF)),
             GestureDetector(
               onTap: () => Navigator.pushNamed(context, AppRouter.memoryStack),
-              child: const Text('See all →',
+              child: const /* TODO(i18n) */ Text('See all →',
                   style: TextStyle(color: Color(0xFFB388FF), fontSize: 11)),
             ),
           ]),
@@ -769,12 +772,13 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                Text('Multi-Agent Brain',
+                /* TODO(i18n) */ Text('Multi-Agent Brain',
                     style: GoogleFonts.orbitron(
                         color: _cyan,
                         fontSize: 12,
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 2),
+                // TODO(i18n): extract string
                 Text('4 AIs collaborate on your questions',
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
               ]),

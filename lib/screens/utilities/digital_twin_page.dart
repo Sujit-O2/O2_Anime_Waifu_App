@@ -51,7 +51,8 @@ class _DigitalTwinPageState extends State<DigitalTwinPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('digital_twin'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('digital_twin'));
     _load();
   }
 

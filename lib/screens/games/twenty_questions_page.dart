@@ -55,7 +55,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
           _zerotwoWins = (snap['zerotwoWins'] as int?) ?? 0;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[TwentyQ] _loadStats failed: $e');
     }
   }
@@ -64,7 +64,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
     try {
       await FirebaseFirestore.instance.collection('users').doc(_uid).collection('twentyQStats').doc('record')
           .set({'wins': _wins, 'zerotwoWins': _zerotwoWins, 'updatedAt': FieldValue.serverTimestamp()});
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[TwentyQ] _saveStats failed: $e');
     }
   }
@@ -92,7 +92,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
           _loading = false;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[TwentyQ] _askQuestion failed: $e');
       if (mounted) setState(() => _loading = false);
     }

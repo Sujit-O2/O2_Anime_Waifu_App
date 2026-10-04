@@ -112,7 +112,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
       if (list.first['q']?.toString() != _questions.first['q']?.toString()) {
         setState(() => _questions = list);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[LoveQuiz] bg refresh failed: $e');
     }
   }

@@ -24,7 +24,8 @@ class _LeaderboardPageState extends State<LeaderboardPage>
   List<Map<String, dynamic>> _streakBoard = <Map<String, dynamic>>[];
   bool _loading = true;
   String? _errorMessage;
-  final String _myUid = FirebaseAuth.instance.currentUser?.uid ?? '';
+  final String _myUid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid ?? '';
 
   int get _myXpRank => _xpBoard.indexWhere((item) => item['uid'] == _myUid) + 1;
 
@@ -43,13 +44,15 @@ class _LeaderboardPageState extends State<LeaderboardPage>
   }
 
   Future<void> _publishMyScore() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
     if (user == null) {
       return;
     }
     final aff = AffectionService.instance;
     try {
-      await FirebaseFirestore.instance
+      await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
           .collection('leaderboard')
           .doc(user.uid)
           .set(<String, dynamic>{
@@ -62,14 +65,17 @@ class _LeaderboardPageState extends State<LeaderboardPage>
         'level': aff.levelName,
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-    } catch (error) {
+    } catch (error, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Leaderboard publish error: $error');
     }
   }
 
   Future<void> _load() async {
     try {
-      final ref = FirebaseFirestore.instance.collection('leaderboard');
+      final ref = // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance to DI
+// TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance.collection('leaderboard');
       final [xp, affection, streak] = await Future.wait([
         ref.orderBy('xp', descending: true).limit(50).get(),
         ref.orderBy('affection', descending: true).limit(50).get(),
@@ -85,7 +91,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
         _streakBoard = streak.docs.map((doc) => doc.data()).toList();
         _loading = false;
       });
-    } catch (error) {
+    } catch (error, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Leaderboard load error: $error');
       if (mounted) {
         setState(() => _loading = false);

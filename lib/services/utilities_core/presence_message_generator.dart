@@ -92,7 +92,7 @@ class PresenceMessageGenerator {
         _addToCache(result);
         return result;
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[PresenceGenerator] generate failed: $e');
     }
     return null;
@@ -267,7 +267,8 @@ Reply now with ONLY the message:''';
   void _addToCache(String msg) {
     _recentMessages.add(msg);
     if (_recentMessages.length > 5) _recentMessages.removeAt(0);
-    PrefsCache.instance.setStringList(_cacheKey, _recentMessages);
+    // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setStringList(_cacheKey, _recentMessages);
   }
 }
 

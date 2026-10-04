@@ -294,4 +294,188 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get backOnline => 'फिर ऑनलाइन ✨';
+
+  @override
+  String get aiFeedbackThinking => 'सोच रही हूँ…';
+
+  @override
+  String get aiFeedbackListening => 'सुन रही हूँ…';
+
+  @override
+  String get aiFeedbackGenerating => 'बना रही हूँ…';
+
+  @override
+  String get aiFeedbackNoResults => 'कोई परिणाम नहीं — कुछ और खोजें';
+
+  @override
+  String get aiFeedbackSearchHint => '\"पिछले रविवार रेस्टोरेंट\" आज़माएँ';
+
+  @override
+  String get aiFeedbackShared => 'शेयर किया गया';
+
+  @override
+  String get aiFeedbackDraftRestored => 'ड्राफ़्ट बहाल किया गया';
+
+  @override
+  String get aiFeedbackLoadFailed => 'कुछ गड़बड़ हुई — पुनः प्रयास करें';
+
+  @override
+  String get gamesTitle => 'गेम ज़ोन';
+
+  @override
+  String get gamesArcadeMood => 'आर्केड मूड';
+
+  @override
+  String get gamesHubTitle => 'गेम हब';
+
+  @override
+  String get gamesHubDesc =>
+      'आर्केड वाइब के साथ रिफ्लेक्स, पज़ल और क्विज़ मोड खेलें।';
+
+  @override
+  String get gamesCategories => 'गेम श्रेणियाँ';
+
+  @override
+  String get gamesSearchHint => 'गेम खोजें...';
+
+  @override
+  String get gamesSortLabel => 'क्रमबद्ध करें';
+
+  @override
+  String get gamesSortLevel => 'उच्चतम स्तर';
+
+  @override
+  String get gamesSortPlayed => 'सबसे ज्यादा खेला';
+
+  @override
+  String get gamesSortName => 'नाम';
+
+  @override
+  String get gamesQuickPlay => 'त्वरित खेल';
+
+  @override
+  String get gamesNew => 'नया';
+
+  @override
+  String get gamesUpdated => 'अपडेटेड';
+
+  @override
+  String get gamesOffline => 'ऑफ़लाइन';
+
+  @override
+  String get gamesLoadFailed => 'आँकड़े लोड नहीं हुए';
+
+  @override
+  String get gamesCatAll => 'सभी';
+
+  @override
+  String get gamesCatPuzzle => 'पहेली';
+
+  @override
+  String get gamesCatAction => 'एक्शन';
+
+  @override
+  String get gamesCatQuiz => 'क्विज़';
+
+  @override
+  String get gamesCatArcade => 'आर्केड';
+
+  @override
+  String get adminHubTitle => 'एडमिन हब';
+
+  @override
+  String get adminHubSubtitle => 'सिस्टम नियंत्रण, निगरानी और एकीकरण';
+
+  @override
+  String get adminHeaderBlurb =>
+      'संचालन, एकीकरण और सिस्टम दृश्यता के लिए केंद्रित उपकरण।';
+
+  @override
+  String adminToolsCount(int count) {
+    return '$count उपकरण';
+  }
+
+  @override
+  String get adminSearchHint => 'एडमिन उपकरण खोजें...';
+
+  @override
+  String get adminEmptyTitle => 'कोई उपकरण नहीं मिला';
+
+  @override
+  String get adminEmptySubtitle => 'अलग खोज आज़माएँ या कोई अन्य श्रेणी चुनें।';
+
+  @override
+  String get adminClearSearch => 'खोज हटाएँ';
+
+  @override
+  String get adminEmptyCategoryTitle => 'अभी कुछ नहीं है';
+
+  @override
+  String get adminEmptyCategorySubtitle =>
+      'इस श्रेणी में कोई उपकरण कॉन्फ़िगर नहीं है।';
+
+  @override
+  String adminConfirmTitle(String label) {
+    return '\"$label\" चलाएँ?';
+  }
+
+  @override
+  String get adminConfirmBody =>
+      'यह एक संवेदनशील एडमिन क्रिया है। क्या आप जारी रखना चाहते हैं?';
+
+  @override
+  String get adminSystemOk => 'सिस्टम बेहतरीन चल रहा है';
+
+  @override
+  String get adminBackupInfo => 'अंतिम बैकअप: आज सुबह 10:30 बजे';
+
+  @override
+  String get adminCategoryUserManagement => '👤 उपयोगकर्ता प्रबंधन';
+
+  @override
+  String get adminCategoryUsersShort => 'उपयोगकर्ता';
+
+  @override
+  String get adminCategoryIntegrations => '🎮 एकीकरण';
+
+  @override
+  String get adminCategoryIntegrationsShort => 'एकीकरण';
+
+  @override
+  String get adminCategorySystem => '📊 सिस्टम';
+
+  @override
+  String get adminCategorySystemShort => 'सिस्टम';
+
+  @override
+  String get adminToolDashboardTitle => 'एडमिन डैशबोर्ड';
+
+  @override
+  String get adminToolDashboardSubtitle => 'मॉडरेशन, विश्लेषण, फीचर फ्लैग';
+
+  @override
+  String get adminToolDiscordTitle => 'डिस्कॉर्ड वेबहुक';
+
+  @override
+  String get adminToolDiscordSubtitle => 'इवेंट स्ट्रीमिंग और अचीवमेंट साझाकरण';
+
+  @override
+  String get adminToolSystemHealthTitle => 'सिस्टम स्वास्थ्य';
+
+  @override
+  String get adminToolSystemHealthSubtitle =>
+      'ऐप प्रदर्शन और स्वास्थ्य की निगरानी';
+
+  @override
+  String get adminToolBackupTitle => 'बैकअप और रिस्टोर';
+
+  @override
+  String get adminToolBackupSubtitle => 'क्लाउड सेटिंग्स सिंक और बैकअप';
+
+  @override
+  String get adminToolSystemLogsTitle => 'लाइव सिस्टम लॉग';
+
+  @override
+  String get adminToolSystemLogsSubtitle =>
+      'रीयल-टाइम लॉग और डायग्नोस्टिक स्ट्रीम';
 }

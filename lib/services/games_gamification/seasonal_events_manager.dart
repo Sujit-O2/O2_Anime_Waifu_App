@@ -109,7 +109,7 @@ class SeasonalEventsManager {
         event.completions++;
         
         // 🎮 SOUND: Event complete!
-        await GameSoundsService.instance.playEventComplete();
+        awaitGameSoundsService.instance.playEventComplete();
       }
 
       await _saveUserProgress();
@@ -125,7 +125,7 @@ class SeasonalEventsManager {
       final bonusMultiplier = 1.0 + (event.completions * 0.01);
 
       // 🎮 SOUND: Treasure found - reward!
-      await GameSoundsService.instance.playTreasureFound();
+      awaitGameSoundsService.instance.playTreasureFound();
 
       return EventReward(
         eventId: eventId,
@@ -176,7 +176,7 @@ class SeasonalEventsManager {
     gacha.userPulls[userId] = (gacha.userPulls[userId] ?? 0) + 1;
 
     // 🎮 SOUND: Gacha pull spin animation
-    await GameSoundsService.instance.playGachaPull();
+    awaitGameSoundsService.instance.playGachaPull();
 
     // 3% chance for guaranteed, guaranteed at pity
     bool isExclusive = (DateTime.now().millisecond % 100) < 3 || gacha.currentPity >= gacha.guaranteedPity;
@@ -189,7 +189,7 @@ class SeasonalEventsManager {
       gacha.currentPity = 0;
       
       // 🎮 SOUND: 5-star / Legendary pull - celebration!
-      await GameSoundsService.instance.playGachaLegendary();
+      awaitGameSoundsService.instance.playGachaLegendary();
     } else {
       gacha.currentPity++;
     }
@@ -237,7 +237,7 @@ class SeasonalEventsManager {
       bp.level++;
       
       // 🎮 SOUND: Battle pass tier level up!
-      await GameSoundsService.instance.playBattlePassTier();
+      awaitGameSoundsService.instance.playBattlePassTier();
     }
 
     await _prefs.setString('battle_pass:${bp.seasonId}', jsonEncode(bp.toJson()));
@@ -254,7 +254,7 @@ class SeasonalEventsManager {
     bp.claimedRewards[level] = true;
 
     // 🎮 SOUND: Reward collected!
-    await GameSoundsService.instance.playRewardCollect();
+    awaitGameSoundsService.instance.playRewardCollect();
 
     await _prefs.setString('battle_pass:${bp.seasonId}', jsonEncode(bp.toJson()));
     return reward;
@@ -268,7 +268,7 @@ class SeasonalEventsManager {
         return List<Mission>.from(
           (jsonDecode(stored) as List).map((m) => Mission.fromJson(m))
         );
-      } catch (e) {
+      } catch (e, st) {
         AppLogger.debug('SeasonalEvents', 'getDailyMissions decode failed: $e');
       }
     }

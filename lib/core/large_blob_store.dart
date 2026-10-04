@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/core/db_clock.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
@@ -32,6 +33,15 @@ class LargeBlobStore {
   static const String _table = 'large_blobs';
   static const int _dbVersion = 1;
 
+  /// AN1/AN4: large-blob keys holding user data, wiped on logout by
+  /// [UserDataWipeService] (single loop over SQLite + prefs).
+  static const List<String> logoutWipeKeys = <String>[
+    'personality_evolution_v1',
+    'emotional_memories_v1',
+    'conversation_threads_v1',
+    'rag_index_v1',
+  ];
+
   Database? _db;
   Future<Database>? _openFuture;
 
@@ -48,7 +58,7 @@ class LargeBlobStore {
     try {
       _db = await _openFuture;
       return _db;
-    } on TimeoutException catch (e) {
+    } on TimeoutException catch (e, st) {
       AppLogger.warn(
           'LargeBlobStore', 'open timed out, caller should use prefs fallback: $e');
       if (kDebugMode) {
@@ -56,7 +66,7 @@ class LargeBlobStore {
       }
       _openFuture = null;
       return null;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(
           'LargeBlobStore', 'open failed, caller should use prefs fallback: $e');
       if (kDebugMode) {
@@ -101,13 +111,13 @@ class LargeBlobStore {
       );
       if (rows.isEmpty) return null;
       return rows.first['value'] as String?;
-    } on TimeoutException catch (e) {
+    } on TimeoutException catch (e, st) {
       AppLogger.warn('LargeBlobStore', 'read $key timed out: $e');
       if (kDebugMode) {
         AppLogger.debug('Auto', '[LargeBlobStore] read $key failed: $e');
       }
       return null;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn('LargeBlobStore', 'read $key failed: $e');
       if (kDebugMode) {
         AppLogger.debug('Auto', '[LargeBlobStore] read $key failed: $e');
@@ -132,7 +142,7 @@ class LargeBlobStore {
       {
         'key': key,
         'value': value,
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
+        'updated_at': DbClock.nowMsUtc(),
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
@@ -149,12 +159,12 @@ class LargeBlobStore {
       final db = await _databaseOrNull();
       if (db == null) return;
       await db.delete(_table, where: 'key = ?', whereArgs: [key]);
-    } on TimeoutException catch (e) {
+    } on TimeoutException catch (e, st) {
       AppLogger.warn('LargeBlobStore', 'delete $key timed out: $e');
       if (kDebugMode) {
         AppLogger.debug('Auto', '[LargeBlobStore] delete $key failed: $e');
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn('LargeBlobStore', 'delete $key failed: $e');
       if (kDebugMode) {
         AppLogger.debug('Auto', '[LargeBlobStore] delete $key failed: $e');
@@ -177,13 +187,13 @@ class LargeBlobStore {
         limit: 1,
       );
       return rows.isNotEmpty;
-    } on TimeoutException catch (e) {
+    } on TimeoutException catch (e, st) {
       AppLogger.warn('LargeBlobStore', 'contains $key timed out: $e');
       if (kDebugMode) {
         AppLogger.debug('Auto', '[LargeBlobStore] contains $key failed: $e');
       }
       return false;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn('LargeBlobStore', 'contains $key failed: $e');
       if (kDebugMode) {
         AppLogger.debug('Auto', '[LargeBlobStore] contains $key failed: $e');
@@ -196,12 +206,12 @@ class LargeBlobStore {
   Future<void> close() async {
     try {
       await _db?.close();
-    } on TimeoutException catch (e) {
+    } on TimeoutException catch (e, st) {
       AppLogger.warn('LargeBlobStore', 'close timed out: $e');
       if (kDebugMode) {
         AppLogger.debug('Auto', '[LargeBlobStore] close failed: $e');
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn('LargeBlobStore', 'close failed: $e');
       if (kDebugMode) {
         AppLogger.debug('Auto', '[LargeBlobStore] close failed: $e');
@@ -217,7 +227,7 @@ class LargeBlobStore {
   Future<void> resetForTest() async {
     try {
       await _db?.close();
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn('LargeBlobStore', 'resetForTest close failed: $e');
     }
     _db = null;

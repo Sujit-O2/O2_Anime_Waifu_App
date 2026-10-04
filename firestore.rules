@@ -1,179 +1,395 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
     // ─────────────────────────────────────────────────────────
     // HELPER FUNCTIONS
     // ─────────────────────────────────────────────────────────
+
     function isAuth() {
       return request.auth != null;
     }
-    
+
     function isOwner(userId) {
       return request.auth != null && request.auth.uid == userId;
     }
-    
+
+    // AK5: Rate limiting — max 1 write per 500ms per user.
+    // Uses a dedicated rate_limit/{userId} counter managed server-side
+    // (Cloud Functions / Admin SDK). Client writes are rejected if the
+    // server timestamp gap is < 500ms since the last recorded write.
+    function isNotRateLimited() {
+      return !exists(/databases/$(database)/documents/rate_limit/$(request.auth.uid))
+        || get(/databases/$(database)/documents/rate_limit/$(request.auth.uid)).data.lastWrite
+           < request.time - duration.value(500, 'ms');
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // AK1: STRICT TYPE HELPERS
+    // ─────────────────────────────────────────────────────────
+
+    function isString(val)    { return val is string; }
+    function isInt(val)       { return val is int; }
+    function isFloat(val)     { return val is float; }
+    function isBool(val)      { return val is bool; }
+    function isTimestamp(val) { return val is timestamp; }
+    function isNumber(val)    { return val is int || val is float; }
+
+    // ─────────────────────────────────────────────────────────
+    // AK2: CRITICAL FIELD GUARD
+    // Blocks client writes that attempt to mutate system-managed fields.
+    // Covers both camelCase and snake_case variants used across the codebase.
+    // ─────────────────────────────────────────────────────────
+
+    function doesNotTouchCriticalFields() {
+      let critical = [
+        'created_at', 'createdAt',
+        'subscription_tier', 'subscriptionTier',
+        'uid', 'userId',
+        'role', 'isAdmin',
+        '__ttl'
+      ];
+      return !request.resource.data.diff(resource.data).affectedKeys()
+               .hasAny(critical);
+    }
+
+    // AK2: Stricter variant — used for top-level /users/{userId} document
+    // where the risk of privilege escalation is highest.
+    function doesNotTouchUserCriticalFields() {
+      let critical = [
+        'created_at', 'createdAt',
+        'subscription_tier', 'subscriptionTier',
+        'uid', 'role', 'isAdmin',
+        'emailVerified', 'providerData',
+        '__ttl'
+      ];
+      return !request.resource.data.diff(resource.data).affectedKeys()
+               .hasAny(critical);
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // AK1: DOCUMENT SCHEMA VALIDATORS
+    // Each write path that can accept user-supplied content should call
+    // the relevant validator.  New validators MUST be added here when
+    // new collections are introduced.
+    // ─────────────────────────────────────────────────────────
+
+    // Chat / LLM message document:
+    //   role (string, enum), content (string ≤ 20 000 chars),
+    //   optionally: personaId (string), timestamp (timestamp)
+    function isValidChatMessage() {
+      let d = request.resource.data;
+      return isString(d.role)
+          && d.role in ['user', 'assistant', 'system']
+          && isString(d.content)
+          && d.content.size() <= 20000
+          && (d.get('personaId', null) == null || isString(d.personaId))
+          && (d.get('timestamp', null) == null  || isTimestamp(d.timestamp));
+    }
+
+    // Mood-tracking entry:
+    //   mood (string), optional score (int 1–10), optional note (string ≤ 5 000)
+    function isValidMoodEntry() {
+      let d = request.resource.data;
+      return isString(d.get('mood', ''))
+          && (d.get('score', null) == null
+              || (isInt(d.score) && d.score >= 1 && d.score <= 10))
+          && (d.get('note', null) == null
+              || (isString(d.note) && d.note.size() <= 5000));
+    }
+
+    // Habit entry:
+    //   name (string 1–200), optional completed (bool)
+    function isValidHabit() {
+      let d = request.resource.data;
+      return isString(d.get('name', ''))
+          && d.get('name', '').size() >= 1
+          && d.get('name', '').size() <= 200
+          && (d.get('completed', null) == null || isBool(d.completed));
+    }
+
+    // Emotional memory (users/{uid}/emotional_memories):
+    //   content (string 1–10 000), optional importance (int/float 0–10),
+    //   optional sentiment_score (float -1.0–1.0), optional timestamp
+    function isValidEmotionalMemory() {
+      let d = request.resource.data;
+      return isString(d.get('content', d.get('text', '')))
+          && d.get('content', d.get('text', '')).size() >= 1
+          && d.get('content', d.get('text', '')).size() <= 10000
+          && (d.get('importance', null) == null
+              || (isNumber(d.importance) && d.importance >= 0 && d.importance <= 10))
+          && (d.get('sentiment_score', null) == null
+              || (isNumber(d.sentiment_score)
+                  && d.sentiment_score >= -1.0
+                  && d.sentiment_score <= 1.0))
+          && (d.get('timestamp', null) == null || isTimestamp(d.timestamp));
+    }
+
+    // Memory fact (users/{uid}/memory_facts):
+    //   key (string 1–200), value (string 1–2 000), optional savedAt (timestamp)
+    function isValidMemoryFact() {
+      let d = request.resource.data;
+      return isString(d.get('key', ''))
+          && d.get('key', '').size() >= 1
+          && d.get('key', '').size() <= 200
+          && isString(d.get('value', ''))
+          && d.get('value', '').size() >= 1
+          && d.get('value', '').size() <= 2000
+          && (d.get('savedAt', null) == null || isTimestamp(d.savedAt));
+    }
+
+    // AK3: RAG memory entry (users/{uid}/memory):
+    //   content (string 1–10 000), timestamp (timestamp required for indexes),
+    //   optional sentiment_score (float -1.0–1.0), optional embedding_model (string)
+    function isValidMemory() {
+      let d = request.resource.data;
+      return isString(d.get('content', ''))
+          && d.get('content', '').size() >= 1
+          && d.get('content', '').size() <= 10000
+          && isTimestamp(d.get('timestamp', request.time))
+          && (d.get('sentiment_score', null) == null
+              || (isNumber(d.sentiment_score)
+                  && d.sentiment_score >= -1.0
+                  && d.sentiment_score <= 1.0))
+          && (d.get('embedding_model', null) == null
+              || isString(d.embedding_model));
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // AK4: DENY-ALL BY DEFAULT (must be last match in the block)
+    // Declared here conceptually; enforced at the very end of this file.
+    // ─────────────────────────────────────────────────────────
+
     // ─────────────────────────────────────────────────────────
     // PRIVATE USER COLLECTIONS (user-scoped, auth required)
     // ─────────────────────────────────────────────────────────
-    
-    // This generic rule safely allows the user to read and write to ANY collection
-    // (chats, chats_Rem, affection, custom_personas, etc.) as long as the document
-    // they are writing to exactly matches their own User ID.
+
+    // Generic wildcard for persona chat collections and simple per-user docs.
+    // AK4: Collection name allowlist — no arbitrary name accepted.
     match /{collectionName}/{userId} {
-      allow read, write: if isOwner(userId) && (collectionName == 'chats' || collectionName.matches('^chats_.*') || collectionName in [
-        'chats', 'bucket', 'checkins', 'dreams', 'gratitude', 'habits',
-        'pinned_messages', 'scheduled_messages', 'user_data_sync',
-        'affection', 'custom_personas', 'user_settings_sync',
-        'user_settings_backup', 'notification_settings', 'game_scores',
-        'mood', 'hydration', 'vault', 'voiceNotes', 'star_map',
-        'coachSessions', 'studySessions', 'trivia', 'wordGame',
-        'tttStats', 'twentyQStats', 'couples', 'achievements',
-        'user_devices', 'user_sessions', '__health_probe__'
-      ]);
-    }
-    
-    match /user_data_sync/{userId} {
-      allow read, write: if isOwner(userId);
-    }
-    
-    match /scheduled_messages/{userId} {
-      allow read, write: if isOwner(userId);
-    }
-    
-    match /dreams/{userId} {
-      allow read, write: if isOwner(userId);
-    }
-    
-    match /gratitude/{userId} {
-      allow read, write: if isOwner(userId);
-    }
-    
-    match /habits/{userId} {
-      allow read, write: if isOwner(userId);
-    }
-    
-    match /bucket/{userId} {
-      allow read, write: if isOwner(userId);
-    }
-    
-    match /pinned_messages/{userId} {
-      allow read, write: if isOwner(userId);
-    }
-    
-    match /checkins/{userId} {
-      allow read, write: if isOwner(userId);
-    }
-    
-    match /zt_diary/{userId}/entries/{entry} {
-      allow read, write: if isOwner(userId);
-    }
-    
-    match /users/{userId}/feature_data/{key} {
-      allow read, write: if isOwner(userId);
-    }
-    
-    match /users/{userId}/moodEntries/{entry} {
-      allow read, write: if isOwner(userId);
+      allow read: if isOwner(userId) && (
+        collectionName == 'chats'
+        || collectionName.matches('^chats_[a-zA-Z0-9_-]+$')
+        || collectionName in [
+          'bucket', 'checkins', 'dreams', 'gratitude', 'habits',
+          'pinned_messages', 'scheduled_messages', 'user_data_sync',
+          'affection', 'custom_personas', 'user_settings_sync',
+          'user_settings_backup', 'notification_settings', 'game_scores',
+          'mood', 'hydration', 'vault', 'voiceNotes', 'star_map',
+          'coachSessions', 'studySessions', 'trivia', 'wordGame',
+          'tttStats', 'twentyQStats', 'couples', 'achievements',
+          'user_devices', 'user_sessions', '__health_probe__'
+        ]
+      );
+      // AK1 + AK2: Write validates ownership and immutable fields.
+      allow write: if isOwner(userId)
+          && doesNotTouchCriticalFields()
+          && (
+            collectionName == 'chats'
+            || collectionName.matches('^chats_[a-zA-Z0-9_-]+$')
+            || collectionName in [
+              'bucket', 'checkins', 'dreams', 'gratitude', 'habits',
+              'pinned_messages', 'scheduled_messages', 'user_data_sync',
+              'affection', 'custom_personas', 'user_settings_sync',
+              'user_settings_backup', 'notification_settings', 'game_scores',
+              'mood', 'hydration', 'vault', 'voiceNotes', 'star_map',
+              'coachSessions', 'studySessions', 'trivia', 'wordGame',
+              'tttStats', 'twentyQStats', 'couples', 'achievements',
+              'user_devices', 'user_sessions', '__health_probe__'
+            ]
+          );
     }
 
+    match /user_data_sync/{userId} {
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
+    }
+
+    match /scheduled_messages/{userId} {
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
+    }
+
+    match /dreams/{userId} {
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
+    }
+
+    match /gratitude/{userId} {
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
+    }
+
+    // AK1: Habits — schema validation on write
+    match /habits/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId)
+          && doesNotTouchCriticalFields()
+          && isValidHabit();
+    }
+
+    match /bucket/{userId} {
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
+    }
+
+    match /pinned_messages/{userId} {
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
+    }
+
+    match /checkins/{userId} {
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
+    }
+
+    match /zt_diary/{userId}/entries/{entry} {
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
+    }
+
+    match /users/{userId}/feature_data/{key} {
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
+    }
+
+    // AK1: Mood entries — schema validation
+    match /users/{userId}/moodEntries/{entry} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId)
+          && doesNotTouchCriticalFields()
+          && isValidMoodEntry();
+    }
+
+    // AK4: Profile — owner-only (protects PII; public data → /public_profiles)
     match /users/{userId}/profile/{doc} {
-      allow read, write: if isOwner(userId);
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
     }
-    
+
     match /users/{userId}/conversationSummaries/{summary} {
-      allow read, write: if isOwner(userId);
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
     }
-    
+
     match /users/{userId}/personality/{doc} {
-      allow read, write: if isOwner(userId);
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
     }
-    
+
     match /users/{userId}/dreamInterpretations/{dream} {
-      allow read, write: if isOwner(userId);
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
     }
-    
+
     match /users/{userId}/coupleChallenge/{doc} {
-      allow read, write: if isOwner(userId);
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
     }
-    
+
+    // AK1: Emotional memories — full schema validation
     match /users/{userId}/emotional_memories/{memory} {
-      allow read, write: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+          && doesNotTouchCriticalFields()
+          && isValidEmotionalMemory();
+      // Allow updates to importance/pinned/sentiment_score only
+      allow update: if isOwner(userId)
+          && doesNotTouchCriticalFields()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['importance', 'pinned', 'sentiment_score', 'embedding_model']);
+      allow delete: if isOwner(userId);
     }
-    
+
+    // AK1: Memory facts — schema validation
     match /users/{userId}/memory_facts/{fact} {
-      allow read, write: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+          && doesNotTouchCriticalFields()
+          && isValidMemoryFact();
+      allow update: if isOwner(userId)
+          && doesNotTouchCriticalFields()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['value', 'savedAt']);
+      allow delete: if isOwner(userId);
     }
-    
+
+    // AK3: RAG memory collection — dedicated subcollection for vector/context retrieval.
+    // Indexed by timestamp DESC and sentiment_score for efficient RAG queries.
+    // AK1: Strict schema validation enforced on all writes.
+    // AK5: Rate limited to prevent flooding the context store.
+    match /users/{userId}/memory/{memoryId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+          && doesNotTouchCriticalFields()
+          && isValidMemory()
+          && isNotRateLimited();
+      // Allow updating only non-critical fields (sentiment re-scoring, model tag)
+      allow update: if isOwner(userId)
+          && doesNotTouchCriticalFields()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['sentiment_score', 'embedding_model', 'pinned']);
+      allow delete: if isOwner(userId);
+    }
+
     match /users/{userId}/life_events/{event} {
-      allow read, write: if isOwner(userId);
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
     }
-    
+
     match /users/{userId}/ai_content/{type}/{date} {
-      allow read, write: if isOwner(userId);
+      allow read, write: if isOwner(userId) && doesNotTouchCriticalFields();
     }
-    
+
     // ─────────────────────────────────────────────────────────
     // SEMI-PUBLIC COLLECTIONS
     // ─────────────────────────────────────────────────────────
-    
-    // Users collection - limited public profile (no email!)
+
+    // AK4: Top-level user doc — owner-only read to protect PII.
+    // AK2: Immutable critical fields blocked on every write.
     match /users/{userId} {
-      // Read allowed for all authenticated users (email is not exposed in client code)
-      allow read: if isAuth();
-      
-      // Only own data can be written
-      allow write: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId) && doesNotTouchUserCriticalFields();
     }
-    
-    // Friends collection - semi-public
+
+    // AK4: Friends — owner or confirmed mutual friend can read
     match /friends/{userId} {
-      allow read: if isAuth();
-      allow write: if isOwner(userId) || 
-        (isAuth() && request.auth.uid in get(/databases/$(database)/documents/friends/$(userId)).data.get('friends', []));
+      allow read: if isOwner(userId)
+        || (isAuth() && request.auth.uid in
+              get(/databases/$(database)/documents/friends/$(userId)).data.get('friends', []));
+      allow write: if isOwner(userId) && doesNotTouchCriticalFields();
     }
-    
-    // Leaderboard - read-only, public to authenticated users
+
+    // Leaderboard — public authenticated read, owner-only write
     match /leaderboard/{userId} {
       allow read: if isAuth();
-      allow write: if isOwner(userId);
+      allow write: if isOwner(userId) && doesNotTouchCriticalFields();
     }
-    
-    // Global quests - public read, system writes only
+
+    // Global quests — read-only, system writes only
     match /global_quests/{questId} {
       allow read: if isAuth();
-      allow write: if false; // Only via Cloud Functions/Admin SDK
+      allow write: if false;
     }
-    
-    // Quest completions - per-user tracking
+
+    // Quest completions — AK1: validate uid and questId types
     match /quest_completions/{docId} {
-      allow read: if isAuth();
-      allow write: if isAuth() && request.resource.data.uid == request.auth.uid;
+      allow read: if isAuth() && request.auth.uid == resource.data.uid;
+      allow create: if isAuth()
+          && request.resource.data.uid == request.auth.uid
+          && isString(request.resource.data.get('questId', ''))
+          && isString(request.resource.data.get('uid', ''));
+      allow update, delete: if false;
     }
-    
+
     // ─────────────────────────────────────────────────────────
     // AUDIT LOGGING & COMPLIANCE
     // ─────────────────────────────────────────────────────────
-    
-    // Audit logs - immutable security logs
+
     match /audit_logs/{docId} {
       allow read: if isAuth() && request.auth.uid == resource.data.uid;
-      allow create: if isAuth();
+      allow create: if isAuth()
+          && request.resource.data.uid == request.auth.uid
+          && isString(request.resource.data.get('event', ''))
+          && isTimestamp(request.resource.data.get('timestamp', request.time));
       allow update, delete: if false;
     }
-    
-    // Deletion logs - GDPR compliance
+
     match /deletion_logs/{docId} {
-      allow read, write: if false; // Admin only
+      allow read, write: if false;
     }
-    
-    // Data exports - user data portability
+
     match /data_exports/{docId} {
       allow read: if isAuth() && request.auth.uid == resource.data.uid;
       allow create: if isAuth();
       allow update, delete: if false;
     }
-    
-    // Security alerts - threat detection
+
     match /security_alerts/{docId} {
       allow read: if isAuth() && request.auth.uid == resource.data.uid;
       allow write: if false;
@@ -182,168 +398,188 @@ service cloud.firestore {
     // ─────────────────────────────────────────────────────────
     // ANALYTICS & MONITORING
     // ─────────────────────────────────────────────────────────
-    
-    // Analytics events - app tracking
+
+    // AK1 + AK5: Analytics events — validate userId/eventType + rate limit
     match /analytics_events/{eventId} {
-      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
-      allow read: if false; // Analytics read only via secure backend
+      allow create: if isAuth()
+          && request.resource.data.userId == request.auth.uid
+          && isString(request.resource.data.get('eventType', ''))
+          && isNotRateLimited();
+      allow read: if false;
     }
-    
-    // Performance metrics
+
     match /performance_metrics/{metricId} {
       allow read: if isAuth();
       allow write: if false;
     }
-    
-    // Crash reports
+
     match /crash_reports/{reportId} {
-      allow create: if isAuth();
+      allow create: if isAuth()
+          && isString(request.resource.data.get('error', ''));
       allow read: if false;
     }
-    
+
     // ─────────────────────────────────────────────────────────
     // NOTIFICATIONS & MESSAGING
     // ─────────────────────────────────────────────────────────
-    
-    // Notifications - user scoped
+
+    // AK4: Notifications — only the recipient can read their own
     match /notifications/{notifId} {
       allow read: if isAuth() && request.auth.uid == resource.data.userId;
-      allow write: if false; // Server-only writes
+      allow write: if false;
     }
-    
-    // Messages collection
+
+    // AK1 + AK2: Messages — type validation + immutable createdAt/userId
+    // AK5: Rate limited on create
     match /messages/{messageId} {
       allow read: if isAuth() && (
         request.auth.uid == resource.data.userId ||
         request.auth.uid == resource.data.characterId
       );
-      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
-      allow update: if isAuth() && request.auth.uid == resource.data.userId &&
-        // Only allow editing content and isRead
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['content', 'isRead']);
-      allow delete: if false; // Messages are immutable
+      allow create: if isAuth()
+          && request.resource.data.userId == request.auth.uid
+          && isValidChatMessage()
+          && isNotRateLimited();
+      // AK2: Only content and isRead are editable — createdAt, userId are immutable
+      allow update: if isAuth()
+          && request.auth.uid == resource.data.userId
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['content', 'isRead']);
+      allow delete: if false;
     }
-    
+
     // ─────────────────────────────────────────────────────────
     // CHARACTERS & PUBLIC DATA
     // ─────────────────────────────────────────────────────────
-    
-    // Characters - public read
+
     match /characters/{charId} {
       allow read: if isAuth();
-      allow write: if false; // Server only
+      allow write: if false;
     }
-    
-    // Character affection - user scoped
+
     match /character_affection/{docId} {
       allow read: if isAuth() && request.auth.uid == resource.data.userId;
-      allow write: if isAuth() && request.auth.uid == resource.data.userId;
+      allow write: if isAuth()
+          && request.auth.uid == resource.data.userId
+          && doesNotTouchCriticalFields();
     }
-    
-    // Character vault - user scoped
+
     match /character_vault/{docId} {
       allow read: if isAuth() && request.auth.uid == resource.data.userId;
-      allow write: if isAuth() && request.auth.uid == resource.data.userId;
+      allow write: if isAuth()
+          && request.auth.uid == resource.data.userId
+          && doesNotTouchCriticalFields();
     }
-    
+
     // ─────────────────────────────────────────────────────────
     // SOCIAL FEATURES
     // ─────────────────────────────────────────────────────────
-    
-    // Social connections
+
     match /social_connections/{userId} {
       allow read: if isAuth();
-      allow write: if isOwner(userId);
+      allow write: if isOwner(userId) && doesNotTouchCriticalFields();
     }
-    
-    // Activity feed
+
     match /activity_feed/{feedId} {
       allow read: if isAuth();
       allow write: if false;
     }
-    
+
     // ─────────────────────────────────────────────────────────
     // VOICE COMMANDS
     // ─────────────────────────────────────────────────────────
-    
+
+    // AK1 + AK5: Validate command string and rate limit
     match /voice_command_history/{cmdId} {
       allow read: if isAuth() && request.auth.uid == resource.data.userId;
-      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
-      allow write: if false;
+      allow create: if isAuth()
+          && request.resource.data.userId == request.auth.uid
+          && isString(request.resource.data.get('command', ''))
+          && isNotRateLimited();
+      allow update, delete: if false;
     }
-    
+
     // ─────────────────────────────────────────────────────────
     // AR EXPERIENCES
     // ─────────────────────────────────────────────────────────
-    
+
     match /ar_statistics/{statId} {
       allow read: if isAuth() && request.auth.uid == resource.data.userId;
       allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
     }
-    
+
     match /ar_settings/{docId} {
       allow read: if isAuth();
       allow write: if false;
     }
-    
+
     // ─────────────────────────────────────────────────────────
     // OFFLINE SYNC
     // ─────────────────────────────────────────────────────────
-    
+
     match /pending_operations/{opId} {
       allow read: if isAuth() && request.auth.uid == resource.data.userId;
-      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
+      allow create: if isAuth()
+          && request.resource.data.userId == request.auth.uid
+          && isString(request.resource.data.get('collection', ''));
       allow update: if isAuth() && request.auth.uid == resource.data.userId;
       allow delete: if isAuth() && request.auth.uid == resource.data.userId;
     }
-    
+
     match /offline_sessions/{sessionId} {
       allow read: if isAuth() && request.auth.uid == resource.data.userId;
       allow write: if isAuth() && request.auth.uid in resource.data.participants;
     }
-    
+
     // ─────────────────────────────────────────────────────────
-    // ADMIN ONLY COLLECTIONS
+    // ADMIN-ONLY COLLECTIONS
+    // AK4: These are completely closed to client access.
     // ─────────────────────────────────────────────────────────
-    
+
     match /admin_users/{userId} {
-      allow read, write: if false; // Admin SDK only
+      allow read, write: if false;
     }
-    
+
     match /admin_logs/{logId} {
-      allow read, write: if false; // Admin SDK only
+      allow read, write: if false;
     }
-    
+
     match /reported_content/{reportId} {
-      allow create: if isAuth() && request.resource.data.reportedBy == request.auth.uid;
-      allow read: if false; // Admin tools only
+      allow create: if isAuth()
+          && request.resource.data.reportedBy == request.auth.uid
+          && isString(request.resource.data.get('reason', ''));
+      allow read: if false;
       allow write: if false;
     }
-    
+
     // ─────────────────────────────────────────────────────────
-    // TTL POLICIES & AUTO-CLEANUP
+    // AK5: RATE LIMITING COUNTER
+    // Written exclusively by Cloud Functions / Admin SDK.
+    // Client may read its own counter (needed by isNotRateLimited()).
     // ─────────────────────────────────────────────────────────
-    // Note: Set Firestore to auto-delete documents with __ttl field
-    // Analytics events: 90 days
-    // Crash reports: 30 days
-    // Voice command history: 30 days
-    // Offline sessions: 7 days
-    // Pending operations: 3 days
-    // Admin logs: 180 days
-    
-    // ─────────────────────────────────────────────────────────
-    // RATE LIMITING (approximate - for traffic shaping)
-    // ─────────────────────────────────────────────────────────
-    
+
     match /rate_limit/{userId} {
-      allow read: if isAuth() && isOwner(userId);
-      allow write: if false; // Server-side rate limiting
+      allow read:  if isOwner(userId);
+      allow write: if false; // Server-side only
     }
-    
+
     // ─────────────────────────────────────────────────────────
-    // DENY EVERYTHING ELSE
+    // TTL POLICIES (enforced by Cloud Functions)
     // ─────────────────────────────────────────────────────────
-    
+    // analytics_events:         90 days  (__ttl field)
+    // crash_reports:            30 days
+    // voice_command_history:    30 days
+    // offline_sessions:          7 days
+    // pending_operations:        3 days
+    // admin_logs:              180 days
+    // users/{uid}/memory:       no TTL (user controls retention)
+
+    // ─────────────────────────────────────────────────────────
+    // AK4: DENY-ALL DEFAULT
+    // Any collection not explicitly matched above is denied.
+    // This is the zero-trust baseline that makes all other rules additive.
+    // ─────────────────────────────────────────────────────────
+
     match /{document=**} {
       allow read, write: if false;
     }

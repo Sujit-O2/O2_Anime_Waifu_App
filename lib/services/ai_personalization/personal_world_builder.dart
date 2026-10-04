@@ -36,8 +36,8 @@ class PersonalWorldBuilder {
       if (raw != null) {
         _world = WorldState.fromJson(jsonDecode(raw) as Map<String, dynamic>);
       }
-    } catch (e) {
-      AppLogger.debug('WorldBuilder', 'load failed: $e');
+    } catch (e, st) {
+      AppLogger.error('PersonalWorldBuilder.load', error: e, stackTrace: st);
     }
   }
 
@@ -317,8 +317,8 @@ class WorldObjects {
     const all = [animePoster, musicPlayer, gameController, bookshelf,
       coffeeTable, starMap, photoFrame, flowerVase, heartLamp,
       sharedDiary, starJar, galaxyClock];
-    try { return all.firstWhere((o) => o.name == name); } catch (e) {
-      AppLogger.debug('WorldBuilder', 'WorldObjects.fromName($name) failed: $e');
+    try { return all.firstWhere((o) => o.name == name); } catch (e, st) {
+      AppLogger.error('WorldObjects.fromName', error: e, stackTrace: st);
       return null;
     }
   }

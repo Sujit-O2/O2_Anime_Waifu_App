@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// PomodoroTimerWidget — Premium compact pomodoro timer with gradient ring.
 class PomodoroTimerWidget extends StatefulWidget {
@@ -43,14 +45,16 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
 
   int _loadSessionCount() {
     try {
-      return PrefsCache.instance.getInt(_sessionsKey) ?? 0;
-    } catch (_) {
+      return // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getInt(_sessionsKey) ?? 0;
+    } catch (_, st) {
       return 0;
     }
   }
 
   Future<void> _saveSessions() async {
-    await PrefsCache.instance.setInt(_sessionsKey, _sessionsCompleted);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setInt(_sessionsKey, _sessionsCompleted);
   }
 
   @override
@@ -97,7 +101,7 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
 
   void _onTimerComplete() {
     _timer?.cancel();
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     if (!mounted) return;
     if (!_isBreak) {
       _sessionsCompleted++;
@@ -237,7 +241,7 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
               const SizedBox(width: LauncherWidgetSpacing.large),
               GestureDetector(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  HapticGate.run(HapticFeedback.lightImpact);
                   _isRunning ? _pauseTimer() : _startTimer();
                 },
                 child: Container(

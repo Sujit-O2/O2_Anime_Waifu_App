@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/smart_features/knowledge_search_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class KnowledgeSearchPage extends StatefulWidget {
   const KnowledgeSearchPage({super.key});
@@ -43,7 +44,8 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('knowledge_search'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('knowledge_search'));
     _loadInitialData();
     _searchCtrl.addListener(_onSearchChanged);
   }
@@ -73,8 +75,8 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
           _loading = false;
         });
       }
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Load error: $e');
+    } catch (e, st) {
+      AppLogger.error('KnowledgeSearchPage._loadInitialData: Load error', error: e, stackTrace: st);
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -121,8 +123,8 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
           _aiLoading = false;
         });
       }
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] AI search error: $e');
+    } catch (e, st) {
+      AppLogger.error('KnowledgeSearchPage._performSearch: AI search error', error: e, stackTrace: st);
       if (mounted) {
         setState(() {
           _loading = false;
@@ -155,6 +157,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // TODO(i18n): wrap with AppLocalizations
             Text('Add Content to Knowledge Base',
                 style: GoogleFonts.outfit(
                     color: Colors.white,
@@ -173,7 +176,8 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
               child: ElevatedButton.icon(
                 onPressed: _saveContent,
                 icon: const Icon(Icons.save_rounded, size: 18),
-                label: Text('Save to Knowledge Base',
+                label: // TODO(i18n): wrap with AppLocalizations
+ Text('Save to Knowledge Base',
                     style: GoogleFonts.outfit(
                         fontWeight: FontWeight.w700, fontSize: 14)),
                 style: ElevatedButton.styleFrom(
@@ -257,7 +261,8 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
 
     if (title.isEmpty || content.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Title and content are required',
+        content: // TODO(i18n): wrap with AppLocalizations
+ Text('Title and content are required',
             style: GoogleFonts.outfit(color: Colors.white)),
         backgroundColor: Colors.redAccent,
         behavior: SnackBarBehavior.floating,
@@ -274,16 +279,17 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
     );
 
     if (!context.mounted) return;
-    // ignore: use_build_context_synchronously
+        if (!context.mounted) return;
     Navigator.pop(context);
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     final stats = await _service.getStatistics();
     if (!context.mounted) return;
     setState(() => _stats = stats);
     if (!context.mounted) return;
     // ignore: use_build_context_synchronously
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('Content indexed successfully!',
+      content: // TODO(i18n): wrap with AppLocalizations
+ Text('Content indexed successfully!',
           style: GoogleFonts.outfit(color: Colors.white)),
       backgroundColor: Colors.green,
       behavior: SnackBarBehavior.floating,
@@ -410,7 +416,8 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
               await _loadInitialData();
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text('Knowledge base cleared',
+                content: // TODO(i18n): wrap with AppLocalizations
+ Text('Knowledge base cleared',
                     style: GoogleFonts.outfit(color: Colors.white)),
                 backgroundColor: Colors.redAccent,
                 behavior: SnackBarBehavior.floating,
@@ -536,6 +543,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
                   child: CircularProgressIndicator(
                       strokeWidth: 2, color: _accent)),
               const SizedBox(width: 6),
+              // TODO(i18n): wrap with AppLocalizations
               Text('AI processing...',
                   style: GoogleFonts.outfit(color: _accent, fontSize: 11)),
             ],
@@ -561,6 +569,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
               height: 40,
               child: CircularProgressIndicator(strokeWidth: 3, color: _accent)),
           const SizedBox(height: 16),
+          // TODO(i18n): wrap with AppLocalizations
           Text('Searching your knowledge base...',
               style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.7),
@@ -579,6 +588,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       children: [
         const SizedBox(height: 8),
+        // TODO(i18n): wrap with AppLocalizations
         Text('Recent Searches',
             style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.54),
@@ -615,8 +625,10 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('🔍', style: TextStyle(fontSize: 56)),
+          const // TODO(i18n): wrap with AppLocalizations
+ Text('🔍', style: TextStyle(fontSize: 56)),
           const SizedBox(height: 16),
+          // TODO(i18n): wrap with AppLocalizations
           Text('No results found',
               style: GoogleFonts.outfit(
                   color: Colors.white,
@@ -631,7 +643,8 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
           ElevatedButton.icon(
             onPressed: _addContent,
             icon: const Icon(Icons.add_rounded, size: 18),
-            label: Text('Add Content',
+            label: // TODO(i18n): wrap with AppLocalizations
+ Text('Add Content',
                 style: GoogleFonts.outfit(
                     fontWeight: FontWeight.w700, fontSize: 14)),
             style: ElevatedButton.styleFrom(

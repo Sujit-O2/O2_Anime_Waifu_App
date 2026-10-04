@@ -25,23 +25,23 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
   @override
   void initState() {
     super.initState();
-    BlackBoxService.instance.ensureLive();
-    BlackBoxService.instance.live.listen((s) {
+BlackBoxService.instance.ensureLive();
+BlackBoxService.instance.live.listen((s) {
       if (mounted) setState(() => _live = s);
     });
     _load();
   }
 
   Future<void> _load() async {
-    final running = await BlackBoxService.instance.isRunning();
-    final last = await BlackBoxService.instance.last();
+    final running = awaitBlackBoxService.instance.isRunning();
+    final last = awaitBlackBoxService.instance.last();
     final now = DateTime.now().millisecondsSinceEpoch;
-    final recent = await BlackBoxService.instance.query(
+    final recent = awaitBlackBoxService.instance.query(
       fromMs: now - 2 * 3600000,
       toMs: now,
       maxPoints: 240,
     );
-    final insights = await BlackBoxService.instance.insights();
+    final insights = awaitBlackBoxService.instance.insights();
     if (mounted) {
       setState(() {
         _running = running;
@@ -55,9 +55,9 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
   Future<void> _toggle(bool on) async {
     setState(() => _busy = true);
     if (on) {
-      await BlackBoxService.instance.start();
+      awaitBlackBoxService.instance.start();
     } else {
-      await BlackBoxService.instance.stop();
+      awaitBlackBoxService.instance.stop();
     }
     await _load();
     setState(() => _busy = false);
@@ -65,7 +65,7 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
 
   Future<void> _refreshRecent() async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    final recent = await BlackBoxService.instance.query(
+    final recent = awaitBlackBoxService.instance.query(
       fromMs: now - 2 * 3600000,
       toMs: now,
       maxPoints: 240,
@@ -74,7 +74,7 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
   }
 
   Future<void> _clear() async {
-    await BlackBoxService.instance.clear();
+    awaitBlackBoxService.instance.clear();
     setState(() => _recent = []);
   }
 
@@ -83,7 +83,7 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
       _analyzing = true;
       _analysis = null;
     });
-    final a = await BlackBoxService.instance.analyze(targetMs);
+    final a = awaitBlackBoxService.instance.analyze(targetMs);
     if (mounted) setState(() {
       _analyzing = false;
       _analysis = a;
@@ -96,7 +96,7 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
       if (s.memPct > 85 || s.cpu > 80 || s.low) target = s.t;
     }
     _investigate(target ??
-        await BlackBoxService.instance.suggestIncidentTarget(windowHrs: 6));
+        awaitBlackBoxService.instance.suggestIncidentTarget(windowHrs: 6));
   }
 
   String _hhmm(int ms) {
@@ -350,7 +350,7 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
                 ),
                 TextButton(
                   onPressed: () async {
-                    final ins = await BlackBoxService.instance.insights();
+                    final ins = awaitBlackBoxService.instance.insights();
                     if (mounted) setState(() => _insights = ins);
                   },
                   child: const Text('Refresh'),

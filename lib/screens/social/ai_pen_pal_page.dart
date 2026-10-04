@@ -12,6 +12,7 @@ import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class AiPenPalPage extends StatefulWidget {
   const AiPenPalPage({super.key});
@@ -58,8 +59,8 @@ class _AiPenPalPageState extends State<AiPenPalPage>
       final decoded = await Isolate.run(() => jsonDecode(raw) as List);
       _letters = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
       _letters.sort((a, b) => (b['time'] as int).compareTo(a['time'] as int));
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PenPal] _loadLetters decode failed: $e');
+    } catch (e, st) {
+      AppLogger.error('Error in lib/screens/social/ai_pen_pal_page.dart', error: e, stackTrace: st); AppLogger.debug('Auto', '[PenPal] _loadLetters decode failed: $e');
     }
     if (mounted) setState(() {});
   }
@@ -71,7 +72,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
 
   void _sendLetter() {
     if (_messageCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
 
     final char = _characters.firstWhere((c) => c['name'] == _selectedCharacter);
     final letter = {
@@ -143,8 +144,8 @@ class _AiPenPalPageState extends State<AiPenPalPage>
         } else {
           throw Exception('AI status ${resp.statusCode}');
         }
-      } catch (e) {
-        if (kDebugMode) AppLogger.debug('Auto', '[PenPal] AI fallback: $e');
+      } catch (e, st) {
+      AppLogger.error('Error in lib/screens/social/ai_pen_pal_page.dart', error: e, stackTrace: st); AppLogger.debug('Auto', '[PenPal] AI fallback: $e');
         replyText = fallbackReplies[DateTime.now().millisecond % fallbackReplies.length];
       }
       if (!mounted) return;
@@ -273,8 +274,12 @@ class _AiPenPalPageState extends State<AiPenPalPage>
           children: [
             Icon(Icons.mail_outline, size: 64, color: tokens.textMuted),
             const SizedBox(height: 12),
+            // TODO(i18n): wrap with AppLocalizations
+            // TODO(i18n): wrap with AppLocalizations
             Text('No letters yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16)),
             const SizedBox(height: 4),
+            // TODO(i18n): wrap with AppLocalizations
+            // TODO(i18n): wrap with AppLocalizations
             Text('Write your first letter to $_selectedCharacter!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
           ],
         ),
@@ -390,6 +395,8 @@ class _AiPenPalPageState extends State<AiPenPalPage>
         children: [
           Row(
             children: [
+              // TODO(i18n): wrap with AppLocalizations
+              // TODO(i18n): wrap with AppLocalizations
               Text('To: $_selectedCharacter', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
               const Spacer(),
               GestureDetector(

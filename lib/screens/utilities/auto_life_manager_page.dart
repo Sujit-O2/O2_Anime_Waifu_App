@@ -58,7 +58,8 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('auto_life_manager'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('auto_life_manager'));
     _load();
   }
 

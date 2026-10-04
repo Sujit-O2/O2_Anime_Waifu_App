@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class OnboardingFlow extends StatefulWidget {
   final VoidCallback onComplete;
@@ -109,7 +110,7 @@ class _OnboardingFlowState extends State<OnboardingFlow>
   }
 
   void _next() {
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     if (_page < _pages.length - 1) {
       setState(() => _page++);
       _controller.nextPage(
@@ -118,13 +119,13 @@ class _OnboardingFlowState extends State<OnboardingFlow>
         ..reset()
         ..forward();
     } else {
-      HapticFeedback.mediumImpact();
+      HapticGate.run(HapticFeedback.mediumImpact);
       widget.onComplete();
     }
   }
 
   void _skip() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     widget.onComplete();
   }
 
@@ -320,7 +321,7 @@ class _OnboardingFlowState extends State<OnboardingFlow>
               child: TextButton(
                 onPressed: _skip,
                 child: Text(
-                  'Skip',
+                  'Skip' /* TODO(i18n): extract string */,
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 14,

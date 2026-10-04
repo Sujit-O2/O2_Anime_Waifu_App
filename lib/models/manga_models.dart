@@ -1,10 +1,11 @@
+import 'package:equatable/equatable.dart';
 // fallback if needed
 
 /// #258: MangaDex cover host moved to a single constant so a base-URL change
 /// (or regional mirror) only needs one edit.
 const String kMangaDexCoverBase = 'https://uploads.mangadex.org/covers';
 
-class MangaItem {
+class MangaItem extends Equatable {
   final String id;
   final String title;
   final String description;
@@ -69,22 +70,48 @@ class MangaItem {
       );
 
   factory MangaItem.fromJson(Map<String, dynamic> json) {
-    final attrs = json['attributes'] as Map<String, dynamic>? ?? {};
-    final titleMap = attrs['title'] as Map<String, dynamic>? ?? {};
-    final title = (titleMap['en'] ?? titleMap.values.firstOrNull ?? '') as String;
+    final attrs = json['attributes'] as Map? ?? {};
+    final titleMap = attrs['title'] as Map? ?? {};
+    final title = (titleMap['en'] ?? titleMap.values.firstOrNull ?? '').toString();
 
-    final descMap = attrs['description'] as Map<String, dynamic>? ?? {};
-    final description = (descMap['en'] ?? descMap.values.firstOrNull ?? '') as String;
+    final descMap = attrs['description'] as Map? ?? {};
+    final description = (descMap['en'] ?? descMap.values.firstOrNull ?? '').toString();
 
-    final rels = json['relationships'] as List<dynamic>? ?? [];
+    final rels = json['relationships'] as List? ?? [];
     String? coverFileName;
     for (final r in rels) {
-      final rel = r as Map<String, dynamic>;
-      if (rel['type'] == 'cover_art') {
-        final coverAttrs = rel['attributes'] as Map<String, dynamic>?;
-        coverFileName = coverAttrs?['fileName'] as String?;
-        break;
+      if (r is Map) {
+        if (r['type'] == 'cover_art') {
+          final coverAttrs = r['attributes'] as Map?;
+          coverFileName = coverAttrs?['fileName']?.toString();
+          break;
+        }
       }
+    }
+
+    final tagList = (attrs['tags'] as List? ?? []).map((t) {
+      if (t is Map) {
+        final tAttrs = t['attributes'] as Map? ?? {};
+        final nameMap = tAttrs['name'] as Map? ?? {};
+        return (nameMap['en'] ?? '').toString();
+      }
+      return '';
+    }).where((t) => t.isNotEmpty).toList();
+
+    final langs = (attrs['availableTranslatedLanguages'] as List? ?? []).map((e) => e.toString()).toList();
+
+    return MangaItem(
+      id: json['id'].toString(),
+      title: title,
+      description: description,
+      status: attrs['status']?.toString() ?? 'unknown',
+      contentRating: attrs['contentRating']?.toString() ?? 'safe',
+      year: attrs['year'] as int?,
+      coverFileName: coverFileName,
+      tags: List<String>.unmodifiable(tagList),
+      availableLanguages: List<String>.unmodifiable(langs),
+    );
+  }
     }
 
     final tagList = (attrs['tags'] as List<dynamic>? ?? []).map((t) {
@@ -107,9 +134,12 @@ class MangaItem {
       availableLanguages: List<String>.unmodifiable(langs),
     );
   }
+
+  @override
+  List<Object?> get props => [id, title, description, status, contentRating, year, coverFileName, externalCoverUrl, tags, availableLanguages];
 }
 
-class ChapterItem {
+class ChapterItem extends Equatable {
   final String id;
   final String? volume;
   final String? chapter;
@@ -151,43 +181,52 @@ class ChapterItem {
       );
 
   factory ChapterItem.fromJson(Map<String, dynamic> json) {
-    final attrs = json['attributes'] as Map<String, dynamic>? ?? {};
+    final attrs = json['attributes'] as Map? ?? {};
     return ChapterItem(
-      id: json['id'] as String,
-      volume: attrs['volume'] as String?,
-      chapter: attrs['chapter'] as String?,
-      title: attrs['title'] as String?,
-      publishedAt: attrs['publishAt'] as String?,
+      id: json['id'].toString(),
+      volume: attrs['volume']?.toString(),
+      chapter: attrs['chapter']?.toString(),
+      title: attrs['title']?.toString(),
+      publishedAt: attrs['publishAt']?.toString(),
       pageCount: (attrs['pages'] as int?) ?? 0,
     );
   }
+
+  @override
+  List<Object?> get props => [id, volume, chapter, title, publishedAt, pageCount];
 }
 
-class ChapterPages {
+class ChapterPages extends Equatable {
   final String chapterId;
   final List<String> pageUrls;
   ChapterPages({required this.chapterId, required List<String> pageUrls})
       : pageUrls = List<String>.unmodifiable(pageUrls);
+
+  @override
+  List<Object?> get props => [chapterId, pageUrls];
 }
 
-class TagItem {
+class TagItem extends Equatable {
   final String id;
   final String name;
   final String group;
   const TagItem({required this.id, required this.name, required this.group});
 
   factory TagItem.fromJson(Map<String, dynamic> json) {
-    final attrs = json['attributes'] as Map<String, dynamic>? ?? {};
-    final nameMap = attrs['name'] as Map<String, dynamic>? ?? {};
+    final attrs = json['attributes'] as Map? ?? {};
+    final nameMap = attrs['name'] as Map? ?? {};
     return TagItem(
-      id: json['id'] as String,
-      name: (nameMap['en'] ?? '') as String,
-      group: (attrs['group'] as String?) ?? '',
+      id: json['id'].toString(),
+      name: (nameMap['en'] ?? '').toString(),
+      group: attrs['group']?.toString() ?? '',
     );
   }
+
+  @override
+  List<Object?> get props => [id, name, group];
 }
 
-class MangaGenres {
+class MangaGenres extends Equatable {
   static const Map<String, String> popular = {
     '🔥 Action': 'id_action',
     '💕 Romance': 'id_romance',
@@ -197,6 +236,9 @@ class MangaGenres {
     '🎭 Drama': 'id_drama',
     '🔞 Adult': 'id_adult', // Used purely for UI switching
   };
+
+  @override
+  List<Object?> get props => [];
 }
 
 

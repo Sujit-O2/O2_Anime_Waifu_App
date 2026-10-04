@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class FortuneCookiePage extends StatefulWidget {
@@ -63,7 +64,8 @@ class _FortuneCookiePageState extends State<FortuneCookiePage>
           _loading = false;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Auto', 'Error in fortune_cookie_page.dart', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[FortuneCookie] _loadFortunes failed: $e');
       if (mounted) {
         setState(() => _loading = false);
@@ -75,7 +77,7 @@ class _FortuneCookiePageState extends State<FortuneCookiePage>
     if (_fortunes.isEmpty) {
       return;
     }
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final fortune =
         _fortunes[DateTime.now().millisecondsSinceEpoch % _fortunes.length];
     _crackCtrl.forward(from: 0);

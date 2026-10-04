@@ -63,7 +63,8 @@ class _SmartReplyPageState extends State<SmartReplyPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Smart Reply'),
+        title: const // TODO(i18n): extract string
+ Text('Smart Reply'),
         backgroundColor: Colors.orange.shade700,
       ),
       body: _loading
@@ -102,7 +103,8 @@ class _SmartReplyPageState extends State<SmartReplyPage> {
                 FilledButton.icon(
                   onPressed: _generate,
                   icon: const Icon(Icons.auto_awesome_rounded),
-                  label: const Text('Generate Replies'),
+                  label: const // TODO(i18n): extract string
+ Text('Generate Replies'),
                 ),
                 const SizedBox(height: 16),
                 ..._suggestions.map((suggestion) => Card(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:anime_waifu/screens/launcher/o2_launcher_home.dart';
 import 'package:anime_waifu/screens/launcher/app_drawer_page.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// LauncherShell wraps the O2 Launcher home, existing chat, and settings
 /// into a bottom-tab navigation shell with animated transitions.
@@ -30,43 +32,126 @@ class LauncherShell extends StatefulWidget {
   State<LauncherShell> createState() => _LauncherShellState();
 }
 
+/// Double-back-to-exit gate (N11).
+///
+/// Extracted from the shell so the timing logic is testable without pumping
+/// the whole launcher. The timer is owned here and must be released with
+/// [dispose] — an uncancelled `Future.delayed` in this position has leaked
+/// before.
+class DoubleBackExitGate {
+  DoubleBackExitGate({
+    this.timeout = const Duration(seconds: 2),
+    this.onFirstBack,
+    this.onExit,
+  });
+
+  /// How long the first press stays "armed".
+  final Duration timeout;
+
+  /// Invoked when the first back press arms the gate (show the hint).
+  final VoidCallback? onFirstBack;
+
+  /// Invoked when the second back press arrives while armed.
+  final VoidCallback? onExit;
+
+  Timer? _timer;
+  bool _armed = false;
+
+  /// Whether a back press right now would exit the app.
+  bool get isArmed => _armed;
+
+  /// Registers a back press. Returns `true` when the app should exit.
+  bool registerBackPress() {
+    if (_armed) {
+      _disarm();
+      onExit?.call();
+      return true;
+    }
+    _armed = true;
+    _timer?.cancel();
+    _timer = Timer(timeout, _disarm);
+    onFirstBack?.call();
+    return false;
+  }
+
+  /// Releases the timer. Safe to call more than once.
+  void dispose() {
+    _timer?.cancel();
+    _timer = null;
+    _armed = false;
+  }
+
+  void _disarm() {
+    _armed = false;
+    _timer?.cancel();
+    _timer = null;
+  }
+}
+
 class _LauncherShellState extends State<LauncherShell> {
   int _currentIndex = 0;
   bool _showAppDrawer = false;
+  late final DoubleBackExitGate _exitGate = DoubleBackExitGate(
+    onFirstBack: _showExitHint,
+    onExit: () => SystemNavigator.pop(),
+  );
 
-  static void _applySystemUi(int index) {
-    if (index == 0) {
-      // Launcher: full immersive — hide BOTH status + navigation bars.
-      // Uses immersiveSticky so bars reappear on swipe but auto-hide again.
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-      SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness: Brightness.light,
-        systemStatusBarContrastEnforced: false,
-        systemNavigationBarContrastEnforced: false,
-      ));
-    } else {
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-      SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        systemNavigationBarColor: Colors.transparent,
-        systemStatusBarContrastEnforced: false,
-        systemNavigationBarContrastEnforced: false,
-      ));
-    }
+  /// N12: the launcher tab is drawn edge-to-edge behind hidden system bars, so
+  /// the *page* (not the tab) owns the immersive mode. Entering/leaving that
+  /// page is a genuine page-level transition; tab switching inside the shell is
+  /// handled purely with [AnnotatedRegion] so no global overlay state is
+  /// mutated while the user just moves between tabs.
+  void _setImmersivePage(bool immersive) {
+    SystemChrome.setEnabledSystemUIMode(
+      immersive ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
+    );
+  }
+
+  /// N12: per-tab overlay style derived from the active theme instead of a
+  /// global `SystemChrome.setSystemUIOverlayStyle` call.
+  static SystemUiOverlayStyle _overlayStyleFor(BuildContext context) {
+    final Brightness brightness = Theme.of(context).brightness;
+    final Brightness icons =
+        brightness == Brightness.dark ? Brightness.light : Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: icons,
+      statusBarBrightness: brightness,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: icons,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemStatusBarContrastEnforced: false,
+      systemNavigationBarContrastEnforced: false,
+    );
+  }
+
+  void _showExitHint() {
+    if (!mounted) return;
+    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Press back again to exit'),
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 
   @override
   void initState() {
     super.initState();
-    _applySystemUi(_currentIndex);
+    // Page-level immersive entry for the launcher.
+    _setImmersivePage(true);
   }
 
   @override
   void dispose() {
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    _exitGate.dispose();
+    // Leave immersive mode on the way out so other pages get their bars back.
+    _setImmersivePage(false);
     super.dispose();
   }
 
@@ -93,8 +178,24 @@ class _LauncherShellState extends State<LauncherShell> {
 
   void _switchTab(int index) {
     if (index == _currentIndex) return;
-    _applySystemUi(index);
+    // N12: tab switches never touch the global system-UI mode; the overlay
+    // style follows the theme via the AnnotatedRegion in build().
     setState(() => _currentIndex = index);
+  }
+
+  /// N11: the drawer closes, then the shell returns to its root tab, and only
+  /// from there does a back press mean "leave". The last step needs a second
+  /// press inside [DoubleBackExitGate.timeout] so back is never a dead press.
+  void _handleBack() {
+    if (_showAppDrawer) {
+      _closeAppsDrawer();
+      return;
+    }
+    if (_currentIndex != 0) {
+      _switchTab(0);
+      return;
+    }
+    _exitGate.registerBackPress();
   }
 
   @override
@@ -102,83 +203,80 @@ class _LauncherShellState extends State<LauncherShell> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) {
-          if (_showAppDrawer) {
-            _closeAppsDrawer();
-          } else if (_currentIndex != 0) {
-            _switchTab(0);
-          }
-        }
+        if (didPop) return;
+        _handleBack();
       },
-      child: Stack(
-        children: [
-          // Main content — Offstage keeps hidden tabs mounted (for wake word)
-          // but does NOT lay them out, preventing layout cascade errors.
-          Scaffold(
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-            body: Stack(
-              children: [
-                Offstage(
-                  offstage: _currentIndex != 0,
-                  child: _buildTab(0),
-                ),
-                Offstage(
-                  offstage: _currentIndex != 1,
-                  child: _buildTab(1),
-                ),
-                // Back-to-launcher button on the Chat tab. The bottom nav is
-                // hidden there, so without this there's no visible way home.
-                 if (_currentIndex == 1)
-                  Positioned(
-                    top: MediaQuery.of(context).padding.top +
-                        kToolbarHeight +
-                        8,
-                    right: 16,
-                    child: GestureDetector(
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        _switchTab(0);
-                      },
-                      child: Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.5),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            width: 0.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.4),
-                              blurRadius: 8,
-                              spreadRadius: -2,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: _overlayStyleFor(context),
+        child: Stack(
+          children: [
+            // Main content — Offstage keeps hidden tabs mounted (for wake word)
+            // but does NOT lay them out, preventing layout cascade errors.
+            Scaffold(
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+              body: Stack(
+                children: [
+                  IndexedStack(
+                    index: _currentIndex,
+                    children: [
+                      _buildTab(0),
+                      _buildTab(1),
+                    ],
+                  ),
+                  // Back-to-launcher button on the Chat tab. The bottom nav is
+                  // hidden there, so without this there's no visible way home.
+                   if (_currentIndex == 1)
+                    PositionedDirectional(
+                      top: MediaQuery.of(context).padding.top +
+                          kToolbarHeight +
+                          8,
+                      end: 16,
+                      child: GestureDetector(
+                        onTap: () {
+                          HapticGate.run(HapticFeedback.lightImpact);
+                          _switchTab(0);
+                        },
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.5),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.2),
+                              width: 0.5,
                             ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.home_rounded,
-                          color: Colors.white.withValues(alpha: 0.9),
-                          size: 20,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.4),
+                                blurRadius: 8,
+                                spreadRadius: -2,
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.home_rounded,
+                            color: Colors.white.withValues(alpha: 0.9),
+                            size: 20,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
+              bottomNavigationBar: _showAppDrawer || _currentIndex == 1
+                  ? null
+                  : _BottomNavBar(
+                      currentIndex: _currentIndex,
+                      onTap: _switchTab,
+                    ),
             ),
-            bottomNavigationBar: _showAppDrawer || _currentIndex == 1
-                ? null
-                : _BottomNavBar(
-                    currentIndex: _currentIndex,
-                    onTap: _switchTab,
-                  ),
-          ),
 
-          // App drawer overlay with animated entrance
-          if (_showAppDrawer)
-            _AppDrawerOverlay(onClose: _closeAppsDrawer),
-        ],
+            // App drawer overlay with animated entrance
+            if (_showAppDrawer)
+              _AppDrawerOverlay(onClose: _closeAppsDrawer),
+          ],
+        ),
       ),
     );
   }
@@ -265,7 +363,7 @@ class _NavItem extends StatelessWidget {
         : Colors.white.withValues(alpha: 0.35);
     return GestureDetector(
       onTap: () {
-        HapticFeedback.lightImpact();
+        HapticGate.run(HapticFeedback.lightImpact);
         onTap();
       },
       behavior: HitTestBehavior.opaque,
@@ -375,7 +473,7 @@ class _AppDrawerOverlayState extends State<_AppDrawerOverlay>
                   bottom: 0,
                   top: MediaQuery.of(context).size.height * (1 - t * 0.92),
                   child: GestureDetector(
-                    onTap: () {},
+                    behavior: HitTestBehavior.opaque,
                     child: ClipRRect(
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(24),
@@ -384,9 +482,9 @@ class _AppDrawerOverlayState extends State<_AppDrawerOverlay>
                     ),
                   ),
                 ),
-                Positioned(
+                PositionedDirectional(
                   top: MediaQuery.of(context).padding.top + 8,
-                  right: 16,                    child: GestureDetector(
+                  end: 16,                    child: GestureDetector(
                     onTap: _close,
                     child: Container(
                       width: 48,

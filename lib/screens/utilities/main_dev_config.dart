@@ -57,7 +57,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
             child: Text(
-              'DEV CONFIG',
+              'DEV CONFIG' /* TODO(i18n): extract string */,
               style: GoogleFonts.outfit(
                 color: Colors.white,
                 fontSize: 16,
@@ -78,7 +78,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
                 children: [
                   ElevatedButton.icon(
                     icon: const Icon(Icons.edit_note_rounded),
-                    label: const Text('Edit All Config Fields'),
+                    label: const Text('Edit All Config Fields' /* TODO(i18n): extract string */),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white10,
                       foregroundColor: Colors.white,
@@ -185,7 +185,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
                   _devInfoCard(
                       'Test Email', 'Send to sujitswain077@gmail.com', true,
                       () async {
-                    final result = await EmailService.instance.sendTestMail();
+                    final result = awaitEmailService.instance.sendTestMail();
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -298,7 +298,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    'Runtime Controls',
+                    'Runtime Controls' /* TODO(i18n): extract string */,
                     style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontSize: 16,
@@ -306,7 +306,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
                     ),
                   ),
                   Text(
-                    'Live override values and diagnostics',
+                    'Live override values and diagnostics' /* TODO(i18n): extract string */,
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 11,
@@ -417,7 +417,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
                     children: [
                       Icon(Icons.tune_rounded, color: Colors.white.withValues(alpha: 0.7)),
                       const SizedBox(width: 10),
-                      Text('Runtime Config',
+                      Text('Runtime Config' /* TODO(i18n): extract string */,
                           style: GoogleFonts.outfit(
                             color: Colors.white,
                             fontSize: 18,
@@ -476,7 +476,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
                             await _sp.applyDevConfig(
                               brevoApiKey: '',
                             );
-                            EmailService.instance.resetOverrides();
+EmailService.instance.resetOverrides();
                             if (!mounted) return;
                             Navigator.pop(context);
                           },
@@ -487,7 +487,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10)),
                           ),
-                          child: Text('Reset All',
+                          child: Text('Reset All' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(
                                   fontWeight: FontWeight.w600)),
                         ),
@@ -523,7 +523,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10)),
                           ),
-                          child: Text('Apply Changes',
+                          child: Text('Apply Changes' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(
                                   fontWeight: FontWeight.w700)),
                         ),

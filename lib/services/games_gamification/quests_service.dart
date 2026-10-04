@@ -126,7 +126,7 @@ class QuestsService extends ChangeNotifier {
           .take(5)
           .toList();
       await _saveDailyQuests(todayStr);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'AI quest generation failed: $e');
       _dailyQuests = _fallbackQuests();
       await _saveDailyQuests(DateTime.now().toIso8601String().split('T')[0]);
@@ -193,7 +193,7 @@ class QuestsService extends ChangeNotifier {
       final idx = list.indexWhere((q) => q.id == id);
       if (idx != -1 && !list[idx].isCompleted) {
         list[idx].isCompleted = true;
-        await AffectionService.instance.addPoints(list[idx].rewardPoints);
+        awaitAffectionService.instance.addPoints(list[idx].rewardPoints);
         if (list == _dailyQuests) {
           await _saveDailyQuests(
               DateTime.now().toIso8601String().split('T')[0]);

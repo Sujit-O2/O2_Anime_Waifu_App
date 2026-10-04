@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class WorkoutPlannerPage extends StatefulWidget {
@@ -45,7 +46,8 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('workout_planner'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('workout_planner'));
     _loadExercises();
   }
 
@@ -71,7 +73,7 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
               .map(int.tryParse)
               .whereType<int>(),
         );
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[WorkoutPlanner] Cache load failed: $e');
     }
   }
@@ -107,7 +109,7 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
         _loading = false;
       });
       await _saveCache();
-    } catch (_) {
+    } catch (_, st) {
       if (!mounted) return;
       setState(() => _loading = false);
     }
@@ -118,7 +120,7 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
   }
 
   Future<void> _toggleComplete(int index) async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() {
       if (_completed.contains(index)) {
         _completed.remove(index);
@@ -128,7 +130,7 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
     });
     await _saveCache();
     if (_completed.length == _exercises.length && _exercises.isNotEmpty) {
-      AffectionService.instance.addPoints(5);
+AffectionService.instance.addPoints(5);
       if (mounted) {
         showSuccessSnackbar(context, 'Workout complete. +5 affection XP.');
       }

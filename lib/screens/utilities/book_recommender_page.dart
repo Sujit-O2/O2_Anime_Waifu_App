@@ -9,6 +9,7 @@ import 'package:anime_waifu/services/anime_media/free_apis_service.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class BookRecommenderPage extends StatefulWidget {
   const BookRecommenderPage({super.key});
@@ -59,9 +60,9 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
     try {
       // Merge 3 free sources for max free-to-read coverage `lib/services/anime_media/free_apis_service.dart:309`
       final results = await Future.wait([
-        FreeApisService.instance.searchBooks(query, limit: 8),
-        FreeApisService.instance.searchGutenbergBooks(query, limit: 8),
-        FreeApisService.instance.searchGoogleBooks(query, limit: 8),
+FreeApisService.instance.searchBooks(query, limit: 8),
+FreeApisService.instance.searchGutenbergBooks(query, limit: 8),
+FreeApisService.instance.searchGoogleBooks(query, limit: 8),
       ]).timeout(const Duration(seconds: 8), onTimeout: () => [<Map<String, dynamic>>[], <Map<String, dynamic>>[], <Map<String, dynamic>>[]]);
       final merged = <Map<String, dynamic>>[...results[0], ...results[1], ...results[2]];
       // Deduplicate by title+author, keep first (OpenLibrary preferred for full read)
@@ -77,9 +78,9 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
       if (mounted) {
         setState(() => _books = deduped.take(20).toList());
         _fadeCtrl.forward();
-        AffectionService.instance.addPoints(1);
+AffectionService.instance.addPoints(1);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[BookRecommender] _searchBooks failed: $e');
       if (mounted) setState(() => _books = []);
     } finally {
@@ -229,7 +230,7 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
     final readLabel = book['readLabel']?.toString() ?? 'Read';
     final canRead = readUrl != null && readUrl.isNotEmpty;
     return GestureDetector(
-      onTap: () => HapticFeedback.selectionClick(),
+      onTap: () => HapticGate.run(HapticFeedback.selectionClick),
       child: GlassCard(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
@@ -343,11 +344,11 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
   void _openReader(Map<String, dynamic> book) {
     final url = book['readUrl']?.toString();
     if (url == null || url.isEmpty) {
-      HapticFeedback.lightImpact();
+      HapticGate.run(HapticFeedback.lightImpact);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No free copy found — try Gutenberg search', style: GoogleFonts.outfit()), backgroundColor: Colors.orangeAccent));
       return;
     }
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     Navigator.push(context, MaterialPageRoute(builder: (_) => BookReaderPage(readUrl: url, title: book['title']?.toString() ?? 'Reader', readLabel: book['readLabel']?.toString() ?? 'Reader')));
   }
 
@@ -367,7 +368,7 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
         Row(children: [
           Expanded(child: _sheetBtn(icon: Icons.menu_book_rounded, label: 'Read Now', color: Colors.amberAccent, onTap: () { Navigator.pop(ctx); _openReader(book); })),
           const SizedBox(width: 10),
-          Expanded(child: _sheetBtn(icon: Icons.search_rounded, label: 'Gutenberg', color: Colors.tealAccent, onTap: () async { Navigator.pop(ctx); final q = book['title']?.toString() ?? ''; final res = await FreeApisService.instance.searchGutenbergBooks(q, limit: 5); if (res.isNotEmpty && mounted) _openReader(res.first); })),
+          Expanded(child: _sheetBtn(icon: Icons.search_rounded, label: 'Gutenberg', color: Colors.tealAccent, onTap: () async { Navigator.pop(ctx); final q = book['title']?.toString() ?? ''; final res = awaitFreeApisService.instance.searchGutenbergBooks(q, limit: 5); if (res.isNotEmpty && mounted) _openReader(res.first); })),
         ]),
       ]),
     ));

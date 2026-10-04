@@ -25,7 +25,7 @@ import 'package:anime_waifu/services/utilities_core/proactive_engine_service.dar
 class MultiAgentBrainService {
   static final MultiAgentBrainService instance = MultiAgentBrainService._();
   MultiAgentBrainService._() {
-    _removeProactiveListener = ProactiveEngineService.instance.addListener(
+    _removeProactiveListener =ProactiveEngineService.instance.addListener(
       (msg, trigger) {
         // Proactive trigger received — could influence planning
       },
@@ -97,7 +97,7 @@ class MultiAgentBrainService {
 
       final prefs = PrefsCache.instance;
       await prefs.setString(_planKey, plan);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('MultiAgent', '_runPlanner save failed: $e');
     }
   }
@@ -144,7 +144,7 @@ class MultiAgentBrainService {
       // Auto-record confession milestones
       if (_anyKw(userMessage.toLowerCase(),
           ['i love you', 'i miss you', 'i like you', 'you mean', 'you matter'])) {
-        await MemoryTimelineService.instance.addEvent(
+        awaitMemoryTimelineService.instance.addEvent(
           type: TimelineEventType.confession,
           title: 'User said something meaningful',
           detail: userMessage.length > 80
@@ -155,18 +155,19 @@ class MultiAgentBrainService {
       }
 
       // Topic peaks
-      final threadTopics = ConversationThreadMemory.instance.allThreads;
+      final threadTopics = // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
+ConversationThreadMemory.instance.allThreads;
       if (threadTopics.containsKey(topic)) {
         final count = threadTopics[topic]!.messages.length;
         if (count == 10 || count == 25) {
-          await MemoryTimelineService.instance.addEvent(
+          awaitMemoryTimelineService.instance.addEvent(
             type: TimelineEventType.topicPeak,
             title: 'Deep conversation about "$topic" ($count messages)',
             emotionalWeight: 0.6,
           );
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('MultiAgent', '_runMemoryCurator failed: $e');
     }
   }
@@ -185,7 +186,8 @@ class MultiAgentBrainService {
   Future<void> _runCriticAgent(String aiReply, String personaName) async {
     // Store critique result for the next prompt cycle
     try {
-      final note = await PresenceMessageGenerator.instance.generate(
+      final note = await // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
+PresenceMessageGenerator.instance.generate(
         messageType: 'critic_note',
         personaName: personaName,
         context: {'aiReply': aiReply},
@@ -196,7 +198,7 @@ class MultiAgentBrainService {
         final prefs = PrefsCache.instance;
         await prefs.setString('mab_critic_note', note);
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('MultiAgent', '_runCriticAgent failed: $e');
     }
   }
@@ -217,7 +219,7 @@ class MultiAgentBrainService {
       } else {
         await pe.onUserInteracted();
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('MultiAgent', '_runMoodManager failed: $e');
     }
   }

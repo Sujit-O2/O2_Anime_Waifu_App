@@ -295,4 +295,191 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backOnline => 'Back online ✨';
+
+  @override
+  String get aiFeedbackThinking => 'Thinking…';
+
+  @override
+  String get aiFeedbackListening => 'Listening…';
+
+  @override
+  String get aiFeedbackGenerating => 'Generating…';
+
+  @override
+  String get aiFeedbackNoResults => 'No results — try a different search';
+
+  @override
+  String get aiFeedbackSearchHint => 'Try \"restaurant last Sunday\"';
+
+  @override
+  String get aiFeedbackShared => 'Shared';
+
+  @override
+  String get aiFeedbackDraftRestored => 'Draft restored';
+
+  @override
+  String get aiFeedbackLoadFailed => 'Something went wrong — pull to retry';
+
+  @override
+  String get gamesTitle => 'GAME ZONE';
+
+  @override
+  String get gamesArcadeMood => 'ARCADE MOOD';
+
+  @override
+  String get gamesHubTitle => 'Game Hub';
+
+  @override
+  String get gamesHubDesc =>
+      'Jump between reflex, puzzle, and quiz modes without losing the arcade vibe.';
+
+  @override
+  String get gamesCategories => 'GAME CATEGORIES';
+
+  @override
+  String get gamesSearchHint => 'Search games...';
+
+  @override
+  String get gamesSortLabel => 'Sort';
+
+  @override
+  String get gamesSortLevel => 'Highest level';
+
+  @override
+  String get gamesSortPlayed => 'Most played';
+
+  @override
+  String get gamesSortName => 'Name';
+
+  @override
+  String get gamesQuickPlay => 'Quick Play';
+
+  @override
+  String get gamesNew => 'NEW';
+
+  @override
+  String get gamesUpdated => 'UPDATED';
+
+  @override
+  String get gamesOffline => 'Offline';
+
+  @override
+  String get gamesLoadFailed => 'Couldn\'t load your stats';
+
+  @override
+  String get gamesCatAll => 'All';
+
+  @override
+  String get gamesCatPuzzle => 'Puzzle';
+
+  @override
+  String get gamesCatAction => 'Action';
+
+  @override
+  String get gamesCatQuiz => 'Quiz';
+
+  @override
+  String get gamesCatArcade => 'Arcade';
+
+  @override
+  String get adminHubTitle => 'Admin Hub';
+
+  @override
+  String get adminHubSubtitle => 'System control, monitoring, and integrations';
+
+  @override
+  String get adminHeaderBlurb =>
+      'Focused tools for operations, integrations, and system visibility.';
+
+  @override
+  String adminToolsCount(int count) {
+    return '$count tools';
+  }
+
+  @override
+  String get adminSearchHint => 'Search admin tools...';
+
+  @override
+  String get adminEmptyTitle => 'No tools found';
+
+  @override
+  String get adminEmptySubtitle =>
+      'Try a different search or pick another category.';
+
+  @override
+  String get adminClearSearch => 'Clear search';
+
+  @override
+  String get adminEmptyCategoryTitle => 'Nothing here yet';
+
+  @override
+  String get adminEmptyCategorySubtitle =>
+      'This category has no tools configured.';
+
+  @override
+  String adminConfirmTitle(String label) {
+    return 'Run \"$label\"?';
+  }
+
+  @override
+  String get adminConfirmBody =>
+      'This is a sensitive admin action. Do you want to continue?';
+
+  @override
+  String get adminSystemOk => 'System is running optimally';
+
+  @override
+  String get adminBackupInfo => 'Last backup: Today at 10:30 AM';
+
+  @override
+  String get adminCategoryUserManagement => '👤 User Management';
+
+  @override
+  String get adminCategoryUsersShort => 'Users';
+
+  @override
+  String get adminCategoryIntegrations => '🎮 Integrations';
+
+  @override
+  String get adminCategoryIntegrationsShort => 'Integrations';
+
+  @override
+  String get adminCategorySystem => '📊 System';
+
+  @override
+  String get adminCategorySystemShort => 'System';
+
+  @override
+  String get adminToolDashboardTitle => 'Admin Dashboard';
+
+  @override
+  String get adminToolDashboardSubtitle =>
+      'Moderation, analytics, feature flags';
+
+  @override
+  String get adminToolDiscordTitle => 'Discord Webhooks';
+
+  @override
+  String get adminToolDiscordSubtitle =>
+      'Event streaming & achievement sharing';
+
+  @override
+  String get adminToolSystemHealthTitle => 'System Health';
+
+  @override
+  String get adminToolSystemHealthSubtitle =>
+      'Monitor app performance & health';
+
+  @override
+  String get adminToolBackupTitle => 'Backup & Restore';
+
+  @override
+  String get adminToolBackupSubtitle => 'Cloud settings sync & backup';
+
+  @override
+  String get adminToolSystemLogsTitle => 'Live System Logs';
+
+  @override
+  String get adminToolSystemLogsSubtitle =>
+      'Real-time logs & diagnostic stream';
 }

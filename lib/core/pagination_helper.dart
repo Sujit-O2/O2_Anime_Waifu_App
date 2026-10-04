@@ -152,12 +152,12 @@ class PaginationHelper<T> {
         try {
           final item = converter(snapshot.docs[i]);
           _currentPage.add(item);
-        } on FormatException catch (e) {
+        } on FormatException catch (e, st) {
           AppLogger.warn('Pagination', 'Skipping doc with bad format: $e');
-          if (kDebugMode) AppLogger.debug('Auto', '⚠️ Error converting document: $e');
-        } catch (e) {
+          if (kDebugMode) AppLogger.debug('Auto', '⚠️ Error converting document: $e\n$st');
+        } catch (e, st) {
           AppLogger.warn('Pagination', 'Skipping doc convert failed: $e');
-          if (kDebugMode) AppLogger.debug('Auto', '⚠️ Error converting document: $e');
+          if (kDebugMode) AppLogger.debug('Auto', '⚠️ Error converting document: $e\n$st');
         }
       }
 

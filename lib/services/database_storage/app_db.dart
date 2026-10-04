@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/core/db_clock.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -13,13 +14,18 @@ import 'package:path/path.dart';
 ///
 /// Usage:
 ///   // Read
-///   final val = await AppDB.instance.get('habit_water_count', defaultValue: '0');
+///   final val = await // TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.get('habit_water_count', defaultValue: '0');
 ///   // Write
-///   await AppDB.instance.set('habit_water_count', '5');
+///   await // TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.set('habit_water_count', '5');
 ///   // Feature stats
-///   await AppDB.instance.recordUsage('pomodoro');
-///   final stats = await AppDB.instance.featureStats('pomodoro');
-///   await AppDB.instance.saveFeatureStats('quiz', level: 3, bestScore: 120, totalPlayed: 10);
+///   await // TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('pomodoro');
+///   final stats = await // TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.featureStats('pomodoro');
+///   await // TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.saveFeatureStats('quiz', level: 3, bestScore: 120, totalPlayed: 10);
 class AppDB {
   AppDB._();
   static final AppDB instance = AppDB._();
@@ -79,7 +85,7 @@ class AppDB {
 
   Future<List<dynamic>> getList(String key) async {
     final v = await get(key, defaultValue: '[]');
-    try { return jsonDecode(v!) as List; } catch (e) {
+    try { return jsonDecode(v!) as List; } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AppDB] getList decode failed: $e');
       return [];
     }
@@ -87,7 +93,7 @@ class AppDB {
 
   Future<Map<String, dynamic>> getMap(String key) async {
     final v = await get(key, defaultValue: '{}');
-    try { return jsonDecode(v!) as Map<String, dynamic>; } catch (e) {
+    try { return jsonDecode(v!) as Map<String, dynamic>; } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AppDB] getMap decode failed: $e');
       return {};
     }
@@ -135,7 +141,7 @@ class AppDB {
     final row = Map<String, dynamic>.from(rows.first);
     try {
       row['extraJson'] = jsonDecode(row['extraJson'] as String? ?? '{}');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AppDB] featureStats extraJson decode failed: $e');
       row['extraJson'] = <String, dynamic>{};
     }
@@ -155,7 +161,7 @@ class AppDB {
     await db.insert('feature_stats', {
       'featureId': featureId,
       'usageCount': (current['usageCount'] as int? ?? 0),
-      'lastUsed': DateTime.now().millisecondsSinceEpoch,
+      'lastUsed': DbClock.nowMsUtc(),
       'streakDays': streakDays ?? (current['streakDays'] as int? ?? 0),
       'bestScore': bestScore ?? (current['bestScore'] as int? ?? 0),
       'level': level ?? (current['level'] as int? ?? 1),
@@ -167,8 +173,8 @@ class AppDB {
   /// Call on every screen open — increments usageCount, updates lastUsed, updates streak atomically.
   Future<void> recordUsage(String featureId) async {
     final db = await _database;
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final today = DateTime.now();
+    final now = DbClock.nowMsUtc();
+    final today = DbClock.nowUtc();
 
     await db.rawInsert('''
       INSERT INTO feature_stats (featureId, usageCount, lastUsed, streakDays, bestScore, level, totalPlayed, extraJson)
@@ -206,7 +212,7 @@ class AppDB {
     final rows = await db.query('feature_stats', orderBy: 'usageCount DESC');
     return rows.map((r) {
       final m = Map<String, dynamic>.from(r);
-      try { m['extraJson'] = jsonDecode(m['extraJson'] as String? ?? '{}'); } catch (e) {
+      try { m['extraJson'] = jsonDecode(m['extraJson'] as String? ?? '{}'); } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[AppDB] allFeatureStats extraJson decode failed: $e');
       }
       return m;
@@ -216,5 +222,42 @@ class AppDB {
   Future<void> resetFeature(String featureId) async {
     final db = await _database;
     await db.delete('feature_stats', where: 'featureId = ?', whereArgs: [featureId]);
+  }
+
+  /// AL44: one-line DB health snapshot for the QA tools menu.
+  Future<String> debugSummary() async {
+    try {
+      final db = await _database;
+      final kvRows = await db.rawQuery('SELECT COUNT(*) AS c FROM kv');
+      final statRows = await db.rawQuery('SELECT COUNT(*) AS c FROM feature_stats');
+      final kv = (kvRows.first['c'] as int?) ?? 0;
+      final stats = (statRows.first['c'] as int?) ?? 0;
+      return 'kv=$kv rows, feature_stats=$stats rows';
+    } catch (e, st) {
+      AppLogger.warn('AppDB', 'debugSummary failed: $e', e, st);
+      return 'unavailable ($e)';
+    }
+  }
+
+  /// AL44: wipes ephemeral QA rows (usage counters), never identity data.
+  Future<void> clearEphemeral() async {
+    try {
+      final db = await _database;
+      await db.delete('feature_stats');
+    } catch (e, st) {
+      AppLogger.warn('AppDB', 'clearEphemeral failed: $e', e, st);
+    }
+  }
+
+  /// AN4: full local wipe for logout — clears `kv` + `feature_stats` in one
+  /// step of the [UserDataWipeService] single loop. Never throws.
+  Future<void> clearAll() async {
+    try {
+      final db = await _database;
+      await db.delete('kv');
+      await db.delete('feature_stats');
+    } catch (e, st) {
+      AppLogger.warn('AppDB', 'clearAll failed: $e', e, st);
+    }
   }
 }

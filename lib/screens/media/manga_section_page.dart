@@ -15,6 +15,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'manga_detail_page.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 /// Real MangaDex Genre UUIDs — no more fake IDs
@@ -166,7 +167,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('manga_section'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('manga_section'));
     _pulseCtrl =
         AnimationController(vsync: this, duration: const Duration(seconds: 2))
           ..repeat(reverse: true);
@@ -251,7 +253,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
     List<MangaItem> results = <MangaItem>[];
     try {
       results = await MangaService.getTrending(limit: _pageSize, offset: 0);
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error in manga_section_page.dart', error: e, stackTrace: st);
       if (kDebugMode) AppLogger.debug('Auto', '[MangaSection] _loadTrending failed: $e');
       results = <MangaItem>[];
     }
@@ -271,7 +274,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
     List<MangaItem> results = <MangaItem>[];
     try {
       results = await MangaService.getTrending(limit: _pageSize, offset: _trendingOffset);
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error in manga_section_page.dart', error: e, stackTrace: st);
       if (kDebugMode) AppLogger.debug('Auto', '[MangaSection] _loadMoreTrending failed: $e');
       results = <MangaItem>[];
     }
@@ -305,7 +309,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
     List<MangaItem> results = <MangaItem>[];
     try {
       results = await MangaService.searchManga(val, limit: _pageSize);
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error in manga_section_page.dart', error: e, stackTrace: st);
       if (kDebugMode) AppLogger.debug('Auto', '[MangaSection] _performSearch failed: $e');
       results = <MangaItem>[];
     }
@@ -334,7 +339,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
     List<MangaItem> results = <MangaItem>[];
     try {
       results = await MangaService.getByTag(id, limit: _pageSize);
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error in manga_section_page.dart', error: e, stackTrace: st);
       if (kDebugMode) AppLogger.debug('Auto', '[MangaSection] _selectGenre failed: $e');
       results = <MangaItem>[];
     }
@@ -357,7 +363,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
 
   Future<void> _switchSource(MangaSource src) async {
     if (MangaService.currentSource == src) return;
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     MangaService.currentSource = src;
     _searchCtrl.clear();
     _clearGenre();
@@ -401,7 +407,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
 
   Future<void> _toggleFavorite(MangaItem manga) async {
     final isFavorite = _favoriteIds.contains(manga.id);
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     if (isFavorite) {
       await WatchlistService.removeManga(manga.id);
       if (!mounted) {
@@ -561,12 +567,14 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Manga Library',
+                              Text(// TODO(i18n):
+'Manga Library',
                                   style: GoogleFonts.outfit(
                                       color: theme.colorScheme.onSurface,
                                       fontSize: 18,
                                       fontWeight: FontWeight.w800)),
-                              Text('${MangaService.sourceName} • Switch sources below',
+                              Text(// TODO(i18n):
+'${MangaService.sourceName} • Switch sources below',
                                   style: GoogleFonts.outfit(
                                       color: tokens.textSoft,
                                       fontSize: 12,
@@ -592,7 +600,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                             width: 1,
                           ),
                         ),
-                        child: Text('${_favoriteIds.length}',
+                        child: Text(// TODO(i18n):
+'${_favoriteIds.length}',
                             style: GoogleFonts.outfit(
                                 color: Colors.deepPurpleAccent,
                                 fontSize: 14,
@@ -667,7 +676,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  '${_activeItems.length} visible  ·  ${_favoriteIds.length} saved  ·  ${_genres.length} genres',
+                                  // TODO(i18n):
+'${_activeItems.length} visible  ·  ${_favoriteIds.length} saved  ·  ${_genres.length} genres',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.outfit(
@@ -695,7 +705,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '${_activeItems.length}',
+                                  // TODO(i18n):
+'${_activeItems.length}',
                                   style: GoogleFonts.outfit(
                                     color: Colors.white,
                                     fontSize: _isUltraCompactScreen ? 13 : 14,
@@ -729,7 +740,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Shelf mood',
+                      // TODO(i18n):
+'Shelf mood',
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 12,
@@ -751,7 +763,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Save favorites, switch sources, and keep your next chapter close.',
+                      // TODO(i18n):
+'Save favorites, switch sources, and keep your next chapter close.',
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.60),
                         fontSize: 12,
@@ -776,7 +789,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${_activeItems.length}',
+                      // TODO(i18n):
+'${_activeItems.length}',
                       style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 20,
@@ -784,7 +798,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                       ),
                     ),
                     Text(
-                      'Visible',
+                      // TODO(i18n):
+'Visible',
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.54),
                         fontSize: 11,
@@ -856,7 +871,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
       MangaSource.luminous
     ];
 
-    final adultMode = PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
+    final adultMode = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
     final List<MangaSource> adult = adultMode
         ? MangaSource.values.where((s) => !standard.contains(s)).toList()
         : <MangaSource>[];
@@ -869,7 +885,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Text('MANGA SOURCES',
+            child: Text(// TODO(i18n):
+'MANGA SOURCES',
                 style: GoogleFonts.outfit(
                     color: tokens.textSoft,
                     fontSize: 12,
@@ -889,7 +906,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('📚 STANDARD',
+                      Text(// TODO(i18n):
+'📚 STANDARD',
                           style: GoogleFonts.outfit(
                               color: tokens.textMuted,
                               fontSize: 10,
@@ -918,7 +936,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('🔞 ADULT',
+                        Text(// TODO(i18n):
+'🔞 ADULT',
                             style: GoogleFonts.outfit(
                                 color: tokens.textMuted,
                                 fontSize: 10,
@@ -1016,7 +1035,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
         style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 15),
         cursorColor: Colors.deepPurpleAccent,
         decoration: InputDecoration(
-          hintText: 'Search manga...',
+          hintText: // TODO(i18n):
+'Search manga...',
           hintStyle: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14),
           prefixIcon: const Icon(Icons.search_rounded, color: Colors.deepPurpleAccent, size: 22),
           suffixIcon: _searchQuery.isNotEmpty
@@ -1094,7 +1114,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                'All',
+                // TODO(i18n):
+'All',
                 style: GoogleFonts.outfit(
                   color:
                       _selectedGenreId == null ? Colors.white : Colors.white.withValues(alpha: 0.7),
@@ -1220,7 +1241,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                       onPressed: _loadMoreTrending,
                       icon: Icon(Icons.expand_more_rounded,
                           color: Colors.white.withValues(alpha: 0.54)),
-                      label: Text('Load More',
+                      label: Text(// TODO(i18n):
+'Load More',
                           style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
                     ),
             ),
@@ -1276,7 +1298,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                         color: tokens.glowColor,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Text('18+',
+                      child: Text(// TODO(i18n):
+'18+',
                           style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 8,

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +8,7 @@ import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// UpcomingEventsWidget — Countdown to next calendar event with animated timeline.
 ///
@@ -54,7 +56,8 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
         return;
       }
 
-      final events = await AndroidBridge.instance.getTodayEvents();
+      final events = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getTodayEvents();
       if (mounted) {
         // Filter to upcoming only
         final now = DateTime.now();
@@ -68,7 +71,7 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
           _isLoading = false;
         });
       }
-    } catch (_) {
+    } catch (_, st) {
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -155,7 +158,7 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
           else if (_permissionDenied)
             GestureDetector(
               onTap: () async {
-                HapticFeedback.lightImpact();
+                HapticGate.run(HapticFeedback.lightImpact);
                 final s = await Permission.calendarFullAccess.request();
                 if (s.isPermanentlyDenied) {
                   await openAppSettings();

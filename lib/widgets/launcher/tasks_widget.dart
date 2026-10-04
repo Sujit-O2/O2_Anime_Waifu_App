@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// TasksWidget — a lightweight to-do checklist on the home screen.
 ///
@@ -51,7 +52,8 @@ class _TasksWidgetState extends State<TasksWidget> {
   }
 
   void _load() {
-    final raw = PrefsCache.instance.getString(_kTasks);
+    final raw = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString(_kTasks);
     if (raw == null || raw.isEmpty) return;
     try {
       final list = (jsonDecode(raw) as List)
@@ -67,9 +69,10 @@ class _TasksWidgetState extends State<TasksWidget> {
 
   void _save() {
     try {
-      PrefsCache.instance.setString(
+      // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString(
           _kTasks, jsonEncode(_tasks.map((t) => t.toMap()).toList()));
-    } catch (_) {
+    } catch (_, st) {
       // Non-fatal: persistence failed, in-memory list still works.
     }
   }
@@ -83,19 +86,19 @@ class _TasksWidgetState extends State<TasksWidget> {
       _adding = false;
     });
     _save();
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
   }
 
   void _toggle(int i) {
     setState(() => _tasks[i].done = !_tasks[i].done);
     _save();
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
   }
 
   void _remove(int i) {
     setState(() => _tasks.removeAt(i));
     _save();
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
   }
 
   int get _doneCount => _tasks.where((t) => t.done).length;
@@ -132,7 +135,7 @@ class _TasksWidgetState extends State<TasksWidget> {
               GestureDetector(
                 onTap: () {
                   setState(() => _adding = !_adding);
-                  HapticFeedback.lightImpact();
+                  HapticGate.run(HapticFeedback.lightImpact);
                 },
                 child: Icon(
                   _adding ? Icons.close_rounded : Icons.add_rounded,

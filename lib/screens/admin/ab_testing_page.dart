@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/utilities_core/ab_testing_framework.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class ABTestingPage extends StatefulWidget {
   const ABTestingPage({super.key});
@@ -41,7 +42,8 @@ class _ABTestingPageState extends State<ABTestingPage> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Text('A/B Testing', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        title: // TODO(i18n): A/B Testing
+Text('A/B Testing', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
         actions: [
           IconButton(
             icon: const Icon(Icons.add_rounded),
@@ -61,7 +63,8 @@ class _ABTestingPageState extends State<ABTestingPage> {
                   if (_tests.isEmpty)
                     _buildEmptyState()
                   else ...[
-                    Text('Active Tests', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+                    // TODO(i18n): Active Tests
+Text('Active Tests', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
                     const SizedBox(height: 8),
                     ..._tests.map((t) => _buildTestCard(t)),
                   ],
@@ -112,9 +115,11 @@ class _ABTestingPageState extends State<ABTestingPage> {
           children: [
             Icon(Icons.science_outlined, size: 48, color: Colors.white.withValues(alpha: 0.24)),
             const SizedBox(height: 8),
-            Text('No active tests', style: GoogleFonts.outfit(fontSize: 14, color: Colors.white.withValues(alpha: 0.38))),
+            // TODO(i18n): No active tests
+Text('No active tests', style: GoogleFonts.outfit(fontSize: 14, color: Colors.white.withValues(alpha: 0.38))),
             const SizedBox(height: 4),
-            Text('Tap + to create one', style: GoogleFonts.outfit(fontSize: 11, color: Colors.white.withValues(alpha: 0.24))),
+            // TODO(i18n): Tap + to create one
+Text('Tap + to create one', style: GoogleFonts.outfit(fontSize: 11, color: Colors.white.withValues(alpha: 0.24))),
           ],
         ),
       ),
@@ -156,9 +161,11 @@ class _ABTestingPageState extends State<ABTestingPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Variant A ($pctA%)', style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.54))),
+                    // TODO(i18n): Variant A ($pctA%)
+Text('Variant A ($pctA%)', style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.54))),
                     const SizedBox(height: 2),
-                    Text('${t.participantsA} users', style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.white)),
+                    // TODO(i18n): ${t.participantsA} users
+Text('${t.participantsA} users', style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.white)),
                   ],
                 ),
               ),
@@ -166,9 +173,11 @@ class _ABTestingPageState extends State<ABTestingPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Variant B (${100 - int.parse(pctA)}%)', style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.54))),
+                    // TODO(i18n): Variant B (${100 - int.parse(pctA)}%)
+Text('Variant B (${100 - int.parse(pctA)}%)', style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.54))),
                     const SizedBox(height: 2),
-                    Text('${t.participantsB} users', style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.white)),
+                    // TODO(i18n): ${t.participantsB} users
+Text('${t.participantsB} users', style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.white)),
                   ],
                 ),
               ),
@@ -215,7 +224,8 @@ class _ABTestingPageState extends State<ABTestingPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Create A/B Test', style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+            // TODO(i18n): Create A/B Test
+Text('Create A/B Test', style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
             const SizedBox(height: 16),
             TextField(
               controller: nameCtrl,
@@ -255,7 +265,7 @@ class _ABTestingPageState extends State<ABTestingPage> {
                   splitPercentage: 0.5,
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
-                HapticFeedback.heavyImpact();
+                HapticGate.run(HapticFeedback.heavyImpact);
                 await _load();
               },
               child: Container(
@@ -266,7 +276,8 @@ class _ABTestingPageState extends State<ABTestingPage> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
-                  child: Text('Create Test', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                  child: // TODO(i18n): Create Test
+Text('Create Test', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),
               ),
             ),

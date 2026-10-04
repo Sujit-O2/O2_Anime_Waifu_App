@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'dart:ui';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// VoiceActivationWidget — Voice command trigger with animated sound visualization.
 ///
@@ -155,12 +156,12 @@ class _VoiceActivationWidgetState extends State<VoiceActivationWidget>
   }
 
   void _handleTap() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     widget.onToggleListening?.call();
   }
 
   void _handleLongPress() {
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     widget.onLongPress?.call();
   }
 }

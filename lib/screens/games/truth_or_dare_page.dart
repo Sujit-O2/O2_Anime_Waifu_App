@@ -82,7 +82,7 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
           _loading = false;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[TruthOrDare] _load failed: $e');
       if (mounted) {
         setState(() => _loading = false);

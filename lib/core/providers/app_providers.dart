@@ -46,7 +46,8 @@ class _AppBootstrapState extends State<_AppBootstrap> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       setState(() {
         _initializationFuture = _initializeProviders();
@@ -94,7 +95,7 @@ class _AppBootstrapState extends State<_AppBootstrap> {
           }
           await prefs.setBool(migratedKey, true);
         }
-      } catch (e) {
+      } catch (e, st) {
         AppLogger.warn('AppBootstrap', 'Waifu reskin migration skipped: $e');
       }
     } on TimeoutException catch (e, st) {

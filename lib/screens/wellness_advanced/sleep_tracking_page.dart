@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class SleepTrackingPage extends StatefulWidget {
   const SleepTrackingPage({super.key});
@@ -29,7 +30,7 @@ class _SleepTrackingPageState extends State<SleepTrackingPage> {
   }
 
   Future<void> _toggle() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     if (_service.isTracking) {
       await _service.stopSleepTracking(sleepQuality: _quality);
       if (mounted) showSuccessSnackbar(context, 'Sleep session saved');

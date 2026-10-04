@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class FocusModePage extends StatefulWidget {
   const FocusModePage({super.key});
@@ -99,7 +100,7 @@ class _FocusModePageState extends State<FocusModePage>
   }
 
   void _startTimer() {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     if (!mounted) return;
     setState(() {
       _isRunning = true;
@@ -112,7 +113,7 @@ class _FocusModePageState extends State<FocusModePage>
   }
 
   void _pauseTimer() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     _timerController.stop();
     if (!mounted) return;
     setState(() {
@@ -125,7 +126,7 @@ class _FocusModePageState extends State<FocusModePage>
   }
 
   void _resetTimer() {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     _timerController.reset();
     if (!mounted) return;
     setState(() {
@@ -135,7 +136,7 @@ class _FocusModePageState extends State<FocusModePage>
   }
 
   void _completeSession() {
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     if (!mounted) return;
     setState(() {
       _isRunning = false;
@@ -302,7 +303,7 @@ class _FocusModePageState extends State<FocusModePage>
                     behavior: HitTestBehavior.translucent,
                     onTap: () {
                       if (_isRunning) return;
-                      HapticFeedback.lightImpact();
+                      HapticGate.run(HapticFeedback.lightImpact);
                       if (!mounted) return;
                       setState(() {
                         _selectedMode = mode;
@@ -363,7 +364,7 @@ class _FocusModePageState extends State<FocusModePage>
                   final isSelected = _selectedMinutes == mins;
                   return GestureDetector(
                     onTap: () {
-                      HapticFeedback.lightImpact();
+                      HapticGate.run(HapticFeedback.lightImpact);
                       if (!mounted) return;
                       setState(() {
                         _selectedMinutes = mins;

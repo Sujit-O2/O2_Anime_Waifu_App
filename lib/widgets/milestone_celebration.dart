@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Overlay widget that shows confetti + waifu message when a milestone is hit.
 /// Usage: wrap your root widget in a Stack and add MilestoneCelebrationOverlay
@@ -42,7 +43,7 @@ class MilestoneCelebration {
 
   /// Show a fullscreen celebration dialog for a milestone.
   static void show(BuildContext context, int milestone) {
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     final msg =
         _messages[milestone] ?? '$milestone points! Amazing, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}! 💕';
     showDialog(

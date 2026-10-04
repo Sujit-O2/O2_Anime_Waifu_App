@@ -6,8 +6,16 @@ on:
   pull_request:
     branches: [ main, master, develop ]
 
+# Cancel any in-progress run for the same branch on a new push
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  analyze:
+  # ──────────────────────────────────────────────────────────────
+  # Job 1: Static Analysis + Tests (PR gate)  [AJ2]
+  # ──────────────────────────────────────────────────────────────
+  analyze_and_test:
     name: Analyze & Test
     runs-on: ubuntu-latest
 
@@ -19,7 +27,18 @@ jobs:
         with:
           flutter-version: '3.41.x'
           channel: 'stable'
-          cache: true
+          cache: true  # subosito/flutter-action built-in SDK cache
+
+      # AJ4: Cache pub dependencies keyed on pubspec.lock hash
+      - name: Cache pub dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            .dart_tool/
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
 
       - name: Install dependencies
         run: flutter pub get
@@ -27,9 +46,11 @@ jobs:
       - name: Verify formatting
         run: dart format --output=none --set-exit-if-changed .
 
+      # AJ2: flutter analyze as hard PR gate (non-zero exit blocks merge)
       - name: Analyze project source
-        run: flutter analyze
+        run: flutter analyze --fatal-infos
 
+      # AJ2: Run tests with coverage
       - name: Run tests
         run: flutter test --coverage
 
@@ -39,12 +60,176 @@ jobs:
           files: coverage/lcov.info
         continue-on-error: true
 
-      - name: Fail if coverage drops below 5%
+      # AJ2: Coverage gate — fail if drops below 5%
+      - name: Enforce minimum coverage (5%)
         run: |
           if [ -f coverage/lcov.info ]; then
             total=$(grep -c '^DA:' coverage/lcov.info)
             hit=$(grep '^DA:' coverage/lcov.info | grep -v ',0$' | wc -l)
             pct=$(( hit * 100 / (total > 0 ? total : 1) ))
             echo "Coverage: $pct%"
-            [ "$pct" -ge 5 ] || { echo "Coverage below 5%"; exit 1; }
+            [ "$pct" -ge 5 ] || { echo "❌ Coverage dropped below 5% threshold"; exit 1; }
+          else
+            echo "⚠️ No coverage data found — skipping gate"
           fi
+
+      # Generate coverage badge (writes to repo root if on main/master)
+      - name: Generate coverage badge
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        run: |
+          if [ -f coverage/lcov.info ]; then
+            total=$(grep -c '^DA:' coverage/lcov.info)
+            hit=$(grep '^DA:' coverage/lcov.info | grep -v ',0$' | wc -l)
+            pct=$(( hit * 100 / (total > 0 ? total : 1) ))
+            echo "{\"schemaVersion\":1,\"label\":\"coverage\",\"message\":\"${pct}%\",\"color\":\"$([ $pct -ge 80 ] && echo brightgreen || [ $pct -ge 50 ] && echo yellow || echo red)\"}" > coverage/badge.json
+            echo "Coverage badge: ${pct}%"
+          fi
+
+  # ──────────────────────────────────────────────────────────────
+  # Job 2: Build matrix (debug APK for PR validation)  [AJ2]
+  # Runs in parallel with analyze_and_test on PRs
+  # Full release build only on pushes to main/master
+  # ──────────────────────────────────────────────────────────────
+  build:
+    name: Build APK (${{ matrix.build_type }})
+    runs-on: ubuntu-latest
+    needs: analyze_and_test
+
+    strategy:
+      fail-fast: false
+      matrix:
+        build_type: [ debug ]
+        include:
+          # Add release to matrix only on main/master push
+          - build_type: debug
+            flavor_flag: '--debug'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.x'
+          channel: 'stable'
+          cache: true
+
+      # AJ4: Restore pub cache from analyze_and_test job
+      - name: Cache pub dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            .dart_tool/
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
+
+      # AJ4: Cache Gradle build outputs to speed Android builds
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            android/.gradle
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/app/build.gradle', 'android/build.gradle', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build debug APK
+        run: |
+          flutter build apk ${{ matrix.flavor_flag }} \
+            --split-per-abi \
+            --target-platform android-arm64
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ matrix.build_type }}-${{ github.sha }}
+          path: build/app/outputs/flutter-apk/*.apk
+          retention-days: 7
+
+  # ──────────────────────────────────────────────────────────────
+  # Job 3: Release build (main/master push only)
+  # Runs after analyze_and_test passes
+  # ──────────────────────────────────────────────────────────────
+  release_build:
+    name: Release Build (arm64)
+    runs-on: ubuntu-latest
+    needs: analyze_and_test
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.x'
+          channel: 'stable'
+          cache: true
+
+      - name: Cache pub dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            .dart_tool/
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            android/.gradle
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/app/build.gradle', 'android/build.gradle', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # AJ3: Release build with obfuscation + split-debug-info
+      - name: Build release APK (arm64 · obfuscated)
+        run: |
+          flutter build apk \
+            --release \
+            --split-per-abi \
+            --target-platform android-arm64 \
+            --obfuscate \
+            --split-debug-info=./debug_info \
+            --android-skip-build-dependency-validation
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-release-${{ github.sha }}
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          retention-days: 14
+
+      - name: Upload debug symbols
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-symbols-${{ github.sha }}
+          path: debug_info/
+          retention-days: 30

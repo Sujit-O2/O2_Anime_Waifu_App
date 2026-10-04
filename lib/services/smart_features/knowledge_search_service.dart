@@ -46,7 +46,7 @@ class KnowledgeSearchService {
 
       await prefs.setString(_indexKey, jsonEncode(index));
       if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Indexed: $title from $source');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Index error: $e');
     }
   }
@@ -104,7 +104,7 @@ class KnowledgeSearchService {
       await _saveRecentSearch(query);
 
       return combined.take(50).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Search error: $e');
       return [];
     }
@@ -202,7 +202,7 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
 
         return results;
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] AI search error: $e');
     }
 
@@ -216,7 +216,7 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
       if (raw == null || raw.isEmpty) return [];
       final decoded = jsonDecode(raw) as List;
       return decoded.map((e) => e as String).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Recent searches error: $e');
       return [];
     }
@@ -241,7 +241,7 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
       }
 
       await prefs.setString(_recentSearchesKey, jsonEncode(recent));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Save recent error: $e');
     }
   }
@@ -251,7 +251,7 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
       final prefs = PrefsCache.instance;
       await prefs.remove(_indexKey);
       if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Index cleared');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Clear error: $e');
     }
   }
@@ -274,7 +274,7 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
       }
 
       return {'total': index.length, 'sources': sources};
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Stats error: $e');
       return {'total': 0, 'sources': <String, int>{}};
     }
@@ -301,7 +301,7 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
         matchedKeywords: [],
         summary: _generateSnippet(e['content'] as String, []),
       )).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Get all error: $e');
       return [];
     }

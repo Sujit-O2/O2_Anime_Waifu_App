@@ -64,7 +64,8 @@ class SimulatedLifeLoop with WidgetsBindingObserver {
     _driftTimer = Timer.periodic(const Duration(minutes: 30), (_) => _recalcState());
     // Ensure dispose is eventually triggered via app lifecycle (#146)
     if (!_isObserving) {
-      WidgetsBinding.instance.addObserver(this);
+      // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addObserver(this);
       _isObserving = true;
     }
   }
@@ -74,7 +75,8 @@ class SimulatedLifeLoop with WidgetsBindingObserver {
     _driftTimer = null;
     if (_isObserving) {
       try {
-        WidgetsBinding.instance.removeObserver(this);
+        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.removeObserver(this);
       } catch (e, st) { AppLogger.warn('SimulatedLifeLoop', 'Caught: $e', e, st); }
       _isObserving = false;
     }

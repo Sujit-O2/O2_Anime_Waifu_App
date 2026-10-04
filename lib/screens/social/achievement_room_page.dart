@@ -250,7 +250,8 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('achievement_room'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('achievement_room'));
     _shimmerController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
@@ -297,13 +298,14 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
     // Challenges: try AppDB daily quests + fallback key scan
     int challengesDone = 0;
     try {
-      final allStats = await AppDB.instance.allFeatureStats();
+      final allStats = await // TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.allFeatureStats();
       final entry = allStats.firstWhere((e) => e['featureId'] == 'daily_challenge', orElse: () => <String, dynamic>{});
       final raw = entry['totalPlayed'] ?? (entry['extraJson'] as Map?)?['totalPlayed'];
       challengesDone = raw is int ? raw : int.tryParse(raw?.toString() ?? '') ?? 0;
       if (challengesDone == 0) challengesDone = _countChallenges(prefs);
-    } catch (_) {
-      challengesDone = _countChallenges(prefs);
+    } catch (e, st) {
+      AppLogger.error('Error in lib/screens/social/achievement_room_page.dart', error: e, stackTrace: st);challengesDone = _countChallenges(prefs);
     }
 
     if (!mounted) return;

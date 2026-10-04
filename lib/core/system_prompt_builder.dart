@@ -37,19 +37,20 @@ class SystemPromptBuilder {
     // 2. Check if it's a CustomPersona
     else {
       try {
-        final saved = PrefsCache.instance.getString(PrefsKeys.customPersonasList);
+        final saved = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString(PrefsKeys.customPersonasList);
         if (saved != null) {
-          final List<dynamic> decoded = json.decode(saved);
-          final personas = decoded.map((e) => CustomPersona.fromMap(e)).toList();
+          final decoded = json.decode(saved) as List;
+          final personas = decoded.map((e) => CustomPersona.fromMap(e as Map<String, dynamic>)).toList();
           final custom = personas.where((p) => p.id == selectedPersona).firstOrNull;
           if (custom != null) {
             personaBase = 'You are ${custom.name}, my ${custom.relationship}. Your gender is ${custom.gender}. Your core personality traits are: ${custom.traits.join(", ")}. ${custom.backstory} Always stay in character. Never break the fourth wall. 10-20 words.';
           }
         }
-      } on FormatException catch (e) {
-        AppLogger.warn('SystemPrompt', 'Failed to parse custom personas: $e');
-      } catch (e) {
-        AppLogger.warn('SystemPrompt', 'Failed to load custom personas: $e');
+      } on FormatException catch (e, st) {
+        AppLogger.error('SystemPrompt.build: Failed to parse custom personas', error: e, stackTrace: st);
+      } catch (e, st) {
+        AppLogger.error('SystemPrompt.build: Failed to load custom personas', error: e, stackTrace: st);
       }
     }
 
@@ -81,8 +82,8 @@ class SystemPromptBuilder {
 
     final effectiveUserProfileBlock = userProfileBlock ??
         userInfoBlock ??
-        UserProfileService.instance.buildSystemPromptBlock();
-    final effectiveEmail = userEmail ?? email ?? UserProfileService.instance.email;
+UserProfileService.instance.buildSystemPromptBlock();
+    final effectiveEmail = userEmail ?? email ??UserProfileService.instance.email;
 
     final baseSystemPrompt = '''
 $personaBase

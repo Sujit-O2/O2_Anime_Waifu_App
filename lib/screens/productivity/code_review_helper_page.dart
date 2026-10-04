@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/productivity/code_review_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class CodeReviewHelperPage extends StatefulWidget {
   const CodeReviewHelperPage({super.key});
@@ -24,7 +25,8 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('code_review'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('code_review'));
     unawaited(_service.initialize());
     _langCtrl.text = 'dart';
   }
@@ -38,7 +40,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
 
   Future<void> _analyze() async {
     if (_codeCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() {
       _analyzing = true;
       _result = null;
@@ -92,7 +94,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
               color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('💻 Code Review',
+        title: Text(/* TODO(i18n) */ '💻 Code Review',
             style: GoogleFonts.outfit(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -123,7 +125,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
               Row(children: [
                 const Icon(Icons.code_rounded, color: _accent, size: 20),
                 const SizedBox(width: 10),
-                Text('Analyze Code',
+                Text(/* TODO(i18n) */ 'Analyze Code',
                     style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
@@ -140,7 +142,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                   final sel = _langCtrl.text.toLowerCase() == lang;
                   return GestureDetector(
                     onTap: () {
-                      HapticFeedback.selectionClick();
+                      HapticGate.run(HapticFeedback.selectionClick);
                       setState(() => _langCtrl.text = lang);
                     },
                     child: AnimatedContainer(
@@ -285,7 +287,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                   const Icon(Icons.summarize_rounded,
                       color: _accent, size: 18),
                   const SizedBox(width: 10),
-                  Text('Review Summary',
+                  Text(/* TODO(i18n) */ 'Review Summary',
                       style: GoogleFonts.outfit(
                           color: _accent,
                           fontWeight: FontWeight.w700,
@@ -335,7 +337,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                   const Icon(Icons.tips_and_updates_rounded,
                       color: Colors.amberAccent, size: 18),
                   const SizedBox(width: 10),
-                  Text('Recommendations',
+                  Text(/* TODO(i18n) */ 'Recommendations',
                       style: GoogleFonts.outfit(
                           color: Colors.amberAccent,
                           fontWeight: FontWeight.w700,
@@ -353,7 +355,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
              // Issues list
             if (_result!.review.issues.isNotEmpty) ...[
               const SizedBox(height: 12),
-              Text('Issues Found (${_result!.review.issues.length})',
+              Text(/* TODO(i18n) */ 'Issues Found (${_result!.review.issues.length})',
                   style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.54),
                       fontWeight: FontWeight.w700,
@@ -390,7 +392,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                                 color: color.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: Text('L${issue.line}',
+                              child: Text(/* TODO(i18n) */ 'L${issue.line}',
                                   style: GoogleFonts.outfit(
                                       color: color, fontSize: 10)),
                             ),
@@ -404,7 +406,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                           ),
                         ]),
                         const SizedBox(height: 4),
-                        Text('💡 ${issue.suggestion}',
+                        Text(/* TODO(i18n) */ '💡 ${issue.suggestion}',
                             style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 11,
@@ -420,7 +422,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
             if (_result!.review.suggestions.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(
-                  'Suggestions (${_result!.review.suggestions.length})',
+                  /* TODO(i18n) */ 'Suggestions (${_result!.review.suggestions.length})',
                   style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.54),
                       fontWeight: FontWeight.w700,

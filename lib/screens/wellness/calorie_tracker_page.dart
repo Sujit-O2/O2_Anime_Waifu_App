@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class CalorieTrackerPage extends StatefulWidget {
@@ -72,8 +73,8 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
           .map((e) => Map<String, dynamic>.from(e))
           .where((f) => _isSameDay(f['date'], today))
           .toList();
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[CalorieTracker] _loadFoods decode failed: $e');
+    } catch (e, st) {
+      AppLogger.error('Catch error', error: e, stackTrace: st);
     }
     if (mounted) setState(() {});
   }
@@ -84,8 +85,8 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
     List<Map<String, dynamic>> allFoods = [];
     try {
       allFoods = (jsonDecode(all) as List).map((e) => Map<String, dynamic>.from(e)).toList();
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[CalorieTracker] _saveFoods decode failed: $e');
+    } catch (e, st) {
+      AppLogger.error('Catch error', error: e, stackTrace: st);
     }
     final today = DateTime.now();
     allFoods.removeWhere((f) => _isSameDay(f['date'], today));
@@ -95,7 +96,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
 
   void _addFood() {
     if (_foodCtrl.text.trim().isEmpty || _calCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final cals = int.tryParse(_calCtrl.text.trim()) ?? 0;
     setState(() {
       _foods.add({
@@ -153,7 +154,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
           const SizedBox(width: 8),
           Icon(Icons.restaurant, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          Text('Calorie Tracker', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          /* TODO(i18n) */ Text('Calorie Tracker', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
         ],
       ),
     );
@@ -334,7 +335,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
           children: [
             Icon(Icons.restaurant_menu, size: 48, color: tokens.textMuted),
             const SizedBox(height: 8),
-            Text('No food logged today', style: GoogleFonts.outfit(color: tokens.textMuted)),
+            /* TODO(i18n) */ Text('No food logged today', style: GoogleFonts.outfit(color: tokens.textMuted)),
           ],
         ),
       );

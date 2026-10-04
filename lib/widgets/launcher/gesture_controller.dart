@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// GestureController — Handles launcher-specific gesture interactions.
 ///
@@ -62,12 +63,12 @@ class _GestureControllerState extends State<GestureController>
   }
 
   void _handleDoubleTap() {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     widget.onDoubleTap?.call();
   }
 
   void _handleLongPress() {
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     widget.onLongPress?.call();
   }
 
@@ -81,7 +82,7 @@ class _GestureControllerState extends State<GestureController>
     if (details.pointerCount >= 2 && !_pinchFired) {
       if ((details.scale - 1.0).abs() > _pinchThreshold) {
         _pinchFired = true;
-        HapticFeedback.selectionClick();
+        HapticGate.run(HapticFeedback.selectionClick);
         widget.onPinch?.call();
       }
     }
@@ -97,11 +98,11 @@ class _GestureControllerState extends State<GestureController>
       if (dx.abs() > _swipeVelocityThreshold && dx.abs() > dy.abs()) {
         if (dx > 0) {
           // Swipe right → open app drawer
-          HapticFeedback.lightImpact();
+          HapticGate.run(HapticFeedback.lightImpact);
           widget.onSwipeRight?.call();
         } else {
           // Swipe left → open chat
-          HapticFeedback.lightImpact();
+          HapticGate.run(HapticFeedback.lightImpact);
           widget.onSwipeLeft?.call();
         }
       }

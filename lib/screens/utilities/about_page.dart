@@ -24,6 +24,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/widgets/dev_menu_trigger.dart'
+    show DevMenuSheet;
 
 /// About page extracted from `part of main.dart` (#306).
 ///
@@ -33,6 +36,10 @@ import 'dart:io';
 /// Tracks taps on the About "Version" chip. After 5 taps the in-app log viewer
 /// unlocks. Module-level so it survives rebuilds.
 final _logUnlockTaps = ValueNotifier<int>(0);
+
+/// AL43: separate counter for the hidden developer menu — 10 taps on the
+/// same Version chip opens `DevMenuSheet` (QA tools, AL44).
+final _devUnlockTaps = ValueNotifier<int>(0);
 
 class AboutPage extends StatefulWidget {
   const AboutPage({super.key});
@@ -74,17 +81,23 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addObserver(this);
     _isForeground =
-        WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused &&
-            WidgetsBinding.instance.lifecycleState != AppLifecycleState.inactive &&
-            WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden &&
-            WidgetsBinding.instance.lifecycleState != AppLifecycleState.detached;
+        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused &&
+            // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.lifecycleState != AppLifecycleState.inactive &&
+            // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden &&
+            // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.lifecycleState != AppLifecycleState.detached;
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
@@ -618,7 +631,8 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (ok || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Could not open GitHub link.')),
+      const SnackBar(content: // TODO(i18n):
+ Text('Could not open GitHub link.')),
     );
   }
 
@@ -660,6 +674,19 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
                 Colors.cyanAccent,
                 onTap: () {
                   _logUnlockTaps.value++;
+                  _devUnlockTaps.value++;
+                  // AL43: 10 taps on the version number opens the hidden
+                  // developer menu (takes precedence over the log viewer).
+                  if (_devUnlockTaps.value >= 10) {
+                    _devUnlockTaps.value = 0;
+                    _logUnlockTaps.value = 0;
+                    showModalBottomSheet<void>(
+                      context: context,
+                      showDragHandle: true,
+                      builder: (_) => const DevMenuSheet(),
+                    );
+                    return;
+                  }
                   if (_logUnlockTaps.value >= 5) {
                     _logUnlockTaps.value = 0;
                     Navigator.of(context).push(
@@ -777,7 +804,8 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
     final profile = WaifuProfiles.current;
     final userProfile = UserProfileService.instance;
     final affection = AffectionService.instance;
-    final mood = PersonalityEngine.instance.mood;
+    final mood = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.mood;
 
     return Container(
       width: double.infinity,
@@ -902,7 +930,7 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
               Expanded(
                 child: InkWell(
                   onTap: () {
-                    HapticFeedback.selectionClick();
+                    HapticGate.run(HapticFeedback.selectionClick);
                     Navigator.of(context).pushNamed('/editable-profile');
                   },
                   borderRadius: BorderRadius.circular(12),
@@ -935,7 +963,7 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
               Expanded(
                 child: InkWell(
                   onTap: () {
-                    HapticFeedback.selectionClick();
+                    HapticGate.run(HapticFeedback.selectionClick);
                     Navigator.push(
                       context,
                       MaterialPageRoute(

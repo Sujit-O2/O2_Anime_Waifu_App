@@ -501,7 +501,7 @@ class InvestmentCompanionService {
         'totalInvestments': _totalInvestments,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('InvestmentCompanion', 'Save error: $e');
     }
   }
@@ -533,7 +533,7 @@ class InvestmentCompanionService {
         _totalPortfolios = data['totalPortfolios'] as int? ?? 0;
         _totalInvestments = data['totalInvestments'] as int? ?? 0;
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('InvestmentCompanion', 'Load error: $e');
     }
   }

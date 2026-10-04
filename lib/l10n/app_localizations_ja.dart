@@ -292,4 +292,182 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get backOnline => 'オンラインに戻りました ✨';
+
+  @override
+  String get aiFeedbackThinking => '考え中…';
+
+  @override
+  String get aiFeedbackListening => '聞き取り中…';
+
+  @override
+  String get aiFeedbackGenerating => '生成中…';
+
+  @override
+  String get aiFeedbackNoResults => '結果なし — 別のキーワードで試してね';
+
+  @override
+  String get aiFeedbackSearchHint => '「先週の日曜 レストラン」を試してね';
+
+  @override
+  String get aiFeedbackShared => '共有しました';
+
+  @override
+  String get aiFeedbackDraftRestored => '下書きを復元しました';
+
+  @override
+  String get aiFeedbackLoadFailed => 'エラー — 引っ張って再試行';
+
+  @override
+  String get gamesTitle => 'ゲームゾーン';
+
+  @override
+  String get gamesArcadeMood => 'アーケード気分';
+
+  @override
+  String get gamesHubTitle => 'ゲームハブ';
+
+  @override
+  String get gamesHubDesc => 'アーケードの雰囲気そのままに、リフレックスもパズルもクイズも。';
+
+  @override
+  String get gamesCategories => 'ゲームカテゴリー';
+
+  @override
+  String get gamesSearchHint => 'ゲームを検索...';
+
+  @override
+  String get gamesSortLabel => '並び替え';
+
+  @override
+  String get gamesSortLevel => '最高レベル';
+
+  @override
+  String get gamesSortPlayed => 'よく遊ぶ';
+
+  @override
+  String get gamesSortName => '名前';
+
+  @override
+  String get gamesQuickPlay => 'クイックプレイ';
+
+  @override
+  String get gamesNew => '新着';
+
+  @override
+  String get gamesUpdated => '更新';
+
+  @override
+  String get gamesOffline => 'オフライン';
+
+  @override
+  String get gamesLoadFailed => '記録を読み込めませんでした';
+
+  @override
+  String get gamesCatAll => 'すべて';
+
+  @override
+  String get gamesCatPuzzle => 'パズル';
+
+  @override
+  String get gamesCatAction => 'アクション';
+
+  @override
+  String get gamesCatQuiz => 'クイズ';
+
+  @override
+  String get gamesCatArcade => 'アーケード';
+
+  @override
+  String get adminHubTitle => '管理ハブ';
+
+  @override
+  String get adminHubSubtitle => 'システム制御・監視・連携';
+
+  @override
+  String get adminHeaderBlurb => '運用・連携・システムの可視化のための専用ツール。';
+
+  @override
+  String adminToolsCount(int count) {
+    return '$count 件のツール';
+  }
+
+  @override
+  String get adminSearchHint => '管理ツールを検索...';
+
+  @override
+  String get adminEmptyTitle => 'ツールが見つかりません';
+
+  @override
+  String get adminEmptySubtitle => '別のキーワードかカテゴリをお試しください。';
+
+  @override
+  String get adminClearSearch => '検索をクリア';
+
+  @override
+  String get adminEmptyCategoryTitle => 'まだ何もありません';
+
+  @override
+  String get adminEmptyCategorySubtitle => 'このカテゴリにはツールが設定されていません。';
+
+  @override
+  String adminConfirmTitle(String label) {
+    return '「$label」を実行しますか？';
+  }
+
+  @override
+  String get adminConfirmBody => 'これはセンシティブな管理操作です。続行しますか？';
+
+  @override
+  String get adminSystemOk => 'システムは最適に稼働しています';
+
+  @override
+  String get adminBackupInfo => '最終バックアップ: 今日 10:30';
+
+  @override
+  String get adminCategoryUserManagement => '👤 ユーザー管理';
+
+  @override
+  String get adminCategoryUsersShort => 'ユーザー';
+
+  @override
+  String get adminCategoryIntegrations => '🎮 連携';
+
+  @override
+  String get adminCategoryIntegrationsShort => '連携';
+
+  @override
+  String get adminCategorySystem => '📊 システム';
+
+  @override
+  String get adminCategorySystemShort => 'システム';
+
+  @override
+  String get adminToolDashboardTitle => '管理ダッシュボード';
+
+  @override
+  String get adminToolDashboardSubtitle => 'モデレーション・分析・機能フラグ';
+
+  @override
+  String get adminToolDiscordTitle => 'Discord Webhook';
+
+  @override
+  String get adminToolDiscordSubtitle => 'イベント配信と実績共有';
+
+  @override
+  String get adminToolSystemHealthTitle => 'システムヘルス';
+
+  @override
+  String get adminToolSystemHealthSubtitle => 'アプリのパフォーマンスと健全性を監視';
+
+  @override
+  String get adminToolBackupTitle => 'バックアップと復元';
+
+  @override
+  String get adminToolBackupSubtitle => 'クラウド設定の同期とバックアップ';
+
+  @override
+  String get adminToolSystemLogsTitle => 'ライブシステムログ';
+
+  @override
+  String get adminToolSystemLogsSubtitle => 'リアルタイムログと診断ストリーム';
 }

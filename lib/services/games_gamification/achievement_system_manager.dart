@@ -34,7 +34,7 @@ class AchievementSystemManager {
       await _initializeAchievements();
       await _initializeQuestLines();
       AppLogger.debug('Achievement System', 'Initialized with ${_achievements.length} achievements');
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Achievement System', 'Error: $e');
     }
   }
@@ -274,7 +274,7 @@ class AchievementSystemManager {
       }, SetOptions(merge: true));
 
       AppLogger.debug('General', '✅ Achievement unlocked: ${achievement.title}');
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Achievement System', 'Unlock error: $e');
     }
   }

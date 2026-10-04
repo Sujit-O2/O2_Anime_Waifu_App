@@ -65,7 +65,8 @@ class _SocialFeaturesPageState extends State<SocialFeaturesPage>
             expandedHeight: 120,
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
-              title: Text('Social Features',
+              title: // TODO(i18n): wrap with AppLocalizations
+ Text('Social Features',
                   style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
               background: Container(
                 decoration: BoxDecoration(
@@ -92,12 +93,14 @@ class _SocialFeaturesPageState extends State<SocialFeaturesPage>
                   const SizedBox(height: 16),
                   _StatsRow(cs: cs),
                   const SizedBox(height: 20),
+                  // TODO(i18n): wrap with AppLocalizations
                   Text('Friend Suggestions',
                       style: GoogleFonts.outfit(
                           fontSize: 16, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
                   ..._friends(tokens).map((f) => _FriendCard(friend: f, cs: cs)),
                   const SizedBox(height: 20),
+                  // TODO(i18n): wrap with AppLocalizations
                   Text('Activity Feed',
                       style: GoogleFonts.outfit(
                           fontSize: 16, fontWeight: FontWeight.w700)),
@@ -135,12 +138,19 @@ class _ScoreCard extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           child: Row(
             children: [
-              AnimatedBuilder(
-                animation: anim,
-                builder: (_, _) => SizedBox(
-                  width: 100,
-                  height: 100,
-                  child: CustomPaint(
+              SizedBox(
+                width: 100,
+                height: 100,
+                // AA2: Static size hoisted outside AnimatedBuilder so only
+                // CustomPaint + score Text rebuild at 60fps.
+                child: AnimatedBuilder(
+                  animation: anim,
+                  // AA2: Static 'pts' label passed as child to skip rebuild.
+                  child: // TODO(i18n): wrap with AppLocalizations
+ Text('pts',
+                      style: GoogleFonts.outfit(
+                          fontSize: 11, color: cs.onSurfaceVariant)),
+                  builder: (_, child) => CustomPaint(
                     painter: _RingPainter(
                       progress: (score / max) * anim.value,
                       color: cs.primary,
@@ -157,9 +167,7 @@ class _ScoreCard extends StatelessWidget {
                                 fontWeight: FontWeight.w800,
                                 color: cs.primary),
                           ),
-                          Text('pts',
-                              style: GoogleFonts.outfit(
-                                  fontSize: 11, color: cs.onSurfaceVariant)),
+                          child!,
                         ],
                       ),
                     ),
@@ -171,10 +179,12 @@ class _ScoreCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // TODO(i18n): wrap with AppLocalizations
                     Text('Social Score',
                         style: GoogleFonts.outfit(
                             fontSize: 18, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
+                    // TODO(i18n): wrap with AppLocalizations
                     Text('Level 8 — Social Butterfly',
                         style: GoogleFonts.outfit(
                             fontSize: 13,
@@ -286,18 +296,29 @@ class _StatsRow extends StatelessWidget {
 }
 
 // ── Friend Card ────────────────────────────────────────────────────────────
-class _FriendCard extends StatelessWidget {
+class _FriendCard extends StatefulWidget {
   const _FriendCard({required this.friend, required this.cs});
   final _Friend friend;
   final ColorScheme cs;
 
   @override
+  State<_FriendCard> createState() => _FriendCardState();
+}
+
+class _FriendCardState extends State<_FriendCard> {
+  // AA3: Track pressed state so Add disables visually after tap.
+  bool _added = false;
+
+  @override
   Widget build(BuildContext context) {
+    final friend = widget.friend;
+    final cs = widget.cs;
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: friend.color.withAlpha(40),
+          // AA4: Theme-aware background (was friend.color.withAlpha(40)).
+          backgroundColor: cs.primaryContainer,
           child: Text(
             friend.name[0],
             style: GoogleFonts.outfit(
@@ -318,13 +339,25 @@ class _FriendCard extends StatelessWidget {
                     color: Colors.green)),
             const SizedBox(width: 8),
             FilledButton.tonal(
-              onPressed: () {},
+              // AA3: null disables button with disabled styling once added.
+              onPressed: _added
+                  ? null
+                  : () {
+                      setState(() => _added = true);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                            content: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Added ${friend.name} as friend')),
+                      );
+                    },
               style: FilledButton.styleFrom(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-              child: Text('Add', style: GoogleFonts.outfit(fontSize: 12)),
+              child: Text(_added ? 'Added ✓' : 'Add',
+                  style: GoogleFonts.outfit(fontSize: 12)),
             ),
           ],
         ),
@@ -345,7 +378,8 @@ class _ActivityTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: activity.color.withAlpha(30),
+          // AA4: Theme-aware background (was activity.color.withAlpha(30)).
+          backgroundColor: cs.secondaryContainer,
           child: Icon(activity.icon, color: activity.color, size: 20),
         ),
         title: Text(activity.text,

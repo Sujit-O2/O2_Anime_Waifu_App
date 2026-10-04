@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 
 import '../config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class ChatHeaderArea extends StatelessWidget {
   final bool isSpeaking;
@@ -148,7 +149,7 @@ class ChatHeaderArea extends StatelessWidget {
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
-                  HapticFeedback.selectionClick();
+                  HapticGate.run(HapticFeedback.selectionClick);
                   onLogoTap();
                 },
                 child: avatarWidget,

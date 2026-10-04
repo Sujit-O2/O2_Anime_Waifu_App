@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class ConversationBookmarksPage extends StatefulWidget {
   const ConversationBookmarksPage({super.key});
@@ -47,7 +48,7 @@ class _ConversationBookmarksPageState
 
   Future<void> _addBookmark() async {
     if (_messageCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _service.addBookmark(
       messageId: DateTime.now().microsecondsSinceEpoch.toString(),
       messageText: _messageCtrl.text.trim(),
@@ -90,7 +91,7 @@ class _ConversationBookmarksPageState
             ),
           ),
         ),
-        title: Text('Conversation Bookmarks',
+        title: Text(/* TODO(i18n) */ 'Conversation Bookmarks',
             style: GoogleFonts.outfit(
                 fontWeight: FontWeight.bold, color: cs.onTertiary)),
         iconTheme: IconThemeData(color: cs.onTertiary),
@@ -99,7 +100,7 @@ class _ConversationBookmarksPageState
             icon: Icon(_showAdd ? Icons.close_rounded : Icons.add_rounded,
                 color: cs.onTertiary),
             onPressed: () {
-              HapticFeedback.selectionClick();
+              HapticGate.run(HapticFeedback.selectionClick);
               setState(() => _showAdd = !_showAdd);
             },
           ),
@@ -120,12 +121,12 @@ class _ConversationBookmarksPageState
                           color: cs.primary, size: 18),
                       const SizedBox(width: 6),
                       Text(
-                          '${stats['total_bookmarks']} saved',
+                          /* TODO(i18n) */ '${stats['total_bookmarks']} saved',
                           style: GoogleFonts.outfit(
                               fontWeight: FontWeight.w600)),
                       const Spacer(),
                       if (tags.isNotEmpty)
-                        Text('${tags.length} tags',
+                        Text(/* TODO(i18n) */ '${tags.length} tags',
                             style: GoogleFonts.outfit(
                                 color: cs.onSurface.withAlpha(153),
                                 fontSize: 12)),
@@ -143,7 +144,7 @@ class _ConversationBookmarksPageState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Save a Message',
+                          Text(/* TODO(i18n) */ 'Save a Message',
                               style: GoogleFonts.outfit(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 15)),
@@ -187,7 +188,7 @@ class _ConversationBookmarksPageState
                             child: FilledButton.icon(
                               onPressed: _addBookmark,
                               icon: const Icon(Icons.star_rounded),
-                              label: Text('Save Bookmark',
+                              label: Text(/* TODO(i18n) */ 'Save Bookmark',
                                   style: GoogleFonts.outfit(
                                       fontWeight: FontWeight.w600)),
                             ),
@@ -240,7 +241,7 @@ class _ConversationBookmarksPageState
                                           GoogleFonts.outfit(fontSize: 12)),
                                   selected: _activeTag == tag,
                                   onSelected: (_) => setState(() {
-                                    HapticFeedback.selectionClick();
+                                    HapticGate.run(HapticFeedback.selectionClick);
                                     _activeTag =
                                         _activeTag == tag ? null : tag;
                                     _query = '';
@@ -261,11 +262,11 @@ class _ConversationBookmarksPageState
                               const Icon(Icons.bookmark_border_rounded,
                                   size: 64, color: Colors.grey),
                               const SizedBox(height: 12),
-                              Text('No bookmarks yet',
+                              Text(/* TODO(i18n) */ 'No bookmarks yet',
                                   style: GoogleFonts.outfit(
                                       fontSize: 18, color: Colors.grey)),
                               Text(
-                                  'Tap + to save meaningful messages',
+                                  /* TODO(i18n) */ 'Tap + to save meaningful messages',
                                   style: GoogleFonts.outfit(
                                       color: Colors.grey)),
                             ],
@@ -279,7 +280,7 @@ class _ConversationBookmarksPageState
                             return _BookmarkCard(
                               bookmark: bm,
                               onDelete: () async {
-                                HapticFeedback.mediumImpact();
+                                HapticGate.run(HapticFeedback.mediumImpact);
                                 await _service.removeBookmark(bm.id);
                                 if (mounted) setState(() {});
                               },

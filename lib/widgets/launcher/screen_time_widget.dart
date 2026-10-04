@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/app_icon.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'launcher_widget_spacing.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class ScreenTimeTrackerWidget extends StatefulWidget {
   const ScreenTimeTrackerWidget({super.key});
@@ -46,7 +48,8 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addObserver(this);
     _controller = AnimationController(
       duration: const Duration(milliseconds: 1200),
       vsync: this,
@@ -79,7 +82,8 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
 
   Future<void> _loadData() async {
     try {
-      final data = await AndroidBridge.instance.getUsageStats();
+      final data = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getUsageStats();
       if (!mounted) return;
       if (data.hasPermission || data.todayMs > 0 || data.apps.isNotEmpty) {
         setState(() {
@@ -95,7 +99,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
           _data = data;
         });
       }
-    } catch (_) {
+    } catch (_, st) {
       if (mounted) {
         setState(() {
           _loading = false;
@@ -107,7 +111,8 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
     super.dispose();
   }
@@ -291,8 +296,9 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
         Center(
           child: GestureDetector(
             onTap: () {
-              HapticFeedback.lightImpact();
-              AndroidBridge.instance.openUsageAccessSettings();
+              HapticGate.run(HapticFeedback.lightImpact);
+              // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openUsageAccessSettings();
             },
             child: Container(
               padding: const EdgeInsets.symmetric(
@@ -555,7 +561,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
             Center(
               child: GestureDetector(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  HapticGate.run(HapticFeedback.lightImpact);
                   setState(() => _expanded = !_expanded);
                 },
                 child: Padding(

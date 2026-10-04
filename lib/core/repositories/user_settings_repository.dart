@@ -16,9 +16,10 @@ class UserSettingsRepository implements IUserSettingsRepository {
     final envCity = dotenv.env['DEFAULT_CITY']?.trim();
     if (envCity != null && envCity.isNotEmpty) return envCity;
     try {
-      final stored = PrefsCache.instance.getString(PrefsKeys.defaultCityPrefs);
+      final stored = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString(PrefsKeys.defaultCityPrefs);
       if (stored != null && stored.trim().isNotEmpty) return stored.trim();
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(
         'UserSettings',
         'Failed to read default city, using fallback: $e',
@@ -30,11 +31,12 @@ class UserSettingsRepository implements IUserSettingsRepository {
   @override
   Future<void> setDefaultCity(String city) async {
     try {
-      await PrefsCache.instance.setString(
+      await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString(
         PrefsKeys.defaultCityPrefs,
         city.trim(),
       );
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn('UserSettings', 'Failed to persist default city: $e');
     }
   }

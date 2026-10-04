@@ -21,9 +21,12 @@ class LateNightService {
   Timer? _timer;
   bool _lastActive = false;
 
-  bool get isEnabled => PrefsCache.instance.getBool(_enabledKey) ?? true;
-  bool get cozyVoiceEnabled => PrefsCache.instance.getBool(_cozyVoiceKey) ?? true;
-  bool get reduceAnimationsEnabled => PrefsCache.instance.getBool(_reduceAnimationsKey) ?? false;
+  bool get isEnabled => // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getBool(_enabledKey) ?? true;
+  bool get cozyVoiceEnabled => // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getBool(_cozyVoiceKey) ?? true;
+  bool get reduceAnimationsEnabled => // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getBool(_reduceAnimationsKey) ?? false;
 
   TimeOfDay _decode(String? raw, TimeOfDay fallback) {
     if (raw == null || !raw.contains(':')) return fallback;
@@ -38,8 +41,10 @@ class LateNightService {
     if (!isEnabled) return false;
     final now = TimeOfDay.now();
     final nowMin = now.hour * 60 + now.minute;
-    final start = _decode(PrefsCache.instance.getString(_startKey), const TimeOfDay(hour: 23, minute: 0));
-    final end = _decode(PrefsCache.instance.getString(_endKey), const TimeOfDay(hour: 6, minute: 0));
+    final start = _decode(// TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString(_startKey), const TimeOfDay(hour: 23, minute: 0));
+    final end = _decode(// TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString(_endKey), const TimeOfDay(hour: 6, minute: 0));
     final s = start.hour * 60 + start.minute;
     final e = end.hour * 60 + end.minute;
     return s > e ? (nowMin >= s || nowMin <= e) : (nowMin >= s && nowMin <= e);

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/productivity/academic_research_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class AcademicResearchPage extends StatefulWidget {
   const AcademicResearchPage({super.key});
@@ -29,7 +30,8 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('academic_research'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('academic_research'));
     _tabs = TabController(length: 2, vsync: this);
     _load();
   }
@@ -52,7 +54,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
     if (_titleCtrl.text.trim().isEmpty || _topicCtrl.text.trim().isEmpty) {
       return;
     }
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _saving = true);
     await _service.createResearchProject(
       title: _titleCtrl.text.trim(),
@@ -69,7 +71,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
     if (mounted) {
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Research project created! 📚',
+        content: Text(/* TODO(i18n) */ 'Research project created! 📚',
             style: GoogleFonts.outfit(color: Colors.white)),
         backgroundColor: _accent,
         behavior: SnackBarBehavior.floating,
@@ -107,7 +109,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
               color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('📚 Academic Research',
+        title: Text(/* TODO(i18n) */ '📚 Academic Research',
             style: GoogleFonts.outfit(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -153,19 +155,19 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
             border: Border.all(color: _accent.withValues(alpha: 0.35)),
           ),
           child: Row(children: [
-            const Text('🎓', style: TextStyle(fontSize: 28)),
+            const Text(/* TODO(i18n) */ '🎓', style: TextStyle(fontSize: 28)),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                Text('Research Assistant',
+                Text(/* TODO(i18n) */ 'Research Assistant',
                     style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
                         fontSize: 14)),
                 Text(
-                    'Organize your research projects, manage sources, and track progress.',
+                    /* TODO(i18n) */ 'Organize your research projects, manage sources, and track progress.',
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.54),
                         fontSize: 12,
@@ -187,7 +189,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
           child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-            Text('Project Details',
+            Text(/* TODO(i18n) */ 'Project Details',
                 style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
@@ -203,7 +205,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
             const SizedBox(height: 14),
 
             // Level selector
-            Text('Research Level',
+            Text(/* TODO(i18n) */ 'Research Level',
                 style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
             const SizedBox(height: 8),
@@ -214,7 +216,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
                 final sel = _level == l;
                 return GestureDetector(
                   onTap: () {
-                    HapticFeedback.selectionClick();
+                    HapticGate.run(HapticFeedback.selectionClick);
                     setState(() => _level = l);
                   },
                   child: AnimatedContainer(
@@ -263,11 +265,11 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                      Text('Deadline',
+                      Text(/* TODO(i18n) */ 'Deadline',
                           style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                       Text(
-                        '${_deadline.day}/${_deadline.month}/${_deadline.year}',
+                        /* TODO(i18n) */ '${_deadline.day}/${_deadline.month}/${_deadline.year}',
                         style: GoogleFonts.outfit(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
@@ -331,7 +333,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
               const Icon(Icons.analytics_rounded,
                   color: _accent, size: 16),
               const SizedBox(width: 8),
-              Text('Study Analytics',
+              Text(/* TODO(i18n) */ 'Study Analytics',
                   style: GoogleFonts.outfit(
                       color: _accent,
                       fontWeight: FontWeight.w700,

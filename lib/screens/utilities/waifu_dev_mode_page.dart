@@ -1,12 +1,18 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/security/dev_mode_guard.dart';
 
 /// Waifu Dev Assistant — Code editor with AI code execution,
 /// waifu-style code explanations, and debugging help.
+/// AO32: editor content is sent to the remote Wandbox/Judge0 API only — it is
+/// NEVER evaluated on-device (no dart:mirrors / JS bridge / dynamic compile;
+/// see [DevModeGuard.allowEval] == false).
+/// AO33: this route is served only in debug/profile builds (router guard).
 class WaifuDevModePage extends StatefulWidget {
   const WaifuDevModePage({super.key});
   @override
@@ -106,7 +112,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
         _outputCtrl.text = '❌ API Error: ${submitResp.statusCode}\n${submitResp.body}';
         _waifuReaction = '🤔 The code runner is busy... but I can still help explain your code!';
       }
-    } catch (e) {
+    } catch (e, st) {
       _outputCtrl.text = '❌ Could not run code: $e\n\nTip: Connect to the internet or try another language.';
       _waifuReaction = '💕 Don\'t worry, Darling. The compiler glitched out.';
     }
@@ -140,7 +146,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
         }
       ]);
       _waifuReaction = response;
-    } catch (e) {
+    } catch (e, st) {
       _waifuReaction = 'Oops, I couldn\'t analyze that right now~ Try again? 💕';
     }
 
@@ -175,7 +181,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
         }
       ]);
       _waifuReaction = response;
-    } catch (e) {
+    } catch (e, st) {
       _waifuReaction = 'My debugging circuits overloaded~ Try again! 💕';
     }
 

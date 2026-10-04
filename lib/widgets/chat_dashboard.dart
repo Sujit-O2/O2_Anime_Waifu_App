@@ -5,20 +5,17 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 
 class DashboardService {
   static List<FlSpot> generateMessageTrend(List<ChatMessage> messages) {
-    final spots = <FlSpot>[];
+    // M1: Single-pass O(N) bucketing instead of O(N×24).
+    final counts = List<int>.filled(24, 0);
     final now = DateTime.now();
-
-    for (var i = 0; i < 24; i++) {
-      final hourStart = now.subtract(Duration(hours: 23 - i));
-      final hourEnd = hourStart.add(const Duration(hours: 1));
-
-      final count = messages.where((m) =>
-          m.timestamp.isAfter(hourStart) && m.timestamp.isBefore(hourEnd)).length;
-
-      spots.add(FlSpot(i.toDouble(), count.toDouble()));
+    for (final m in messages) {
+      final hoursAgo = now.difference(m.timestamp).inHours;
+      // L11: Clamp to handle negative diffs from clock skew (future timestamps).
+      if (hoursAgo >= 0 && hoursAgo < 24) {
+        counts[23 - hoursAgo]++;
+      }
     }
-
-    return spots;
+    return List.generate(24, (i) => FlSpot(i.toDouble(), counts[i].toDouble()));
   }
 
   static Map<String, int> generateSenderDistribution(List<ChatMessage> messages) {
@@ -53,7 +50,10 @@ class ChatDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // M2: Compute once and pass down instead of calling multiple times.
     final distribution = DashboardService.generateSenderDistribution(messages);
+    // M3: Compute trend once; derive maxCount from its spots.
+    final trend = DashboardService.generateMessageTrend(messages);
     final accent = theme.colorScheme.primary;
 
     return Scaffold(
@@ -77,17 +77,20 @@ class ChatDashboard extends StatelessWidget {
         scrolledUnderElevation: 0,
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        child: Scrollbar(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
             // ── Message trend chart ───────────────────────────────
             _SectionCard(
               title: 'Messages · last 24h',
               child: SizedBox(
                 height: 220,
-                child: LineChart(
-                  LineChartData(
-                    gridData: FlGridData(
+                child: Semantics(
+                  label: 'Line chart showing messages over the last 24 hours',
+                  child: LineChart(
+                    LineChartData(
+                      gridData: FlGridData(
                       show: true,
                       drawVerticalLine: false,
                       horizontalInterval: 1,
@@ -137,12 +140,12 @@ class ChatDashboard extends StatelessWidget {
                     minX: 0,
                     maxX: 23,
                     minY: 0,
-                    maxY: (messages.isEmpty ? 1 : _maxCount(messages))
+                    maxY: _maxCountFromSpots(trend)
                         .toDouble()
                         .clamp(1, double.infinity),
                     lineBarsData: [
                       LineChartBarData(
-                        spots: DashboardService.generateMessageTrend(messages),
+                        spots: trend,
                         isCurved: true,
                         curveSmoothness: 0.3,
                         barWidth: 3,
@@ -159,6 +162,7 @@ class ChatDashboard extends StatelessWidget {
                 ),
               ),
             ),
+            ),
             const SizedBox(height: 16),
             // ── Sender distribution ────────────────────────────────
             _SectionCard(
@@ -169,12 +173,15 @@ class ChatDashboard extends StatelessWidget {
                   SizedBox(
                     height: 180,
                     width: 180,
-                    child: PieChart(
-                      PieChartData(
-                        sections: _buildSections(accent),
+                    child: Semantics(
+                      label: 'Pie chart showing distribution of messages by sender',
+                      child: PieChart(
+                        PieChartData(
+                          sections: _buildSections(distribution),
                         borderData: FlBorderData(show: false),
                         centerSpaceRadius: 44,
                         sectionsSpace: 2,
+                        ),
                       ),
                     ),
                   ),
@@ -190,25 +197,20 @@ class ChatDashboard extends StatelessWidget {
               ),
             ),
           ],
+          ),
         ),
       ),
     );
   }
 
-  static int _maxCount(List<ChatMessage> messages) {
-    final counts = List.generate(24, (i) => 0);
-    final now = DateTime.now();
-    for (final m in messages) {
-      final diff = now.difference(m.timestamp).inHours;
-      if (diff >= 0 && diff < 24) {
-        counts[23 - diff]++;
-      }
-    }
-    return counts.fold(0, (a, b) => a > b ? a : b);
+  // M3: Derive max count from pre-computed trend spots instead of re-iterating.
+  static int _maxCountFromSpots(List<FlSpot> spots) {
+    if (spots.isEmpty) return 1;
+    return spots.fold<int>(0, (max, s) => s.y.toInt() > max ? s.y.toInt() : max).clamp(1, 1 << 30);
   }
 
-  List<PieChartSectionData> _buildSections(Color accent) {
-    final distribution = DashboardService.generateSenderDistribution(messages);
+  // M2: Accept pre-computed distribution to avoid redundant computation.
+  List<PieChartSectionData> _buildSections(Map<String, int> distribution) {
     final total = distribution.values.fold(0, (a, b) => a + b);
 
     return distribution.entries.map((e) {
@@ -248,41 +250,45 @@ class ChatDashboard extends StatelessWidget {
     return distribution.entries.map((e) {
       final color = DashboardService.colorForRole(e.key);
       final percent = total > 0 ? (e.value / total * 100).round() : 0;
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(4),
+      final label = labelMap[e.key] ?? e.key;
+      return Semantics(
+        label: '$label: $percent% of messages',
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(4),
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                labelMap[e.key] ?? e.key,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: cs.onSurface,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '$percent%',
                 style: TextStyle(
-                  color: cs.onSurface,
-                  fontSize: 13,
+                  color: cs.onSurfaceVariant,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
-                overflow: TextOverflow.ellipsis,
               ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              '$percent%',
-              style: TextStyle(
-                color: cs.onSurfaceVariant,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     }).toList();

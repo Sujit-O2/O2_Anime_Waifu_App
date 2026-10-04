@@ -25,7 +25,7 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
     if (mounted) {
       setState(() => _loading = true);
     }
-    final memories = await EmotionalMemoryService.instance.getAllMemories();
+    final memories = awaitEmotionalMemoryService.instance.getAllMemories();
     if (!mounted) {
       return;
     }
@@ -37,7 +37,7 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
   }
 
   Future<void> _pin(EmotionalMemory memory) async {
-    await EmotionalMemoryService.instance.pinMemory(memory.id);
+    awaitEmotionalMemoryService.instance.pinMemory(memory.id);
     await _load();
     if (!mounted) {
       return;
@@ -85,7 +85,7 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
       return;
     }
 
-    await EmotionalMemoryService.instance.forgetMemory(memory.id);
+    awaitEmotionalMemoryService.instance.forgetMemory(memory.id);
     await _load();
     if (!mounted) {
       return;

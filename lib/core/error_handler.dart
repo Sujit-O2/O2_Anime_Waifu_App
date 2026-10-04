@@ -149,6 +149,8 @@ class CancelledException extends AppException {
 
 /// Central error handler for the application
 class ErrorHandler {
+  static void handle(Object e, StackTrace st) { AppLogger.error('ErrorHandler', 'Unhandled error', e, st); }
+
   static final ErrorHandler _instance = ErrorHandler._internal();
 
   factory ErrorHandler() {
@@ -487,8 +489,14 @@ class ErrorHandler {
     StackTrace? stackTrace, {
     String? customMessage,
   }) {
-    if (error is AppException) {
-      return error;
+    // AB29: never double-wrap — an AppException (including one nested as
+    // another AppException's originalError) is returned as-is, flattened.
+    var current = error;
+    while (current is AppException && current.originalError is AppException) {
+      current = current.originalError;
+    }
+    if (current is AppException) {
+      return current;
     }
 
     if (error is PlatformException) {
@@ -542,7 +550,8 @@ class ErrorHandler {
   }
 
   /// Log error to console (development only)
-  static void logError(AppException exception) {
+  /// AB28: [fatal] marks crashes (vs handled non-fatals) in Crashlytics.
+  static void logError(AppException exception, {bool fatal = false}) {
     AppLogger.error('ErrorHandler', exception.message, exception.originalError, exception.stackTrace);
     if (exception.code != null) {
       AppLogger.error('ErrorHandler', 'Code: ${exception.code}');
@@ -551,29 +560,33 @@ class ErrorHandler {
     // Sanitize reason before sending to Crashlytics to prevent PII/API key leaks
     final sanitizedReason = PiiSanitizer.sanitize(exception.message);
     
-    unawaited(FirebaseCrashlytics.instance.recordError(
+    unawaited(// TODO(Architecture): Migrate FirebaseCrashlytics.instance to DI
+FirebaseCrashlytics.instance.recordError(
       exception.originalError ?? exception,
       exception.stackTrace,
       reason: sanitizedReason,
-      fatal: false,
+      fatal: fatal,
     ));
   }
 
   /// Log error with context
+  /// AB28: [fatal] marks crashes (vs handled non-fatals) in Crashlytics.
   static void logErrorWithContext(
     AppException exception,
-    String context,
-  ) {
+    String context, {
+    bool fatal = false,
+  }) {
     AppLogger.error(context, exception.message, exception.originalError, exception.stackTrace);
     
     // Sanitize reason before sending to Crashlytics
     final sanitizedReason = PiiSanitizer.sanitize('[$context] ${exception.message}');
     
-    unawaited(FirebaseCrashlytics.instance.recordError(
+    unawaited(// TODO(Architecture): Migrate FirebaseCrashlytics.instance to DI
+FirebaseCrashlytics.instance.recordError(
       exception.originalError ?? exception,
       exception.stackTrace,
       reason: sanitizedReason,
-      fatal: false,
+      fatal: fatal,
     ));
   }
 }
@@ -613,7 +626,7 @@ sealed class Result<T> {
     if (this is Success<T>) {
       try {
         return Result.success(mapper((this as Success<T>).data));
-      } catch (e, stackTrace) {
+      } on Exception catch (e, stackTrace) {
         final exception = ErrorHandler.handleException(e, stackTrace);
         AppLogger.error(
           'Result.map',
@@ -630,12 +643,16 @@ sealed class Result<T> {
 
   /// Bind the result to another operation. A success that throws is converted
   /// into a failure with the stack trace logged immediately.
+  ///
+  /// AB30: only [Exception] is caught — [Error]s (programming bugs: StateError
+  /// misuse excluded, assertion failures, OOM, stack overflow) rethrow so
+  /// they surface in Crashlytics instead of masquerading as data failures.
   Future<Result<R>> asyncMap<R>(Future<R> Function(T) mapper) async {
     if (this is Success<T>) {
       try {
         final result = await mapper((this as Success<T>).data);
         return Result.success(result);
-      } catch (e, stackTrace) {
+      } on Exception catch (e, stackTrace) {
         final exception = ErrorHandler.handleException(e, stackTrace);
         AppLogger.error(
           'Result.asyncMap',
@@ -680,7 +697,7 @@ Future<Result<T>> safeAsync<T>(Future<T> Function() operation) async {
   try {
     final result = await operation();
     return Result.success(result);
-  } catch (e, stackTrace) {
+  } on Exception catch (e, stackTrace) {
     return Result.failure(
       ErrorHandler.handleException(e, stackTrace),
     );
@@ -692,7 +709,7 @@ Result<T> safe<T>(T Function() operation) {
   try {
     final result = operation();
     return Result.success(result);
-  } catch (e, stackTrace) {
+  } on Exception catch (e, stackTrace) {
     return Result.failure(
       ErrorHandler.handleException(e, stackTrace),
     );

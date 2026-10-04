@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class EmotionalRecoveryPage extends StatefulWidget {
   const EmotionalRecoveryPage({super.key});
@@ -28,7 +29,7 @@ class _EmotionalRecoveryPageState extends State<EmotionalRecoveryPage> {
   }
 
   Future<void> _trigger() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _service.checkAndTrigger(
       gapSinceLastInteraction: const Duration(hours: 4),
       ignoredStreak: 0,
@@ -38,7 +39,7 @@ class _EmotionalRecoveryPageState extends State<EmotionalRecoveryPage> {
   }
 
   Future<void> _reset() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _resetting = true);
     await _service.resetRecovery();
     if (mounted) {
@@ -120,6 +121,7 @@ class _EmotionalRecoveryPageState extends State<EmotionalRecoveryPage> {
                       ),
                       const SizedBox(width: 16),
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        // TODO(i18n): extract string
                         Text('Recovery status', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 4),
                         Text(_phaseLabel(phase), style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w800, fontSize: 16)),
@@ -172,6 +174,7 @@ class _EmotionalRecoveryPageState extends State<EmotionalRecoveryPage> {
                         const Text('💡', style: TextStyle(fontSize: 20)),
                         const SizedBox(width: 10),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          // TODO(i18n): extract string
                           Text('AI Behaviour Hint', style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w700, fontSize: 13)),
                           const SizedBox(height: 4),
                           Text(_service.getCurrentPhaseHint(), style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13, height: 1.4)),
@@ -185,7 +188,8 @@ class _EmotionalRecoveryPageState extends State<EmotionalRecoveryPage> {
                 // ── Recovery arc phases ───────────────────────────────────
                 AnimatedEntry(
                   index: 4,
-                  child: Text('RECOVERY ARC', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                  child: // TODO(i18n): extract string
+ Text('RECOVERY ARC', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                 ),
                 const SizedBox(height: 10),
                 ...RecoveryPhase.values.where((p) => p != RecoveryPhase.none).toList().asMap().entries.map((entry) {
@@ -215,7 +219,8 @@ class _EmotionalRecoveryPageState extends State<EmotionalRecoveryPage> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(color: c.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(10)),
-                            child: Text('Active', style: GoogleFonts.outfit(color: c, fontSize: 10, fontWeight: FontWeight.w700)),
+                            child: // TODO(i18n): extract string
+ Text('Active', style: GoogleFonts.outfit(color: c, fontSize: 10, fontWeight: FontWeight.w700)),
                           ),
                       ]),
                     ),
@@ -227,6 +232,7 @@ class _EmotionalRecoveryPageState extends State<EmotionalRecoveryPage> {
                 AnimatedEntry(
                   index: 9,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    // TODO(i18n): extract string
                     Text('RECOVERY TRIGGERS', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                     const SizedBox(height: 10),
                     GlassCard(
@@ -259,7 +265,8 @@ class _EmotionalRecoveryPageState extends State<EmotionalRecoveryPage> {
                       child: OutlinedButton.icon(
                         onPressed: _trigger,
                         icon: const Icon(Icons.play_arrow_rounded, size: 16),
-                        label: const Text('Simulate Trigger'),
+                        label: const // TODO(i18n): extract string
+ Text('Simulate Trigger'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.tealAccent,
                           side: BorderSide(color: Colors.teal.withValues(alpha: 0.4)),

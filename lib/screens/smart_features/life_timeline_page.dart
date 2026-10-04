@@ -32,7 +32,8 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('life_timeline'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('life_timeline'));
     _animCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800));
     _fadeAnim = CurvedAnimation(parent: _animCtrl, curve: Curves.easeInOut);
@@ -58,8 +59,8 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
         });
         _animCtrl.forward();
       }
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[LifeTimeline] Load error: $e');
+    } catch (e, st) {
+      AppLogger.error('Error in lib/screens/smart_features/life_timeline_page.dart', error: e, stackTrace: st); AppLogger.debug('Auto', '[LifeTimeline] Load error: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -98,7 +99,9 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text('Life Timeline', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        title: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Life Timeline', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         actions: [
@@ -216,8 +219,12 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
           children: [
             Icon(Icons.timeline, size: 64, color: Colors.grey[700]),
             const SizedBox(height: 16),
+            // TODO(i18n): wrap with AppLocalizations
+            // TODO(i18n): wrap with AppLocalizations
             Text('No activities yet', style: GoogleFonts.outfit(color: Colors.grey[500], fontSize: 16)),
             const SizedBox(height: 8),
+            // TODO(i18n): wrap with AppLocalizations
+            // TODO(i18n): wrap with AppLocalizations
             Text('Your life events will appear here', style: GoogleFonts.outfit(color: Colors.grey[600], fontSize: 13)),
           ],
         ),
@@ -346,7 +353,8 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
             ),
             ListTile(
               leading: const Icon(Icons.delete, color: Colors.redAccent),
-              title: Text('Delete Activity',
+              title: // TODO(i18n): wrap with AppLocalizations
+ Text('Delete Activity',
                   style: GoogleFonts.outfit(color: Colors.redAccent)),
               onTap: () async {
                 Navigator.pop(context);
@@ -356,7 +364,9 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
             ),
             ListTile(
               leading: const Icon(Icons.info, color: Colors.grey),
-              title: Text('Details', style: GoogleFonts.outfit(color: Colors.white)),
+              title: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Details', style: GoogleFonts.outfit(color: Colors.white)),
               onTap: () => Navigator.pop(context),
             ),
             const SizedBox(height: 12),

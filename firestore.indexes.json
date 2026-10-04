@@ -4,155 +4,255 @@
       "collectionGroup": "messages",
       "queryScope": "Collection",
       "fields": [
-        {
-          "fieldPath": "userId",
-          "order": "Ascending"
-        },
-        {
-          "fieldPath": "createdAt",
-          "order": "Descending"
-        }
-      ],
-      "status": "ENABLED"
+        { "fieldPath": "userId",    "order": "Ascending"  },
+        { "fieldPath": "createdAt", "order": "Descending" }
+      ]
     },
     {
       "collectionGroup": "messages",
       "queryScope": "Collection",
       "fields": [
-        {
-          "fieldPath": "characterId",
-          "order": "Ascending"
-        },
-        {
-          "fieldPath": "createdAt",
-          "order": "Descending"
-        }
-      ],
-      "status": "ENABLED"
+        { "fieldPath": "characterId", "order": "Ascending"  },
+        { "fieldPath": "createdAt",   "order": "Descending" }
+      ]
     },
     {
       "collectionGroup": "notifications",
       "queryScope": "Collection",
       "fields": [
-        {
-          "fieldPath": "userId",
-          "order": "Ascending"
-        },
-        {
-          "fieldPath": "isRead",
-          "order": "Ascending"
-        },
-        {
-          "fieldPath": "createdAt",
-          "order": "Descending"
-        }
-      ],
-      "status": "ENABLED"
+        { "fieldPath": "userId",    "order": "Ascending"  },
+        { "fieldPath": "isRead",    "order": "Ascending"  },
+        { "fieldPath": "createdAt", "order": "Descending" }
+      ]
     },
     {
       "collectionGroup": "leaderboard",
       "queryScope": "Collection",
       "fields": [
-        {
-          "fieldPath": "score",
-          "order": "Descending"
-        },
-        {
-          "fieldPath": "characterId",
-          "order": "Ascending"
-        }
-      ],
-      "status": "ENABLED"
+        { "fieldPath": "score",       "order": "Descending" },
+        { "fieldPath": "characterId", "order": "Ascending"  }
+      ]
     },
     {
       "collectionGroup": "leaderboard",
       "queryScope": "Collection",
       "fields": [
-        {
-          "fieldPath": "characterId",
-          "order": "Ascending"
-        },
-        {
-          "fieldPath": "score",
-          "order": "Descending"
-        }
-      ],
-      "status": "ENABLED"
+        { "fieldPath": "characterId", "order": "Ascending"  },
+        { "fieldPath": "score",       "order": "Descending" }
+      ]
+    },
+    {
+      "collectionGroup": "leaderboard",
+      "queryScope": "Collection",
+      "fields": [
+        { "fieldPath": "xp", "order": "Descending" }
+      ]
+    },
+    {
+      "collectionGroup": "leaderboard",
+      "queryScope": "Collection",
+      "fields": [
+        { "fieldPath": "affection", "order": "Descending" }
+      ]
+    },
+    {
+      "collectionGroup": "leaderboard",
+      "queryScope": "Collection",
+      "fields": [
+        { "fieldPath": "streak", "order": "Descending" }
+      ]
     },
     {
       "collectionGroup": "character_affection",
       "queryScope": "Collection",
       "fields": [
-        {
-          "fieldPath": "userId",
-          "order": "Ascending"
-        },
-        {
-          "fieldPath": "affectionLevel",
-          "order": "Descending"
-        }
-      ],
-      "status": "ENABLED"
+        { "fieldPath": "userId",         "order": "Ascending"  },
+        { "fieldPath": "affectionLevel", "order": "Descending" }
+      ]
     },
     {
       "collectionGroup": "analytics_events",
       "queryScope": "Collection",
       "fields": [
-        {
-          "fieldPath": "userId",
-          "order": "Ascending"
-        },
-        {
-          "fieldPath": "eventTimestamp",
-          "order": "Descending"
-        }
-      ],
-      "status": "ENABLED"
+        { "fieldPath": "userId",         "order": "Ascending"  },
+        { "fieldPath": "eventTimestamp", "order": "Descending" }
+      ]
     },
     {
       "collectionGroup": "analytics_events",
       "queryScope": "Collection",
       "fields": [
-        {
-          "fieldPath": "eventType",
-          "order": "Ascending"
-        },
-        {
-          "fieldPath": "eventTimestamp",
-          "order": "Descending"
-        }
-      ],
-      "status": "ENABLED"
+        { "fieldPath": "eventType",      "order": "Ascending"  },
+        { "fieldPath": "eventTimestamp", "order": "Descending" }
+      ]
     },
     {
       "collectionGroup": "quest_completions",
       "queryScope": "Collection",
       "fields": [
-        {
-          "fieldPath": "userId",
-          "order": "Ascending"
-        },
-        {
-          "fieldPath": "completedAt",
-          "order": "Descending"
-        }
-      ],
-      "status": "ENABLED"
+        { "fieldPath": "userId",      "order": "Ascending"  },
+        { "fieldPath": "completedAt", "order": "Descending" }
+      ]
     },
     {
       "collectionGroup": "voice_command_history",
       "queryScope": "Collection",
       "fields": [
-        {
-          "fieldPath": "userId",
-          "order": "Ascending"
-        },
-        {
-          "fieldPath": "timestamp",
-          "order": "Descending"
-        }
-      ],
-      "status": "ENABLED"
+        { "fieldPath": "userId",    "order": "Ascending"  },
+        { "fieldPath": "timestamp", "order": "Descending" }
+      ]
+    },
+
+    {
+      "collectionGroup": "emotional_memories",
+      "queryScope": "CollectionGroup",
+      "fields": [
+        { "fieldPath": "timestamp", "order": "Descending" }
+      ]
+    },
+    {
+      "collectionGroup": "emotional_memories",
+      "queryScope": "CollectionGroup",
+      "fields": [
+        { "fieldPath": "importance", "order": "Descending" }
+      ]
+    },
+    {
+      "collectionGroup": "emotional_memories",
+      "queryScope": "CollectionGroup",
+      "fields": [
+        { "fieldPath": "timestamp", "order": "Ascending" }
+      ]
+    },
+    {
+      "collectionGroup": "emotional_memories",
+      "queryScope": "CollectionGroup",
+      "fields": [
+        { "fieldPath": "timestamp",  "order": "Descending" },
+        { "fieldPath": "importance", "order": "Descending" }
+      ]
+    },
+    {
+      "collectionGroup": "emotional_memories",
+      "queryScope": "CollectionGroup",
+      "fields": [
+        { "fieldPath": "importance",      "order": "Descending" },
+        { "fieldPath": "sentiment_score", "order": "Descending" }
+      ]
+    },
+
+    {
+      "collectionGroup": "memory_facts",
+      "queryScope": "CollectionGroup",
+      "fields": [
+        { "fieldPath": "savedAt", "order": "Ascending" }
+      ]
+    },
+    {
+      "collectionGroup": "memory_facts",
+      "queryScope": "CollectionGroup",
+      "fields": [
+        { "fieldPath": "savedAt", "order": "Descending" }
+      ]
+    },
+
+    {
+      "collectionGroup": "memory",
+      "queryScope": "CollectionGroup",
+      "fields": [
+        { "fieldPath": "timestamp", "order": "Descending" }
+      ]
+    },
+    {
+      "collectionGroup": "memory",
+      "queryScope": "CollectionGroup",
+      "fields": [
+        { "fieldPath": "timestamp",       "order": "Descending" },
+        { "fieldPath": "sentiment_score", "order": "Descending" }
+      ]
+    },
+    {
+      "collectionGroup": "memory",
+      "queryScope": "CollectionGroup",
+      "fields": [
+        { "fieldPath": "sentiment_score", "order": "Descending" },
+        { "fieldPath": "timestamp",       "order": "Descending" }
+      ]
+    },
+    {
+      "collectionGroup": "memory",
+      "queryScope": "CollectionGroup",
+      "fields": [
+        { "fieldPath": "timestamp",       "order": "Ascending" },
+        { "fieldPath": "sentiment_score", "order": "Descending" }
+      ]
+    },
+
+    {
+      "collectionGroup": "performance_metrics",
+      "queryScope": "Collection",
+      "fields": [
+        { "fieldPath": "userId",    "order": "Ascending"  },
+        { "fieldPath": "timestamp", "order": "Descending" }
+      ]
+    },
+    {
+      "collectionGroup": "performance_metrics",
+      "queryScope": "Collection",
+      "fields": [
+        { "fieldPath": "userId",    "order": "Ascending"  },
+        { "fieldPath": "startTime", "order": "Descending" }
+      ]
+    },
+
+    {
+      "collectionGroup": "audit_logs",
+      "queryScope": "Collection",
+      "fields": [
+        { "fieldPath": "uid",       "order": "Ascending"  },
+        { "fieldPath": "timestamp", "order": "Descending" }
+      ]
+    },
+    {
+      "collectionGroup": "audit_logs",
+      "queryScope": "Collection",
+      "fields": [
+        { "fieldPath": "timestamp", "order": "Ascending" }
+      ]
+    },
+    {
+      "collectionGroup": "audit_logs",
+      "queryScope": "Collection",
+      "fields": [
+        { "fieldPath": "uid",       "order": "Ascending"  },
+        { "fieldPath": "event",     "order": "Ascending"  },
+        { "fieldPath": "timestamp", "order": "Descending" }
+      ]
+    },
+
+    {
+      "collectionGroup": "life_events",
+      "queryScope": "CollectionGroup",
+      "fields": [
+        { "fieldPath": "date", "order": "Descending" }
+      ]
+    },
+
+    {
+      "collectionGroup": "entries",
+      "queryScope": "CollectionGroup",
+      "fields": [
+        { "fieldPath": "date", "order": "Descending" }
+      ]
+    },
+
+    {
+      "collectionGroup": "pending_operations",
+      "queryScope": "Collection",
+      "fields": [
+        { "fieldPath": "userId", "order": "Ascending" },
+        { "fieldPath": "status", "order": "Ascending" }
+      ]
     }
   ],
   "fieldOverrides": [
@@ -160,30 +260,44 @@
       "collectionGroup": "messages",
       "fieldPath": "content",
       "indexes": [
-        {
-          "order": "Ascending",
-          "queryScope": "Collection"
-        }
+        { "order": "Ascending", "queryScope": "Collection" }
       ]
     },
     {
       "collectionGroup": "analytics_events",
       "fieldPath": "eventType",
       "indexes": [
-        {
-          "order": "Ascending",
-          "queryScope": "Collection"
-        }
+        { "order": "Ascending", "queryScope": "Collection" }
       ]
     },
     {
       "collectionGroup": "pending_operations",
       "fieldPath": "status",
       "indexes": [
-        {
-          "order": "Ascending",
-          "queryScope": "Collection"
-        }
+        { "order": "Ascending", "queryScope": "Collection" }
+      ]
+    },
+    {
+      "collectionGroup": "emotional_memories",
+      "fieldPath": "sentiment_score",
+      "indexes": [
+        { "order": "Descending", "queryScope": "CollectionGroup" }
+      ]
+    },
+    {
+      "collectionGroup": "memory",
+      "fieldPath": "sentiment_score",
+      "indexes": [
+        { "order": "Descending", "queryScope": "CollectionGroup" },
+        { "order": "Ascending",  "queryScope": "CollectionGroup" }
+      ]
+    },
+    {
+      "collectionGroup": "memory",
+      "fieldPath": "timestamp",
+      "indexes": [
+        { "order": "Descending", "queryScope": "CollectionGroup" },
+        { "order": "Ascending",  "queryScope": "CollectionGroup" }
       ]
     }
   ]

@@ -43,7 +43,8 @@ class WaifuProfileApplier {
     // 1. Persist canonical id FIRST so synchronous readers
     //    (WaifuProfiles.current) flip immediately.
     try {
-      await PrefsCache.instance.setString(
+      await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString(
         PrefsKeys.selectedPersona,
         profile.id,
       );
@@ -89,7 +90,8 @@ class WaifuProfileApplier {
     try {
       context.read<ChatProvider>().selectedPersona = profile.personaKey;
       try {
-        await PrefsCache.instance.setString(
+        await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString(
           PrefsKeys.selectedPersona,
           profile.id,
         );
@@ -105,20 +107,23 @@ class WaifuProfileApplier {
   static Future<WaifuProfile> applyHeadless(String rawId) async {
     final profile = WaifuProfiles.getById(rawId);
     try {
-      await PrefsCache.instance.setString(
+      await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString(
         PrefsKeys.selectedPersona,
         profile.id,
       );
     } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
     try {
-      await PrefsCache.instance.setString(
-        'flutter.outfit_v1',
+      await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString(
+        PrefsKeys.outfitV1,
         profile.outfit,
       );
     } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
     try {
-      await PrefsCache.instance.setInt(
-        'app_theme_index',
+      await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setInt(
+        PrefsKeys.appThemeIndex,
         profile.themeMode.index,
       );
     } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }

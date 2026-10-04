@@ -71,14 +71,16 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
       builder: (BuildContext ctx) => AlertDialog(
         backgroundColor: V2Theme.surfaceDark.withValues(alpha: 0.95),
         title: Text(
-          'Enter Video URL',
+          // TODO(i18n):
+'Enter Video URL',
           style: GoogleFonts.outfit(color: Colors.white),
         ),
         content: TextField(
           controller: _urlInput,
           style: const TextStyle(color: Colors.white, fontSize: 13),
           decoration: InputDecoration(
-            hintText: 'Paste MP4 video URL...',
+            hintText: // TODO(i18n):
+'Paste MP4 video URL...',
             hintStyle: TextStyle(color: Colors.grey.shade600),
             filled: true,
             fillColor: Colors.white.withValues(alpha: 0.08),
@@ -91,7 +93,8 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            child: const Text(// TODO(i18n):
+'Cancel', style: TextStyle(color: Colors.grey)),
           ),
           TextButton(
             onPressed: () {
@@ -103,7 +106,8 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                 _initVideo(url);
               }
             },
-            child: const Text('Play',
+            child: const Text(// TODO(i18n):
+'Play',
                 style: TextStyle(color: V2Theme.primaryColor)),
           ),
         ],
@@ -170,7 +174,8 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            '🎬 Watch Party',
+                            // TODO(i18n):
+'🎬 Watch Party',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 18,
@@ -178,7 +183,8 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                             ),
                           ),
                           Text(
-                            'Syncing with $_viewersCount viewers',
+                            // TODO(i18n):
+'Syncing with $_viewersCount viewers',
                             style: GoogleFonts.outfit(
                               color: Colors.greenAccent,
                               fontSize: 12,
@@ -197,7 +203,8 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                       icon: const Icon(Icons.people_alt, color: Colors.white),
                       onPressed: () {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Inviting friends...')),
+                          const SnackBar(content: Text(// TODO(i18n):
+'Inviting friends...')),
                         );
                       },
                     )
@@ -382,7 +389,8 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                         controller: _chatInput,
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
-                          hintText: 'Say something in party chat...',
+                          hintText: // TODO(i18n):
+'Say something in party chat...',
                           hintStyle: TextStyle(
                             color: Colors.grey.shade600,
                             fontSize: 14,

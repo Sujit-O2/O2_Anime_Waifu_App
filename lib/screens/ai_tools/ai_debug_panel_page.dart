@@ -6,10 +6,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 
 class AiDebugPanelPage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const AiDebugPanelPage({super.key});
   @override
   State<AiDebugPanelPage> createState() => _AiDebugPanelPageState();
@@ -128,7 +131,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
   }
 
   Future<void> _captureSnapshot() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final now = DateTime.now();
     final levels = <String>['INFO', 'DEBUG', 'WARN', 'ERROR'];
     final methods = <String>['GET', 'POST'];
@@ -244,7 +247,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
       _logs.clear();
       _stats = _buildStats(_apiCalls);
     });
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     _saveData();
     showUndoSnackbar(context, 'Logs cleared', () {
       setState(() {
@@ -329,14 +332,15 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                        Text('AI DEBUG PANEL',
+                        // TODO(i18n): AI DEBUG PANEL
+      Text('AI DEBUG PANEL',
                             style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 1.5)),
-                        Text(
-                            '${_logs.length} logs • ${_apiCalls.length} API calls',
+                        // TODO(i18n): ${_logs.length} logs • ${_apiCalls.length} API calls
+      Text('${_logs.length} logs • ${_apiCalls.length} API calls',
                             style: GoogleFonts.outfit(
                                 color:
                                     Colors.purpleAccent.withValues(alpha: 0.7),
@@ -444,12 +448,14 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('${_filteredLogs.length} entries',
+            // TODO(i18n): ${_filteredLogs.length} entries
+      Text('${_filteredLogs.length} entries',
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
             TextButton.icon(
                 onPressed: _clearLogs,
                 icon: const Icon(Icons.delete_outline, size: 18),
-                label: const Text('Clear'),
+                label: const // TODO(i18n): Clear
+      Text('Clear'),
                 style: TextButton.styleFrom(foregroundColor: Colors.red)),
           ],
         ),
@@ -597,14 +603,17 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
                 ]),
                 const SizedBox(height: 4),
                 Row(children: [
-                  Text('$status',
+                  // TODO(i18n): $status
+      Text('$status',
                       style: GoogleFonts.outfit(
                           fontSize: 12,
                           color: status < 300 ? Colors.green : Colors.red)),
                   const SizedBox(width: 8),
-                  Text('•', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
+                  // TODO(i18n): •
+      Text('•', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                   const SizedBox(width: 8),
-                  Text('${call['duration']}ms',
+                  // TODO(i18n): ${call[
+      Text('${call['duration']}ms',
                       style: GoogleFonts.outfit(
                           fontSize: 12, color: Colors.white.withValues(alpha: 0.54))),
                 ]),
@@ -645,7 +654,8 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
               Row(children: [
                 const Icon(Icons.rocket_launch, color: Colors.purple),
                 const SizedBox(width: 12),
-                Text('Performance Overview',
+                // TODO(i18n): Performance Overview
+      Text('Performance Overview',
                     style: GoogleFonts.outfit(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -705,7 +715,8 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
                 borderRadius: BorderRadius.circular(14)),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('API Configuration',
+              // TODO(i18n): API Configuration
+      Text('API Configuration',
                   style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontSize: 16,

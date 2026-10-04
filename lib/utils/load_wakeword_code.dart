@@ -8,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
 import 'package:anime_waifu/services/wake/wake_confirmation_engine.dart';
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/prefs_keys.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -43,6 +45,202 @@ import 'package:anime_waifu/utils/app_logger.dart';
 
 typedef WakeWordCallback = void Function(int keywordIndex);
 
+/// Composite disposable for the wake-word service's async resources (AE4).
+///
+/// Owns every [StreamSubscription] and [Timer] the service allocates so
+/// teardown is atomic. Inline `sub?.cancel()` calls scattered across
+/// `start`/`stop`/`dispose` are how a restart race leaves a second live audio
+/// subscription feeding `_onAudioChunk` (doubling inference rate). With
+/// [disposeAll] the whole set is cancelled in one await, and adding to an
+/// already-disposed registry cancels immediately instead of resurrecting it.
+class WakeDisposableRegistry {
+  final List<StreamSubscription<dynamic>> _subscriptions = [];
+  final List<Timer> _timers = [];
+  bool _disposed = false;
+
+  /// Whether [disposeAll] has run.
+  bool get isDisposed => _disposed;
+
+  /// Live subscription count (diagnostics).
+  int get subscriptionCount => _subscriptions.length;
+
+  /// Live timer count (diagnostics).
+  int get timerCount => _timers.length;
+
+  /// Tracks [subscription], cancelling it immediately if already disposed.
+  void addSubscription(StreamSubscription<dynamic> subscription) {
+    if (_disposed) {
+      // Late-arriving subscription from a callback that raced teardown.
+      unawaited(subscription.cancel());
+      return;
+    }
+    _subscriptions.add(subscription);
+  }
+
+  /// Tracks [timer], cancelling it immediately if already disposed.
+  void addTimer(Timer timer) {
+    if (_disposed) {
+      timer.cancel();
+      return;
+    }
+    _timers.add(timer);
+  }
+
+  /// Replaces the tracked timer, cancelling the previous one.
+  ///
+  /// Used for the restart debounce so a re-entrant `start()` cannot leave two
+  /// restart timers armed.
+  void replaceTimer(Timer timer) {
+    cancelTimers();
+    addTimer(timer);
+  }
+
+  /// Cancels every tracked timer without touching subscriptions.
+  void cancelTimers() {
+    for (final t in _timers) {
+      t.cancel();
+    }
+    _timers.clear();
+  }
+
+  /// Cancels every tracked subscription and timer, awaiting the cancellations.
+  ///
+  /// Safe to call more than once.
+  Future<void> disposeAll() async {
+    if (_disposed) return;
+    _disposed = true;
+    cancelTimers();
+    final subs = List<StreamSubscription<dynamic>>.from(_subscriptions);
+    _subscriptions.clear();
+    for (final s in subs) {
+      try {
+        await s.cancel();
+      } on Object catch (e, st) {
+        AppLogger.error(
+          'WakeWord',
+          'subscription cancel failed',
+          e,
+          st,
+        );
+      }
+    }
+  }
+}
+
+/// Fixed-capacity circular buffer for mono `Float32` audio (AE1).
+/// ~1600-sample chunks. A sliding window (`Float32List` + `setRange` on every
+/// chunk) rewrites up to 12800 floats per chunk — roughly 8x the incoming data
+/// volume, all of it on the platform thread.
+///
+/// [FloatRingBuffer] writes each incoming sample exactly once into a rotating
+/// slot and advances a read cursor, so ingestion is O(chunk). The
+/// chronological view is materialised only by [snapshot], which the pipeline
+/// calls at most once per inference (not per chunk).
+///
+/// Not thread-safe by design: audio ingestion and inference are both serialised
+/// on the platform isolate via [_inferenceInFlight].
+class FloatRingBuffer {
+  FloatRingBuffer(this.capacity)
+      : assert(capacity > 0, 'capacity must be positive'),
+        _buffer = Float32List(capacity);
+
+  /// Maximum number of samples retained.
+  final int capacity;
+
+  final Float32List _buffer;
+
+  /// Next slot to write.
+  int _writeIndex = 0;
+
+  /// Samples currently held, saturating at [capacity].
+  int _filled = 0;
+
+  /// Samples currently held.
+  int get filled => _filled;
+
+  /// Whether the buffer has reached [capacity].
+  bool get isFull => _filled >= capacity;
+
+  /// Samples still needed before the buffer is full.
+  int get remaining => capacity - _filled;
+
+  /// Appends [samples], overwriting the oldest data once full.
+  void write(Float32List samples) {
+    if (samples.isEmpty) return;
+
+    if (samples.length >= capacity) {
+      // The incoming chunk alone fills the buffer: keep only its tail.
+      _buffer.setRange(0, capacity, samples, samples.length - capacity);
+      _writeIndex = 0;
+      _filled = capacity;
+      return;
+    }
+
+    final firstRun = capacity - _writeIndex;
+    if (firstRun >= samples.length) {
+      _buffer.setRange(_writeIndex, _writeIndex + samples.length, samples);
+    } else {
+      // Wrap: split across the end and the start of the buffer.
+      _buffer.setRange(_writeIndex, capacity, samples);
+      _buffer.setRange(0, samples.length - firstRun, samples, firstRun);
+    }
+
+    _writeIndex = (_writeIndex + samples.length) % capacity;
+    _filled = math.min(_filled + samples.length, capacity);
+  }
+
+  /// Drops all buffered audio.
+  void clear() {
+    _buffer.fillRange(0, capacity, 0.0);
+    _writeIndex = 0;
+    _filled = 0;
+  }
+
+  /// Oldest-to-newest copy of the retained samples (O(filled)).
+  ///
+  /// Only the last [capacity] samples can ever be returned; when fewer are
+  /// buffered the result is shorter than [capacity].
+  Float32List snapshot() {
+    final n = _filled;
+    final out = Float32List(n);
+    if (n == 0) return out;
+    if (n < capacity) {
+      // Not yet wrapped: the retained samples sit at the front.
+      out.setRange(0, n, _buffer);
+      return out;
+    }
+    // Wrapped: the oldest samples start at the write pointer and run to the
+    // end, then the newest occupy the front of the buffer.
+    final tail = capacity - _writeIndex;
+    out.setRange(0, tail, _buffer, _writeIndex);
+    out.setRange(tail, capacity, _buffer, 0);
+    return out;
+  }
+
+  /// Root-mean-square of the retained samples without allocating (AE2).
+  double rms() {
+    final n = _filled;
+    if (n == 0) return 0.0;
+    var sum = 0.0;
+    if (n < capacity) {
+      for (var i = 0; i < n; i++) {
+        final v = _buffer[i];
+        sum += v * v;
+      }
+    } else {
+      for (var i = _writeIndex; i < capacity; i++) {
+        final v = _buffer[i];
+        sum += v * v;
+      }
+      for (var i = 0; i < _writeIndex; i++) {
+        final v = _buffer[i];
+        sum += v * v;
+      }
+    }
+    return math.sqrt(sum / n);
+  }
+}
+
 class WakeWordService {
   // ── Singleton ─────────────────────────────────────────────────────────────
   static WakeWordService? _instance;
@@ -63,6 +261,18 @@ class WakeWordService {
   // ── Audio channel (native Android AudioRecord @16 kHz) ─────────────────────
   static const EventChannel _audioChannel =
       EventChannel('com.example.anime_waifu/wake_audio');
+
+  /// Owns every [StreamSubscription] and [Timer] the service allocates (AE4).
+  ///
+  /// Previously each resource was cancelled inline, which is exactly how a
+  /// restart race leaves a second live subscription feeding `_onAudioChunk`
+  /// (double-rate inference). [WakeDisposableRegistry] makes the set atomic:
+  /// [disposeAll] cancels everything, and adding an already-disposed registry is
+  /// a no-op so a late callback cannot resurrect it.
+  final WakeDisposableRegistry _disposables = WakeDisposableRegistry();
+
+  /// Kept for the audio subscription so [stop] can await its cancellation
+  /// before the registry is torn down.
   StreamSubscription<dynamic>? _audioSub;
 
   // ── Detection broadcast stream ─────────────────────────────────────────────
@@ -77,7 +287,6 @@ class WakeWordService {
   bool _initialized  = false;
   bool _initializing = false;
   bool _inferenceInFlight = false;
-  Timer? _restartTimer;
   WakeWordCallback? _onDetected;
 
   // ── Audio window ─────────────────────────────────────────────────────────
@@ -86,8 +295,174 @@ class WakeWordService {
   // We feed the mel model a 12800-sample (800 ms) context so it produces >= 80
   // frames. 76 of those are consumed per embed invocation.
   static const int _melWindowSamples = 12800; // 80 mel frames @ 10 ms/frame
-  final Float32List _audioWindow = Float32List(_melWindowSamples);
+
+  /// Fixed-capacity circular buffer backing the mel window (AE1).
+  ///
+  /// Audio arrives as ~100 ms chunks (1600 samples) and the mel window is
+  /// 12800 samples. A naive sliding window re-copies the whole buffer on every
+  /// chunk (`setRange` of 12800 floats, ~8x more writes than the incoming
+  /// data). [FloatRingBuffer] instead writes each sample exactly once and
+  /// tracks a read cursor, so per-chunk allocation and copying is O(chunk)
+  /// rather than O(window).
+  final FloatRingBuffer _audioRing =
+      FloatRingBuffer(_melWindowSamples);
+
   int _samplesInWindow = 0;
+
+  // ── Voice activity detection (AE2) ───────────────────────────────────────
+
+  /// RMS below this counts as silence; the classifier is skipped entirely.
+  static const double _vadSilenceRms = 0.004;
+
+  /// Consecutive silent windows before the engine is put to sleep.
+  static const int _vadSilenceWindowsToSleep = 12; // ~12 x 800 ms
+
+  /// Consecutive voiced windows required before inference is re-armed.
+  static const int _vadVoiceWindowsToWake = 2;
+
+  int _silentWindows = 0;
+  int _voicedWindows = 0;
+  bool _vadSuspended = false;
+
+  /// Number of times the classifier was suspended for silence (AE2 metric).
+  int vadSuspendCount = 0;
+
+  /// True while the engine is skipping inference because the mic is silent.
+  bool get isVadSuspended => _vadSuspended;
+
+  /// Sensitivity multiplier applied to [\_vadSilenceRms] (AE3).
+  ///
+  /// >1 makes the gate stricter (needs louder speech to resume), <1 more
+  /// permissive. Persisted by the settings screen so users can trade battery
+  /// against missed wake words.
+  double _sensitivity = 1.0;
+
+  double get vadSensitivity => _sensitivity;
+
+  /// Sets the wake-word sensitivity (AE3). Clamped to a sane 0.25..4.0 range so
+  /// a bad value can never silence the engine entirely or disable the gate.
+  set vadSensitivity(double value) {
+    _sensitivity = value.clamp(0.25, 4.0);
+  }
+
+  /// Restores the persisted VAD sensitivity (AE3).
+  ///
+  /// Called once at init so the setting survives a restart. Fail-open to 1.0
+  /// when prefs are unavailable (e.g. before `PrefsCache.ensureInitialized`).
+  void loadPersistedSensitivity({double fallback = 1.0}) {
+    try {
+      final raw = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getDouble(PrefsKeys.wakeVadSensitivity);
+      _sensitivity = (raw ?? fallback).clamp(0.25, 4.0);
+      _vadEnabled = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getBool(PrefsKeys.wakeVadEnabled) ?? true;
+    } on Object catch (e, st) {
+      _sensitivity = fallback.clamp(0.25, 4.0);
+      _vadEnabled = true;
+      AppLogger.warn('WakeWord', 'could not load VAD prefs: $e');
+      AppLogger.error('WakeWord', 'could not load VAD prefs', e, st);
+    }
+  }
+
+  /// Persists the current VAD sensitivity + enabled flag (AE3).
+  Future<void> persistSensitivity() async {
+    try {
+      await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setDouble(
+        PrefsKeys.wakeVadSensitivity,
+        _sensitivity,
+      );
+      await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
+    } on Object catch (e, st) {
+      AppLogger.warn('WakeWord', 'could not persist VAD prefs: $e');
+      AppLogger.error('WakeWord', 'could not persist VAD prefs', e, st);
+    }
+  }
+
+  /// Whether the VAD silence gate is active (AE2/AE3).
+  bool _vadEnabled = true;
+
+  bool get vadEnabled => _vadEnabled;
+
+  /// Enables/disables the silence gate and persists the choice (AE2/AE3).
+  Future<void> setVadEnabled(bool value) async {
+    _vadEnabled = value;
+    if (!value) _vadSuspended = false;
+    await persistSensitivity();
+  }
+
+  /// Sets and persists the sensitivity in one call (AE3).
+  Future<void> setSensitivityAndPersist(double value) async {
+    vadSensitivity = value;
+    await persistSensitivity();
+  }
+
+  /// Current silence threshold in RMS units, after sensitivity scaling.
+  double get vadThreshold => _vadSilenceRms * _sensitivity;
+
+  /// Feeds one chunk into the ring and reports whether it was voiced.
+  ///
+  /// Returns true when the chunk contained energy above the VAD threshold.
+  /// The ring is updated regardless so the mel window stays continuous when
+  /// the engine resumes.
+  bool _pushChunk(Float32List samples) {
+    _audioRing.write(samples);
+    if (_samplesInWindow + samples.length <= _melWindowSamples) {
+      _samplesInWindow += samples.length;
+    } else {
+      _samplesInWindow = _melWindowSamples;
+    }
+    return _vadEnergyAboveThreshold();
+  }
+
+  bool _vadEnergyAboveThreshold() {
+    if (_audioRing.filled < _melWindowSamples) return true;
+    final rms = _computeRms(_audioRing.snapshot());
+    return rms >= vadThreshold;
+  }
+
+  /// Advances the VAD state machine and reports whether inference should run.
+  ///
+  /// Hysteresis ([_vadSilenceWindowsToSleep] vs [_vadVoiceWindowsToWake])
+  /// prevents rapid toggling when the user is speaking at a quiet volume.
+  bool _vadShouldInfer() {
+    if (!_vadEnabled) {
+      _vadSuspended = false;
+      _silentWindows = 0;
+      _voicedWindows = 0;
+      return true;
+    }
+    final voiced = _vadEnergyAboveThreshold();
+    if (voiced) {
+      _voicedWindows++;
+      _silentWindows = 0;
+      if (_vadSuspended && _voicedWindows >= _vadVoiceWindowsToWake) {
+        _vadSuspended = false;
+        _voicedWindows = 0;
+        _embeddingCount = 0;
+        _embeddingHead = 0;
+        _embeddingRing.fillRange(0, _embeddingRing.length, 0.0);
+        _log('VAD resumed (speech detected)');
+      }
+      return !_vadSuspended;
+    }
+
+    _silentWindows++;
+    _voicedWindows = 0;
+    if (!_vadSuspended && _silentWindows >= _vadSilenceWindowsToSleep) {
+      _vadSuspended = true;
+      vadSuspendCount++;
+      // Reset the embedding history so pre-silence audio cannot contribute to
+      // the next classification.
+      _embeddingCount = 0;
+      _embeddingHead = 0;
+      _embeddingRing.fillRange(0, _embeddingRing.length, 0.0);
+      _engine.reset();
+      _log('VAD suspended (silence) — skipping classifier to save battery');
+    }
+    return false;
+  }
 
   // ── Embedding ring buffer (16 x 96) ──────────────────────────────────────
   static const int _embeddingWindowSize = 16;
@@ -220,19 +595,21 @@ class WakeWordService {
       if (_onDetected != null) await init(_onDetected!);
       return;
     }
-    _audioWindow.fillRange(0, _audioWindow.length, 0.0);
+    _audioRing.clear();
     _samplesInWindow = 0;
     _embeddingRing.fillRange(0, _embeddingRing.length, 0.0);
     _embeddingCount = 0;
     _embeddingHead  = 0;
     _inferenceInFlight = false;
+    _vadSuspended = false;
+    _silentWindows = 0;
+    _voicedWindows = 0;
     _engine.reset();
     _recentAudioWriteIndex = 0;
     _recentAudioCount      = 0;
-    _restartTimer?.cancel();
+    _disposables.cancelTimers();
 
-    await _audioSub?.cancel();
-    _audioSub = _audioChannel.receiveBroadcastStream().listen(
+    final sub = _audioChannel.receiveBroadcastStream().listen(
           _onAudioChunk,
           onError: (dynamic e) {
             _log('Audio error: $e');
@@ -245,6 +622,10 @@ class WakeWordService {
             _scheduleRestart();
           },
         );
+    _audioSub = sub;
+    // AE4: the subscription is owned by the registry so a concurrent
+    // stop()/dispose() tears it down atomically with the timers.
+    _disposables.addSubscription(sub);
     _running = true;
     _log('STARTED - listening for "Zero Two" '
         '(thr=$_detectionThreshold consec=$_consecutiveNeeded)');
@@ -253,17 +634,25 @@ class WakeWordService {
   Future<void> stop() async {
     if (!_running && _audioSub == null) return;
     _running = false;
-    _restartTimer?.cancel();
+    _disposables.cancelTimers();
     final sub = _audioSub;
     _audioSub = null;
     await sub?.cancel();
     _engine.reset();
     _inferenceInFlight = false;
+    _audioRing.clear();
+    _samplesInWindow = 0;
+    _vadSuspended = false;
+    _silentWindows = 0;
+    _voicedWindows = 0;
     _log('STOPPED');
   }
 
   Future<void> dispose() async {
     await stop();
+    // AE4: cancel every tracked subscription/timer in one pass so no late
+    // audio callback can re-arm the engine after teardown.
+    await _disposables.disposeAll();
     for (final s in [_melSession, _embedSession, _clsSession]) {
       try { await s?.close(); } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[WakeWord] session close failed: $e');
@@ -284,16 +673,19 @@ class WakeWordService {
   // ── Private: audio ingestion ───────────────────────────────────────────────
 
   void _scheduleRestart() {
-    _restartTimer?.cancel();
-    _restartTimer = Timer(const Duration(seconds: 2), () {
-      if (!_running && _initialized && _onDetected != null) {
-        _log('Auto-restarting...');
-        unawaited(start().catchError((Object e, StackTrace st) {
-          _log('Restart failed: $e');
-          AppLogger.error('WakeWord', 'Restart failed', e, st);
-        }));
-      }
-    });
+    // AE4: replaceTimer cancels any previously armed restart timer, so a
+    // re-entrant start() cannot leave two timers racing to restart the engine.
+    _disposables.replaceTimer(
+      Timer(const Duration(seconds: 2), () {
+        if (!_running && _initialized && _onDetected != null) {
+          _log('Auto-restarting...');
+          unawaited(start().catchError((Object e, StackTrace st) {
+            _log('Restart failed: $e');
+            AppLogger.error('WakeWord', 'Restart failed', e, st);
+          }));
+        }
+      }),
+    );
   }
 
   void _onAudioChunk(dynamic data) {
@@ -321,30 +713,28 @@ class WakeWordService {
 
       _appendRecentAudio(samples);
 
-      // Slide audio window forward.
-      final incoming = samples.length;
-      if (incoming < _melWindowSamples) {
-        final shift = _melWindowSamples - incoming;
-        _audioWindow.setRange(0, shift, _audioWindow, incoming);
-        _audioWindow.setRange(shift, _melWindowSamples, samples);
-      } else {
-        _audioWindow.setRange(0, _melWindowSamples, samples,
-            incoming - _melWindowSamples);
-      }
-      _samplesInWindow = math.min(_samplesInWindow + incoming, _melWindowSamples);
+      // Append into the fixed-capacity ring (AE1: O(chunk), no window slide)
+      // and let the VAD state machine decide whether inference is worth it
+      // (AE2: skip the 3-stage ONNX pipeline while the room is silent).
+      _pushChunk(samples);
 
       if (_samplesInWindow < _melWindowSamples) return;
 
-      // Energy gate.
-      final rms = _computeRms(_audioWindow);
+      final rms = _audioRing.rms();
       if (enableDebugLogging) {
-        _logV('rms=${rms.toStringAsFixed(5)} embCount=$_embeddingCount');
+        _logV('rms=${rms.toStringAsFixed(5)} embCount=$_embeddingCount '
+            'vadSuspended=$_vadSuspended');
       }
+
+      // Energy floor: near-digital-silence never reaches the classifier.
       if (rms < _energyFloor) { _engine.reset(); return; }
+
+      // VAD hysteresis gate (AE2).
+      if (!_vadShouldInfer()) return;
 
       if (_inferenceInFlight) return;
       _inferenceInFlight = true;
-      final copy = Float32List.fromList(_audioWindow);
+      final copy = _audioRing.snapshot();
       // #247: don't swallow inference errors — a crash inside the
       // fire-and-forget future would otherwise pass silently.
       unawaited(

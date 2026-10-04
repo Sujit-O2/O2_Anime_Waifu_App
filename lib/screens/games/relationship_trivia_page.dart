@@ -156,7 +156,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
         if (!mounted) return;
         setState(() => _highScore = (doc['score'] as int? ?? 0));
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[RelTrivia] _loadHighScore failed: $e');
     }
   }
@@ -240,7 +240,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
             style: GoogleFonts.outfit(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
-                letterSpacing: 1)),
+                letterSpacing: 1) /* TODO(i18n) */),
         centerTitle: true,
         actions: [
           Padding(
@@ -284,10 +284,10 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
               style: GoogleFonts.outfit(
                   color: tokens.glowColor,
                   fontSize: 52,
-                  fontWeight: FontWeight.w900)),
+                  fontWeight: FontWeight.w900) /* TODO(i18n) */),
           const SizedBox(height: 4),
           Text('Best: $_highScore/${_questions.length}',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */, fontSize: 12)),
           const SizedBox(height: 8),
           Text(msg,
               style: GoogleFonts.outfit(
@@ -298,13 +298,13 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
           const SizedBox(height: 12),
           Text('+${_score * 5} XP earned!',
               style: GoogleFonts.outfit(
-                  color: Colors.amberAccent, fontWeight: FontWeight.bold)),
+                  color: Colors.amberAccent, fontWeight: FontWeight.bold) /* TODO(i18n) */),
           const SizedBox(height: 28),
           ElevatedButton.icon(
             onPressed: _restart,
             icon: const Icon(Icons.refresh_rounded),
             label: Text('Play Again',
-                style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+                style: GoogleFonts.outfit(fontWeight: FontWeight.bold) /* TODO(i18n) */),
             style: ElevatedButton.styleFrom(
               backgroundColor: tokens.glowColor,
               foregroundColor: Colors.white,
@@ -346,7 +346,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
           ),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('🌸', style: TextStyle(fontSize: 24)),
+            const Text('🌸', style: TextStyle(fontSize: 24) /* TODO(i18n) */),
             const SizedBox(height: 10),
             Text(q.q,
                 style: GoogleFonts.outfit(
@@ -437,7 +437,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
                   Border.all(color: Colors.amberAccent.withValues(alpha: 0.3)),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('💡', style: TextStyle(fontSize: 16)),
+              const Text('💡', style: TextStyle(fontSize: 16) /* TODO(i18n) */),
               const SizedBox(width: 8),
               Expanded(
                   child: Text(q.explanation,

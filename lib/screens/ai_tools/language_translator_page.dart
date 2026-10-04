@@ -8,6 +8,8 @@ import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class LanguageTranslatorPage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const LanguageTranslatorPage({super.key});
   @override
   State<LanguageTranslatorPage> createState() => _LanguageTranslatorPageState();
@@ -133,7 +135,8 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
               'Translation service unavailable. Try a different language pair or check your internet connection.');
         }
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       // Try MyMemory as absolute fallback
       try {
         final encoded = Uri.encodeComponent(text);
@@ -154,7 +157,8 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
           });
           _fadeCtrl.forward();
         }
-      } catch (e) {
+      } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
         if (kDebugMode) AppLogger.debug('Auto', '[Translator] _translate MyMemory fallback failed: $e');
         if (mounted) setState(() => _error = 'Network error. Please check your connection~');
       }
@@ -204,13 +208,15 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('TRANSLATOR',
+                        // TODO(i18n): TRANSLATOR
+      Text('TRANSLATOR',
                             style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 1.5)),
-                        Text('Free translation ? no API key',
+                        // TODO(i18n): Free translation ? no API key
+      Text('Free translation ? no API key',
                             style: GoogleFonts.outfit(
                                 color: Colors.blueAccent.withValues(alpha: 0.6),
                                 fontSize: 10)),
@@ -329,7 +335,8 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                                   height: 20,
                                   child: CircularProgressIndicator(
                                       strokeWidth: 2, color: Colors.white))
-                              : Text('Translate ??',
+                              : // TODO(i18n): Translate ??
+      Text('Translate ??',
                                   style: GoogleFonts.outfit(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w800)),
@@ -386,7 +393,8 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                                             ClipboardData(text: _translated));
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(SnackBar(
-                                          content: Text('Copied!',
+                                          content: // TODO(i18n): Copied!
+      Text('Copied!',
                                               style: GoogleFonts.outfit()),
                                           backgroundColor: Colors.blueAccent,
                                           behavior: SnackBarBehavior.floating,
@@ -413,7 +421,8 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
 
                       // Quick phrases
                       const SizedBox(height: 20),
-                      Text('Quick phrases ??',
+                      // TODO(i18n): Quick phrases ??
+      Text('Quick phrases ??',
                           style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.38),
                               fontSize: 11,

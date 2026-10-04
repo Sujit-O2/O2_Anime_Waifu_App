@@ -26,8 +26,8 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 ///   • Study/focus      — detect long sessions, suggest break
 ///
 /// Usage:
-///   ProactiveEngineService.instance.start();   // call once in main
-///   ProactiveEngineService.instance.dispose(); // call on app close
+///ProactiveEngineService.instance.start();   // call once in main
+///ProactiveEngineService.instance.dispose(); // call on app close
 /// ─────────────────────────────────────────────────────────────────────────────
 class ProactiveEngineService {
   static final ProactiveEngineService instance = ProactiveEngineService._();
@@ -179,7 +179,7 @@ class ProactiveEngineService {
         }
 
         // ── Priority 3: Streak guard (warn if streak at risk) ───────────────
-        final streak = AffectionService.instance.streakDays;
+        final streak =AffectionService.instance.streakDays;
         if (streak > 2) {
           final warnDate = p.getString(_streakWarnKey) ?? '';
           if (warnDate != today && hour >= 20) {
@@ -205,12 +205,13 @@ class ProactiveEngineService {
 
         // ── Priority 5: Mood-based message ───────────────────────────────────
         try {
-          final mood = PersonalityEngine.instance.mood;
+          final mood = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.mood;
           if (mood == WaifuMood.jealous || mood == WaifuMood.sad) {
             await _send(p, _moodMessage(mood), ProactiveTrigger.moodShift);
             return;
           }
-        } catch (_) {
+        } catch (_, st) {
           // PersonalityEngine not ready yet — skip mood check
         }
 
@@ -266,11 +267,11 @@ class ProactiveEngineService {
       ByteData data;
       try {
         data = await rootBundle.load(WaifuProfiles.current.avatar);
-      } catch (_) {
+      } catch (_, st) {
         data = await rootBundle.load(WaifuProfiles.current.avatar);
       }
       _cachedLargeIcon = data.buffer.asUint8List();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[ProactiveEngine] Failed to load large icon: $e');
     }
@@ -284,13 +285,16 @@ class ProactiveEngineService {
     try {
       final data = await rootBundle.load(WaifuProfiles.current.notificationGif);
       _cachedBigPicture = data.buffer.asUint8List();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[ProactiveEngine] Failed to load big picture: $e');
     }
   }
 
   // ── Send helpers ───────────────────────────────────────────────────────────
+  // K7/timezone: this is an immediate `show()` — no `tz.local` involvement, so
+  // no time-zone initialisation is required here. A future `zonedSchedule`
+  // must first await `NotificationService().ensureTimeZoneInitialized()`.
   Future<void> _send(
     SharedPreferences p,
     String msg,
@@ -301,7 +305,7 @@ class ProactiveEngineService {
     for (final cb in List.of(_listeners)) {
       try {
         cb(msg, trigger);
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[ProactiveEngine] Listener error: $e');
       }
     }

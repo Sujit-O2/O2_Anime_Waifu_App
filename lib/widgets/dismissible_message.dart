@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/models/chat_message.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Dismissible Message Widget
 /// Wraps a chat message with swipe-to-delete and long-press-to-copy
@@ -56,12 +57,12 @@ class DismissibleMessage extends StatelessWidget {
         ) ?? false;
       },
       onDismissed: (direction) {
-        HapticFeedback.mediumImpact();
+        HapticGate.run(HapticFeedback.mediumImpact);
         onDelete?.call();
       },
       child: GestureDetector(
         onLongPress: () {
-          HapticFeedback.heavyImpact();
+          HapticGate.run(HapticFeedback.heavyImpact);
           _showMessageOptions(context);
         },
         child: child,

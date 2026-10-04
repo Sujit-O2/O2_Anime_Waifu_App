@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class VoiceNotesPage extends StatefulWidget {
   const VoiceNotesPage({super.key});
@@ -40,8 +41,10 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
-  CollectionReference get _col => FirebaseFirestore.instance
+  String get _uid => // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
+  CollectionReference get _col => // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
       .collection('users')
       .doc(_uid)
       .collection('voiceNotes');
@@ -62,7 +65,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
           _loading = false;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[VoiceNotes] Load failed: $e');
       if (mounted) setState(() => _loading = false);
     }
@@ -72,7 +75,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
     final title = _titleCtrl.text.trim();
     final content = _contentCtrl.text.trim();
     if (title.isEmpty || content.isEmpty) return;
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     final doc = _col.doc();
     final note = {
       'id': doc.id,
@@ -91,7 +94,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
         'title': title,
         'content': content,
         'ts': FieldValue.serverTimestamp()      });
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[VoiceNotes] Save failed: $e');
     }
   }
@@ -101,7 +104,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
     final note = _notes[i];
     setState(() => _notes.removeAt(i));
     try {          await _col.doc(note['id']?.toString() ?? '').delete();
-        } catch (e) {
+        } catch (e, st) {
           if (kDebugMode) AppLogger.debug('Auto', '[VoiceNotes] Delete failed: $e');
         }
   }
@@ -273,7 +276,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
                                   scale: 0.85 + 0.15 * v, child: child)),
                           child: GestureDetector(
                             onLongPress: () {
-                              HapticFeedback.mediumImpact();
+                              HapticGate.run(HapticFeedback.mediumImpact);
                               _deleteNote(i);
                             },
                             child: Container(

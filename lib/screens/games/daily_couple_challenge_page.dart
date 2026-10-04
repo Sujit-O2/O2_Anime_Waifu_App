@@ -88,7 +88,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
           _streak = (snap['streak'] as int?) ?? 0;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[CoupleChallenge] _loadStatus failed: $e');
     }
   }
@@ -128,7 +128,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
         });
         showSuccessSnackbar(context, 'Daily couple challenge completed.');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[CoupleChallenge] _markComplete failed: $e');
     }
   }
@@ -159,7 +159,9 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                         color: Colors.white.withValues(alpha: 0.54), size: 20),
                     onPressed: () => Navigator.pop(context)),
                 const Spacer(),
-                Text('Daily Couple Challenge',
+                Text(
+                  // TODO(i18n): Localize string
+                  'Daily Couple Challenge',
                     style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 18,
@@ -185,7 +187,9 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text("Today's challenge",
+                    Text(
+                      // TODO(i18n): Localize string
+                      "Today's challenge",
                         style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.54),
                             fontSize: 12,
@@ -211,7 +215,9 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                 children: <Widget>[
                   Expanded(
                     child: StatCard(
+                      // TODO(i18n): Localize string
                       title: 'Streak',
+                      // TODO(i18n): Localize string
                       value: '$_streak days',
                       icon: Icons.local_fire_department_rounded,
                       color: Colors.orangeAccent,
@@ -220,7 +226,9 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                           const SizedBox(width: 8),
                           Expanded(
                     child: StatCard(
+                      // TODO(i18n): Localize string
                       title: 'Status',
+                      // TODO(i18n): Localize string
                       value: _completed ? 'Done' : 'Open',
                       icon: _completed
                           ? Icons.check_circle_rounded
@@ -271,7 +279,9 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                         decoration: BoxDecoration(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(20)),
-                        child: Text('Completed today',
+                        child: Text(
+                          // TODO(i18n): Localize string
+                          'Completed today',
                             style: GoogleFonts.outfit(
                                 color: Theme.of(context).colorScheme.primary,
                                 fontSize: 14,
@@ -301,7 +311,9 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                             blurRadius: 20)
                       ],
                     ),
-                    child: Text('I did it',
+                    child: Text(
+                      // TODO(i18n): Localize string
+                      'I did it',
                         textAlign: TextAlign.center,
                         style: GoogleFonts.outfit(
                             color: Colors.white,
@@ -313,7 +325,9 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
             else
               Padding(
                 padding: const EdgeInsets.only(bottom: 32),
-                child: Text('Come back tomorrow for a new challenge.',
+                child: Text(
+                  // TODO(i18n): Localize string
+                  'Come back tomorrow for a new challenge.',
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
               ),

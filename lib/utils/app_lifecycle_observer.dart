@@ -11,7 +11,8 @@ import 'package:flutter/widgets.dart';
 ///   onResume: () => refreshData(),
 ///   onPause: () => saveCurrentState(),
 /// );
-/// WidgetsBinding.instance.addObserver(lifecycleObserver);
+/// // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addObserver(lifecycleObserver);
 /// ```
 class AppLifecycleObserver extends WidgetsBindingObserver {
   final VoidCallback? onResume;
@@ -72,7 +73,8 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
   void dispose() {
     if (!_disposed) {
       _disposed = true;
-      WidgetsBinding.instance.removeObserver(this);
+      // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.removeObserver(this);
     }
   }
 }

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Quick settings grid — WiFi, Bluetooth, Flashlight, Airplane, DND, Auto-rotate.
 ///
@@ -62,36 +64,41 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
           _isLoading = false;
         });
       }
-    } catch (_) {
+    } catch (_, st) {
       if (mounted) setState(() => _isLoading = false);
     }
   }
 
   Future<void> _toggle(String key, bool current) async {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     bool newState;
     switch (key) {
       case 'WiFi':
-        newState = await AndroidBridge.instance.toggleWifi();
+        newState = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.toggleWifi();
         break;
       case 'Bluetooth':
-        newState = await AndroidBridge.instance.toggleBluetooth();
+        newState = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.toggleBluetooth();
         break;
       case 'Flashlight':
-        newState = await AndroidBridge.instance.toggleFlashlight();
+        newState = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.toggleFlashlight();
         break;
       case 'Airplane':
         try {
-          newState = await AndroidBridge.instance.toggleAirplaneMode();
-        } catch (_) {
+          newState = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.toggleAirplaneMode();
+        } catch (_, st) {
           newState = !current;
         }
         break;
       case 'DND':
         try {
-          await AndroidBridge.instance.toggleDnd();
+          await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.toggleDnd();
           newState = !current;
-        } catch (_) {
+        } catch (_, st) {
           newState = !current;
         }
         break;
@@ -161,7 +168,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
                       Uri.parse('android.settings.SETTINGS'),
                       mode: LaunchMode.externalApplication,
                     );
-                  } catch (_) {
+                  } catch (_, st) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(

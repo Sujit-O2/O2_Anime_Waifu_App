@@ -14,17 +14,21 @@ class SleepTimerService {
   factory SleepTimerService() => _instance;
   SleepTimerService._();
 
-  bool get isEnabled => PrefsCache.instance.getBool(_sleepKey) ?? false;
+  bool get isEnabled => // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getBool(_sleepKey) ?? false;
   
   Future<void> setEnabled(bool enabled) async {
-    await PrefsCache.instance.setBool(_sleepKey, enabled);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setBool(_sleepKey, enabled);
   }
 
-  String get goodnightMessage => PrefsCache.instance.getString(_goodnightKey) ?? 
+  String get goodnightMessage => // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString(_goodnightKey) ?? 
       "Sweet dreams, my love. I'll be here when you wake up. 🌙💕";
 
   Future<void> setGoodnightMessage(String message) async {
-    await PrefsCache.instance.setString(_goodnightKey, message);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString(_goodnightKey, message);
   }
 
   void startSleepTimer({Duration duration = const Duration(minutes: 30), VoidCallback? onWake}) {
