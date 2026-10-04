@@ -143,14 +143,7 @@ enum HopStatus {
 }
 
 /// Logical hop type — ordered Phone → Internet.
-enum HopType {
-  phone,
-  wifi,
-  router,
-  dns,
-  isp,
-  internet,
-}
+enum HopType { phone, wifi, router, dns, isp, internet }
 
 extension HopTypeX on HopType {
   String get label {
@@ -207,11 +200,11 @@ class PingAttempt {
   });
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'index': index,
-        'success': success,
-        'latencyMs': latencyMs,
-        if (error != null) 'error': error,
-      };
+    'index': index,
+    'success': success,
+    'latencyMs': latencyMs,
+    if (error != null) 'error': error,
+  };
 }
 
 /// Aggregated stats for N (=3) ping attempts to one host.
@@ -244,17 +237,17 @@ class PingStats {
   bool get allFailed => packetsReceived == 0;
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'host': host,
-        'port': port,
-        'packetsTransmitted': packetsTransmitted,
-        'packetsReceived': packetsReceived,
-        'packetLossPercent': packetLossPercent,
-        'avgMs': avgMs,
-        'minMs': minMs,
-        'maxMs': maxMs,
-        'jitterMs': jitterMs,
-        'attempts': attempts.map((a) => a.toMap()).toList(),
-      };
+    'host': host,
+    'port': port,
+    'packetsTransmitted': packetsTransmitted,
+    'packetsReceived': packetsReceived,
+    'packetLossPercent': packetLossPercent,
+    'avgMs': avgMs,
+    'minMs': minMs,
+    'maxMs': maxMs,
+    'jitterMs': jitterMs,
+    'attempts': attempts.map((a) => a.toMap()).toList(),
+  };
 }
 
 /// Wi-Fi signal + link info.
@@ -290,21 +283,21 @@ class WifiSignalInfo {
       ssid != null && ssid!.isNotEmpty && ssid != '<unknown ssid>';
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'ssid': ssid,
-        'bssid': bssid,
-        'ip': ip,
-        'ipv6': ipv6,
-        'gatewayIp': gatewayIp,
-        'submask': submask,
-        'broadcast': broadcast,
-        'rssiDbm': rssiDbm,
-        'level': level,
-        'quality': quality,
-        'linkSpeedMbps': linkSpeedMbps,
-        'isLinked': isLinked,
-        // AB72: stack label rides along so offline dumps show IPv4 vs IPv6.
-        'ipStack': WifiSignalInfo.stackLabel(ipv4: ip, ipv6: ipv6),
-      };
+    'ssid': ssid,
+    'bssid': bssid,
+    'ip': ip,
+    'ipv6': ipv6,
+    'gatewayIp': gatewayIp,
+    'submask': submask,
+    'broadcast': broadcast,
+    'rssiDbm': rssiDbm,
+    'level': level,
+    'quality': quality,
+    'linkSpeedMbps': linkSpeedMbps,
+    'isLinked': isLinked,
+    // AB72: stack label rides along so offline dumps show IPv4 vs IPv6.
+    'ipStack': WifiSignalInfo.stackLabel(ipv4: ip, ipv6: ipv6),
+  };
 
   /// Classify RSSI dBm into human quality.
   static String classifyRssi(int? rssi) {
@@ -342,9 +335,8 @@ class WifiSignalInfo {
   /// records which stack the device actually holds.
   static String stackLabel({String? ipv4, String? ipv6}) {
     final hasV4 = ipv4 != null && ipv4.isNotEmpty;
-    final hasV6 = ipv6 != null &&
-        ipv6.isNotEmpty &&
-        ipv6.toLowerCase() != 'unknown';
+    final hasV6 =
+        ipv6 != null && ipv6.isNotEmpty && ipv6.toLowerCase() != 'unknown';
     if (hasV4 && hasV6) return 'dual-stack (IPv4+IPv6)';
     if (hasV6) return 'IPv6-only';
     if (hasV4) return 'IPv4-only';
@@ -380,16 +372,16 @@ class HopResult {
   String get label => type.label;
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'type': type.name,
-        'label': label,
-        'status': status.name,
-        'durationMs': duration.inMilliseconds,
-        'latencyMs': latencyMs,
-        'details': details,
-        'error': error,
-        'pingStats': pingStats?.toMap(),
-        'extra': extra,
-      };
+    'type': type.name,
+    'label': label,
+    'status': status.name,
+    'durationMs': duration.inMilliseconds,
+    'latencyMs': latencyMs,
+    'details': details,
+    'error': error,
+    'pingStats': pingStats?.toMap(),
+    'extra': extra,
+  };
 }
 
 /// Full diagnosis — ordered hops + Wi-Fi signal + summary.
@@ -432,14 +424,14 @@ class InternetDiagnosis {
 
   /// Serialize for logging / debug export.
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'timestamp': timestamp.toIso8601String(),
-        'totalDurationMs': totalDuration.inMilliseconds,
-        'overall': overall.name,
-        'summary': summary,
-        'failedHopLabel': failedHopLabel,
-        'wifiSignal': wifiSignal?.toMap(),
-        'hops': hops.map((h) => h.toMap()).toList(),
-      };
+    'timestamp': timestamp.toIso8601String(),
+    'totalDurationMs': totalDuration.inMilliseconds,
+    'overall': overall.name,
+    'summary': summary,
+    'failedHopLabel': failedHopLabel,
+    'wifiSignal': wifiSignal?.toMap(),
+    'hops': hops.map((h) => h.toMap()).toList(),
+  };
 
   @override
   String toString() => summary;
@@ -472,12 +464,11 @@ class InternetDoctorService {
     Connectivity? connectivity,
     NetworkInfo? networkInfo,
     http.Client? httpClient,
-  })  : _connectivity = connectivity ?? Connectivity(),
-        _networkInfo = networkInfo ?? NetworkInfo(),
-        _httpClient = httpClient ?? CertificatePinningClient();
+  }) : _connectivity = connectivity ?? Connectivity(),
+       _networkInfo = networkInfo ?? NetworkInfo(),
+       _httpClient = httpClient ?? CertificatePinningClient();
 
-  static final InternetDoctorService _instance =
-      InternetDoctorService._();
+  static final InternetDoctorService _instance = InternetDoctorService._();
   static InternetDoctorService get instance => _instance;
 
   /// Test-only factory that injects fakes.
@@ -486,12 +477,11 @@ class InternetDoctorService {
     Connectivity? connectivity,
     NetworkInfo? networkInfo,
     http.Client? httpClient,
-  }) =>
-      InternetDoctorService._(
-        connectivity: connectivity,
-        networkInfo: networkInfo,
-        httpClient: httpClient,
-      );
+  }) => InternetDoctorService._(
+    connectivity: connectivity,
+    networkInfo: networkInfo,
+    httpClient: httpClient,
+  );
 
   final Connectivity _connectivity;
   final NetworkInfo _networkInfo;
@@ -566,18 +556,24 @@ class InternetDoctorService {
   /// prefer [watchDiagnosis] (replays [lastDiagnosis]) for late joiners.
   late final StreamController<InternetDiagnosis> _diagnosisController =
       StreamController<InternetDiagnosis>.broadcast(
-    onListen: () {
-      _diagnosisListenerCount++;
-      AppLogger.debug(_kTag,
-          'diagnosis listener attached ($_diagnosisListenerCount active)');
-    },
-    onCancel: () {
-      _diagnosisListenerCount =
-          (_diagnosisListenerCount - 1).clamp(0, 1 << 30);
-      AppLogger.debug(_kTag,
-          'diagnosis listener detached ($_diagnosisListenerCount active)');
-    },
-  );
+        onListen: () {
+          _diagnosisListenerCount++;
+          AppLogger.debug(
+            _kTag,
+            'diagnosis listener attached ($_diagnosisListenerCount active)',
+          );
+        },
+        onCancel: () {
+          _diagnosisListenerCount = (_diagnosisListenerCount - 1).clamp(
+            0,
+            1 << 30,
+          );
+          AppLogger.debug(
+            _kTag,
+            'diagnosis listener detached ($_diagnosisListenerCount active)',
+          );
+        },
+      );
 
   Stream<InternetDiagnosis> get onDiagnosis => _diagnosisController.stream;
 
@@ -613,7 +609,9 @@ class InternetDoctorService {
     if (!_cancelRequested && !_disposed) return null;
     totalSw.stop();
     AppLogger.info(
-        _kTag, 'Diagnosis cancelled — returning partial (${hops.length} hops)');
+      _kTag,
+      'Diagnosis cancelled — returning partial (${hops.length} hops)',
+    );
     final partial = _buildDiagnosis(
       timestamp: timestamp,
       totalDuration: totalSw.elapsed,
@@ -645,7 +643,10 @@ class InternetDoctorService {
     bool forceRefresh = false,
   }) async {
     if (_disposed) {
-      AppLogger.warn(_kTag, 'diagnose() called after dispose — recreating client');
+      AppLogger.warn(
+        _kTag,
+        'diagnose() called after dispose — recreating client',
+      );
       _httpClient = CertificatePinningClient();
       _disposed = false;
     }
@@ -657,8 +658,10 @@ class InternetDoctorService {
         last != null &&
         lastAt != null &&
         now.difference(lastAt) < _kDiagnoseDebounce) {
-      AppLogger.debug(_kTag,
-          'diagnose() debounced — returning cached report (${now.difference(lastAt).inMilliseconds}ms old)');
+      AppLogger.debug(
+        _kTag,
+        'diagnose() debounced — returning cached report (${now.difference(lastAt).inMilliseconds}ms old)',
+      );
       return last;
     }
     if (dnsEndpoints != null && dnsEndpoints.isNotEmpty) {
@@ -671,7 +674,10 @@ class InternetDoctorService {
 
     final totalSw = Stopwatch()..start();
     final timestamp = DateTime.now();
-    AppLogger.info(_kTag, 'Starting full-path diagnosis (${timeoutPerHop.inSeconds}s/hop, $pingCount pings/hop)');
+    AppLogger.info(
+      _kTag,
+      'Starting full-path diagnosis (${timeoutPerHop.inSeconds}s/hop, $pingCount pings/hop)',
+    );
 
     final List<HopResult> hops = <HopResult>[];
     WifiSignalInfo? wifiSignal;
@@ -686,15 +692,17 @@ class InternetDoctorService {
       hops.add(hop);
       final cb = onHopComplete;
       if (cb != null) {
-        unawaited(Future<void>(() {
-          try {
-            cb(hop);
-          } catch (e, st) {
-            AppLogger.warn(_kTag, 'onHopComplete threw: $e $st');
-          }
-        }).catchError((Object e, StackTrace st) {
-          AppLogger.warn(_kTag, 'onHopComplete async error: $e $st');
-        }));
+        unawaited(
+          Future<void>(() {
+            try {
+              cb(hop);
+            } catch (e, st) {
+              AppLogger.warn(_kTag, 'onHopComplete threw: $e $st');
+            }
+          }).catchError((Object e, StackTrace st) {
+            AppLogger.warn(_kTag, 'onHopComplete async error: $e $st');
+          }),
+        );
       }
       final log = StringBuffer()
         ..write('[')
@@ -723,19 +731,27 @@ class InternetDoctorService {
     // ── 1. Phone (ConnectivityManager) ───────────────────────────────────
     final phoneHop = await _checkPhone(timeout: timeoutPerHop);
     emitHop(phoneHop);
-    final cancelledAfterPhone =
-        _cancelledPartial(timestamp, totalSw, hops, wifiSignal);
+    final cancelledAfterPhone = _cancelledPartial(
+      timestamp,
+      totalSw,
+      hops,
+      wifiSignal,
+    );
     if (cancelledAfterPhone != null) return cancelledAfterPhone;
     final bool phoneOk = phoneHop.isSuccess;
     final phoneTypes = phoneHop.extra['connectionTypes'];
-    final bool phoneIsMobile = phoneTypes is List &&
-        phoneTypes
-            .any((t) => t.toString().toLowerCase().contains('mobile'));
+    final bool phoneIsMobile =
+        phoneTypes is List &&
+        phoneTypes.any((t) => t.toString().toLowerCase().contains('mobile'));
 
     // ── 2. Wi-Fi linked + signal ─────────────────────────────────────────
     HopResult wifiHop;
     if (!phoneOk) {
-      wifiHop = _skipped(HopType.wifi, 'Phone offline — Wi-Fi check skipped', totalSw);
+      wifiHop = _skipped(
+        HopType.wifi,
+        'Phone offline — Wi-Fi check skipped',
+        totalSw,
+      );
     } else {
       final wifiSw = Stopwatch()..start();
       try {
@@ -745,7 +761,9 @@ class InternetDoctorService {
           wifiSignal = await _getWifiSignal().timeout(timeoutPerHop);
         } on TimeoutException {
           AppLogger.debug(
-              _kTag, 'Wi-Fi signal fetch timed out — 1 immediate retry');
+            _kTag,
+            'Wi-Fi signal fetch timed out — 1 immediate retry',
+          );
           wifiSignal = await _getWifiSignal().timeout(timeoutPerHop);
         }
         gatewayIp = wifiSignal.gatewayIp;
@@ -757,9 +775,13 @@ class InternetDoctorService {
       // AB72: log which IP stack the device actually holds — failures are
       // frequently stack-specific (IPv6-only NAT64 vs legacy IPv4).
       final stack = WifiSignalInfo.stackLabel(
-          ipv4: wifiSignal.ip, ipv6: wifiSignal.ipv6);
-      AppLogger.debug(_kTag,
-          'IP stack: $stack (ipv4=${wifiSignal.ip ?? '—'} ipv6=${wifiSignal.ipv6 ?? '—'})');
+        ipv4: wifiSignal.ip,
+        ipv6: wifiSignal.ipv6,
+      );
+      AppLogger.debug(
+        _kTag,
+        'IP stack: $stack (ipv4=${wifiSignal.ip ?? '—'} ipv6=${wifiSignal.ipv6 ?? '—'})',
+      );
       wifiHop = await _checkWifi(
         wifiSignal: wifiSignal,
         elapsed: wifiSw.elapsed,
@@ -768,8 +790,12 @@ class InternetDoctorService {
       );
     }
     emitHop(wifiHop);
-    final cancelledAfterWifi =
-        _cancelledPartial(timestamp, totalSw, hops, wifiSignal);
+    final cancelledAfterWifi = _cancelledPartial(
+      timestamp,
+      totalSw,
+      hops,
+      wifiSignal,
+    );
     if (cancelledAfterWifi != null) return cancelledAfterWifi;
     // Prefer gateway from hop extra if signal was null/empty but we still probed.
     gatewayIp ??= wifiHop.extra['gatewayIp'] as String?;
@@ -783,7 +809,11 @@ class InternetDoctorService {
     // ── 3. Router (gateway ping) ─────────────────────────────────────────
     HopResult routerHop;
     if (!hasAnyTransport) {
-      routerHop = _skipped(HopType.router, 'No transport — router check skipped', totalSw);
+      routerHop = _skipped(
+        HopType.router,
+        'No transport — router check skipped',
+        totalSw,
+      );
     } else if (!isWifiLinked && phoneHop.extra['connectionTypes'] is List) {
       final types = phoneHop.extra['connectionTypes'] as List;
       final isMobile = types.any((t) => t.toString().contains('mobile'));
@@ -811,44 +841,62 @@ class InternetDoctorService {
       );
     }
     emitHop(routerHop);
-    final cancelledAfterRouter =
-        _cancelledPartial(timestamp, totalSw, hops, wifiSignal);
+    final cancelledAfterRouter = _cancelledPartial(
+      timestamp,
+      totalSw,
+      hops,
+      wifiSignal,
+    );
     if (cancelledAfterRouter != null) return cancelledAfterRouter;
 
     // ── 4. DNS (system vs 8.8.8.8) ───────────────────────────────────────
     HopResult dnsHop;
     if (!hasAnyTransport) {
-      dnsHop = _skipped(HopType.dns, 'No transport — DNS check skipped', totalSw);
-    } else {
-      dnsHop = await _checkDns(
-        pingCount: pingCount,
-        timeout: timeoutPerHop,
+      dnsHop = _skipped(
+        HopType.dns,
+        'No transport — DNS check skipped',
+        totalSw,
       );
+    } else {
+      dnsHop = await _checkDns(pingCount: pingCount, timeout: timeoutPerHop);
     }
     emitHop(dnsHop);
-    final cancelledAfterDns =
-        _cancelledPartial(timestamp, totalSw, hops, wifiSignal);
+    final cancelledAfterDns = _cancelledPartial(
+      timestamp,
+      totalSw,
+      hops,
+      wifiSignal,
+    );
     if (cancelledAfterDns != null) return cancelledAfterDns;
 
     // ── 5. ISP (1.1.1.1) ──────────────────────────────────────────────────
     HopResult ispHop;
     if (!hasAnyTransport) {
-      ispHop = _skipped(HopType.isp, 'No transport — ISP check skipped', totalSw);
-    } else {
-      ispHop = await _checkIsp(
-        pingCount: pingCount,
-        timeout: timeoutPerHop,
+      ispHop = _skipped(
+        HopType.isp,
+        'No transport — ISP check skipped',
+        totalSw,
       );
+    } else {
+      ispHop = await _checkIsp(pingCount: pingCount, timeout: timeoutPerHop);
     }
     emitHop(ispHop);
-    final cancelledAfterIsp =
-        _cancelledPartial(timestamp, totalSw, hops, wifiSignal);
+    final cancelledAfterIsp = _cancelledPartial(
+      timestamp,
+      totalSw,
+      hops,
+      wifiSignal,
+    );
     if (cancelledAfterIsp != null) return cancelledAfterIsp;
 
     // ── 6. Internet (HTTPS GET) ──────────────────────────────────────────
     HopResult internetHop;
     if (!hasAnyTransport) {
-      internetHop = _skipped(HopType.internet, 'No transport — internet check skipped', totalSw);
+      internetHop = _skipped(
+        HopType.internet,
+        'No transport — internet check skipped',
+        totalSw,
+      );
     } else {
       internetHop = await _checkInternet(timeout: timeoutPerHop);
     }
@@ -901,16 +949,19 @@ class InternetDoctorService {
     });
     if (_offlineAnalyticsQueue.length > 100) {
       _offlineAnalyticsQueue.removeRange(
-          0, _offlineAnalyticsQueue.length - 100);
+        0,
+        _offlineAnalyticsQueue.length - 100,
+      );
     }
-    AppLogger.debug(_kTag,
-        'Queued offline analytics event (${_offlineAnalyticsQueue.length} pending)');
+    AppLogger.debug(
+      _kTag,
+      'Queued offline analytics event (${_offlineAnalyticsQueue.length} pending)',
+    );
   }
 
   /// AB62: drain the queued drop events for upload; clears the queue.
   List<Map<String, dynamic>> drainOfflineAnalytics() {
-    final out =
-        List<Map<String, dynamic>>.from(_offlineAnalyticsQueue);
+    final out = List<Map<String, dynamic>>.from(_offlineAnalyticsQueue);
     _offlineAnalyticsQueue.clear();
     return out;
   }
@@ -928,10 +979,16 @@ class InternetDoctorService {
 
   /// Fetch current Wi-Fi signal info only (no full diagnosis).
   Future<WifiSignalInfo> getWifiSignalInfo({Duration timeout = _kHopTimeout}) {
-    return _getWifiSignal().timeout(timeout, onTimeout: () {
-      AppLogger.warn(_kTag, 'getWifiSignalInfo timed out after ${timeout.inSeconds}s');
-      return const WifiSignalInfo(quality: 'unknown');
-    });
+    return _getWifiSignal().timeout(
+      timeout,
+      onTimeout: () {
+        AppLogger.warn(
+          _kTag,
+          'getWifiSignalInfo timed out after ${timeout.inSeconds}s',
+        );
+        return const WifiSignalInfo(quality: 'unknown');
+      },
+    );
   }
 
   /// Raw TCP ping to [host]:[port] — 3 attempts, no root.
@@ -940,8 +997,7 @@ class InternetDoctorService {
     int port, {
     int count = _kPingCount,
     Duration timeout = _kHopTimeout,
-  }) =>
-      _tcpPing(host, port, count: count, timeout: timeout);
+  }) => _tcpPing(host, port, count: count, timeout: timeout);
 
   /// Close http client and streams. Safe to call multiple times.
   Future<void> dispose() async {
@@ -1025,7 +1081,8 @@ class InternetDoctorService {
 
       sw.stop();
       final types = results.map((r) => r.name).toList();
-      final isNone = results.isEmpty ||
+      final isNone =
+          results.isEmpty ||
           (results.length == 1 && results.first == ConnectivityResult.none);
       final hasWifi = results.contains(ConnectivityResult.wifi);
       final hasMobile = results.contains(ConnectivityResult.mobile);
@@ -1130,11 +1187,9 @@ class InternetDoctorService {
           type: HopType.wifi,
           status: HopStatus.ok,
           duration: elapsed,
-          details: 'On mobile data — no Wi-Fi hop expected (cellular link healthy)',
-          extra: <String, dynamic>{
-            ...s.toMap(),
-            'transport': 'mobile_data',
-          },
+          details:
+              'On mobile data — no Wi-Fi hop expected (cellular link healthy)',
+          extra: <String, dynamic>{...s.toMap(), 'transport': 'mobile_data'},
         );
       }
       // Likely on mobile/ethernet, not Wi-Fi.
@@ -1145,7 +1200,8 @@ class InternetDoctorService {
         details: 'Not connected to Wi-Fi (on mobile/ethernet or no permission)',
         extra: <String, dynamic>{
           ...s.toMap(),
-          'hint': 'If on Wi-Fi, grant Location/Nearby Wi-Fi permission for SSID',
+          'hint':
+              'If on Wi-Fi, grant Location/Nearby Wi-Fi permission for SSID',
         },
       );
     }
@@ -1155,7 +1211,8 @@ class InternetDoctorService {
         type: HopType.wifi,
         status: HopStatus.warning,
         duration: elapsed,
-        details: 'Wi-Fi IP present but SSID hidden — likely permission restricted (Android 10+)',
+        details:
+            'Wi-Fi IP present but SSID hidden — likely permission restricted (Android 10+)',
         extra: s.toMap(),
       );
     }
@@ -1202,10 +1259,9 @@ class InternetDoctorService {
     final sw = Stopwatch()..start();
     // AB71: a gateway of 0.0.0.0 / broadcast / empty means the platform gave
     // us garbage — sweep common private subnets instead of failing outright.
-    final saneGateway =
-        (gatewayIp != null && !_looksInvalidGateway(gatewayIp))
-            ? gatewayIp
-            : null;
+    final saneGateway = (gatewayIp != null && !_looksInvalidGateway(gatewayIp))
+        ? gatewayIp
+        : null;
     final gatewaySane = saneGateway != null;
     final candidates = <String>{
       // Null-aware `saneGateway?` element does not parse on this SDK
@@ -1217,8 +1273,10 @@ class InternetDoctorService {
       if (!gatewaySane) ..._kGatewayFallbackCandidates,
     }.toList(); // dedup via Set literal, preserve insertion order
     if (!gatewaySane) {
-      AppLogger.info(_kTag,
-          'Reported gateway "${gatewayIp ?? '—'}" unusable — sweeping common subnets');
+      AppLogger.info(
+        _kTag,
+        'Reported gateway "${gatewayIp ?? '—'}" unusable — sweeping common subnets',
+      );
     }
 
     PingStats? bestStats;
@@ -1228,9 +1286,19 @@ class InternetDoctorService {
     for (final host in candidates) {
       try {
         // Try port 80 first (most routers serve HTTP), fallback to 53.
-        var stats = await _tcpPing(host, 80, count: pingCount, timeout: timeout);
+        var stats = await _tcpPing(
+          host,
+          80,
+          count: pingCount,
+          timeout: timeout,
+        );
         if (stats.allFailed) {
-          stats = await _tcpPing(host, _kDnsPort, count: pingCount, timeout: timeout);
+          stats = await _tcpPing(
+            host,
+            _kDnsPort,
+            count: pingCount,
+            timeout: timeout,
+          );
         }
         if (!stats.allFailed) {
           bestStats = stats;
@@ -1268,13 +1336,16 @@ class InternetDoctorService {
       details = 'Router $bestHost unreachable ($pingCount× TCP timeout)';
     } else if (loss >= 33.3) {
       status = HopStatus.warning;
-      details = 'Router $bestHost reachable but ${loss.toStringAsFixed(0)}% packet loss (avg ${avg?.toStringAsFixed(0)}ms)';
+      details =
+          'Router $bestHost reachable but ${loss.toStringAsFixed(0)}% packet loss (avg ${avg?.toStringAsFixed(0)}ms)';
     } else if (avg != null && avg > 100) {
       status = HopStatus.warning;
-      details = 'Router $bestHost high latency ${avg.toStringAsFixed(0)}ms (loss ${loss.toStringAsFixed(0)}%)';
+      details =
+          'Router $bestHost high latency ${avg.toStringAsFixed(0)}ms (loss ${loss.toStringAsFixed(0)}%)';
     } else {
       status = HopStatus.ok;
-      details = 'Router $bestHost OK — ${avg?.toStringAsFixed(0) ?? '?'}ms avg, ${loss.toStringAsFixed(0)}% loss';
+      details =
+          'Router $bestHost OK — ${avg?.toStringAsFixed(0) ?? '?'}ms avg, ${loss.toStringAsFixed(0)}% loss';
     }
 
     return HopResult(
@@ -1320,22 +1391,26 @@ class InternetDoctorService {
     int? systemLatencyMs;
     List<InternetAddress>? systemAddrs;
     String? systemError;
-    String resolvedHost = endpoints.isNotEmpty ? endpoints.first : _kDnsTestHost;
+    String resolvedHost = endpoints.isNotEmpty
+        ? endpoints.first
+        : _kDnsTestHost;
     for (final host in endpoints) {
       final dnsSw = Stopwatch()..start();
       try {
-        systemAddrs =
-            await InternetAddress.lookup(host).timeout(timeout);
+        systemAddrs = await InternetAddress.lookup(host).timeout(timeout);
         dnsSw.stop();
         systemLatencyMs = dnsSw.elapsedMilliseconds;
         resolvedHost = host;
         systemError = null;
-        AppLogger.debug(_kTag,
-            'System DNS: $host → ${systemAddrs.map((a) => a.address).join(', ')} in ${systemLatencyMs}ms');
+        AppLogger.debug(
+          _kTag,
+          'System DNS: $host → ${systemAddrs.map((a) => a.address).join(', ')} in ${systemLatencyMs}ms',
+        );
         break;
       } on TimeoutException {
         dnsSw.stop();
-        systemError = 'System DNS timeout for $host after ${timeout.inSeconds}s';
+        systemError =
+            'System DNS timeout for $host after ${timeout.inSeconds}s';
       } on SocketException catch (e, st) {
         // AB58-adjacent: keep the OS error code — refused vs unreachable differ.
         final code = e.osError != null
@@ -1356,8 +1431,12 @@ class InternetDoctorService {
     String probedDnsServer = '$_kDnsServerIp:$_kDnsPort';
     for (final server in dnsServers) {
       try {
-        final stats = await _tcpPing(server, _kDnsPort,
-            count: pingCount, timeout: timeout);
+        final stats = await _tcpPing(
+          server,
+          _kDnsPort,
+          count: pingCount,
+          timeout: timeout,
+        );
         dnsServerStats = stats;
         probedDnsServer = '$server:$_kDnsPort';
         if (!stats.allFailed) break;
@@ -1371,7 +1450,8 @@ class InternetDoctorService {
     sw.stop();
 
     final bool systemOk = systemAddrs != null && systemAddrs.isNotEmpty;
-    final bool dnsServerOk = dnsServerStats != null && !dnsServerStats.allFailed;
+    final bool dnsServerOk =
+        dnsServerStats != null && !dnsServerStats.allFailed;
 
     HopStatus status;
     String details;
@@ -1398,7 +1478,9 @@ class InternetDoctorService {
       status = HopStatus.warning;
       details =
           'System DNS OK (${systemLatencyMs}ms) but $probedDnsServer unreachable — external DNS blocked?';
-      error = dnsServerStats == null ? 'No DNS server stats' : '${dnsServerStats.packetLossPercent.toStringAsFixed(0)}% loss to $probedDnsServer';
+      error = dnsServerStats == null
+          ? 'No DNS server stats'
+          : '${dnsServerStats.packetLossPercent.toStringAsFixed(0)}% loss to $probedDnsServer';
     } else if (!systemOk && dnsServerOk) {
       status = HopStatus.failed;
       details =
@@ -1406,7 +1488,8 @@ class InternetDoctorService {
       error = systemError;
     } else {
       status = HopStatus.failed;
-      details = 'DNS failed — both system resolver and $probedDnsServer unreachable';
+      details =
+          'DNS failed — both system resolver and $probedDnsServer unreachable';
       error = systemError ?? 'Unknown DNS failure';
     }
 
@@ -1427,7 +1510,8 @@ class InternetDoctorService {
         'dnsServer': probedDnsServer,
         'dnsServersTried': dnsServers,
         'dnsServerStats': dnsServerStats?.toMap(),
-        'ispComparison': 'System resolver vs $probedDnsServer: systemOk=$systemOk dnsServerOk=$dnsServerOk',
+        'ispComparison':
+            'System resolver vs $probedDnsServer: systemOk=$systemOk dnsServerOk=$dnsServerOk',
       },
     );
   }
@@ -1444,7 +1528,12 @@ class InternetDoctorService {
     PingStats? stats443;
 
     try {
-      stats53 = await _tcpPing(_kIspPingIp, _kIspPingPort, count: pingCount, timeout: timeout);
+      stats53 = await _tcpPing(
+        _kIspPingIp,
+        _kIspPingPort,
+        count: pingCount,
+        timeout: timeout,
+      );
     } catch (e, st) {
       AppLogger.warn(_kTag, 'ISP 1.1.1.1:53 ping error: $e');
     }
@@ -1452,7 +1541,12 @@ class InternetDoctorService {
     // If 53 fully failed, try 443.
     if (stats53 == null || stats53.allFailed) {
       try {
-        stats443 = await _tcpPing(_kIspPingIp, 443, count: pingCount, timeout: timeout);
+        stats443 = await _tcpPing(
+          _kIspPingIp,
+          443,
+          count: pingCount,
+          timeout: timeout,
+        );
       } catch (e, st) {
         AppLogger.warn(_kTag, 'ISP 1.1.1.1:443 ping error: $e');
       }
@@ -1472,7 +1566,8 @@ class InternetDoctorService {
         duration: sw.elapsed,
         pingStats: best ?? stats53 ?? stats443,
         error: 'No response from $_kIspPingIp:${triedPorts.join('/')}',
-        details: 'ISP / transit unreachable — $_kIspPingIp not responding (check mobile data / ISP outage)',
+        details:
+            'ISP / transit unreachable — $_kIspPingIp not responding (check mobile data / ISP outage)',
         extra: <String, dynamic>{
           'host': _kIspPingIp,
           'triedPorts': triedPorts,
@@ -1489,13 +1584,16 @@ class InternetDoctorService {
     String details;
     if (loss >= 33.3) {
       status = HopStatus.warning;
-      details = 'ISP $_kIspPingIp:${best.port} reachable but ${loss.toStringAsFixed(0)}% loss (avg ${avg?.toStringAsFixed(0)}ms) — congested link';
+      details =
+          'ISP $_kIspPingIp:${best.port} reachable but ${loss.toStringAsFixed(0)}% loss (avg ${avg?.toStringAsFixed(0)}ms) — congested link';
     } else if (avg != null && avg > 150) {
       status = HopStatus.warning;
-      details = 'ISP $_kIspPingIp:${best.port} high latency ${avg.toStringAsFixed(0)}ms — possible ISP congestion';
+      details =
+          'ISP $_kIspPingIp:${best.port} high latency ${avg.toStringAsFixed(0)}ms — possible ISP congestion';
     } else {
       status = HopStatus.ok;
-      details = 'ISP $_kIspPingIp:${best.port} OK — ${avg?.toStringAsFixed(0) ?? '?'}ms avg, ${loss.toStringAsFixed(0)}% loss';
+      details =
+          'ISP $_kIspPingIp:${best.port} OK — ${avg?.toStringAsFixed(0) ?? '?'}ms avg, ${loss.toStringAsFixed(0)}% loss';
     }
 
     return HopResult(
@@ -1574,7 +1672,10 @@ class InternetDoctorService {
           latencyMs = fbSw.elapsedMilliseconds;
           usedUrl = _kInternetFallbackUrl;
           error = null; // recovered via fallback
-          AppLogger.info(_kTag, 'Internet fallback succeeded via $_kInternetFallbackUrl in ${latencyMs}ms');
+          AppLogger.info(
+            _kTag,
+            'Internet fallback succeeded via $_kInternetFallbackUrl in ${latencyMs}ms',
+          );
         } on StateError catch (e, st) {
           // AB56: closed during the fallback itself — keep the primary error.
           AppLogger.warn(_kTag, 'fallback GET raced dispose: $e');
@@ -1593,7 +1694,8 @@ class InternetDoctorService {
         duration: sw.elapsed,
         latencyMs: latencyMs,
         error: error ?? 'No HTTP response',
-        details: 'Internet unreachable — GET $_kInternetUrl failed (no transit to public internet)',
+        details:
+            'Internet unreachable — GET $_kInternetUrl failed (no transit to public internet)',
         extra: <String, dynamic>{
           'attemptedUrls': <String>[_kInternetUrl, _kInternetFallbackUrl],
           'usedUrl': usedUrl,
@@ -1610,10 +1712,12 @@ class InternetDoctorService {
       // Also flag very high TTFB as warning.
       if (latencyMs != null && latencyMs > 2000) {
         status = HopStatus.warning;
-        details = 'Internet OK but slow — $code from $usedUrl in ${latencyMs}ms';
+        details =
+            'Internet OK but slow — $code from $usedUrl in ${latencyMs}ms';
       } else {
         status = HopStatus.ok;
-        details = 'Internet OK — $code from $usedUrl in ${latencyMs ?? sw.elapsedMilliseconds}ms';
+        details =
+            'Internet OK — $code from $usedUrl in ${latencyMs ?? sw.elapsedMilliseconds}ms';
       }
     } else if (code >= 500) {
       status = HopStatus.warning;
@@ -1656,8 +1760,7 @@ class InternetDoctorService {
   /// intercept (login form / hotspot terms / oversized HTML) rather than the
   /// real endpoint payload. Null means "looks genuine".
   String? _captivePortalHint(http.Response response, String? usedUrl) {
-    final contentType =
-        (response.headers['content-type'] ?? '').toLowerCase();
+    final contentType = (response.headers['content-type'] ?? '').toLowerCase();
     if (!contentType.contains('text/html')) return null;
     final body = response.body.toLowerCase();
     const markers = <String>[
@@ -1784,18 +1887,23 @@ class InternetDoctorService {
         orElse: () => hops.last,
       );
       final onlyRouterFailed =
-          failed.length == 1 && failed.first.type == HopType.router && internetHop.isSuccess;
+          failed.length == 1 &&
+          failed.first.type == HopType.router &&
+          internetHop.isSuccess;
 
       if (onlyRouterFailed) {
         overall = DiagnosisStatus.degraded;
-        summary = 'Router unreachable but internet works (likely mobile data / mesh AP).';
+        summary =
+            'Router unreachable but internet works (likely mobile data / mesh AP).';
       } else {
         overall = DiagnosisStatus.offline;
         failedLabel = failed.first.label;
         final first = failed.first;
-        summary = '${first.label} failed — ${first.details ?? first.error ?? 'no details'}';
+        summary =
+            '${first.label} failed — ${first.details ?? first.error ?? 'no details'}';
         if (failed.length > 1) {
-          summary += ' (+${failed.length - 1} more hop${failed.length > 2 ? 's' : ''} failed)';
+          summary +=
+              ' (+${failed.length - 1} more hop${failed.length > 2 ? 's' : ''} failed)';
         }
       }
     } else if (warnings.isNotEmpty) {
@@ -1821,7 +1929,8 @@ class InternetDoctorService {
         if (slowest == null || h.latencyMs! > slowest.latencyMs!) slowest = h;
       }
       if (slowest != null) {
-        summary = 'All hops OK — slowest ${slowest.label} ${slowest.latencyMs}ms • total ${totalDuration.inMilliseconds}ms';
+        summary =
+            'All hops OK — slowest ${slowest.label} ${slowest.latencyMs}ms • total ${totalDuration.inMilliseconds}ms';
       } else {
         summary = 'All hops OK — total ${totalDuration.inMilliseconds}ms';
       }
@@ -1875,8 +1984,13 @@ class InternetDoctorService {
     final unordered = await Future.wait(
       List<Future<PingAttempt>>.generate(
         count,
-        (i) => _singleTcpPing(host, port,
-            index: i, timeout: timeout, overheadMs: overheadMs),
+        (i) => _singleTcpPing(
+          host,
+          port,
+          index: i,
+          timeout: timeout,
+          overheadMs: overheadMs,
+        ),
       ),
       eagerError: false,
     );
@@ -1991,7 +2105,10 @@ class InternetDoctorService {
       final sw = Stopwatch()..start();
       try {
         final s = await Socket.connect(
-            '127.0.0.1', 9, timeout: const Duration(seconds: 2));
+          '127.0.0.1',
+          9,
+          timeout: const Duration(seconds: 2),
+        );
         s.destroy();
       } catch (_, st) {
         // Refused/timeout both fine — we only time the attempt itself.
@@ -2027,7 +2144,10 @@ class InternetDoctorService {
     } on MissingPluginException {
       // AB74: remember — every network_info_plus call would throw again.
       _networkInfoPluginMissing = true;
-      AppLogger.warn(_kTag, 'NetworkInfo plugin not registered (tests/desktop)');
+      AppLogger.warn(
+        _kTag,
+        'NetworkInfo plugin not registered (tests/desktop)',
+      );
     } catch (e, st) {
       AppLogger.warn(_kTag, 'getWifiName failed: $e');
     }
@@ -2096,7 +2216,8 @@ class InternetDoctorService {
 
     // If still unknown but we are clearly linked, at least mark quality based on
     // whether we have gateway/ip — don't leave user guessing.
-    final effectiveQuality = (rssiDbm == null && ssid != null && ssid.isNotEmpty)
+    final effectiveQuality =
+        (rssiDbm == null && ssid != null && ssid.isNotEmpty)
         ? 'unknown (grant Location permission for dBm)'
         : quality;
 
@@ -2125,7 +2246,10 @@ class InternetDoctorService {
     } on MissingPluginException {
       // Native bridge not registered — expected on iOS/desktop/tests.
     } on PlatformException catch (e, st) {
-      AppLogger.debug(_kTag, 'getWifiRssi bridge failed: ${e.code} ${e.message}');
+      AppLogger.debug(
+        _kTag,
+        'getWifiRssi bridge failed: ${e.code} ${e.message}',
+      );
     } catch (e, st) {
       AppLogger.debug(_kTag, 'getWifiRssi unexpected: $e');
     }

@@ -66,16 +66,20 @@ abstract final class NetworkSecurity {
     }
     try {
       final client = CertificatePinningClient(enforcePinning: true);
-      final res = await client.get(safe, headers: headers).timeout(
-            const Duration(seconds: 15),
-          );
+      final res = await client
+          .get(safe, headers: headers)
+          .timeout(const Duration(seconds: 15));
       client.close();
       if (postOnlySecret && res.statusCode == 401) {
         AppLogger.warn('NetSec', 'auth rejected by ${safe.host} (no retry)');
       }
       return res;
     } catch (e, st) {
-      AppLogger.error('NetSec', 'fail-closed fetch aborted for ${safe.host}', e);
+      AppLogger.error(
+        'NetSec',
+        'fail-closed fetch aborted for ${safe.host}',
+        e,
+      );
       rethrow; // AO27: no fallback trust.
     }
   }
@@ -119,7 +123,8 @@ abstract final class UrlAllowlist {
 }
 
 /// AO23 — pinned client for media/thumbnail fetches (MITM-safe images).
-http.Client pinnedMediaClient() => CertificatePinningClient(enforcePinning: true);
+http.Client pinnedMediaClient() =>
+    CertificatePinningClient(enforcePinning: true);
 
 /// AO50 — HMAC-signed cache envelope: detects poisoned/intercepted payloads.
 abstract final class SignedCache {

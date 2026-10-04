@@ -4,7 +4,6 @@ import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/services/security/encrypted_store.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// LocalCacheService caches the last 100 chat messages to SharedPreferences
 /// so they can be restored if Firestore is unreachable.
 /// AO13/AO14: payloads are AES-256-GCM sealed via [EncryptedStore] (never
@@ -13,11 +12,14 @@ class LocalCacheService {
   static const String _baseCacheKey = 'local_chat_cache_v1';
   static const int _maxMessages = 100;
 
-  static String _getKey(String? personaId) => 
+  static String _getKey(String? personaId) =>
       personaId != null ? '${_baseCacheKey}_$personaId' : _baseCacheKey;
 
   /// Save messages to local device cache (AO13 encrypted, AO14 evicted).
-  static Future<void> saveMessages(List<ChatMessage> messages, {String? personaId}) async {
+  static Future<void> saveMessages(
+    List<ChatMessage> messages, {
+    String? personaId,
+  }) async {
     try {
       final prefs = PrefsCache.instance;
       final toSave = messages.length > _maxMessages
@@ -29,7 +31,9 @@ class LocalCacheService {
       // Best-effort removal of any legacy plaintext blob for this persona.
       try {
         await prefs.remove(_getKey(personaId));
-      } catch (_, st) {/* ignore */}
+      } catch (_, st) {
+        /* ignore */
+      }
     } catch (e, st) {
       AppLogger.info('LocalCacheService', 'Failed to save messages: $e');
     }
@@ -50,7 +54,9 @@ class LocalCacheService {
         try {
           await EncryptedStore.saveChatJson(legacy, personaId: personaId);
           await prefs.remove(_getKey(personaId));
-        } catch (_, st) {/* ignore */}
+        } catch (_, st) {
+          /* ignore */
+        }
       }
       if (raw.isEmpty) return [];
       final decoded = jsonDecode(raw) as List<dynamic>;
@@ -69,5 +75,3 @@ class LocalCacheService {
     await prefs.remove(_getKey(personaId));
   }
 }
-
-

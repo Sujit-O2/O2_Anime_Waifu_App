@@ -7,7 +7,6 @@ import 'package:anime_waifu/services/security/cloud_sync_policy.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 /// Cloud Settings Synchronization Service
 /// Backup, restore, and sync settings across devices
 class CloudSettingsSyncService {
@@ -29,7 +28,10 @@ class CloudSettingsSyncService {
       _db = FirebaseFirestore.instance;
       _syncEnabled = _prefs.getBool('cloud_sync_enabled') ?? false;
       _lastSyncTime = _getLastSyncTime();
-      AppLogger.debug('Cloud Settings Sync', 'Initialized (Sync: $_syncEnabled)');
+      AppLogger.debug(
+        'Cloud Settings Sync',
+        'Initialized (Sync: $_syncEnabled)',
+      );
     } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Error: $e');
     }
@@ -90,7 +92,9 @@ class CloudSettingsSyncService {
 
       _lastSyncTime = DateTime.now();
       await _prefs.setString(
-          'cloud_settings_last_backup', _lastSyncTime!.toIso8601String());
+        'cloud_settings_last_backup',
+        _lastSyncTime!.toIso8601String(),
+      );
 
       AppLogger.debug('General', '✅ Settings backed up to cloud');
     } catch (e, st) {
@@ -100,8 +104,10 @@ class CloudSettingsSyncService {
 
   Future<Map<String, dynamic>?> restoreSettingsFromCloud(String userId) async {
     try {
-      final doc =
-          await _db.collection('user_settings_backup').doc(userId).get();
+      final doc = await _db
+          .collection('user_settings_backup')
+          .doc(userId)
+          .get();
 
       if (!doc.exists) {
         AppLogger.debug('General', '⚠️ No backup found for user: $userId');
@@ -115,7 +121,10 @@ class CloudSettingsSyncService {
 
       // Verify integrity
       if (!_verifyChecksum(settings, checksum)) {
-        AppLogger.debug('General', '⚠️ Checksum mismatch - backup may be corrupted');
+        AppLogger.debug(
+          'General',
+          '⚠️ Checksum mismatch - backup may be corrupted',
+        );
         return null;
       }
 
@@ -124,7 +133,9 @@ class CloudSettingsSyncService {
 
       _lastSyncTime = DateTime.now();
       await _prefs.setString(
-          'cloud_settings_last_restore', _lastSyncTime!.toIso8601String());
+        'cloud_settings_last_restore',
+        _lastSyncTime!.toIso8601String(),
+      );
 
       AppLogger.debug('General', '✅ Settings restored from cloud');
       return settings;
@@ -136,7 +147,10 @@ class CloudSettingsSyncService {
 
   // ===== SELECTIVE SYNC =====
   Future<void> syncSpecificSetting(
-      String userId, String settingKey, dynamic value) async {
+    String userId,
+    String settingKey,
+    dynamic value,
+  ) async {
     if (!_syncEnabled) return;
     // AO17: refuse non-allowlisted / secret keys at the call site too.
     if (!CloudSyncPolicy.isSyncable(settingKey)) {
@@ -182,12 +196,14 @@ class CloudSettingsSyncService {
       for (final key in localSettings.keys) {
         if (cloudSettings.containsKey(key) &&
             localSettings[key] != cloudSettings[key]) {
-          conflicts.add(SyncConflict(
-            key: key,
-            localValue: localSettings[key],
-            cloudValue: cloudSettings[key],
-            timestamp: DateTime.now(),
-          ));
+          conflicts.add(
+            SyncConflict(
+              key: key,
+              localValue: localSettings[key],
+              cloudValue: cloudSettings[key],
+              timestamp: DateTime.now(),
+            ),
+          );
         }
       }
 
@@ -198,8 +214,11 @@ class CloudSettingsSyncService {
     }
   }
 
-  Future<void> resolveSyncConflict(String userId, SyncConflict conflict,
-      {required bool useLocal}) async {
+  Future<void> resolveSyncConflict(
+    String userId,
+    SyncConflict conflict, {
+    required bool useLocal,
+  }) async {
     try {
       final value = useLocal ? conflict.localValue : conflict.cloudValue;
 
@@ -220,7 +239,10 @@ class CloudSettingsSyncService {
         await _prefs.setDouble(key, value);
       }
 
-      AppLogger.debug('General', '✅ Conflict resolved: ${conflict.key} (using ${useLocal ? 'local' : 'cloud'})');
+      AppLogger.debug(
+        'General',
+        '✅ Conflict resolved: ${conflict.key} (using ${useLocal ? 'local' : 'cloud'})',
+      );
     } catch (e, st) {
       AppLogger.debug('Cloud Settings Sync', 'Resolution error: $e');
     }
@@ -253,14 +275,18 @@ class CloudSettingsSyncService {
         isActive: true,
       );
 
-      await _db.collection('user_devices').doc(userId).update({
-        'devices': FieldValue.arrayUnion([device.toJson()]),
-      }).catchError((_) async {
-        await _db.collection('user_devices').doc(userId).set({
-          'userId': userId,
-          'devices': [device.toJson()],
-        });
-      });
+      await _db
+          .collection('user_devices')
+          .doc(userId)
+          .update({
+            'devices': FieldValue.arrayUnion([device.toJson()]),
+          })
+          .catchError((_) async {
+            await _db.collection('user_devices').doc(userId).set({
+              'userId': userId,
+              'devices': [device.toJson()],
+            });
+          });
 
       AppLogger.debug('General', '✅ Device registered: $deviceName');
     } catch (e, st) {
@@ -320,7 +346,10 @@ class CloudSettingsSyncService {
     // Collect preferences, excluding sensitive keys
     for (final key in _prefs.getKeys()) {
       if (key.startsWith('_internal_')) continue;
-      if (_sensitiveKeyPatterns.any((pattern) => key.toLowerCase().contains(pattern))) continue;
+      if (_sensitiveKeyPatterns.any(
+        (pattern) => key.toLowerCase().contains(pattern),
+      ))
+        continue;
       settings[key] = _prefs.get(key);
     }
 
@@ -403,18 +432,18 @@ class BackupDevice {
   });
 
   Map<String, dynamic> toJson() => {
-        'deviceId': deviceId,
-        'deviceName': deviceName,
-        'os': os,
-        'lastSyncTime': lastSyncTime.toIso8601String(),
-        'isActive': isActive,
-      };
+    'deviceId': deviceId,
+    'deviceName': deviceName,
+    'os': os,
+    'lastSyncTime': lastSyncTime.toIso8601String(),
+    'isActive': isActive,
+  };
 
   factory BackupDevice.fromJson(Map<String, dynamic> json) => BackupDevice(
-        deviceId: json['deviceId'],
-        deviceName: json['deviceName'],
-        os: json['os'],
-        lastSyncTime: DateTime.parse(json['lastSyncTime']),
-        isActive: json['isActive'],
-      );
+    deviceId: json['deviceId'],
+    deviceName: json['deviceName'],
+    os: json['os'],
+    lastSyncTime: DateTime.parse(json['lastSyncTime']),
+    isActive: json['isActive'],
+  );
 }

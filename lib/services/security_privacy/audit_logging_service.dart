@@ -43,8 +43,7 @@ class AuditLoggingService {
     Map<String, dynamic>? metadata,
   }) async {
     try {
-      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) return;
 
       final log = {
@@ -60,9 +59,11 @@ FirebaseAuth.instance.currentUser?.uid;
       };
 
       await _db.collection('audit_logs').add(log);
-      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] $event (severity: $severity)');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AuditLog] $event (severity: $severity)');
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error logging event: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AuditLog] Error logging event: $e');
     }
   }
 
@@ -95,10 +96,7 @@ FirebaseAuth.instance.currentUser?.uid;
       event: event,
       description: success ? 'Successful' : 'Failed',
       severity: severity,
-      metadata: {
-        'success': success,
-        'reason': reason,
-      },
+      metadata: {'success': success, 'reason': reason},
     );
   }
 
@@ -123,10 +121,16 @@ FirebaseAuth.instance.currentUser?.uid;
         query = query.where('event', isEqualTo: eventType);
       }
 
-      final snapshot = await query.orderBy('timestamp', descending: true).limit(limit).get();
-      return snapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList();
+      final snapshot = await query
+          .orderBy('timestamp', descending: true)
+          .limit(limit)
+          .get();
+      return snapshot.docs
+          .map((doc) => doc.data() as Map<String, dynamic>)
+          .toList();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error querying logs: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AuditLog] Error querying logs: $e');
       return [];
     }
   }
@@ -135,7 +139,7 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<Map<String, dynamic>> getAuditSummary(String uid) async {
     try {
       final logs = await getUserAuditLogs(uid, limit: 1000);
-      
+
       final summary = {
         'total_events': logs.length,
         'events_by_type': <String, int>{},
@@ -150,10 +154,12 @@ FirebaseAuth.instance.currentUser?.uid;
         final severity = log['severity'] as String?;
 
         if (eventType != null) {
-          summary['events_by_type'][eventType] = (summary['events_by_type'][eventType] ?? 0) + 1;
+          summary['events_by_type'][eventType] =
+              (summary['events_by_type'][eventType] ?? 0) + 1;
         }
         if (severity != null) {
-          summary['events_by_severity'][severity] = (summary['events_by_severity'][severity] ?? 0) + 1;
+          summary['events_by_severity'][severity] =
+              (summary['events_by_severity'][severity] ?? 0) + 1;
         }
         if (severity == severityHigh) {
           summary['high_severity_count']++;
@@ -165,16 +171,15 @@ FirebaseAuth.instance.currentUser?.uid;
 
       return summary;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error generating summary: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AuditLog] Error generating summary: $e');
       return {};
     }
   }
 
   /// Purge old audit logs (data retention policy)
   /// Kept for 90 days by default (GDPR compliant)
-  Future<int> purgeOldLogs({
-    int daysToKeep = 90,
-  }) async {
+  Future<int> purgeOldLogs({int daysToKeep = 90}) async {
     try {
       final cutoffDate = DateTime.now().subtract(Duration(days: daysToKeep));
       final query = _db
@@ -190,10 +195,12 @@ FirebaseAuth.instance.currentUser?.uid;
         deleted++;
       }
 
-      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Purged $deleted old logs');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AuditLog] Purged $deleted old logs');
       return deleted;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error purging logs: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AuditLog] Error purging logs: $e');
       return 0;
     }
   }
@@ -202,7 +209,7 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<String> exportAuditLogs(String uid) async {
     try {
       final logs = await getUserAuditLogs(uid, limit: 10000);
-      
+
       final export = {
         'exported_at': DateTime.now().toIso8601String(),
         'exported_for_uid': uid,
@@ -212,7 +219,8 @@ FirebaseAuth.instance.currentUser?.uid;
 
       return export.toString(); // In production, use jsonEncode
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error exporting logs: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AuditLog] Error exporting logs: $e');
       return '{}';
     }
   }
@@ -232,11 +240,14 @@ FirebaseAuth.instance.currentUser?.uid;
         'status': 'pending_review',
       });
 
-      if (kDebugMode) AppLogger.debug('Auto', '[Security] Flagged suspicious activity: $reason');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[Security] Flagged suspicious activity: $reason',
+        );
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error flagging activity: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AuditLog] Error flagging activity: $e');
     }
   }
 }
-
-

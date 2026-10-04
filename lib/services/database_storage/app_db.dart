@@ -14,18 +14,13 @@ import 'package:path/path.dart';
 ///
 /// Usage:
 ///   // Read
-///   final val = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.get('habit_water_count', defaultValue: '0');
+///   final val = await AppDB.instance.get('habit_water_count', defaultValue: '0');
 ///   // Write
-///   await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set('habit_water_count', '5');
+///   await AppDB.instance.set('habit_water_count', '5');
 ///   // Feature stats
-///   await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('pomodoro');
-///   final stats = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.featureStats('pomodoro');
-///   await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.saveFeatureStats('quiz', level: 3, bestScore: 120, totalPlayed: 10);
+///   await AppDB.instance.recordUsage('pomodoro');
+///   final stats = await AppDB.instance.featureStats('pomodoro');
+///   await AppDB.instance.saveFeatureStats('quiz', level: 3, bestScore: 120, totalPlayed: 10);
 class AppDB {
   AppDB._();
   static final AppDB instance = AppDB._();
@@ -85,30 +80,40 @@ class AppDB {
 
   Future<List<dynamic>> getList(String key) async {
     final v = await get(key, defaultValue: '[]');
-    try { return jsonDecode(v!) as List; } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AppDB] getList decode failed: $e');
+    try {
+      return jsonDecode(v!) as List;
+    } catch (e, st) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AppDB] getList decode failed: $e');
       return [];
     }
   }
 
   Future<Map<String, dynamic>> getMap(String key) async {
     final v = await get(key, defaultValue: '{}');
-    try { return jsonDecode(v!) as Map<String, dynamic>; } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AppDB] getMap decode failed: $e');
+    try {
+      return jsonDecode(v!) as Map<String, dynamic>;
+    } catch (e, st) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AppDB] getMap decode failed: $e');
       return {};
     }
   }
 
   Future<void> set(String key, String value) async {
     final db = await _database;
-    await db.insert('kv', {'key': key, 'value': value},
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert('kv', {
+      'key': key,
+      'value': value,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> setInt(String key, int value) => set(key, value.toString());
   Future<void> setBool(String key, bool value) => set(key, value ? '1' : '0');
-  Future<void> setList(String key, List<dynamic> value) => set(key, jsonEncode(value));
-  Future<void> setMap(String key, Map<String, dynamic> value) => set(key, jsonEncode(value));
+  Future<void> setList(String key, List<dynamic> value) =>
+      set(key, jsonEncode(value));
+  Future<void> setMap(String key, Map<String, dynamic> value) =>
+      set(key, jsonEncode(value));
 
   Future<void> delete(String key) async {
     final db = await _database;
@@ -124,8 +129,11 @@ class AppDB {
 
   Future<Map<String, dynamic>> featureStats(String featureId) async {
     final db = await _database;
-    final rows = await db.query('feature_stats',
-        where: 'featureId = ?', whereArgs: [featureId]);
+    final rows = await db.query(
+      'feature_stats',
+      where: 'featureId = ?',
+      whereArgs: [featureId],
+    );
     if (rows.isEmpty) {
       return {
         'featureId': featureId,
@@ -142,7 +150,11 @@ class AppDB {
     try {
       row['extraJson'] = jsonDecode(row['extraJson'] as String? ?? '{}');
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AppDB] featureStats extraJson decode failed: $e');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[AppDB] featureStats extraJson decode failed: $e',
+        );
       row['extraJson'] = <String, dynamic>{};
     }
     return row;
@@ -176,7 +188,8 @@ class AppDB {
     final now = DbClock.nowMsUtc();
     final today = DbClock.nowUtc();
 
-    await db.rawInsert('''
+    await db.rawInsert(
+      '''
       INSERT INTO feature_stats (featureId, usageCount, lastUsed, streakDays, bestScore, level, totalPlayed, extraJson)
       VALUES (?, 1, ?, 1, 0, 1, 0, '{}')
       ON CONFLICT(featureId) DO UPDATE SET
@@ -187,13 +200,15 @@ class AppDB {
           WHEN julianday(?, 'unixepoch', 'localtime') - julianday(lastUsed / 1000, 'unixepoch', 'localtime') > 1 THEN 1
           ELSE streakDays
         END
-    ''', [
-      featureId,
-      now,
-      now,
-      '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}',
-      '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}',
-    ]);
+    ''',
+      [
+        featureId,
+        now,
+        now,
+        '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}',
+        '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}',
+      ],
+    );
   }
 
   Future<int> usageCount(String featureId) async {
@@ -212,8 +227,14 @@ class AppDB {
     final rows = await db.query('feature_stats', orderBy: 'usageCount DESC');
     return rows.map((r) {
       final m = Map<String, dynamic>.from(r);
-      try { m['extraJson'] = jsonDecode(m['extraJson'] as String? ?? '{}'); } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[AppDB] allFeatureStats extraJson decode failed: $e');
+      try {
+        m['extraJson'] = jsonDecode(m['extraJson'] as String? ?? '{}');
+      } catch (e, st) {
+        if (kDebugMode)
+          AppLogger.debug(
+            'Auto',
+            '[AppDB] allFeatureStats extraJson decode failed: $e',
+          );
       }
       return m;
     }).toList();
@@ -221,7 +242,11 @@ class AppDB {
 
   Future<void> resetFeature(String featureId) async {
     final db = await _database;
-    await db.delete('feature_stats', where: 'featureId = ?', whereArgs: [featureId]);
+    await db.delete(
+      'feature_stats',
+      where: 'featureId = ?',
+      whereArgs: [featureId],
+    );
   }
 
   /// AL44: one-line DB health snapshot for the QA tools menu.
@@ -229,7 +254,9 @@ class AppDB {
     try {
       final db = await _database;
       final kvRows = await db.rawQuery('SELECT COUNT(*) AS c FROM kv');
-      final statRows = await db.rawQuery('SELECT COUNT(*) AS c FROM feature_stats');
+      final statRows = await db.rawQuery(
+        'SELECT COUNT(*) AS c FROM feature_stats',
+      );
       final kv = (kvRows.first['c'] as int?) ?? 0;
       final stats = (statRows.first['c'] as int?) ?? 0;
       return 'kv=$kv rows, feature_stats=$stats rows';

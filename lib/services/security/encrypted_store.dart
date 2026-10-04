@@ -42,8 +42,9 @@ abstract final class EncryptedStore {
     return enc.Key(base64Decode(b64));
   }
 
-  static Future<enc.Encrypter> _enc() async =>
-      _encrypter ??= enc.Encrypter(enc.AES(await _vaultKey(), mode: enc.AESMode.gcm));
+  static Future<enc.Encrypter> _enc() async => _encrypter ??= enc.Encrypter(
+    enc.AES(await _vaultKey(), mode: enc.AESMode.gcm),
+  );
 
   /// Encrypts [plaintext] → `base64(nonce‖cipher+tag)`.
   static Future<String> seal(String plaintext) async {
@@ -72,7 +73,9 @@ abstract final class EncryptedStore {
 
   // ── AO13+AO14: encrypted chat cache with TTL + count eviction ──
   static String _chatKey(String? personaId) =>
-      personaId == null || personaId.isEmpty ? 'chat_cache_enc_v1' : 'chat_cache_enc_v1_$personaId';
+      personaId == null || personaId.isEmpty
+      ? 'chat_cache_enc_v1'
+      : 'chat_cache_enc_v1_$personaId';
 
   /// Saves pre-encoded message JSON list (already `jsonEncode`d by caller).
   static Future<void> saveChatJson(String jsonList, {String? personaId}) async {
@@ -92,7 +95,8 @@ abstract final class EncryptedStore {
     try {
       final env = jsonDecode(raw) as Map<String, dynamic>;
       final savedAt = (env['savedAt'] as num?)?.toInt() ?? 0;
-      if (DateTime.now().millisecondsSinceEpoch - savedAt > chatTtl.inMilliseconds) {
+      if (DateTime.now().millisecondsSinceEpoch - savedAt >
+          chatTtl.inMilliseconds) {
         await prefs.remove(_chatKey(personaId)); // AO14: TTL eviction
         return null;
       }
@@ -109,7 +113,9 @@ abstract final class EncryptedStore {
       if (list.length > chatMaxPerPersona) {
         return jsonEncode(list.sublist(list.length - chatMaxPerPersona));
       }
-    } catch (_, st) {/* keep original on shape skew */}
+    } catch (_, st) {
+      /* keep original on shape skew */
+    }
     return jsonList;
   }
 
@@ -132,7 +138,8 @@ abstract final class EncryptedStore {
         await prefs.remove(k);
         if (prefs.containsKey(k)) leftover.add(k);
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('EncryptedStore', 'migrate $k failed: $e');
+        if (kDebugMode)
+          AppLogger.debug('EncryptedStore', 'migrate $k failed: $e');
         leftover.add(k);
       }
     }

@@ -29,25 +29,36 @@ class EncryptionService {
   }
 
   String encryptData(String plainText, {String? customKey}) {
-    if (kDebugMode) AppLogger.debug('Auto', '[DEPRECATED] EncryptionService.encryptData called — '
-        'migrate to SecureEncryption');
+    if (kDebugMode)
+      AppLogger.debug(
+        'Auto',
+        '[DEPRECATED] EncryptionService.encryptData called — '
+            'migrate to SecureEncryption',
+      );
     // Delegate to SecureEncryption for security
     try {
       return SecureEncryption.encryptData(plainText, customKey ?? _getKey());
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error delegating encryption: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'Error delegating encryption: $e');
       return plainText;
     }
   }
 
   String decryptData(String encryptedText, {String? customKey}) {
-    if (kDebugMode) AppLogger.debug('Auto', '[DEPRECATED] EncryptionService.decryptData called — '
-        'migrate to SecureEncryption');
+    if (kDebugMode)
+      AppLogger.debug(
+        'Auto',
+        '[DEPRECATED] EncryptionService.decryptData called — '
+            'migrate to SecureEncryption',
+      );
     // Delegate to SecureEncryption for security
     try {
-      return SecureEncryption.decrypt(encryptedText, customKey ?? _getKey()) ?? '';
+      return SecureEncryption.decrypt(encryptedText, customKey ?? _getKey()) ??
+          '';
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error delegating decryption: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'Error delegating decryption: $e');
       return '';
     }
   }
@@ -68,22 +79,28 @@ class EncryptionService {
   }
 
   @Deprecated('Use SecureEncryption.encryptData instead')
-  String encryptApiKey(String apiKey) => encryptData(apiKey, customKey: 'api_key_${_getKey()}');
+  String encryptApiKey(String apiKey) =>
+      encryptData(apiKey, customKey: 'api_key_${_getKey()}');
 
   @Deprecated('Use SecureEncryption.decrypt instead')
-  String decryptApiKey(String encryptedKey) => decryptData(encryptedKey, customKey: 'api_key_${_getKey()}');
+  String decryptApiKey(String encryptedKey) =>
+      decryptData(encryptedKey, customKey: 'api_key_${_getKey()}');
 
   @Deprecated('Use SecureEncryption.encryptData instead')
-  String encryptEmail(String email) => encryptData(email, customKey: 'email_${_getKey()}');
+  String encryptEmail(String email) =>
+      encryptData(email, customKey: 'email_${_getKey()}');
 
   @Deprecated('Use SecureEncryption.decrypt instead')
-  String decryptEmail(String encryptedEmail) => decryptData(encryptedEmail, customKey: 'email_${_getKey()}');
+  String decryptEmail(String encryptedEmail) =>
+      decryptData(encryptedEmail, customKey: 'email_${_getKey()}');
 
   @Deprecated('Use SecureEncryption.encryptData instead')
-  String encryptPassword(String password) => encryptData(password, customKey: 'pwd_${_getKey()}');
+  String encryptPassword(String password) =>
+      encryptData(password, customKey: 'pwd_${_getKey()}');
 
   String createPasswordHash(String password) => hashData(password);
-  bool verifyPassword(String plainPassword, String hashedPassword) => verifyHashedData(plainPassword, hashedPassword);
+  bool verifyPassword(String plainPassword, String hashedPassword) =>
+      verifyHashedData(plainPassword, hashedPassword);
 
   String generateSecureToken({int length = 32}) {
     try {
@@ -98,5 +115,3 @@ class EncryptionService {
 /// DEPRECATED — use SecureEncryption instead
 @Deprecated('Use SecureEncryption instead')
 final encryptionService = EncryptionService();
-
-

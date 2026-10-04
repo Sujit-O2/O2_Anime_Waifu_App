@@ -51,36 +51,36 @@ class CacheManager {
     try {
       _prefs = PrefsCache.instance;
     } catch (e, st) {
-      AppLogger.warn(
-          'CacheManager', 'PrefsCache unavailable: $e', e, st);
+      AppLogger.warn('CacheManager', 'PrefsCache unavailable: $e', e, st);
       _prefs = null;
     }
     await _load();
     MemoryPressureDispatcher.addListener(_onMemoryPressure);
-    // TODO(Architecture): Migrate DisposableRegistry.instance to DI
-DisposableRegistry.instance.register(() async => dispose());
+    DisposableRegistry.instance.register(() async => dispose());
     AppLogger.debug(
-        'CacheManager', '✅ Cache Manager initialized with ${_cache.length} entries');
+      'CacheManager',
+      '✅ Cache Manager initialized with ${_cache.length} entries',
+    );
   }
 
   Future<void> _load() async {
     try {
-      var raw = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.get(_cacheKey);
+      var raw = await AppDB.instance.get(_cacheKey);
       if ((raw == null || raw.isEmpty) && _prefs != null) {
         // AB149: migrate legacy unversioned payload once.
         try {
           final legacy = _prefs!.getString(_legacyPrefsKey);
           if (legacy != null && legacy.isNotEmpty) {
             raw = legacy;
-            await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(_cacheKey, legacy);
+            await AppDB.instance.set(_cacheKey, legacy);
             await _prefs!.remove(_legacyPrefsKey);
-            AppLogger.info('CacheManager', 'Migrated legacy cache to $_cacheKey');
+            AppLogger.info(
+              'CacheManager',
+              'Migrated legacy cache to $_cacheKey',
+            );
           }
         } catch (e, st) {
-          AppLogger.warn(
-              'CacheManager', 'Legacy migration failed: $e', e, st);
+          AppLogger.warn('CacheManager', 'Legacy migration failed: $e', e, st);
         }
       }
       if (raw == null || raw.isEmpty) return;
@@ -88,8 +88,7 @@ AppDB.instance.set(_cacheKey, legacy);
       try {
         map = jsonDecode(raw) as Map<String, dynamic>;
       } catch (e, st) {
-        AppLogger.warn(
-            'CacheManager', 'initialize decode failed: $e', e, st);
+        AppLogger.warn('CacheManager', 'initialize decode failed: $e', e, st);
         return;
       }
       for (final entry in map.entries) {
@@ -109,7 +108,11 @@ AppDB.instance.set(_cacheKey, legacy);
           if (_cache.length >= _maxCacheEntries) break;
         } catch (e, st) {
           AppLogger.warn(
-              'CacheManager', 'Skipping corrupt entry ${entry.key}: $e', e, st);
+            'CacheManager',
+            'Skipping corrupt entry ${entry.key}: $e',
+            e,
+            st,
+          );
         }
       }
     } catch (e, st) {
@@ -142,7 +145,10 @@ AppDB.instance.set(_cacheKey, legacy);
         addIfListening(_evictionController, oldestKey);
       }
       _schedulePersist();
-      AppLogger.debug('CacheManager', '✅ Cached: $safeKey (TTL: ${ttl.inHours}h)');
+      AppLogger.debug(
+        'CacheManager',
+        '✅ Cached: $safeKey (TTL: ${ttl.inHours}h)',
+      );
     } catch (e, st) {
       AppLogger.warn('CacheManager', '❌ Error caching data: $e', e, st);
     }
@@ -178,7 +184,12 @@ AppDB.instance.set(_cacheKey, legacy);
       AppLogger.warn('CacheManager', 'Type skew for $key — treating as miss');
       return null;
     } catch (e, st) {
-      AppLogger.warn('CacheManager', '❌ Error retrieving cached data: $e', e, st);
+      AppLogger.warn(
+        'CacheManager',
+        '❌ Error retrieving cached data: $e',
+        e,
+        st,
+      );
       return null;
     }
   }
@@ -228,8 +239,7 @@ AppDB.instance.set(_cacheKey, legacy);
       _cache.clear();
       _persistTimer?.cancel();
       await _persistMutex.run(() async {
-        await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.delete(_cacheKey);
+        await AppDB.instance.delete(_cacheKey);
       });
       AppLogger.debug('CacheManager', '✅ Cache cleared');
     } catch (e, st) {
@@ -251,8 +261,10 @@ AppDB.instance.delete(_cacheKey);
       }
       if (expiredKeys.isNotEmpty) {
         await _persistNow();
-        AppLogger.debug('CacheManager',
-            '✅ Cleaned ${expiredKeys.length} expired cache entries');
+        AppLogger.debug(
+          'CacheManager',
+          '✅ Cleaned ${expiredKeys.length} expired cache entries',
+        );
       }
     } catch (e, st) {
       AppLogger.warn('CacheManager', '❌ Error cleaning cache: $e', e, st);
@@ -339,8 +351,7 @@ AppDB.instance.delete(_cacheKey);
   Future<void> _persistNow() async {
     try {
       await _persistMutex.run(() async {
-        await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(_cacheKey, jsonEncode(_serializeCache()));
+        await AppDB.instance.set(_cacheKey, jsonEncode(_serializeCache()));
       });
     } catch (e, st) {
       AppLogger.warn('CacheManager', 'Persist failed: $e', e, st);
@@ -373,11 +384,11 @@ class CacheEntry {
   bool get isExpired => expiresAt.isBefore(DateTime.now());
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'key': key,
-        'value': value,
-        'expiresAt': expiresAt.toIso8601String(),
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'key': key,
+    'value': value,
+    'expiresAt': expiresAt.toIso8601String(),
+    'createdAt': createdAt.toIso8601String(),
+  };
 }
 
 /// Cache Statistics
