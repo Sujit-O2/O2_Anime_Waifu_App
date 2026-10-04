@@ -42,7 +42,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
     'block_breaker'
   ];
 
-  Map<String, Map<String, dynamic>> _dbStats = {};
+  Map<String, Map<String, Object>> _dbStats = {};
 
   @override
   void initState() {
@@ -126,6 +126,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                               color: primary.withValues(alpha: 0.3),
                               width: 1),
                         ),
+                        // TODO(i18n): Localize string
                         child: Text('🎮 ${WaifuProfiles.current.name.toUpperCase()} ARCADE',
                             style: GoogleFonts.outfit(
                                 color: Colors.white,
@@ -134,6 +135,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                                 letterSpacing: 1.5)),
                       ),
                       const SizedBox(height: 12),
+                      // TODO(i18n): Localize string
                       Text('GAME ZONE',
                           style: GoogleFonts.outfit(
                               fontWeight: FontWeight.w900,
@@ -142,6 +144,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                               letterSpacing: 2,
                               height: 1.1)),
                       const SizedBox(height: 6),
+                      // TODO(i18n): Localize string
                       Text('Play with ${WaifuProfiles.current.name}, Darling~',
                           style: GoogleFonts.outfit(
                               color: Theme.of(context).colorScheme.onSurface,
@@ -150,11 +153,11 @@ class _GamesHubPageState extends State<GamesHubPage> {
                               height: 1.3)),
                     ]),
                 background: Stack(fit: StackFit.expand, children: [
-                  Image.asset(_bannerAsset,
+                  Image.asset(_bannerAsset, cacheWidth: 300,
                       fit: BoxFit.cover,
                       alignment: Alignment.topCenter,
                       errorBuilder: (_, _, _) => Image.asset(
-                          o2GameFallbackAsset,
+                          o2GameFallbackAsset, cacheWidth: 300,
                           fit: BoxFit.cover,
                           alignment: Alignment.topCenter)),
                   Container(
@@ -237,6 +240,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                                   Icon(Icons.auto_awesome_rounded,
                                       color: primary, size: 16),
                                   const SizedBox(width: 8),
+                                  // TODO(i18n): Localize string
                                   Text('ARCADE MOOD',
                                       style: GoogleFonts.outfit(
                                           color: Theme.of(context)
@@ -247,6 +251,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                                           letterSpacing: 2)),
                                 ]),
                                 const SizedBox(height: 10),
+                                // TODO(i18n): Localize string
                                 Text('Game Hub',
                                     style: GoogleFonts.outfit(
                                         color: Theme.of(context)
@@ -280,6 +285,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // TODO(i18n): Localize string
                       Text('GAME CATEGORIES',
                           style: GoogleFonts.outfit(
                               color: Theme.of(context).colorScheme.onSurface,
@@ -609,6 +615,7 @@ class _GameCardState extends State<_GameCard>
                       fontWeight: FontWeight.w500)),
               if (widget.bestScore > 0) ...[
                 const SizedBox(height: 4),
+                // TODO(i18n): Localize string
                 Text('🏆 ${widget.bestScore}',
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.75),

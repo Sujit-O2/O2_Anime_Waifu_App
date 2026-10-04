@@ -198,6 +198,7 @@ class _BlockBreakerState extends State<BlockBreakerPage>
             icon: const Icon(Icons.arrow_back_ios_new_rounded,
                 color: Colors.white),
             onPressed: () => Navigator.pop(context)),
+        // TODO(i18n): Localize string
         title: Text('Block Breaker — $_score pts',
             style: GoogleFonts.outfit(
                 color: Colors.cyanAccent, fontWeight: FontWeight.w800)),
@@ -213,6 +214,7 @@ class _BlockBreakerState extends State<BlockBreakerPage>
               child:
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 for (int i = 0; i < 3; i++)
+                  // TODO(i18n): Localize string
                   Text(i < _lives ? '❤️' : '🖤',
                       style: const TextStyle(fontSize: 18)),
                 const SizedBox(width: 12),
@@ -222,12 +224,14 @@ class _BlockBreakerState extends State<BlockBreakerPage>
                     decoration: BoxDecoration(
                         color: Colors.cyanAccent.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12)),
+                    // TODO(i18n): Localize string
                     child: Text('LVL $_level',
                         style: GoogleFonts.outfit(
                             color: Colors.cyanAccent,
                             fontSize: 13,
                             fontWeight: FontWeight.w800))),
                 const SizedBox(width: 8),
+                // TODO(i18n): Localize string
                 Text('🏆 $_bestScore',
                     style: GoogleFonts.outfit(
                         color: Colors.amberAccent,
@@ -269,18 +273,21 @@ class _BlockBreakerState extends State<BlockBreakerPage>
                         child:
                             Column(mainAxisSize: MainAxisSize.min, children: [
                         if (_gameOver)
+                          // TODO(i18n): Localize string
                           Text('Game Over!',
                               style: GoogleFonts.outfit(
                                   color: Colors.redAccent,
                                   fontSize: 28,
                                   fontWeight: FontWeight.w900)),
                         if (_won)
+                          // TODO(i18n): Localize string
                           Text('Level Clear! 🎉',
                               style: GoogleFonts.outfit(
                                   color: Colors.greenAccent,
                                   fontSize: 28,
                                   fontWeight: FontWeight.w900)),
                         if (!_running && !_gameOver && !_won)
+                          // TODO(i18n): Localize string
                           Text('Tap to Start',
                               style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.7),
@@ -288,6 +295,7 @@ class _BlockBreakerState extends State<BlockBreakerPage>
                                   fontWeight: FontWeight.w700)),
                         if (_gameOver || _won) ...[
                           const SizedBox(height: 8),
+                          // TODO(i18n): Localize string
                           Text('Score: $_score',
                               style: GoogleFonts.outfit(
                                   color: Colors.white,
@@ -313,6 +321,7 @@ class _BlockBreakerState extends State<BlockBreakerPage>
                               else
                                 setState(() => _buildLevel());
                             },
+                            // TODO(i18n): Localize string
                             child: Text(_gameOver ? 'New Game' : 'Next Level',
                                 style: GoogleFonts.outfit(
                                     fontWeight: FontWeight.w800, fontSize: 16)),

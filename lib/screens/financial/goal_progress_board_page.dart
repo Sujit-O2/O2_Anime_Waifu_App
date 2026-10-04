@@ -138,13 +138,13 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
             child: Icon(Icons.flag, color: theme.colorScheme.primary, size: 20),
           ),
           const SizedBox(width: 10),
-          Text('Goal Board', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(/* TODO(i18n) */ 'Goal Board', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
           const Spacer(),
           if (_goals.isNotEmpty)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: const Color(0xFF4CAF50).withValues(alpha: 0.2)),
-              child: Text('$completed/${_goals.length} done', style: GoogleFonts.outfit(color: const Color(0xFF4CAF50), fontSize: 12, fontWeight: FontWeight.w700)),
+              child: Text(/* TODO(i18n) */ '$completed/${_goals.length} done', style: GoogleFonts.outfit(color: const Color(0xFF4CAF50), fontSize: 12, fontWeight: FontWeight.w700)),
             ),
         ],
       ),
@@ -244,8 +244,8 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
               child: Icon(Icons.flag_outlined, size: 32, color: tokens.textMuted),
             ),
             const SizedBox(height: 12),
-            Text('No goals yet', style: GoogleFonts.outfit(color: tokens.textMuted)),
-            Text('Set your first goal above!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+            Text(/* TODO(i18n) */ 'No goals yet', style: GoogleFonts.outfit(color: tokens.textMuted)),
+            Text(/* TODO(i18n) */ 'Set your first goal above!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
           ],
         ),
       );
@@ -292,8 +292,7 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
                               decoration: completed ? TextDecoration.lineThrough : null,
                             ),
                           ),
-                          Text(
-                            '${goal['current']}/${goal['target']}',
+                          Text(/* TODO(i18n) */ '${goal['current']}/${goal['target']}',
                             style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
                           ),
                         ],
@@ -334,8 +333,7 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  '${(progress * 100).toInt()}%',
+                Text(/* TODO(i18n) */ '${(progress * 100).toInt()}%',
                   style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11),
                 ),
               ],

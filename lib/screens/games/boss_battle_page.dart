@@ -113,7 +113,7 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
         _loadOfflineQuestion();
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[BossBattle] Question load error: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
       _loadOfflineQuestion();
     }
     if (mounted) setState(() => _loading = false);
@@ -196,6 +196,7 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
       onBack: () => Navigator.pop(context),
       actions: [
         Center(child: Padding(padding: const EdgeInsets.only(right: 16),
+            // TODO(i18n): Localize string
             child: Text('Score: $_score', style: GoogleFonts.outfit(color: Colors.amberAccent, fontWeight: FontWeight.w800)))),
       ],
       content: FadeTransition(
@@ -230,6 +231,7 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
           ),
           // Streak
           if (_streak > 0) Padding(padding: const EdgeInsets.only(top: 8),
+            // TODO(i18n): Localize string
             child: Text('🔥 Streak x$_streak (${20 + _streak * 5} dmg)',
               style: GoogleFonts.outfit(color: Colors.amber, fontSize: 12, fontWeight: FontWeight.bold))),
           const Spacer(),
@@ -245,6 +247,7 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
             AnimatedEntry(
               index: 2,
               child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20),
+                // TODO(i18n): Localize string
                 child: Text(_currentQ ?? '', textAlign: TextAlign.center,
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600))),
             ),
@@ -287,6 +290,7 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         Text(label, style: TextStyle(color: Colors.grey.shade400, fontSize: 11, fontWeight: FontWeight.bold)),
+        // TODO(i18n): Localize string
         Text('$hp/$maxHp', style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold)),
       ]),
       const SizedBox(height: 4),

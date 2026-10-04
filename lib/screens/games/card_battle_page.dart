@@ -227,6 +227,7 @@ class _CardBattlePageState extends State<CardBattlePage>
             ),
           ),
         ),
+        // TODO(i18n): Localize string
         Text('$hp HP', style: GoogleFonts.outfit(color: color, fontSize: 11, fontWeight: FontWeight.w700)),
       ],
     );

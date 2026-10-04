@@ -101,7 +101,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
           icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('📈 Investment Companion',
+        title: Text(/* TODO(i18n) */ '📈 Investment Companion',
             style: GoogleFonts.outfit(
                 color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18)),
         bottom: TabBar(
@@ -139,9 +139,9 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
         _gradientCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              const Text('💼', style: TextStyle(fontSize: 24)),
+              const Text(/* TODO(i18n) */ '💼', style: TextStyle(fontSize: 24)),
               const SizedBox(width: 10),
-              Text('Portfolio Summary',
+              Text(/* TODO(i18n) */ 'Portfolio Summary',
                   style: GoogleFonts.outfit(
                       color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15)),
             ]),
@@ -229,13 +229,12 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
                   color: _accent.withValues(alpha: 0.12),
                 ),
                 child: const Center(
-                    child: Text('📊', style: TextStyle(fontSize: 18))),
+                    child: Text(/* TODO(i18n) */ '📊', style: TextStyle(fontSize: 18))),
               ),
               title: p.name,
               subtitle:
                   '\$${p.currentValue.toStringAsFixed(2)} • ${p.type.name}',
-              trailing: Text(
-                '${isPos ? '+' : ''}${gainPct.toStringAsFixed(1)}%',
+              trailing: Text(/* TODO(i18n) */ '${isPos ? '+' : ''}${gainPct.toStringAsFixed(1)}%',
                 style: GoogleFonts.outfit(
                     color: isPos ? Colors.greenAccent : Colors.redAccent,
                     fontWeight: FontWeight.w700,
@@ -503,7 +502,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
         border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-        const Text('📊', style: TextStyle(fontSize: 36)),
+        const Text(/* TODO(i18n) */ '📊', style: TextStyle(fontSize: 36)),
         const SizedBox(height: 12),
         Text(title,
             style: GoogleFonts.outfit(

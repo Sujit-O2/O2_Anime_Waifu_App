@@ -114,7 +114,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
         }
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Wordle] _loadDailyAnime failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
     // Fallback: use hardcoded anime if API fails
     if (_target == null) {
@@ -161,7 +161,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
             .toList());
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Wordle] _searchSuggestions failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
   }
 
@@ -222,16 +222,14 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(
-                            'Anime Wordle',
+                          Text(/* TODO(i18n) */ 'Anime Wordle',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          Text(
-                            'Guess the mysterious anime using clues',
+                          Text(/* TODO(i18n) */ 'Guess the mysterious anime using clues',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.54),
                               fontSize: 12,
@@ -282,8 +280,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
                                           size: 20,
                                         ),
                                         const SizedBox(width: 8),
-                                        Text(
-                                          'Guess the anime! ${_maxGuesses - _guesses.length} tries left',
+                                        Text(/* TODO(i18n) */ 'Guess the anime! ${_maxGuesses - _guesses.length} tries left',
                                           style: GoogleFonts.outfit(
                                             color: Colors.greenAccent,
                                             fontWeight: FontWeight.bold,
@@ -358,8 +355,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
                                                 fontSize: 13,
                                               ),
                                             ),
-                                            subtitle: Text(
-                                              '${_suggestions[i].year} • ${_suggestions[i].type}',
+                                            subtitle: Text(/* TODO(i18n) */ '${_suggestions[i].year} • ${_suggestions[i].type}',
                                               style: GoogleFonts.outfit(
                                                 color: Colors.grey.shade500,
                                                 fontSize: 11,
@@ -549,8 +545,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
               ),
             ),
             const SizedBox(height: 2),
-            Text(
-              '$icon $value',
+            Text(/* TODO(i18n) */ '$icon $value',
               style: GoogleFonts.outfit(
                 color: color,
                 fontSize: 10,

@@ -157,7 +157,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
         setState(() => _highScore = (doc['score'] as int? ?? 0));
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[RelTrivia] _loadHighScore failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
   }
 

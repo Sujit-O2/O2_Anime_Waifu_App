@@ -180,7 +180,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
       });
       AffectionService.instance.addPoints(2);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Roleplay] _startScenario failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
       if (!mounted) return;
       setState(() {
         _history.add(
@@ -214,7 +214,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
         AffectionService.instance.addPoints(1);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Roleplay] _send failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
       if (mounted) {
         setState(() {
           _history.add({

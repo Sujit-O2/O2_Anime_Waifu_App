@@ -89,7 +89,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
         });
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[CoupleChallenge] _loadStatus failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
   }
 
@@ -129,7 +129,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
         showSuccessSnackbar(context, 'Daily couple challenge completed.');
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[CoupleChallenge] _markComplete failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
   }
 
@@ -172,6 +172,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                   decoration: BoxDecoration(
                       color: Colors.orange.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(20)),
+                  // TODO(i18n): Localize string
                   child: Text('$_streak d',
                       style: GoogleFonts.outfit(
                           color: Colors.orange,
@@ -196,12 +197,14 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                             letterSpacing: 1.3,
                             fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
+                    // TODO(i18n): Localize string
                     Text(_todayChallenge['title']!,
                         style: GoogleFonts.outfit(
                             color: Colors.white,
                             fontSize: 22,
                             fontWeight: FontWeight.w800)),
                     const SizedBox(height: 8),
+                    // TODO(i18n): Localize string
                     Text(_todayChallenge['desc']!,
                         style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.7), fontSize: 14, height: 1.45)),
@@ -260,6 +263,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                     Icon(Icons.favorite_rounded,
                         color: Theme.of(context).colorScheme.primary, size: 54),
                     const SizedBox(height: 12),
+                    // TODO(i18n): Localize string
                     Text(_todayChallenge['title']!,
                         textAlign: TextAlign.center,
                         style: GoogleFonts.outfit(
@@ -267,6 +271,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                             fontSize: 20,
                             fontWeight: FontWeight.w800)),
                     const SizedBox(height: 10),
+                    // TODO(i18n): Localize string
                     Text(_todayChallenge['desc']!,
                         textAlign: TextAlign.center,
                         style: GoogleFonts.outfit(

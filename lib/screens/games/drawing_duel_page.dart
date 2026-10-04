@@ -99,6 +99,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        // TODO(i18n): Localize string
         title: Text('Round $_round Complete!', style: GoogleFonts.outfit(color: Colors.white)),
         content: Text(
           'You: $_playerScore | ${WaifuProfiles.current.name}: $_aiScore',
@@ -111,6 +112,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
               setState(() => _round++);
               _startRound();
             },
+            // TODO(i18n): Localize string
             child: Text('Next Round', style: TextStyle(color: context.appTokens.glowColor)),
           ),
         ],
@@ -148,6 +150,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
               });
               _startRound();
             },
+            // TODO(i18n): Localize string
             child: Text('Play Again', style: TextStyle(color: context.appTokens.glowColor)),
           ),
         ],
@@ -220,6 +223,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
     return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
       children: [
         Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10)),
+        // TODO(i18n): Localize string
         Text('$score', style: GoogleFonts.outfit(color: color, fontSize: 18, fontWeight: FontWeight.w800)),
       ],
     );

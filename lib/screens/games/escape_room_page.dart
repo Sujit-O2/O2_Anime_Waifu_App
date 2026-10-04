@@ -138,6 +138,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
       setState(() => _hints--);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
+          // TODO(i18n): Localize string
           content: Text('💡 ${_riddles[_currentRiddle]['hint']}', style: GoogleFonts.outfit()),
           backgroundColor: const Color(0xFFFFEB3B).withValues(alpha: 0.9),
           behavior: SnackBarBehavior.floating,
@@ -153,12 +154,15 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
       barrierDismissible: false,
       builder: (_) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        // TODO(i18n): Localize string
         title: Text('🎉 Escaped!', style: GoogleFonts.outfit(color: const Color(0xFFFFD700), fontSize: 24)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // TODO(i18n): Localize string
             Text('Score: $_score', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18)),
             Text('Time left: ${_timer}s', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
+            // TODO(i18n): Localize string
             Text('Hints remaining: $_hints', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
           ],
         ),
@@ -168,6 +172,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
               Navigator.pop(context);
               _resetGame();
             },
+            // TODO(i18n): Localize string
             child: const Text('Play Again', style: TextStyle(color: Color(0xFFFFD700))),
           ),
         ],
@@ -181,6 +186,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
       barrierDismissible: false,
       builder: (_) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        // TODO(i18n): Localize string
         title: Text('⏰ Time\'s Up!', style: GoogleFonts.outfit(color: context.appTokens.glowColor, fontSize: 24)),
         content: Text('Score: $_score', style: GoogleFonts.outfit(color: Colors.white)),
         actions: [
@@ -189,6 +195,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
               Navigator.pop(context);
               _resetGame();
             },
+            // TODO(i18n): Localize string
             child: Text('Try Again', style: TextStyle(color: context.appTokens.glowColor)),
           ),
         ],
@@ -238,6 +245,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
                     const SizedBox(width: 8),
                     Icon(Icons.lock_open, color: theme.colorScheme.primary, size: 24),
                     const SizedBox(width: 8),
+                    // TODO(i18n): Localize string
                     Text('Escape Room', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
                     const Spacer(),
                     AnimatedBuilder(
@@ -273,6 +281,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
                 ),
               ),
               const SizedBox(height: 8),
+              // TODO(i18n): Localize string
               Text('Room ${_currentRiddle + 1}/${_riddles.length}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
               const SizedBox(height: 16),
 

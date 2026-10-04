@@ -17,7 +17,7 @@ class LoveQuizPage extends StatefulWidget {
 
 class _LoveQuizPageState extends State<LoveQuizPage>
     with SingleTickerProviderStateMixin {
-  static const List<Map<String, dynamic>> _fallbackQuiz = [
+  static const List<Map<String, Object>> _fallbackQuiz = [
     {
       'q': 'What did Zero Two call Hiro when they first met as kids?',
       'options': ['Darling', 'Partner', 'Hero', 'Honey'],
@@ -79,7 +79,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
       'explanation': 'Trust is everything — she tests it, but cherishes it forever.'
     },
   ];
-  List<Map<String, dynamic>> _questions = _fallbackQuiz;
+  List<Map<String, Object>> _questions = _fallbackQuiz;
   final bool _loading = false;
   int _currentQ = 0;
   int _score = 0;
@@ -113,7 +113,8 @@ class _LoveQuizPageState extends State<LoveQuizPage>
         setState(() => _questions = list);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[LoveQuiz] bg refresh failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      AppLogger.error('LoveQuizPageState._refreshFromAi', error: e, stackTrace: st);
     }
   }
 
@@ -207,7 +208,9 @@ class _LoveQuizPageState extends State<LoveQuizPage>
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return FeaturePageV2(
+      // TODO(i18n): Localize string
       title: 'LOVE QUIZ',
+      // TODO(i18n): Localize string
       subtitle: 'Test your bond with Zero Two',
       onBack: () => Navigator.pop(context),
       actions: [
@@ -219,6 +222,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                     color: tokens.glowColor.withValues(alpha: 0.3))),
+            // TODO(i18n): Localize string
             child: Text('${_currentQ + 1}/${_questions.length}',
                 style: GoogleFonts.outfit(
                     color: tokens.glowColor,
@@ -231,12 +235,16 @@ class _LoveQuizPageState extends State<LoveQuizPage>
               child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
               CircularProgressIndicator(color: tokens.glowColor),
               const SizedBox(height: 16),
-              Text('Generating love quiz with AI…',
+              Text(
+                // TODO(i18n): Localize string
+                'Generating love quiz with AI…',
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
             ]))
           : _questions.isEmpty
               ? Center(
-                  child: Text('Could not load quiz.',
+                  child: Text(
+                    // TODO(i18n): Localize string
+                    'Could not load quiz.',
                       style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))))
               : _finished
                   ? _buildResult()
@@ -265,13 +273,19 @@ class _LoveQuizPageState extends State<LoveQuizPage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Session pulse',
+                    Text(
+                      // TODO(i18n): Localize string
+                      'Session pulse',
                         style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.6), fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
                     const SizedBox(height: 6),
-                    Text(_answered ? (_selectedOption == correct ? 'Correct! Darling~ 💕' : 'Not quite, keep going! ✨') : 'Choose the answer that feels right',
+                    Text(
+                      // TODO(i18n): Localize string
+                      _answered ? (_selectedOption == correct ? 'Correct! Darling~ 💕' : 'Not quite, keep going! ✨') : 'Choose the answer that feels right',
                         style: GoogleFonts.outfit(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 6),
-                    Text('Hearts measure your bond — level up with every correct answer.',
+                    Text(
+                      // TODO(i18n): Localize string
+                      'Hearts measure your bond — level up with every correct answer.',
                         style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.48), fontSize: 11, height: 1.35)),
                   ],
                 ),
@@ -284,10 +298,13 @@ class _LoveQuizPageState extends State<LoveQuizPage>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      // TODO(i18n): Localize string
                       const Text('💘', style: TextStyle(fontSize: 22)),
                       const SizedBox(height: 4),
+                      // TODO(i18n): Localize string
                       Text('${_currentQ + 1}/${_questions.length}',
                           style: GoogleFonts.outfit(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
+                      // TODO(i18n): Localize string
                       Text('Progress', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5), fontSize: 9)),
                     ],
                   ),
@@ -348,9 +365,11 @@ class _LoveQuizPageState extends State<LoveQuizPage>
                     gradient: LinearGradient(colors: [tokens.glowColor, tokens.tertiary]),
                     boxShadow: [BoxShadow(color: tokens.glowColor.withValues(alpha: 0.35), blurRadius: 14)],
                   ),
+                  // TODO(i18n): Localize string
                   child: const Center(child: Text('💌', style: TextStyle(fontSize: 26))),
                 ),
                 const SizedBox(height: 14),
+                // TODO(i18n): Localize string
                 Text(q['q']?.toString() ?? 'Question',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.outfit(color: Colors.white, fontSize: 17, height: 1.55, fontWeight: FontWeight.w700)),
@@ -447,6 +466,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
             child: FilledButton.icon(
               onPressed: _next,
               icon: Icon(_currentQ < _questions.length - 1 ? Icons.arrow_forward_rounded : Icons.emoji_events_rounded, size: 18),
+              // TODO(i18n): Localize string
               label: Text(_currentQ < _questions.length - 1 ? 'Next Question →' : 'See Results ✨',
                   style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 14)),
               style: FilledButton.styleFrom(
@@ -478,6 +498,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
               gradient: LinearGradient(colors: [_score >= _questions.length * 0.7 ? tokens.glowColor : Colors.orangeAccent, tokens.tertiary]),
               boxShadow: [BoxShadow(color: tokens.glowColor.withValues(alpha: 0.35), blurRadius: 22)],
             ),
+            // TODO(i18n): Localize string
             child: Center(child: Text(_score >= _questions.length * 0.7 ? '💖' : '💪', style: const TextStyle(fontSize: 44))),
           ),
         ),
@@ -500,6 +521,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
           ),
         ),
         const SizedBox(height: 12),
+        // TODO(i18n): Localize string
         Text('You got $_score hearts from Zero Two~ She’s watching how well you know her.',
             style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.56), fontSize: 12.5, height: 1.4), textAlign: TextAlign.center),
         const SizedBox(height: 24),
@@ -514,6 +536,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
+                // TODO(i18n): Localize string
                 child: Text('Back', style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
               ),
             ),
@@ -527,6 +550,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 13)),
+                // TODO(i18n): Localize string
                 child: Text('Try Again', style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 14)),
               ),
             ),

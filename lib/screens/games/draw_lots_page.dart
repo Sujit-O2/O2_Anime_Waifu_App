@@ -229,6 +229,7 @@ class _DrawLotsPageState extends State<DrawLotsPage>
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
+              // TODO(i18n): Localize string
               child: Text(_drawing ? 'Drawing' : 'Draw a Lot'),
             ),
             const SizedBox(height: 14),

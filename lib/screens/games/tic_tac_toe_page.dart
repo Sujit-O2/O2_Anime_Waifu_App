@@ -66,7 +66,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
         });
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[TTT] _loadStats Firestore failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
     final rec = await GameProgressDB.instance.load('ttt');
     if (!mounted) return;
@@ -82,7 +82,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
         'wins': _wins, 'losses': _losses, 'draws': _draws, 'updatedAt': FieldValue.serverTimestamp(),
       });
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[TTT] _saveStats failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
   }
 

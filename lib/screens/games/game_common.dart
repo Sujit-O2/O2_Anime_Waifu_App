@@ -31,10 +31,10 @@ class GameBackdrop extends StatelessWidget {
     return Positioned.fill(
       child: IgnorePointer(
         child: Stack(fit: StackFit.expand, children: [
-          Image.asset(asset,
+          Image.asset(asset, cacheWidth: 300,
               fit: BoxFit.cover,
               opacity: const AlwaysStoppedAnimation(0.24),
-              errorBuilder: (_, _, _) => Image.asset(o2GameFallbackAsset,
+              errorBuilder: (_, _, _) => Image.asset(o2GameFallbackAsset, cacheWidth: 300,
                   fit: BoxFit.cover,
                   opacity: const AlwaysStoppedAnimation(0.24))),
           DecoratedBox(

@@ -294,7 +294,7 @@ class _BlockBlastState extends State<BlockBlastPage> {
             icon: const Icon(Icons.arrow_back_ios_new_rounded,
                 color: Colors.white),
             onPressed: () => Navigator.pop(context)),
-        title: Text('Block Blast — $_score pts',
+        title: Text(/* TODO(i18n) */ 'Block Blast — $_score pts',
             style: GoogleFonts.outfit(
                 color: Colors.orangeAccent, fontWeight: FontWeight.w800)),
       ),
@@ -306,13 +306,13 @@ class _BlockBlastState extends State<BlockBlastPage> {
         _gameOver
             ? Center(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text('Game Over!',
+                Text(/* TODO(i18n) */ 'Game Over!',
                     style: GoogleFonts.outfit(
                         color: Colors.redAccent,
                         fontSize: 28,
                         fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
-                Text('Score: $_score',
+                Text(/* TODO(i18n) */ 'Score: $_score',
                     style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 18,
@@ -332,7 +332,7 @@ class _BlockBlastState extends State<BlockBlastPage> {
                     _level = 1;
                     _newGame();
                   }),
-                  child: Text('Play Again',
+                  child: Text(/* TODO(i18n) */ 'Play Again',
                       style: GoogleFonts.outfit(
                           fontWeight: FontWeight.w800, fontSize: 16)),
                 ),
@@ -354,13 +354,13 @@ class _BlockBlastState extends State<BlockBlastPage> {
                                   color: Colors.orangeAccent
                                       .withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(12)),
-                              child: Text('LVL $_level',
+                              child: Text(/* TODO(i18n) */ 'LVL $_level',
                                   style: GoogleFonts.outfit(
                                       color: Colors.orangeAccent,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w800))),
                           const SizedBox(width: 8),
-                          Text('🏆 $_bestScore',
+                          Text(/* TODO(i18n) */ '🏆 $_bestScore',
                               style: GoogleFonts.outfit(
                                   color: Colors.amberAccent,
                                   fontSize: 13,
@@ -461,7 +461,7 @@ class _BlockBlastState extends State<BlockBlastPage> {
                       );
                     })),
                 const SizedBox(height: 12),
-                Text('Drag pieces onto the board',
+                Text(/* TODO(i18n) */ 'Drag pieces onto the board',
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                 const SizedBox(height: 16),

@@ -106,7 +106,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
         return data;
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Quiz] _fetchSingleAnime failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
     return null;
   }
@@ -142,7 +142,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
           if (animeList.length >= 4) break;
         }
       } on TimeoutException {
-        if (kDebugMode) AppLogger.debug('Auto', '[Quiz] overall fetch timeout (24s)');
+        if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
       }
 
       if (animeList.length >= 4) {
@@ -184,7 +184,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
         setState(() => _loading = false);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AnimeQuiz] _loadQuestion failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
       _useFallbackQuestion();
       if (mounted) {
         setState(() => _loading = false);
@@ -270,12 +270,12 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Anime Quiz Challenge',
+                  Text(/* TODO(i18n) */ 'Anime Quiz Challenge',
                       style: GoogleFonts.outfit(
                           color: theme.colorScheme.onSurface,
                           fontSize: 18,
                           fontWeight: FontWeight.w800)),
-                  Text('Guess the anime from its cover',
+                  Text(/* TODO(i18n) */ 'Guess the anime from its cover',
                       style: GoogleFonts.outfit(
                           color: tokens.textSoft,
                           fontSize: 12,
@@ -305,7 +305,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
               children: [
                 Icon(Icons.star_rounded, color: primary, size: 16),
                 const SizedBox(width: 6),
-                Text('$_score/$_totalQuestions',
+                Text(/* TODO(i18n) */ '$_score/$_totalQuestions',
                     style: GoogleFonts.outfit(
                         color: primary,
                         fontSize: 14,
@@ -343,7 +343,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
                         CircularProgressIndicator(
                             color: primary, strokeWidth: 3),
                         const SizedBox(height: 16),
-                        Text('Loading anime quiz...',
+                        Text(/* TODO(i18n) */ 'Loading anime quiz...',
                             style: GoogleFonts.outfit(
                                 color: tokens.textSoft,
                                 fontSize: 14,
@@ -367,14 +367,13 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
                           Icon(Icons.quiz_rounded,
                               color: tokens.textMuted, size: 48),
                           const SizedBox(height: 16),
-                          Text('Quiz data unavailable',
+                          Text(/* TODO(i18n) */ 'Quiz data unavailable',
                               style: GoogleFonts.outfit(
                                   color: theme.colorScheme.onSurface,
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700)),
                           const SizedBox(height: 8),
-                          Text(
-                              'The anime feed did not return enough options. Try again.',
+                          Text(/* TODO(i18n) */ 'The anime feed did not return enough options. Try again.',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.outfit(
                                   color: tokens.textSoft, fontSize: 14)),
@@ -383,7 +382,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
                             onPressed: _loadQuestion,
                             icon: const Icon(Icons.refresh_rounded,
                                 color: Colors.white),
-                            label: const Text('Retry',
+                            label: const Text(/* TODO(i18n) */ 'Retry',
                                 style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w600)),
@@ -430,7 +429,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
                                       color: Colors.orangeAccent,
                                       size: 20),
                                   const SizedBox(width: 8),
-                                  Text('STREAK: $_streak',
+                                  Text(/* TODO(i18n) */ 'STREAK: $_streak',
                                       style: GoogleFonts.outfit(
                                           color: theme.colorScheme.onSurface,
                                           fontSize: 16,
@@ -512,7 +511,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
                                 Icon(Icons.quiz_rounded,
                                     color: primary, size: 20),
                                 const SizedBox(width: 12),
-                                Text('Which anime is this?',
+                                Text(/* TODO(i18n) */ 'Which anime is this?',
                                     style: GoogleFonts.outfit(
                                       color: theme.colorScheme.onSurface,
                                       fontSize: 16,

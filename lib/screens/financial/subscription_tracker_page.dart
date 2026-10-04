@@ -140,7 +140,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
             child: Icon(Icons.subscriptions, color: theme.colorScheme.primary, size: 20),
           ),
           const SizedBox(width: 10),
-          Text('Subscriptions', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(/* TODO(i18n) */ 'Subscriptions', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
         ],
       ),
     );
@@ -158,9 +158,9 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
               TweenAnimationBuilder<int>(
                 tween: Tween(begin: 0, end: _totalMonthly),
                 duration: const Duration(milliseconds: 600),
-                builder: (_, v, _) => Text('\$$v', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontSize: 28, fontWeight: FontWeight.w800)),
+                builder: (_, v, _) => Text(/* TODO(i18n) */ '\$$v', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontSize: 28, fontWeight: FontWeight.w800)),
               ),
-              Text('Monthly', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+              Text(/* TODO(i18n) */ 'Monthly', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
             ],
           ),
                           const SizedBox(width: 8),
@@ -170,17 +170,17 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
               TweenAnimationBuilder<int>(
                 tween: Tween(begin: 0, end: _totalYearly),
                 duration: const Duration(milliseconds: 600),
-                builder: (_, v, _) => Text('\$$v', style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 28, fontWeight: FontWeight.w800)),
+                builder: (_, v, _) => Text(/* TODO(i18n) */ '\$$v', style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 28, fontWeight: FontWeight.w800)),
               ),
-              Text('Yearly', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+              Text(/* TODO(i18n) */ 'Yearly', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
             ],
           ),
                           const SizedBox(width: 8),
                           Container(width: 1, height: 40, color: tokens.outline),
           Column(
             children: [
-              Text('${_subscriptions.where((s) => s['active'] == true).length}', style: GoogleFonts.outfit(color: const Color(0xFF4CAF50), fontSize: 28, fontWeight: FontWeight.w800)),
-              Text('Active', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+              Text(/* TODO(i18n) */ '${_subscriptions.where((s) => s['active'] == true).length}', style: GoogleFonts.outfit(color: const Color(0xFF4CAF50), fontSize: 28, fontWeight: FontWeight.w800)),
+              Text(/* TODO(i18n) */ 'Active', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
             ],
           ),
         ],
@@ -293,7 +293,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
               child: Icon(Icons.subscriptions, size: 32, color: tokens.textMuted),
             ),
             const SizedBox(height: 12),
-            Text('No subscriptions tracked', style: GoogleFonts.outfit(color: tokens.textMuted)),
+            Text(/* TODO(i18n) */ 'No subscriptions tracked', style: GoogleFonts.outfit(color: tokens.textMuted)),
           ],
         ),
       );
@@ -324,7 +324,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
                   ],
                 ),
               ),
-              Text('\$${sub['price']}/mo', style: GoogleFonts.outfit(
+              Text(/* TODO(i18n) */ '\$${sub['price']}/mo', style: GoogleFonts.outfit(
                 color: active ? theme.colorScheme.primary : tokens.textMuted,
                 fontWeight: FontWeight.w700, fontSize: 14,
               )),
