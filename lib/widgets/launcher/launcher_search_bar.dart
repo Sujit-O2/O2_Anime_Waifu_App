@@ -90,7 +90,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
 
     setState(() => _isSearching = true);
     _debounce = Timer(const Duration(milliseconds: 150), () async {
-      final results = awaitLauncherSearchService.instance.search(query);
+      final results = await LauncherSearchService.instance.search(query);
       if (mounted) {
         setState(() {
           _results = results;

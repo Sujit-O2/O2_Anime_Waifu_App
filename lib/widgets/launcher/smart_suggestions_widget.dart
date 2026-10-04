@@ -72,7 +72,7 @@ WidgetsBinding.instance.removeObserver(this);
       try {
         final hour = DateTime.now().hour;
         final hourly =
-            awaitLauncherMemoryService.instance.getHourlySuggestions(hour);
+            await LauncherMemoryService.instance.getHourlySuggestions(hour);
         for (var i = 0; i < hourly.length; i++) {
           final row = hourly[i];
           add(

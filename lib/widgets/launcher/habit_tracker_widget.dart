@@ -64,7 +64,7 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
   Future<void> _loadHabits() async {
     try {
       final saved =
-          awaitLauncherMemoryService.instance.getPreference('habits_data');
+          await LauncherMemoryService.instance.getPreference('habits_data');
       if (saved != null && mounted) {
         final parts = saved.split('|');
         String? datePart;

@@ -283,6 +283,7 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
         borderRadius: BorderRadius.circular(12),
         child: imageUrl != null
             ? CachedNetworkImage(
+      memCacheWidth: 300,
                 // L8: bumping the key rebuilds the provider from scratch so a
                 // retry after a failure is a genuine refetch, not a cache hit
                 // on the broken entry.
@@ -308,7 +309,7 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
               )
             : imagePath != null
                 ? Image.asset(
-                    imagePath,
+                    imagePath, cacheWidth: 300,
                     // L4: same decode budget as the network path.
                     cacheWidth: decodeWidth,
                     fit: BoxFit.cover,
