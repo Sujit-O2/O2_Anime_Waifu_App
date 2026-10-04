@@ -38,3 +38,13 @@ jobs:
         with:
           files: coverage/lcov.info
         continue-on-error: true
+
+      - name: Fail if coverage drops below 5%
+        run: |
+          if [ -f coverage/lcov.info ]; then
+            total=$(grep -c '^DA:' coverage/lcov.info)
+            hit=$(grep '^DA:' coverage/lcov.info | grep -v ',0$' | wc -l)
+            pct=$(( hit * 100 / (total > 0 ? total : 1) ))
+            echo "Coverage: $pct%"
+            [ "$pct" -ge 5 ] || { echo "Coverage below 5%"; exit 1; }
+          fi
