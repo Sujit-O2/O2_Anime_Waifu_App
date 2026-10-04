@@ -140,6 +140,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
             child: Column(
               children: [
+                // TODO(i18n): Wrap with AppLocalizations
                 Text('GACHA QUOTES',
                     style: GoogleFonts.outfit(
                         color: Colors.white,
@@ -147,6 +148,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
                         fontWeight: FontWeight.w900,
                         letterSpacing: 3)),
                 const SizedBox(height: 4),
+                // TODO(i18n): Wrap with AppLocalizations
                 Text('Roll for a rare Zero Two quote, Darling~ 🎲',
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
@@ -188,6 +190,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
 
           if (_hasRolled) ...[
             const SizedBox(height: 6),
+            // TODO(i18n): Wrap with AppLocalizations
             Text(_rarityLabel(_rarity),
                 style: GoogleFonts.outfit(
                     color: rarityColor,
@@ -256,6 +259,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
           if (_rollCount > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
+              // TODO(i18n): Wrap with AppLocalizations
               child: Text(
                   '$_rollCount roll${_rollCount == 1 ? '' : 's'} · ${QuoteService.zeroTwoQuotes.length} quotes',
                   style:
@@ -298,6 +302,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    // TODO(i18n): Wrap with AppLocalizations
                     Text(
                       _rolling ? '✨  Rolling...' : '🎲  ROLL FOR QUOTE',
                       style: GoogleFonts.outfit(
@@ -321,14 +326,17 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          // TODO(i18n): Wrap with AppLocalizations
           const Text('🎲', style: TextStyle(fontSize: 64)),
           const SizedBox(height: 20),
+          // TODO(i18n): Wrap with AppLocalizations
           Text('Your quote awaits...',
               style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.38),
                   fontSize: 16,
                   fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
+          // TODO(i18n): Wrap with AppLocalizations
           Text('Tap ROLL to get a Zero Two quote!',
               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
         ],
@@ -355,12 +363,14 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 20),
           // Big quote character
+          // TODO(i18n): Wrap with AppLocalizations
           Text('❝',
               style: TextStyle(
                   fontSize: 40,
                   color: color.withValues(alpha: 0.6),
                   height: 0.5)),
           const SizedBox(height: 16),
+          // TODO(i18n): Wrap with AppLocalizations
           Text(
             _quote,
             textAlign: TextAlign.center,
@@ -372,6 +382,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
             ),
           ),
           const SizedBox(height: 20),
+          // TODO(i18n): Wrap with AppLocalizations
           Text('❞',
               style: TextStyle(
                   fontSize: 40,
@@ -386,6 +397,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: color.withValues(alpha: 0.3)),
             ),
+            // TODO(i18n): Wrap with AppLocalizations
             child: Text('— Zero Two 💕',
                 style: GoogleFonts.outfit(
                     color: color, fontSize: 12, fontWeight: FontWeight.w700)),

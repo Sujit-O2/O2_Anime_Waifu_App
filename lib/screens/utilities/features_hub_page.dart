@@ -1370,6 +1370,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              // TODO(i18n): Wrap with AppLocalizations
                               Text('FEATURES HUB',
                                   style: GoogleFonts.outfit(
                                       color: Theme.of(context)
@@ -1379,6 +1380,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                                       fontSize: 24,
                                       letterSpacing: 1.5)),
                               const SizedBox(height: 4),
+                              // TODO(i18n): Wrap with AppLocalizations
                               Text('Explore all Zero Two features',
                                   style: GoogleFonts.outfit(
                                       color: Theme.of(context)
@@ -1421,6 +1423,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                             const Icon(Icons.diamond_rounded,
                                 color: Colors.white, size: 16),
                             const SizedBox(width: 6),
+                            // TODO(i18n): Wrap with AppLocalizations
                             Text('$visibleItems',
                                 style: GoogleFonts.outfit(
                                     color: Colors.white,
@@ -1610,6 +1613,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
               children: [
                 Icon(Icons.diamond_rounded, color: theme.colorScheme.primary, size: 20),
                 const SizedBox(width: 8),
+                // TODO(i18n): Wrap with AppLocalizations
                 Text('$visibleItems of $totalItems features',
                     style: GoogleFonts.outfit(
                         color: theme.colorScheme.onSurface,
@@ -1726,6 +1730,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                     ),
                     child: Center(
                       child:
+                          // TODO(i18n): Wrap with AppLocalizations
                           Text(cat.emoji, style: const TextStyle(fontSize: 20)),
                     ),
                   ),
@@ -1737,6 +1742,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // TODO(i18n): Wrap with AppLocalizations
                         Text(cat.title,
                             style: GoogleFonts.outfit(
                                 color: isOpen
@@ -1746,6 +1752,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                                 fontSize: 16,
                                 letterSpacing: 0.5)),
                         const SizedBox(height: 4),
+                        // TODO(i18n): Wrap with AppLocalizations
                         Text(cat.description,
                             style: GoogleFonts.outfit(
                                 color: tokens.textSoft,
@@ -1774,6 +1781,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                         width: 1,
                       ),
                     ),
+                    // TODO(i18n): Wrap with AppLocalizations
                     child: Text('${cat.items.length}',
                         style: GoogleFonts.outfit(
                             color: cat.color,
@@ -1916,6 +1924,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                 ),
               ),
               const SizedBox(height: 8),
+              // TODO(i18n): Wrap with AppLocalizations
               Text(
                 item.label,
                 style: GoogleFonts.outfit(

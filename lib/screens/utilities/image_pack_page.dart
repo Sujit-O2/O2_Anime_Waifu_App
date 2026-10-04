@@ -171,8 +171,10 @@ AppDB.instance.recordUsage('image_pack'));
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        // TODO(i18n): Wrap with AppLocalizations
         title: Text('AI Commentary',
             style: GoogleFonts.outfit(color: Colors.white)),
+        // TODO(i18n): Wrap with AppLocalizations
         content: Text(
             'This ${pack.name} pack brings a ${pack.description}. It\'s been used ${pack.usage} times!',
             style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
@@ -180,6 +182,7 @@ AppDB.instance.recordUsage('image_pack'));
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
+              // TODO(i18n): Wrap with AppLocalizations
               child: Text('OK', style: GoogleFonts.outfit())),
         ],
       ),
@@ -221,6 +224,7 @@ AppDB.instance.recordUsage('image_pack'));
               const SizedBox(height: 24),
 
               // Statistics Chart
+              // TODO(i18n): Wrap with AppLocalizations
               Text('Usage Statistics',
                   style: GoogleFonts.outfit(
                       fontSize: 20,
@@ -245,6 +249,7 @@ AppDB.instance.recordUsage('image_pack'));
                       bottomTitles: AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
+                          // TODO(i18n): Wrap with AppLocalizations
                           getTitlesWidget: (value, meta) => Text(
                               _filteredPacks[value.toInt()].name,
                               style: GoogleFonts.outfit(
@@ -266,6 +271,7 @@ AppDB.instance.recordUsage('image_pack'));
               const SizedBox(height: 32),
 
               // Current Preview
+              // TODO(i18n): Wrap with AppLocalizations
               Text('Current Background',
                   style: GoogleFonts.outfit(
                       fontSize: 20,
@@ -283,6 +289,7 @@ AppDB.instance.recordUsage('image_pack'));
                 clipBehavior: Clip.antiAlias,
                 child: _currentBgUrl == null
                     ? Center(
+                        // TODO(i18n): Wrap with AppLocalizations
                         child: Text('Default Animated Gradient',
                             style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))))
                     : _currentBgUrl!.startsWith('http')
@@ -296,6 +303,7 @@ AppDB.instance.recordUsage('image_pack'));
               const SizedBox(height: 32),
 
               // Image Packs List
+              // TODO(i18n): Wrap with AppLocalizations
               Text('Available Packs',
                   style: GoogleFonts.outfit(
                       fontSize: 20,
@@ -360,6 +368,7 @@ AppDB.instance.recordUsage('image_pack'));
                 onTap: _pickFromGallery,
               ),
               const SizedBox(height: 32),
+              // TODO(i18n): Wrap with AppLocalizations
               Text('Use Web URL',
                   style: GoogleFonts.outfit(
                       fontSize: 18,
@@ -433,17 +442,20 @@ AppDB.instance.recordUsage('image_pack'));
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // TODO(i18n): Wrap with AppLocalizations
                   Text(pack.name,
                       style: GoogleFonts.outfit(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: Colors.white)),
+                  // TODO(i18n): Wrap with AppLocalizations
                   Text(pack.description,
                       style: GoogleFonts.outfit(
                           fontSize: 12, color: Colors.white.withValues(alpha: 0.7)),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 4),
+                  // TODO(i18n): Wrap with AppLocalizations
                   Text('Used: ${pack.usage} times',
                       style: GoogleFonts.outfit(
                           fontSize: 10, color: Colors.white.withValues(alpha: 0.54))),
@@ -476,6 +488,7 @@ AppDB.instance.recordUsage('image_pack'));
           children: [
             Icon(icon, color: color),
             const SizedBox(width: 16),
+            // TODO(i18n): Wrap with AppLocalizations
             Text(
               label,
               style: GoogleFonts.outfit(

@@ -78,6 +78,7 @@ class _FutureSimulationPageState extends State<FutureSimulationPage> {
       backgroundColor: _bg,
       appBar: AppBar(
         backgroundColor: _bg,
+        // TODO(i18n): Wrap with AppLocalizations
         title: Text('🔮 Future Simulation', style: GoogleFonts.orbitron(color: _accent, fontWeight: FontWeight.bold)),
         iconTheme: const IconThemeData(color: _accent),
       ),
@@ -133,6 +134,7 @@ class _FutureSimulationPageState extends State<FutureSimulationPage> {
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: sel ? _accent : Colors.white.withValues(alpha: 0.24)),
               ),
+              // TODO(i18n): Wrap with AppLocalizations
               child: Text(c, style: TextStyle(color: sel ? _accent : Colors.white.withValues(alpha: 0.54), fontSize: 12, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
             ),
           );
@@ -146,6 +148,7 @@ class _FutureSimulationPageState extends State<FutureSimulationPage> {
     child: ElevatedButton.icon(
       onPressed: _simulating ? null : _simulate,
       icon: const Icon(Icons.auto_graph),
+      // TODO(i18n): Wrap with AppLocalizations
       label: Text('🔮 Simulate My Future', style: GoogleFonts.orbitron(fontWeight: FontWeight.bold)),
       style: ElevatedButton.styleFrom(
         backgroundColor: _accent, foregroundColor: Colors.black,
@@ -159,8 +162,10 @@ class _FutureSimulationPageState extends State<FutureSimulationPage> {
     child: Column(children: [
       const CircularProgressIndicator(color: _accent),
       const SizedBox(height: 12),
+      // TODO(i18n): Wrap with AppLocalizations
       Text('Simulating timelines...', style: GoogleFonts.orbitron(color: _accent, fontSize: 12)),
       const SizedBox(height: 4),
+      // TODO(i18n): Wrap with AppLocalizations
       Text('Analyzing decision patterns across 1M+ scenarios', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
     ]),
   );
@@ -176,12 +181,15 @@ class _FutureSimulationPageState extends State<FutureSimulationPage> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(color: _accent.withAlpha(40), borderRadius: BorderRadius.circular(20), border: Border.all(color: _accent)),
+                // TODO(i18n): Wrap with AppLocalizations
                 child: Text(e.key, style: const TextStyle(color: _accent, fontSize: 11, fontWeight: FontWeight.bold)),
               ),
               const SizedBox(width: 8),
+              // TODO(i18n): Wrap with AppLocalizations
               Text('from now', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
             ]),
             const SizedBox(height: 10),
+            // TODO(i18n): Wrap with AppLocalizations
             Text(e.value, style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.5)),
           ]),
         ),
@@ -190,6 +198,7 @@ class _FutureSimulationPageState extends State<FutureSimulationPage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _label('RISK ANALYSIS'),
           const SizedBox(height: 8),
+          // TODO(i18n): Wrap with AppLocalizations
           Text(_risks[_category]!, style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.5)),
         ]),
       ),
@@ -205,5 +214,6 @@ class _FutureSimulationPageState extends State<FutureSimulationPage> {
     child: child,
   );
 
+  // TODO(i18n): Wrap with AppLocalizations
   Widget _label(String t) => Text(t, style: GoogleFonts.orbitron(color: _accent, fontSize: 11, fontWeight: FontWeight.bold));
 }

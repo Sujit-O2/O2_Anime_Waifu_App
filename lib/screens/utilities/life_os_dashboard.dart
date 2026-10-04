@@ -177,7 +177,7 @@ ProactiveEngineService.instance.start();
     // Memories — load from EmotionalMemoryService, fall back to defaults
     List<String> mems;
     try {
-      final emotionalMems = awaitEmotionalMemoryService.instance.getTopMemories();
+      final emotionalMems = await EmotionalMemoryService.instance.getTopMemories();
       if (emotionalMems.isNotEmpty) {
         mems = emotionalMems.map((m) => m.text).toList();
       } else {

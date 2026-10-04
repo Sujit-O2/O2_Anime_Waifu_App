@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 
@@ -41,7 +42,7 @@ class _CodeReviewerPageState extends State<CodeReviewerPage> {
     // Simulate AI code review
     final issues = <Map<String, dynamic>>[];
     if (code.contains('var ')) issues.add({'severity': 'warning', 'msg': 'Use specific types instead of "var" for better readability', 'icon': '⚠️'});
-    if (code.contains('print(') || code.contains('console.log')) issues.add({'severity': 'info', 'msg': 'Remove debug print/log statements before production', 'icon': 'ℹ️'});
+    if (code.contains('AppLogger.debug('Console', '') || code.contains('console.log')) issues.add({'severity': 'info', 'msg': 'Remove debug print/log statements before production', 'icon': 'ℹ️'}');
     if (!code.contains('try') && !code.contains('catch')) issues.add({'severity': 'warning', 'msg': 'No error handling detected — add try/catch blocks', 'icon': '⚠️'});
     if (code.length > 200) issues.add({'severity': 'info', 'msg': 'Consider splitting into smaller functions (${code.length} chars)', 'icon': '📏'});
     if (code.contains('TODO') || code.contains('FIXME')) issues.add({'severity': 'warning', 'msg': 'Unresolved TODO/FIXME comments found', 'icon': '📝'});
