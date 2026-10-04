@@ -33,7 +33,8 @@ class AiReceptionistService {
   static const _prefTransferred = 'ai_receptionist_transferred_v1';
   static const _prefMessages = 'ai_receptionist_messages_v1';
 
-  static final _systemPrompt = '''
+  static final _systemPrompt =
+      '''
 You are the AI receptionist for "${WaifuProfiles.current.name}", a personal assistant app. A caller is
 on a phone call that you (the app) auto-answered. Be concise, warm, and natural.
 - Greet briefly, then ask how you can help.
@@ -83,19 +84,22 @@ Never mention you are a text AI.''';
         final list = jsonDecode(raw) as List;
         _messages.addAll(list.map((e) => Map<String, dynamic>.from(e)));
         _messagesCount = _messages.length;
-      } catch (e, st) { AppLogger.warn('AiReceptionist', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('AiReceptionist', 'Caught: $e', e, st);
+      }
     }
     if (_initialized) return;
     _initialized = true;
-    // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.events.listen(_onEvent);
+    AndroidBridge.instance.events.listen(_onEvent);
     try {
       await _tts.setLanguage('en-US');
       await _tts.setSpeechRate(0.95);
       await _tts.setVolume(1.0);
       _tts.setCompletionHandler(() => _speakDone?.complete());
       _tts.setErrorHandler((_) => _speakDone?.complete());
-    } catch (e, st) { AppLogger.warn('AiReceptionist', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AiReceptionist', 'Caught: $e', e, st);
+    }
   }
 
   void _onEvent(BridgeEvent e) {
@@ -157,10 +161,14 @@ AndroidBridge.instance.events.listen(_onEvent);
     _active = false;
     try {
       if (_speech.isListening) _speech.stop();
-    } catch (e, st) { AppLogger.warn('AiReceptionist', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AiReceptionist', 'Caught: $e', e, st);
+    }
     try {
       _tts.stop();
-    } catch (e, st) { AppLogger.warn('AiReceptionist', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AiReceptionist', 'Caught: $e', e, st);
+    }
     _speakDone?.complete();
     _setStatus('idle');
   }
@@ -227,8 +235,10 @@ AndroidBridge.instance.events.listen(_onEvent);
     _speakDone = Completer<void>();
     try {
       await _tts.speak(text);
-      await _speakDone!.future.timeout(const Duration(seconds: 25),
-          onTimeout: () {});
+      await _speakDone!.future.timeout(
+        const Duration(seconds: 25),
+        onTimeout: () {},
+      );
     } catch (e, st) {
       AppLogger.warn('AiReceptionist', 'TTS failed: $e', e, st);
     }
@@ -237,7 +247,7 @@ AndroidBridge.instance.events.listen(_onEvent);
   Future<String> _askAi(String userText, [String? actionNote]) async {
     final content = actionNote != null
         ? '$userText\n[System: an action was already performed for the caller — '
-            'acknowledge it briefly and naturally: $actionNote]'
+              'acknowledge it briefly and naturally: $actionNote]'
         : userText;
     _history.add({'role': 'user', 'content': content});
     final reply = await _askClaude(content);
@@ -266,14 +276,13 @@ AndroidBridge.instance.events.listen(_onEvent);
       'remember to',
       'set a reminder',
       'reminder to',
-      'note to self'
+      'note to self',
     ];
     for (final kw in reminderKw) {
       if (t.contains(kw)) {
         final detail = _stripPrefix(text, kw);
         final when = DateTime.now().add(const Duration(hours: 1));
-        final ok = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.addCalendarEvent(
+        final ok = await AndroidBridge.instance.addCalendarEvent(
           title: detail.isNotEmpty ? detail : 'Reminder from call',
           start: when,
           end: when.add(const Duration(hours: 1)),
@@ -313,7 +322,9 @@ AndroidBridge.instance.addCalendarEvent(
     try {
       final p = await SharedPreferences.getInstance();
       await p.setString(_prefMessages, jsonEncode(_messages));
-    } catch (e, st) { AppLogger.warn('AiReceptionist', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AiReceptionist', 'Caught: $e', e, st);
+    }
   }
 
   /// Calls Claude Opus via the Anthropic Messages API. Falls back to the app's
@@ -353,18 +364,21 @@ AndroidBridge.instance.addCalendarEvent(
         final data = jsonDecode(resp.body) as Map<String, dynamic>;
         final blocks = data['content'];
         if (blocks is List) {
-          final txt = blocks
-              .whereType<Map<String, dynamic>>()
-              .firstWhere(
-                (c) => c['type'] == 'text',
-                orElse: () => <String, dynamic>{},
-              )['text'];
+          final txt = blocks.whereType<Map<String, dynamic>>().firstWhere(
+            (c) => c['type'] == 'text',
+            orElse: () => <String, dynamic>{},
+          )['text'];
           final out = (txt ?? '').toString().trim();
           if (out.isNotEmpty) return out;
         }
       }
     } catch (e, st) {
-      AppLogger.warn('AiReceptionist', 'Anthropic API failed, using fallback: $e', e, st);
+      AppLogger.warn(
+        'AiReceptionist',
+        'Anthropic API failed, using fallback: $e',
+        e,
+        st,
+      );
     }
     return _askFallback();
   }
@@ -376,7 +390,9 @@ AndroidBridge.instance.addCalendarEvent(
         ..._history,
       ];
       final reply = await ApiService().sendConversation(messages);
-      return reply.trim().isEmpty ? 'Sorry, can you repeat that?' : reply.trim();
+      return reply.trim().isEmpty
+          ? 'Sorry, can you repeat that?'
+          : reply.trim();
     } catch (e, st) {
       AppLogger.warn('AiReceptionist', 'Fallback LLM failed: $e', e, st);
       return "Sorry, I didn't catch that. Could you repeat?";

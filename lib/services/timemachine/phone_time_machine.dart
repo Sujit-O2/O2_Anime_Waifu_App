@@ -14,7 +14,6 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
-
 // ─────────────────────────────────────────────────────────────────────────────
 // WorkManager constants
 // ─────────────────────────────────────────────────────────────────────────────
@@ -31,8 +30,7 @@ const String _kPrefsLastSnapshotMs = 'timemachine_last_snapshot_ms';
 // Platform channel — mirrors Android: PackageManager / StatFs / MediaStore / AppOps
 // ─────────────────────────────────────────────────────────────────────────────
 
-const MethodChannel _kChannel =
-    MethodChannel('com.o2waifu/phone_time_machine');
+const MethodChannel _kChannel = MethodChannel('com.o2waifu/phone_time_machine');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Background dispatcher (WorkManager isolate)
@@ -40,7 +38,10 @@ const MethodChannel _kChannel =
 
 @pragma('vm:entry-point')
 void timeMachineCallbackDispatcher() {
-  Workmanager().executeTask((String task, Map<String, dynamic>? inputData) async {
+  Workmanager().executeTask((
+    String task,
+    Map<String, dynamic>? inputData,
+  ) async {
     if (task != _kTimeMachineTaskName) return true;
     try {
       // Background isolate has no PrefsCache binding — use SharedPreferences directly.
@@ -52,7 +53,8 @@ void timeMachineCallbackDispatcher() {
       final String? prevHash = prefs.getString(_kPrefsLastHash);
       final bool changed = prevHash == null || prevHash != hash;
 
-      final String fileName = 'snapshot_${DateTime.now().millisecondsSinceEpoch}.json';
+      final String fileName =
+          'snapshot_${DateTime.now().millisecondsSinceEpoch}.json';
       final Map<String, dynamic> envelope = <String, dynamic>{
         'id': p.basenameWithoutExtension(fileName),
         'timestamp': DateTime.now().toIso8601String(),
@@ -65,12 +67,20 @@ void timeMachineCallbackDispatcher() {
       await file.writeAsString(jsonEncode(envelope), flush: true);
       await prefs.setString(_kPrefsLastHash, hash);
       await prefs.setString(_kPrefsLastSnapshotId, envelope['id'] as String);
-      await prefs.setInt(_kPrefsLastSnapshotMs, DateTime.now().millisecondsSinceEpoch);
+      await prefs.setInt(
+        _kPrefsLastSnapshotMs,
+        DateTime.now().millisecondsSinceEpoch,
+      );
       await _pruneSnapshotsStatic(dir);
-      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine bg] snapshot $fileName hash=$hash changed=$changed');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[PhoneTimeMachine bg] snapshot $fileName hash=$hash changed=$changed',
+        );
       return true;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine bg] failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PhoneTimeMachine bg] failed: $e');
       return false;
     }
   });
@@ -83,8 +93,10 @@ void timeMachineCallbackDispatcher() {
 /// Payload for [_deepDiffIsolate].
 /// Using a plain map so it is transferable across isolates.
 Map<String, dynamic> _deepDiffIsolate(Map<String, dynamic> args) {
-  final Map<String, dynamic> prev = (args['prev'] as Map).cast<String, dynamic>();
-  final Map<String, dynamic> curr = (args['curr'] as Map).cast<String, dynamic>();
+  final Map<String, dynamic> prev = (args['prev'] as Map)
+      .cast<String, dynamic>();
+  final Map<String, dynamic> curr = (args['curr'] as Map)
+      .cast<String, dynamic>();
   return _deepDiffSync(prev, curr);
 }
 
@@ -94,9 +106,13 @@ Map<String, dynamic> _deepDiffSync(
 ) {
   // Unwrap envelope if needed — snapshots are {..., data: {...}}.
   final Map<String, dynamic> prevData =
-      prev.containsKey('data') && prev['data'] is Map ? (prev['data'] as Map).cast<String, dynamic>() : prev;
+      prev.containsKey('data') && prev['data'] is Map
+      ? (prev['data'] as Map).cast<String, dynamic>()
+      : prev;
   final Map<String, dynamic> currData =
-      curr.containsKey('data') && curr['data'] is Map ? (curr['data'] as Map).cast<String, dynamic>() : curr;
+      curr.containsKey('data') && curr['data'] is Map
+      ? (curr['data'] as Map).cast<String, dynamic>()
+      : curr;
 
   final List<dynamic> prevApps = (prevData['apps'] as List?) ?? <dynamic>[];
   final List<dynamic> currApps = (currData['apps'] as List?) ?? <dynamic>[];
@@ -114,9 +130,11 @@ Map<String, dynamic> _deepDiffSync(
 
   // Storage delta — StatFs
   final Map<String, dynamic> prevStorage =
-      (prevData['storage'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
+      (prevData['storage'] as Map?)?.cast<String, dynamic>() ??
+      <String, dynamic>{};
   final Map<String, dynamic> currStorage =
-      (currData['storage'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
+      (currData['storage'] as Map?)?.cast<String, dynamic>() ??
+      <String, dynamic>{};
   final int prevFree = (prevStorage['availableBytes'] as num?)?.toInt() ?? 0;
   final int currFree = (currStorage['availableBytes'] as num?)?.toInt() ?? 0;
   final int prevTotal = (prevStorage['totalBytes'] as num?)?.toInt() ?? 0;
@@ -132,9 +150,11 @@ Map<String, dynamic> _deepDiffSync(
 
   // Media delta — MediaStore
   final Map<String, dynamic> prevMedia =
-      (prevData['media'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
+      (prevData['media'] as Map?)?.cast<String, dynamic>() ??
+      <String, dynamic>{};
   final Map<String, dynamic> currMedia =
-      (currData['media'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
+      (currData['media'] as Map?)?.cast<String, dynamic>() ??
+      <String, dynamic>{};
   final int prevCount = (prevMedia['fileCount'] as num?)?.toInt() ?? 0;
   final int currCount = (currMedia['fileCount'] as num?)?.toInt() ?? 0;
   final int prevSize = (prevMedia['totalSizeBytes'] as num?)?.toInt() ?? 0;
@@ -148,14 +168,27 @@ Map<String, dynamic> _deepDiffSync(
 
   // Perm delta — AppOpsManager
   final Map<String, dynamic> prevPerms =
-      (prevData['perms'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
+      (prevData['perms'] as Map?)?.cast<String, dynamic>() ??
+      <String, dynamic>{};
   final Map<String, dynamic> currPerms =
-      (currData['perms'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
+      (currData['perms'] as Map?)?.cast<String, dynamic>() ??
+      <String, dynamic>{};
   final Map<String, dynamic> permDelta = <String, dynamic>{};
-  final Set<String> allPermPkgs = <String>{...prevPerms.keys, ...currPerms.keys};
+  final Set<String> allPermPkgs = <String>{
+    ...prevPerms.keys,
+    ...currPerms.keys,
+  };
   for (final String pkg in allPermPkgs) {
-    final List<String> prevList = ((prevPerms[pkg] as List?) ?? <dynamic>[]).map((e) => e.toString()).toList()..sort();
-    final List<String> currList = ((currPerms[pkg] as List?) ?? <dynamic>[]).map((e) => e.toString()).toList()..sort();
+    final List<String> prevList =
+        ((prevPerms[pkg] as List?) ?? <dynamic>[])
+            .map((e) => e.toString())
+            .toList()
+          ..sort();
+    final List<String> currList =
+        ((currPerms[pkg] as List?) ?? <dynamic>[])
+            .map((e) => e.toString())
+            .toList()
+          ..sort();
     final Set<String> pSet = prevList.toSet();
     final Set<String> cSet = currList.toSet();
     final List<String> granted = cSet.difference(pSet).toList();
@@ -244,16 +277,23 @@ Future<Directory> _resolveSnapshotDir() async {
 Future<void> _pruneSnapshotsStatic(Directory dir) async {
   try {
     final List<FileSystemEntity> entities = await dir.list().toList();
-    final List<File> files = entities.whereType<File>().where((f) => f.path.endsWith('.json')).toList();
+    final List<File> files = entities
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.json'))
+        .toList();
     if (files.length <= _kMaxSnapshots) return;
     files.sort((File a, File b) => a.path.compareTo(b.path));
     final int toRemove = files.length - _kMaxSnapshots;
     for (int i = 0; i < toRemove; i++) {
       try {
         await files[i].delete();
-      } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st);
+      }
     }
-  } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
+  } catch (e, st) {
+    AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st);
+  }
 }
 
 Future<Map<String, dynamic>> _collectDeviceStateRaw() async {
@@ -272,14 +312,18 @@ Future<Map<String, dynamic>> _collectDeviceStateRaw() async {
 
 Future<List<Map<String, dynamic>>> _fetchInstalledApps() async {
   try {
-    final dynamic result = await _kChannel.invokeMethod<dynamic>('getInstalledApplications');
+    final dynamic result = await _kChannel.invokeMethod<dynamic>(
+      'getInstalledApplications',
+    );
     if (result is List) {
       return result.map<Map<String, dynamic>>((dynamic e) {
         if (e is Map) return e.cast<String, dynamic>();
         return <String, dynamic>{'package': e.toString()};
       }).toList();
     }
-  } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
+  } catch (e, st) {
+    AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st);
+  }
   // Fallback — enumerate via Dart side (best-effort) to keep service functional
   // on iOS / when channel not registered.
   return <Map<String, dynamic>>[];
@@ -287,9 +331,13 @@ Future<List<Map<String, dynamic>>> _fetchInstalledApps() async {
 
 Future<Map<String, dynamic>> _fetchStorageInfo() async {
   try {
-    final dynamic result = await _kChannel.invokeMethod<dynamic>('getStorageInfo');
+    final dynamic result = await _kChannel.invokeMethod<dynamic>(
+      'getStorageInfo',
+    );
     if (result is Map) return result.cast<String, dynamic>();
-  } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
+  } catch (e, st) {
+    AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st);
+  }
   // Fallback via dart:io
   try {
     final Directory tmp = await getApplicationDocumentsDirectory();
@@ -314,9 +362,13 @@ Future<Map<String, dynamic>> _fetchStorageInfo() async {
 
 Future<Map<String, dynamic>> _fetchMediaInfo() async {
   try {
-    final dynamic result = await _kChannel.invokeMethod<dynamic>('getMediaStoreInfo');
+    final dynamic result = await _kChannel.invokeMethod<dynamic>(
+      'getMediaStoreInfo',
+    );
     if (result is Map) return result.cast<String, dynamic>();
-  } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
+  } catch (e, st) {
+    AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st);
+  }
   return <String, dynamic>{
     'fileCount': 0,
     'totalSizeBytes': 0,
@@ -327,7 +379,9 @@ Future<Map<String, dynamic>> _fetchMediaInfo() async {
   };
 }
 
-Future<Map<String, dynamic>> _fetchPermsInfo(List<Map<String, dynamic>> apps) async {
+Future<Map<String, dynamic>> _fetchPermsInfo(
+  List<Map<String, dynamic>> apps,
+) async {
   try {
     final List<String> pkgs = apps.map((m) => m['package'].toString()).toList();
     final dynamic result = await _kChannel.invokeMethod<dynamic>(
@@ -335,7 +389,9 @@ Future<Map<String, dynamic>> _fetchPermsInfo(List<Map<String, dynamic>> apps) as
       <String, dynamic>{'packages': pkgs},
     );
     if (result is Map) return result.cast<String, dynamic>();
-  } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
+  } catch (e, st) {
+    AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st);
+  }
   return <String, dynamic>{};
 }
 
@@ -373,22 +429,26 @@ class PhoneSnapshot {
   factory PhoneSnapshot.fromJson(Map<String, dynamic> json) {
     return PhoneSnapshot(
       id: json['id'] as String? ?? '',
-      timestamp: DateTime.tryParse(json['timestamp'] as String? ?? '') ?? DateTime.now(),
+      timestamp:
+          DateTime.tryParse(json['timestamp'] as String? ?? '') ??
+          DateTime.now(),
       hash: json['hash'] as String? ?? '',
       prevHash: json['prevHash'] as String?,
       changed: json['changed'] as bool? ?? true,
-      data: (json['data'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{},
+      data:
+          (json['data'] as Map?)?.cast<String, dynamic>() ??
+          <String, dynamic>{},
     );
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'timestamp': timestamp.toIso8601String(),
-        'hash': hash,
-        'prevHash': prevHash,
-        'changed': changed,
-        'data': data,
-      };
+    'id': id,
+    'timestamp': timestamp.toIso8601String(),
+    'hash': hash,
+    'prevHash': prevHash,
+    'changed': changed,
+    'data': data,
+  };
 }
 
 /// Timeline buckets required by spec: TODAY ← Yesterday ← 3d ← 1w
@@ -406,11 +466,11 @@ class TimeMachineTimeline {
   });
 
   Map<String, PhoneSnapshot?> toMap() => <String, PhoneSnapshot?>{
-        'today': today,
-        'yesterday': yesterday,
-        '3d': threeDaysAgo,
-        '1w': oneWeekAgo,
-      };
+    'today': today,
+    'yesterday': yesterday,
+    '3d': threeDaysAgo,
+    '1w': oneWeekAgo,
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -429,11 +489,11 @@ class TimeMachineTimeline {
 ///
 /// Usage:
 /// ```dart
-/// await // TODO(Architecture): Migrate PhoneTimeMachine.instance to DI
+/// await PhoneTimeMachine.instance
 /// PhoneTimeMachine.instance.init();
-/// await // TODO(Architecture): Migrate PhoneTimeMachine.instance to DI
+/// await PhoneTimeMachine.instance
 /// PhoneTimeMachine.instance.takeSnapshot(manual: true);
-/// final Map<String,dynamic> d = await // TODO(Architecture): Migrate PhoneTimeMachine.instance to DI
+/// final Map<String,dynamic> d = await PhoneTimeMachine.instance
 /// PhoneTimeMachine.instance.getDiff(since: yesterday);
 /// ```
 class PhoneTimeMachine {
@@ -470,7 +530,9 @@ class PhoneTimeMachine {
       // Fallback for background / tests where PrefsCache binding is absent.
       try {
         _prefs = await SharedPreferences.getInstance();
-      } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st);
+      }
     }
 
     _snapDir = await _resolveSnapshotDir();
@@ -482,13 +544,21 @@ class PhoneTimeMachine {
         isInDebugMode: kDebugMode,
       );
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] Workmanager init skipped: $e');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[PhoneTimeMachine] Workmanager init skipped: $e',
+        );
     }
 
     await _scheduleDaily2am();
 
     _initialized = true;
-    if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] init — dir=${_snapDir!.path}');
+    if (kDebugMode)
+      AppLogger.debug(
+        'Auto',
+        '[PhoneTimeMachine] init — dir=${_snapDir!.path}',
+      );
   }
 
   /// Releases resources. Call from app dispose.
@@ -520,7 +590,8 @@ class PhoneTimeMachine {
         }
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] ensurePermissions: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PhoneTimeMachine] ensurePermissions: $e');
     }
     return true;
   }
@@ -536,7 +607,11 @@ class PhoneTimeMachine {
   /// (see `robustness_wrappers.dart` pattern).
   Future<PhoneSnapshot?> takeSnapshot({bool manual = false}) async {
     if (_disposed) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] takeSnapshot ignored — disposed');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[PhoneTimeMachine] takeSnapshot ignored — disposed',
+        );
       return null;
     }
     if (!_initialized) await init();
@@ -556,7 +631,8 @@ class PhoneTimeMachine {
 
       // Even when unchanged we still persist — caller can deduplicate via hash.
       // Spec: "JSON + sha256 diff vs previous"
-      final String fileName = 'snapshot_${DateTime.now().millisecondsSinceEpoch}.json';
+      final String fileName =
+          'snapshot_${DateTime.now().millisecondsSinceEpoch}.json';
       final Map<String, dynamic> envelope = <String, dynamic>{
         'id': p.basenameWithoutExtension(fileName),
         'timestamp': DateTime.now().toIso8601String(),
@@ -572,19 +648,31 @@ class PhoneTimeMachine {
 
       try {
         await _prefs?.setString(_kPrefsLastHash, hash);
-        await _prefs?.setString(_kPrefsLastSnapshotId, envelope['id'] as String);
-        await _prefs?.setInt(_kPrefsLastSnapshotMs, DateTime.now().millisecondsSinceEpoch);
-      } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
+        await _prefs?.setString(
+          _kPrefsLastSnapshotId,
+          envelope['id'] as String,
+        );
+        await _prefs?.setInt(
+          _kPrefsLastSnapshotMs,
+          DateTime.now().millisecondsSinceEpoch,
+        );
+      } catch (e, st) {
+        AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st);
+      }
 
       await _pruneIfNeeded(dir);
 
       if (kDebugMode) {
-        AppLogger.debug('Auto', '[PhoneTimeMachine] snapshot $fileName hash=$hash changed=$changed manual=$manual');
+        AppLogger.debug(
+          'Auto',
+          '[PhoneTimeMachine] snapshot $fileName hash=$hash changed=$changed manual=$manual',
+        );
       }
 
       return PhoneSnapshot.fromJson(envelope);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] takeSnapshot failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PhoneTimeMachine] takeSnapshot failed: $e');
       return null;
     }
   }
@@ -599,29 +687,40 @@ class PhoneTimeMachine {
     final Directory dir = _snapDir ?? await _resolveSnapshotDir();
     try {
       final List<FileSystemEntity> entities = await dir.list().toList();
-      final List<File> files = entities.whereType<File>().where((f) => f.path.endsWith('.json')).toList()
-        ..sort((File a, File b) => b.path.compareTo(a.path));
+      final List<File> files =
+          entities
+              .whereType<File>()
+              .where((f) => f.path.endsWith('.json'))
+              .toList()
+            ..sort((File a, File b) => b.path.compareTo(a.path));
       final List<PhoneSnapshot> out = <PhoneSnapshot>[];
       // Use Future.wait to parallelize file reading and isolate decoding
       final futures = files.map((f) async {
         try {
           final String raw = await f.readAsString();
           // AQ27: Offload heavy JSON parsing to isolate to prevent UI freezing
-          final Map<String, dynamic> json = await Isolate.run(() => jsonDecode(raw) as Map<String, dynamic>);
+          final Map<String, dynamic> json = await Isolate.run(
+            () => jsonDecode(raw) as Map<String, dynamic>,
+          );
           return PhoneSnapshot.fromJson(json);
         } catch (e, st) {
-          if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] skip corrupt ${f.path}: $e');
+          if (kDebugMode)
+            AppLogger.debug(
+              'Auto',
+              '[PhoneTimeMachine] skip corrupt ${f.path}: $e',
+            );
           return null;
         }
       });
-      
+
       final results = await Future.wait(futures);
       for (var res in results) {
         if (res != null) out.add(res);
       }
       return out;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] getSnapshots failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PhoneTimeMachine] getSnapshots failed: $e');
       return <PhoneSnapshot>[];
     }
   }
@@ -637,10 +736,16 @@ class PhoneTimeMachine {
     try {
       final String raw = await file.readAsString();
       // AQ28: Offload heavy JSON parsing to isolate to prevent UI freezing
-      final Map<String, dynamic> json = await Isolate.run(() => jsonDecode(raw) as Map<String, dynamic>);
+      final Map<String, dynamic> json = await Isolate.run(
+        () => jsonDecode(raw) as Map<String, dynamic>,
+      );
       return PhoneSnapshot.fromJson(json);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] getSnapshot $id failed: $e');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[PhoneTimeMachine] getSnapshot $id failed: $e',
+        );
       return null;
     }
   }
@@ -680,7 +785,9 @@ class PhoneTimeMachine {
         if (s.timestamp.isAfter(target.add(const Duration(days: 1)))) continue;
         final Duration d = target.difference(s.timestamp).abs();
         // Prefer snapshot on or before target, else nearest future.
-        final bool candidate = !s.timestamp.isAfter(target.add(const Duration(hours: 23, minutes: 59)));
+        final bool candidate = !s.timestamp.isAfter(
+          target.add(const Duration(hours: 23, minutes: 59)),
+        );
         if (candidate && d < bestDelta) {
           bestDelta = d;
           best = s;
@@ -731,7 +838,11 @@ class PhoneTimeMachine {
         <String, dynamic>{'prev': prev, 'curr': curr},
       );
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] deepDiff isolate failed, fallback sync: $e');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[PhoneTimeMachine] deepDiff isolate failed, fallback sync: $e',
+        );
       return _deepDiffSync(prev, curr);
     }
   }
@@ -740,8 +851,7 @@ class PhoneTimeMachine {
   Map<String, dynamic> deepDiffSync(
     Map<String, dynamic> prev,
     Map<String, dynamic> curr,
-  ) =>
-      _deepDiffSync(prev, curr);
+  ) => _deepDiffSync(prev, curr);
 
   /// Diff since a reference point.
   ///
@@ -796,16 +906,21 @@ class PhoneTimeMachine {
         }
       }
     }
-    if (prevMap == null) return <String, dynamic>{'error': 'prev snapshot not found'};
+    if (prevMap == null)
+      return <String, dynamic>{'error': 'prev snapshot not found'};
 
     return deepDiff(prevMap, currMap);
   }
 
   /// Convenience — diff between two snapshot IDs.
-  Future<Map<String, dynamic>> getDiffBetween(String prevId, String currId) async {
+  Future<Map<String, dynamic>> getDiffBetween(
+    String prevId,
+    String currId,
+  ) async {
     final PhoneSnapshot? a = await getSnapshot(prevId);
     final PhoneSnapshot? b = await getSnapshot(currId);
-    if (a == null || b == null) return <String, dynamic>{'error': 'snapshot not found'};
+    if (a == null || b == null)
+      return <String, dynamic>{'error': 'snapshot not found'};
     return deepDiff(a.toJson(), b.toJson());
   }
 
@@ -817,7 +932,8 @@ class PhoneTimeMachine {
     await _pruneIfNeeded(dir);
   }
 
-  Future<void> _pruneIfNeeded(Directory dir) async => _pruneSnapshotsStatic(dir);
+  Future<void> _pruneIfNeeded(Directory dir) async =>
+      _pruneSnapshotsStatic(dir);
 
   /// Deletes snapshot [id].
   Future<bool> deleteSnapshot(String id) async {
@@ -828,7 +944,8 @@ class PhoneTimeMachine {
       await f.delete();
       return true;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] delete $id failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PhoneTimeMachine] delete $id failed: $e');
       return false;
     }
   }
@@ -842,14 +959,17 @@ class PhoneTimeMachine {
         if (e is File && e.path.endsWith('.json')) {
           try {
             await e.delete();
-          } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
+          } catch (e, st) {
+            AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st);
+          }
         }
       }
       await _prefs?.remove(_kPrefsLastHash);
       await _prefs?.remove(_kPrefsLastSnapshotId);
       await _prefs?.remove(_kPrefsLastSnapshotMs);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] clearAll failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PhoneTimeMachine] clearAll failed: $e');
     }
   }
 
@@ -868,9 +988,11 @@ class PhoneTimeMachine {
   Future<void> cancelSchedule() async {
     try {
       await Workmanager().cancelByUniqueName(_kTimeMachineUniqueName);
-      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] schedule cancelled');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PhoneTimeMachine] schedule cancelled');
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] cancelSchedule: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PhoneTimeMachine] cancelSchedule: $e');
     }
   }
 
@@ -894,15 +1016,23 @@ class PhoneTimeMachine {
         backoffPolicyDelay: const Duration(minutes: 15),
       );
       if (kDebugMode) {
-        AppLogger.debug('Auto', '[PhoneTimeMachine] scheduled daily 02:00 (initialDelay=$initialDelay)');
+        AppLogger.debug(
+          'Auto',
+          '[PhoneTimeMachine] scheduled daily 02:00 (initialDelay=$initialDelay)',
+        );
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] _scheduleDaily2am failed: $e');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[PhoneTimeMachine] _scheduleDaily2am failed: $e',
+        );
     }
   }
 
   // ── Helpers ─────────────────────────────────────────────────────────────
 
   /// Raw snapshot dir (public for tests).
-  Future<Directory> getSnapshotDir() async => _snapDir ?? await _resolveSnapshotDir();
+  Future<Directory> getSnapshotDir() async =>
+      _snapDir ?? await _resolveSnapshotDir();
 }

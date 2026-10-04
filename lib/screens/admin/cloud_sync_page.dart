@@ -35,8 +35,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('cloud_sync'));
+    unawaited(AppDB.instance.recordUsage('cloud_sync'));
     _loadLastSync();
   }
 
@@ -64,8 +63,10 @@ AppDB.instance.recordUsage('cloud_sync'));
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: // TODO(i18n): Cloud Sync
-Text('Cloud Sync', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        title: Text(
+          'Cloud Sync',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -81,18 +82,24 @@ Text('Cloud Sync', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
   }
 
   Widget _buildSyncStatusCard() {
-    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+    final user = FirebaseAuth.instance.currentUser;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [const Color(0xFF3B82F6).withValues(alpha: 0.1), Colors.transparent],
+          colors: [
+            const Color(0xFF3B82F6).withValues(alpha: 0.1),
+            Colors.transparent,
+          ],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.15)),
+        border: Border.all(
+          color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+        ),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Row(
             children: [
@@ -104,8 +111,11 @@ FirebaseAuth.instance.currentUser;
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
-                  user != null ? Icons.cloud_done_rounded : Icons.cloud_off_rounded,
-                  color: const Color(0xFF3B82F6), size: 24,
+                  user != null
+                      ? Icons.cloud_done_rounded
+                      : Icons.cloud_off_rounded,
+                  color: const Color(0xFF3B82F6),
+                  size: 24,
                 ),
               ),
               const SizedBox(width: 12),
@@ -113,14 +123,30 @@ FirebaseAuth.instance.currentUser;
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(user?.email ?? 'Not signed in', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
-                    // TODO(i18n): Last sync: ${_fmtDuration(_lastSync)}
-Text('Last sync: ${_fmtDuration(_lastSync)}', style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
+                    Text(
+                      user?.email ?? 'Not signed in',
+                      style: GoogleFonts.outfit(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      'Last sync: ${_fmtDuration(_lastSync)}',
+                      style: GoogleFonts.outfit(
+                        fontSize: 10,
+                        color: Colors.white.withValues(alpha: 0.38),
+                      ),
+                    ),
                   ],
                 ),
               ),
               if (_syncing)
-                const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+                const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
             ],
           ),
         ],
@@ -139,8 +165,14 @@ Text('Last sync: ${_fmtDuration(_lastSync)}', style: GoogleFonts.outfit(fontSize
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // TODO(i18n): Sync Items
-Text('Sync Items', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+          Text(
+            'Sync Items',
+            style: GoogleFonts.outfit(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Colors.white.withValues(alpha: 0.7),
+            ),
+          ),
           const SizedBox(height: 12),
           ..._syncItems.entries.map((e) => _syncToggle(e.key, e.value)),
         ],
@@ -153,7 +185,15 @@ Text('Sync Items', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeigh
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: GoogleFonts.outfit(fontSize: 12, color: Colors.white.withValues(alpha: 0.60)))),
+          Expanded(
+            child: Text(
+              label,
+              style: GoogleFonts.outfit(
+                fontSize: 12,
+                color: Colors.white.withValues(alpha: 0.60),
+              ),
+            ),
+          ),
           Switch(
             value: value,
             activeColor: const Color(0xFF3B82F6),
@@ -170,8 +210,9 @@ Text('Sync Items', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeigh
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message, style: GoogleFonts.outfit(fontSize: 12)),
-        backgroundColor:
-            success ? const Color(0xFF22C55E) : Theme.of(context).colorScheme.error,
+        backgroundColor: success
+            ? const Color(0xFF22C55E)
+            : Theme.of(context).colorScheme.error,
       ),
     );
   }
@@ -179,8 +220,7 @@ Text('Sync Items', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeigh
   /// Real cloud backup of all (non-sensitive) settings via
   /// [CloudSettingsSyncService]. Requires an authenticated user.
   Future<void> _syncToCloud() async {
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
       _showResult('Sign in to sync your data to the cloud', success: false);
       return;
@@ -198,8 +238,10 @@ FirebaseAuth.instance.currentUser?.uid;
       }
 
       final syncedAt = _sync.lastSyncTime ?? DateTime.now();
-      await PrefsCache.instance
-          .setString('last_cloud_sync', syncedAt.toIso8601String());
+      await PrefsCache.instance.setString(
+        'last_cloud_sync',
+        syncedAt.toIso8601String(),
+      );
       if (!mounted) return;
       setState(() => _lastSync = syncedAt);
       HapticGate.run(HapticFeedback.heavyImpact);
@@ -214,8 +256,7 @@ FirebaseAuth.instance.currentUser?.uid;
 
   /// Real restore of settings from the cloud backup document.
   Future<void> _restoreFromCloud() async {
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
       _showResult('Sign in to restore your cloud backup', success: false);
       return;
@@ -248,14 +289,29 @@ FirebaseAuth.instance.currentUser?.uid;
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFF3B82F6), Color(0xFF2563EB)]),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF3B82F6), Color(0xFF2563EB)],
+                ),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Center(
                 child: _syncing
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : // TODO(i18n): Sync to Cloud
-Text('Sync to Cloud', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        'Sync to Cloud',
+                        style: GoogleFonts.outfit(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
               ),
             ),
           ),
@@ -272,9 +328,19 @@ Text('Sync to Cloud', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWe
               ),
               child: Center(
                 child: _restoring
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : // TODO(i18n): Restore
-Text('Restore', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.54))),
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(
+                        'Restore',
+                        style: GoogleFonts.outfit(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white.withValues(alpha: 0.54),
+                        ),
+                      ),
               ),
             ),
           ),

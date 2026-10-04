@@ -20,7 +20,7 @@ import 'package:anime_waifu/main.dart' show firebaseInitFailed;
 class AuthGuardScreen extends StatefulWidget {
   final Widget child;
   const AuthGuardScreen({super.key, required this.child});
-  
+
   @override
   State<AuthGuardScreen> createState() => _AuthGuardScreenState();
 }
@@ -110,7 +110,12 @@ class _AuthGuardScreenState extends State<AuthGuardScreen> {
     try {
       return widget.child;
     } catch (e, st) {
-      AppLogger.error('AuthGuardScreen', 'FirstLaunchGate child error: $e', e, st);
+      AppLogger.error(
+        'AuthGuardScreen',
+        'FirstLaunchGate child error: $e',
+        e,
+        st,
+      );
       final theme = Theme.of(context);
       final ColorScheme scheme = theme.colorScheme;
       return Scaffold(
@@ -124,11 +129,7 @@ class _AuthGuardScreenState extends State<AuthGuardScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.error_outline,
-                      color: scheme.error,
-                      size: 48,
-                    ),
+                    Icon(Icons.error_outline, color: scheme.error, size: 48),
                     const SizedBox(height: 16),
                     Text(
                       AppLocalizations.of(context).errorGeneric,

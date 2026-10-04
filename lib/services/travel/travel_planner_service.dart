@@ -3,9 +3,8 @@ import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 
-
 /// ✈️ Travel Planner Service
-/// 
+///
 /// Suggest destinations, create itineraries, remember preferences.
 class TravelPlannerService {
   TravelPlannerService._();
@@ -15,16 +14,20 @@ class TravelPlannerService {
   final List<Destination> _destinations = [];
   final List<String> _preferences = [];
   final List<TravelMemory> _memories = [];
-  
+
   int _totalTrips = 0;
-  
+
   static const String _storageKey = 'travel_planner_v1';
   static const int _maxTrips = 50;
 
   Future<void> initialize() async {
     await _loadData();
-    if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Initialized with $_totalTrips trips');
-    
+    if (kDebugMode)
+      AppLogger.debug(
+        'Auto',
+        '[TravelPlanner] Initialized with $_totalTrips trips',
+      );
+
     // Initialize default destinations if empty
     if (_destinations.isEmpty) {
       _initializeDefaultDestinations();
@@ -40,7 +43,12 @@ class TravelPlannerService {
         description: 'Vibrant metropolis blending ultramodern and traditional',
         bestTimeToVisit: 'Spring (March-May) or Fall (September-November)',
         budget: BudgetLevel.medium,
-        activities: ['Visit temples', 'Explore neighborhoods', 'Try local cuisine', 'Shopping'],
+        activities: [
+          'Visit temples',
+          'Explore neighborhoods',
+          'Try local cuisine',
+          'Shopping',
+        ],
         climate: 'Temperate with distinct seasons',
         language: 'Japanese',
         visaRequired: true,
@@ -49,10 +57,16 @@ class TravelPlannerService {
         name: 'Paris, France',
         country: 'France',
         type: DestinationType.city,
-        description: 'City of light with iconic landmarks and romantic atmosphere',
+        description:
+            'City of light with iconic landmarks and romantic atmosphere',
         bestTimeToVisit: 'Spring (April-June) or Fall (September-November)',
         budget: BudgetLevel.medium,
-        activities: ['Visit Eiffel Tower', 'Louvre Museum', 'Seine River cruise', 'Café culture'],
+        activities: [
+          'Visit Eiffel Tower',
+          'Louvre Museum',
+          'Seine River cruise',
+          'Café culture',
+        ],
         climate: 'Oceanic with mild summers and cool winters',
         language: 'French',
         visaRequired: false,
@@ -61,10 +75,16 @@ class TravelPlannerService {
         name: 'Bali, Indonesia',
         country: 'Indonesia',
         type: DestinationType.beach,
-        description: 'Tropical paradise with beaches, temples, and rice terraces',
+        description:
+            'Tropical paradise with beaches, temples, and rice terraces',
         bestTimeToVisit: 'Dry season (April-October)',
         budget: BudgetLevel.low,
-        activities: ['Beach activities', 'Temple visits', 'Yoga retreats', 'Surfing'],
+        activities: [
+          'Beach activities',
+          'Temple visits',
+          'Yoga retreats',
+          'Surfing',
+        ],
         climate: 'Tropical with wet and dry seasons',
         language: 'Indonesian',
         visaRequired: true,
@@ -73,7 +93,8 @@ class TravelPlannerService {
         name: 'New York City, USA',
         country: 'United States',
         type: DestinationType.city,
-        description: 'Dynamic city with world-class attractions and diverse culture',
+        description:
+            'Dynamic city with world-class attractions and diverse culture',
         bestTimeToVisit: 'Spring (April-June) or Fall (September-November)',
         budget: BudgetLevel.high,
         activities: ['Broadway shows', 'Museums', 'Central Park', 'Shopping'],
@@ -82,7 +103,7 @@ class TravelPlannerService {
         visaRequired: true,
       ),
     ];
-    
+
     _destinations.addAll(defaultDestinations);
   }
 
@@ -111,13 +132,14 @@ class TravelPlannerService {
       expenses: [],
       createdAt: DateTime.now(),
     );
-    
+
     _trips.insert(0, trip);
     _totalTrips++;
-    
+
     await _saveData();
-    
-    if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Created trip: $title');
+
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[TravelPlanner] Created trip: $title');
     return trip;
   }
 
@@ -131,7 +153,7 @@ class TravelPlannerService {
   }) async {
     final tripIndex = _trips.indexWhere((t) => t.id == tripId);
     if (tripIndex == -1) return;
-    
+
     final item = ItineraryItem(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       date: date,
@@ -141,15 +163,17 @@ class TravelPlannerService {
       notes: notes,
       completed: false,
     );
-    
+
     final trip = _trips[tripIndex];
-    _trips[tripIndex] = trip.copyWith(
-      itinerary: [...trip.itinerary, item],
-    );
-    
+    _trips[tripIndex] = trip.copyWith(itinerary: [...trip.itinerary, item]);
+
     await _saveData();
-    
-    if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Added itinerary item to trip: $tripId');
+
+    if (kDebugMode)
+      AppLogger.debug(
+        'Auto',
+        '[TravelPlanner] Added itinerary item to trip: $tripId',
+      );
   }
 
   Future<void> addExpense({
@@ -162,7 +186,7 @@ class TravelPlannerService {
   }) async {
     final tripIndex = _trips.indexWhere((t) => t.id == tripId);
     if (tripIndex == -1) return;
-    
+
     final expense = Expense(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       description: description,
@@ -171,35 +195,42 @@ class TravelPlannerService {
       date: date,
       notes: notes,
     );
-    
+
     final trip = _trips[tripIndex];
-    _trips[tripIndex] = trip.copyWith(
-      expenses: [...trip.expenses, expense],
-    );
-    
+    _trips[tripIndex] = trip.copyWith(expenses: [...trip.expenses, expense]);
+
     await _saveData();
-    
-    if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Added expense to trip: $tripId');
+
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[TravelPlanner] Added expense to trip: $tripId');
   }
 
   Future<void> updateTripStatus(String tripId, TripStatus status) async {
     final tripIndex = _trips.indexWhere((t) => t.id == tripId);
     if (tripIndex == -1) return;
-    
+
     final trip = _trips[tripIndex];
     _trips[tripIndex] = trip.copyWith(status: status);
-    
+
     await _saveData();
-    
-    if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Updated trip status: $tripId -> $status');
+
+    if (kDebugMode)
+      AppLogger.debug(
+        'Auto',
+        '[TravelPlanner] Updated trip status: $tripId -> $status',
+      );
   }
 
   Future<void> addPreference(String preference) async {
     if (!_preferences.contains(preference)) {
       _preferences.add(preference);
       await _saveData();
-      
-      if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Added preference: $preference');
+
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[TravelPlanner] Added preference: $preference',
+        );
     }
   }
 
@@ -219,12 +250,13 @@ class TravelPlannerService {
       rating: rating,
       createdAt: DateTime.now(),
     );
-    
+
     _memories.insert(0, memory);
-    
+
     await _saveData();
-    
-    if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Added travel memory: $title');
+
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[TravelPlanner] Added travel memory: $title');
   }
 
   List<Trip> getTripsByStatus(TripStatus status) {
@@ -251,71 +283,84 @@ class TravelPlannerService {
 
   List<Destination> searchDestinations(String query) {
     final lowerQuery = query.toLowerCase();
-    return _destinations.where((d) =>
-      d.name.toLowerCase().contains(lowerQuery) ||
-      d.country.toLowerCase().contains(lowerQuery) ||
-      d.description.toLowerCase().contains(lowerQuery)
-    ).toList();
+    return _destinations
+        .where(
+          (d) =>
+              d.name.toLowerCase().contains(lowerQuery) ||
+              d.country.toLowerCase().contains(lowerQuery) ||
+              d.description.toLowerCase().contains(lowerQuery),
+        )
+        .toList();
   }
 
   String getTripSummary(String tripId) {
     final trip = _trips.firstWhere((t) => t.id == tripId);
     final days = trip.endDate.difference(trip.startDate).inDays + 1;
-    final totalExpenses = trip.expenses.fold<double>(0, (sum, e) => sum + e.amount);
-    
+    final totalExpenses = trip.expenses.fold<double>(
+      0,
+      (sum, e) => sum + e.amount,
+    );
+
     final buffer = StringBuffer();
     buffer.writeln('✈️ Trip Summary: ${trip.title}');
     buffer.writeln('');
     buffer.writeln('Destination: ${trip.destination}');
-    buffer.writeln('Duration: $days days (${trip.startDate} to ${trip.endDate})');
+    buffer.writeln(
+      'Duration: $days days (${trip.startDate} to ${trip.endDate})',
+    );
     buffer.writeln('Travelers: ${trip.travelers}');
     buffer.writeln('Budget: \$${trip.budget.toStringAsFixed(2)}');
     buffer.writeln('Total Expenses: \$${totalExpenses.toStringAsFixed(2)}');
-    buffer.writeln('Remaining Budget: \$${(trip.budget - totalExpenses).toStringAsFixed(2)}');
+    buffer.writeln(
+      'Remaining Budget: \$${(trip.budget - totalExpenses).toStringAsFixed(2)}',
+    );
     buffer.writeln('Status: ${trip.status.label}');
     buffer.writeln('');
-    
+
     if (trip.itinerary.isNotEmpty) {
       buffer.writeln('Itinerary Items: ${trip.itinerary.length}');
       final completed = trip.itinerary.where((i) => i.completed).length;
       buffer.writeln('Completed: $completed/${trip.itinerary.length}');
     }
-    
+
     if (trip.expenses.isNotEmpty) {
       buffer.writeln('');
       buffer.writeln('Expenses by Category:');
       final byCategory = <String, double>{};
       for (final expense in trip.expenses) {
-        byCategory[expense.category] = (byCategory[expense.category] ?? 0) + expense.amount;
+        byCategory[expense.category] =
+            (byCategory[expense.category] ?? 0) + expense.amount;
       }
       for (final entry in byCategory.entries) {
         buffer.writeln('• ${entry.key}: \$${entry.value.toStringAsFixed(2)}');
       }
     }
-    
+
     return buffer.toString();
   }
 
   String getDestinationRecommendations() {
     final recommendations = <String>[];
-    
+
     for (final destination in _destinations) {
       final matchScore = _calculateDestinationMatchScore(destination);
       if (matchScore > 0.5) {
         recommendations.add('${destination.name} - ${destination.description}');
       }
     }
-    
+
     if (recommendations.isEmpty) {
-      recommendations.add('Explore our featured destinations to find your perfect trip!');
+      recommendations.add(
+        'Explore our featured destinations to find your perfect trip!',
+      );
     }
-    
+
     return '🎯 Destination Recommendations:\n${recommendations.map((r) => '• $r').join('\n')}';
   }
 
   double _calculateDestinationMatchScore(Destination destination) {
     double score = 0;
-    
+
     // Check budget match
     switch (destination.budget) {
       case BudgetLevel.low:
@@ -328,19 +373,21 @@ class TravelPlannerService {
         score += 0.7;
         break;
     }
-    
+
     // Check interests match
     final destinationKeywords = [
       ...destination.description.toLowerCase().split(' '),
       ...destination.activities.map((a) => a.toLowerCase()),
     ];
-    
+
     for (final preference in _preferences) {
-      if (destinationKeywords.any((k) => k.contains(preference.toLowerCase()))) {
+      if (destinationKeywords.any(
+        (k) => k.contains(preference.toLowerCase()),
+      )) {
         score += 0.2;
       }
     }
-    
+
     return score.clamp(0, 1);
   }
 
@@ -348,20 +395,25 @@ class TravelPlannerService {
     if (_trips.isEmpty) {
       return 'No trips planned yet. Start planning your next adventure!';
     }
-    
+
     final upcoming = getUpcomingTrips().length;
-    
+
     final totalBudget = _trips.fold<double>(0, (sum, t) => sum + t.budget);
-    final totalExpenses = _trips.fold<double>(0, (sum, t) => 
-      sum + t.expenses.fold<double>(0, (expSum, e) => expSum + e.amount)
+    final totalExpenses = _trips.fold<double>(
+      0,
+      (sum, t) =>
+          sum + t.expenses.fold<double>(0, (expSum, e) => expSum + e.amount),
     );
-    
+
     final byDestinationType = <DestinationType, int>{};
     for (final trip in _trips) {
-      final dest = _destinations.firstWhere((d) => d.name == trip.destination, orElse: () => _destinations.first);
+      final dest = _destinations.firstWhere(
+        (d) => d.name == trip.destination,
+        orElse: () => _destinations.first,
+      );
       byDestinationType[dest.type] = (byDestinationType[dest.type] ?? 0) + 1;
     }
-    
+
     final buffer = StringBuffer();
     buffer.writeln('🌍 Travel Insights:');
     buffer.writeln('• Total Trips: $_totalTrips');
@@ -373,14 +425,16 @@ class TravelPlannerService {
     for (final entry in byDestinationType.entries) {
       buffer.writeln('  • ${entry.key.label}: ${entry.value}');
     }
-    
+
     if (_memories.isNotEmpty) {
-      final avgRating = _memories.fold<double>(0, (sum, m) => sum + m.rating) / _memories.length;
+      final avgRating =
+          _memories.fold<double>(0, (sum, m) => sum + m.rating) /
+          _memories.length;
       buffer.writeln('');
       buffer.writeln('Travel Memories: ${_memories.length}');
       buffer.writeln('Average Rating: ${avgRating.toStringAsFixed(1)}/5');
     }
-    
+
     return buffer.toString();
   }
 
@@ -404,31 +458,34 @@ class TravelPlannerService {
     try {
       final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
-      
+
       if (jsonString != null && jsonString.isNotEmpty) {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
-        
+
         _trips.clear();
         _trips.addAll(
-          (data['trips'] as List<dynamic>? ?? [])
-              .map((t) => Trip.fromJson(t as Map<String, dynamic>))
+          (data['trips'] as List<dynamic>? ?? []).map(
+            (t) => Trip.fromJson(t as Map<String, dynamic>),
+          ),
         );
-        
+
         _destinations.clear();
         _destinations.addAll(
-          (data['destinations'] as List<dynamic>? ?? [])
-              .map((d) => Destination.fromJson(d as Map<String, dynamic>))
+          (data['destinations'] as List<dynamic>? ?? []).map(
+            (d) => Destination.fromJson(d as Map<String, dynamic>),
+          ),
         );
-        
+
         _preferences.clear();
         _preferences.addAll(List<String>.from(data['preferences'] ?? []));
-        
+
         _memories.clear();
         _memories.addAll(
-          (data['memories'] as List<dynamic>? ?? [])
-              .map((m) => TravelMemory.fromJson(m as Map<String, dynamic>))
+          (data['memories'] as List<dynamic>? ?? []).map(
+            (m) => TravelMemory.fromJson(m as Map<String, dynamic>),
+          ),
         );
-        
+
         _totalTrips = data['totalTrips'] as int? ?? 0;
       }
     } catch (e, st) {
@@ -549,9 +606,7 @@ class ItineraryItem {
     this.completed = false,
   });
 
-  ItineraryItem copyWith({
-    bool? completed,
-  }) {
+  ItineraryItem copyWith({bool? completed}) {
     return ItineraryItem(
       id: id,
       date: date,

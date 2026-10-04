@@ -45,47 +45,47 @@ class BlackBoxSnapshot {
   });
 
   factory BlackBoxSnapshot.fromMap(Map<String, dynamic> m) => BlackBoxSnapshot(
-        t: (m['t'] as num?)?.toInt() ?? 0,
-        bat: (m['bat'] as num?)?.toInt() ?? -1,
-        chg: (m['chg'] as num?)?.toInt() ?? 0,
-        btemp: (m['btemp'] as num?)?.toDouble() ?? 0,
-        memU: (m['memU'] as num?)?.toInt() ?? 0,
-        memT: (m['memT'] as num?)?.toInt() ?? 0,
-        cpu: (m['cpu'] as num?)?.toDouble() ?? 0,
-        rx: (m['rx'] as num?)?.toInt() ?? -1,
-        tx: (m['tx'] as num?)?.toInt() ?? -1,
-        net: (m['net'] as String?) ?? 'none',
-        bt: (m['bt'] as num?)?.toInt() ?? -1,
-        stFree: (m['stFree'] as num?)?.toInt() ?? 0,
-        stTot: (m['stTot'] as num?)?.toInt() ?? 0,
-        scr: (m['scr'] as num?)?.toInt() ?? 1,
-        fg: (m['fg'] as String?) ?? '',
-        low: (m['low'] as bool?) ?? false,
-        ev: (m['ev'] as String?) ?? '',
-      );
+    t: (m['t'] as num?)?.toInt() ?? 0,
+    bat: (m['bat'] as num?)?.toInt() ?? -1,
+    chg: (m['chg'] as num?)?.toInt() ?? 0,
+    btemp: (m['btemp'] as num?)?.toDouble() ?? 0,
+    memU: (m['memU'] as num?)?.toInt() ?? 0,
+    memT: (m['memT'] as num?)?.toInt() ?? 0,
+    cpu: (m['cpu'] as num?)?.toDouble() ?? 0,
+    rx: (m['rx'] as num?)?.toInt() ?? -1,
+    tx: (m['tx'] as num?)?.toInt() ?? -1,
+    net: (m['net'] as String?) ?? 'none',
+    bt: (m['bt'] as num?)?.toInt() ?? -1,
+    stFree: (m['stFree'] as num?)?.toInt() ?? 0,
+    stTot: (m['stTot'] as num?)?.toInt() ?? 0,
+    scr: (m['scr'] as num?)?.toInt() ?? 1,
+    fg: (m['fg'] as String?) ?? '',
+    low: (m['low'] as bool?) ?? false,
+    ev: (m['ev'] as String?) ?? '',
+  );
 
   double get memPct => memT > 0 ? memU * 100.0 / memT : 0.0;
   bool get charging => chg != 0;
 
   Map<String, dynamic> toMap() => {
-        't': t,
-        'bat': bat,
-        'chg': chg,
-        'btemp': btemp,
-        'memU': memU,
-        'memT': memT,
-        'cpu': cpu,
-        'rx': rx,
-        'tx': tx,
-        'net': net,
-        'bt': bt,
-        'stFree': stFree,
-        'stTot': stTot,
-        'scr': scr,
-        'fg': fg,
-        'low': low,
-        'ev': ev,
-      };
+    't': t,
+    'bat': bat,
+    'chg': chg,
+    'btemp': btemp,
+    'memU': memU,
+    'memT': memT,
+    'cpu': cpu,
+    'rx': rx,
+    'tx': tx,
+    'net': net,
+    'bt': bt,
+    'stFree': stFree,
+    'stTot': stTot,
+    'scr': scr,
+    'fg': fg,
+    'low': low,
+    'ev': ev,
+  };
 }
 
 class BlackBoxTimelinePoint {
@@ -120,13 +120,13 @@ class BlackBoxAnalysis {
   });
 
   factory BlackBoxAnalysis.empty(String msg) => BlackBoxAnalysis(
-        targetMs: 0,
-        symptom: 'none',
-        probableCause: msg,
-        timeline: const [],
-        stats: const {},
-        empty: true,
-      );
+    targetMs: 0,
+    symptom: 'none',
+    probableCause: msg,
+    timeline: const [],
+    stats: const {},
+    empty: true,
+  );
 }
 
 /// Dart-side controller for the Phone Black Box: start/stop, live stream,
@@ -142,8 +142,7 @@ class BlackBoxService {
   void _ensureSubscription() {
     if (_subscribed) return;
     _subscribed = true;
-    // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.events.listen((e) {
+    AndroidBridge.instance.events.listen((e) {
       if (e.type == 'black_box') {
         _live.add(BlackBoxSnapshot.fromMap(e.data));
       }
@@ -152,15 +151,11 @@ AndroidBridge.instance.events.listen((e) {
 
   Future<void> ensureLive() async => _ensureSubscription();
 
-  Future<bool> start() => // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.startBlackBox();
-  Future<bool> stop() => // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.stopBlackBox();
-  Future<bool> isRunning() => // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.isBlackBoxRunning();
+  Future<bool> start() => AndroidBridge.instance.startBlackBox();
+  Future<bool> stop() => AndroidBridge.instance.stopBlackBox();
+  Future<bool> isRunning() => AndroidBridge.instance.isBlackBoxRunning();
   Future<BlackBoxSnapshot?> last() async {
-    final m = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getBlackBoxLast();
+    final m = await AndroidBridge.instance.getBlackBoxLast();
     if (m.isEmpty) return null;
     return BlackBoxSnapshot.fromMap(m);
   }
@@ -170,8 +165,7 @@ AndroidBridge.instance.getBlackBoxLast();
     required int toMs,
     int maxPoints = 600,
   }) async {
-    final raw = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.queryBlackBox(
+    final raw = await AndroidBridge.instance.queryBlackBox(
       fromMs: fromMs,
       toMs: toMs,
       maxPoints: maxPoints,
@@ -180,8 +174,7 @@ AndroidBridge.instance.queryBlackBox(
       ..sort((a, b) => a.t.compareTo(b.t));
   }
 
-  Future<bool> clear() => // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.clearBlackBox();
+  Future<bool> clear() => AndroidBridge.instance.clearBlackBox();
 
   /// Learns the phone's normal behavior from recent telemetry and reports
   /// anomalies (vs the learned baseline) plus simple predictions
@@ -198,8 +191,8 @@ AndroidBridge.instance.clearBlackBox();
         BlackBoxInsight(
           'info',
           'Not enough data yet. Keep the Black Box running for a few hours '
-          'to learn your phone\'s normal behavior.',
-        )
+              'to learn your phone\'s normal behavior.',
+        ),
       ];
     }
     final out = <BlackBoxInsight>[];
@@ -228,24 +221,30 @@ AndroidBridge.instance.clearBlackBox();
 
     final last = snaps.last;
     if (last.memPct > medRam + 15) {
-      out.add(BlackBoxInsight(
-        'anomaly',
-        'RAM at ${last.memPct.toStringAsFixed(0)}% — unusually high vs your '
-        '~${medRam.toStringAsFixed(0)}% baseline.',
-      ));
+      out.add(
+        BlackBoxInsight(
+          'anomaly',
+          'RAM at ${last.memPct.toStringAsFixed(0)}% — unusually high vs your '
+              '~${medRam.toStringAsFixed(0)}% baseline.',
+        ),
+      );
     }
     if (last.cpu > medCpu + 25) {
-      out.add(BlackBoxInsight(
-        'anomaly',
-        'CPU at ${last.cpu.toStringAsFixed(0)}% — above your '
-        '~${medCpu.toStringAsFixed(0)}% baseline.',
-      ));
+      out.add(
+        BlackBoxInsight(
+          'anomaly',
+          'CPU at ${last.cpu.toStringAsFixed(0)}% — above your '
+              '~${medCpu.toStringAsFixed(0)}% baseline.',
+        ),
+      );
     }
     if (last.btemp >= 40) {
-      out.add(BlackBoxInsight(
-        'anomaly',
-        'Device is hot: ${last.btemp.toStringAsFixed(1)}°C.',
-      ));
+      out.add(
+        BlackBoxInsight(
+          'anomaly',
+          'Device is hot: ${last.btemp.toStringAsFixed(1)}°C.',
+        ),
+      );
     }
     if (drainHr > 0 && last.bat >= 0) {
       BlackBoxSnapshot? hourAgo;
@@ -259,12 +258,14 @@ AndroidBridge.instance.clearBlackBox();
         final dropped = hourAgo.bat - last.bat;
         final dtH = (last.t - hourAgo.t) / 3600000.0;
         if (dtH > 0 && dropped > drainHr * dtH * 2) {
-          out.add(BlackBoxInsight(
-            'anomaly',
-            'Battery drained ~${dropped.toStringAsFixed(0)}% in the last '
-            '${(dtH * 60).toStringAsFixed(0)} min — faster than your usual '
-            '${drainHr.toStringAsFixed(1)}%/hr.',
-          ));
+          out.add(
+            BlackBoxInsight(
+              'anomaly',
+              'Battery drained ~${dropped.toStringAsFixed(0)}% in the last '
+                  '${(dtH * 60).toStringAsFixed(0)} min — faster than your usual '
+                  '${drainHr.toStringAsFixed(1)}%/hr.',
+            ),
+          );
         }
       }
     }
@@ -278,29 +279,35 @@ AndroidBridge.instance.clearBlackBox();
         final slopeMbPerHr = (f.stFree - l.stFree) / dtH;
         if (slopeMbPerHr > 50) {
           final days = l.stFree / (slopeMbPerHr * 24);
-          out.add(BlackBoxInsight(
-            'prediction',
-            'Storage shrinking ~${(slopeMbPerHr / 1024).toStringAsFixed(2)} GB/hr. '
-            'At this rate it hits critical in ~${days.toStringAsFixed(0)} days.',
-          ));
+          out.add(
+            BlackBoxInsight(
+              'prediction',
+              'Storage shrinking ~${(slopeMbPerHr / 1024).toStringAsFixed(2)} GB/hr. '
+                  'At this rate it hits critical in ~${days.toStringAsFixed(0)} days.',
+            ),
+          );
         }
       }
     }
 
     final lowCount = snaps.where((s) => s.low).length;
     if (lowCount > 5) {
-      out.add(BlackBoxInsight(
-        'prediction',
-        'Memory-pressure fired $lowCount times recently — something is using '
-        'a lot of RAM in the background.',
-      ));
+      out.add(
+        BlackBoxInsight(
+          'prediction',
+          'Memory-pressure fired $lowCount times recently — something is using '
+              'a lot of RAM in the background.',
+        ),
+      );
     }
 
     if (out.isEmpty) {
-      out.add(const BlackBoxInsight(
-        'info',
-        'All metrics are within your learned baseline. No anomalies detected.',
-      ));
+      out.add(
+        const BlackBoxInsight(
+          'info',
+          'All metrics are within your learned baseline. No anomalies detected.',
+        ),
+      );
     }
     return out;
   }
@@ -342,8 +349,9 @@ AndroidBridge.instance.clearBlackBox();
     final snaps = await query(fromMs: from, toMs: to, maxPoints: 900);
     if (snaps.length < 3) {
       return BlackBoxAnalysis.empty(
-          'Not enough telemetry in this window. Keep the Black Box running, '
-          'then investigate again.');
+        'Not enough telemetry in this window. Keep the Black Box running, '
+        'then investigate again.',
+      );
     }
 
     final n = snaps.length;
@@ -354,8 +362,8 @@ AndroidBridge.instance.clearBlackBox();
     for (int i = 1; i < n; i++) {
       final dt = (snaps[i].t - snaps[i - 1].t) / 60000.0;
       if (dt > 0) {
-        var d = (snaps[i].rx - snaps[i - 1].rx) +
-            (snaps[i].tx - snaps[i - 1].tx);
+        var d =
+            (snaps[i].rx - snaps[i - 1].rx) + (snaps[i].tx - snaps[i - 1].tx);
         if (d < 0) d = 0;
         net[i] = d / (1024 * 1024) / dt; // MB/min
       }
@@ -366,7 +374,8 @@ AndroidBridge.instance.clearBlackBox();
         xs.isEmpty ? 0 : xs.reduce((a, b) => a + b) / xs.length;
     double stdDev(List<double> xs, double m) {
       if (xs.length < 2) return 0;
-      final v = xs.map((x) => (x - m) * (x - m)).reduce((a, b) => a + b) / xs.length;
+      final v =
+          xs.map((x) => (x - m) * (x - m)).reduce((a, b) => a + b) / xs.length;
       return math.sqrt(v);
     }
 
@@ -409,12 +418,14 @@ AndroidBridge.instance.clearBlackBox();
     }
 
     final first = snaps.first;
-    timeline.add(BlackBoxTimelinePoint(
-      first.t,
-      '${fmt(first.t)} — Baseline normal',
-      'Mem ${first.memPct.toStringAsFixed(0)}% · CPU ${first.cpu.toStringAsFixed(0)}% · '
-      'Bat ${first.bat}%',
-    ));
+    timeline.add(
+      BlackBoxTimelinePoint(
+        first.t,
+        '${fmt(first.t)} — Baseline normal',
+        'Mem ${first.memPct.toStringAsFixed(0)}% · CPU ${first.cpu.toStringAsFixed(0)}% · '
+            'Bat ${first.bat}%',
+      ),
+    );
 
     // Notable events in the window.
     for (final s in snaps) {
@@ -438,19 +449,24 @@ AndroidBridge.instance.clearBlackBox();
       final peak = snaps[_lastPeakIdx];
       final fg = _appAt(snaps, onset);
       final mins = ((peak.t - onset.t) / 60000.0).clamp(0, 9999).round();
-      timeline.add(BlackBoxTimelinePoint(
-        onset.t,
-        '${fmt(onset.t)} — Memory began rising',
-        'RAM climbed from ~${first.memPct.toStringAsFixed(0)}% baseline',
-      ));
-      timeline.add(BlackBoxTimelinePoint(
-        peak.t,
-        '${fmt(peak.t)} — Memory peaked',
-        'RAM ${peak.memPct.toStringAsFixed(0)}% used'
-            '${peak.low ? ' · system low-memory fired' : ''}',
-      ));
+      timeline.add(
+        BlackBoxTimelinePoint(
+          onset.t,
+          '${fmt(onset.t)} — Memory began rising',
+          'RAM climbed from ~${first.memPct.toStringAsFixed(0)}% baseline',
+        ),
+      );
+      timeline.add(
+        BlackBoxTimelinePoint(
+          peak.t,
+          '${fmt(peak.t)} — Memory peaked',
+          'RAM ${peak.memPct.toStringAsFixed(0)}% used'
+              '${peak.low ? ' · system low-memory fired' : ''}',
+        ),
+      );
       final who = fg.isEmpty ? 'An app' : fg;
-      probableCause = '$who began consuming unusually high memory '
+      probableCause =
+          '$who began consuming unusually high memory '
           '~$mins min before the slowdown (peaked at ${peak.memPct.toStringAsFixed(0)}% RAM).';
       stats['peakMemPct'] = peak.memPct;
       if (peak.low) stats['lowMemory'] = 1;
@@ -459,28 +475,36 @@ AndroidBridge.instance.clearBlackBox();
       final peak = snaps[_lastPeakIdx];
       final fg = _appAt(snaps, onset);
       final mins = ((peak.t - onset.t) / 60000.0).clamp(0, 9999).round();
-      timeline.add(BlackBoxTimelinePoint(
-        onset.t,
-        '${fmt(onset.t)} — CPU load began rising',
-        'CPU ${cpu.first.toStringAsFixed(0)}% → climbing',
-      ));
-      timeline.add(BlackBoxTimelinePoint(
-        peak.t,
-        '${fmt(peak.t)} — CPU peaked',
-        'CPU ${peak.cpu.toStringAsFixed(0)}%',
-      ));
+      timeline.add(
+        BlackBoxTimelinePoint(
+          onset.t,
+          '${fmt(onset.t)} — CPU load began rising',
+          'CPU ${cpu.first.toStringAsFixed(0)}% → climbing',
+        ),
+      );
+      timeline.add(
+        BlackBoxTimelinePoint(
+          peak.t,
+          '${fmt(peak.t)} — CPU peaked',
+          'CPU ${peak.cpu.toStringAsFixed(0)}%',
+        ),
+      );
       final who = fg.isEmpty ? 'An app' : fg;
-      probableCause = '$who drove CPU up to ${peak.cpu.toStringAsFixed(0)}% '
+      probableCause =
+          '$who drove CPU up to ${peak.cpu.toStringAsFixed(0)}% '
           '~$mins min before the slowdown — heavy background work / compute.';
       stats['peakCpu'] = peak.cpu;
     } else if (symptom == 'network') {
       final peak = snaps[_lastPeakIdx];
-      timeline.add(BlackBoxTimelinePoint(
-        peak.t,
-        '${fmt(peak.t)} — Network spike',
-        '~${net[_lastPeakIdx].toStringAsFixed(1)} MB/min over ${peak.net}',
-      ));
-      probableCause = 'A large network transfer (~'
+      timeline.add(
+        BlackBoxTimelinePoint(
+          peak.t,
+          '${fmt(peak.t)} — Network spike',
+          '~${net[_lastPeakIdx].toStringAsFixed(1)} MB/min over ${peak.net}',
+        ),
+      );
+      probableCause =
+          'A large network transfer (~'
           '${net[_lastPeakIdx].toStringAsFixed(1)} MB/min) was detected around '
           '${fmt(peak.t)} — likely a background sync/backup, not the cause of slowness '
           'but a notable event.';
@@ -488,31 +512,38 @@ AndroidBridge.instance.clearBlackBox();
     } else {
       // No strong anomaly — generic "slowness" report.
       final last = snaps.last;
-      timeline.add(BlackBoxTimelinePoint(
-        last.t,
-        '${fmt(last.t)} — Investigated moment',
-        'Mem ${last.memPct.toStringAsFixed(0)}% · CPU ${last.cpu.toStringAsFixed(0)}%',
-      ));
-      probableCause = 'No strong anomaly (CPU/memory/network) stands out in the '
+      timeline.add(
+        BlackBoxTimelinePoint(
+          last.t,
+          '${fmt(last.t)} — Investigated moment',
+          'Mem ${last.memPct.toStringAsFixed(0)}% · CPU ${last.cpu.toStringAsFixed(0)}%',
+        ),
+      );
+      probableCause =
+          'No strong anomaly (CPU/memory/network) stands out in the '
           'surrounding window. The slowdown may be from a transient GPU/UI hitch '
           'or an app the Black Box could not attribute.';
     }
 
-    timeline.add(BlackBoxTimelinePoint(
-      targetMs,
-      '${fmt(targetMs)} — Reported issue',
-      'Investigated from here backward',
-    ));
+    timeline.add(
+      BlackBoxTimelinePoint(
+        targetMs,
+        '${fmt(targetMs)} — Reported issue',
+        'Investigated from here backward',
+      ),
+    );
 
     // Battery drain note (independent signal).
     final drainHr = _batteryDrainPerHr(snaps);
     if (drainHr > 0) stats['batDrainPerHr'] = drainHr;
     if (drainHr > 8 && !snaps.any((s) => s.charging)) {
-      timeline.add(BlackBoxTimelinePoint(
-        snaps.last.t,
-        'Battery drain',
-        '~${drainHr.toStringAsFixed(1)}%/hr — faster than typical idle',
-      ));
+      timeline.add(
+        BlackBoxTimelinePoint(
+          snaps.last.t,
+          'Battery drain',
+          '~${drainHr.toStringAsFixed(1)}%/hr — faster than typical idle',
+        ),
+      );
     }
 
     timeline.sort((a, b) => a.t.compareTo(b.t));
@@ -533,8 +564,10 @@ AndroidBridge.instance.clearBlackBox();
     final m = base.isEmpty ? 0 : base.reduce((a, b) => a + b) / base.length;
     var sd = 0.0;
     if (base.length >= 2) {
-      sd = math.sqrt(base.map((x) => (x - m) * (x - m)).reduce((a, b) => a + b) /
-          base.length);
+      sd = math.sqrt(
+        base.map((x) => (x - m) * (x - m)).reduce((a, b) => a + b) /
+            base.length,
+      );
     }
     for (int i = baseEnd; i < series.length; i++) {
       if (series[i] > m + 2 * (sd + 1e-6)) return _snapsRef[i];

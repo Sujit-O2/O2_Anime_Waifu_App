@@ -7,8 +7,10 @@ class AccessibilityService {
   static const _minContrastRatio = 4.5;
 
   /// Minimum tappable padding for accessible buttons (WCAG target size).
-  static const EdgeInsets buttonPadding =
-      EdgeInsets.symmetric(horizontal: 24, vertical: 12);
+  static const EdgeInsets buttonPadding = EdgeInsets.symmetric(
+    horizontal: 24,
+    vertical: 12,
+  );
 
   /// Corner radius shared by accessible controls.
   static const double controlBorderRadius = 8;
