@@ -33,8 +33,10 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
     super.initState();
     _loadStats();
     // Refresh quietly every 8s — slow enough to avoid churn, no UI flash.
-    _refreshTimer =
-        Timer.periodic(const Duration(seconds: 8), (_) => _loadStats());
+    _refreshTimer = Timer.periodic(
+      const Duration(seconds: 8),
+      (_) => _loadStats(),
+    );
   }
 
   @override
@@ -65,9 +67,9 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
             : 0;
         _storage = (storage['totalGb'] ?? 0) > 0
             ? (((storage['usedGb'] as num?)?.toDouble() ?? 0) /
-                    ((storage['totalGb'] as num?)?.toDouble() ?? 1) *
-                    100)
-                .round()
+                      ((storage['totalGb'] as num?)?.toDouble() ?? 1) *
+                      100)
+                  .round()
             : 0;
         _battery = battery.level < 0 ? 0 : battery.level;
         _charging = battery.isCharging;
@@ -119,10 +121,18 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
               crossAxisSpacing: LauncherWidgetSpacing.small,
               childAspectRatio: 1.6,
               children: [
-                _tile('Memory', _loaded ? '$_memory%' : '—',
-                    Icons.memory_rounded, LauncherColors.cyan),
-                _tile('Storage', _loaded ? '$_storage%' : '—',
-                    Icons.storage_rounded, const Color(0xFF10B981)),
+                _tile(
+                  'Memory',
+                  _loaded ? '$_memory%' : '—',
+                  Icons.memory_rounded,
+                  LauncherColors.cyan,
+                ),
+                _tile(
+                  'Storage',
+                  _loaded ? '$_storage%' : '—',
+                  Icons.storage_rounded,
+                  const Color(0xFF10B981),
+                ),
                 _tile(
                   'Battery',
                   _loaded ? '$_battery%' : '—',
@@ -131,8 +141,12 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
                       : Icons.battery_full_rounded,
                   _charging ? LauncherColors.green : LauncherColors.gold,
                 ),
-                _tile('Network', _loaded ? _network : '—',
-                    Icons.wifi_rounded, LauncherColors.secondary),
+                _tile(
+                  'Network',
+                  _loaded ? _network : '—',
+                  Icons.wifi_rounded,
+                  LauncherColors.secondary,
+                ),
               ],
             ),
           ],
@@ -146,8 +160,7 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
       padding: const EdgeInsets.all(LauncherWidgetSpacing.small),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.06),
-        borderRadius:
-            BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
+        borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.10),
           width: 0.5,

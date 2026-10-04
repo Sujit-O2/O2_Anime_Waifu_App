@@ -20,7 +20,8 @@ class ChatHeaderArea extends StatelessWidget {
   final ImageProvider Function({
     required String assetPath,
     required String? customPath,
-  }) imageProviderFor;
+  })
+  imageProviderFor;
   final String chatImageAsset;
   final String? effectiveChatCustomPath;
   final VoidCallback onLogoTap;
@@ -67,12 +68,12 @@ class ChatHeaderArea extends StatelessWidget {
     final statusText = isSpeaking
         ? 'DECODING SPEECH...'
         : isListening
-            ? 'INPUT DETECTED...'
-            : !wakeWordEnabledByUser
-                ? 'WAKE OFFLINE'
-                : wakeWordRunning
-                    ? 'SYSTEM READY'
-                    : apiKeyStatus.toUpperCase();
+        ? 'INPUT DETECTED...'
+        : !wakeWordEnabledByUser
+        ? 'WAKE OFFLINE'
+        : wakeWordRunning
+        ? 'SYSTEM READY'
+        : apiKeyStatus.toUpperCase();
     final avatarCore = Container(
       width: 68,
       height: 68,
@@ -86,7 +87,9 @@ class ChatHeaderArea extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: primary.withValues(alpha: isListening || isSpeaking ? 0.55 : 0.28),
+            color: primary.withValues(
+              alpha: isListening || isSpeaking ? 0.55 : 0.28,
+            ),
             blurRadius: isListening || isSpeaking ? 28 : 18,
             spreadRadius: isListening || isSpeaking ? 3 : 1,
           ),
@@ -118,13 +121,13 @@ class ChatHeaderArea extends StatelessWidget {
     final avatarWithPulse = liteModeEnabled
         ? avatarCore
         : ((isSpeaking || isListening)
-            ? ReactivePulse(
-                isSpeaking: isSpeaking,
-                isListening: isListening,
-                baseColor: primary,
-                child: avatarCore,
-              )
-            : avatarCore);
+              ? ReactivePulse(
+                  isSpeaking: isSpeaking,
+                  isListening: isListening,
+                  baseColor: primary,
+                  child: avatarCore,
+                )
+              : avatarCore);
     final avatarWidget = avatarWithPulse;
 
     return TweenAnimationBuilder<double>(
@@ -187,16 +190,15 @@ class ChatHeaderArea extends StatelessWidget {
                             color: (isSpeaking || isListening)
                                 ? Colors.greenAccent
                                 : wakeWordRunning
-                                    ? Colors.cyanAccent
-                                    : Colors.grey.shade600,
+                                ? Colors.cyanAccent
+                                : Colors.grey.shade600,
                             boxShadow: [
                               BoxShadow(
                                 color: (isSpeaking || isListening)
                                     ? Colors.greenAccent.withValues(alpha: 0.7)
                                     : wakeWordRunning
-                                        ? Colors.cyanAccent
-                                            .withValues(alpha: 0.7)
-                                        : Colors.transparent,
+                                    ? Colors.cyanAccent.withValues(alpha: 0.7)
+                                    : Colors.transparent,
                                 blurRadius: 6,
                                 spreadRadius: 1,
                               ),
@@ -234,22 +236,46 @@ class ChatHeaderArea extends StatelessWidget {
                       runSpacing: 4,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
-                              colors: [tokens.glowColor.withValues(alpha: 0.16), tokens.glowColor.withValues(alpha: 0.06)],
+                              colors: [
+                                tokens.glowColor.withValues(alpha: 0.16),
+                                tokens.glowColor.withValues(alpha: 0.06),
+                              ],
                             ),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: tokens.glowColor.withValues(alpha: 0.32)),
-                            boxShadow: [BoxShadow(color: tokens.glowColor.withValues(alpha: 0.12), blurRadius: 8, offset: const Offset(0, 2))],
+                            border: Border.all(
+                              color: tokens.glowColor.withValues(alpha: 0.32),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: tokens.glowColor.withValues(alpha: 0.12),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                               Icon(Icons.favorite_rounded, color: tokens.glowColor, size: 9),
+                              Icon(
+                                Icons.favorite_rounded,
+                                color: tokens.glowColor,
+                                size: 9,
+                              ),
                               const SizedBox(width: 3),
-                              Text('${AffectionService.instance.points} pts',
-                                  style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 9, fontWeight: FontWeight.w700)),
+                              Text(
+                                '${AffectionService.instance.points} pts',
+                                style: GoogleFonts.outfit(
+                                  color: tokens.glowColor,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -286,16 +312,20 @@ class ChatHeaderArea extends StatelessWidget {
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 220),
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 7, vertical: 2),
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
                               gradient: isChatSearchActive
                                   ? LinearGradient(
                                       colors: [
-                                        Colors.orangeAccent
-                                            .withValues(alpha: 0.28),
-                                        Colors.orangeAccent
-                                            .withValues(alpha: 0.12),
+                                        Colors.orangeAccent.withValues(
+                                          alpha: 0.28,
+                                        ),
+                                        Colors.orangeAccent.withValues(
+                                          alpha: 0.12,
+                                        ),
                                       ],
                                     )
                                   : null,
@@ -310,8 +340,9 @@ class ChatHeaderArea extends StatelessWidget {
                               boxShadow: isChatSearchActive
                                   ? [
                                       BoxShadow(
-                                        color: Colors.orangeAccent
-                                            .withValues(alpha: 0.22),
+                                        color: Colors.orangeAccent.withValues(
+                                          alpha: 0.22,
+                                        ),
                                         blurRadius: 10,
                                         offset: const Offset(0, 2),
                                         spreadRadius: 0,
@@ -322,20 +353,25 @@ class ChatHeaderArea extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.search,
-                                    size: 9,
-                                    color: isChatSearchActive
-                                        ? Colors.orangeAccent
-                                        : tokens.textMuted),
+                                Icon(
+                                  Icons.search,
+                                  size: 9,
+                                  color: isChatSearchActive
+                                      ? Colors.orangeAccent
+                                      : tokens.textMuted,
+                                ),
                                 const SizedBox(width: 3),
-                                Text('SEARCH',
-                                    style: GoogleFonts.outfit(
-                                        color: isChatSearchActive
-                                            ? theme.colorScheme.onSurface
-                                            : tokens.textMuted,
-                                        fontSize: 9,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 0.8)),
+                                Text(
+                                  'SEARCH',
+                                  style: GoogleFonts.outfit(
+                                    color: isChatSearchActive
+                                        ? theme.colorScheme.onSurface
+                                        : tokens.textMuted,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.8,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -373,14 +409,35 @@ Widget _buildHeroStatusChip({
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           gradient: isActive
-              ? LinearGradient(colors: [accent.withValues(alpha: 0.22), accent.withValues(alpha: 0.08)])
+              ? LinearGradient(
+                  colors: [
+                    accent.withValues(alpha: 0.22),
+                    accent.withValues(alpha: 0.08),
+                  ],
+                )
               : null,
-          color: isActive ? Colors.transparent : tokens.panelMuted.withValues(alpha: 0.68),
+          color: isActive
+              ? Colors.transparent
+              : tokens.panelMuted.withValues(alpha: 0.68),
           border: Border.all(
-            color: Color.lerp(tokens.outline, accent.withValues(alpha: 0.70), value) ?? tokens.outline,
+            color:
+                Color.lerp(
+                  tokens.outline,
+                  accent.withValues(alpha: 0.70),
+                  value,
+                ) ??
+                tokens.outline,
             width: 0.9,
           ),
-          boxShadow: isActive ? [BoxShadow(color: accent.withValues(alpha: 0.20 * value), blurRadius: 8, offset: const Offset(0, 2))] : null,
+          boxShadow: isActive
+              ? [
+                  BoxShadow(
+                    color: accent.withValues(alpha: 0.20 * value),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
         ),
         child: Text(
           label,

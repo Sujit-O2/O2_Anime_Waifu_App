@@ -45,7 +45,8 @@ class MilestoneCelebration {
   static void show(BuildContext context, int milestone) {
     HapticGate.run(HapticFeedback.heavyImpact);
     final msg =
-        _messages[milestone] ?? '$milestone points! Amazing, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}! 💕';
+        _messages[milestone] ??
+        '$milestone points! Amazing, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}! 💕';
     showDialog(
       context: context,
       barrierDismissible: true,
@@ -59,8 +60,10 @@ class MilestoneCelebration {
 class _MilestoneCelebrationDialog extends StatefulWidget {
   final int milestone;
   final String message;
-  const _MilestoneCelebrationDialog(
-      {required this.milestone, required this.message});
+  const _MilestoneCelebrationDialog({
+    required this.milestone,
+    required this.message,
+  });
 
   @override
   State<_MilestoneCelebrationDialog> createState() =>
@@ -79,9 +82,13 @@ class _MilestoneCelebrationDialogState
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 600));
-    _scale = Tween<double>(begin: 0.5, end: 1.0)
-        .animate(CurvedAnimation(parent: _ctrl, curve: Curves.elasticOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+    _scale = Tween<double>(
+      begin: 0.5,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.elasticOut));
     _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeIn);
     _ctrl.forward();
 
@@ -115,88 +122,111 @@ class _MilestoneCelebrationDialogState
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  tokens.panel,
-                  tokens.panelMuted,
-                ],
+                colors: [tokens.panel, tokens.panelMuted],
               ),
               border: Border.all(
-                  color: tokens.glowColor.withValues(alpha: 0.5), width: 2),
+                color: tokens.glowColor.withValues(alpha: 0.5),
+                width: 2,
+              ),
               boxShadow: [
                 BoxShadow(
                   color: tokens.glowColor.withValues(alpha: 0.3),
                   blurRadius: 40,
                   spreadRadius: 5,
-                )
+                ),
               ],
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-              // Confetti emoji row
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0.5, end: 1.0),
-                duration: const Duration(milliseconds: 400),
-                curve: Curves.elasticOut,
-                builder: (_, val, child) => Transform.scale(
-                  scale: val,
-                  child: child,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Confetti emoji row
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.5, end: 1.0),
+                  duration: const Duration(milliseconds: 400),
+                  curve: Curves.elasticOut,
+                  builder: (_, val, child) =>
+                      Transform.scale(scale: val, child: child),
+                  child: Text(
+                    widget.milestone >= 5000 ? '🏆🎊✨🎊🏆' : '🎊🎉🎊',
+                    style: const TextStyle(fontSize: 32),
+                  ),
                 ),
-                child: Text(
-                  widget.milestone >= 5000 ? '🏆🎊✨🎊🏆' : '🎊🎉🎊',
-                  style: const TextStyle(fontSize: 32),
-                ),
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 16),
 
-              // Milestone badge
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  gradient: LinearGradient(
+                // Milestone badge
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    gradient: LinearGradient(
                       colors: widget.milestone >= 5000
                           ? const [Color(0xFFFFD700), LauncherColors.orange]
-                          : [tokens.glowColor, tokens.tertiary]),
-                ),
-                child: Text('${widget.milestone} POINTS',
+                          : [tokens.glowColor, tokens.tertiary],
+                    ),
+                  ),
+                  child: Text(
+                    '${widget.milestone} POINTS',
                     style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 2)),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                widget.milestone >= 5000
-                    ? '🏆 Legendary Tier!'
-                    : '⭐ Keep going!',
-                style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  widget.milestone >= 5000
+                      ? '🏆 Legendary Tier!'
+                      : '⭐ Keep going!',
+                  style: GoogleFonts.outfit(
                     color: Colors.white60,
                     fontSize: 11,
-                    fontWeight: FontWeight.w500),
-              ),
-              const SizedBox(height: 16),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 16),
 
-              Text('MILESTONE REACHED!',
+                Text(
+                  'MILESTONE REACHED!',
                   style: GoogleFonts.outfit(
-                      color: Colors.white54, fontSize: 11, letterSpacing: 3)),
-              const SizedBox(height: 12),
+                    color: Colors.white54,
+                    fontSize: 11,
+                    letterSpacing: 3,
+                  ),
+                ),
+                const SizedBox(height: 12),
 
-              // Waifu message
-              Text(widget.message,
+                // Waifu message
+                Text(
+                  widget.message,
                   style: GoogleFonts.outfit(
-                      color: Colors.white, fontSize: 16, height: 1.5),
-                  textAlign: TextAlign.center),
-              const SizedBox(height: 20),
+                    color: Colors.white,
+                    fontSize: 16,
+                    height: 1.5,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
 
-              // Close
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text('Thank you, ${WaifuProfiles.current.name}! 💕',
+                // Close
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(
+                    'Thank you, ${WaifuProfiles.current.name}! 💕',
                     style: GoogleFonts.outfit(
-                        color: tokens.glowColor, fontWeight: FontWeight.bold)),
-              ),
-            ]),
+                      color: tokens.glowColor,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -232,17 +262,18 @@ class _ConfettiOverlayState extends State<ConfettiOverlay>
     super.initState();
     final rng = Random();
     _particles = List.generate(
-        widget.count,
-        (_) => _ConfettiParticle(
-              x: 0.3 + rng.nextDouble() * 0.4,
-              y: 0.9,
-              vx: (rng.nextDouble() - 0.5) * 0.02,
-              vy: -(0.015 + rng.nextDouble() * 0.02),
-              emoji: widget.emojis[rng.nextInt(widget.emojis.length)],
-              size: 14.0 + rng.nextDouble() * 14.0,
-              rotation: rng.nextDouble() * 6.28,
-              rotSpeed: (rng.nextDouble() - 0.5) * 0.1,
-            ));
+      widget.count,
+      (_) => _ConfettiParticle(
+        x: 0.3 + rng.nextDouble() * 0.4,
+        y: 0.9,
+        vx: (rng.nextDouble() - 0.5) * 0.02,
+        vy: -(0.015 + rng.nextDouble() * 0.02),
+        emoji: widget.emojis[rng.nextInt(widget.emojis.length)],
+        size: 14.0 + rng.nextDouble() * 14.0,
+        rotation: rng.nextDouble() * 6.28,
+        rotSpeed: (rng.nextDouble() - 0.5) * 0.1,
+      ),
+    );
 
     _ctrl = AnimationController(vsync: this, duration: widget.duration)
       ..addListener(_tick)
@@ -273,18 +304,19 @@ class _ConfettiOverlayState extends State<ConfettiOverlay>
       child: SizedBox.expand(
         child: Stack(
           children: _particles
-              .map((p) => Positioned(
-                    left: p.x * size.width,
-                    top: p.y * size.height,
-                    child: Transform.rotate(
-                      angle: p.rotation,
-                      child: Opacity(
-                        opacity: p.opacity,
-                        child:
-                            Text(p.emoji, style: TextStyle(fontSize: p.size)),
-                      ),
+              .map(
+                (p) => Positioned(
+                  left: p.x * size.width,
+                  top: p.y * size.height,
+                  child: Transform.rotate(
+                    angle: p.rotation,
+                    child: Opacity(
+                      opacity: p.opacity,
+                      child: Text(p.emoji, style: TextStyle(fontSize: p.size)),
                     ),
-                  ))
+                  ),
+                ),
+              )
               .toList(),
         ),
       ),

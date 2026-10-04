@@ -52,15 +52,21 @@ class _O2MapWidgetState extends State<O2MapWidget>
   void initState() {
     super.initState();
     _pulseCtrl = AnimationController(
-        vsync: this, duration: const Duration(seconds: 2))
-      ..repeat(reverse: true);
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
     _pathCtrl = AnimationController(
-        vsync: this, duration: const Duration(seconds: 3))
-      ..repeat();
-    _pulse = Tween<double>(begin: 0.8, end: 1.2).animate(
-        CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
-    _pathProgress = Tween<double>(begin: 0.0, end: 1.0).animate(
-        CurvedAnimation(parent: _pathCtrl, curve: Curves.linear));
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat();
+    _pulse = Tween<double>(
+      begin: 0.8,
+      end: 1.2,
+    ).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
+    _pathProgress = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _pathCtrl, curve: Curves.linear));
   }
 
   @override
@@ -91,79 +97,72 @@ class _O2MapWidgetState extends State<O2MapWidget>
         radius: 24,
         accentColor: O2Colors.neonCyan,
         showTopAccent: true,
-      child: SizedBox(
-        height: widget.height,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: Stack(
-            children: [
-              // Dark grid background
-              CustomPaint(
-                painter: _GridPainter(),
-                size: Size.infinite,
-              ),
-              // Main map content
-              GestureDetector(
-                onScaleStart: (d) => _lastFocalPoint = d.focalPoint,
-                onScaleUpdate: (d) {
-                  setState(() {
-                    _scale = (_scale * d.scale).clamp(0.5, 5.0);
-                    if (_lastFocalPoint != null) {
-                      _offset += d.focalPoint - _lastFocalPoint!;
-                      _lastFocalPoint = d.focalPoint;
-                    }
-                  });
-                },
-                child: AnimatedBuilder(
-                  animation: Listenable.merge([_pulse, _pathProgress]),
-                  builder: (_, _) {
-                    return CustomPaint(
-                      painter: _MapPainter(
-                        heatmap: widget.showHeatmap
-                            ? _geo.getHeatmapData()
-                            : [],
-                        path: widget.showPath
-                            ? _geo.getTravelPath(maxPoints: 80)
-                            : [],
-                        fences: widget.showFences ? _geo.fences : [],
-                        clusters: widget.showClusters ? _geo.clusters : [],
-                        currentPos: _geo.lastPosition != null
-                            ? {
-                                'lat': _geo.lastPosition!.latitude,
-                                'lng': _geo.lastPosition!.longitude,
-                              }
-                            : null,
-                        pulse: _pulse.value,
-                        pathProgress: _pathProgress.value,
-                        scale: _scale,
-                        offset: _offset,
-                        glowColor: tokens.glowColor,
-                      ),
-                      size: Size.infinite,
-                    );
+        child: SizedBox(
+          height: widget.height,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Stack(
+              children: [
+                // Dark grid background
+                CustomPaint(painter: _GridPainter(), size: Size.infinite),
+                // Main map content
+                GestureDetector(
+                  onScaleStart: (d) => _lastFocalPoint = d.focalPoint,
+                  onScaleUpdate: (d) {
+                    setState(() {
+                      _scale = (_scale * d.scale).clamp(0.5, 5.0);
+                      if (_lastFocalPoint != null) {
+                        _offset += d.focalPoint - _lastFocalPoint!;
+                        _lastFocalPoint = d.focalPoint;
+                      }
+                    });
                   },
+                  child: AnimatedBuilder(
+                    animation: Listenable.merge([_pulse, _pathProgress]),
+                    builder: (_, _) {
+                      return CustomPaint(
+                        painter: _MapPainter(
+                          heatmap: widget.showHeatmap
+                              ? _geo.getHeatmapData()
+                              : [],
+                          path: widget.showPath
+                              ? _geo.getTravelPath(maxPoints: 80)
+                              : [],
+                          fences: widget.showFences ? _geo.fences : [],
+                          clusters: widget.showClusters ? _geo.clusters : [],
+                          currentPos: _geo.lastPosition != null
+                              ? {
+                                  'lat': _geo.lastPosition!.latitude,
+                                  'lng': _geo.lastPosition!.longitude,
+                                }
+                              : null,
+                          pulse: _pulse.value,
+                          pathProgress: _pathProgress.value,
+                          scale: _scale,
+                          offset: _offset,
+                          glowColor: tokens.glowColor,
+                        ),
+                        size: Size.infinite,
+                      );
+                    },
+                  ),
                 ),
-              ),
-              // Overlay: stats bar
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: _buildStatsBar(),
-              ),
-              // Overlay: controls
-              Positioned(
-                top: 8,
-                right: 8,
-                child: _buildControls(),
-              ),
-            ],
+                // Overlay: stats bar
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: _buildStatsBar(),
+                ),
+                // Overlay: controls
+                Positioned(top: 8, right: 8, child: _buildControls()),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildStatsBar() {
     final clusters = _geo.clusters;
@@ -198,14 +197,21 @@ class _O2MapWidgetState extends State<O2MapWidget>
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, color: O2Colors.neonCyan, size: 14),
-        Text(value,
-            style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w700)),
-        Text(label,
-            style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5), fontSize: 9)),
+        Text(
+          value,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        Text(
+          label,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.5),
+            fontSize: 9,
+          ),
+        ),
       ],
     );
   }
@@ -213,14 +219,23 @@ class _O2MapWidgetState extends State<O2MapWidget>
   Widget _buildControls() {
     return Column(
       children: [
-        _mapBtn(Icons.add, () => setState(() => _scale = (_scale * 1.3).clamp(0.5, 5.0))),
+        _mapBtn(
+          Icons.add,
+          () => setState(() => _scale = (_scale * 1.3).clamp(0.5, 5.0)),
+        ),
         const SizedBox(height: 4),
-        _mapBtn(Icons.remove, () => setState(() => _scale = (_scale / 1.3).clamp(0.5, 5.0))),
+        _mapBtn(
+          Icons.remove,
+          () => setState(() => _scale = (_scale / 1.3).clamp(0.5, 5.0)),
+        ),
         const SizedBox(height: 4),
-        _mapBtn(Icons.my_location, () => setState(() {
-              _scale = 1.0;
-              _offset = Offset.zero;
-            })),
+        _mapBtn(
+          Icons.my_location,
+          () => setState(() {
+            _scale = 1.0;
+            _offset = Offset.zero;
+          }),
+        ),
       ],
     );
   }
@@ -292,9 +307,16 @@ class _MapPainter extends CustomPainter {
   });
 
   // Project geo coords to canvas coords
-  Offset _project(double lat, double lng, Size size,
-      double centerLat, double centerLng, double metersPerPixel) {
-    final x = (lng - centerLng) / metersPerPixel * 111320 * math.cos(_rad(centerLat));
+  Offset _project(
+    double lat,
+    double lng,
+    Size size,
+    double centerLat,
+    double centerLng,
+    double metersPerPixel,
+  ) {
+    final x =
+        (lng - centerLng) / metersPerPixel * 111320 * math.cos(_rad(centerLat));
     final y = -(lat - centerLat) / metersPerPixel * 111320;
     return Offset(
       size.width / 2 + x * scale + offset.dx,
@@ -326,14 +348,24 @@ class _MapPainter extends CustomPainter {
 
     // ── Heatmap ──────────────────────────────────────────────────────────────
     for (final h in heatmap) {
-      final pos = _project(h['lat']!, h['lng']!, size, centerLat, centerLng, metersPerPixel);
+      final pos = _project(
+        h['lat']!,
+        h['lng']!,
+        size,
+        centerLat,
+        centerLng,
+        metersPerPixel,
+      );
       final intensity = h['intensity']!;
       final radius = 20.0 + intensity * 40;
       final paint = Paint()
         ..shader = RadialGradient(
           colors: [
-            Color.lerp(const Color(0xFF00D1FF), glowColor, intensity)
-                    ?.withValues(alpha: 0.5 * intensity) ??
+            Color.lerp(
+                  const Color(0xFF00D1FF),
+                  glowColor,
+                  intensity,
+                )?.withValues(alpha: 0.5 * intensity) ??
                 const Color(0xFF00D1FF).withValues(alpha: 0.5 * 0),
             Colors.transparent,
           ],
@@ -350,11 +382,28 @@ class _MapPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round;
 
       final pathObj = Path();
-      final visibleCount = (path.length * pathProgress).round().clamp(1, path.length);
-      final first = _project(path[0]['lat']!, path[0]['lng']!, size, centerLat, centerLng, metersPerPixel);
+      final visibleCount = (path.length * pathProgress).round().clamp(
+        1,
+        path.length,
+      );
+      final first = _project(
+        path[0]['lat']!,
+        path[0]['lng']!,
+        size,
+        centerLat,
+        centerLng,
+        metersPerPixel,
+      );
       pathObj.moveTo(first.dx, first.dy);
       for (int i = 1; i < visibleCount; i++) {
-        final p = _project(path[i]['lat']!, path[i]['lng']!, size, centerLat, centerLng, metersPerPixel);
+        final p = _project(
+          path[i]['lat']!,
+          path[i]['lng']!,
+          size,
+          centerLat,
+          centerLng,
+          metersPerPixel,
+        );
         pathObj.lineTo(p.dx, p.dy);
       }
       canvas.drawPath(pathObj, pathPaint);
@@ -362,7 +411,14 @@ class _MapPainter extends CustomPainter {
 
     // ── Geo-Fence Rings ───────────────────────────────────────────────────────
     for (final fence in fences) {
-      final pos = _project(fence.lat, fence.lng, size, centerLat, centerLng, metersPerPixel);
+      final pos = _project(
+        fence.lat,
+        fence.lng,
+        size,
+        centerLat,
+        centerLng,
+        metersPerPixel,
+      );
       final r = fence.radiusMeters * scale * 0.01;
 
       // Animated ring
@@ -379,18 +435,32 @@ class _MapPainter extends CustomPainter {
       canvas.drawCircle(pos, r * 0.8, innerPaint);
 
       // Label
-      _drawLabel(canvas, pos + Offset(0, -r - 8), fence.name,
-          const Color(0xFFBF00FF));
+      _drawLabel(
+        canvas,
+        pos + Offset(0, -r - 8),
+        fence.name,
+        const Color(0xFFBF00FF),
+      );
     }
 
     // ── Cluster Pins ──────────────────────────────────────────────────────────
     for (final cluster in clusters) {
-      final pos = _project(cluster.lat, cluster.lng, size, centerLat, centerLng, metersPerPixel);
+      final pos = _project(
+        cluster.lat,
+        cluster.lng,
+        size,
+        centerLat,
+        centerLng,
+        metersPerPixel,
+      );
       final r = 6.0 + cluster.heatIntensity * 10;
 
       final pinPaint = Paint()
         ..color = Color.lerp(
-            const Color(0xFF00D1FF), glowColor, cluster.heatIntensity)!
+          const Color(0xFF00D1FF),
+          glowColor,
+          cluster.heatIntensity,
+        )!
         ..style = PaintingStyle.fill;
       canvas.drawCircle(pos, r, pinPaint);
 
@@ -401,15 +471,25 @@ class _MapPainter extends CustomPainter {
       canvas.drawCircle(pos, r * 1.5, glowPaint);
 
       if (cluster.inferredLabel != null) {
-        _drawLabel(canvas, pos + Offset(0, -r - 6), cluster.inferredLabel!,
-            pinPaint.color);
+        _drawLabel(
+          canvas,
+          pos + Offset(0, -r - 6),
+          cluster.inferredLabel!,
+          pinPaint.color,
+        );
       }
     }
 
     // ── Current Position ──────────────────────────────────────────────────────
     if (currentPos != null) {
-      final pos = _project(currentPos!['lat']!, currentPos!['lng']!, size,
-          centerLat, centerLng, metersPerPixel);
+      final pos = _project(
+        currentPos!['lat']!,
+        currentPos!['lng']!,
+        size,
+        centerLat,
+        centerLng,
+        metersPerPixel,
+      );
 
       // Pulse ring
       final pulsePaint = Paint()
@@ -420,17 +500,19 @@ class _MapPainter extends CustomPainter {
 
       // Dot
       canvas.drawCircle(
-          pos,
-          8,
-          Paint()
-            ..color = glowColor
-            ..style = PaintingStyle.fill);
+        pos,
+        8,
+        Paint()
+          ..color = glowColor
+          ..style = PaintingStyle.fill,
+      );
       canvas.drawCircle(
-          pos,
-          4,
-          Paint()
-            ..color = Colors.white
-            ..style = PaintingStyle.fill);
+        pos,
+        4,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.fill,
+      );
     }
   }
 
@@ -454,19 +536,15 @@ class _MapPainter extends CustomPainter {
     final tp = TextPainter(
       text: const TextSpan(
         text: '📍 No location data yet\nEnable location to see your map',
-        style: TextStyle(
-          color: Color(0x8800D1FF),
-          fontSize: 13,
-          height: 1.6,
-        ),
+        style: TextStyle(color: Color(0x8800D1FF), fontSize: 13, height: 1.6),
       ),
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: size.width - 40);
     tp.paint(
-        canvas,
-        Offset(
-            (size.width - tp.width) / 2, (size.height - tp.height) / 2));
+      canvas,
+      Offset((size.width - tp.width) / 2, (size.height - tp.height) / 2),
+    );
   }
 
   @override
@@ -509,9 +587,11 @@ class _GeoFenceCreatorState extends State<GeoFenceCreator> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const NeonText('Add Geo-Fence',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              glowColor: O2Colors.neonPurple),
+          const NeonText(
+            'Add Geo-Fence',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            glowColor: O2Colors.neonPurple,
+          ),
           const SizedBox(height: 12),
           _field(_nameCtrl, 'Place name (e.g. Home, Work)'),
           const SizedBox(height: 8),
@@ -531,8 +611,10 @@ class _GeoFenceCreatorState extends State<GeoFenceCreator> {
                   onChanged: (v) => setState(() => _radius = v),
                 ),
               ),
-              Text('${_radius.round()}m',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12)),
+              Text(
+                '${_radius.round()}m',
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -562,18 +644,24 @@ class _GeoFenceCreatorState extends State<GeoFenceCreator> {
         fillColor: Colors.white.withValues(alpha: 0.05),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: O2Colors.neonPurple.withValues(alpha: 0.3)),
+          borderSide: BorderSide(
+            color: O2Colors.neonPurple.withValues(alpha: 0.3),
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: O2Colors.neonPurple.withValues(alpha: 0.3)),
+          borderSide: BorderSide(
+            color: O2Colors.neonPurple.withValues(alpha: 0.3),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: O2Colors.neonPurple),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 10,
+        ),
       ),
     );
   }

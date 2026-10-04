@@ -63,9 +63,7 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
           final ramUsedGb = (ramMb / 1024).toStringAsFixed(1);
           final ramTotalGb = (ramTotal / 1024).toStringAsFixed(1);
 
-          _ramLabel = ramTotal > 0
-              ? '$ramUsedGb / $ramTotalGb GB'
-              : 'N/A';
+          _ramLabel = ramTotal > 0 ? '$ramUsedGb / $ramTotalGb GB' : 'N/A';
 
           _storageLabel = storageTotal > 0
               ? '${storageGb.toStringAsFixed(1)} / ${storageTotal.toStringAsFixed(1)} GB'
@@ -73,7 +71,9 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
         });
         return;
       }
-    } catch (e, st) { AppLogger.warn('SystemStatsWidget', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('SystemStatsWidget', 'Caught: $e', e, st);
+    }
     if (mounted) {
       setState(() {
         _ramUsed = 0.0;
@@ -134,14 +134,24 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
             // Stat rows
             _statRow('RAM', _ramUsed, _ramLabel, LauncherColors.secondary),
             const SizedBox(height: LauncherWidgetSpacing.tiny),
-            _statRow('Storage', _storageUsed, _storageLabel, LauncherColors.cyan),
+            _statRow(
+              'Storage',
+              _storageUsed,
+              _storageLabel,
+              LauncherColors.cyan,
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _statRow(String label, double value, String displayValue, Color color) {
+  Widget _statRow(
+    String label,
+    double value,
+    String displayValue,
+    Color color,
+  ) {
     final pct = '${(value * 100).toInt()}%';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -154,10 +164,7 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
               shape: BoxShape.circle,
               color: color,
               boxShadow: [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.4),
-                  blurRadius: 4,
-                ),
+                BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 4),
               ],
             ),
           ),
@@ -207,15 +214,26 @@ class _SystemRingsPainter extends CustomPainter {
     const strokeWidth = 7.0;
 
     // RAM ring (outer)
-    _drawRing(canvas, center, 42, strokeWidth, ramProgress,
-        LauncherColors.secondary);
+    _drawRing(
+      canvas,
+      center,
+      42,
+      strokeWidth,
+      ramProgress,
+      LauncherColors.secondary,
+    );
     // Storage ring (inner)
-    _drawRing(canvas, center, 32, strokeWidth, storageProgress,
-        LauncherColors.cyan);
+    _drawRing(
+      canvas,
+      center,
+      32,
+      strokeWidth,
+      storageProgress,
+      LauncherColors.cyan,
+    );
 
     // Center circle
-    final iconPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.5);
+    final iconPaint = Paint()..color = Colors.white.withValues(alpha: 0.5);
     canvas.drawCircle(center, 14, iconPaint);
 
     // Chip icon
@@ -265,19 +283,13 @@ class _SystemRingsPainter extends CustomPainter {
       final tipY = center.dy + radius * math.sin(tipAngle);
       final glowPaint = Paint()
         ..shader = RadialGradient(
-          colors: [
-            color.withValues(alpha: 0.6),
-            Colors.transparent,
-          ],
-        ).createShader(
-          Rect.fromCircle(center: Offset(tipX, tipY), radius: 8),
-        );
+          colors: [color.withValues(alpha: 0.6), Colors.transparent],
+        ).createShader(Rect.fromCircle(center: Offset(tipX, tipY), radius: 8));
       canvas.drawCircle(Offset(tipX, tipY), 8, glowPaint);
     }
   }
 
   @override
   bool shouldRepaint(_SystemRingsPainter old) =>
-      old.ramProgress != ramProgress ||
-      old.storageProgress != storageProgress;
+      old.ramProgress != ramProgress || old.storageProgress != storageProgress;
 }

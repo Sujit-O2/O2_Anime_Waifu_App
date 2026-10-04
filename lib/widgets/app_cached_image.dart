@@ -75,12 +75,7 @@ class AppCachedImage extends StatelessWidget {
       width: width,
       height: height,
       color: placeholderColor ?? Colors.grey.shade900,
-      child: Icon(
-        Icons.image_outlined,
-        color: Colors.grey.shade700,
-        size: 20,
-      ),
+      child: Icon(Icons.image_outlined, color: Colors.grey.shade700, size: 20),
     ),
   );
 }
-

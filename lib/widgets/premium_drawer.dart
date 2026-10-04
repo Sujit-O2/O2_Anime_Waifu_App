@@ -195,14 +195,9 @@ class _PremiumDrawerState extends State<PremiumDrawer>
         _kAdvanced,
         _kFooter,
       ])
-        slot: _Slot(
-          window(slot, Curves.easeOutCubic),
-          settleCurve(slot),
-        ),
+        slot: _Slot(window(slot, Curves.easeOutCubic), settleCurve(slot)),
     };
-
-    // TODO(Architecture): Migrate DrawerIdentityNotifier.instance to DI
-DrawerIdentityNotifier.instance.syncFromProfile();
+    DrawerIdentityNotifier.instance.syncFromProfile();
   }
 
   @override
@@ -210,8 +205,7 @@ DrawerIdentityNotifier.instance.syncFromProfile();
     super.didChangeDependencies();
     // Re-read the profile whenever the inherited environment changes (theme,
     // locale, MediaQuery) so a rename made elsewhere in the session shows up.
-    // TODO(Architecture): Migrate DrawerIdentityNotifier.instance to DI
-DrawerIdentityNotifier.instance.syncFromProfile();
+    DrawerIdentityNotifier.instance.syncFromProfile();
     if (MediaQuery.disableAnimationsOf(context)) {
       // Accessibility: jump straight to the resting state.
       _animCtrl.value = 1;
@@ -256,8 +250,10 @@ DrawerIdentityNotifier.instance.syncFromProfile();
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
-    final AppLocalizations? l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final AppLocalizations? l10n = Localizations.of<AppLocalizations>(
+      context,
+      AppLocalizations,
+    );
 
     return Drawer(
       backgroundColor: Colors.transparent,
@@ -267,7 +263,8 @@ DrawerIdentityNotifier.instance.syncFromProfile();
         builder: (context, identity, _) {
           final String userName = widget.userName ?? identity.name;
           final String userEmail = widget.userEmail ?? identity.email;
-          final String? userAvatarUrl = widget.userAvatarUrl ?? identity.avatarUrl;
+          final String? userAvatarUrl =
+              widget.userAvatarUrl ?? identity.avatarUrl;
 
           return SlideTransition(
             position: _shellSlide,
@@ -332,7 +329,9 @@ DrawerIdentityNotifier.instance.syncFromProfile();
 
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 16),
+                          horizontal: 16,
+                          vertical: 16,
+                        ),
                         child: Divider(
                           color: tokens.outline.withValues(alpha: 0.5),
                           height: 1,
@@ -553,19 +552,16 @@ class _DeferredGradient extends StatelessWidget {
   /// The box decoration for this surface. A null [gradient] paints the flat
   /// stand-in colour used while the entrance animation runs.
   BoxDecoration _boxDecoration(Gradient? paint) => BoxDecoration(
-        color: paint == null ? _flatColor : null,
-        gradient: paint,
-        borderRadius: borderRadius,
-        border: border,
-        boxShadow: shadows,
-      );
+    color: paint == null ? _flatColor : null,
+    gradient: paint,
+    borderRadius: borderRadius,
+    border: border,
+    boxShadow: shadows,
+  );
 
   /// Flat stand-in used while the entrance runs.
-  Color get _flatColor => AppContrast.lerpOr(
-        gradient.colors.first,
-        gradient.colors.last,
-        0.5,
-      );
+  Color get _flatColor =>
+      AppContrast.lerpOr(gradient.colors.first, gradient.colors.last, 0.5);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -771,14 +767,18 @@ class _AvatarWidget extends StatelessWidget {
             child: avatarUrl != null
                 ? ClipOval(
                     child: Image.network(
-                      avatarUrl!, cacheWidth: 300,
+                      avatarUrl!,
                       fit: BoxFit.cover,
                       // AQ59: the avatar is `inner` logical px; decoding a
                       // remote 2000px portrait at full size is pure waste.
                       cacheWidth: ImageDecodeBudget.tile(
-                          inner, MediaQuery.devicePixelRatioOf(context)),
+                        inner,
+                        MediaQuery.devicePixelRatioOf(context),
+                      ),
                       cacheHeight: ImageDecodeBudget.tile(
-                          inner, MediaQuery.devicePixelRatioOf(context)),
+                        inner,
+                        MediaQuery.devicePixelRatioOf(context),
+                      ),
                       errorBuilder: (_, _, _) => Icon(
                         Icons.person_rounded,
                         size: 28 * scale,
@@ -969,49 +969,54 @@ class _StatCard extends StatelessWidget {
         width: 0.8,
       ),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null)
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  color: (color ?? theme.colorScheme.primary).withValues(alpha: 0.12),
-                ),
-                child: ExcludeSemantics(
-                  child: Icon(icon, color: color ?? theme.colorScheme.primary, size: 16),
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null)
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                color: (color ?? theme.colorScheme.primary).withValues(
+                  alpha: 0.12,
                 ),
               ),
-            if (icon != null)
-              const SizedBox(height: 8),
+              child: ExcludeSemantics(
+                child: Icon(
+                  icon,
+                  color: color ?? theme.colorScheme.primary,
+                  size: 16,
+                ),
+              ),
+            ),
+          if (icon != null) const SizedBox(height: 8),
+          Text(
+            value ?? '',
+            style: GoogleFonts.outfit(
+              color: theme.colorScheme.onSurface,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.3,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          if (label != null && label!.isNotEmpty) ...[
+            const SizedBox(height: 2),
             Text(
-              value ?? '',
+              label!,
               style: GoogleFonts.outfit(
-                color: theme.colorScheme.onSurface,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.3,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 0.5,
               ),
               textAlign: TextAlign.center,
             ),
-            if (label != null && label!.isNotEmpty) ...[
-              const SizedBox(height: 2),
-              Text(
-                label!,
-                style: GoogleFonts.outfit(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 0.5,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
           ],
-        ),
+        ],
+      ),
     );
   }
 }
@@ -1054,12 +1059,14 @@ class _NavSection extends StatelessWidget {
             ),
           ),
         ),
-        ...items.map((item) => _NavItemWidget(
-              item: item,
-              isActive: item.index != null && currentIndex == item.index,
-              onNavigate: onNavigate,
-              settle: settle,
-            )),
+        ...items.map(
+          (item) => _NavItemWidget(
+            item: item,
+            isActive: item.index != null && currentIndex == item.index,
+            onNavigate: onNavigate,
+            settle: settle,
+          ),
+        ),
       ],
     );
   }
@@ -1191,7 +1198,10 @@ class _NavItemWidgetState extends State<_NavItemWidget>
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   curve: Curves.easeOutCubic,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     gradient: isActive && settled ? activeGradient : null,
                     color: isActive && !settled
@@ -1200,8 +1210,9 @@ class _NavItemWidgetState extends State<_NavItemWidget>
                     borderRadius: BorderRadius.circular(14),
                     border: isActive
                         ? Border.all(
-                            color:
-                                theme.colorScheme.primary.withValues(alpha: 0.35),
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.35,
+                            ),
                             width: 1,
                           )
                         : null,
@@ -1248,7 +1259,9 @@ class _NavItemWidgetState extends State<_NavItemWidget>
                             ? theme.colorScheme.onSurface
                             : tokens.textSoft,
                         fontSize: 14,
-                        fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: isActive
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
                     ),
                   ),
@@ -1354,7 +1367,9 @@ class _DrawerFooter extends StatelessWidget {
           ),
         ),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Semantics(
             button: true,
@@ -1367,7 +1382,9 @@ class _DrawerFooter extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 10),
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   child: Row(
                     children: [
                       ExcludeSemantics(

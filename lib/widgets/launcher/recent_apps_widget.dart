@@ -35,8 +35,7 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this);
     unawaited(_loadRecentApps());
     _refreshTimer = Timer.periodic(
       const Duration(minutes: 5),
@@ -46,8 +45,7 @@ WidgetsBinding.instance.addObserver(this);
 
   @override
   void dispose() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     _refreshTimer?.cancel();
     super.dispose();
   }
@@ -60,14 +58,15 @@ WidgetsBinding.instance.removeObserver(this);
   Future<void> _loadRecentApps() async {
     _loaded = false;
     try {
-      final List<RecentAppInfo> real =
-          await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getRecentApps(limit: _maxTiles);
+      final List<RecentAppInfo> real = await AndroidBridge.instance
+          .getRecentApps(limit: _maxTiles);
       if (real.isNotEmpty) {
         _setApps(
           real
-              .map((RecentAppInfo a) =>
-                  _RecentApp(name: a.name, packageName: a.packageName))
+              .map(
+                (RecentAppInfo a) =>
+                    _RecentApp(name: a.name, packageName: a.packageName),
+              )
               .toList(),
         );
         return;
@@ -83,20 +82,23 @@ AndroidBridge.instance.getRecentApps(limit: _maxTiles);
 
     // Offline / unsupported platform: fall back to the locally tracked usage.
     try {
-      final List<Map<String, dynamic>> tracked =
-          await LauncherMemoryService.instance.getRecentApps(
-        limit: _maxTiles,
-      );
+      final List<Map<String, dynamic>> tracked = await LauncherMemoryService
+          .instance
+          .getRecentApps(limit: _maxTiles);
       if (tracked.isNotEmpty) {
         _setApps(
           tracked
               .map(
                 (Map<String, dynamic> a) => _RecentApp(
-                  name: _stringField(a, const <String>['app_name', 'name']) ??
+                  name:
+                      _stringField(a, const <String>['app_name', 'name']) ??
                       'App',
                   packageName:
-                      _stringField(a, const <String>['package_name', 'packageName']) ??
-                          '',
+                      _stringField(a, const <String>[
+                        'package_name',
+                        'packageName',
+                      ]) ??
+                      '',
                 ),
               )
               .toList(),
@@ -142,9 +144,9 @@ AndroidBridge.instance.getRecentApps(limit: _maxTiles);
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: GlassCardHeader(
                   title: 'Recent Apps',
                   icon: Icons.apps_rounded,
@@ -152,7 +154,7 @@ AndroidBridge.instance.getRecentApps(limit: _maxTiles);
                 ),
               ),
               // Decorative only — the whole card is the refresh button.
-              const ExcludeSemantics(
+              ExcludeSemantics(
                 child: Icon(
                   Icons.refresh_rounded,
                   size: LauncherWidgetSpacing.iconSmall,
@@ -232,14 +234,14 @@ class _RecentAppIcon extends StatelessWidget {
         onTap: () {
           HapticGate.run(HapticFeedback.lightImpact);
           unawaited(
-LauncherMemoryService.instance.recordAppOpen(packageName, name),
+            LauncherMemoryService.instance.recordAppOpen(packageName, name),
           );
-          unawaited(// TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openApp(packageName));
+          unawaited(AndroidBridge.instance.openApp(packageName));
         },
         child: Padding(
-          padding:
-              const EdgeInsets.symmetric(vertical: LauncherWidgetSpacing.tiny),
+          padding: const EdgeInsets.symmetric(
+            vertical: LauncherWidgetSpacing.tiny,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

@@ -75,14 +75,15 @@ class ConfettiPainter extends CustomPainter {
       // Glow effect
       if (i % 5 == 0) {
         final glowPaint = Paint()
-          ..shader = RadialGradient(
-            colors: [
-              color.withValues(alpha: opacity * 0.3),
-              Colors.transparent,
-            ],
-          ).createShader(
-            Rect.fromCircle(center: Offset.zero, radius: particleSize * 2),
-          );
+          ..shader =
+              RadialGradient(
+                colors: [
+                  color.withValues(alpha: opacity * 0.3),
+                  Colors.transparent,
+                ],
+              ).createShader(
+                Rect.fromCircle(center: Offset.zero, radius: particleSize * 2),
+              );
         canvas.drawCircle(Offset.zero, particleSize * 2, glowPaint);
       }
 

@@ -17,7 +17,13 @@ class Persona {
     required this.voiceStyle,
   });
 
-  Persona copyWith({String? name, String? description, String? avatarPath, List<String>? traits, String? voiceStyle}) {
+  Persona copyWith({
+    String? name,
+    String? description,
+    String? avatarPath,
+    List<String>? traits,
+    String? voiceStyle,
+  }) {
     return Persona(
       id: id,
       name: name ?? this.name,
@@ -75,14 +81,21 @@ class _PersonaCreatorState extends State<PersonaCreator> {
     'assets/img/mikasa/avatar.jpg',
   ];
 
-  final List<String> _availableVoices = ['neutral', 'friendly', 'professional', 'playful'];
+  final List<String> _availableVoices = [
+    'neutral',
+    'friendly',
+    'professional',
+    'playful',
+  ];
 
   @override
   void initState() {
     super.initState();
     final persona = widget.initialPersona;
     _nameController = TextEditingController(text: persona?.name ?? '');
-    _descriptionController = TextEditingController(text: persona?.description ?? '');
+    _descriptionController = TextEditingController(
+      text: persona?.description ?? '',
+    );
     _selectedAvatar = persona?.avatarPath ?? _availableAvatars.first;
     _traits = persona?.traits ?? [];
     _selectedVoice = persona?.voiceStyle ?? 'neutral';
@@ -119,7 +132,9 @@ class _PersonaCreatorState extends State<PersonaCreator> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final persona = Persona(
-      id: widget.initialPersona?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id:
+          widget.initialPersona?.id ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
       description: _descriptionController.text.trim(),
       avatarPath: _selectedAvatar,
@@ -168,7 +183,8 @@ class _PersonaCreatorState extends State<PersonaCreator> {
                 items: _availableVoices
                     .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                     .toList(),
-                onChanged: (v) => setState(() => _selectedVoice = v ?? 'neutral'),
+                onChanged: (v) =>
+                    setState(() => _selectedVoice = v ?? 'neutral'),
               ),
               const SizedBox(height: 24),
               ElevatedButton(

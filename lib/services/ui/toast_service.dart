@@ -14,7 +14,7 @@ class ToastService {
     if (_lastMessage == message && _lastShowTime != null) {
       if (now.difference(_lastShowTime!).inSeconds < 2) return;
     }
-    
+
     _lastMessage = message;
     _lastShowTime = now;
 

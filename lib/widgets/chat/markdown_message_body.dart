@@ -74,8 +74,10 @@ class MarkdownMessageBody extends StatelessWidget {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
 
-    final baseStyle = GoogleFonts.outfit(color: textColor, fontSize: fontSize)
-        .copyWith(height: 1.34);
+    final baseStyle = GoogleFonts.outfit(
+      color: textColor,
+      fontSize: fontSize,
+    ).copyWith(height: 1.34);
     final codeStyle = GoogleFonts.jetBrainsMono(
       color: textColor,
       fontSize: (fontSize - 1).clamp(10.0, 24.0),
@@ -93,9 +95,18 @@ class MarkdownMessageBody extends StatelessWidget {
         decoration: TextDecoration.underline,
         decorationColor: theme.colorScheme.primary.withValues(alpha: 0.6),
       ),
-      h1: baseStyle.copyWith(fontSize: fontSize + 4, fontWeight: FontWeight.w700),
-      h2: baseStyle.copyWith(fontSize: fontSize + 2.5, fontWeight: FontWeight.w700),
-      h3: baseStyle.copyWith(fontSize: fontSize + 1.5, fontWeight: FontWeight.w700),
+      h1: baseStyle.copyWith(
+        fontSize: fontSize + 4,
+        fontWeight: FontWeight.w700,
+      ),
+      h2: baseStyle.copyWith(
+        fontSize: fontSize + 2.5,
+        fontWeight: FontWeight.w700,
+      ),
+      h3: baseStyle.copyWith(
+        fontSize: fontSize + 1.5,
+        fontWeight: FontWeight.w700,
+      ),
       h4: baseStyle.copyWith(fontWeight: FontWeight.w700),
       h5: baseStyle.copyWith(fontWeight: FontWeight.w700),
       h6: baseStyle.copyWith(fontWeight: FontWeight.w700),

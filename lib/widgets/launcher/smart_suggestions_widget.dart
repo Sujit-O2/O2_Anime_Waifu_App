@@ -31,15 +31,13 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this);
     _load();
   }
 
   @override
   void dispose() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
@@ -71,8 +69,8 @@ WidgetsBinding.instance.removeObserver(this);
       // 1. Learned time-of-day model (strongest signal)
       try {
         final hour = DateTime.now().hour;
-        final hourly =
-            await LauncherMemoryService.instance.getHourlySuggestions(hour);
+        final hourly = await LauncherMemoryService.instance
+            .getHourlySuggestions(hour);
         for (var i = 0; i < hourly.length; i++) {
           final row = hourly[i];
           add(
@@ -81,27 +79,34 @@ WidgetsBinding.instance.removeObserver(this);
             (hourly.length - i) * 3.0,
           );
         }
-      } catch (e, st) { AppLogger.warn('SmartSuggestionsWidget', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('SmartSuggestionsWidget', 'Caught: $e', e, st);
+      }
 
       // 2. Real device usage today
       try {
-        final usage = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getUsageStats();
+        final usage = await AndroidBridge.instance.getUsageStats();
         final top = usage.apps.take(10).toList();
         for (var i = 0; i < top.length; i++) {
           add(top[i].packageName, top[i].name, (top.length - i) * 1.0);
         }
-      } catch (e, st) { AppLogger.warn('SmartSuggestionsWidget', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('SmartSuggestionsWidget', 'Caught: $e', e, st);
+      }
 
       // 3. Recent apps
       try {
-        final recents = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getRecentApps(limit: 8);
+        final recents = await AndroidBridge.instance.getRecentApps(limit: 8);
         for (var i = 0; i < recents.length; i++) {
-          add(recents[i].packageName, recents[i].name,
-              (recents.length - i) * 0.8);
+          add(
+            recents[i].packageName,
+            recents[i].name,
+            (recents.length - i) * 0.8,
+          );
         }
-      } catch (e, st) { AppLogger.warn('SmartSuggestionsWidget', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('SmartSuggestionsWidget', 'Caught: $e', e, st);
+      }
 
       final ranked = scores.entries.toList()
         ..sort((a, b) => b.value.compareTo(a.value));
@@ -125,9 +130,8 @@ AndroidBridge.instance.getRecentApps(limit: 8);
 
   void _open(_Suggestion s) {
     HapticGate.run(HapticFeedback.lightImpact);
-LauncherMemoryService.instance.recordAppOpen(s.packageName, s.name);
-    // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openApp(s.packageName);
+    LauncherMemoryService.instance.recordAppOpen(s.packageName, s.name);
+    AndroidBridge.instance.openApp(s.packageName);
   }
 
   @override
@@ -170,10 +174,7 @@ AndroidBridge.instance.openApp(s.packageName);
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     for (final s in _suggestions)
-                      _SuggestionTile(
-                        suggestion: s,
-                        onTap: () => _open(s),
-                      ),
+                      _SuggestionTile(suggestion: s, onTap: () => _open(s)),
                     for (var i = _suggestions.length; i < 5; i++)
                       const SizedBox(width: 56),
                   ],
@@ -186,8 +187,7 @@ AndroidBridge.instance.openApp(s.packageName);
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor:
-                            AlwaysStoppedAnimation(Color(0x998B5CF6)),
+                        valueColor: AlwaysStoppedAnimation(Color(0x998B5CF6)),
                       ),
                     ),
                   ),

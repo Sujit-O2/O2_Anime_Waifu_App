@@ -38,7 +38,8 @@ Future<File> _downloadMediaToFile(
 }) async {
   final Directory baseDir;
   if (preferExternalStorage && Platform.isAndroid) {
-    baseDir = await getExternalStorageDirectory() ?? await getTemporaryDirectory();
+    baseDir =
+        await getExternalStorageDirectory() ?? await getTemporaryDirectory();
   } else {
     baseDir = await getTemporaryDirectory();
   }
@@ -58,10 +59,7 @@ Future<File> _downloadMediaToFile(
           .send(request)
           .timeout(_mediaDownloadTimeout);
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw HttpException(
-          'HTTP ${response.statusCode}',
-          uri: Uri.parse(url),
-        );
+        throw HttpException('HTTP ${response.statusCode}', uri: Uri.parse(url));
       }
       await response.stream.pipe(sink).timeout(_mediaDownloadTimeout);
     }
@@ -94,6 +92,7 @@ class PremiumChatBubble extends StatefulWidget {
   final VoidCallback? onLongPress;
   final VoidCallback? onReact;
   final bool isSelected;
+
   /// Pass true only for freshly inserted messages. Old messages skip the
   /// animation entirely, saving one AnimationController per historical bubble.
   final bool isNew;
@@ -136,9 +135,10 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
       begin: const Offset(0, 0.08),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _animCtrl, curve: Curves.easeOutCubic));
-    _scaleAnim = Tween<double>(begin: 0.96, end: 1.0).animate(
-      CurvedAnimation(parent: _animCtrl, curve: Curves.easeOutCubic),
-    );
+    _scaleAnim = Tween<double>(
+      begin: 0.96,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _animCtrl, curve: Curves.easeOutCubic));
     if (widget.isNew) {
       _animCtrl.forward();
     } else {
@@ -173,8 +173,9 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
               4,
             ),
             child: Column(
-              crossAxisAlignment:
-                  isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              crossAxisAlignment: isUser
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
               children: [
                 GestureDetector(
                   onLongPress: widget.onLongPress,
@@ -190,14 +191,18 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                         BoxShadow(
                           color: isUser
                               ? theme.colorScheme.primary.withValues(alpha: 0.3)
-                              : theme.colorScheme.primary.withValues(alpha: 0.1),
+                              : theme.colorScheme.primary.withValues(
+                                  alpha: 0.1,
+                                ),
                           blurRadius: isUser ? 18 : 12,
                           offset: const Offset(0, 4),
                           spreadRadius: isUser ? -2 : -3,
                         ),
                         if (!isUser)
                           BoxShadow(
-                            color: theme.colorScheme.primary.withValues(alpha: 0.06),
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.06,
+                            ),
                             blurRadius: 24,
                             offset: const Offset(-2, 0),
                             spreadRadius: 0,
@@ -260,8 +265,10 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
       if (imageUrl != null)
         BubbleImagePrefetch(
           key: 'bubble-attach:$imageUrl:$decodeWidth',
-          provider:
-              bubbleNetworkImageProvider(imageUrl, decodeWidth: decodeWidth),
+          provider: bubbleNetworkImageProvider(
+            imageUrl,
+            decodeWidth: decodeWidth,
+          ),
         ),
       if (imagePath != null && imagePath.startsWith('assets/'))
         BubbleImagePrefetch(
@@ -283,7 +290,6 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
         borderRadius: BorderRadius.circular(12),
         child: imageUrl != null
             ? CachedNetworkImage(
-      memCacheWidth: 300,
                 // L8: bumping the key rebuilds the provider from scratch so a
                 // retry after a failure is a genuine refetch, not a cache hit
                 // on the broken entry.
@@ -303,26 +309,27 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                     ),
                   ),
                 ),
-                errorWidget: (context, url, error) => _ImageLoadError(
-                  onRetry: _retryImageLoad,
-                ),
+                errorWidget: (context, url, error) =>
+                    _ImageLoadError(onRetry: _retryImageLoad),
               )
             : imagePath != null
-                ? Image.asset(
-                    imagePath, cacheWidth: 300,
-                    // L4: same decode budget as the network path.
-                    cacheWidth: decodeWidth,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      height: 200,
-                      color: Theme.of(context).cardColor,
-                      child: Icon(
-                        Icons.error_outline,
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                      ),
-                    ),
-                  )
-                : const SizedBox.shrink(),
+            ? Image.asset(
+                imagePath,
+                // L4: same decode budget as the network path.
+                cacheWidth: decodeWidth,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => Container(
+                  height: 200,
+                  color: Theme.of(context).cardColor,
+                  child: Icon(
+                    Icons.error_outline,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.6),
+                  ),
+                ),
+              )
+            : const SizedBox.shrink(),
       ),
     );
   }
@@ -388,8 +395,10 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
               alignment: Alignment.centerLeft,
               child: Container(
                 margin: const EdgeInsets.only(top: 8),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.onPrimary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(14),
@@ -450,8 +459,10 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
               alignment: Alignment.centerLeft,
               child: Container(
                 margin: const EdgeInsets.only(top: 8),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(14),
@@ -529,7 +540,11 @@ class _ImageLoadError extends StatelessWidget {
                 O2Haptics.light();
                 onRetry();
               },
-              icon: Icon(Icons.refresh_rounded, color: tokens.glowColor, size: 18),
+              icon: Icon(
+                Icons.refresh_rounded,
+                color: tokens.glowColor,
+                size: 18,
+              ),
               label: Text(
                 'Retry',
                 style: GoogleFonts.outfit(
@@ -540,7 +555,10 @@ class _ImageLoadError extends StatelessWidget {
               ),
               style: TextButton.styleFrom(
                 visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
               ),
             ),
           ],
@@ -657,10 +675,7 @@ class _PremiumTypingIndicatorState extends State<PremiumTypingIndicator>
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  tokens.panelElevated,
-                  tokens.panel,
-                ],
+                colors: [tokens.panelElevated, tokens.panel],
               ),
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(22),
@@ -669,8 +684,9 @@ class _PremiumTypingIndicatorState extends State<PremiumTypingIndicator>
                 bottomRight: Radius.circular(22),
               ),
               border: Border.all(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.2),
-                  width: 1.2),
+                color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                width: 1.2,
+              ),
               boxShadow: [
                 BoxShadow(
                   color: theme.colorScheme.primary.withValues(alpha: 0.08),
@@ -699,12 +715,14 @@ class _PremiumTypingIndicatorState extends State<PremiumTypingIndicator>
                         height: 9,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: theme.colorScheme.primary
-                              .withValues(alpha: opacity),
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: opacity,
+                          ),
                           boxShadow: [
                             BoxShadow(
-                              color: theme.colorScheme.primary
-                                  .withValues(alpha: opacity * 0.4),
+                              color: theme.colorScheme.primary.withValues(
+                                alpha: opacity * 0.4,
+                              ),
                               blurRadius: 6,
                             ),
                           ],
@@ -756,11 +774,7 @@ class _QuickReplyChipsState extends State<QuickReplyChips>
       (i) => Tween<double>(begin: 0.0, end: 1.0).animate(
         CurvedAnimation(
           parent: _controller,
-          curve: Interval(
-            i * 0.1,
-            0.6 + i * 0.1,
-            curve: Curves.easeOutCubic,
-          ),
+          curve: Interval(i * 0.1, 0.6 + i * 0.1, curve: Curves.easeOutCubic),
         ),
       ),
     );
@@ -778,11 +792,7 @@ class _QuickReplyChipsState extends State<QuickReplyChips>
         (i) => Tween<double>(begin: 0.0, end: 1.0).animate(
           CurvedAnimation(
             parent: _controller,
-            curve: Interval(
-              i * 0.1,
-              0.6 + i * 0.1,
-              curve: Curves.easeOutCubic,
-            ),
+            curve: Interval(i * 0.1, 0.6 + i * 0.1, curve: Curves.easeOutCubic),
           ),
         ),
       );
@@ -811,67 +821,77 @@ class _QuickReplyChipsState extends State<QuickReplyChips>
           final reply = entry.value;
 
           return Padding(
-            padding: EdgeInsets.only(right: index == widget.replies.length - 1 ? 0 : 8.0),
+            padding: EdgeInsets.only(
+              right: index == widget.replies.length - 1 ? 0 : 8.0,
+            ),
             child: AnimatedBuilder(
-            animation: _slideAnimations[index],
-            builder: (context, child) {
-              return Transform.translate(
-                offset: Offset(0, 10 * (1 - _slideAnimations[index].value)),
-                child: Opacity(
-                  opacity: _slideAnimations[index].value,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: () {
-                        HapticGate.run(HapticFeedback.selectionClick);
-                        widget.onReplyTap(reply);
-                      },
-                      borderRadius: BorderRadius.circular(20),
-                      splashColor:
-                          theme.colorScheme.primary.withValues(alpha: 0.2),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 10,
+              animation: _slideAnimations[index],
+              builder: (context, child) {
+                return Transform.translate(
+                  offset: Offset(0, 10 * (1 - _slideAnimations[index].value)),
+                  child: Opacity(
+                    opacity: _slideAnimations[index].value,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () {
+                          HapticGate.run(HapticFeedback.selectionClick);
+                          widget.onReplyTap(reply);
+                        },
+                        borderRadius: BorderRadius.circular(20),
+                        splashColor: theme.colorScheme.primary.withValues(
+                          alpha: 0.2,
                         ),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              theme.colorScheme.primary.withValues(alpha: 0.18),
-                              theme.colorScheme.primary.withValues(alpha: 0.06),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                theme.colorScheme.primary.withValues(
+                                  alpha: 0.18,
+                                ),
+                                theme.colorScheme.primary.withValues(
+                                  alpha: 0.06,
+                                ),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: theme.colorScheme.primary.withValues(
+                                alpha: 0.35,
+                              ),
+                              width: 1.2,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: theme.colorScheme.primary.withValues(
+                                  alpha: 0.08,
+                                ),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
                             ],
                           ),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: theme.colorScheme.primary
-                                .withValues(alpha: 0.35),
-                            width: 1.2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: theme.colorScheme.primary
-                                  .withValues(alpha: 0.08),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
+                          child: Text(
+                            reply,
+                            style: GoogleFonts.outfit(
+                              color: theme.colorScheme.onSurface,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.2,
                             ),
-                          ],
-                        ),
-                        child: Text(
-                          reply,
-                          style: GoogleFonts.outfit(
-                            color: theme.colorScheme.onSurface,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.2,
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              );
-            },
-          ));
+                );
+              },
+            ),
+          );
         }).toList(),
       ),
     );
@@ -891,7 +911,8 @@ class _InlineAudioPlayer extends StatefulWidget {
   State<_InlineAudioPlayer> createState() => _InlineAudioPlayerState();
 }
 
-class _InlineAudioPlayerState extends State<_InlineAudioPlayer> with AutomaticKeepAliveClientMixin {
+class _InlineAudioPlayerState extends State<_InlineAudioPlayer>
+    with AutomaticKeepAliveClientMixin {
   // TODO: Ensure AnimationControllers are disposed
 
   // L1: Shared player to prevent MediaPlayer instance limits on Android
@@ -912,30 +933,38 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> with AutomaticKe
   @override
   void initState() {
     super.initState();
-    _subscriptions.add(_sharedPlayer.onPlayerStateChanged.listen((s) { 
-      if (mounted && _isActive) {
-        setState(() {
-          _state = s;
-          updateKeepAlive();
-        }); 
-      } else if (mounted && _state != PlayerState.stopped) {
-        setState(() {
-          _state = PlayerState.stopped;
-          updateKeepAlive();
-        });
-      }
-    }));
-    _subscriptions.add(_sharedPlayer.onPositionChanged.listen((p) { 
-      if (mounted && _isActive) setState(() => _pos = p); 
-    }));
-    _subscriptions.add(_sharedPlayer.onDurationChanged.listen((d) { 
-      if (mounted && _isActive) setState(() => _total = d); 
-    }));
+    _subscriptions.add(
+      _sharedPlayer.onPlayerStateChanged.listen((s) {
+        if (mounted && _isActive) {
+          setState(() {
+            _state = s;
+            updateKeepAlive();
+          });
+        } else if (mounted && _state != PlayerState.stopped) {
+          setState(() {
+            _state = PlayerState.stopped;
+            updateKeepAlive();
+          });
+        }
+      }),
+    );
+    _subscriptions.add(
+      _sharedPlayer.onPositionChanged.listen((p) {
+        if (mounted && _isActive) setState(() => _pos = p);
+      }),
+    );
+    _subscriptions.add(
+      _sharedPlayer.onDurationChanged.listen((d) {
+        if (mounted && _isActive) setState(() => _total = d);
+      }),
+    );
   }
 
   @override
   void dispose() {
-    for (final sub in _subscriptions) { sub.cancel(); }
+    for (final sub in _subscriptions) {
+      sub.cancel();
+    }
     _subscriptions.clear();
     // Do NOT dispose _sharedPlayer, just stop if this bubble was playing
     if (_isActive) {
@@ -950,7 +979,7 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> with AutomaticKe
       : UrlSource(widget.url);
 
   String _fmt(Duration d) =>
-      '${d.inMinutes.remainder(60).toString().padLeft(2,'0')}:${d.inSeconds.remainder(60).toString().padLeft(2,'0')}';
+      '${d.inMinutes.remainder(60).toString().padLeft(2, '0')}:${d.inSeconds.remainder(60).toString().padLeft(2, '0')}';
 
   Future<void> _download() async {
     if (_downloading) return;
@@ -966,14 +995,21 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> with AutomaticKe
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Saved to ${file.path}'), backgroundColor: Colors.green.shade700),
+          SnackBar(
+            content: Text('Saved to ${file.path}'),
+            backgroundColor: Colors.green.shade700,
+          ),
         );
       }
     } catch (e, st) {
       AppLogger.warn('AudioDownload', 'Failed: $e', e, st);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Download failed: $e'), backgroundColor: Colors.red.shade700),
-      );
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Download failed: $e'),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
     } finally {
       if (mounted) setState(() => _downloading = false);
     }
@@ -989,102 +1025,155 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> with AutomaticKe
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         // #193: use theme tokens instead of hardcoded purple
-        gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.secondary]),
+        gradient: LinearGradient(
+          colors: [theme.colorScheme.primary, theme.colorScheme.secondary],
+        ),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Column(children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const Icon(Icons.music_note_rounded, color: Colors.amberAccent, size: 18),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(AppLocalizations.of(context).generatedMusic,
-                  style: (Theme.of(context).textTheme.labelMedium ?? const TextStyle()).copyWith(
-                    color: theme.colorScheme.onPrimary.withValues(alpha: 0.85),
-                    fontSize: Theme.of(context).textTheme.labelMedium?.fontSize ?? 12,
-                  )),
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.music_note_rounded,
+                color: Colors.amberAccent,
+                size: 18,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context).generatedMusic,
+                  style:
+                      (Theme.of(context).textTheme.labelMedium ??
+                              const TextStyle())
+                          .copyWith(
+                            color: theme.colorScheme.onPrimary.withValues(
+                              alpha: 0.85,
+                            ),
+                            fontSize:
+                                Theme.of(
+                                  context,
+                                ).textTheme.labelMedium?.fontSize ??
+                                12,
+                          ),
+                ),
+              ),
+              IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                icon: _downloading
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.amberAccent,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.download_rounded,
+                        color: Colors.amberAccent,
+                        size: 20,
+                      ),
+                onPressed: () {
+                  O2Haptics.light(); // L19: save-to-disk is a destructive-free but
+                  _download(); // still physical action — give it feedback.
+                },
+              ),
+            ],
+          ),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 2,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
+              activeTrackColor: Colors.amberAccent,
+              inactiveTrackColor: Colors.white24,
+              thumbColor: Colors.amberAccent,
+              overlayShape: SliderComponentShape.noOverlay,
             ),
-            IconButton(
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-              icon: _downloading
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.amberAccent))
-                  : const Icon(Icons.download_rounded,
-                      color: Colors.amberAccent, size: 20),
-              onPressed: () {
-                O2Haptics.light(); // L19: save-to-disk is a destructive-free but
-                _download();      // still physical action — give it feedback.
+            child: Slider(
+              value: _total.inSeconds > 0
+                  ? _pos.inSeconds.toDouble().clamp(
+                      0,
+                      _total.inSeconds.toDouble(),
+                    )
+                  : 0,
+              max: _total.inSeconds > 0 ? _total.inSeconds.toDouble() : 1,
+              onChanged: (v) {
+                if (_isActive) _sharedPlayer.seek(Duration(seconds: v.round()));
               },
             ),
-          ],
-        ),
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            trackHeight: 2,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
-            activeTrackColor: Colors.amberAccent,
-            inactiveTrackColor: Colors.white24,
-            thumbColor: Colors.amberAccent,
-            overlayShape: SliderComponentShape.noOverlay,
           ),
-          child: Slider(
-            value: _total.inSeconds > 0
-                ? _pos.inSeconds.toDouble().clamp(0, _total.inSeconds.toDouble())
-                : 0,
-            max: _total.inSeconds > 0 ? _total.inSeconds.toDouble() : 1,
-            onChanged: (v) {
-              if (_isActive) _sharedPlayer.seek(Duration(seconds: v.round()));
-            },
-          ),
-        ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(_fmt(_pos),
-                style: (Theme.of(context).textTheme.labelSmall ?? const TextStyle()).copyWith(
-                  color: theme.colorScheme.onPrimary.withValues(alpha: 0.6),
-                  fontSize: Theme.of(context).textTheme.labelSmall?.fontSize ?? 10,
-                )),
-            Semantics(
-              label: isPlaying ? 'Pause audio' : 'Play audio',
-              button: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () async {
-                  if (isPlaying) {
-                    await _sharedPlayer.pause();
-                  } else {
-                    _currentUrl = widget.url;
-                    await _sharedPlayer.play(_src);
-                  }
-                },
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    isPlaying
-                        ? Icons.pause_circle_filled_rounded
-                        : Icons.play_circle_filled_rounded,
-                    color: Colors.amberAccent,
-                    size: 36,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                _fmt(_pos),
+                style:
+                    (Theme.of(context).textTheme.labelSmall ??
+                            const TextStyle())
+                        .copyWith(
+                          color: theme.colorScheme.onPrimary.withValues(
+                            alpha: 0.6,
+                          ),
+                          fontSize:
+                              Theme.of(
+                                context,
+                              ).textTheme.labelSmall?.fontSize ??
+                              10,
+                        ),
+              ),
+              Semantics(
+                label: isPlaying ? 'Pause audio' : 'Play audio',
+                button: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () async {
+                    if (isPlaying) {
+                      await _sharedPlayer.pause();
+                    } else {
+                      _currentUrl = widget.url;
+                      await _sharedPlayer.play(_src);
+                    }
+                  },
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      isPlaying
+                          ? Icons.pause_circle_filled_rounded
+                          : Icons.play_circle_filled_rounded,
+                      color: Colors.amberAccent,
+                      size: 36,
+                    ),
                   ),
                 ),
               ),
-            ),
-            Text(_fmt(_total),
-                style: (Theme.of(context).textTheme.labelSmall ?? const TextStyle()).copyWith(
-                  color: theme.colorScheme.onPrimary.withValues(alpha: 0.6),
-                  fontSize: Theme.of(context).textTheme.labelSmall?.fontSize ?? 10,
-                )),
-          ],
-        ),
-      ]),
+              Text(
+                _fmt(_total),
+                style:
+                    (Theme.of(context).textTheme.labelSmall ??
+                            const TextStyle())
+                        .copyWith(
+                          color: theme.colorScheme.onPrimary.withValues(
+                            alpha: 0.6,
+                          ),
+                          fontSize:
+                              Theme.of(
+                                context,
+                              ).textTheme.labelSmall?.fontSize ??
+                              10,
+                        ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1122,14 +1211,24 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
           : VideoPlayerController.networkUrl(Uri.parse(widget.url));
       await ctrl.initialize();
       ctrl.setLooping(true);
-      if (mounted) setState(() { _ctrl = ctrl; _initialized = true; });
+      if (mounted)
+        setState(() {
+          _ctrl = ctrl;
+          _initialized = true;
+        });
     } catch (e, st) {
-      if (mounted) setState(() { _initialized = false; });
+      if (mounted)
+        setState(() {
+          _initialized = false;
+        });
     }
   }
 
   @override
-  void dispose() { _ctrl?.dispose(); super.dispose(); }
+  void dispose() {
+    _ctrl?.dispose();
+    super.dispose();
+  }
 
   Future<void> _download() async {
     if (_downloading) return;
@@ -1144,14 +1243,21 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Saved to ${file.path}'), backgroundColor: Colors.green.shade700),
+          SnackBar(
+            content: Text('Saved to ${file.path}'),
+            backgroundColor: Colors.green.shade700,
+          ),
         );
       }
     } catch (e, st) {
       AppLogger.warn('VideoDownload', 'Failed: $e', e, st);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Download failed: $e'), backgroundColor: Colors.red.shade700),
-      );
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Download failed: $e'),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
     } finally {
       if (mounted) setState(() => _downloading = false);
     }
@@ -1163,67 +1269,104 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
     final tokens = context.appTokens;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: tokens.panel),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: tokens.panel,
+      ),
       clipBehavior: Clip.hardEdge,
-      child: Column(children: [
-        if (!_initialized)
-          const SizedBox(height: 120, child: Center(child: CircularProgressIndicator(color: Colors.deepPurpleAccent)))
-        else
-          AspectRatio(
-            aspectRatio: _ctrl!.value.aspectRatio,
-            child: VideoPlayer(_ctrl!),
-          ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const Icon(Icons.videocam_rounded,
-                  color: Colors.deepPurpleAccent, size: 16),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text('Generated Video',
-                    style: (Theme.of(context).textTheme.labelSmall ?? const TextStyle()).copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                      fontSize: Theme.of(context).textTheme.labelSmall?.fontSize ?? 11,
-                    )),
+      child: Column(
+        children: [
+          if (!_initialized)
+            const SizedBox(
+              height: 120,
+              child: Center(
+                child: CircularProgressIndicator(
+                  color: Colors.deepPurpleAccent,
+                ),
               ),
-              if (_initialized)
+            )
+          else
+            AspectRatio(
+              aspectRatio: _ctrl!.value.aspectRatio,
+              child: VideoPlayer(_ctrl!),
+            ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.videocam_rounded,
+                  color: Colors.deepPurpleAccent,
+                  size: 16,
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    'Generated Video',
+                    style:
+                        (Theme.of(context).textTheme.labelSmall ??
+                                const TextStyle())
+                            .copyWith(
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.7,
+                              ),
+                              fontSize:
+                                  Theme.of(
+                                    context,
+                                  ).textTheme.labelSmall?.fontSize ??
+                                  11,
+                            ),
+                  ),
+                ),
+                if (_initialized)
+                  IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 36,
+                      minHeight: 36,
+                    ),
+                    icon: Icon(
+                      _ctrl!.value.isPlaying
+                          ? Icons.pause_rounded
+                          : Icons.play_arrow_rounded,
+                      color: Colors.deepPurpleAccent,
+                      size: 22,
+                    ),
+                    onPressed: () => setState(() {
+                      _ctrl!.value.isPlaying ? _ctrl!.pause() : _ctrl!.play();
+                    }),
+                  ),
                 IconButton(
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                  icon: Icon(
-                    _ctrl!.value.isPlaying
-                        ? Icons.pause_rounded
-                        : Icons.play_arrow_rounded,
-                    color: Colors.deepPurpleAccent,
-                    size: 22,
+                  constraints: const BoxConstraints(
+                    minWidth: 36,
+                    minHeight: 36,
                   ),
-                  onPressed: () => setState(() {
-                    _ctrl!.value.isPlaying ? _ctrl!.pause() : _ctrl!.play();
-                  }),
-                ),
-              IconButton(
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                icon: _downloading
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
+                  icon: _downloading
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.deepPurpleAccent))
-                    : const Icon(Icons.download_rounded,
-                        color: Colors.deepPurpleAccent, size: 20),
-                onPressed: () {
-                  O2Haptics.light(); // L19 — same as the audio download above.
-                  _download();
-                },
-              ),
-            ],
+                            color: Colors.deepPurpleAccent,
+                          ),
+                        )
+                      : const Icon(
+                          Icons.download_rounded,
+                          color: Colors.deepPurpleAccent,
+                          size: 20,
+                        ),
+                  onPressed: () {
+                    O2Haptics.light(); // L19 — same as the audio download above.
+                    _download();
+                  },
+                ),
+              ],
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }

@@ -47,18 +47,24 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
     ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic));
 
     // Subscribe to connectivity stream — no polling, no DNS queries
-    _connectivitySub = Connectivity()
-        .onConnectivityChanged
-        .listen((List<ConnectivityResult> results) {
+    _connectivitySub = Connectivity().onConnectivityChanged.listen((
+      List<ConnectivityResult> results,
+    ) {
       final online = results.any((r) => r != ConnectivityResult.none);
       _setOffline(!online);
     });
 
     // Check initial state once
-    Connectivity().checkConnectivity().then((results) {
-      final online = results.any((r) => r != ConnectivityResult.none);
-      _setOffline(!online);
-    }).catchError((e, st) => AppLogger.warn('ConnectivityBanner', 'CatchError: $e', e, st));
+    Connectivity()
+        .checkConnectivity()
+        .then((results) {
+          final online = results.any((r) => r != ConnectivityResult.none);
+          _setOffline(!online);
+        })
+        .catchError(
+          (e, st) =>
+              AppLogger.warn('ConnectivityBanner', 'CatchError: $e', e, st),
+        );
   }
 
   void _setOffline(bool offline) {
@@ -106,7 +112,10 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
               bottom: false,
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   color: _isOffline
@@ -129,9 +138,7 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
                 child: Row(
                   children: [
                     Icon(
-                      _isOffline
-                          ? Icons.wifi_off_rounded
-                          : Icons.wifi_rounded,
+                      _isOffline ? Icons.wifi_off_rounded : Icons.wifi_rounded,
                       color: _isOffline ? colors.error : colors.secondary,
                       size: 18,
                     ),
@@ -153,10 +160,13 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
                     ),
                     if (_isOffline)
                       GestureDetector(
-                        onTap: () => Connectivity().checkConnectivity().then((results) {
-                          final online = results.any((r) => r != ConnectivityResult.none);
-                          _setOffline(!online);
-                        }),
+                        onTap: () =>
+                            Connectivity().checkConnectivity().then((results) {
+                              final online = results.any(
+                                (r) => r != ConnectivityResult.none,
+                              );
+                              _setOffline(!online);
+                            }),
                         child: Semantics(
                           label: 'Retry connection',
                           child: Icon(

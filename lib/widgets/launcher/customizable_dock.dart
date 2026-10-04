@@ -21,11 +21,7 @@ class CustomizableDock extends StatefulWidget {
   final VoidCallback? onVoiceActivate;
   final VoidCallback? onOpenChat;
 
-  const CustomizableDock({
-    super.key,
-    this.onVoiceActivate,
-    this.onOpenChat,
-  });
+  const CustomizableDock({super.key, this.onVoiceActivate, this.onOpenChat});
 
   @override
   State<CustomizableDock> createState() => _CustomizableDockState();
@@ -35,7 +31,7 @@ class _CustomizableDockState extends State<CustomizableDock>
     with TickerProviderStateMixin {
   List<DockItem> _dockItems = [];
   bool _isEditing = false;
-  
+
   late AnimationController _pulseController;
 
   @override
@@ -59,11 +55,15 @@ class _CustomizableDockState extends State<CustomizableDock>
   }
 
   Future<void> _loadDockItems() async {
-    final savedJson = await LauncherMemoryService.instance.getPreference('dock_items');
+    final savedJson = await LauncherMemoryService.instance.getPreference(
+      'dock_items',
+    );
     if (savedJson != null && savedJson.isNotEmpty) {
       try {
         final decoded = jsonDecode(savedJson) as List;
-        final items = decoded.map((e) => DockItem.fromMap(Map<String, dynamic>.from(e))).toList();
+        final items = decoded
+            .map((e) => DockItem.fromMap(Map<String, dynamic>.from(e)))
+            .toList();
         if (mounted) {
           setState(() {
             _dockItems = items;
@@ -74,7 +74,7 @@ class _CustomizableDockState extends State<CustomizableDock>
         // Fall through to defaults
       }
     }
-    
+
     if (mounted) {
       setState(() {
         _dockItems = _getDefaultDockItems();
@@ -138,8 +138,6 @@ class _CustomizableDockState extends State<CustomizableDock>
     HapticGate.run(HapticFeedback.mediumImpact);
   }
 
-
-
   Future<void> _showAppPicker() async {
     HapticGate.run(HapticFeedback.lightImpact);
     final app = await showModalBottomSheet<InstalledApp>(
@@ -150,13 +148,15 @@ class _CustomizableDockState extends State<CustomizableDock>
     );
     if (app == null) return;
     setState(() {
-      _dockItems.add(DockItem(
-        id: app.packageName,
-        iconName: 'android_rounded',
-        label: app.name,
-        color: LauncherColors.secondary,
-        packageName: app.packageName,
-      ));
+      _dockItems.add(
+        DockItem(
+          id: app.packageName,
+          iconName: 'android_rounded',
+          label: app.name,
+          color: LauncherColors.secondary,
+          packageName: app.packageName,
+        ),
+      );
     });
     await _saveDockItems();
     HapticGate.run(HapticFeedback.mediumImpact);
@@ -172,8 +172,7 @@ class _CustomizableDockState extends State<CustomizableDock>
     final pkg = item.packageName;
     if (pkg == null || pkg.isEmpty) return;
     HapticGate.run(HapticFeedback.lightImpact);
-    // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openApp(pkg);
+    AndroidBridge.instance.openApp(pkg);
   }
 
   @override
@@ -207,7 +206,10 @@ AndroidBridge.instance.openApp(pkg);
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
@@ -283,9 +285,7 @@ AndroidBridge.instance.openApp(pkg);
                       ],
                     )
                   : null,
-              color: _isEditing
-                  ? null
-                  : Colors.white.withValues(alpha: 0.08),
+              color: _isEditing ? null : Colors.white.withValues(alpha: 0.08),
               shape: BoxShape.circle,
               border: Border.all(
                 color: _isEditing
@@ -339,7 +339,9 @@ AndroidBridge.instance.openApp(pkg);
                     color: LauncherColors.red,
                     shape: BoxShape.circle,
                     border: Border.all(
-                        color: LauncherColors.darkSurface, width: 1.5),
+                      color: LauncherColors.darkSurface,
+                      width: 1.5,
+                    ),
                   ),
                   child: const Icon(Icons.close, color: Colors.white, size: 12),
                 ),
@@ -397,8 +399,7 @@ class _DockItemPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasApp =
-        item.packageName != null && item.packageName!.isNotEmpty;
+    final hasApp = item.packageName != null && item.packageName!.isNotEmpty;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -448,11 +449,7 @@ class _DockItemPreview extends StatelessWidget {
                 ),
               ],
             ),
-            child: Icon(
-              item.icon,
-              color: item.color,
-              size: 22,
-            ),
+            child: Icon(item.icon, color: item.color, size: 22),
           ),
         const SizedBox(height: 4),
         Text(
@@ -498,10 +495,8 @@ class _AppPickerSheetState extends State<_AppPickerSheet> {
   }
 
   Future<void> _load() async {
-    final apps = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getInstalledApps();
-    apps.sort(
-        (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    final apps = await AndroidBridge.instance.getInstalledApps();
+    apps.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     if (!mounted) return;
     setState(() {
       _all = apps;
@@ -515,9 +510,7 @@ AndroidBridge.instance.getInstalledApps();
     setState(() {
       _filtered = query.isEmpty
           ? _all
-          : _all
-              .where((a) => a.name.toLowerCase().contains(query))
-              .toList();
+          : _all.where((a) => a.name.toLowerCase().contains(query)).toList();
     });
   }
 
@@ -531,10 +524,13 @@ AndroidBridge.instance.getInstalledApps();
         color: LauncherColors.darkSurface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-            color: LauncherColors.secondary.withValues(alpha: 0.25),
-            width: 0.5),
+          color: LauncherColors.secondary.withValues(alpha: 0.25),
+          width: 0.5,
+        ),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
             width: 36,
@@ -550,17 +546,19 @@ AndroidBridge.instance.getInstalledApps();
               Text(
                 'Add an app',
                 style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700),
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const Spacer(),
               if (!_loading)
                 Text(
                   '${_filtered.length}',
                   style: GoogleFonts.orbitron(
-                      color: Colors.white.withValues(alpha: 0.4),
-                      fontSize: 11),
+                    color: Colors.white.withValues(alpha: 0.4),
+                    fontSize: 11,
+                  ),
                 ),
             ],
           ),
@@ -574,9 +572,13 @@ AndroidBridge.instance.getInstalledApps();
               isDense: true,
               hintText: 'Search apps…',
               hintStyle: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.3)),
-              prefixIcon: Icon(Icons.search_rounded,
-                  color: Colors.white.withValues(alpha: 0.4), size: 20),
+                color: Colors.white.withValues(alpha: 0.3),
+              ),
+              prefixIcon: Icon(
+                Icons.search_rounded,
+                color: Colors.white.withValues(alpha: 0.4),
+                size: 20,
+              ),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.05),
               border: OutlineInputBorder(
@@ -590,14 +592,18 @@ AndroidBridge.instance.getInstalledApps();
             child: _loading
                 ? const Center(
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: LauncherColors.secondary))
+                      strokeWidth: 2,
+                      color: LauncherColors.secondary,
+                    ),
+                  )
                 : ListView.builder(
                     itemCount: _filtered.length,
                     itemBuilder: (context, i) {
                       final app = _filtered[i];
                       return ListTile(
-                        contentPadding:
-                            const EdgeInsets.symmetric(horizontal: 4),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                        ),
                         leading: AppIcon(
                           packageName: app.packageName,
                           name: app.name,
@@ -607,8 +613,9 @@ AndroidBridge.instance.getInstalledApps();
                         title: Text(
                           app.name,
                           style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.9),
-                              fontSize: 14),
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontSize: 14,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -1067,18 +1074,18 @@ class DockItem {
   IconData get icon => _iconMap[iconName] ?? Icons.apps_rounded;
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'iconName': iconName,
-        'label': label,
-        'color': color.value,
-        'packageName': packageName,
-      };
+    'id': id,
+    'iconName': iconName,
+    'label': label,
+    'color': color.value,
+    'packageName': packageName,
+  };
 
   factory DockItem.fromMap(Map<String, dynamic> m) => DockItem(
-        id: m['id'] ?? '',
-        iconName: m['iconName'] ?? 'apps_rounded',
-        label: m['label'] ?? '',
-        color: Color(m['color'] ?? Colors.white.value),
-        packageName: m['packageName'],
-      );
+    id: m['id'] ?? '',
+    iconName: m['iconName'] ?? 'apps_rounded',
+    label: m['label'] ?? '',
+    color: Color(m['color'] ?? Colors.white.value),
+    packageName: m['packageName'],
+  );
 }

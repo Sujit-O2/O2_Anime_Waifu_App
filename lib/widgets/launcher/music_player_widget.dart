@@ -79,7 +79,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
   }
 
   void _onPlayStateChanged() {
-    final playing =MusicPlayerService.instance.isPlaying.value;
+    final playing = MusicPlayerService.instance.isPlaying.value;
     if (mounted) setState(() => _isPlaying = playing);
     final svc = MusicPlayerService.instance;
     final isRemote =
@@ -116,7 +116,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
   }
 
   void _onSongChanged() {
-    final song =MusicPlayerService.instance.currentSong.value;
+    final song = MusicPlayerService.instance.currentSong.value;
     if (mounted) {
       setState(() {
         _songTitle = song?.title ?? 'Media remote';
@@ -148,11 +148,9 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
     } else {
       final wasPlaying = _isPlaying;
       if (wasPlaying) {
-        await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.mediaPause();
+        await AndroidBridge.instance.mediaPause();
       } else {
-        await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.mediaPlay();
+        await AndroidBridge.instance.mediaPlay();
       }
       if (mounted) {
         setState(() => _isPlaying = !wasPlaying);
@@ -167,8 +165,7 @@ AndroidBridge.instance.mediaPlay();
 
   Future<void> _next() async {
     HapticGate.run(HapticFeedback.lightImpact);
-    await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.mediaNext();
+    await AndroidBridge.instance.mediaNext();
     if (MusicPlayerService.instance.currentSong.value == null) {
       setState(() => _remoteElapsed = Duration.zero);
       if (_isPlaying) _startRemoteTicker();
@@ -177,8 +174,7 @@ AndroidBridge.instance.mediaNext();
 
   Future<void> _prev() async {
     HapticGate.run(HapticFeedback.lightImpact);
-    await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.mediaPrevious();
+    await AndroidBridge.instance.mediaPrevious();
     if (MusicPlayerService.instance.currentSong.value == null) {
       setState(() => _remoteElapsed = Duration.zero);
       if (_isPlaying) _startRemoteTicker();
@@ -210,7 +206,9 @@ AndroidBridge.instance.mediaPrevious();
                     end: Alignment.bottomRight,
                     colors: [LauncherColors.accent, LauncherColors.secondary],
                   ),
-                  borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusMedium),
+                  borderRadius: BorderRadius.circular(
+                    LauncherWidgetSpacing.radiusMedium,
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: LauncherColors.accent.withValues(alpha: 0.2),
@@ -311,34 +309,37 @@ AndroidBridge.instance.mediaPrevious();
             ),
           ),
           const SizedBox(height: LauncherWidgetSpacing.tiny),
-          Builder(builder: (context) {
-            final svc = MusicPlayerService.instance;
-            final isRemote =
-                svc.currentSong.value == null || svc.duration.value == Duration.zero;
-            final displayPos = isRemote ? _remoteElapsed : svc.position.value;
-            final displayDur = isRemote ? null : svc.duration.value;
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  _formatDuration(displayPos),
-                  style: GoogleFonts.orbitron(
-                    color: Colors.white.withValues(alpha: 0.45),
-                    fontSize: LauncherWidgetSpacing.fontTiny,
-                    fontWeight: FontWeight.w500,
+          Builder(
+            builder: (context) {
+              final svc = MusicPlayerService.instance;
+              final isRemote =
+                  svc.currentSong.value == null ||
+                  svc.duration.value == Duration.zero;
+              final displayPos = isRemote ? _remoteElapsed : svc.position.value;
+              final displayDur = isRemote ? null : svc.duration.value;
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    _formatDuration(displayPos),
+                    style: GoogleFonts.orbitron(
+                      color: Colors.white.withValues(alpha: 0.45),
+                      fontSize: LauncherWidgetSpacing.fontTiny,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-                Text(
-                  displayDur == null ? '--:--' : _formatDuration(displayDur),
-                  style: GoogleFonts.orbitron(
-                    color: Colors.white.withValues(alpha: 0.3),
-                    fontSize: LauncherWidgetSpacing.fontTiny,
-                    fontWeight: FontWeight.w500,
+                  Text(
+                    displayDur == null ? '--:--' : _formatDuration(displayDur),
+                    style: GoogleFonts.orbitron(
+                      color: Colors.white.withValues(alpha: 0.3),
+                      fontSize: LauncherWidgetSpacing.fontTiny,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-              ],
-            );
-          }),
+                ],
+              );
+            },
+          ),
         ],
       ),
     );

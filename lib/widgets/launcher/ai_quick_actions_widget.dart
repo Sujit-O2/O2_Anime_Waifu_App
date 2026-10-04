@@ -212,7 +212,9 @@ class _ActionChip extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusXLarge),
+          borderRadius: BorderRadius.circular(
+            LauncherWidgetSpacing.radiusXLarge,
+          ),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.06),
             width: 0.5,
@@ -221,7 +223,11 @@ class _ActionChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: LauncherWidgetSpacing.iconMedium, color: LauncherColors.accent),
+            Icon(
+              icon,
+              size: LauncherWidgetSpacing.iconMedium,
+              color: LauncherColors.accent,
+            ),
             const SizedBox(width: LauncherWidgetSpacing.small),
             Flexible(
               child: Text(

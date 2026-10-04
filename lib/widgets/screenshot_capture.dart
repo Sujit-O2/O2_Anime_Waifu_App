@@ -24,10 +24,7 @@ class ScreenshotCapture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      key: captureKey,
-      child: child,
-    );
+    return RepaintBoundary(key: captureKey, child: child);
   }
 
   /// Capture the widget as an image and share it.
@@ -46,10 +43,9 @@ class ScreenshotCapture extends StatelessWidget {
       final file = File('${dir.path}/$filename.png');
       await file.writeAsBytes(pngBytes);
 
-      await Share.shareXFiles(
-        [XFile(file.path)],
-        text: 'Check out this anime! 🌸 — Shared from Anime Waifu',
-      );
+      await Share.shareXFiles([
+        XFile(file.path),
+      ], text: 'Check out this anime! 🌸 — Shared from Anime Waifu');
     } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Screenshot capture failed: $e');
     }
@@ -91,13 +87,15 @@ class ScreenshotButton extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-                colors: [Colors.deepPurple, tokens.glowColor]),
+              colors: [Colors.deepPurple, tokens.glowColor],
+            ),
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                  color: Colors.deepPurple.withValues(alpha: 0.5),
-                  blurRadius: 12,
-                  spreadRadius: 2),
+                color: Colors.deepPurple.withValues(alpha: 0.5),
+                blurRadius: 12,
+                spreadRadius: 2,
+              ),
             ],
           ),
           child: const Icon(Icons.camera_alt, color: Colors.white, size: 22),

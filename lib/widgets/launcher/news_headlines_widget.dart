@@ -77,7 +77,7 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
         url: m['url'] as String? ?? '',
         publishedAt:
             DateTime.tryParse(m['publishedAt'] as String? ?? '')?.toLocal() ??
-                DateTime.now(),
+            DateTime.now(),
       );
     }).toList();
 
@@ -103,10 +103,7 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [
-          LauncherColors.secondary,
-          Color(0xFF7C3AED),
-        ],
+        colors: [LauncherColors.secondary, Color(0xFF7C3AED)],
       ),
       accentColor: GlassAccents.purple,
       child: Column(
@@ -161,7 +158,9 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
           ),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.1 + (i / 10)),
-            borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusTiny),
+            borderRadius: BorderRadius.circular(
+              LauncherWidgetSpacing.radiusTiny,
+            ),
           ),
         );
       }),
@@ -208,9 +207,7 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
           ),
         );
       },
-      child: Column(
-        children: _headlines.map(_buildHeadlineItem).toList(),
-      ),
+      child: Column(children: _headlines.map(_buildHeadlineItem).toList()),
     );
   }
 
@@ -226,7 +223,9 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
         padding: const EdgeInsets.all(LauncherWidgetSpacing.small + 2),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusMedium),
+          borderRadius: BorderRadius.circular(
+            LauncherWidgetSpacing.radiusMedium,
+          ),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.12),
             width: 0.5,
@@ -239,7 +238,9 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
             Container(
               width: LauncherWidgetSpacing.tiny + 2,
               height: LauncherWidgetSpacing.tiny + 2,
-              margin: const EdgeInsets.only(top: LauncherWidgetSpacing.tiny + 1),
+              margin: const EdgeInsets.only(
+                top: LauncherWidgetSpacing.tiny + 1,
+              ),
               decoration: const BoxDecoration(
                 color: LauncherColors.accent,
                 shape: BoxShape.circle,

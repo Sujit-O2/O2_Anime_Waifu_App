@@ -55,11 +55,7 @@ class PremiumLoadingIndicator extends StatelessWidget {
   final String? message;
   final double size;
 
-  const PremiumLoadingIndicator({
-    super.key,
-    this.message,
-    this.size = 40,
-  });
+  const PremiumLoadingIndicator({super.key, this.message, this.size = 40});
 
   @override
   Widget build(BuildContext context) {
@@ -136,11 +132,7 @@ class PremiumErrorScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  child: Icon(
-                    icon,
-                    size: 48,
-                    color: theme.colorScheme.error,
-                  ),
+                  child: Icon(icon, size: 48, color: theme.colorScheme.error),
                 ),
                 const SizedBox(height: 32),
                 Text(
@@ -184,11 +176,7 @@ class PremiumErrorWidget extends StatelessWidget {
   final String message;
   final VoidCallback? onRetry;
 
-  const PremiumErrorWidget({
-    super.key,
-    required this.message,
-    this.onRetry,
-  });
+  const PremiumErrorWidget({super.key, required this.message, this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -210,10 +198,7 @@ class PremiumErrorWidget extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
-                color: tokens.textMuted,
-                fontSize: 14,
-              ),
+              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14),
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 16),

@@ -74,29 +74,24 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
     bool newState;
     switch (key) {
       case 'WiFi':
-        newState = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.toggleWifi();
+        newState = await AndroidBridge.instance.toggleWifi();
         break;
       case 'Bluetooth':
-        newState = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.toggleBluetooth();
+        newState = await AndroidBridge.instance.toggleBluetooth();
         break;
       case 'Flashlight':
-        newState = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.toggleFlashlight();
+        newState = await AndroidBridge.instance.toggleFlashlight();
         break;
       case 'Airplane':
         try {
-          newState = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.toggleAirplaneMode();
+          newState = await AndroidBridge.instance.toggleAirplaneMode();
         } catch (_, st) {
           newState = !current;
         }
         break;
       case 'DND':
         try {
-          await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.toggleDnd();
+          await AndroidBridge.instance.toggleDnd();
           newState = !current;
         } catch (_, st) {
           newState = !current;
@@ -215,7 +210,9 @@ class _ToggleTile extends StatelessWidget {
           color: isOn
               ? LauncherColors.cyan.withValues(alpha: 0.12)
               : Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
+          borderRadius: BorderRadius.circular(
+            LauncherWidgetSpacing.radiusLarge,
+          ),
           border: Border.all(
             color: isOn
                 ? LauncherColors.cyan.withValues(alpha: 0.2)

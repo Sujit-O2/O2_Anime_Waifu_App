@@ -18,13 +18,15 @@ class DialogService {
     bool barrierDismissible = true,
   }) {
     final completer = Completer<T?>();
-    
-    _queue.add(_QueuedDialog(
-      context: context,
-      builder: builder,
-      barrierDismissible: barrierDismissible,
-      completer: completer,
-    ));
+
+    _queue.add(
+      _QueuedDialog(
+        context: context,
+        builder: builder,
+        barrierDismissible: barrierDismissible,
+        completer: completer,
+      ),
+    );
 
     _processQueue();
     return completer.future;

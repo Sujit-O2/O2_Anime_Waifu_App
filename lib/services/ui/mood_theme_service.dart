@@ -82,13 +82,11 @@ class MoodThemeService {
   }
 
   Future<void> _persistMood(WaifuMood mood) async {
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString('last_mood', mood.name);
+    await PrefsCache.instance.setString('last_mood', mood.name);
   }
 
   WaifuMood? getCachedMood() {
-    final moodName = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString('last_mood') ?? '';
+    final moodName = PrefsCache.instance.getString('last_mood') ?? '';
     return WaifuMood.values.where((m) => m.name == moodName).firstOrNull;
   }
 }

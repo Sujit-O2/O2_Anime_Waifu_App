@@ -92,9 +92,7 @@ class _OptimizedAnimatedBackgroundState
         ),
 
         // ── Ambient glow orbs ────────────────────────────────────────────
-        Positioned.fill(
-          child: _AmbientOrbs(themeMode: widget.themeMode),
-        ),
+        Positioned.fill(child: _AmbientOrbs(themeMode: widget.themeMode)),
 
         // ── Particle layer ───────────────────────────────────────────────
         if (widget.enableParticles && PerformanceConfig.enableParticles)
@@ -219,8 +217,12 @@ class _OrbPainter extends CustomPainter {
     );
   }
 
-  void _drawOrb(Canvas canvas,
-      {required Offset center, required double radius, required Color color}) {
+  void _drawOrb(
+    Canvas canvas, {
+    required Offset center,
+    required double radius,
+    required Color color,
+  }) {
     final paint = Paint()
       ..shader = RadialGradient(
         colors: [color, color.withValues(alpha: 0)],
@@ -299,9 +301,10 @@ class ParticlePainter extends CustomPainter {
           canvas.drawRRect(
             RRect.fromRectAndRadius(
               Rect.fromCenter(
-                  center: Offset(x, y),
-                  width: p.size * 2,
-                  height: p.size * 2),
+                center: Offset(x, y),
+                width: p.size * 2,
+                height: p.size * 2,
+              ),
               Radius.circular(p.size * 0.3),
             ),
             _paint,
@@ -317,17 +320,19 @@ class ParticlePainter extends CustomPainter {
           _drawStar(canvas, Offset(x, y), p.size);
 
         case ParticleType.sakura:
-          _paint.color = (accentColor ?? const Color(0xFFFFB7C5))
-              .withValues(alpha: p.opacity);
+          _paint.color = (accentColor ?? const Color(0xFFFFB7C5)).withValues(
+            alpha: p.opacity,
+          );
           _drawSakura(canvas, Offset(x, y), p.size);
 
         case ParticleType.embers:
-          _paint.color = (secondaryColor ?? const Color(0xFFFF6B35))
-              .withValues(alpha: p.opacity);
+          _paint.color = (secondaryColor ?? const Color(0xFFFF6B35)).withValues(
+            alpha: p.opacity,
+          );
           canvas.drawCircle(Offset(x, y), p.size, _paint);
-          _paint.color =
-              (secondaryColor ?? const Color(0xFFFF6B35))
-                  .withValues(alpha: p.opacity * 0.25);
+          _paint.color = (secondaryColor ?? const Color(0xFFFF6B35)).withValues(
+            alpha: p.opacity * 0.25,
+          );
           canvas.drawCircle(Offset(x, y), p.size * 2.2, _paint);
 
         case ParticleType.snow:
@@ -401,9 +406,17 @@ class ParticlePainter extends CustomPainter {
     final path = Path()
       ..moveTo(center.dx, center.dy - size)
       ..quadraticBezierTo(
-          center.dx + size, center.dy, center.dx, center.dy + size)
+        center.dx + size,
+        center.dy,
+        center.dx,
+        center.dy + size,
+      )
       ..quadraticBezierTo(
-          center.dx - size, center.dy, center.dx, center.dy - size);
+        center.dx - size,
+        center.dy,
+        center.dx,
+        center.dy - size,
+      );
     canvas.drawPath(path, _paint);
   }
 

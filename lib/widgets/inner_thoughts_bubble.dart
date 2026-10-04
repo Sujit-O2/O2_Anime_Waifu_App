@@ -35,7 +35,9 @@ class _InnerThoughtsBubbleState extends State<InnerThoughtsBubble>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 500));
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
     _fadeScale = CurvedAnimation(parent: _ctrl, curve: Curves.elasticOut);
     if (widget.visible) _ctrl.forward();
   }
@@ -71,8 +73,10 @@ class _InnerThoughtsBubbleState extends State<InnerThoughtsBubble>
                 // Thought bubble
                 Container(
                   constraints: const BoxConstraints(maxWidth: 260),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(18),
                     gradient: LinearGradient(
@@ -145,9 +149,10 @@ class _ThoughtDotsState extends State<ThoughtDotsIndicator>
   @override
   void initState() {
     super.initState();
-    _ctrl =
-        AnimationController(vsync: this, duration: const Duration(seconds: 2))
-          ..repeat();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat();
   }
 
   @override
@@ -172,8 +177,7 @@ class _ThoughtDotsState extends State<ThoughtDotsIndicator>
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color:
-                  tokens.tertiary.withValues(alpha: 0.4 + phase * 0.4),
+              color: tokens.tertiary.withValues(alpha: 0.4 + phase * 0.4),
             ),
           );
         }),
@@ -208,13 +212,14 @@ class _InnerThoughtsManagerState extends State<InnerThoughtsManager> {
 
   void showThought() {
     // #204: Guard against singleton not yet initialized
-    if (!// TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.isReady) {
-      AppLogger.debug('Auto', '[InnerThoughts] PersonalityEngine not ready — skipping thought generation');
+    if (!PersonalityEngine.instance.isReady) {
+      AppLogger.debug(
+        'Auto',
+        '[InnerThoughts] PersonalityEngine not ready — skipping thought generation',
+      );
       return;
     }
-    final mood = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood;
+    final mood = PersonalityEngine.instance.mood;
     final t = ProactiveAIService.generateInnerThought(mood);
     setState(() {
       _thought = t;

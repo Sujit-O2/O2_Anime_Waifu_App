@@ -24,8 +24,7 @@ class _SmartSearchWidgetState extends State<SmartSearchWidget> {
       return;
     }
     final lower = query.toLowerCase();
-    // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getInstalledApps().then((apps) {
+    AndroidBridge.instance.getInstalledApps().then((apps) {
       final installed = <String>[];
       for (final app in apps) {
         if (app.name.toLowerCase().contains(lower) ||
@@ -40,8 +39,7 @@ AndroidBridge.instance.getInstalledApps().then((apps) {
 
   void _openApp(String name) {
     HapticGate.run(HapticFeedback.lightImpact);
-    // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openApp(name);
+    AndroidBridge.instance.openApp(name);
   }
 
   @override
@@ -89,8 +87,12 @@ AndroidBridge.instance.openApp(name);
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.05),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusMedium),
-                borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                borderRadius: BorderRadius.circular(
+                  LauncherWidgetSpacing.radiusMedium,
+                ),
+                borderSide: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.1),
+                ),
               ),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: LauncherWidgetSpacing.medium,
@@ -158,7 +160,9 @@ AndroidBridge.instance.openApp(name);
         ),
         decoration: BoxDecoration(
           color: LauncherColors.cyan.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusSmall),
+          borderRadius: BorderRadius.circular(
+            LauncherWidgetSpacing.radiusSmall,
+          ),
           border: Border.all(
             color: LauncherColors.cyan.withValues(alpha: 0.3),
             width: 0.5,

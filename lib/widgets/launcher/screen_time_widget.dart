@@ -48,8 +48,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this);
     _controller = AnimationController(
       duration: const Duration(milliseconds: 1200),
       vsync: this,
@@ -72,7 +71,9 @@ WidgetsBinding.instance.addObserver(this);
   Future<void> _saveGoals() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-        'screen_time_goals', const JsonEncoder().convert(_goals));
+      'screen_time_goals',
+      const JsonEncoder().convert(_goals),
+    );
   }
 
   @override
@@ -82,8 +83,7 @@ WidgetsBinding.instance.addObserver(this);
 
   Future<void> _loadData() async {
     try {
-      final data = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getUsageStats();
+      final data = await AndroidBridge.instance.getUsageStats();
       if (!mounted) return;
       if (data.hasPermission || data.todayMs > 0 || data.apps.isNotEmpty) {
         setState(() {
@@ -111,8 +111,7 @@ AndroidBridge.instance.getUsageStats();
 
   @override
   void dispose() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
     super.dispose();
   }
@@ -162,10 +161,10 @@ WidgetsBinding.instance.removeObserver(this);
       child: _loading
           ? _buildLoading()
           : _bridgeFailed
-              ? _buildBridgeError()
-              : !_data.hasPermission
-                  ? _buildPermissionPrompt()
-                  : _buildContent(),
+          ? _buildBridgeError()
+          : !_data.hasPermission
+          ? _buildPermissionPrompt()
+          : _buildContent(),
     );
   }
 
@@ -198,9 +197,11 @@ WidgetsBinding.instance.removeObserver(this);
         _buildHeader(),
         const SizedBox(height: LauncherWidgetSpacing.large),
         Center(
-          child: Icon(Icons.cloud_off_rounded,
-              color: Colors.white.withValues(alpha: 0.35),
-              size: LauncherWidgetSpacing.iconContainerLarge),
+          child: Icon(
+            Icons.cloud_off_rounded,
+            color: Colors.white.withValues(alpha: 0.35),
+            size: LauncherWidgetSpacing.iconContainerLarge,
+          ),
         ),
         const SizedBox(height: LauncherWidgetSpacing.small),
         Center(
@@ -297,20 +298,17 @@ WidgetsBinding.instance.removeObserver(this);
           child: GestureDetector(
             onTap: () {
               HapticGate.run(HapticFeedback.lightImpact);
-              // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openUsageAccessSettings();
+              AndroidBridge.instance.openUsageAccessSettings();
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 18,
-                vertical: 9,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [Color(0xFFEC4899), LauncherColors.secondary],
                 ),
-                borderRadius:
-                    BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
+                borderRadius: BorderRadius.circular(
+                  LauncherWidgetSpacing.radiusLarge,
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: const Color(0xFFEC4899).withValues(alpha: 0.30),
@@ -370,8 +368,7 @@ AndroidBridge.instance.openUsageAccessSettings();
               crossAxisAlignment: CrossAxisAlignment.end,
               children: List.generate(7, (i) {
                 final isToday = i == 6;
-                final ratio =
-                    maxDaily > 0 ? _data.dailyMs[i] / maxDaily : 0.0;
+                final ratio = maxDaily > 0 ? _data.dailyMs[i] / maxDaily : 0.0;
                 final height = ratio * 50 * t;
                 return Column(
                   mainAxisSize: MainAxisSize.min,
@@ -397,8 +394,9 @@ AndroidBridge.instance.openUsageAccessSettings();
                         boxShadow: isToday
                             ? [
                                 BoxShadow(
-                                  color: const Color(0xFFEC4899)
-                                      .withValues(alpha: 0.30),
+                                  color: const Color(
+                                    0xFFEC4899,
+                                  ).withValues(alpha: 0.30),
                                   blurRadius: 6,
                                   spreadRadius: -2,
                                 ),
@@ -414,8 +412,7 @@ AndroidBridge.instance.openUsageAccessSettings();
                             ? const Color(0xFFEC4899).withValues(alpha: 0.80)
                             : Colors.white.withValues(alpha: 0.30),
                         fontSize: LauncherWidgetSpacing.fontTiny,
-                        fontWeight:
-                            isToday ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
                       ),
                     ),
                   ],
@@ -442,21 +439,18 @@ AndroidBridge.instance.openUsageAccessSettings();
             final idx = entry.key;
             final app = entry.value;
             final color = _appColors[idx % _appColors.length];
-            final fraction =
-                _data.todayMs > 0 ? app.ms / _data.todayMs : 0.0;
+            final fraction = _data.todayMs > 0 ? app.ms / _data.todayMs : 0.0;
             final goalMin = _goals[app.packageName];
-            final exceeded =
-                goalMin != null && app.ms > goalMin * 60000;
-            final nearLimit =
-                goalMin != null && app.ms > goalMin * 60000 * 0.8;
+            final exceeded = goalMin != null && app.ms > goalMin * 60000;
+            final nearLimit = goalMin != null && app.ms > goalMin * 60000 * 0.8;
 
             return GestureDetector(
               behavior: HitTestBehavior.translucent,
-              onTap: () =>
-                  _showGoalPicker(app.packageName, app.name, app.ms),
+              onTap: () => _showGoalPicker(app.packageName, app.name, app.ms),
               child: Padding(
                 padding: const EdgeInsets.only(
-                    bottom: LauncherWidgetSpacing.itemSpacing - 1),
+                  bottom: LauncherWidgetSpacing.itemSpacing - 1,
+                ),
                 child: Row(
                   children: [
                     SizedBox(
@@ -490,24 +484,22 @@ AndroidBridge.instance.openUsageAccessSettings();
                       ),
                     ),
                     if (goalMin != null) ...[
-                      const SizedBox(
-                          width: LauncherWidgetSpacing.tiny),
+                      const SizedBox(width: LauncherWidgetSpacing.tiny),
                       Icon(
                         exceeded
                             ? Icons.warning_amber_rounded
                             : nearLimit
-                                ? Icons.timer_rounded
-                                : Icons.flag_rounded,
+                            ? Icons.timer_rounded
+                            : Icons.flag_rounded,
                         size: LauncherWidgetSpacing.fontMedium,
                         color: exceeded
                             ? LauncherColors.red
                             : nearLimit
-                                ? LauncherColors.gold
-                                : Colors.white38,
+                            ? LauncherColors.gold
+                            : Colors.white38,
                       ),
                     ],
-                    const SizedBox(
-                        width: LauncherWidgetSpacing.small - 2),
+                    const SizedBox(width: LauncherWidgetSpacing.small - 2),
                     Container(
                       width: 44,
                       height: 4,
@@ -522,12 +514,9 @@ AndroidBridge.instance.openUsageAccessSettings();
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
+                                exceeded ? LauncherColors.red : color,
                                 exceeded
-                                    ? LauncherColors.red
-                                    : color,
-                                exceeded
-                                    ? LauncherColors.red
-                                        .withValues(alpha: 0.50)
+                                    ? LauncherColors.red.withValues(alpha: 0.50)
                                     : color.withValues(alpha: 0.50),
                               ],
                             ),
@@ -565,8 +554,9 @@ AndroidBridge.instance.openUsageAccessSettings();
                   setState(() => _expanded = !_expanded);
                 },
                 child: Padding(
-                  padding:
-                      const EdgeInsets.only(top: LauncherWidgetSpacing.tiny),
+                  padding: const EdgeInsets.only(
+                    top: LauncherWidgetSpacing.tiny,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -575,8 +565,9 @@ AndroidBridge.instance.openUsageAccessSettings();
                             ? 'Show less'
                             : 'Show all ${apps.length} apps',
                         style: GoogleFonts.outfit(
-                          color: const Color(0xFFEC4899)
-                              .withValues(alpha: 0.70),
+                          color: const Color(
+                            0xFFEC4899,
+                          ).withValues(alpha: 0.70),
                           fontSize: LauncherWidgetSpacing.fontSmall,
                           fontWeight: FontWeight.w600,
                         ),
@@ -585,8 +576,7 @@ AndroidBridge.instance.openUsageAccessSettings();
                         _expanded
                             ? Icons.keyboard_arrow_up_rounded
                             : Icons.keyboard_arrow_down_rounded,
-                        color: const Color(0xFFEC4899)
-                            .withValues(alpha: 0.70),
+                        color: const Color(0xFFEC4899).withValues(alpha: 0.70),
                         size: LauncherWidgetSpacing.iconMedium,
                       ),
                     ],
@@ -596,8 +586,7 @@ AndroidBridge.instance.openUsageAccessSettings();
             ),
 
           Padding(
-            padding:
-                const EdgeInsets.only(top: LauncherWidgetSpacing.small),
+            padding: const EdgeInsets.only(top: LauncherWidgetSpacing.small),
             child: Text(
               'Tap any app to set a daily time limit',
               style: GoogleFonts.outfit(
@@ -639,8 +628,7 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
   void initState() {
     super.initState();
     _value = widget.currentGoalMin.toDouble();
-    _controller =
-        TextEditingController(text: widget.currentGoalMin.toString());
+    _controller = TextEditingController(text: widget.currentGoalMin.toString());
   }
 
   @override
@@ -721,14 +709,20 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('5m',
-                  style: GoogleFonts.outfit(
-                      fontSize: LauncherWidgetSpacing.fontSmall,
-                      color: Colors.white38)),
-              Text('8h',
-                  style: GoogleFonts.outfit(
-                      fontSize: LauncherWidgetSpacing.fontSmall,
-                      color: Colors.white38)),
+              Text(
+                '5m',
+                style: GoogleFonts.outfit(
+                  fontSize: LauncherWidgetSpacing.fontSmall,
+                  color: Colors.white38,
+                ),
+              ),
+              Text(
+                '8h',
+                style: GoogleFonts.outfit(
+                  fontSize: LauncherWidgetSpacing.fontSmall,
+                  color: Colors.white38,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: LauncherWidgetSpacing.large),
@@ -739,12 +733,15 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
                   onTap: () => Navigator.pop(context),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        vertical: LauncherWidgetSpacing.medium),
+                      vertical: LauncherWidgetSpacing.medium,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(
-                          LauncherWidgetSpacing.radiusLarge),
+                        LauncherWidgetSpacing.radiusLarge,
+                      ),
                       border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.10)),
+                        color: Colors.white.withValues(alpha: 0.10),
+                      ),
                     ),
                     child: Center(
                       child: Text(
@@ -768,16 +765,15 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        vertical: LauncherWidgetSpacing.medium),
+                      vertical: LauncherWidgetSpacing.medium,
+                    ),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFFEC4899),
-                          LauncherColors.secondary
-                        ],
+                        colors: [Color(0xFFEC4899), LauncherColors.secondary],
                       ),
                       borderRadius: BorderRadius.circular(
-                          LauncherWidgetSpacing.radiusLarge),
+                        LauncherWidgetSpacing.radiusLarge,
+                      ),
                     ),
                     child: Center(
                       child: Text(

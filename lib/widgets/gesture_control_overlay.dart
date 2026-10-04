@@ -11,16 +11,29 @@ import 'package:anime_waifu/core/services/haptic_gate.dart';
 /// Wrap your MaterialApp's `builder` with this widget to enable app-wide shake detection.
 class GestureControlOverlay extends StatefulWidget {
   final Widget child;
-  const GestureControlOverlay({super.key, required this.child});
+  final VoidCallback? onSwipeLeft;
+  final VoidCallback? onSwipeRight;
+  final VoidCallback? onSwipeUp;
+  final VoidCallback? onSwipeDown;
+
+  const GestureControlOverlay({
+    super.key,
+    required this.child,
+    this.onSwipeLeft,
+    this.onSwipeRight,
+    this.onSwipeUp,
+    this.onSwipeDown,
+  });
 
   @override
   State<GestureControlOverlay> createState() => _GestureControlOverlayState();
 }
 
-class _GestureControlOverlayState extends State<GestureControlOverlay> with WidgetsBindingObserver {
+class _GestureControlOverlayState extends State<GestureControlOverlay>
+    with WidgetsBindingObserver {
   static const double _shakeThresholdGravity = 2.7;
   static const int _shakeTimeMs = 500;
-  
+
   StreamSubscription<dynamic>? _accelSub;
   int _lastShakeTime = 0;
   bool _showingFortune = false;
@@ -43,15 +56,13 @@ class _GestureControlOverlayState extends State<GestureControlOverlay> with Widg
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this);
     _initShakeDetection();
   }
 
   @override
   void dispose() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     _accelSub?.cancel();
     super.dispose();
   }
@@ -60,34 +71,42 @@ WidgetsBinding.instance.removeObserver(this);
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _accelSub?.resume();
-    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
       _accelSub?.pause(); // PAUSE SENSOR STREAM TO SAVE MASSIVE BATTERY
     }
   }
 
   void _initShakeDetection() {
     try {
-    _accelSub = accelerometerEventStream().listen((event) {
-      double gX = event.x / 9.80665;
-      double gY = event.y / 9.80665;
-      double gZ = event.z / 9.80665;
+      _accelSub = accelerometerEventStream().listen(
+        (event) {
+          double gX = event.x / 9.80665;
+          double gY = event.y / 9.80665;
+          double gZ = event.z / 9.80665;
 
-      // Calculate g-force
-      double gForce = sqrt(gX * gX + gY * gY + gZ * gZ);
+          // Calculate g-force
+          double gForce = sqrt(gX * gX + gY * gY + gZ * gZ);
 
-      if (gForce > _shakeThresholdGravity) {
-        final now = DateTime.now().millisecondsSinceEpoch;
-        if (_lastShakeTime + _shakeTimeMs > now) {
-          return; // Ignore if it's too soon after the last shake
-        }
-        _lastShakeTime = now;
-        _onShake();
-      }
-    }, onError: (_) {
-      // Sensor unavailable on this device — silently degrade
-    });
+          if (gForce > _shakeThresholdGravity) {
+            final now = DateTime.now().millisecondsSinceEpoch;
+            if (_lastShakeTime + _shakeTimeMs > now) {
+              return; // Ignore if it's too soon after the last shake
+            }
+            _lastShakeTime = now;
+            _onShake();
+          }
+        },
+        onError: (_) {
+          // Sensor unavailable on this device — silently degrade
+        },
+      );
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GestureOverlay] shake detection init failed: $e');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[GestureOverlay] shake detection init failed: $e',
+        );
     }
   }
 
@@ -100,38 +119,74 @@ WidgetsBinding.instance.removeObserver(this);
     final fortune = _fortunes[rng.nextInt(_fortunes.length)];
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Text('🥠', style: TextStyle(fontSize: 24)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('Fortune of the Day!', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.amber)),
-                  Text(fortune, style: const TextStyle(color: Colors.white)),
-                ],
-              ),
+    ScaffoldMessenger.of(context)
+        .showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Text('🥠', style: TextStyle(fontSize: 24)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Fortune of the Day!',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.amber,
+                        ),
+                      ),
+                      Text(
+                        fortune,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-        backgroundColor: Colors.indigo.shade900,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        duration: const Duration(seconds: 4),
-      ),
-    ).closed.then((_) => _showingFortune = false);
+            backgroundColor: Colors.indigo.shade900,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            duration: const Duration(seconds: 4),
+          ),
+        )
+        .closed
+        .then((_) => _showingFortune = false);
+  }
+
+  void _handleSwipeOffset(Velocity velocity) {
+    final vx = velocity.pixelsPerSecond.dx.abs();
+    final vy = velocity.pixelsPerSecond.dy.abs();
+    const threshold = 200.0;
+
+    if (vx > threshold && vx > vy) {
+      if (velocity.pixelsPerSecond.dx > 0) {
+        widget.onSwipeRight?.call();
+      } else {
+        widget.onSwipeLeft?.call();
+      }
+      return;
+    }
+
+    if (vy > threshold && vy > vx) {
+      if (velocity.pixelsPerSecond.dy > 0) {
+        widget.onSwipeDown?.call();
+      } else {
+        widget.onSwipeUp?.call();
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Simply return the child wrapped with a gesture detector for other gestures if needed
-    // The shake logic runs globally via Sensor stream
-    return widget.child;
+    return GestureDetector(
+      onPanEnd: (details) => _handleSwipeOffset(details.velocity),
+      child: widget.child,
+    );
   }
 }
-
-

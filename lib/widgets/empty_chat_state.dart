@@ -36,36 +36,63 @@ class EmptyChatState extends StatelessWidget {
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(colors: [accent, LauncherColors.accentSoft, LauncherColors.secondary]),
-                  boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.28), blurRadius: 28, spreadRadius: -4)],
+                  gradient: LinearGradient(
+                    colors: [
+                      accent,
+                      LauncherColors.accentSoft,
+                      LauncherColors.secondary,
+                    ],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: accent.withValues(alpha: 0.28),
+                      blurRadius: 28,
+                      spreadRadius: -4,
+                    ),
+                  ],
                 ),
                 child: Container(
-                  decoration: const BoxDecoration(shape: BoxShape.circle, color: LauncherColors.darkSurface),
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: LauncherColors.darkSurface,
+                  ),
                   clipBehavior: Clip.antiAlias,
                   child: Image.asset(
-                    waifu.avatar, cacheWidth: 300,
+                    waifu.avatar,
                     fit: BoxFit.cover,
                     // AQ63: the avatar renders at 132pt; without a decode hint a
                     // multi-megabyte portrait is decoded at full resolution.
                     cacheWidth: ImageDecodeBudget.tile(
-                        132, MediaQuery.devicePixelRatioOf(context)),
+                      132,
+                      MediaQuery.devicePixelRatioOf(context),
+                    ),
                     cacheHeight: ImageDecodeBudget.tile(
-                        132, MediaQuery.devicePixelRatioOf(context)),
-                    errorBuilder: (_, _, _) => Icon(Icons.favorite_rounded, size: 56, color: tokens.glowColor)),
+                      132,
+                      MediaQuery.devicePixelRatioOf(context),
+                    ),
+                    errorBuilder: (_, _, _) => Icon(
+                      Icons.favorite_rounded,
+                      size: 56,
+                      color: tokens.glowColor,
+                    ),
+                  ),
                 ),
               ),
             ),
             const SizedBox(height: 20),
             ShaderMask(
-              shaderCallback: (b) => LinearGradient(colors: [accent, LauncherColors.accentSoft]).createShader(b),
+              shaderCallback: (b) => LinearGradient(
+                colors: [accent, LauncherColors.accentSoft],
+              ).createShader(b),
               child: Text(
                 'Start a Conversation',
-                style: (textTheme.headlineSmall ?? GoogleFonts.outfit()).copyWith(
-                  fontSize: textTheme.headlineSmall?.fontSize ?? 22,
-                  fontWeight: FontWeight.w800,
-                  color: onSurface,
-                  letterSpacing: 0.2,
-                ),
+                style: (textTheme.headlineSmall ?? GoogleFonts.outfit())
+                    .copyWith(
+                      fontSize: textTheme.headlineSmall?.fontSize ?? 22,
+                      fontWeight: FontWeight.w800,
+                      color: onSurface,
+                      letterSpacing: 0.2,
+                    ),
               ),
             ),
             const SizedBox(height: 8),
@@ -92,11 +119,13 @@ class EmptyChatState extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            Text('Tap a starter or type below',
-                style: (textTheme.labelSmall ?? GoogleFonts.outfit()).copyWith(
-                  color: onSurface.withValues(alpha: 0.32),
-                  fontSize: textTheme.labelSmall?.fontSize ?? 11,
-                )),
+            Text(
+              'Tap a starter or type below',
+              style: (textTheme.labelSmall ?? GoogleFonts.outfit()).copyWith(
+                color: onSurface.withValues(alpha: 0.32),
+                fontSize: textTheme.labelSmall?.fontSize ?? 11,
+              ),
+            ),
           ],
         ),
       ),
@@ -109,7 +138,8 @@ class EmptyChatState extends StatelessWidget {
     final textTheme = theme.textTheme;
     // #197: prefer the app's ChipTheme so starters match every other chip.
     final chipTheme = theme.chipTheme;
-    final chipBase = chipTheme.backgroundColor ?? onSurface.withValues(alpha: 0.08);
+    final chipBase =
+        chipTheme.backgroundColor ?? onSurface.withValues(alpha: 0.08);
     final chipShape = chipTheme.shape;
     final chipLabelStyle = chipTheme.labelStyle;
     return Semantics(
@@ -118,35 +148,46 @@ class EmptyChatState extends StatelessWidget {
       child: GestureDetector(
         onTap: onStartChat,
         child: Container(
-          padding: chipTheme.padding ??
+          padding:
+              chipTheme.padding ??
               const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           decoration: ShapeDecoration(
-            gradient: LinearGradient(colors: [
-              chipBase,
-              chipBase.withValues(alpha: (chipBase.a * 0.5).clamp(0.0, 1.0)),
-            ]),
+            gradient: LinearGradient(
+              colors: [
+                chipBase,
+                chipBase.withValues(alpha: (chipBase.a * 0.5).clamp(0.0, 1.0)),
+              ],
+            ),
             shadows: [
               BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.14),
-                  blurRadius: 10,
-                  spreadRadius: -6),
+                color: Colors.black.withValues(alpha: 0.14),
+                blurRadius: 10,
+                spreadRadius: -6,
+              ),
             ],
-            shape: chipShape ??
+            shape:
+                chipShape ??
                 RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                   side: BorderSide(
-                      color: accent.withValues(alpha: 0.16), width: 0.9),
+                    color: accent.withValues(alpha: 0.16),
+                    width: 0.9,
+                  ),
                 ),
           ),
-          child: Text(text,
-              style: (chipLabelStyle ?? textTheme.labelLarge ?? GoogleFonts.outfit())
-                  .copyWith(
-                color: onSurface.withValues(alpha: 0.88),
-                fontSize: chipLabelStyle?.fontSize ??
-                    textTheme.labelLarge?.fontSize ??
-                    12.5,
-                fontWeight: FontWeight.w600,
-              )),
+          child: Text(
+            text,
+            style:
+                (chipLabelStyle ?? textTheme.labelLarge ?? GoogleFonts.outfit())
+                    .copyWith(
+                      color: onSurface.withValues(alpha: 0.88),
+                      fontSize:
+                          chipLabelStyle?.fontSize ??
+                          textTheme.labelLarge?.fontSize ??
+                          12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+          ),
         ),
       ),
     );

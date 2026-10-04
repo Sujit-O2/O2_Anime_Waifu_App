@@ -42,7 +42,10 @@ class _HourlyWeatherDetailState extends State<HourlyWeatherDetail>
       builder: (context, child) {
         final t = _slideController.value;
         return Transform.translate(
-          offset: Offset(0, MediaQuery.of(context).size.height * (0.3 * (1 - t))),
+          offset: Offset(
+            0,
+            MediaQuery.of(context).size.height * (0.3 * (1 - t)),
+          ),
           child: Opacity(opacity: t, child: child),
         );
       },
@@ -51,39 +54,55 @@ class _HourlyWeatherDetailState extends State<HourlyWeatherDetail>
   }
 
   Widget _buildDetailPanel() => PremiumGlassCard(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [LauncherColors.cyan, Color(0xFF0891B2)],
-        ),
-        accentColor: GlassAccents.cyan,
-        padding: const EdgeInsets.all(20),
-        child: SizedBox(
-          height: 300,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    gradient: const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [LauncherColors.cyan, Color(0xFF0891B2)],
+    ),
+    accentColor: GlassAccents.cyan,
+    padding: const EdgeInsets.all(20),
+    child: SizedBox(
+      height: 300,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Text('24-Hour Forecast',
-                      style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12)),
-                    child: Text('22°',
-                        style: GoogleFonts.orbitron(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
-                  ),
-                ],
+              Text(
+                '24-Hour Forecast',
+                style: GoogleFonts.outfit(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
               ),
-              const SizedBox(height: 20),
-              Expanded(child: _buildHourlyChart(_getHourlyForecast())),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '22°',
+                  style: GoogleFonts.orbitron(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
             ],
           ),
-        ),
-      );
+          const SizedBox(height: 20),
+          Expanded(child: _buildHourlyChart(_getHourlyForecast())),
+        ],
+      ),
+    ),
+  );
 
   Widget _buildHourlyChart(List<HourlyForecast> hourly) {
     return AnimatedBuilder(
@@ -136,11 +155,7 @@ class _HourlyWeatherDetailState extends State<HourlyWeatherDetail>
               fontSize: 9,
             ),
           ),
-          Icon(
-            _getWeatherIcon(hour.condition),
-            color: Colors.white,
-            size: 14,
-          ),
+          Icon(_getWeatherIcon(hour.condition), color: Colors.white, size: 14),
         ],
       ),
     );
@@ -148,11 +163,16 @@ class _HourlyWeatherDetailState extends State<HourlyWeatherDetail>
 
   IconData _getWeatherIcon(String condition) {
     switch (condition) {
-      case 'sunny': return Icons.wb_sunny_rounded;
-      case 'cloudy': return Icons.cloud_rounded;
-      case 'rainy': return Icons.water_drop_rounded;
-      case 'storm': return Icons.thunderstorm_rounded;
-      default: return Icons.wb_sunny_rounded;
+      case 'sunny':
+        return Icons.wb_sunny_rounded;
+      case 'cloudy':
+        return Icons.cloud_rounded;
+      case 'rainy':
+        return Icons.water_drop_rounded;
+      case 'storm':
+        return Icons.thunderstorm_rounded;
+      default:
+        return Icons.wb_sunny_rounded;
     }
   }
 
@@ -175,5 +195,9 @@ class HourlyForecast {
   final int temp;
   final String condition;
 
-  HourlyForecast({required this.time, required this.temp, required this.condition});
+  HourlyForecast({
+    required this.time,
+    required this.temp,
+    required this.condition,
+  });
 }
