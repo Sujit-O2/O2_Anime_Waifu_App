@@ -41,7 +41,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     AppLogger.info(
       'FCM',
       'Background message id=${message.messageId} '
-      'title=${message.notification?.title} dataKeys=[$keys]',
+          'title=${message.notification?.title} dataKeys=[$keys]',
     );
   } catch (e, st) {
     AppLogger.warn('FCM', 'Background message logging failed: $e', e, st);
@@ -69,12 +69,11 @@ class NotifPayload {
 
   /// Builds the payload for an inbound FCM message. `title`/`body` are
   /// deliberately *not* copied — the system notification already renders them.
-  factory NotifPayload.fromRemoteMessage(RemoteMessage message) =>
-      NotifPayload(
-        messageId: notifPayloadString(message.messageId),
-        type: notifPayloadString(message.data['type']),
-        route: notifPayloadString(message.data['route']),
-      );
+  factory NotifPayload.fromRemoteMessage(RemoteMessage message) => NotifPayload(
+    messageId: notifPayloadString(message.messageId),
+    type: notifPayloadString(message.data['type']),
+    route: notifPayloadString(message.data['route']),
+  );
 
   final String? messageId;
   final String? type;
@@ -86,10 +85,10 @@ class NotifPayload {
   /// Wire format: `{"messageId":…,"type":…,"route":…}` (nulls included so the
   /// shape is stable and trivially parseable on the native side).
   String encode() => jsonEncode(<String, dynamic>{
-        'messageId': messageId,
-        'type': type,
-        'route': route,
-      });
+    'messageId': messageId,
+    'type': type,
+    'route': route,
+  });
 
   /// Parses [raw]. Tolerant by design and never throws:
   /// * `null`/empty → empty payload.
@@ -123,12 +122,9 @@ class NotifPayload {
   /// Rehydrates a [RemoteMessage] so the [NotificationTapCallback] contract
   /// keeps working for taps that arrive as a local-notification payload.
   RemoteMessage toRemoteMessage() => RemoteMessage(
-        messageId: messageId,
-        data: <String, dynamic>{
-          'type': ?type,
-          'route': ?route,
-        },
-      );
+    messageId: messageId,
+    data: <String, dynamic>{'type': ?type, 'route': ?route},
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -268,14 +264,12 @@ class NotificationService {
     final token = await getToken();
     AppLogger.info('FCM', 'Device token: $token');
     if (token != null) {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString('fcm_token_current', token);
+      await PrefsCache.instance.setString('fcm_token_current', token);
       unawaited(_uploadToken(token));
     }
 
     // K2: retry any previously failed upload (persisted across restarts).
-    final pending = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString('fcm_token_pending');
+    final pending = PrefsCache.instance.getString('fcm_token_pending');
     if (pending != null && pending.isNotEmpty && pending != token) {
       unawaited(_uploadToken(pending));
     }
@@ -292,8 +286,7 @@ PrefsCache.instance.getString('fcm_token_pending');
   ///
   /// Returns `true` when `tz.local` is the real device zone (IANA or fixed
   /// offset), `false` when it fell back to UTC.
-  Future<bool> ensureTimeZoneInitialized() =>
-      _timeZoneInit ??= _initTimeZone();
+  Future<bool> ensureTimeZoneInitialized() => _timeZoneInit ??= _initTimeZone();
 
   Future<bool> _initTimeZone() async {
     // Must happen *before* `setLocalLocation` — re-initialising the database
@@ -350,47 +343,40 @@ PrefsCache.instance.getString('fcm_token_pending');
     }
   }
 
-  Future<String?> getToken() => // TODO(Architecture): Migrate FirebaseMessaging.instance to DI
-FirebaseMessaging.instance.getToken();
+  Future<String?> getToken() => FirebaseMessaging.instance.getToken();
 
   Future<void> _uploadToken(String token) async {
     try {
-      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) return;
 
-      final uploadedToken = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString('fcm_token_uploaded');
+      final uploadedToken = PrefsCache.instance.getString('fcm_token_uploaded');
       if (uploadedToken == token) return; // Already uploaded successfully
 
-      await // TODO(Architecture): Migrate FirebaseFirestore.instance to DI
-FirebaseFirestore.instance.collection('users').doc(uid).set(
-        {'fcmToken': token, 'fcmTokenUpdatedAt': FieldValue.serverTimestamp()},
-        SetOptions(merge: true),
-      );
+      await FirebaseFirestore.instance.collection('users').doc(uid).set({
+        'fcmToken': token,
+        'fcmTokenUpdatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
 
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString('fcm_token_uploaded', token);
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.remove('fcm_token_pending');
+      await PrefsCache.instance.setString('fcm_token_uploaded', token);
+      await PrefsCache.instance.remove('fcm_token_pending');
       AppLogger.info('FCM', 'Successfully uploaded and cached token');
     } catch (e, st) {
       // K2: persist the pending token so the next launch retries the upload.
       AppLogger.warn('FCM', 'Failed to upload token: $e (queued for retry)');
       try {
-        await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString('fcm_token_pending', token);
-      } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+        await PrefsCache.instance.setString('fcm_token_pending', token);
+      } catch (e, st) {
+        AppLogger.error("Error", '', e, st);
+      }
     }
   }
 
   Future<void> subscribeToTopic(String topic) =>
-      // TODO(Architecture): Migrate FirebaseMessaging.instance to DI
-FirebaseMessaging.instance.subscribeToTopic(topic);
+      FirebaseMessaging.instance.subscribeToTopic(topic);
 
   Future<void> unsubscribeFromTopic(String topic) =>
-      // TODO(Architecture): Migrate FirebaseMessaging.instance to DI
-FirebaseMessaging.instance.unsubscribeFromTopic(topic);
+      FirebaseMessaging.instance.unsubscribeFromTopic(topic);
 
   /// Show a local notification immediately (useful for proactive AI messages).
   ///
@@ -418,8 +404,8 @@ FirebaseMessaging.instance.unsubscribeFromTopic(topic);
       title: title,
       body: body,
       notificationDetails: details,
-      payload: payload ??
-          NotifPayload(route: notifPayloadString(route)).encode(),
+      payload:
+          payload ?? NotifPayload(route: notifPayloadString(route)).encode(),
     );
   }
 
@@ -437,7 +423,10 @@ FirebaseMessaging.instance.unsubscribeFromTopic(topic);
     await _local.initialize(
       settings: settings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
-        AppLogger.info('FCM', 'Notification tapped (local): ${response.payload}');
+        AppLogger.info(
+          'FCM',
+          'Notification tapped (local): ${response.payload}',
+        );
         _handleLocalNotificationResponse(response);
       },
     );
@@ -469,7 +458,10 @@ FirebaseMessaging.instance.unsubscribeFromTopic(topic);
 
     if (route != null && _pushRoute(route)) return; // Navigated — nothing else.
     if (route != null) {
-      AppLogger.warn('FCM', 'No Navigator available — route "$route" not opened');
+      AppLogger.warn(
+        'FCM',
+        'No Navigator available — route "$route" not opened',
+      );
     }
 
     _onNotificationTap?.call(payload.toRemoteMessage());
@@ -513,7 +505,8 @@ FirebaseMessaging.instance.unsubscribeFromTopic(topic);
   Future<void> _deleteLegacyChannels() async {
     final androidPlugin = _local
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (androidPlugin == null) return;
     for (final id in _legacyChannelIds) {
       try {
@@ -527,7 +520,8 @@ FirebaseMessaging.instance.unsubscribeFromTopic(topic);
   Future<void> _createChannel(NotifChannelConfig ch) async {
     final androidPlugin = _local
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (androidPlugin == null) return;
 
     final sound = ch.sound != null
@@ -546,8 +540,7 @@ FirebaseMessaging.instance.unsubscribeFromTopic(topic);
   }
 
   Future<void> _requestPermission() async {
-    final settings = await // TODO(Architecture): Migrate FirebaseMessaging.instance to DI
-FirebaseMessaging.instance.requestPermission(
+    final settings = await FirebaseMessaging.instance.requestPermission(
       alert: true,
       announcement: true,
       badge: true,
@@ -556,8 +549,7 @@ FirebaseMessaging.instance.requestPermission(
       provisional: false,
       sound: true,
     );
-    AppLogger.info('FCM',
-        'Permission: ${settings.authorizationStatus.name}');
+    AppLogger.info('FCM', 'Permission: ${settings.authorizationStatus.name}');
   }
 
   void _setupMessageHandlers() {
@@ -567,8 +559,10 @@ FirebaseMessaging.instance.requestPermission(
 
     // 2. App opened FROM a notification (background → foreground tap).
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
-      AppLogger.info('FCM',
-          'onMessageOpenedApp: ${message.notification?.title}');
+      AppLogger.info(
+        'FCM',
+        'onMessageOpenedApp: ${message.notification?.title}',
+      );
       // K5: same deep-link contract as a local-notification tap — navigate when
       // a route is present and a Navigator is available, otherwise hand the
       // message to the listener untouched.
@@ -584,9 +578,9 @@ FirebaseMessaging.instance.requestPermission(
 
   /// Listen for FCM token refreshes and log/upload the new token.
   void _setupTokenRefresh() {
-    _tokenRefreshSub =
-        // TODO(Architecture): Migrate FirebaseMessaging.instance to DI
-FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+    _tokenRefreshSub = FirebaseMessaging.instance.onTokenRefresh.listen((
+      newToken,
+    ) {
       AppLogger.info('FCM', 'Token refreshed: $newToken');
       unawaited(_uploadToken(newToken));
     });
@@ -595,11 +589,12 @@ FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
   /// If the app was launched by tapping a terminated-state notification,
   /// FCM stores it as the "initial message". Drain it so we don't miss taps.
   Future<void> _drainPendingNotifications() async {
-    final initial = await // TODO(Architecture): Migrate FirebaseMessaging.instance to DI
-FirebaseMessaging.instance.getInitialMessage();
+    final initial = await FirebaseMessaging.instance.getInitialMessage();
     if (initial != null) {
-      AppLogger.info('FCM',
-          'App launched via notification: ${initial.notification?.title}');
+      AppLogger.info(
+        'FCM',
+        'App launched via notification: ${initial.notification?.title}',
+      );
       if (_onNotificationTap != null) {
         // K1: wait for the App Router to be ready instead of a blind 500ms.
         // Fail-safe timeout keeps delivery working even if the router never
@@ -621,17 +616,15 @@ FirebaseMessaging.instance.getInitialMessage();
 
   bool _isRateLimited(String type) {
     final now = DateTime.now();
-    final window =
-        _notifWindow.putIfAbsent(type, () => <DateTime>[])
-          ..removeWhere((t) => now.difference(t) > const Duration(minutes: 1));
+    final window = _notifWindow.putIfAbsent(type, () => <DateTime>[])
+      ..removeWhere((t) => now.difference(t) > const Duration(minutes: 1));
     if (window.length >= _maxPerMinute) return true;
     window.add(now);
     return false;
   }
 
   void _handleForegroundMessage(RemoteMessage message) {
-    AppLogger.info('FCM',
-        'Foreground message: ${message.notification?.title}');
+    AppLogger.info('FCM', 'Foreground message: ${message.notification?.title}');
 
     final notification = message.notification;
     if (notification == null) return;
@@ -644,9 +637,7 @@ FirebaseMessaging.instance.getInitialMessage();
       return;
     }
 
-    unawaited(
-      _showForegroundNotification(message, notification, type),
-    );
+    unawaited(_showForegroundNotification(message, notification, type));
   }
 
   Future<void> _showForegroundNotification(
@@ -774,8 +765,12 @@ FirebaseMessaging.instance.getInitialMessage();
     }
   }
 
-  NotificationDetails _buildDetails(NotifChannelConfig ch,
-      {String? title, String? body, String? imagePath}) {
+  NotificationDetails _buildDetails(
+    NotifChannelConfig ch, {
+    String? title,
+    String? body,
+    String? imagePath,
+  }) {
     final sound = ch.sound != null
         ? RawResourceAndroidNotificationSound(ch.sound!)
         : null;

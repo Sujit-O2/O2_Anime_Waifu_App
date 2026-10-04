@@ -17,27 +17,19 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Well-known notification categories. Add new ones as the app grows.
-enum NotifCategory {
-  chat,
-  system,
-  reminder,
-  achievement,
-  social,
-  media,
-  alert,
-}
+enum NotifCategory { chat, system, reminder, achievement, social, media, alert }
 
 extension NotifCategoryX on NotifCategory {
   String get channelId => 'cat_${name}';
   String get channelName => switch (this) {
-        NotifCategory.chat => 'Chat',
-        NotifCategory.system => 'System',
-        NotifCategory.reminder => 'Reminders',
-        NotifCategory.achievement => 'Achievements',
-        NotifCategory.social => 'Social',
-        NotifCategory.media => 'Media',
-        NotifCategory.alert => 'Alerts',
-      };
+    NotifCategory.chat => 'Chat',
+    NotifCategory.system => 'System',
+    NotifCategory.reminder => 'Reminders',
+    NotifCategory.achievement => 'Achievements',
+    NotifCategory.social => 'Social',
+    NotifCategory.media => 'Media',
+    NotifCategory.alert => 'Alerts',
+  };
   String get groupKey => 'group_${name}';
 
   /// Android notification ID reserved for this category's group summary.
@@ -111,15 +103,17 @@ class NotificationGroupingService {
     _plugin = plugin;
 
     // Create one Android notification channel per category.
-    final androidPlugin =
-        plugin.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+    final androidPlugin = plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (androidPlugin != null) {
       for (final cat in NotifCategory.values) {
         await androidPlugin.createNotificationChannel(
           AndroidNotificationChannel(
             cat.channelId,
             cat.channelName,
+            description: 'Notifications for ${cat.channelName.toLowerCase()} updates',
             importance: cat == NotifCategory.alert
                 ? Importance.max
                 : Importance.defaultImportance,
@@ -128,7 +122,10 @@ class NotificationGroupingService {
         );
       }
     }
-    AppLogger.info(_tag, 'Initialized — ${NotifCategory.values.length} channels created');
+    AppLogger.info(
+      _tag,
+      'Initialized — ${NotifCategory.values.length} channels created',
+    );
   }
 
   // ── Public API ─────────────────────────────────────────────────────────────
@@ -139,8 +136,7 @@ class NotificationGroupingService {
   /// - Group summary uses **InboxStyle** listing the last [_maxLinesPerGroup]
   ///   messages in this category (AF2).
   Future<void> show(GroupedNotifPayload payload) async {
-    assert(_plugin != null,
-        'Call initialize() before show()');
+    assert(_plugin != null, 'Call initialize() before show()');
     if (_plugin == null) {
       AppLogger.warn(_tag, 'Plugin not initialized — dropping notification');
       return;
@@ -170,7 +166,7 @@ class NotificationGroupingService {
   Future<void> clearCategory(NotifCategory category) async {
     final plugin = _plugin;
     if (plugin == null) return;
-    await plugin.cancel(category.summaryId);
+    await plugin.cancel(id: category.summaryId);
     _lines.remove(category);
     _counts.remove(category);
     AppLogger.info(_tag, 'Cleared category=${category.name}');
@@ -191,10 +187,7 @@ class NotificationGroupingService {
 
   /// Shows a single notification using BigTextStyle so long bodies are
   /// readable when the user expands the notification shade (AF3).
-  Future<void> _showIndividual(
-    GroupedNotifPayload payload,
-    int notifId,
-  ) async {
+  Future<void> _showIndividual(GroupedNotifPayload payload, int notifId) async {
     final cat = payload.category;
 
     // AF3 — BigTextStyle: shows the full body when expanded.
@@ -213,18 +206,18 @@ class NotificationGroupingService {
           : Importance.defaultImportance,
       priority: Priority.defaultPriority,
       groupKey: cat.groupKey,
-      // Do NOT set setAsGroupSummary here — this is an individual notification.
       setAsGroupSummary: false,
-      styleInformation: bigText, // AF3
+      styleInformation: bigText,
+      channelDescription: 'Individual ${cat.channelName.toLowerCase()} notification',
     );
 
     final details = NotificationDetails(android: androidDetails);
 
     await _plugin!.show(
-      notifId,
-      payload.title,
-      payload.body,
-      details,
+      id: notifId,
+      title: payload.title,
+      body: payload.body,
+      notificationDetails: details,
       payload: payload.payload,
     );
     AppLogger.info(
@@ -257,19 +250,19 @@ class NotificationGroupingService {
           : Importance.defaultImportance,
       priority: Priority.defaultPriority,
       groupKey: cat.groupKey,
-      setAsGroupSummary: true, // AF2 — this IS the group summary
-      styleInformation: inbox,  // AF2 — InboxStyle
-      // Sub-text in the collapsed view.
+      setAsGroupSummary: true,
+      styleInformation: inbox,
       subText: '$count new',
+      channelDescription: 'Grouped ${cat.channelName.toLowerCase()} summary',
     );
 
     final details = NotificationDetails(android: androidDetails);
 
     await _plugin!.show(
-      cat.summaryId,
-      cat.channelName,
-      lines.last, // collapsed text = most-recent line
-      details,
+      id: cat.summaryId,
+      title: cat.channelName,
+      body: lines.last,
+      notificationDetails: details,
     );
     AppLogger.info(
       _tag,
