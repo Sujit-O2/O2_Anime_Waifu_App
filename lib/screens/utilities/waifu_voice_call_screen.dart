@@ -90,7 +90,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
           // Background: blurred waifu
           Positioned.fill(
             child: Image.asset(
-              widget.waifuImageAsset ?? WaifuProfiles.current.avatar,
+              widget.waifuImageAsset ?? WaifuProfiles.current.avatar, cacheWidth: 300,
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => Container(
                   decoration: const BoxDecoration(
@@ -237,7 +237,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
             ),
             child: ClipOval(
               child: Image.asset(
-                widget.waifuImageAsset ?? WaifuProfiles.current.avatar,
+                widget.waifuImageAsset ?? WaifuProfiles.current.avatar, cacheWidth: 300,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(
                   color: const Color(0xFF2A0040),
