@@ -87,9 +87,9 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
 
   Future<void> _loadAnalytics() async {
     try {
-      final summary = awaitLauncherMemoryService.instance.getWidgetTapSummary();
+      final summary = await LauncherMemoryService.instance.getWidgetTapSummary();
       final recent =
-          awaitLauncherMemoryService.instance.getWidgetAnalytics(limit: 10);
+          await LauncherMemoryService.instance.getWidgetAnalytics(limit: 10);
       if (mounted) {
         setState(() {
           _tapSummary = summary;

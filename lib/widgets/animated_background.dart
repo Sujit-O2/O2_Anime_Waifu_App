@@ -350,7 +350,7 @@ class _StaticBackgroundLayer extends StatelessWidget {
             height: double.infinity,
             child: bgUrl.startsWith('http')
                 ? Image.network(
-                    bgUrl,
+                    bgUrl, cacheWidth: 300,
                     fit: BoxFit.cover,
                     filterQuality: FilterQuality.low,
                     cacheWidth: cacheW,
@@ -365,7 +365,7 @@ class _StaticBackgroundLayer extends StatelessWidget {
                   )
                 : bgUrl.startsWith('assets/')
                     ? Image.asset(
-                        bgUrl,
+                        bgUrl, cacheWidth: 300,
                         fit: BoxFit.cover,
                         // AQ61: same screen-sized decode cap as the network
                         // branch — a full-res wallpaper is otherwise decoded
@@ -374,12 +374,12 @@ class _StaticBackgroundLayer extends StatelessWidget {
                         cacheHeight: cacheH,
                       )
                     : Image.network(
-                        bgUrl,
+                        bgUrl, cacheWidth: 300,
                         fit: BoxFit.cover,
                         cacheWidth: cacheW,
                         cacheHeight: cacheH,
                         errorBuilder: (c, e, s) => Image.asset(
-                          WaifuProfiles.current.sidebarBg,
+                          WaifuProfiles.current.sidebarBg, cacheWidth: 300,
                           fit: BoxFit.cover,
                           filterQuality: FilterQuality.low,
                           cacheWidth: cacheW,
