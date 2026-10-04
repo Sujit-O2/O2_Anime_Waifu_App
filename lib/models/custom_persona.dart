@@ -40,16 +40,15 @@ class CustomPersona extends Equatable {
     List<String>? traits,
     String? backstory,
     String? avatarPath,
-  }) =>
-      CustomPersona(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        gender: gender ?? this.gender,
-        relationship: relationship ?? this.relationship,
-        traits: traits != null ? List<String>.unmodifiable(traits) : this.traits,
-        backstory: backstory ?? this.backstory,
-        avatarPath: avatarPath ?? this.avatarPath,
-      );
+  }) => CustomPersona(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    gender: gender ?? this.gender,
+    relationship: relationship ?? this.relationship,
+    traits: traits != null ? List<String>.unmodifiable(traits) : this.traits,
+    backstory: backstory ?? this.backstory,
+    avatarPath: avatarPath ?? this.avatarPath,
+  );
 
   factory CustomPersona.fromMap(Map<String, dynamic> map) {
     return CustomPersona(
@@ -67,8 +66,17 @@ class CustomPersona extends Equatable {
 
   String toJson() => json.encode(toMap());
 
-  factory CustomPersona.fromJson(String source) => CustomPersona.fromMap(json.decode(source));
+  factory CustomPersona.fromJson(String source) =>
+      CustomPersona.fromMap(json.decode(source));
 
   @override
-  List<Object?> get props => [id, name, gender, relationship, traits, backstory, avatarPath];
+  List<Object?> get props => [
+    id,
+    name,
+    gender,
+    relationship,
+    traits,
+    backstory,
+    avatarPath,
+  ];
 }

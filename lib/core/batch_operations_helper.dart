@@ -10,7 +10,7 @@ class BatchOperationsHelper {
   late WriteBatch _currentBatch;
   int _operationCount = 0;
   BatchOperationsHelper({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance {
+    : _firestore = firestore ?? FirebaseFirestore.instance {
     _currentBatch = _firestore.batch();
   }
 
@@ -56,9 +56,7 @@ class BatchOperationsHelper {
       await _flushBatch();
     }
 
-    _currentBatch.delete(
-      _firestore.collection(collection).doc(documentId),
-    );
+    _currentBatch.delete(_firestore.collection(collection).doc(documentId));
     _operationCount++;
   }
 
@@ -68,8 +66,9 @@ class BatchOperationsHelper {
     String documentId,
     String field,
   ) async {
-    await set(collection, documentId, {field: FieldValue.serverTimestamp()},
-        merge: true);
+    await set(collection, documentId, {
+      field: FieldValue.serverTimestamp(),
+    }, merge: true);
   }
 
   /// Increment field value
@@ -83,10 +82,9 @@ class BatchOperationsHelper {
       await _flushBatch();
     }
 
-    _currentBatch.update(
-      _firestore.collection(collection).doc(documentId),
-      {field: FieldValue.increment(value)},
-    );
+    _currentBatch.update(_firestore.collection(collection).doc(documentId), {
+      field: FieldValue.increment(value),
+    });
     _operationCount++;
   }
 
@@ -101,10 +99,9 @@ class BatchOperationsHelper {
       await _flushBatch();
     }
 
-    _currentBatch.update(
-      _firestore.collection(collection).doc(documentId),
-      {field: FieldValue.arrayUnion([value])},
-    );
+    _currentBatch.update(_firestore.collection(collection).doc(documentId), {
+      field: FieldValue.arrayUnion([value]),
+    });
     _operationCount++;
   }
 
@@ -119,10 +116,9 @@ class BatchOperationsHelper {
       await _flushBatch();
     }
 
-    _currentBatch.update(
-      _firestore.collection(collection).doc(documentId),
-      {field: FieldValue.arrayRemove([value])},
-    );
+    _currentBatch.update(_firestore.collection(collection).doc(documentId), {
+      field: FieldValue.arrayRemove([value]),
+    });
     _operationCount++;
   }
 
@@ -137,7 +133,11 @@ class BatchOperationsHelper {
       await batchToCommit.commit();
       AppLogger.debug('BatchOps', 'Flushed $count operations');
     } catch (e, st) {
-      AppLogger.error('BatchOps', 'Error flushing batch ($count operations)', e);
+      AppLogger.error(
+        'BatchOps',
+        'Error flushing batch ($count operations)',
+        e,
+      );
       rethrow;
     }
   }
@@ -150,7 +150,10 @@ class BatchOperationsHelper {
         await _flushBatch();
       }
 
-      AppLogger.debug('BatchOps', 'All batch operations committed successfully');
+      AppLogger.debug(
+        'BatchOps',
+        'All batch operations committed successfully',
+      );
     } catch (e, st) {
       AppLogger.error('BatchOps', 'Error committing batches', e);
       rethrow;
@@ -164,7 +167,10 @@ class BatchOperationsHelper {
 
   /// Clear all pending operations
   void clear() {
-    AppLogger.warn('BatchOps', 'Clearing $_operationCount pending operations — data will be lost');
+    AppLogger.warn(
+      'BatchOps',
+      'Clearing $_operationCount pending operations — data will be lost',
+    );
     _currentBatch = _firestore.batch();
     _operationCount = 0;
   }
@@ -179,34 +185,35 @@ class BatchOperationsHelper {
     try {
       final firestore = FirebaseFirestore.instance;
       final entries = updates.entries.toList();
-      
+
       // Split into batches of 500
       for (var i = 0; i < entries.length; i += _maxBatchSize) {
         final batch = firestore.batch();
-        final end = (i + _maxBatchSize < entries.length) ? i + _maxBatchSize : entries.length;
-        
+        final end = (i + _maxBatchSize < entries.length)
+            ? i + _maxBatchSize
+            : entries.length;
+
         for (var j = i; j < end; j++) {
           batch.update(
             firestore.collection(collection).doc(entries[j].key),
             entries[j].value,
           );
         }
-        
+
         await batch.commit();
       }
-      
+
       AppLogger.debug('BatchOps', 'Batch updated ${updates.length} documents');
       return Result.success(null);
     } on FirebaseException catch (e, stackTrace) {
-      AppLogger.warn('BatchOps', 'Batch update failed for $collection: ${e.code} ${e.message}');
-      return Result.failure(
-        ErrorHandler.handleException(e, stackTrace),
+      AppLogger.warn(
+        'BatchOps',
+        'Batch update failed for $collection: ${e.code} ${e.message}',
       );
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     } catch (e, stackTrace) {
       AppLogger.warn('BatchOps', 'Batch update failed for $collection: $e');
-      return Result.failure(
-        ErrorHandler.handleException(e, stackTrace),
-      );
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
 
@@ -217,25 +224,28 @@ class BatchOperationsHelper {
   ) async {
     try {
       final firestore = FirebaseFirestore.instance;
-      
+
       // Split into batches of 500
       for (var i = 0; i < documentIds.length; i += _maxBatchSize) {
         final batch = firestore.batch();
-        final end = (i + _maxBatchSize < documentIds.length) ? i + _maxBatchSize : documentIds.length;
-        
+        final end = (i + _maxBatchSize < documentIds.length)
+            ? i + _maxBatchSize
+            : documentIds.length;
+
         for (var j = i; j < end; j++) {
           batch.delete(firestore.collection(collection).doc(documentIds[j]));
         }
-        
+
         await batch.commit();
       }
-      
-      AppLogger.debug('BatchOps', 'Batch deleted ${documentIds.length} documents');
+
+      AppLogger.debug(
+        'BatchOps',
+        'Batch deleted ${documentIds.length} documents',
+      );
       return Result.success(null);
     } catch (e, stackTrace) {
-      return Result.failure(
-        ErrorHandler.handleException(e, stackTrace),
-      );
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
 
@@ -247,28 +257,31 @@ class BatchOperationsHelper {
     try {
       final firestore = FirebaseFirestore.instance;
       final entries = documents.entries.toList();
-      
+
       // Split into batches of 500
       for (var i = 0; i < entries.length; i += _maxBatchSize) {
         final batch = firestore.batch();
-        final end = (i + _maxBatchSize < entries.length) ? i + _maxBatchSize : entries.length;
-        
+        final end = (i + _maxBatchSize < entries.length)
+            ? i + _maxBatchSize
+            : entries.length;
+
         for (var j = i; j < end; j++) {
           batch.set(
             firestore.collection(collection).doc(entries[j].key),
             entries[j].value,
           );
         }
-        
+
         await batch.commit();
       }
-      
-      AppLogger.debug('BatchOps', 'Batch created ${documents.length} documents');
+
+      AppLogger.debug(
+        'BatchOps',
+        'Batch created ${documents.length} documents',
+      );
       return Result.success(null);
     } catch (e, stackTrace) {
-      return Result.failure(
-        ErrorHandler.handleException(e, stackTrace),
-      );
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
 
@@ -289,7 +302,10 @@ class BatchOperationsHelper {
                 op.data!,
               );
             } else {
-              AppLogger.error('BatchOps', 'Skipping set operation for ${op.collection}/${op.documentId}: data is null');
+              AppLogger.error(
+                'BatchOps',
+                'Skipping set operation for ${op.collection}/${op.documentId}: data is null',
+              );
             }
             break;
           case OperationType.update:
@@ -299,7 +315,10 @@ class BatchOperationsHelper {
                 op.data!,
               );
             } else {
-              AppLogger.error('BatchOps', 'Skipping update operation for ${op.collection}/${op.documentId}: data is null');
+              AppLogger.error(
+                'BatchOps',
+                'Skipping update operation for ${op.collection}/${op.documentId}: data is null',
+              );
             }
             break;
           case OperationType.delete:
@@ -311,12 +330,13 @@ class BatchOperationsHelper {
       }
 
       await batch.commit();
-      AppLogger.debug('BatchOps', 'Batch executed ${operations.length} mixed operations');
+      AppLogger.debug(
+        'BatchOps',
+        'Batch executed ${operations.length} mixed operations',
+      );
       return Result.success(null);
     } catch (e, stackTrace) {
-      return Result.failure(
-        ErrorHandler.handleException(e, stackTrace),
-      );
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
 }
@@ -338,6 +358,3 @@ class BatchOperation {
     this.data,
   });
 }
-
-
-

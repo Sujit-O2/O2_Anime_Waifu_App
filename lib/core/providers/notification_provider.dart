@@ -1,2 +1,3 @@
 import 'package:flutter/material.dart';
-class NotificationProvider extends ChangeNotifier { }
+
+class NotificationProvider extends ChangeNotifier {}

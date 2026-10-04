@@ -43,7 +43,7 @@ enum AuthGateState {
 /// so widgets only ever read one enum value.
 class AuthGateProvider extends ChangeNotifier {
   AuthGateProvider({required SettingsProvider settingsProvider})
-      : _settingsProvider = settingsProvider;
+    : _settingsProvider = settingsProvider;
 
   final SettingsProvider _settingsProvider;
   StreamSubscription<User?>? _authSub;
@@ -72,8 +72,7 @@ class AuthGateProvider extends ChangeNotifier {
 
   /// Subscribes to auth changes and runs the first check. Idempotent.
   void start() {
-    _authSub ??= // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.authStateChanges().listen((user) {
+    _authSub ??= FirebaseAuth.instance.authStateChanges().listen((user) {
       unawaited(checkAuth());
     });
     unawaited(checkAuth());
@@ -85,8 +84,7 @@ FirebaseAuth.instance.authStateChanges().listen((user) {
     if (_checkingAuth) return;
     _checkingAuth = true;
     try {
-      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
         _onboardingNeeded = false;
         _profileSetupNeeded = false;
@@ -105,8 +103,7 @@ FirebaseAuth.instance.currentUser;
       final onboardingDone = _settingsProvider.onboardingCompleted;
       // Check if a persona/companion has been selected
       final selectedPersona =
-          // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? '';
+          PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? '';
       _profileSetupNeeded = !setupComplete;
       _onboardingNeeded = !onboardingDone;
       _personaNeeded = selectedPersona.isEmpty;
@@ -146,8 +143,7 @@ PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? '';
   /// screen rather than throw inside `build`.
   bool get _isSignedIn {
     try {
-      return // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser != null;
+      return FirebaseAuth.instance.currentUser != null;
     } catch (e, st) {
       if (kDebugMode) {
         AppLogger.debug('Auth', 'FirebaseAuth unavailable: $e');

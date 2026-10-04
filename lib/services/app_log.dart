@@ -48,6 +48,16 @@ class AppLog {
   List<LogEntry> get live => List.unmodifiable(_live);
   List<LogEntry> get previous => _previous;
 
+  List<LogEntry> recent([int limit = 50]) {
+    final recent = <LogEntry>[];
+    final source = [..._live.reversed, ..._previous.reversed];
+    for (final entry in source) {
+      recent.add(entry);
+      if (recent.length >= limit) break;
+    }
+    return recent;
+  }
+
   int get totalCount => _live.length + _previous.length;
 
   List<String> get availableTags {
@@ -70,13 +80,15 @@ class AppLog {
     _previous = List.from(_live);
     _live
       ..clear()
-      ..add(LogEntry(
-        _id++,
-        DateTime.now(),
-        LogLevel.info,
-        'AppLog',
-        'Hourly rotation: previous hour archived, live buffer cleared.',
-      ));
+      ..add(
+        LogEntry(
+          _id++,
+          DateTime.now(),
+          LogLevel.info,
+          'AppLog',
+          'Hourly rotation: previous hour archived, live buffer cleared.',
+        ),
+      );
     _rotation.add(null);
   }
 
@@ -88,10 +100,26 @@ class AppLog {
   }
 
   void injectTestLogs() {
-    record(LogLevel.debug, 'Diagnostics', 'Diagnostic trace: memory cache verified, 0 leaks');
-    record(LogLevel.info, 'Network', 'HTTP GET /api/v2/handshake -> 200 OK (48ms)');
-    record(LogLevel.warn, 'Battery', 'Battery level low (19%) - reduced sensor polling rate');
-    record(LogLevel.error, 'Storage', 'Simulated lock acquisition retry on sqlite_cache.db: succeeded on retry #2');
+    record(
+      LogLevel.debug,
+      'Diagnostics',
+      'Diagnostic trace: memory cache verified, 0 leaks',
+    );
+    record(
+      LogLevel.info,
+      'Network',
+      'HTTP GET /api/v2/handshake -> 200 OK (48ms)',
+    );
+    record(
+      LogLevel.warn,
+      'Battery',
+      'Battery level low (19%) - reduced sensor polling rate',
+    );
+    record(
+      LogLevel.error,
+      'Storage',
+      'Simulated lock acquisition retry on sqlite_cache.db: succeeded on retry #2',
+    );
   }
 
   void clearLive() => _live.clear();

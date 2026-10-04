@@ -36,7 +36,7 @@ class OptimizedImage extends StatelessWidget {
   final Widget? errorWidget;
 
   const OptimizedImage.network(
-    this.imageUrl, cacheWidth: 300, {
+    this.imageUrl, {
     super.key,
     this.width,
     this.height,
@@ -47,7 +47,7 @@ class OptimizedImage extends StatelessWidget {
   }) : assetPath = null;
 
   const OptimizedImage.asset(
-    this.assetPath, cacheWidth: 300, {
+    this.assetPath, {
     super.key,
     this.width,
     this.height,
@@ -78,7 +78,7 @@ class OptimizedImage extends StatelessWidget {
     final Widget image;
     if (assetPath != null) {
       image = Image.asset(
-        assetPath!, cacheWidth: 300,
+        assetPath!,
         width: width,
         height: height,
         fit: fit,
@@ -96,14 +96,20 @@ class OptimizedImage extends StatelessWidget {
         memCacheHeight: cacheHeight,
         placeholder: (context, _) =>
             placeholder ??
-            const Center(child: SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2))),
-        errorWidget: (context, _, __) =>
-            errorWidget ?? _fallback(context),
+            const Center(
+              child: SizedBox.square(
+                dimension: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+        errorWidget: (context, _, __) => errorWidget ?? _fallback(context),
       );
     }
     if (borderRadius == null) return image;
     return ClipRRect(
-        borderRadius: borderRadius ?? BorderRadius.zero, child: image);
+      borderRadius: borderRadius ?? BorderRadius.zero,
+      child: image,
+    );
   }
 
   Widget _fallback(BuildContext context) {
@@ -178,8 +184,6 @@ abstract final class ImageDecodeBudget {
   /// )
   /// ```
   static int tile(double logicalSize, double devicePixelRatio) {
-    return (logicalSize * devicePixelRatio)
-        .ceil()
-        .clamp(1, maxDimension);
+    return (logicalSize * devicePixelRatio).ceil().clamp(1, maxDimension);
   }
 }

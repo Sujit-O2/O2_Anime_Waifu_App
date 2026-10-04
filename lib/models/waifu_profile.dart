@@ -71,7 +71,30 @@ class WaifuProfile extends Equatable {
   });
 
   @override
-  List<Object?> get props => [id, name, description, personaKey, assetFolder, themeMode, accentColor, prompt, aiLabel, greetingLine, avatar, outfit, backgrounds, greetingGif, sleepGif, notificationGif, sidebarTop, sidebarBg, debugGif, appIcon, safebooruTag, petName];
+  List<Object?> get props => [
+    id,
+    name,
+    description,
+    personaKey,
+    assetFolder,
+    themeMode,
+    accentColor,
+    prompt,
+    aiLabel,
+    greetingLine,
+    avatar,
+    outfit,
+    backgrounds,
+    greetingGif,
+    sleepGif,
+    notificationGif,
+    sidebarTop,
+    sidebarBg,
+    debugGif,
+    appIcon,
+    safebooruTag,
+    petName,
+  ];
 }
 
 /// Central registry. Add a new waifu here and the WHOLE app follows.
@@ -229,11 +252,15 @@ class WaifuProfiles {
   /// Currently selected waifu, read synchronously from PrefsCache.
   static WaifuProfile get current {
     try {
-      final raw = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(PrefsKeys.selectedPersona);
+      final raw = PrefsCache.instance.getString(PrefsKeys.selectedPersona);
       return getById(raw);
     } catch (e, st) {
-      AppLogger.warn('WaifuProfiles', 'Failed to read current waifu, using default: $e', e, st);
+      AppLogger.warn(
+        'WaifuProfiles',
+        'Failed to read current waifu, using default: $e',
+        e,
+        st,
+      );
       return zeroTwo;
     }
   }

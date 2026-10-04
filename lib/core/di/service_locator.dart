@@ -42,7 +42,9 @@ final sl = GetIt.instance;
 /// Initializes the get_it service locator with all core singletons.
 /// Call once during app bootstrap before runApp.
 Future<void> initServiceLocator() async {
-  sl.registerLazySingleton<UserSettingsRepository>(() => UserSettingsRepository());
+  sl.registerLazySingleton<UserSettingsRepository>(
+    () => UserSettingsRepository(),
+  );
   sl.registerSingleton<AppConfig>(AppConfig());
   // ── Core singletons (lazy — created on first access) ──────────────────
   sl.registerLazySingleton<ApiService>(() => ApiService());
@@ -55,8 +57,12 @@ Future<void> initServiceLocator() async {
   sl.registerLazySingleton<MoodService>(() => MoodService());
   sl.registerLazySingleton<AICopilotService>(() => AICopilotService());
   sl.registerSingleton<SecureKeyService>(SecureKeyService.instance);
-  sl.registerSingleton<RelationshipProgressionService>(RelationshipProgressionService.instance);
-  sl.registerSingleton<SmartNotificationService>(SmartNotificationService.instance);
+  sl.registerSingleton<RelationshipProgressionService>(
+    RelationshipProgressionService.instance,
+  );
+  sl.registerSingleton<SmartNotificationService>(
+    SmartNotificationService.instance,
+  );
   sl.registerLazySingleton<PerformanceMonitoringService>(
     () => PerformanceMonitoringService(),
   );
@@ -69,6 +75,8 @@ Future<void> initServiceLocator() async {
   // A25: route former hard singletons through get_it so they can be swapped
   // for mocks in tests. The DI accessor still hands back the same singleton.
   sl.registerLazySingleton<LifeSearchService>(() => LifeSearchService.instance);
-  sl.registerLazySingleton<ImageUnderstandingService>(() => ImageUnderstandingService());
+  sl.registerLazySingleton<ImageUnderstandingService>(
+    () => ImageUnderstandingService(),
+  );
   sl.registerLazySingleton<MasterStateObject>(() => MasterStateObject());
 }

@@ -6,7 +6,11 @@ extension O2StringExtensions on String {
 
   /// Title case: "hello world" → "Hello World"
   String get titleCase => split(' ')
-      .map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
+      .map(
+        (w) => w.isEmpty
+            ? w
+            : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}',
+      )
       .join(' ');
 
   /// Truncate with ellipsis: "very long text" → "very lo..."
@@ -19,9 +23,9 @@ extension O2StringExtensions on String {
   String get stripHtml => replaceAll(RegExp(r'<[^>]*>'), '');
 
   /// Check if string is a valid email address
-  bool get isValidEmail =>
-      RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
-          .hasMatch(this);
+  bool get isValidEmail => RegExp(
+    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+  ).hasMatch(this);
 
   /// Convert to URL-safe slug: "Hello World!" → "hello-world"
   String get toSlug => toLowerCase()
@@ -37,8 +41,7 @@ extension O2StringExtensions on String {
   }
 
   /// Word count
-  int get wordCount =>
-      trim().isEmpty ? 0 : trim().split(RegExp(r'\s+')).length;
+  int get wordCount => trim().isEmpty ? 0 : trim().split(RegExp(r'\s+')).length;
 
   /// Reading time estimate in minutes (avg 200 WPM)
   int get readingTimeMinutes => (wordCount / 200).ceil().clamp(1, 999);
@@ -51,13 +54,26 @@ extension O2DateTimeExtensions on DateTime {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final date = DateTime(year, month, day);
-    
+
     if (date == today) return 'Today';
     if (date == today.subtract(const Duration(days: 1))) return 'Yesterday';
     if (date == today.add(const Duration(days: 1))) return 'Tomorrow';
-    
-    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     return '${days[weekday - 1]}, ${months[month - 1]} $day';
   }
 
@@ -71,7 +87,7 @@ extension O2DateTimeExtensions on DateTime {
 
   /// "Today at 2:30 PM" or "Mon, Jan 5 at 2:30 PM"
   String get friendlyFull => '$friendlyDate at $friendlyTime';
-  
+
   /// Check if this date is today
   bool get isToday {
     final now = DateTime.now();

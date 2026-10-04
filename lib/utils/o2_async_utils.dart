@@ -37,17 +37,25 @@ Future<T> retry<T>(
       if (retryIf != null && !retryIf(e)) rethrow;
 
       if (attempt == maxAttempts) {
-        AppLogger.error('Retry', '$label failed after $maxAttempts attempts', e);
+        AppLogger.error(
+          'Retry',
+          '$label failed after $maxAttempts attempts',
+          e,
+        );
         rethrow;
       }
 
-      AppLogger.warn('Retry', '$label attempt $attempt/$maxAttempts failed, retrying in ${delay.inMilliseconds}ms: $e');
+      AppLogger.warn(
+        'Retry',
+        '$label attempt $attempt/$maxAttempts failed, retrying in ${delay.inMilliseconds}ms: $e',
+      );
 
       await Future.delayed(delay);
       delay = Duration(
-        milliseconds: (delay.inMilliseconds * backoffMultiplier)
-            .toInt()
-            .clamp(0, maxDelay.inMilliseconds),
+        milliseconds: (delay.inMilliseconds * backoffMultiplier).toInt().clamp(
+          0,
+          maxDelay.inMilliseconds,
+        ),
       );
     }
   }

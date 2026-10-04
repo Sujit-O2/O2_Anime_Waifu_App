@@ -45,7 +45,6 @@ import 'package:anime_waifu/screens/utilities/login_screen.dart';
 
 import 'package:anime_waifu/screens/utilities/profile_setup_page.dart';
 
-import 'widgets/error_boundary.dart';
 import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
     show themeNotifier;
 
@@ -55,8 +54,7 @@ bool _firebaseInitFailed = false;
 bool get firebaseInitFailed => _firebaseInitFailed;
 
 /// B1: Single-flight guard so the same fatal crash is never reported twice
-/// when both `runZonedGuarded` and `// TODO(Architecture): Migrate PlatformDispatcher.instance to DI
-PlatformDispatcher.instance.onError`
+/// when both `runZonedGuarded` and the `PlatformDispatcher` error hook
 /// observe it. The first handler to see a fingerprint reports it via the
 /// centralized logger; the second is a no-op.
 final Set<String> _reportedFatalFingerprints = {};
@@ -64,8 +62,9 @@ final Set<String> _reportedFatalFingerprints = {};
 String _fatalFingerprint(Object error, StackTrace stack) {
   final String head = stack.toString().split('\n').take(3).join('|');
   final String message = '$error';
-  final String shortMessage =
-      message.length > 500 ? message.substring(0, 500) : message;
+  final String shortMessage = message.length > 500
+      ? message.substring(0, 500)
+      : message;
   return '${error.runtimeType}|$shortMessage|$head';
 }
 
@@ -94,11 +93,7 @@ void _reportFatalOnce(Object error, StackTrace stack, String source) {
 /// Logs to the in-app viewer and records the error on Crashlytics as fatal.
 /// Kept separate from the dedupe guard so the two entry points
 /// ([_reportFatalOnce] and the `PlatformDispatcher` hook) can share it.
-void _recordFatalToCrashlytics(
-  Object error,
-  StackTrace stack,
-  String source,
-) {
+void _recordFatalToCrashlytics(Object error, StackTrace stack, String source) {
   AppLogger.error(source, '$error', error, stack);
   unawaited(
     FirebaseCrashlytics.instance
@@ -122,8 +117,7 @@ void _recordFatalToCrashlytics(
 /// additionally routed through the centralized [ErrorHandler] (non-fatal,
 /// PII-sanitized) instead of being logged only in-process.
 void _installDedupedPlatformErrorHandler() {
-  // TODO(Architecture): Migrate PlatformDispatcher.instance to DI
-PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
     final bool firstReport = _markFatalReportedOnce(error, stack);
     if (firstReport) {
       ErrorHandler.report(error, stack);
@@ -144,10 +138,10 @@ void _scheduleStartupServices() {
   unawaited(() async {
     try {
       await Future.wait(<Future<void>>[
-AiReceptionistService.instance.initialize(),
+        AiReceptionistService.instance.initialize(),
       ], eagerError: false);
     } catch (e, st) {
-      AppLogger.error('Bootstrap.preRun', error: e, stackTrace: st);
+      AppLogger.error('Bootstrap.preRun', '', e, st);
     }
   }());
   // Group 1 (deferred, staggered): currently no extra pre-run tasks. Future
@@ -173,8 +167,7 @@ void _installCentralizedLayoutErrorHandler() {
   final previous = FlutterError.onError;
   FlutterError.onError = (FlutterErrorDetails details) {
     if (_isLayoutError(details)) {
-      final String signature =
-          details.exceptionAsString().split('\n').first;
+      final String signature = details.exceptionAsString().split('\n').first;
       if (_reportedLayoutSignatures.add(signature)) {
         if (_reportedLayoutSignatures.length > 200) {
           _reportedLayoutSignatures
@@ -188,12 +181,10 @@ void _installCentralizedLayoutErrorHandler() {
   };
 }
 
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.init();
+  AppLog.instance.init();
   _scheduleStartupServices();
   if (kDebugMode) {
     ErrorLoggingConfig.installCentralizedLayoutErrorHandler();
@@ -210,7 +201,7 @@ AppLog.instance.init();
     if (kDebugMode) AppLogger.debug('Auto', 'O2TRACE: firebase failed: $e');
   }
   ErrorLoggingConfig.configure();
-  
+
   // AL37: production-ready error screens (release keeps the branded screen
   // instead of Flutter's grey box; debug keeps red screens for diagnostics).
   // The factory reports through ErrorHandler with StackTrace (AL41).
@@ -260,9 +251,11 @@ AppLog.instance.init();
       // 🔄 DEFERRED: Bootstrap everything else after first frame renders.
       // B10: FCM (`NotificationService.initialize`) moved in here too — it is
       // not needed for the auth gate, so it no longer blocks first paint.
-      // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
-        AppBootstrapper.bootstrapAllServices().catchError((Object e, StackTrace st) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        AppBootstrapper.bootstrapAllServices().catchError((
+          Object e,
+          StackTrace st,
+        ) {
           AppLogger.warn('Bootstrap', 'Service bootstrap failed: $e', e, st);
         });
         // AL39: attach persona/offline context to every crash report.
@@ -281,4 +274,3 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     },
   );
 }
-

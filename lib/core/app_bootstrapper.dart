@@ -2,7 +2,8 @@ import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/repositories/user_settings_repository.dart';
-import 'package:anime_waifu/services/utilities_core/proactive_worker.dart' show callbackDispatcher;
+import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
+    show callbackDispatcher;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -45,8 +46,6 @@ import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
-
-
 class AppBootstrapper {
   static Future<void> bootstrapAllServices() async {
     // K1: this method is scheduled from a post-frame callback in `main.dart`,
@@ -75,8 +74,10 @@ class AppBootstrapper {
       () => proactive_worker.ensureProactiveBackgroundHealthy(),
       context: 'Bootstrap.proactive',
     );
-    safeUnawaited(StorageMaintenanceService.runDailyStorageMaintenance,
-        context: 'Bootstrap.storageMaintenance');
+    safeUnawaited(
+      StorageMaintenanceService.runDailyStorageMaintenance,
+      context: 'Bootstrap.storageMaintenance',
+    );
 
     unawaited(
       HomeWidgetService.updateQuoteWidget(
@@ -90,7 +91,10 @@ class AppBootstrapper {
       }),
     );
     unawaited(
-      WidgetRefreshCoordinator.refreshAllWidgets().catchError((Object e, StackTrace st) {
+      WidgetRefreshCoordinator.refreshAllWidgets().catchError((
+        Object e,
+        StackTrace st,
+      ) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'Widget bootstrap failed: $e\n$st');
       }),
@@ -125,8 +129,7 @@ class AppBootstrapper {
       }
       // Android Bridge — event stream for native → Flutter communication
       try {
-        await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.initialize();
+        await AndroidBridge.instance.initialize();
       } catch (e, st) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'AndroidBridge init failed: $e');
@@ -206,7 +209,6 @@ AndroidBridge.instance.initialize();
     }
   }
 
-
   static void disableRuntimeLogs() {
     // In debug mode, keep Flutter's default error handling so broken widgets
     // show the red error screen with full details — this makes it possible to
@@ -224,8 +226,7 @@ AndroidBridge.instance.initialize();
           details.stack,
         );
         unawaited(
-          // TODO(Architecture): Migrate FirebaseCrashlytics.instance to DI
-FirebaseCrashlytics.instance.recordError(
+          FirebaseCrashlytics.instance.recordError(
             details.exception,
             details.stack,
             reason: sanitizedMessage,
@@ -233,13 +234,11 @@ FirebaseCrashlytics.instance.recordError(
           ),
         );
       };
-      // TODO(Architecture): Migrate PlatformDispatcher.instance to DI
-PlatformDispatcher.instance.onError = (error, stack) {
+      PlatformDispatcher.instance.onError = (error, stack) {
         final sanitizedMessage = PiiSanitizer.sanitize('$error');
         AppLogger.error('PlatformError', sanitizedMessage, error, stack);
         unawaited(
-          // TODO(Architecture): Migrate FirebaseCrashlytics.instance to DI
-FirebaseCrashlytics.instance.recordError(
+          FirebaseCrashlytics.instance.recordError(
             error,
             stack,
             reason: sanitizedMessage,
@@ -333,7 +332,7 @@ FirebaseCrashlytics.instance.recordError(
     });
     LazyServiceLoader.register('reminderService', () async {
       try {
-ReminderService.instance.restoreActiveReminders();
+        ReminderService.instance.restoreActiveReminders();
       } catch (e, st) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'ReminderService restore failed: $e');
@@ -344,7 +343,10 @@ ReminderService.instance.restoreActiveReminders();
       try {
         // AL19 (unawaited_futures): awaited — init must complete before the
         // task configuration below runs.
-        await Workmanager().initialize(callbackDispatcher, isInDebugMode: false);
+        await Workmanager().initialize(
+          callbackDispatcher,
+          isInDebugMode: false,
+        );
         // Auto-enable background proactive on every startup
         final prefs = PrefsCache.instance;
         await prefs.setBool('true_background_proactive_enabled', true);

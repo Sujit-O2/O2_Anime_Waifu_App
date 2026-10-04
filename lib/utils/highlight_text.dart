@@ -35,17 +35,22 @@ List<TextSpan> buildHighlightedSpans(
       spans.add(TextSpan(text: text.substring(start, index), style: style));
     }
 
-    final fallbackColor = style.color ??
-        (context != null ? Theme.of(context).textTheme.bodyMedium?.color : null) ??
+    final fallbackColor =
+        style.color ??
+        (context != null
+            ? Theme.of(context).textTheme.bodyMedium?.color
+            : null) ??
         Colors.white;
-    spans.add(TextSpan(
-      text: text.substring(index, index + query.length),
-      style: style.copyWith(
-        color: fallbackColor,
-        background: highlightPaint,
-        fontWeight: FontWeight.w700,
+    spans.add(
+      TextSpan(
+        text: text.substring(index, index + query.length),
+        style: style.copyWith(
+          color: fallbackColor,
+          background: highlightPaint,
+          fontWeight: FontWeight.w700,
+        ),
       ),
-    ));
+    );
 
     start = index + query.length;
   }

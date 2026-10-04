@@ -12,7 +12,6 @@ import 'settings_provider.dart';
 import 'persona_provider.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 
-
 class AppProviders extends StatelessWidget {
   final Widget child;
   const AppProviders({super.key, required this.child});
@@ -46,8 +45,7 @@ class _AppBootstrapState extends State<_AppBootstrap> {
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       setState(() {
         _initializationFuture = _initializeProviders();
@@ -90,8 +88,9 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
           );
           if (normalizedId !=
               WaifuProfiles.normalize(chatProvider.selectedPersona)) {
-            chatProvider.selectedPersona =
-                WaifuProfiles.getById(normalizedId).personaKey;
+            chatProvider.selectedPersona = WaifuProfiles.getById(
+              normalizedId,
+            ).personaKey;
           }
           await prefs.setBool(migratedKey, true);
         }
@@ -149,4 +148,3 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     );
   }
 }
-

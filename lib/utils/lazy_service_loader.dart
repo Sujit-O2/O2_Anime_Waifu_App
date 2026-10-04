@@ -51,14 +51,16 @@ class LazyServiceLoader {
 
     // Load remaining services in background
     Future.wait(
-      _services.keys
-          .where((s) => !_initialized.contains(s))
-          .map((s) => init(s)),
-      eagerError: false,
-    ).then((_) {
-      AppLogger.info('LazyLoader', 'All services loaded');
-    }).catchError((e) {
-      AppLogger.error('LazyLoader', 'Background service loading error', e);
-    });
+          _services.keys
+              .where((s) => !_initialized.contains(s))
+              .map((s) => init(s)),
+          eagerError: false,
+        )
+        .then((_) {
+          AppLogger.info('LazyLoader', 'All services loaded');
+        })
+        .catchError((e) {
+          AppLogger.error('LazyLoader', 'Background service loading error', e);
+        });
   }
 }

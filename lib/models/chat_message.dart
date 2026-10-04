@@ -60,8 +60,8 @@ class ChatMessage extends Equatable {
     this.audioUrl,
     this.videoUrl,
     DateTime? timestamp,
-  })  : id = id ?? _uuid.v4(),
-        timestamp = timestamp ?? DateTime.now();
+  }) : id = id ?? _uuid.v4(),
+       timestamp = timestamp ?? DateTime.now();
 
   /// Restore a chat message from stored JSON (preserves timestamp if present)
   factory ChatMessage.fromJson(Map<String, dynamic> map) {
@@ -99,21 +99,20 @@ class ChatMessage extends Equatable {
     String? audioUrl,
     String? videoUrl,
     DateTime? timestamp,
-  }) =>
-      ChatMessage(
-        id: id ?? this.id,
-        role: role ?? this.role,
-        content: content ?? this.content,
-        internalThought: internalThought ?? this.internalThought,
-        isPinned: isPinned ?? this.isPinned,
-        isGhost: isGhost ?? this.isGhost,
-        reaction: reaction == _unset ? this.reaction : reaction as String?,
-        imagePath: imagePath ?? this.imagePath,
-        imageUrl: imageUrl ?? this.imageUrl,
-        audioUrl: audioUrl ?? this.audioUrl,
-        videoUrl: videoUrl ?? this.videoUrl,
-        timestamp: timestamp ?? this.timestamp,
-      );
+  }) => ChatMessage(
+    id: id ?? this.id,
+    role: role ?? this.role,
+    content: content ?? this.content,
+    internalThought: internalThought ?? this.internalThought,
+    isPinned: isPinned ?? this.isPinned,
+    isGhost: isGhost ?? this.isGhost,
+    reaction: reaction == _unset ? this.reaction : reaction as String?,
+    imagePath: imagePath ?? this.imagePath,
+    imageUrl: imageUrl ?? this.imageUrl,
+    audioUrl: audioUrl ?? this.audioUrl,
+    videoUrl: videoUrl ?? this.videoUrl,
+    timestamp: timestamp ?? this.timestamp,
+  );
 
   @override
   String toString() =>
@@ -121,19 +120,19 @@ class ChatMessage extends Equatable {
 
   /// Convert to JSON for storage (includes timestamp)
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'role': role,
-        'content': content,
-        'timestamp': timestamp.toIso8601String(),
-        'isPinned': isPinned,
-        'isGhost': isGhost,
-        if (internalThought != null) 'internalThought': internalThought,
-        if (reaction != null) 'reaction': reaction,
-        if (imagePath != null) 'imagePath': imagePath,
-        if (imageUrl != null) 'imageUrl': imageUrl,
-        if (audioUrl != null) 'audioUrl': audioUrl,
-        if (videoUrl != null) 'videoUrl': videoUrl,
-      };
+    'id': id,
+    'role': role,
+    'content': content,
+    'timestamp': timestamp.toIso8601String(),
+    'isPinned': isPinned,
+    'isGhost': isGhost,
+    if (internalThought != null) 'internalThought': internalThought,
+    if (reaction != null) 'reaction': reaction,
+    if (imagePath != null) 'imagePath': imagePath,
+    if (imageUrl != null) 'imageUrl': imageUrl,
+    if (audioUrl != null) 'audioUrl': audioUrl,
+    if (videoUrl != null) 'videoUrl': videoUrl,
+  };
 
   /// Robustly parse timestamps from various sources (ISO string, Firestore
   /// Timestamp, epoch int in milliseconds *or* seconds).
@@ -162,10 +161,7 @@ class ChatMessage extends Equatable {
   }
 
   /// Convert to JSON for API (role and content only — no metadata/thoughts)
-  Map<String, dynamic> toApiJson() => {
-        'role': role,
-        'content': content,
-      };
+  Map<String, dynamic> toApiJson() => {'role': role, 'content': content};
 
   /// Sanitize message content — strips control chars, limits length
   static String sanitize(String input, {int maxLength = 10000}) {
@@ -180,5 +176,17 @@ class ChatMessage extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, role, content, timestamp, isPinned, reaction, imagePath, imageUrl, audioUrl, videoUrl, internalThought];
+  List<Object?> get props => [
+    id,
+    role,
+    content,
+    timestamp,
+    isPinned,
+    reaction,
+    imagePath,
+    imageUrl,
+    audioUrl,
+    videoUrl,
+    internalThought,
+  ];
 }

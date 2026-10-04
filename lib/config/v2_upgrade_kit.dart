@@ -54,12 +54,17 @@ class V2Storage {
         );
       }
     } on FormatException catch (e, st) {
-      AppLogger.warn('V2Storage', 'getMap parse failed (bad format) for $key: $e');
-      if (kDebugMode) AppLogger.debug('Auto', '[V2Storage] getMap parse failed: $e');
+      AppLogger.warn(
+        'V2Storage',
+        'getMap parse failed (bad format) for $key: $e',
+      );
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[V2Storage] getMap parse failed: $e');
       return null;
     } catch (e, st) {
       AppLogger.warn('V2Storage', 'getMap failed for $key: $e');
-      if (kDebugMode) AppLogger.debug('Auto', '[V2Storage] getMap parse failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[V2Storage] getMap parse failed: $e');
       return null;
     }
 
@@ -947,16 +952,14 @@ class _StatCardState extends State<StatCard>
     );
     // #47: Defer animation until widget is actually visible (post-frame + route check).
     // Previously animation started unconditionally in initState even when off-screen.
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) => _maybeStartAnimation());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeStartAnimation());
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_hasAnimated) {
-      // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback(
+      WidgetsBinding.instance.addPostFrameCallback(
         (_) => _maybeStartAnimation(),
       );
     }
@@ -1164,10 +1167,12 @@ class SwipeToDismissItem extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
-            title: const Text(/* TODO(i18n): */ 'Confirm action',
+            title: const Text(
+              /* TODO(i18n): */ 'Confirm action',
               style: TextStyle(color: Colors.white),
             ),
-            content: Text(/* TODO(i18n): */ 'This will remove the item from the list.',
+            content: Text(
+              /* TODO(i18n): */ 'This will remove the item from the list.',
               style: TextStyle(color: Colors.white.withValues(alpha: 0.72)),
             ),
             actions: <Widget>[

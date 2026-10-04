@@ -82,17 +82,21 @@ class ApiService {
     // average of real request latencies (tighten when fast, widen when slow,
     // clamped to [6 s, 2× base]) instead of trusting fixed 6–8 s guesses.
     if (_responseLatencyMs.isEmpty) return base;
-    final avg = _responseLatencyMs.reduce((a, b) => a + b) /
-        _responseLatencyMs.length;
-    final scaled = (base.inMilliseconds * (avg / 4000))
-        .round()
-        .clamp(6000, base.inMilliseconds * 2);
+    final avg =
+        _responseLatencyMs.reduce((a, b) => a + b) / _responseLatencyMs.length;
+    final scaled = (base.inMilliseconds * (avg / 4000)).round().clamp(
+      6000,
+      base.inMilliseconds * 2,
+    );
     return Duration(milliseconds: scaled);
   }
 
   Duration _baseTimeoutFor(String modelName) {
     final lower = modelName.toLowerCase();
-    if (lower.contains('120b') || lower.contains('70b') || lower.contains('opus') || lower.contains('pro')) {
+    if (lower.contains('120b') ||
+        lower.contains('70b') ||
+        lower.contains('opus') ||
+        lower.contains('pro')) {
       return const Duration(seconds: 35);
     } else if (lower.contains('32b') || lower.contains('sonnet')) {
       return const Duration(seconds: 20);
@@ -110,7 +114,6 @@ class ApiService {
       _responseLatencyMs.removeAt(0);
     }
   }
-
 
   /// Simple response cache — prevents duplicate API calls for identical
   /// messages sent within 30 seconds (e.g., double-tap send)
@@ -155,7 +158,7 @@ class ApiService {
       _urlOverride = urlOverride;
     }
     // Keep EmailService in sync
-EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
+    EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
   }
 
   Future<String> sendConversation(
@@ -165,12 +168,24 @@ EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
     // CIRCUIT BREAKER: Short-circuit to OfflineAiService if no network detected
     try {
       final connectivityResult = await Connectivity().checkConnectivity();
-      if (connectivityResult.contains(ConnectivityResult.none) || connectivityResult.isEmpty) {
-        if (kDebugMode) AppLogger.warn('API', 'No network detected. Circuit breaker tripped -> OfflineAiService');
-        final lastUserMsg = messages.isNotEmpty ? messages.last['content']?.toString() ?? '' : '';
-        return await OfflineAiService.instance.generateLocalResponse(lastUserMsg, 'Normal');
+      if (connectivityResult.contains(ConnectivityResult.none) ||
+          connectivityResult.isEmpty) {
+        if (kDebugMode)
+          AppLogger.warn(
+            'API',
+            'No network detected. Circuit breaker tripped -> OfflineAiService',
+          );
+        final lastUserMsg = messages.isNotEmpty
+            ? messages.last['content']?.toString() ?? ''
+            : '';
+        return await OfflineAiService.instance.generateLocalResponse(
+          lastUserMsg,
+          'Normal',
+        );
       }
-    } catch (e, st) { AppLogger.warn('ApiCall', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('ApiCall', 'Caught: $e', e, st);
+    }
 
     // Check response cache for duplicate rapid-fire requests
     // Use a content hash of the last user message + model to avoid collisions

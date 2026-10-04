@@ -51,7 +51,11 @@ class AppLimits {
   /// Proactive-engagement jitter schedule (seconds: 45m, 90m, 3h, 5h, 8h).
   /// Randomized slot picked per day so check-ins feel organic, not cron-like.
   static const List<int> proactiveRandomIntervals = [
-    2700, 5400, 10800, 18000, 28800,
+    2700,
+    5400,
+    10800,
+    18000,
+    28800,
   ];
 
   static const int pageSize = 20;
@@ -62,8 +66,10 @@ class AppLimits {
 // ═══════════════════════════════════════════════════════════════════════════
 
 class SecurityConfig {
-  static String get vaultEncryptionKey =>
-      const String.fromEnvironment('VAULT_KEY', defaultValue: 'o2-waifu-stable-vault-sec-v2');
+  static String get vaultEncryptionKey => const String.fromEnvironment(
+    'VAULT_KEY',
+    defaultValue: 'o2-waifu-stable-vault-sec-v2',
+  );
 
   static const String auditPinSet = 'pin_set';
   static const String auditPinVerifyFailed = 'pin_verification_failed';
@@ -182,7 +188,6 @@ class AppAssets {
   static String notificationIcon([WaifuProfile? profile]) =>
       (profile ?? WaifuProfiles.current).notificationGif;
 }
-
 
 // ═══════════════════════════════════════════════════════════════════════════
 // APPEARANCE CONSTANTS

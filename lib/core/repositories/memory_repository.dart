@@ -13,7 +13,9 @@ class MemoryRepository implements WaifuRepository<Map<String, String>> {
   @override
   Future<List<Map<String, String>>> getAll() async {
     final facts = await MemoryService.getAllFacts();
-    return facts.entries.map((e) => {'id': e.key, 'value': e.value as String}).toList();
+    return facts.entries
+        .map((e) => {'id': e.key, 'value': e.value as String})
+        .toList();
   }
 
   @override

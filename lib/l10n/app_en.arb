@@ -177,6 +177,11 @@
   "delete": "Delete",
   "close": "Close",
 
+  "error_generic": "Something went wrong. Please try again.",
+  "@error_generic": {
+    "description": "Generic fallback error message shown when no specific error message is available."
+  },
+
   "itemCount": "{count, plural, =0{No items} =1{One item} other{{count} items}}",
   "@itemCount": {
     "description": "Pluralized item count",

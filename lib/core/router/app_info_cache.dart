@@ -59,8 +59,8 @@ Future<PackageInfo> _loadOnce() async {
 /// environments, an unsupported desktop target). The empty version lets callers
 /// keep rendering their "version unknown" state instead of showing a bogus value.
 PackageInfo _fallbackInfo() => PackageInfo(
-      appName: 'Anime Waifu',
-      packageName: 'anime_waifu',
-      version: '',
-      buildNumber: '',
-    );
+  appName: 'Anime Waifu',
+  packageName: 'anime_waifu',
+  version: '',
+  buildNumber: '',
+);

@@ -26,8 +26,7 @@ abstract final class TextSanitizer {
   static const _allowedTags = <String>{'b', 'i', 'em', 'strong', 'code'};
 
   /// Strips HTML tags while keeping inner text.
-  static String stripHtml(String input) =>
-      input.replaceAll(_tagRegExp, '');
+  static String stripHtml(String input) => input.replaceAll(_tagRegExp, '');
 
   /// Strips control characters that break Firestore indexing, JSON
   /// encoding, or LLM prompts (AL17). Preserves `\n` and `\t`.
@@ -78,7 +77,9 @@ abstract final class TextSanitizer {
       }
       if (value is Map<String, dynamic>) {
         return MapEntry(
-            key, sanitizeMapForFirestore(value, maxLength: maxLength));
+          key,
+          sanitizeMapForFirestore(value, maxLength: maxLength),
+        );
       }
       return MapEntry(key, value);
     });
@@ -94,15 +95,15 @@ abstract final class TextSanitizer {
     });
   }
 
-  static String _collapseWhitespace(String input) =>
-      input.replaceAll(RegExp(r'[ \t]+\n'), '\n').replaceAll(RegExp(r'\n{3,}'), '\n\n');
+  static String _collapseWhitespace(String input) => input
+      .replaceAll(RegExp(r'[ \t]+\n'), '\n')
+      .replaceAll(RegExp(r'\n{3,}'), '\n\n');
 }
 
 /// Convenience extension: `'hi <b>x</b>'.sanitizedForFirestore`.
 extension SanitizedString on String {
   /// See [TextSanitizer.sanitizeForFirestore] (AL2).
-  String get sanitizedForFirestore =>
-      TextSanitizer.sanitizeForFirestore(this);
+  String get sanitizedForFirestore => TextSanitizer.sanitizeForFirestore(this);
 
   /// See [TextSanitizer.sanitizeForPrompt] (AL17).
   String get sanitizedForPrompt => TextSanitizer.sanitizeForPrompt(this);

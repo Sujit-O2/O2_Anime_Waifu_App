@@ -20,10 +20,7 @@ abstract class IFirestoreRepository {
   Future<List<Map<String, dynamic>>> loadChatHistory(String personaId);
 
   /// Persist the AI memory facts for [personaId].
-  Future<void> saveMemoryFacts(
-    String personaId,
-    Map<String, dynamic> facts,
-  );
+  Future<void> saveMemoryFacts(String personaId, Map<String, dynamic> facts);
 
   /// Load the AI memory facts for [personaId]; empty map when none exist.
   Future<Map<String, dynamic>> loadMemoryFacts(String personaId);

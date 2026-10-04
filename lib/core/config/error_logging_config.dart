@@ -12,8 +12,9 @@ class ErrorLoggingConfig {
   static String _fatalFingerprint(Object error, StackTrace stack) {
     final String head = stack.toString().split('\n').take(3).join('|');
     final String message = '$error';
-    final String shortMessage =
-        message.length > 500 ? message.substring(0, 500) : message;
+    final String shortMessage = message.length > 500
+        ? message.substring(0, 500)
+        : message;
     return '${error.runtimeType}|$shortMessage|$head';
   }
 
@@ -72,8 +73,7 @@ class ErrorLoggingConfig {
     final previous = FlutterError.onError;
     FlutterError.onError = (FlutterErrorDetails details) {
       if (_isLayoutError(details)) {
-        final String signature =
-            details.exceptionAsString().split('\n').first;
+        final String signature = details.exceptionAsString().split('\n').first;
         if (_reportedLayoutSignatures.add(signature)) {
           if (_reportedLayoutSignatures.length > 200) {
             _reportedLayoutSignatures

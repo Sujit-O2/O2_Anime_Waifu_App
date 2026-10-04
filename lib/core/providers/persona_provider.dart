@@ -79,11 +79,17 @@ class PersonaProvider extends ChangeNotifier {
         final decoded = jsonDecode(raw) as Map<String, dynamic>;
         for (final key in _personaBlend.keys) {
           if (decoded.containsKey(key)) {
-            _personaBlend[key] = (decoded[key] as num).toDouble().clamp(0.0, 1.0);
+            _personaBlend[key] = (decoded[key] as num).toDouble().clamp(
+              0.0,
+              1.0,
+            );
           }
         }
       } on FormatException catch (e, st) {
-        AppLogger.warn('PersonaProvider', 'Failed to parse persona blend (bad format): $e');
+        AppLogger.warn(
+          'PersonaProvider',
+          'Failed to parse persona blend (bad format): $e',
+        );
       } catch (e, st) {
         AppLogger.warn('PersonaProvider', 'Failed to load persona blend: $e');
       }
@@ -163,7 +169,7 @@ $personaBase
 1. If asked to send mail, then your response must include:
    Mail: <email>
    Body: <message content> (provide actual details as requested).
-2. Default email is ${UserProfileService.instance.email.isNotEmpty ?UserProfileService.instance.email : 'your@email.com'} if not provided.
+2. Default email is ${UserProfileService.instance.email.isNotEmpty ? UserProfileService.instance.email : 'your@email.com'} if not provided.
 3. Keep normal responses between 10 to 20 words. For emails, aim for 50-200 words. For detailed info, 100 words max.
 4. Avoid action words, do not describe expressions, and avoid special symbols like *, ~, `, _.
 5. If asked to open/launch/start any app:
@@ -292,9 +298,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       final waifu = WaifuProfiles.getById(waifuId);
       // Legacy short keys ('Rem', 'Miku', …) still work below for
       // backwards-compat with old saved prefs.
-      if (waifu.id == 'rem' ||
-          waifu.id == 'celty' ||
-          waifu.id == 'mikasa') {
+      if (waifu.id == 'rem' || waifu.id == 'celty' || waifu.id == 'mikasa') {
         return waifu.prompt;
       }
     }
@@ -333,7 +337,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   String _getArchetypePrompt(String archetype, double weight) {
-    final influence = weight >= 0.7 ? 'strongly' : (weight >= 0.4 ? 'moderately' : 'slightly');
+    final influence = weight >= 0.7
+        ? 'strongly'
+        : (weight >= 0.4 ? 'moderately' : 'slightly');
     switch (archetype) {
       case 'tsundere':
         return '[Tsundere: $influence] Be harsh, easily embarrassed, call me idiot/baka, deny feelings but actions show you care. Be flirty underneath.';
@@ -350,5 +356,3 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     }
   }
 }
-
-

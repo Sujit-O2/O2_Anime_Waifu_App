@@ -1,2 +1,3 @@
 import 'package:flutter/material.dart';
-class ProactiveEngineProvider extends ChangeNotifier { }
+
+class ProactiveEngineProvider extends ChangeNotifier {}

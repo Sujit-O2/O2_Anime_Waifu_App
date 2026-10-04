@@ -15,10 +15,8 @@ abstract class BaseRepository<T> {
   final FirebaseFirestore firestore;
   final String collectionName;
 
-  BaseRepository({
-    required this.collectionName,
-    FirebaseFirestore? firestore,
-  }) : firestore = firestore ?? FirebaseFirestore.instance;
+  BaseRepository({required this.collectionName, FirebaseFirestore? firestore})
+    : firestore = firestore ?? FirebaseFirestore.instance;
 
   /// Convert Firestore document to model
   T fromFirestore(Map<String, Object?> data);
@@ -37,7 +35,10 @@ abstract class BaseRepository<T> {
       try {
         items.add(fromFirestore(doc.data()));
       } catch (e, st) {
-        AppLogger.warn('Repository', 'Skipping unparseable doc ${doc.id} in $collectionName: $e');
+        AppLogger.warn(
+          'Repository',
+          'Skipping unparseable doc ${doc.id} in $collectionName: $e',
+        );
       }
     }
     return items;
@@ -53,7 +54,10 @@ abstract class BaseRepository<T> {
       AppLogger.debug('Repository', 'Document created: ${docRef.id}');
       return Result.success(docRef.id);
     } on FirebaseException catch (e, stackTrace) {
-      AppLogger.warn('Repository', 'Firestore create failed for $collectionName: ${e.code} ${e.message}');
+      AppLogger.warn(
+        'Repository',
+        'Firestore create failed for $collectionName: ${e.code} ${e.message}',
+      );
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
     } on TimeoutException catch (e, stackTrace) {
       AppLogger.warn('Repository', 'create timed out for $collectionName: $e');
@@ -67,8 +71,10 @@ abstract class BaseRepository<T> {
   /// Read a single document
   Future<Result<T?>> read(String documentId) async {
     try {
-      final snapshot =
-          await firestore.collection(collectionName).doc(documentId).get();
+      final snapshot = await firestore
+          .collection(collectionName)
+          .doc(documentId)
+          .get();
 
       if (!snapshot.exists) {
         return Result.success(null);
@@ -124,10 +130,7 @@ abstract class BaseRepository<T> {
   }
 
   /// Query documents with where condition
-  Future<Result<List<T>>> where(
-    String field,
-    dynamic isEqualTo,
-  ) async {
+  Future<Result<List<T>>> where(String field, dynamic isEqualTo) async {
     try {
       final snapshot = await firestore
           .collection(collectionName)
@@ -143,9 +146,7 @@ abstract class BaseRepository<T> {
   }
 
   /// Query with custom query function
-  Future<Result<List<T>>> query(
-    Query Function(Query) queryBuilder,
-  ) async {
+  Future<Result<List<T>>> query(Query Function(Query) queryBuilder) async {
     try {
       Query query = firestore.collection(collectionName);
       query = queryBuilder(query);
@@ -176,8 +177,10 @@ abstract class BaseRepository<T> {
       final snapshot = await firestore.collection(collectionName).count().get();
       final rawCount = snapshot.count;
       if (rawCount == null) {
-        AppLogger.warn('Repository',
-            'count() returned null for $collectionName — treating as 0 (snapshot: $snapshot)');
+        AppLogger.warn(
+          'Repository',
+          'count() returned null for $collectionName — treating as 0 (snapshot: $snapshot)',
+        );
         return Result.success(0);
       }
       return Result.success(rawCount);
@@ -215,7 +218,10 @@ abstract class BaseRepository<T> {
       }
 
       await batch.commit();
-      AppLogger.debug('Repository', 'Batch deleted ${documentIds.length} documents');
+      AppLogger.debug(
+        'Repository',
+        'Batch deleted ${documentIds.length} documents',
+      );
       return Result.success(null);
     } catch (e, stackTrace) {
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
@@ -224,23 +230,21 @@ abstract class BaseRepository<T> {
 
   /// Stream single document in real-time
   Stream<Result<T?>> streamDocument(String documentId) {
-    return firestore
-        .collection(collectionName)
-        .doc(documentId)
-        .snapshots()
-        .map((snapshot) {
-      try {
-        if (!snapshot.exists) {
-          return Result.success(null);
+    return firestore.collection(collectionName).doc(documentId).snapshots().map(
+      (snapshot) {
+        try {
+          if (!snapshot.exists) {
+            return Result.success(null);
+          }
+          final data = snapshot.data();
+          if (data == null) return Result.success(null);
+          final item = fromFirestore(data);
+          return Result.success(item);
+        } catch (e, stackTrace) {
+          return Result.failure(ErrorHandler.handleException(e, stackTrace));
         }
-        final data = snapshot.data();
-        if (data == null) return Result.success(null);
-        final item = fromFirestore(data);
-        return Result.success(item);
-      } catch (e, stackTrace) {
-        return Result.failure(ErrorHandler.handleException(e, stackTrace));
-      }
-    });
+      },
+    );
   }
 
   /// Stream collection in real-time
@@ -256,10 +260,7 @@ abstract class BaseRepository<T> {
   }
 
   /// Search documents
-  Future<Result<List<T>>> search(
-    String searchField,
-    String searchTerm,
-  ) async {
+  Future<Result<List<T>>> search(String searchField, String searchTerm) async {
     try {
       final snapshot = await firestore
           .collection(collectionName)
@@ -302,8 +303,7 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
     _store = store ?? AppDbOfflineCacheStore();
     // AL19: restore errors are reported, never unhandled async exceptions.
     ready = _restoreOfflineCache();
-    safeUnawaited(() => ready,
-        context: 'Repository.restore:$collectionName');
+    safeUnawaited(() => ready, context: 'Repository.restore:$collectionName');
   }
 
   @override
@@ -348,7 +348,10 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
   /// Get from offline cache if available
   Future<Result<T?>> readOfflineFirst(String documentId) async {
     if (_offlineCache.containsKey(documentId)) {
-      AppLogger.debug('Repository', 'Document loaded from offline cache: $documentId');
+      AppLogger.debug(
+        'Repository',
+        'Document loaded from offline cache: $documentId',
+      );
       return Result.success(_offlineCache[documentId]);
     }
 
@@ -417,14 +420,22 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
         try {
           encoded[entry.key] = jsonEncode(toFirestore(entry.value));
         } catch (e, st) {
-          AppLogger.warn('Repository',
-              'Skipping unserializable offline entry ${entry.key}: $e', e, st);
+          AppLogger.warn(
+            'Repository',
+            'Skipping unserializable offline entry ${entry.key}: $e',
+            e,
+            st,
+          );
         }
       }
       await _store.save(collectionName, encoded);
     } catch (e, st) {
       AppLogger.warn(
-          'Repository', 'Failed to persist offline cache: $e', e, st);
+        'Repository',
+        'Failed to persist offline cache: $e',
+        e,
+        st,
+      );
     }
   }
 
@@ -436,15 +447,21 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
           final map = jsonDecode(entry.value) as Map<String, Object?>;
           _offlineCache[entry.key] = fromFirestore(map);
         } catch (e, st) {
-          AppLogger.warn('Repository',
-              'Skipping offline cache entry ${entry.key}: $e', e, st);
+          AppLogger.warn(
+            'Repository',
+            'Skipping offline cache entry ${entry.key}: $e',
+            e,
+            st,
+          );
         }
       }
     } catch (e, st) {
       AppLogger.warn(
-          'Repository', 'Failed to restore offline cache: $e', e, st);
+        'Repository',
+        'Failed to restore offline cache: $e',
+        e,
+        st,
+      );
     }
   }
 }
-
-

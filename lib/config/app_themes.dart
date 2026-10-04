@@ -763,8 +763,8 @@ class AppThemes {
     final glowColor = effectivePrimary.withValues(alpha: isDark ? 0.16 : 0.10);
     // AD7: Use pre-built static base instead of calling GoogleFonts.outfitTextTheme
     // on every theme build — only the color copyWith below is needed each time.
-    final textTheme =
-        (isDark ? _baseDarkTextTheme : _baseLightTextTheme).copyWith(
+    final textTheme = (isDark ? _baseDarkTextTheme : _baseLightTextTheme)
+        .copyWith(
           displayLarge: GoogleFonts.outfit(
             fontWeight: FontWeight.w800,
             color: onSurface,

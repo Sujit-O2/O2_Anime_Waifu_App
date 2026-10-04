@@ -79,25 +79,26 @@ abstract final class AppStateWidgets {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.broken_image_outlined,
-                      size: 56, color: scheme.error),
+                  Icon(
+                    Icons.broken_image_outlined,
+                    size: 56,
+                    color: scheme.error,
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     'Something went wrong',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(color: scheme.onSurface),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.copyWith(color: scheme.onSurface),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Please restart this screen. Your data is safe.',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: scheme.onSurfaceVariant),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -119,8 +120,7 @@ void installProductionErrorWidget() {
     // ignore: avoid_print — intentionally routed below, not to console.
     ErrorHandlerLog.report(details.exception, details.stack);
     return Builder(
-      builder: (context) =>
-          AppStateWidgets.productionError(context, details),
+      builder: (context) => AppStateWidgets.productionError(context, details),
     );
   };
 }
@@ -175,9 +175,9 @@ class _StateBody extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurface,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: scheme.onSurface),
               ),
               if (actionLabel != null && onAction != null) ...[
                 const SizedBox(height: 20),
