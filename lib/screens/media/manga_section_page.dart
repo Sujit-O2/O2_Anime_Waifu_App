@@ -11,12 +11,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-
 import 'manga_detail_page.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
-
 
 /// Real MangaDex Genre UUIDs — no more fake IDs
 const _mdxGenres = {
@@ -167,11 +165,11 @@ class _MangaSectionPageState extends State<MangaSectionPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('manga_section'));
-    _pulseCtrl =
-        AnimationController(vsync: this, duration: const Duration(seconds: 2))
-          ..repeat(reverse: true);
+    unawaited(AppDB.instance.recordUsage('manga_section'));
+    _pulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
     _restoreState().then((_) {
       // Ensure we load content after state restoration
       if (!mounted) return;
@@ -210,8 +208,11 @@ AppDB.instance.recordUsage('manga_section'));
     await _loadTrending();
 
     if (_selectedGenreId != null && _selectedGenreName != null) {
-      await _selectGenre(_selectedGenreId!, _selectedGenreName!,
-          persist: false);
+      await _selectGenre(
+        _selectedGenreId!,
+        _selectedGenreName!,
+        persist: false,
+      );
       return;
     }
     if (_searchQuery.isNotEmpty) {
@@ -254,8 +255,9 @@ AppDB.instance.recordUsage('manga_section'));
     try {
       results = await MangaService.getTrending(limit: _pageSize, offset: 0);
     } catch (e, st) {
-      AppLogger.error('Error in manga_section_page.dart', error: e, stackTrace: st);
-      if (kDebugMode) AppLogger.debug('Auto', '[MangaSection] _loadTrending failed: $e');
+      AppLogger.error('Error in manga_section_page.dart', '', e, st);
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[MangaSection] _loadTrending failed: $e');
       results = <MangaItem>[];
     }
     if (mounted) {
@@ -273,10 +275,14 @@ AppDB.instance.recordUsage('manga_section'));
     setState(() => _loadingMore = true);
     List<MangaItem> results = <MangaItem>[];
     try {
-      results = await MangaService.getTrending(limit: _pageSize, offset: _trendingOffset);
+      results = await MangaService.getTrending(
+        limit: _pageSize,
+        offset: _trendingOffset,
+      );
     } catch (e, st) {
-      AppLogger.error('Error in manga_section_page.dart', error: e, stackTrace: st);
-      if (kDebugMode) AppLogger.debug('Auto', '[MangaSection] _loadMoreTrending failed: $e');
+      AppLogger.error('Error in manga_section_page.dart', '', e, st);
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[MangaSection] _loadMoreTrending failed: $e');
       results = <MangaItem>[];
     }
     if (mounted) {
@@ -310,8 +316,9 @@ AppDB.instance.recordUsage('manga_section'));
     try {
       results = await MangaService.searchManga(val, limit: _pageSize);
     } catch (e, st) {
-      AppLogger.error('Error in manga_section_page.dart', error: e, stackTrace: st);
-      if (kDebugMode) AppLogger.debug('Auto', '[MangaSection] _performSearch failed: $e');
+      AppLogger.error('Error in manga_section_page.dart', '', e, st);
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[MangaSection] _performSearch failed: $e');
       results = <MangaItem>[];
     }
     if (mounted) {
@@ -322,8 +329,11 @@ AppDB.instance.recordUsage('manga_section'));
     }
   }
 
-  Future<void> _selectGenre(String id, String name,
-      {bool persist = true}) async {
+  Future<void> _selectGenre(
+    String id,
+    String name, {
+    bool persist = true,
+  }) async {
     setState(() {
       _selectedGenreId = id;
       _selectedGenreName = name;
@@ -340,8 +350,9 @@ AppDB.instance.recordUsage('manga_section'));
     try {
       results = await MangaService.getByTag(id, limit: _pageSize);
     } catch (e, st) {
-      AppLogger.error('Error in manga_section_page.dart', error: e, stackTrace: st);
-      if (kDebugMode) AppLogger.debug('Auto', '[MangaSection] _selectGenre failed: $e');
+      AppLogger.error('Error in manga_section_page.dart', '', e, st);
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[MangaSection] _selectGenre failed: $e');
       results = <MangaItem>[];
     }
     if (mounted) {
@@ -396,8 +407,11 @@ AppDB.instance.recordUsage('manga_section'));
     await _loadFavorites();
     await _loadTrending();
     if (_selectedGenreId != null && _selectedGenreName != null) {
-      await _selectGenre(_selectedGenreId!, _selectedGenreName!,
-          persist: false);
+      await _selectGenre(
+        _selectedGenreId!,
+        _selectedGenreName!,
+        persist: false,
+      );
       return;
     }
     if (_searchQuery.isNotEmpty) {
@@ -547,8 +561,11 @@ AppDB.instance.recordUsage('manga_section'));
                     floating: true,
                     snap: true,
                     leading: IconButton(
-                      icon: Icon(Icons.arrow_back_ios_new_rounded,
-                          color: tokens.textSoft, size: 20),
+                      icon: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: tokens.textSoft,
+                        size: 20,
+                      ),
                       onPressed: () => Navigator.pop(context),
                     ),
                     title: Row(
@@ -556,29 +573,38 @@ AppDB.instance.recordUsage('manga_section'));
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Colors.deepPurpleAccent.withValues(alpha: 0.1),
+                            color: Colors.deepPurpleAccent.withValues(
+                              alpha: 0.1,
+                            ),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(Icons.menu_book_rounded,
-                              color: Colors.deepPurpleAccent, size: 20),
+                          child: const Icon(
+                            Icons.menu_book_rounded,
+                            color: Colors.deepPurpleAccent,
+                            size: 20,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(// TODO(i18n):
-'Manga Library',
-                                  style: GoogleFonts.outfit(
-                                      color: theme.colorScheme.onSurface,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800)),
-                              Text(// TODO(i18n):
-'${MangaService.sourceName} • Switch sources below',
-                                  style: GoogleFonts.outfit(
-                                      color: tokens.textSoft,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500)),
+                              Text(
+                                'Manga Library',
+                                style: GoogleFonts.outfit(
+                                  color: theme.colorScheme.onSurface,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              Text(
+                                '${MangaService.sourceName} • Switch sources below',
+                                style: GoogleFonts.outfit(
+                                  color: tokens.textSoft,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -586,7 +612,10 @@ AppDB.instance.recordUsage('manga_section'));
                     ),
                     actions: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
@@ -596,16 +625,20 @@ AppDB.instance.recordUsage('manga_section'));
                           ),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: Colors.deepPurpleAccent.withValues(alpha: 0.3),
+                            color: Colors.deepPurpleAccent.withValues(
+                              alpha: 0.3,
+                            ),
                             width: 1,
                           ),
                         ),
-                        child: Text(// TODO(i18n):
-'${_favoriteIds.length}',
-                            style: GoogleFonts.outfit(
-                                color: Colors.deepPurpleAccent,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700)),
+                        child: Text(
+                          '${_favoriteIds.length}',
+                          style: GoogleFonts.outfit(
+                            color: Colors.deepPurpleAccent,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 12),
                     ],
@@ -616,15 +649,9 @@ AppDB.instance.recordUsage('manga_section'));
                       child: _buildTopSummary(compact),
                     ),
                   ),
-                  SliverToBoxAdapter(
-                    child: _buildSourceTabs(),
-                  ),
-                  SliverToBoxAdapter(
-                    child: _buildSearchBar(),
-                  ),
-                  SliverToBoxAdapter(
-                    child: _buildGenreChips(compact),
-                  ),
+                  SliverToBoxAdapter(child: _buildSourceTabs()),
+                  SliverToBoxAdapter(child: _buildSearchBar()),
+                  SliverToBoxAdapter(child: _buildGenreChips(compact)),
                   ..._buildBodySlivers(),
                 ],
               ),
@@ -664,8 +691,8 @@ AppDB.instance.recordUsage('manga_section'));
                                   _selectedGenreName != null
                                       ? 'Genre: $_selectedGenreName'
                                       : _searchQuery.isNotEmpty
-                                          ? 'Search: $_searchQuery'
-                                          : 'Trending shelves',
+                                      ? 'Search: $_searchQuery'
+                                      : 'Trending shelves',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.outfit(
@@ -676,13 +703,14 @@ AppDB.instance.recordUsage('manga_section'));
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  // TODO(i18n):
-'${_activeItems.length} visible  ·  ${_favoriteIds.length} saved  ·  ${_genres.length} genres',
+                                  '${_activeItems.length} visible  ·  ${_favoriteIds.length} saved  ·  ${_genres.length} genres',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.outfit(
                                     color: Colors.white.withValues(alpha: 0.60),
-                                    fontSize: _isUltraCompactScreen ? 10.5 : 11.5,
+                                    fontSize: _isUltraCompactScreen
+                                        ? 10.5
+                                        : 11.5,
                                   ),
                                 ),
                               ],
@@ -691,7 +719,8 @@ AppDB.instance.recordUsage('manga_section'));
                           const SizedBox(width: 12),
                           ProgressRing(
                             progress:
-                                ((_activeItems.length).clamp(0, _pageSize)) / _pageSize,
+                                ((_activeItems.length).clamp(0, _pageSize)) /
+                                _pageSize,
                             size: _isUltraCompactScreen ? 64 : 72,
                             strokeWidth: _isUltraCompactScreen ? 6 : 7,
                             foreground: tokens.tertiary,
@@ -705,8 +734,7 @@ AppDB.instance.recordUsage('manga_section'));
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  // TODO(i18n):
-'${_activeItems.length}',
+                                  '${_activeItems.length}',
                                   style: GoogleFonts.outfit(
                                     color: Colors.white,
                                     fontSize: _isUltraCompactScreen ? 13 : 14,
@@ -740,8 +768,7 @@ AppDB.instance.recordUsage('manga_section'));
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      // TODO(i18n):
-'Shelf mood',
+                      'Shelf mood',
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 12,
@@ -753,8 +780,8 @@ AppDB.instance.recordUsage('manga_section'));
                       _selectedGenreName != null
                           ? 'Genre lane: $_selectedGenreName'
                           : _searchQuery.isNotEmpty
-                              ? 'Search lane is active.'
-                              : 'Trending shelves are ready.',
+                          ? 'Search lane is active.'
+                          : 'Trending shelves are ready.',
                       style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 20,
@@ -763,8 +790,7 @@ AppDB.instance.recordUsage('manga_section'));
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      // TODO(i18n):
-'Save favorites, switch sources, and keep your next chapter close.',
+                      'Save favorites, switch sources, and keep your next chapter close.',
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.60),
                         fontSize: 12,
@@ -789,8 +815,7 @@ AppDB.instance.recordUsage('manga_section'));
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      // TODO(i18n):
-'${_activeItems.length}',
+                      '${_activeItems.length}',
                       style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 20,
@@ -798,8 +823,7 @@ AppDB.instance.recordUsage('manga_section'));
                       ),
                     ),
                     Text(
-                      // TODO(i18n):
-'Visible',
+                      'Visible',
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.54),
                         fontSize: 11,
@@ -824,13 +848,13 @@ AppDB.instance.recordUsage('manga_section'));
                 color: tokens.tertiary,
               ),
             ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                child: StatCard(
-                  title: 'Shelf',
-                  value: '${_favoriteIds.length}',
-                  icon: Icons.favorite_rounded,
-                  color: tokens.glowColor,
+            const SizedBox(width: 8),
+            Expanded(
+              child: StatCard(
+                title: 'Shelf',
+                value: '${_favoriteIds.length}',
+                icon: Icons.favorite_rounded,
+                color: tokens.glowColor,
               ),
             ),
           ],
@@ -845,8 +869,8 @@ AppDB.instance.recordUsage('manga_section'));
                 color: V2Theme.secondaryColor,
               ),
             ),
-                          const SizedBox(width: 8),
-                          Expanded(
+            const SizedBox(width: 8),
+            Expanded(
               child: StatCard(
                 title: 'Genres',
                 value: '${_genres.length}',
@@ -868,11 +892,11 @@ AppDB.instance.recordUsage('manga_section'));
       MangaSource.reaperscans,
       MangaSource.asurascans,
       MangaSource.flamescans,
-      MangaSource.luminous
+      MangaSource.luminous,
     ];
 
-    final adultMode = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
+    final adultMode =
+        PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
     final List<MangaSource> adult = adultMode
         ? MangaSource.values.where((s) => !standard.contains(s)).toList()
         : <MangaSource>[];
@@ -885,13 +909,15 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Text(// TODO(i18n):
-'MANGA SOURCES',
-                style: GoogleFonts.outfit(
-                    color: tokens.textSoft,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 2)),
+            child: Text(
+              'MANGA SOURCES',
+              style: GoogleFonts.outfit(
+                color: tokens.textSoft,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 2,
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -906,23 +932,28 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(// TODO(i18n):
-'📚 STANDARD',
-                          style: GoogleFonts.outfit(
-                              color: tokens.textMuted,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1)),
+                      Text(
+                        '📚 STANDARD',
+                        style: GoogleFonts.outfit(
+                          color: tokens.textMuted,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       Row(
                         children: standard
-                            .map((src) => Padding(
-                                  padding: const EdgeInsets.only(right: 8),
-                                  child: _sourceTab(
-                                      MangaService.sourceDisplayName(src),
-                                      src,
-                                      src.color(tokens)),
-                                ))
+                            .map(
+                              (src) => Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: _sourceTab(
+                                  MangaService.sourceDisplayName(src),
+                                  src,
+                                  src.color(tokens),
+                                ),
+                              ),
+                            )
                             .toList(),
                       ),
                     ],
@@ -936,23 +967,28 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(// TODO(i18n):
-'🔞 ADULT',
-                            style: GoogleFonts.outfit(
-                                color: tokens.textMuted,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1)),
+                        Text(
+                          '🔞 ADULT',
+                          style: GoogleFonts.outfit(
+                            color: tokens.textMuted,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1,
+                          ),
+                        ),
                         const SizedBox(height: 8),
                         Row(
                           children: adult
-                              .map((src) => Padding(
-                                    padding: const EdgeInsets.only(right: 8),
-                                    child: _sourceTab(
-                                        MangaService.sourceDisplayName(src),
-                                        src,
-                                        src.color(tokens)),
-                                  ))
+                              .map(
+                                (src) => Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: _sourceTab(
+                                    MangaService.sourceDisplayName(src),
+                                    src,
+                                    src.color(tokens),
+                                  ),
+                                ),
+                              )
                               .toList(),
                         ),
                       ],
@@ -1011,15 +1047,17 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
                   ]
                 : null,
           ),
-          child: Text(label,
-              style: GoogleFonts.outfit(
-                color: isActive
-                    ? Colors.white
-                    : theme.colorScheme.onSurface.withValues(alpha: 0.8),
-                fontSize: 13,
-                fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
-                letterSpacing: 0.5,
-              )),
+          child: Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: isActive
+                  ? Colors.white
+                  : theme.colorScheme.onSurface.withValues(alpha: 0.8),
+              fontSize: 13,
+              fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
+              letterSpacing: 0.5,
+            ),
+          ),
         ),
       ),
     );
@@ -1032,16 +1070,26 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       child: TextField(
         controller: _searchCtrl,
-        style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 15),
+        style: GoogleFonts.outfit(
+          color: theme.colorScheme.onSurface,
+          fontSize: 15,
+        ),
         cursorColor: Colors.deepPurpleAccent,
         decoration: InputDecoration(
-          hintText: // TODO(i18n):
-'Search manga...',
+          hintText: 'Search manga...',
           hintStyle: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14),
-          prefixIcon: const Icon(Icons.search_rounded, color: Colors.deepPurpleAccent, size: 22),
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            color: Colors.deepPurpleAccent,
+            size: 22,
+          ),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
-                  icon: Icon(Icons.close_rounded, color: tokens.textSoft, size: 20),
+                  icon: Icon(
+                    Icons.close_rounded,
+                    color: tokens.textSoft,
+                    size: 20,
+                  ),
                   onPressed: () {
                     _searchCtrl.clear();
                     setState(() {
@@ -1054,18 +1102,28 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
               : null,
           filled: true,
           fillColor: theme.colorScheme.surface.withValues(alpha: 0.8),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 12,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(color: Colors.deepPurpleAccent.withValues(alpha: 0.3)),
+            borderSide: BorderSide(
+              color: Colors.deepPurpleAccent.withValues(alpha: 0.3),
+            ),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(color: Colors.deepPurpleAccent.withValues(alpha: 0.2)),
+            borderSide: BorderSide(
+              color: Colors.deepPurpleAccent.withValues(alpha: 0.2),
+            ),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: Colors.deepPurpleAccent, width: 1.5),
+            borderSide: const BorderSide(
+              color: Colors.deepPurpleAccent,
+              width: 1.5,
+            ),
           ),
         ),
         onChanged: (val) {
@@ -1114,57 +1172,66 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                // TODO(i18n):
-'All',
+                'All',
                 style: GoogleFonts.outfit(
-                  color:
-                      _selectedGenreId == null ? Colors.white : Colors.white.withValues(alpha: 0.7),
+                  color: _selectedGenreId == null
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.7),
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
           ),
-          ..._genres.entries.map((entry) => GestureDetector(
-                onTap: () => _selectGenre(entry.key, entry.value),
-                child: Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
+          ..._genres.entries.map(
+            (entry) => GestureDetector(
+              onTap: () => _selectGenre(entry.key, entry.value),
+              child: Container(
+                margin: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: _selectedGenreId == entry.key
+                      ? Colors.deepPurpleAccent
+                      : Colors.white.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  entry.value,
+                  style: GoogleFonts.outfit(
                     color: _selectedGenreId == entry.key
-                        ? Colors.deepPurpleAccent
-                        : Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    entry.value,
-                    style: GoogleFonts.outfit(
-                      color: _selectedGenreId == entry.key
-                          ? Colors.white
-                          : Colors.white.withValues(alpha: 0.7),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.7),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-              )),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 
   List<Widget> _buildBodySlivers() {
-    if (_loadingTrending || _loadingSearch || (_selectedGenreName != null && _loadingGenre)) {
+    if (_loadingTrending ||
+        _loadingSearch ||
+        (_selectedGenreName != null && _loadingGenre)) {
       return [
         const SliverFillRemaining(
           child: Center(child: CircularProgressIndicator()),
-        )
+        ),
       ];
     }
 
     if (_searchQuery.isNotEmpty && _searchResults.isNotEmpty) {
-      return _buildGridSlivers(_searchResults, label: 'Search Results for "$_searchQuery"');
+      return _buildGridSlivers(
+        _searchResults,
+        label: 'Search Results for "$_searchQuery"',
+      );
     }
 
     if (_searchQuery.isNotEmpty && !_loadingSearch) {
@@ -1172,7 +1239,7 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
         SliverFillRemaining(
           hasScrollBody: false,
           child: _buildEmptyState('No results found for "$_searchQuery"'),
-        )
+        ),
       ];
     }
 
@@ -1182,26 +1249,38 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
           SliverFillRemaining(
             hasScrollBody: false,
             child: _buildEmptyState('Nothing found in $_selectedGenreName'),
-          )
+          ),
         ];
       }
-      return _buildGridSlivers(_genreResults, label: '$_selectedGenreName Manga');
+      return _buildGridSlivers(
+        _genreResults,
+        label: '$_selectedGenreName Manga',
+      );
     }
 
     if (_trending.isEmpty) {
       return [
         SliverFillRemaining(
           hasScrollBody: false,
-          child: _buildEmptyState('Could not load content. Check your connection.'),
-        )
+          child: _buildEmptyState(
+            'Could not load content. Check your connection.',
+          ),
+        ),
       ];
     }
 
-    return _buildGridSlivers(_trending, label: 'Trending Now', allowLoadMore: true);
+    return _buildGridSlivers(
+      _trending,
+      label: 'Trending Now',
+      allowLoadMore: true,
+    );
   }
 
-  List<Widget> _buildGridSlivers(List<MangaItem> items,
-      {required String label, bool allowLoadMore = false}) {
+  List<Widget> _buildGridSlivers(
+    List<MangaItem> items, {
+    required String label,
+    bool allowLoadMore = false,
+  }) {
     final tokens = context.appTokens;
     return [
       SliverPadding(
@@ -1239,11 +1318,16 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
                   ? CircularProgressIndicator(color: tokens.tertiary)
                   : TextButton.icon(
                       onPressed: _loadMoreTrending,
-                      icon: Icon(Icons.expand_more_rounded,
-                          color: Colors.white.withValues(alpha: 0.54)),
-                      label: Text(// TODO(i18n):
-'Load More',
-                          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
+                      icon: Icon(
+                        Icons.expand_more_rounded,
+                        color: Colors.white.withValues(alpha: 0.54),
+                      ),
+                      label: Text(
+                        'Load More',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.54),
+                        ),
+                      ),
                     ),
             ),
           ),
@@ -1254,13 +1338,16 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
   Widget _buildCard(MangaItem manga) {
     final tokens = context.appTokens;
     final coverUrl = manga.coverUrl;
-    final isAdult = manga.contentRating == 'erotica' ||
+    final isAdult =
+        manga.contentRating == 'erotica' ||
         manga.contentRating == 'pornographic';
     final isFavorite = _favoriteIds.contains(manga.id);
 
     return GestureDetector(
-      onTap: () => Navigator.push(context,
-          MaterialPageRoute(builder: (_) => MangaDetailPage(manga: manga))),
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => MangaDetailPage(manga: manga)),
+      ),
       onDoubleTap: () => _toggleFavorite(manga),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1293,17 +1380,21 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
                     left: 6,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 5, vertical: 2),
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: tokens.glowColor,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Text(// TODO(i18n):
-'18+',
-                          style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 8,
-                              fontWeight: FontWeight.bold)),
+                      child: Text(
+                        '18+',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
                 if (isFavorite)
@@ -1312,7 +1403,9 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
                     right: 6,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 7, vertical: 5),
+                        horizontal: 7,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: tokens.glowColor.withValues(alpha: 0.9),
                         borderRadius: BorderRadius.circular(999),
@@ -1329,19 +1422,24 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
                   bottom: 6,
                   right: 6,
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.7),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: Text(manga.status.toUpperCase(),
-                        style: GoogleFonts.outfit(
-                            color: manga.status == 'ongoing'
-                                ? Colors.greenAccent
-                                : Colors.white.withValues(alpha: 0.54),
-                            fontSize: 7,
-                            fontWeight: FontWeight.bold)),
+                    child: Text(
+                      manga.status.toUpperCase(),
+                      style: GoogleFonts.outfit(
+                        color: manga.status == 'ongoing'
+                            ? Colors.greenAccent
+                            : Colors.white.withValues(alpha: 0.54),
+                        fontSize: 7,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -1351,14 +1449,20 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
           Text(
             manga.title,
             style: GoogleFonts.outfit(
-                color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           if (manga.tags.isNotEmpty)
             Text(
               manga.tags.take(2).join(' · '),
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 9),
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 9,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -1381,7 +1485,10 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
       child: Text(
         safeTitle.isNotEmpty ? safeTitle[0].toUpperCase() : '?',
         style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.38), fontSize: 36, fontWeight: FontWeight.w900),
+          color: Colors.white.withValues(alpha: 0.38),
+          fontSize: 36,
+          fontWeight: FontWeight.w900,
+        ),
       ),
     );
   }
@@ -1393,7 +1500,7 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
           colors: [
             Colors.white.withValues(alpha: 0.03),
             Colors.white.withValues(alpha: 0.08),
-            Colors.white.withValues(alpha: 0.03)
+            Colors.white.withValues(alpha: 0.03),
           ],
         ),
       ),

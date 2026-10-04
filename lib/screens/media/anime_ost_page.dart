@@ -21,7 +21,8 @@ class AnimeOstPage extends StatefulWidget {
   State<AnimeOstPage> createState() => _AnimeOstPageState();
 }
 
-class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderStateMixin {
+class _AnimeOstPageState extends State<AnimeOstPage>
+    with SingleTickerProviderStateMixin {
   final TextEditingController _searchCtrl = TextEditingController();
   List<Map<String, dynamic>> _results = <Map<String, dynamic>>[];
   final Map<String, List<String>> _openings = <String, List<String>>{};
@@ -33,13 +34,14 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
   String? _lastPlayedSong;
   late AnimationController _animCtrl;
 
-
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('anime_ost'));
-    _animCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..forward();
+    unawaited(AppDB.instance.recordUsage('anime_ost'));
+    _animCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    )..forward();
     _restoreState();
   }
 
@@ -92,10 +94,12 @@ AppDB.instance.recordUsage('anime_ost'));
     setState(() => _loading = true);
     try {
       final q = Uri.encodeQueryComponent(query);
-      final resp = await secureHttpClient.get(
-        Uri.parse('https://api.jikan.moe/v4/anime?q=$q&limit=10'),
-        headers: <String, String>{'User-Agent': 'AnimeWaifuApp/3.0'},
-      ).timeout(const Duration(seconds: 10));
+      final resp = await secureHttpClient
+          .get(
+            Uri.parse('https://api.jikan.moe/v4/anime?q=$q&limit=10'),
+            headers: <String, String>{'User-Agent': 'AnimeWaifuApp/3.0'},
+          )
+          .timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
         final data = (jsonDecode(resp.body)['data'] as List<dynamic>?) ?? [];
         if (mounted) {
@@ -110,7 +114,7 @@ AppDB.instance.recordUsage('anime_ost'));
         return;
       }
     } catch (e, st) {
-      AppLogger.error('Error in anime_ost_page.dart', error: e, stackTrace: st);
+      AppLogger.error('Error in anime_ost_page.dart', '', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[AnimeOst] _search failed: $e');
     }
     if (mounted) {
@@ -125,12 +129,15 @@ AppDB.instance.recordUsage('anime_ost'));
       _selectedTitle = title;
     });
     try {
-      final resp = await secureHttpClient.get(
-        Uri.parse('https://api.jikan.moe/v4/anime/$malId/themes'),
-        headers: <String, String>{'User-Agent': 'AnimeWaifuApp/3.0'},
-      ).timeout(const Duration(seconds: 10));
+      final resp = await secureHttpClient
+          .get(
+            Uri.parse('https://api.jikan.moe/v4/anime/$malId/themes'),
+            headers: <String, String>{'User-Agent': 'AnimeWaifuApp/3.0'},
+          )
+          .timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
-        final data = (jsonDecode(resp.body)['data'] as Map<String, dynamic>?) ?? {};
+        final data =
+            (jsonDecode(resp.body)['data'] as Map<String, dynamic>?) ?? {};
         if (mounted) {
           setState(() {
             _openings[malId] =
@@ -147,8 +154,9 @@ AppDB.instance.recordUsage('anime_ost'));
         return;
       }
     } catch (e, st) {
-      AppLogger.error('Error in anime_ost_page.dart', error: e, stackTrace: st);
-      if (kDebugMode) AppLogger.debug('Auto', '[AnimeOst] _loadThemes failed: $e');
+      AppLogger.error('Error in anime_ost_page.dart', '', e, st);
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AnimeOst] _loadThemes failed: $e');
     }
     if (mounted) {
       setState(() => _loadingThemes = false);
@@ -171,7 +179,9 @@ AppDB.instance.recordUsage('anime_ost'));
     setState(() => _lastPlayedSong = songTitle);
     await _saveState();
     // AO24/AO25: sanitize deep-link target — https-only allowlist.
-    final target = UrlAllowlist.sanitize('https://www.youtube.com/results?search_query=$q');
+    final target = UrlAllowlist.sanitize(
+      'https://www.youtube.com/results?search_query=$q',
+    );
     if (target == null || !UrlAllowlist.canLaunch(target)) return;
     await launchUrl(target, mode: LaunchMode.externalApplication);
   }
@@ -209,8 +219,7 @@ AppDB.instance.recordUsage('anime_ost'));
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            // TODO(i18n):
-'ANIME OST',
+                            'ANIME OST',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
@@ -240,11 +249,14 @@ AppDB.instance.recordUsage('anime_ost'));
                   style: GoogleFonts.outfit(color: Colors.white),
                   onSubmitted: _search,
                   decoration: InputDecoration(
-                    hintText: // TODO(i18n):
-'Search anime for OST...',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
-                    prefixIcon: const Icon(Icons.music_note_rounded,
-                        color: Colors.teal),
+                    hintText: 'Search anime for OST...',
+                    hintStyle: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.30),
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.music_note_rounded,
+                      color: Colors.teal,
+                    ),
                     suffixIcon: IconButton(
                       icon: const Icon(Icons.search, color: Colors.teal),
                       onPressed: () => _search(_searchCtrl.text),
@@ -288,18 +300,14 @@ AppDB.instance.recordUsage('anime_ost'));
                   ],
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-
-              ),
+              const Padding(padding: EdgeInsets.fromLTRB(16, 12, 16, 0)),
               if (_lastPlayedSong != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      // TODO(i18n):
-'Last launched: $_lastPlayedSong',
+                      'Last launched: $_lastPlayedSong',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
@@ -359,19 +367,26 @@ AppDB.instance.recordUsage('anime_ost'));
               child: cover.isNotEmpty
                   ? AppCachedImage(url: cover, width: 54, height: 74)
                   : Container(
-                      width: 54, height: 74, color: Colors.grey.shade900),
+                      width: 54,
+                      height: 74,
+                      color: Colors.grey.shade900,
+                    ),
             ),
             title: Text(
               title,
               style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
             ),
             subtitle: Text(
-              // TODO(i18n):
-'${anime['episodes'] ?? '?'} episodes',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
+              '${anime['episodes'] ?? '?'} episodes',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 11,
+              ),
             ),
-            trailing:
-                const Icon(Icons.library_music_rounded, color: Colors.teal),
+            trailing: const Icon(
+              Icons.library_music_rounded,
+              color: Colors.teal,
+            ),
             onTap: () => _loadThemes(malId, title),
           ),
         );
@@ -390,8 +405,10 @@ AppDB.instance.recordUsage('anime_ost'));
         GlassCard(
           child: ListTile(
             contentPadding: EdgeInsets.zero,
-            leading:
-                Icon(Icons.arrow_back_rounded, color: Colors.white.withValues(alpha: 0.7)),
+            leading: Icon(
+              Icons.arrow_back_rounded,
+              color: Colors.white.withValues(alpha: 0.7),
+            ),
             title: Text(
               _selectedTitle ?? '',
               style: GoogleFonts.outfit(
@@ -400,9 +417,11 @@ AppDB.instance.recordUsage('anime_ost'));
               ),
             ),
             subtitle: Text(
-              // TODO(i18n):
-'Return to search results',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
+              'Return to search results',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 11,
+              ),
             ),
             onTap: () => setState(() => _selectedAnimeId = null),
           ),
@@ -410,9 +429,7 @@ AppDB.instance.recordUsage('anime_ost'));
         if (_loadingThemes)
           const Padding(
             padding: EdgeInsets.only(top: 40),
-            child: Center(
-              child: CircularProgressIndicator(color: Colors.teal),
-            ),
+            child: Center(child: CircularProgressIndicator(color: Colors.teal)),
           )
         else if (openings.isEmpty && endings.isEmpty)
           const EmptyState(
@@ -437,33 +454,36 @@ AppDB.instance.recordUsage('anime_ost'));
   }
 
   Widget _sectionHeader(String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-        child: Text(
-          text,
-          style: GoogleFonts.outfit(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-            fontSize: 16,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+    child: Text(
+      text,
+      style: GoogleFonts.outfit(
+        color: Colors.white,
+        fontWeight: FontWeight.w700,
+        fontSize: 16,
+      ),
+    ),
+  );
 
   Widget _songTile(String song, Color color) => GlassCard(
-        child: ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(Icons.play_circle_fill_rounded, color: color, size: 34),
-          title: Text(
-            song,
-            style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-          ),
-          trailing: IconButton(
-            icon:
-                Icon(Icons.open_in_new, color: Colors.white.withValues(alpha: 0.54), size: 20),
-            onPressed: () => _playOnYouTube(song),
-          ),
-          onTap: () => _playOnYouTube(song),
+    child: ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(Icons.play_circle_fill_rounded, color: color, size: 34),
+      title: Text(
+        song,
+        style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
+      ),
+      trailing: IconButton(
+        icon: Icon(
+          Icons.open_in_new,
+          color: Colors.white.withValues(alpha: 0.54),
+          size: 20,
         ),
-      );
+        onPressed: () => _playOnYouTube(song),
+      ),
+      onTap: () => _playOnYouTube(song),
+    ),
+  );
 }
 
 class _StatCard extends StatelessWidget {
@@ -480,22 +500,30 @@ class _StatCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white12),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
           if (value != null)
-            Text(value!,
-                style: GoogleFonts.outfit(
-                    color: color ?? Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800)),
+            Text(
+              value!,
+              style: GoogleFonts.outfit(
+                color: color ?? Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           if (label != null) ...[
             const SizedBox(height: 2),
-            Text(label!,
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.54),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              label!,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ],
       ),

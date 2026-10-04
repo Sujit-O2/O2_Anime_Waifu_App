@@ -9,7 +9,12 @@ class BookReaderPage extends StatefulWidget {
   final String readUrl;
   final String title;
   final String readLabel;
-  const BookReaderPage({super.key, required this.readUrl, required this.title, this.readLabel = 'Reader'});
+  const BookReaderPage({
+    super.key,
+    required this.readUrl,
+    required this.title,
+    this.readLabel = 'Reader',
+  });
 
   @override
   State<BookReaderPage> createState() => _BookReaderPageState();
@@ -25,18 +30,53 @@ class _BookReaderPageState extends State<BookReaderPage> {
       backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: const Color(0xFF0A0A14),
-        leading: IconButton(icon: const Icon(Icons.arrow_back_rounded, color: Colors.white), onPressed: () => Navigator.pop(context)),
-        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
-          Text(widget.readLabel, style: GoogleFonts.outfit(color: Colors.amberAccent.withValues(alpha: 0.7), fontSize: 11)),
-        ]),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Text(
+              widget.readLabel,
+              style: GoogleFonts.outfit(
+                color: Colors.amberAccent.withValues(alpha: 0.7),
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
         actions: [
-          IconButton(icon: const Icon(Icons.open_in_new_rounded, color: Colors.white70, size: 18), onPressed: () => _ctrl?.loadUrl(urlRequest: URLRequest(url: WebUri(widget.readUrl)))),
+          IconButton(
+            icon: const Icon(
+              Icons.open_in_new_rounded,
+              color: Colors.white70,
+              size: 18,
+            ),
+            onPressed: () => _ctrl?.loadUrl(
+              urlRequest: URLRequest(url: WebUri(widget.readUrl)),
+            ),
+          ),
         ],
         bottom: _progress < 1
             ? PreferredSize(
                 preferredSize: const Size.fromHeight(2),
-                child: LinearProgressIndicator(value: _progress, backgroundColor: Colors.white10, valueColor: const AlwaysStoppedAnimation(Colors.amberAccent), minHeight: 2),
+                child: LinearProgressIndicator(
+                  value: _progress,
+                  backgroundColor: Colors.white10,
+                  valueColor: const AlwaysStoppedAnimation(Colors.amberAccent),
+                  minHeight: 2,
+                ),
               )
             : null,
       ),
@@ -57,13 +97,33 @@ class _BookReaderPageState extends State<BookReaderPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
-          child: Row(children: [
-            Expanded(child: _btn(Icons.arrow_back_rounded, 'Back', () async { if (await _ctrl!.canGoBack()) _ctrl!.goBack(); })),
-            const SizedBox(width: 8),
-            Expanded(child: _btn(Icons.refresh_rounded, 'Reload', () => _ctrl?.reload())),
-            const SizedBox(width: 8),
-            Expanded(child: _btn(Icons.menu_book_rounded, 'Open', () => _ctrl?.loadUrl(urlRequest: URLRequest(url: WebUri(widget.readUrl))))),
-          ]),
+          child: Row(
+            children: [
+              Expanded(
+                child: _btn(Icons.arrow_back_rounded, 'Back', () async {
+                  if (await _ctrl!.canGoBack()) _ctrl!.goBack();
+                }),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _btn(
+                  Icons.refresh_rounded,
+                  'Reload',
+                  () => _ctrl?.reload(),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _btn(
+                  Icons.menu_book_rounded,
+                  'Open',
+                  () => _ctrl?.loadUrl(
+                    urlRequest: URLRequest(url: WebUri(widget.readUrl)),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -75,12 +135,26 @@ class _BookReaderPageState extends State<BookReaderPage> {
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(color: Colors.amberAccent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.amberAccent.withValues(alpha: 0.22))),
-        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, color: Colors.amberAccent, size: 16),
-          const SizedBox(width: 6),
-          Text(label, style: GoogleFonts.outfit(color: Colors.amberAccent, fontSize: 12, fontWeight: FontWeight.w700)),
-        ]),
+        decoration: BoxDecoration(
+          color: Colors.amberAccent.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.amberAccent.withValues(alpha: 0.22)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: Colors.amberAccent, size: 16),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: GoogleFonts.outfit(
+                color: Colors.amberAccent,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

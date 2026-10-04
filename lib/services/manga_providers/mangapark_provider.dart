@@ -14,17 +14,18 @@ class MangaParkProvider implements MangaProvider {
   String get name => 'MangaPark';
 
   Map<String, String> get _headers => {
-        'Content-Type': 'application/json',
-        'User-Agent': 'AnimeWaifuApp/3.0',
-        'Accept': 'application/json',
-        'Origin': 'https://mangapark.net',
-        'Referer': 'https://mangapark.net/',
-      };
+    'Content-Type': 'application/json',
+    'User-Agent': 'AnimeWaifuApp/3.0',
+    'Accept': 'application/json',
+    'Origin': 'https://mangapark.net',
+    'Referer': 'https://mangapark.net/',
+  };
 
   Future<dynamic> _query(String gql, Map<String, dynamic> variables) async {
     final body = jsonEncode({'query': gql, 'variables': variables});
-    final resp = await secureHttpClient.post(Uri.parse(_endpoint),
-        headers: _headers, body: body).timeout(const Duration(seconds: 15));
+    final resp = await secureHttpClient
+        .post(Uri.parse(_endpoint), headers: _headers, body: body)
+        .timeout(const Duration(seconds: 15));
     if (resp.statusCode != 200) return null;
     final decoded = jsonDecode(resp.body);
     return decoded['data'];
@@ -48,7 +49,8 @@ class MangaParkProvider implements MangaProvider {
 
   @override
   Future<List<MangaItem>> searchManga(String title, {int limit = 24}) async {
-    const gql = '''
+    const gql =
+        '''
       query(\$select: SearchComic_Select) {
         searchComic(select: \$select) {
           items { $_mangaFields }
@@ -57,16 +59,20 @@ class MangaParkProvider implements MangaProvider {
     ''';
     try {
       final data = await _query(gql, {
-        'select': {'word': title, 'size': limit}
+        'select': {'word': title, 'size': limit},
       });
       final items = (data?['searchComic']?['items'] as List?) ?? [];
       return items.map((e) => _fromMP(e as Map<String, dynamic>)).toList();
-    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e');
+      return [];
+    }
   }
 
   @override
   Future<List<MangaItem>> getTrending({int limit = 24, int offset = 0}) async {
-    const gql = '''
+    const gql =
+        '''
       query(\$select: SearchComic_Select) {
         searchComic(select: \$select) {
           items { $_mangaFields }
@@ -75,16 +81,28 @@ class MangaParkProvider implements MangaProvider {
     ''';
     try {
       final data = await _query(gql, {
-        'select': {'sortby': 'field_follow_count', 'size': limit, 'page': (offset ~/ limit) + 1}
+        'select': {
+          'sortby': 'field_follow_count',
+          'size': limit,
+          'page': (offset ~/ limit) + 1,
+        },
       });
       final items = (data?['searchComic']?['items'] as List?) ?? [];
       return items.map((e) => _fromMP(e as Map<String, dynamic>)).toList();
-    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e');
+      return [];
+    }
   }
 
   @override
-  Future<List<MangaItem>> getByTag(String tagId, {int limit = 24, int offset = 0}) async {
-    const gql = '''
+  Future<List<MangaItem>> getByTag(
+    String tagId, {
+    int limit = 24,
+    int offset = 0,
+  }) async {
+    const gql =
+        '''
       query(\$select: SearchComic_Select) {
         searchComic(select: \$select) {
           items { $_mangaFields }
@@ -93,16 +111,28 @@ class MangaParkProvider implements MangaProvider {
     ''';
     try {
       final data = await _query(gql, {
-        'select': {'genre': tagId, 'sortby': 'field_follow_count', 'size': limit, 'page': (offset ~/ limit) + 1}
+        'select': {
+          'genre': tagId,
+          'sortby': 'field_follow_count',
+          'size': limit,
+          'page': (offset ~/ limit) + 1,
+        },
       });
       final items = (data?['searchComic']?['items'] as List?) ?? [];
       return items.map((e) => _fromMP(e as Map<String, dynamic>)).toList();
-    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e');
+      return [];
+    }
   }
 
   @override
-  Future<List<ChapterItem>> getChapters(String mangaId,
-      {String lang = 'en', int limit = 100, int offset = 0}) async {
+  Future<List<ChapterItem>> getChapters(
+    String mangaId, {
+    String lang = 'en',
+    int limit = 100,
+    int offset = 0,
+  }) async {
     const gql = '''
       query(\$comicId: ID!, \$select: ChapterList_Select) {
         chapterList(comicId: \$comicId, select: \$select) {
@@ -116,11 +146,12 @@ class MangaParkProvider implements MangaProvider {
     try {
       final data = await _query(gql, {
         'comicId': mangaId,
-        'select': {'limit': limit, 'skip': offset}
+        'select': {'limit': limit, 'skip': offset},
       });
       final items = (data?['chapterList']?['items'] as List?) ?? [];
       return items.map((e) {
-        final d = (e as Map<String, dynamic>)['data'] as Map<String, dynamic>? ?? {};
+        final d =
+            (e as Map<String, dynamic>)['data'] as Map<String, dynamic>? ?? {};
         final name = d['dname'] as String? ?? '';
         final chMatch = RegExp(r'[\d.]+').firstMatch(name);
         return ChapterItem(
@@ -131,12 +162,17 @@ class MangaParkProvider implements MangaProvider {
           pageCount: 0,
         );
       }).toList();
-    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e');
+      return [];
+    }
   }
 
   @override
-  Future<ChapterPages?> getChapterPages(String chapterId,
-      {bool dataSaver = false}) async {
+  Future<ChapterPages?> getChapterPages(
+    String chapterId, {
+    bool dataSaver = false,
+  }) async {
     const gql = '''
       query(\$chapterId: ID!) {
         chapterPages(chapterId: \$chapterId) {
@@ -150,32 +186,40 @@ class MangaParkProvider implements MangaProvider {
       final data = await _query(gql, {'chapterId': chapterId});
       final pages = (data?['chapterPages']?['data'] as List?) ?? [];
       final urls = pages
-          .expand((p) => (p as Map<String, dynamic>)['imageFile']['urlList'] as List? ?? [])
+          .expand(
+            (p) =>
+                (p as Map<String, dynamic>)['imageFile']['urlList'] as List? ??
+                [],
+          )
           .map((u) => u.toString())
           .toList();
       return ChapterPages(chapterId: chapterId, pageUrls: urls);
-    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] getChapterPages failed: $e'); return null; }
+    } catch (e, st) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[MangaPark] getChapterPages failed: $e');
+      return null;
+    }
   }
 
   @override
   Future<List<TagItem>> getTags() async {
     // MangaPark genre strings (used directly as 'genre' filter in queries)
     return const [
-      TagItem(id: 'Action',       name: 'Action',       group: 'genre'),
-      TagItem(id: 'Adventure',    name: 'Adventure',    group: 'genre'),
-      TagItem(id: 'Comedy',       name: 'Comedy',       group: 'genre'),
-      TagItem(id: 'Drama',        name: 'Drama',        group: 'genre'),
-      TagItem(id: 'Fantasy',      name: 'Fantasy',      group: 'genre'),
-      TagItem(id: 'Harem',        name: 'Harem',        group: 'genre'),
-      TagItem(id: 'Historical',   name: 'Historical',   group: 'genre'),
-      TagItem(id: 'Horror',       name: 'Horror',       group: 'genre'),
-      TagItem(id: 'Romance',      name: 'Romance',      group: 'genre'),
-      TagItem(id: 'School Life',  name: 'School Life',  group: 'genre'),
-      TagItem(id: 'Sci-fi',       name: 'Sci-Fi',       group: 'genre'),
-      TagItem(id: 'Slice of Life',name: 'Slice of Life',group: 'genre'),
+      TagItem(id: 'Action', name: 'Action', group: 'genre'),
+      TagItem(id: 'Adventure', name: 'Adventure', group: 'genre'),
+      TagItem(id: 'Comedy', name: 'Comedy', group: 'genre'),
+      TagItem(id: 'Drama', name: 'Drama', group: 'genre'),
+      TagItem(id: 'Fantasy', name: 'Fantasy', group: 'genre'),
+      TagItem(id: 'Harem', name: 'Harem', group: 'genre'),
+      TagItem(id: 'Historical', name: 'Historical', group: 'genre'),
+      TagItem(id: 'Horror', name: 'Horror', group: 'genre'),
+      TagItem(id: 'Romance', name: 'Romance', group: 'genre'),
+      TagItem(id: 'School Life', name: 'School Life', group: 'genre'),
+      TagItem(id: 'Sci-fi', name: 'Sci-Fi', group: 'genre'),
+      TagItem(id: 'Slice of Life', name: 'Slice of Life', group: 'genre'),
       TagItem(id: 'Supernatural', name: 'Supernatural', group: 'genre'),
-      TagItem(id: 'Ecchi',        name: 'Ecchi',        group: 'genre'),
-      TagItem(id: 'Hentai',       name: 'Hentai 🔞',    group: 'genre'),
+      TagItem(id: 'Ecchi', name: 'Ecchi', group: 'genre'),
+      TagItem(id: 'Hentai', name: 'Hentai 🔞', group: 'genre'),
     ];
   }
 
@@ -189,7 +233,9 @@ class MangaParkProvider implements MangaProvider {
     }
     final genres = (d['genres'] as List?)?.cast<String>() ?? [];
     final isHentai = d['isHentai'] as bool? ?? false;
-    final status = (d['uploadStatus'] as String? ?? '').contains('ongoing') ? 'ongoing' : 'completed';
+    final status = (d['uploadStatus'] as String? ?? '').contains('ongoing')
+        ? 'ongoing'
+        : 'completed';
     return MangaItem(
       id: id,
       title: title,
@@ -202,5 +248,3 @@ class MangaParkProvider implements MangaProvider {
     );
   }
 }
-
-

@@ -18,11 +18,11 @@ class MadaraGenericProvider implements MangaProvider {
   });
 
   Map<String, String> get _headers => {
-        'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)',
-        'Referer': providerBaseUrl,
-        'Accept': 'text/html',
-      };
+    'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)',
+    'Referer': providerBaseUrl,
+    'Accept': 'text/html',
+  };
 
   @override
   String get name => providerName;
@@ -37,7 +37,8 @@ class MadaraGenericProvider implements MangaProvider {
       if (resp.statusCode != 200) return [];
       return _regexScrapeMangaList(resp.body);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[$providerName] searchManga failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[$providerName] searchManga failed: $e');
       return [];
     }
   }
@@ -50,27 +51,37 @@ class MadaraGenericProvider implements MangaProvider {
       if (resp.statusCode != 200) return [];
       return _regexScrapeMangaList(resp.body);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[$providerName] getTrending failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[$providerName] getTrending failed: $e');
       return [];
     }
   }
 
   @override
-  Future<List<MangaItem>> getByTag(String tagId, {int limit = 24, int offset = 0}) async {
+  Future<List<MangaItem>> getByTag(
+    String tagId, {
+    int limit = 24,
+    int offset = 0,
+  }) async {
     try {
       final uri = Uri.parse('$providerBaseUrl/manga-genre/$tagId/');
       final resp = await RobustHttpClient.get(uri, headers: _headers);
       if (resp.statusCode != 200) return [];
       return _regexScrapeMangaList(resp.body);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[$providerName] getByTag failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[$providerName] getByTag failed: $e');
       return [];
     }
   }
 
   @override
-  Future<List<ChapterItem>> getChapters(String mangaId,
-      {String lang = 'en', int limit = 100, int offset = 0}) async {
+  Future<List<ChapterItem>> getChapters(
+    String mangaId, {
+    String lang = 'en',
+    int limit = 100,
+    int offset = 0,
+  }) async {
     try {
       // POST logic to get chapters on Madara themes
       final mangaSlug = mangaId
@@ -82,8 +93,9 @@ class MadaraGenericProvider implements MangaProvider {
       if (resp.statusCode != 200) return [];
 
       final exp = RegExp(
-          r'<a href="([^"]+)".*?>\s*(?:Chapter\s*)?([^<]+)\s*</a>',
-          caseSensitive: false);
+        r'<a href="([^"]+)".*?>\s*(?:Chapter\s*)?([^<]+)\s*</a>',
+        caseSensitive: false,
+      );
       final matches = exp.allMatches(resp.body);
 
       return matches.map((m) {
@@ -95,21 +107,26 @@ class MadaraGenericProvider implements MangaProvider {
         );
       }).toList();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[$providerName] getChapters failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[$providerName] getChapters failed: $e');
       return [];
     }
   }
 
   @override
-  Future<ChapterPages?> getChapterPages(String chapterId,
-      {bool dataSaver = false}) async {
+  Future<ChapterPages?> getChapterPages(
+    String chapterId, {
+    bool dataSaver = false,
+  }) async {
     try {
       final uri = Uri.parse(chapterId);
       final resp = await RobustHttpClient.get(uri, headers: _headers);
       if (resp.statusCode != 200) return null;
 
-      final exp =
-          RegExp(r'data-src="([^"]+)"|src="([^"]+)"', caseSensitive: false);
+      final exp = RegExp(
+        r'data-src="([^"]+)"|src="([^"]+)"',
+        caseSensitive: false,
+      );
       final lines = resp.body.split('\n');
       List<String> urls = [];
 
@@ -118,7 +135,8 @@ class MadaraGenericProvider implements MangaProvider {
         if (line.contains('reading-content')) readingBlock = true;
         if (readingBlock &&
             line.contains('</div>') &&
-            !line.contains('page-break')) break;
+            !line.contains('page-break'))
+          break;
         if (readingBlock) {
           final m = exp.firstMatch(line);
           if (m != null) {
@@ -135,7 +153,8 @@ class MadaraGenericProvider implements MangaProvider {
       }
       return ChapterPages(chapterId: chapterId, pageUrls: urls);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[$providerName] getChapterPages failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[$providerName] getChapterPages failed: $e');
       return null;
     }
   }
@@ -155,8 +174,9 @@ class MadaraGenericProvider implements MangaProvider {
   List<MangaItem> _regexScrapeMangaList(String html) {
     List<MangaItem> items = [];
     final itemExp = RegExp(
-        r'<div class="page-item-detail[^>]*>([\s\S]*?)</div><!--',
-        caseSensitive: false);
+      r'<div class="page-item-detail[^>]*>([\s\S]*?)</div><!--',
+      caseSensitive: false,
+    );
     final linkExp = RegExp(r'<a href="([^"]+)" title="([^"]+)">');
     final imgExp = RegExp(r'src="([^"]+)"');
 
@@ -171,16 +191,18 @@ class MadaraGenericProvider implements MangaProvider {
         String img = iMatch?.group(1) ?? '';
         if (img.startsWith('//')) img = 'https:$img';
 
-        items.add(MangaItem(
-          id: url,
-          title: title,
-          description: '',
-          externalCoverUrl: img,
-          status: 'ongoing',
-          contentRating: isAdult ? 'pornographic' : 'safe',
-          tags: isAdult ? ['adult', 'mature'] : [],
-          availableLanguages: const ['en'],
-        ));
+        items.add(
+          MangaItem(
+            id: url,
+            title: title,
+            description: '',
+            externalCoverUrl: img,
+            status: 'ongoing',
+            contentRating: isAdult ? 'pornographic' : 'safe',
+            tags: isAdult ? ['adult', 'mature'] : [],
+            availableLanguages: const ['en'],
+          ),
+        );
       }
     }
     return items;
@@ -192,7 +214,8 @@ class MadaraGenericProvider implements MangaProvider {
     // Filter out URLs that look like they might be ad tracking or invalid
     if (url.contains('pixel') ||
         url.contains('track') ||
-        url.contains('analytics')) return false;
+        url.contains('analytics'))
+      return false;
     // Must contain a recognizable image extension or be from a known CDN/image host
     final lowerUrl = url.toLowerCase();
     return lowerUrl.endsWith('.jpg') ||

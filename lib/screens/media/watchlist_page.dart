@@ -39,14 +39,15 @@ class _WatchlistPageState extends State<WatchlistPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('watchlist'));
+    unawaited(AppDB.instance.recordUsage('watchlist'));
     _fadeCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 800))
-      ..forward();
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    )..forward();
     _tabCtrl = TabController(length: 2, vsync: this);
     _searchCtrl.addListener(
-        () => setState(() => _searchQuery = _searchCtrl.text.toLowerCase()));
+      () => setState(() => _searchQuery = _searchCtrl.text.toLowerCase()),
+    );
     _load();
   }
 
@@ -109,9 +110,7 @@ AppDB.instance.recordUsage('watchlist'));
 
   List<WatchlistItem> _filterList(List<WatchlistItem> items) {
     if (_searchQuery.isEmpty) return items;
-    return items
-        .where((i) => i.searchTitle.contains(_searchQuery))
-        .toList();
+    return items.where((i) => i.searchTitle.contains(_searchQuery)).toList();
   }
 
   String get _commentaryMood =>
@@ -119,7 +118,7 @@ AppDB.instance.recordUsage('watchlist'));
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>() !;
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
@@ -128,132 +127,167 @@ AppDB.instance.recordUsage('watchlist'));
         child: SafeArea(
           child: FadeTransition(
             opacity: _fadeCtrl,
-            child: Column(children: [
-              // ── Header ──
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                child: Row(children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
+            child: Column(
+              children: [
+                // ── Header ──
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                  child: Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.06),
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Colors.white12)),
-                        child: Icon(Icons.arrow_back_ios_new,
-                            color: Colors.white.withValues(alpha: 0.60), size: 16)),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                      child: Column(
+                            border: Border.all(color: Colors.white12),
+                          ),
+                          child: Icon(
+                            Icons.arrow_back_ios_new,
+                            color: Colors.white.withValues(alpha: 0.60),
+                            size: 16,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                        Text(/* TODO(i18n) */ 'WATCHLIST',
-                            style: GoogleFonts.outfit(
+                            Text(
+                              /* TODO(i18n) */ 'WATCHLIST',
+                              style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w900,
-                                letterSpacing: 1.5)),
-                        Text(/* TODO(i18n) */ '${_anime.length} anime • ${_manga.length} manga',
-                            style: GoogleFonts.outfit(
+                                letterSpacing: 1.5,
+                              ),
+                            ),
+                            Text(
+                              /* TODO(i18n) */ '${_anime.length} anime • ${_manga.length} manga',
+                              style: GoogleFonts.outfit(
                                 color: tokens.glowColor.withValues(alpha: 0.7),
-                                fontSize: 10)),
-                      ])),
-                  // View toggle
-                  GestureDetector(
-                    onTap: _toggleLayout,
-                    child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // View toggle
+                      GestureDetector(
+                        onTap: _toggleLayout,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.06),
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Colors.white12)),
-                        child: Icon(
+                            border: Border.all(color: Colors.white12),
+                          ),
+                          child: Icon(
                             _gridView
                                 ? Icons.grid_view_rounded
                                 : Icons.view_list_rounded,
                             color: Colors.white.withValues(alpha: 0.60),
-                            size: 18)),
+                            size: 18,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ]),
-              ),
+                ),
 
-              // ── Search ──
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
+                // ── Search ──
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                          color: tokens.glowColor.withValues(alpha: 0.15))),
-                  child: ClearableTextField(
-                    controller: _searchCtrl,
-                    hintText: 'Search watchlist...',
-                    textInputAction: TextInputAction.search,
-                    style:
-                        GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                    hintStyle: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.24)),
-                    onChanged: (_) {},
+                        color: tokens.glowColor.withValues(alpha: 0.15),
+                      ),
+                    ),
+                    child: ClearableTextField(
+                      controller: _searchCtrl,
+                      hintText: 'Search watchlist...',
+                      textInputAction: TextInputAction.search,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 13,
+                      ),
+                      hintStyle: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.24),
+                      ),
+                      onChanged: (_) {},
+                    ),
                   ),
                 ),
-              ),
 
-              // ── Tab Bar ──
-              Container(
-                margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(14),
+                // ── Tab Bar ──
+                Container(
+                  margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.04),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: TabBar(
+                    controller: _tabCtrl,
+                    indicatorColor: tokens.glowColor,
+                    indicatorSize: TabBarIndicatorSize.label,
+                    labelColor: tokens.glowColor,
+                    unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
+                    labelStyle: GoogleFonts.outfit(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    dividerColor: Colors.transparent,
+                    tabs: [
+                      Tab(text: '📺 Anime (${_filterList(_anime).length})'),
+                      Tab(text: '📖 Manga (${_filterList(_manga).length})'),
+                    ],
+                  ),
                 ),
-                child: TabBar(
-                  controller: _tabCtrl,
-                  indicatorColor: tokens.glowColor,
-                  indicatorSize: TabBarIndicatorSize.label,
-                  labelColor: tokens.glowColor,
-                  unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
-                  labelStyle: GoogleFonts.outfit(
-                      fontSize: 12, fontWeight: FontWeight.w700),
-                  dividerColor: Colors.transparent,
-                  tabs: [
-                    Tab(text: '📺 Anime (${_filterList(_anime).length})'),
-                    Tab(text: '📖 Manga (${_filterList(_manga).length})'),
-                  ],
+
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                  child: WaifuCommentary(mood: _commentaryMood),
                 ),
-              ),
 
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                child: WaifuCommentary(mood: _commentaryMood),
-              ),
+                const SizedBox(height: 8),
 
-              const SizedBox(height: 8),
-
-              // ── Content ──
-              Expanded(
-                child: _loading
-                    ? Center(
-                        child:
-                            CircularProgressIndicator(color: tokens.glowColor))
-                    : TabBarView(
-                        controller: _tabCtrl,
-                        children: [
-                          // AM6: keep tab form/scroll state alive across switches.
-                          KeepAliveTab(
+                // ── Content ──
+                Expanded(
+                  child: _loading
+                      ? Center(
+                          child: CircularProgressIndicator(
+                            color: tokens.glowColor,
+                          ),
+                        )
+                      : TabBarView(
+                          controller: _tabCtrl,
+                          children: [
+                            // AM6: keep tab form/scroll state alive across switches.
+                            KeepAliveTab(
                               child: _buildContent(
-                                  _filterList(_anime), 'anime')),
-                          KeepAliveTab(
+                                _filterList(_anime),
+                                'anime',
+                              ),
+                            ),
+                            KeepAliveTab(
                               child: _buildContent(
-                                  _filterList(_manga), 'manga')),
-                        ],
-                      ),
-              ),
-            ]),
+                                _filterList(_manga),
+                                'manga',
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -274,15 +308,11 @@ AppDB.instance.recordUsage('watchlist'));
 
     // AM4: pull-to-refresh reloads the watchlist.
     return SafeBottomScroll(
-      child: AppRefresh(
-        onRefresh: _load,
-        child: _buildListBody(items),
-      ),
+      child: AppRefresh(onRefresh: _load, child: _buildListBody(items)),
     );
   }
 
   Widget _buildListBody(List<WatchlistItem> items) {
-
     if (_gridView) {
       return GridView.builder(
         padding: const EdgeInsets.all(12),
@@ -305,15 +335,18 @@ AppDB.instance.recordUsage('watchlist'));
   }
 
   Widget _buildGridCard(WatchlistItem item, int index) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>() !;
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: 300 + index * 50),
       curve: Curves.easeOut,
       builder: (_, val, child) => Opacity(
-          opacity: val,
-          child: Transform.translate(
-              offset: Offset(0, 16 * (1 - val)), child: child)),
+        opacity: val,
+        child: Transform.translate(
+          offset: Offset(0, 16 * (1 - val)),
+          child: child,
+        ),
+      ),
       child: GestureDetector(
         onLongPress: () => _showRemoveDialog(item),
         child: Column(
@@ -330,10 +363,12 @@ AppDB.instance.recordUsage('watchlist'));
                             url: item.coverUrl,
                             width: double.infinity,
                             height: double.infinity,
-                            fit: BoxFit.cover)
+                            fit: BoxFit.cover,
+                          )
                         : Container(
                             color: Colors.grey.shade900,
-                            child: const Icon(Icons.image, color: Colors.grey)),
+                            child: const Icon(Icons.image, color: Colors.grey),
+                          ),
                     // Gradient overlay
                     Positioned.fill(
                       child: DecoratedBox(
@@ -343,7 +378,7 @@ AppDB.instance.recordUsage('watchlist'));
                             end: Alignment.bottomCenter,
                             colors: [
                               Colors.transparent,
-                              Colors.black.withValues(alpha: 0.6)
+                              Colors.black.withValues(alpha: 0.6),
                             ],
                           ),
                         ),
@@ -360,12 +395,16 @@ AppDB.instance.recordUsage('watchlist'));
                           borderRadius: BorderRadius.circular(8),
                           boxShadow: [
                             BoxShadow(
-                                color: tokens.glowColor.withValues(alpha: 0.3),
-                                blurRadius: 8)
+                              color: tokens.glowColor.withValues(alpha: 0.3),
+                              blurRadius: 8,
+                            ),
                           ],
                         ),
-                        child: const Icon(Icons.favorite,
-                            color: Colors.white, size: 12),
+                        child: const Icon(
+                          Icons.favorite,
+                          color: Colors.white,
+                          size: 12,
+                        ),
                       ),
                     ),
                   ],
@@ -373,13 +412,16 @@ AppDB.instance.recordUsage('watchlist'));
               ),
             ),
             const SizedBox(height: 6),
-            Text(item.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              item.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
       ),
@@ -387,15 +429,18 @@ AppDB.instance.recordUsage('watchlist'));
   }
 
   Widget _buildListCard(WatchlistItem item, int index) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>() !;
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: 300 + index * 50),
       curve: Curves.easeOut,
       builder: (_, val, child) => Opacity(
-          opacity: val,
-          child: Transform.translate(
-              offset: Offset(0, 12 * (1 - val)), child: child)),
+        opacity: val,
+        child: Transform.translate(
+          offset: Offset(0, 12 * (1 - val)),
+          child: child,
+        ),
+      ),
       child: Dismissible(
         key: Key(item.id),
         direction: DismissDirection.endToStart,
@@ -408,8 +453,9 @@ AppDB.instance.recordUsage('watchlist'));
           padding: const EdgeInsets.only(right: 20),
           margin: const EdgeInsets.only(bottom: 8),
           decoration: BoxDecoration(
-              color: Colors.redAccent.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(14)),
+            color: Colors.redAccent.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(14),
+          ),
           child: const Icon(Icons.delete_outline, color: Colors.redAccent),
         ),
         child: Container(
@@ -418,79 +464,105 @@ AppDB.instance.recordUsage('watchlist'));
           decoration: BoxDecoration(
             color: tokens.glowColor.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(14),
-            border:
-                Border.all(color: tokens.glowColor.withValues(alpha: 0.15)),
+            border: Border.all(color: tokens.glowColor.withValues(alpha: 0.15)),
           ),
-          child: Row(children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: item.coverUrl.isNotEmpty
-                  ? AppCachedImage(
-                      url: item.coverUrl,
-                      width: 50,
-                      height: 70,
-                      fit: BoxFit.cover)
-                  : Container(
-                      width: 50, height: 70, color: Colors.grey.shade900),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: item.coverUrl.isNotEmpty
+                    ? AppCachedImage(
+                        url: item.coverUrl,
+                        width: 50,
+                        height: 70,
+                        fit: BoxFit.cover,
+                      )
+                    : Container(
+                        width: 50,
+                        height: 70,
+                        color: Colors.grey.shade900,
+                      ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
                 child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                  Text(item.title,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Text(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
                       /* TODO(i18n) */ '${item.type == 'manga' ? '📖' : '📺'} ${item.type.toUpperCase()}',
                       style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
-                ])),
-            Icon(Icons.favorite, color: tokens.glowColor, size: 20),
-          ]),
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.favorite, color: tokens.glowColor, size: 20),
+            ],
+          ),
         ),
       ),
     );
   }
 
   void _showRemoveDialog(WatchlistItem item) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>() !;
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     showDialog(
-        context: context,
-        builder: (_) => AlertDialog(
-              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20)),
-              title: Text(/* TODO(i18n) */ 'Remove from Watchlist?',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white, fontWeight: FontWeight.w800)),
-              content: Text(/* TODO(i18n) */ 'Remove "${item.title}" from your favorites?',
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
-              actions: [
-                TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(/* TODO(i18n) */ 'Cancel',
-                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)))),
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    _remove(item);
-                    HapticGate.run(HapticFeedback.mediumImpact);
-                  },
-                  child: Text(/* TODO(i18n) */ 'Remove',
-                      style: GoogleFonts.outfit(
-                          color: tokens.glowColor,
-                          fontWeight: FontWeight.w700)),
-                ),
-              ],
-            ));
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          /* TODO(i18n) */ 'Remove from Watchlist?',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: Text(
+          /* TODO(i18n) */ 'Remove "${item.title}" from your favorites?',
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.54),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              /* TODO(i18n) */ 'Cancel',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _remove(item);
+              HapticGate.run(HapticFeedback.mediumImpact);
+            },
+            child: Text(
+              /* TODO(i18n) */ 'Remove',
+              style: GoogleFonts.outfit(
+                color: tokens.glowColor,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
-
-
-

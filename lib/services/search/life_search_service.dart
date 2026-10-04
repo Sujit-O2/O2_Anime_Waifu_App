@@ -74,7 +74,9 @@ void lifeSearchCallbackDispatcher() {
       try {
         try {
           await WakelockPlus.enable();
-        } catch (e, st) { AppLogger.debug(_tag, 'wakelock enable failed: $e'); }
+        } catch (e, st) {
+          AppLogger.debug(_tag, 'wakelock enable failed: $e');
+        }
         await LifeSearchService.instance.indexAll(incremental: true);
         AppLogger.info(_tag, 'WorkManager incremental index completed');
       } catch (e, st) {
@@ -83,7 +85,9 @@ void lifeSearchCallbackDispatcher() {
       } finally {
         try {
           await WakelockPlus.disable();
-        } catch (e, st) { AppLogger.debug(_tag, 'wakelock disable failed: $e'); }
+        } catch (e, st) {
+          AppLogger.debug(_tag, 'wakelock disable failed: $e');
+        }
       }
     }
     return true;
@@ -139,35 +143,33 @@ class LifeSearchResult {
 
   DateTime get dateTime => DateTime.fromMillisecondsSinceEpoch(ts);
 
-  double get daysAgo =>
-      DateTime.now().difference(dateTime).inHours / 24.0;
+  double get daysAgo => DateTime.now().difference(dateTime).inHours / 24.0;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'type': type,
-        'title': title,
-        'snippet': snippet,
-        'ts': ts,
-        'uri': uri,
-        'score': score,
-        'bm25Rank': bm25Rank,
-      };
+    'id': id,
+    'type': type,
+    'title': title,
+    'snippet': snippet,
+    'ts': ts,
+    'uri': uri,
+    'score': score,
+    'bm25Rank': bm25Rank,
+  };
 
   factory LifeSearchResult.fromMap(
     Map<String, dynamic> m, {
     double score = 0,
     double bm25Rank = 0,
-  }) =>
-      LifeSearchResult(
-        id: m['rowid'] as int? ?? m['id'] as int?,
-        type: (m['type'] as String?) ?? 'other',
-        title: (m['title'] as String?) ?? '',
-        snippet: (m['snippet'] as String?) ?? '',
-        ts: (m['ts'] as int?) ?? 0,
-        uri: (m['uri'] as String?) ?? '',
-        score: score,
-        bm25Rank: bm25Rank,
-      );
+  }) => LifeSearchResult(
+    id: m['rowid'] as int? ?? m['id'] as int?,
+    type: (m['type'] as String?) ?? 'other',
+    title: (m['title'] as String?) ?? '',
+    snippet: (m['snippet'] as String?) ?? '',
+    ts: (m['ts'] as int?) ?? 0,
+    uri: (m['uri'] as String?) ?? '',
+    score: score,
+    bm25Rank: bm25Rank,
+  );
 }
 
 /// Lightweight raw item before DB insertion — isolate-safe (no DB handles).
@@ -187,22 +189,22 @@ class _RawLifeItem {
   });
 
   Map<String, dynamic> toDbMap() => {
-        'type': type,
-        'title': title,
-        'snippet': snippet,
-        'ts': ts,
-        'uri': uri,
-      };
+    'type': type,
+    'title': title,
+    'snippet': snippet,
+    'ts': ts,
+    'uri': uri,
+  };
 
   Map<String, dynamic> toJson() => toDbMap();
 
   factory _RawLifeItem.fromJson(Map<String, dynamic> j) => _RawLifeItem(
-        type: j['type'] as String,
-        title: j['title'] as String,
-        snippet: j['snippet'] as String,
-        ts: j['ts'] as int,
-        uri: j['uri'] as String,
-      );
+    type: j['type'] as String,
+    title: j['title'] as String,
+    snippet: j['snippet'] as String,
+    ts: j['ts'] as int,
+    uri: j['uri'] as String,
+  );
 }
 
 /// Result of one filesystem scan: normalized items plus the number of files
@@ -229,10 +231,10 @@ class _IsolateCollectPayload {
   });
 
   Map<String, dynamic> toJson() => {
-        'sinceMs': sinceMs,
-        'docsPath': docsPath,
-        'tempPath': tempPath,
-      };
+    'sinceMs': sinceMs,
+    'docsPath': docsPath,
+    'tempPath': tempPath,
+  };
 }
 
 /// A time window extracted from a query — `(null, null)` when the query holds
@@ -241,7 +243,13 @@ typedef LifeSearchTimeWindow = ({DateTime? since, DateTime? until});
 
 /// Image extensions used as a fast path next to the magic-byte sniff.
 const Set<String> _kImageExts = {
-  'jpg', 'jpeg', 'png', 'webp', 'heic', 'gif', 'bmp',
+  'jpg',
+  'jpeg',
+  'png',
+  'webp',
+  'heic',
+  'gif',
+  'bmp',
 };
 
 const Map<String, int> _kWeekdayNames = {
@@ -264,21 +272,19 @@ LifeSearchTimeWindow _lifeDayWindow(DateTime d) =>
 
 /// Rolling window — from the start of the day [days] ago until end of today.
 LifeSearchTimeWindow _lifeRollingWindow(DateTime now, int days) => (
-      since: _lifeStartOfDay(now.subtract(Duration(days: days))),
-      until: _lifeEndOfDay(now),
-    );
+  since: _lifeStartOfDay(now.subtract(Duration(days: days))),
+  until: _lifeEndOfDay(now),
+);
 
 /// "this week" — from Monday of the current week until end of today.
 LifeSearchTimeWindow _lifeWeekToDateWindow(DateTime now) => (
-      since: _lifeStartOfDay(now.subtract(Duration(days: now.weekday - 1))),
-      until: _lifeEndOfDay(now),
-    );
+  since: _lifeStartOfDay(now.subtract(Duration(days: now.weekday - 1))),
+  until: _lifeEndOfDay(now),
+);
 
 /// "this month" — from the 1st of the current month until end of today.
-LifeSearchTimeWindow _lifeMonthToDateWindow(DateTime now) => (
-      since: DateTime(now.year, now.month, 1),
-      until: _lifeEndOfDay(now),
-    );
+LifeSearchTimeWindow _lifeMonthToDateWindow(DateTime now) =>
+    (since: DateTime(now.year, now.month, 1), until: _lifeEndOfDay(now));
 
 /// "last month" — the whole previous calendar month. Anchored on the first of
 /// the current month so January correctly resolves to December of the previous
@@ -286,8 +292,11 @@ LifeSearchTimeWindow _lifeMonthToDateWindow(DateTime now) => (
 LifeSearchTimeWindow _lifePreviousMonthWindow(DateTime now) {
   final firstOfThisMonth = DateTime(now.year, now.month, 1);
   final lastOfPrevMonth = firstOfThisMonth.subtract(const Duration(days: 1));
-  final firstOfPrevMonth =
-      DateTime(lastOfPrevMonth.year, lastOfPrevMonth.month, 1);
+  final firstOfPrevMonth = DateTime(
+    lastOfPrevMonth.year,
+    lastOfPrevMonth.month,
+    1,
+  );
   return (
     since: _lifeStartOfDay(firstOfPrevMonth),
     until: _lifeEndOfDay(lastOfPrevMonth),
@@ -338,7 +347,7 @@ LifeSearchTimeWindow parseLifeSearchTemporalHint(
     (RegExp(r'\btoday\b'), () => _lifeDayWindow(ref)),
     (
       RegExp(r'\byesterday\b'),
-      () => _lifeDayWindow(ref.subtract(const Duration(days: 1)))
+      () => _lifeDayWindow(ref.subtract(const Duration(days: 1))),
     ),
     (RegExp(r'\blast\s+7\s+days\b'), () => _lifeRollingWindow(ref, 7)),
     (RegExp(r'\blast\s+30\s+days\b'), () => _lifeRollingWindow(ref, 30)),
@@ -351,12 +360,12 @@ LifeSearchTimeWindow parseLifeSearchTemporalHint(
     for (final e in _kWeekdayNames.entries)
       (
         RegExp('\\blast\\s+${e.key}\\b'),
-        () => _lifeDayWindow(_lifeMostRecentWeekday(e.value, ref))
+        () => _lifeDayWindow(_lifeMostRecentWeekday(e.value, ref)),
       ),
     for (final e in _kWeekdayNames.entries)
       (
         RegExp('\\b${e.key}\\b'),
-        () => _lifeDayWindow(_lifeMostRecentWeekday(e.value, ref))
+        () => _lifeDayWindow(_lifeMostRecentWeekday(e.value, ref)),
       ),
   ];
 
@@ -424,8 +433,7 @@ class LifeSearchOpenAction {
   });
 
   @override
-  String toString() =>
-      'LifeSearchOpenAction(${kind.name}, $location)';
+  String toString() => 'LifeSearchOpenAction(${kind.name}, $location)';
 }
 
 /// Pure mapping from a hit to its open action — no I/O, isolate-safe.
@@ -515,8 +523,9 @@ class LifeSearchService {
   bool _disposed = false;
   bool _indexing = false;
 
-  static const MethodChannel _channel =
-      MethodChannel('com.o2waifu/life_search');
+  static const MethodChannel _channel = MethodChannel(
+    'com.o2waifu/life_search',
+  );
 
   // ── DB handle ────────────────────────────────────────────────────────────
 
@@ -568,7 +577,9 @@ class LifeSearchService {
                 value TEXT NOT NULL
               )
             ''');
-          } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
+          } catch (e, st) {
+            AppLogger.warn('LifeSearch', 'Caught: $e', e, st);
+          }
         },
       );
     } catch (e, st) {
@@ -605,7 +616,9 @@ class LifeSearchService {
                 value TEXT NOT NULL
               )
             ''');
-          } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
+          } catch (e, st) {
+            AppLogger.warn('LifeSearch', 'Caught: $e', e, st);
+          }
         },
       );
     }
@@ -730,8 +743,7 @@ class LifeSearchService {
       if (kIsWeb) return false;
       if (Platform.isIOS || Platform.isMacOS) {
         // iOS has no sms/calendar content-provider; gracefully skip
-        if (permission == Permission.sms ||
-            permission == Permission.contacts) {
+        if (permission == Permission.sms || permission == Permission.contacts) {
           final s = await permission.status;
           if (s.isGranted || s.isLimited) return true;
           final r = await permission.request();
@@ -820,7 +832,10 @@ class LifeSearchService {
       final deduped = byUri.values.toList();
 
       if (deduped.isEmpty) {
-        AppLogger.info(_tag, 'indexAll: nothing new (incremental=$incremental)');
+        AppLogger.info(
+          _tag,
+          'indexAll: nothing new (incremental=$incremental)',
+        );
         return 0;
       }
 
@@ -914,9 +929,7 @@ class LifeSearchService {
         tempPath: tmpDir.path,
       );
       // Isolate.run is preferred over compute for clean Dart 3.x usage.
-      final res = await Isolate.run(
-        () => _isolateCollect(payload.toJson()),
-      );
+      final res = await Isolate.run(() => _isolateCollect(payload.toJson()));
       final map = res.cast<String, dynamic>();
       final scan = _decodeNdjsonItems((map['ndjson'] as String?) ?? '');
       final skipped = (map['skipped'] as int?) ?? 0;
@@ -958,9 +971,9 @@ class LifeSearchService {
       if (to > from) {
         try {
           final decoded = jsonDecode(payloadStr.substring(from, to));
-          items.add(_RawLifeItem.fromJson(
-            (decoded as Map).cast<String, dynamic>(),
-          ));
+          items.add(
+            _RawLifeItem.fromJson((decoded as Map).cast<String, dynamic>()),
+          );
         } catch (e, st) {
           undecodable++;
           AppLogger.debug(_tag, 'isolate payload line decode failed: $e');
@@ -1051,11 +1064,8 @@ class LifeSearchService {
   /// * [limit] — max items collected for this directory
   /// * [includeModifiedInSnippet] — append the mtime to the snippet
   /// * [skipOversized] — count files above [_kMaxIndexedFileBytes] as skipped
-  static ({
-    List<Map<String, dynamic>> items,
-    int skipped,
-    bool limitReached,
-  }) _scanFilesJson({
+  static ({List<Map<String, dynamic>> items, int skipped, bool limitReached})
+  _scanFilesJson({
     required String path,
     required String type,
     int? sinceMs,
@@ -1092,23 +1102,26 @@ class LifeSearchService {
               ? name.split('.').last.toLowerCase()
               : '';
           final isImage = _sniffIsImage(f) || _kImageExts.contains(ext);
-          final isScreenshot = name.toLowerCase().contains('screenshot') ||
+          final isScreenshot =
+              name.toLowerCase().contains('screenshot') ||
               f.path.toLowerCase().contains('screenshot');
           final resolvedType = isScreenshot
               ? 'screenshot'
               : isImage
-                  ? 'photo'
-                  : type;
+              ? 'photo'
+              : type;
           final snippet = includeModifiedInSnippet
               ? '$resolvedType • ${f.path} • ${stat.size} bytes • ${stat.modified.toIso8601String()}'
               : '$resolvedType • ${f.path} • ${stat.size} bytes';
-          items.add(_RawLifeItem(
-            type: resolvedType,
-            title: name,
-            snippet: snippet,
-            ts: stat.modified.millisecondsSinceEpoch,
-            uri: f.uri.toString(),
-          ).toJson());
+          items.add(
+            _RawLifeItem(
+              type: resolvedType,
+              title: name,
+              snippet: snippet,
+              ts: stat.modified.millisecondsSinceEpoch,
+              uri: f.uri.toString(),
+            ).toJson(),
+          );
           if (items.length >= limit) {
             limitReached = true;
             break;
@@ -1135,14 +1148,44 @@ class LifeSearchService {
       final raf = f.openSync();
       try {
         final b = raf.readSync(12);
-        if (b.length >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF) return true;
-        if (b.length >= 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47) return true;
-        if (b.length >= 6 && b[0] == 0x47 && b[1] == 0x49 && b[2] == 0x46 && b[3] == 0x38 && (b[4] == 0x37 || b[4] == 0x39) && b[5] == 0x61) return true;
-        if (b.length >= 12 && b[0] == 0x52 && b[1] == 0x49 && b[2] == 0x46 && b[3] == 0x46 && b[8] == 0x57 && b[9] == 0x45 && b[10] == 0x42 && b[11] == 0x50) return true;
+        if (b.length >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF)
+          return true;
+        if (b.length >= 8 &&
+            b[0] == 0x89 &&
+            b[1] == 0x50 &&
+            b[2] == 0x4E &&
+            b[3] == 0x47)
+          return true;
+        if (b.length >= 6 &&
+            b[0] == 0x47 &&
+            b[1] == 0x49 &&
+            b[2] == 0x46 &&
+            b[3] == 0x38 &&
+            (b[4] == 0x37 || b[4] == 0x39) &&
+            b[5] == 0x61)
+          return true;
+        if (b.length >= 12 &&
+            b[0] == 0x52 &&
+            b[1] == 0x49 &&
+            b[2] == 0x46 &&
+            b[3] == 0x46 &&
+            b[8] == 0x57 &&
+            b[9] == 0x45 &&
+            b[10] == 0x42 &&
+            b[11] == 0x50)
+          return true;
         if (b.length >= 2 && b[0] == 0x42 && b[1] == 0x4D) return true;
-        if (b.length >= 12 && b[4] == 0x66 && b[5] == 0x74 && b[6] == 0x79 && b[7] == 0x70) {
+        if (b.length >= 12 &&
+            b[4] == 0x66 &&
+            b[5] == 0x74 &&
+            b[6] == 0x79 &&
+            b[7] == 0x70) {
           final brand = String.fromCharCodes(b.sublist(8, 12));
-          if (brand == 'heic' || brand == 'heix' || brand == 'mif1' || brand == 'msf1') return true;
+          if (brand == 'heic' ||
+              brand == 'heix' ||
+              brand == 'mif1' ||
+              brand == 'msf1')
+            return true;
         }
         return false;
       } finally {
@@ -1154,9 +1197,7 @@ class LifeSearchService {
     }
   }
 
-  static Map<String, dynamic> _isolateCollect(
-    Map<String, dynamic> payload,
-  ) {
+  static Map<String, dynamic> _isolateCollect(Map<String, dynamic> payload) {
     final sinceMs = payload['sinceMs'] as int?;
     final docsPath = payload['docsPath'] as String;
     final tempPath = payload['tempPath'] as String;
@@ -1196,10 +1237,7 @@ class LifeSearchService {
     // Scan potential download mirrors inside isolate-accessible paths
     // (best-effort; external storage needs permission on main isolate)
     try {
-      final downloadMirrors = [
-        '$docsPath/Downloads',
-        '$tempPath/Downloads',
-      ];
+      final downloadMirrors = ['$docsPath/Downloads', '$tempPath/Downloads'];
       for (final pth in downloadMirrors) {
         if (out.length >= _kMaxCollectedItems) break;
         scanDir(pth, 'download');
@@ -1209,7 +1247,10 @@ class LifeSearchService {
     }
 
     if (skippedFiles > 0) {
-      AppLogger.info(_tag, 'isolate collect skipped $skippedFiles files (permission/access)');
+      AppLogger.info(
+        _tag,
+        'isolate collect skipped $skippedFiles files (permission/access)',
+      );
     }
     // J9: NDJSON single-string payload instead of thousands of JSON objects.
     // Every line is a complete JSON object (the cap applies to whole items), so
@@ -1225,14 +1266,11 @@ class LifeSearchService {
     final files = await _collectFiles(sinceMs);
     final downloads = await _collectDownloads(sinceMs);
     final media = await _collectMediaStore(sinceMs);
-    return _RawScan(
-      <_RawLifeItem>[
-        ...files.items,
-        ...downloads.items,
-        ...media.items,
-      ],
-      files.skipped + downloads.skipped + media.skipped,
-    );
+    return _RawScan(<_RawLifeItem>[
+      ...files.items,
+      ...downloads.items,
+      ...media.items,
+    ], files.skipped + downloads.skipped + media.skipped);
   }
 
   // ── Store collectors (main isolate — may use permissions / channels) ─────
@@ -1253,28 +1291,48 @@ class LifeSearchService {
       final hasPerm = await _ensurePermission(Permission.storage);
       if (!hasPerm) {
         // Try without permission — app sandbox may still have files
-        AppLogger.debug(_tag, 'Downloads: storage permission not granted, trying sandbox');
+        AppLogger.debug(
+          _tag,
+          'Downloads: storage permission not granted, trying sandbox',
+        );
       }
       final candidates = <Directory>[];
       try {
         final ext = await getExternalStorageDirectory();
         if (ext != null) candidates.add(ext);
-      } catch (e, st) { AppLogger.warn(_tag, 'getExternalStorageDirectory failed: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn(_tag, 'getExternalStorageDirectory failed: $e', e, st);
+      }
       try {
         final dl = await getDownloadsDirectory();
         if (dl != null) candidates.add(dl);
-      } catch (e, st) { AppLogger.warn(_tag, 'getDownloadsDirectory failed: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn(_tag, 'getDownloadsDirectory failed: $e', e, st);
+      }
       try {
         final docs = await getApplicationDocumentsDirectory();
         candidates.add(Directory(join(docs.path, 'Downloads')));
-      } catch (e, st) { AppLogger.warn(_tag, 'getApplicationDocumentsDirectory failed: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn(
+          _tag,
+          'getApplicationDocumentsDirectory failed: $e',
+          e,
+          st,
+        );
+      }
 
       // Missing directories are filtered inside the scan isolate, so no
       // main-isolate existsSync() probing here.
       final items = <_RawLifeItem>[];
       var skipped = 0;
       for (final dir in candidates) {
-        final scan = await _scanDirectory(dir, 'download', sinceMs, recursive: true, limit: 600);
+        final scan = await _scanDirectory(
+          dir,
+          'download',
+          sinceMs,
+          recursive: true,
+          limit: 600,
+        );
         items.addAll(scan.items);
         skipped += scan.skipped;
       }
@@ -1292,7 +1350,9 @@ class LifeSearchService {
           items.addAll(scan.items);
           skipped += scan.skipped;
         }
-      } catch (e, st) { AppLogger.warn(_tag, 'getDownloadsPath channel failed: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn(_tag, 'getDownloadsPath channel failed: $e', e, st);
+      }
       return _RawScan(items, skipped);
     } catch (e, st) {
       AppLogger.debug(_tag, 'collectDownloads failed: $e');
@@ -1304,8 +1364,9 @@ class LifeSearchService {
     try {
       final needsPhoto = !kIsWeb && Platform.isAndroid;
       if (needsPhoto) {
-        final granted = await _ensurePermission(Permission.photos)
-            .then((v) async => v || await _ensurePermission(Permission.storage));
+        final granted = await _ensurePermission(
+          Permission.photos,
+        ).then((v) async => v || await _ensurePermission(Permission.storage));
         if (!granted) {
           AppLogger.debug(_tag, 'MediaStore permission denied — skipping');
           return _RawScan.empty;
@@ -1314,23 +1375,29 @@ class LifeSearchService {
       // Best-effort: ask host for MediaStore dump via platform channel.
       // If channel not implemented, fall back to directory scan.
       try {
-        final raw = await _channel.invokeMethod<String>(
-          'queryMediaStore',
-          {'sinceMs': sinceMs},
-        );
+        final raw = await _channel.invokeMethod<String>('queryMediaStore', {
+          'sinceMs': sinceMs,
+        });
         if (raw != null && raw.isNotEmpty) {
           // AQ29: Offload heavy list parsing to isolate
           final decoded = await Isolate.run(() => jsonDecode(raw) as List);
-          return _RawScan(decoded.map((e) {
-            final m = (e as Map).cast<String, dynamic>();
-            return _RawLifeItem(
-              type: (m['type'] as String?) ?? 'photo',
-              title: (m['title'] as String?) ?? (m['displayName'] as String?) ?? 'photo',
-              snippet: (m['snippet'] as String?) ?? (m['path'] as String?) ?? '',
-              ts: (m['ts'] as int?) ?? DateTime.now().millisecondsSinceEpoch,
-              uri: (m['uri'] as String?) ?? (m['path'] as String?) ?? '',
-            );
-          }).toList(), 0);
+          return _RawScan(
+            decoded.map((e) {
+              final m = (e as Map).cast<String, dynamic>();
+              return _RawLifeItem(
+                type: (m['type'] as String?) ?? 'photo',
+                title:
+                    (m['title'] as String?) ??
+                    (m['displayName'] as String?) ??
+                    'photo',
+                snippet:
+                    (m['snippet'] as String?) ?? (m['path'] as String?) ?? '',
+                ts: (m['ts'] as int?) ?? DateTime.now().millisecondsSinceEpoch,
+                uri: (m['uri'] as String?) ?? (m['path'] as String?) ?? '',
+              );
+            }).toList(),
+            0,
+          );
         }
       } catch (e, st) {
         AppLogger.debug(_tag, 'MediaStore channel not available: $e');
@@ -1350,7 +1417,9 @@ class LifeSearchService {
           picsDirs.add(Directory(join(root, 'Pictures')));
           picsDirs.add(Directory(join(root, 'Download')));
         }
-      } catch (e, st) { AppLogger.warn(_tag, 'MediaStore dir probe failed: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn(_tag, 'MediaStore dir probe failed: $e', e, st);
+      }
       final items = <_RawLifeItem>[];
       var skipped = 0;
       for (final d in picsDirs) {
@@ -1372,10 +1441,9 @@ class LifeSearchService {
       if (kIsWeb || !Platform.isAndroid) return [];
       // No runtime permission constant for bookmarks — try channel and catch
       try {
-        final raw = await _channel.invokeMethod<String>(
-          'queryBookmarks',
-          {'sinceMs': sinceMs},
-        );
+        final raw = await _channel.invokeMethod<String>('queryBookmarks', {
+          'sinceMs': sinceMs,
+        });
         if (raw != null && raw.isNotEmpty) {
           // AQ29: Offload heavy list parsing to isolate
           final decoded = await Isolate.run(() => jsonDecode(raw) as List);
@@ -1403,17 +1471,17 @@ class LifeSearchService {
   Future<List<_RawLifeItem>> _collectCalendar(int? sinceMs) async {
     try {
       if (kIsWeb) return [];
-      final granted = await _ensurePermission(Permission.calendarFullAccess)
-          .then((v) async => v || await _ensurePermission(Permission.calendar));
+      final granted = await _ensurePermission(
+        Permission.calendarFullAccess,
+      ).then((v) async => v || await _ensurePermission(Permission.calendar));
       if (!granted) {
         AppLogger.debug(_tag, 'Calendar permission denied — skipping');
         return [];
       }
       try {
-        final raw = await _channel.invokeMethod<String>(
-          'queryCalendar',
-          {'sinceMs': sinceMs},
-        );
+        final raw = await _channel.invokeMethod<String>('queryCalendar', {
+          'sinceMs': sinceMs,
+        });
         if (raw != null && raw.isNotEmpty) {
           // AQ29: Offload heavy list parsing to isolate
           final decoded = await Isolate.run(() => jsonDecode(raw) as List);
@@ -1422,13 +1490,17 @@ class LifeSearchService {
             return _RawLifeItem(
               type: 'calendar',
               title: (m['title'] as String?) ?? 'Event',
-              snippet: (m['description'] as String?) ??
+              snippet:
+                  (m['description'] as String?) ??
                   (m['snippet'] as String?) ??
                   '${m['start'] ?? ''} ${m['location'] ?? ''}'.trim(),
-              ts: (m['ts'] as int?) ??
+              ts:
+                  (m['ts'] as int?) ??
                   (m['startMs'] as int?) ??
                   DateTime.now().millisecondsSinceEpoch,
-              uri: (m['uri'] as String?) ?? 'content://calendar/${m['id'] ?? ''}',
+              uri:
+                  (m['uri'] as String?) ??
+                  'content://calendar/${m['id'] ?? ''}',
             );
           }).toList();
         }
@@ -1451,10 +1523,9 @@ class LifeSearchService {
         return [];
       }
       try {
-        final raw = await _channel.invokeMethod<String>(
-          'queryContacts',
-          {'sinceMs': sinceMs},
-        );
+        final raw = await _channel.invokeMethod<String>('queryContacts', {
+          'sinceMs': sinceMs,
+        });
         if (raw != null && raw.isNotEmpty) {
           // AQ29: Offload heavy list parsing to isolate
           final decoded = await Isolate.run(() => jsonDecode(raw) as List);
@@ -1465,7 +1536,9 @@ class LifeSearchService {
               title: (m['displayName'] as String?) ?? 'Contact',
               snippet: (m['phone'] as String?) ?? (m['email'] as String?) ?? '',
               ts: (m['ts'] as int?) ?? DateTime.now().millisecondsSinceEpoch,
-              uri: (m['uri'] as String?) ?? 'content://contacts/${m['id'] ?? ''}',
+              uri:
+                  (m['uri'] as String?) ??
+                  'content://contacts/${m['id'] ?? ''}',
             );
           }).toList();
         }
@@ -1488,10 +1561,9 @@ class LifeSearchService {
         return [];
       }
       try {
-        final raw = await _channel.invokeMethod<String>(
-          'querySms',
-          {'sinceMs': sinceMs},
-        );
+        final raw = await _channel.invokeMethod<String>('querySms', {
+          'sinceMs': sinceMs,
+        });
         if (raw != null && raw.isNotEmpty) {
           // AQ29: Offload heavy list parsing to isolate
           final decoded = await Isolate.run(() => jsonDecode(raw) as List);
@@ -1503,7 +1575,8 @@ class LifeSearchService {
               type: 'sms',
               title: addr.isNotEmpty ? 'SMS: $addr' : 'SMS',
               snippet: body.length > 220 ? '${body.substring(0, 220)}…' : body,
-              ts: (m['ts'] as int?) ??
+              ts:
+                  (m['ts'] as int?) ??
                   (m['date'] as int?) ??
                   DateTime.now().millisecondsSinceEpoch,
               uri: (m['uri'] as String?) ?? 'content://sms/${m['id'] ?? ''}',
@@ -1530,13 +1603,15 @@ class LifeSearchService {
         final tsStr = (row['timestamp'] as String?) ?? '';
         final dt = DateTime.tryParse(tsStr) ?? DateTime.now();
         if (sinceMs != null && dt.millisecondsSinceEpoch <= sinceMs) continue;
-        out.add(_RawLifeItem(
-          type: 'memory',
-          title: fact.length > 60 ? '${fact.substring(0, 60)}…' : fact,
-          snippet: fact,
-          ts: dt.millisecondsSinceEpoch,
-          uri: 'memory://${fact.hashCode}',
-        ));
+        out.add(
+          _RawLifeItem(
+            type: 'memory',
+            title: fact.length > 60 ? '${fact.substring(0, 60)}…' : fact,
+            snippet: fact,
+            ts: dt.millisecondsSinceEpoch,
+            uri: 'memory://${fact.hashCode}',
+          ),
+        );
       }
       return out;
     } catch (e, st) {
@@ -1548,8 +1623,9 @@ class LifeSearchService {
   Future<List<_RawLifeItem>> _collectLocation(int? sinceMs) async {
     try {
       if (kIsWeb) return [];
-      final granted = await _ensurePermission(Permission.locationWhenInUse)
-          .then((v) async => v || await _ensurePermission(Permission.location));
+      final granted = await _ensurePermission(
+        Permission.locationWhenInUse,
+      ).then((v) async => v || await _ensurePermission(Permission.location));
       if (!granted) {
         AppLogger.debug(_tag, 'Location permission denied — skipping');
         return [];
@@ -1567,9 +1643,12 @@ class LifeSearchService {
             return _RawLifeItem(
               type: 'location',
               title: (m['name'] as String?) ?? 'Location',
-              snippet: (m['address'] as String?) ?? (m['snippet'] as String?) ?? '',
+              snippet:
+                  (m['address'] as String?) ?? (m['snippet'] as String?) ?? '',
               ts: (m['ts'] as int?) ?? DateTime.now().millisecondsSinceEpoch,
-              uri: (m['uri'] as String?) ?? 'geo:${m['lat'] ?? 0},${m['lng'] ?? 0}',
+              uri:
+                  (m['uri'] as String?) ??
+                  'geo:${m['lat'] ?? 0},${m['lng'] ?? 0}',
             );
           }).toList();
         }
@@ -1594,10 +1673,9 @@ class LifeSearchService {
         return [];
       }
       try {
-        final raw = await _channel.invokeMethod<String>(
-          'queryNotifications',
-          {'sinceMs': sinceMs},
-        );
+        final raw = await _channel.invokeMethod<String>('queryNotifications', {
+          'sinceMs': sinceMs,
+        });
         if (raw != null && raw.isNotEmpty) {
           // AQ29: Offload heavy list parsing to isolate
           final decoded = await Isolate.run(() => jsonDecode(raw) as List);
@@ -1606,7 +1684,8 @@ class LifeSearchService {
             return _RawLifeItem(
               type: 'notification',
               title: (m['title'] as String?) ?? 'Notification',
-              snippet: (m['text'] as String?) ?? (m['snippet'] as String?) ?? '',
+              snippet:
+                  (m['text'] as String?) ?? (m['snippet'] as String?) ?? '',
               ts: (m['ts'] as int?) ?? DateTime.now().millisecondsSinceEpoch,
               uri: (m['uri'] as String?) ?? 'notification://${m['id'] ?? ''}',
             );
@@ -1708,7 +1787,9 @@ class LifeSearchService {
           await db.delete(_table, where: 'uri = ?', whereArgs: [it.uri]);
           await db.insert(_table, it.toDbMap());
           inserted++;
-        } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
+        } catch (e, st) {
+          AppLogger.warn('LifeSearch', 'Caught: $e', e, st);
+        }
       }
     }
     return inserted;
@@ -1757,15 +1838,18 @@ class LifeSearchService {
       if (words.isEmpty) return [];
 
       final ftsQuery = words.map((w) => '$w*').join(' OR ');
-      final likeClauses = words.map((_) => '(title LIKE ? OR snippet LIKE ?)').join(' OR ');
+      final likeClauses = words
+          .map((_) => '(title LIKE ? OR snippet LIKE ?)')
+          .join(' OR ');
       final likeArgs = <String>[];
       for (final w in words) {
         likeArgs.add('%$w%');
         likeArgs.add('%$w%');
       }
 
-      final whereType =
-          (types != null && types.isNotEmpty) ? ' AND type IN (${List.filled(types.length, '?').join(',')})' : '';
+      final whereType = (types != null && types.isNotEmpty)
+          ? ' AND type IN (${List.filled(types.length, '?').join(',')})'
+          : '';
       final typeArgs = types ?? <String>[];
 
       // Time window SQL fragment (ts is INTEGER ms epoch)
@@ -1785,14 +1869,21 @@ class LifeSearchService {
       if (isFts) {
         try {
           // FTS5 path: use `rank` BM25 column. rowid is implicit docid.
-          final sql = '''
+          final sql =
+              '''
             SELECT rowid, type, title, snippet, uri, ts, rank as bm25Rank
             FROM $_table
             WHERE $_table MATCH ?$whereType$timeFilter
             ORDER BY rank
             LIMIT ? OFFSET ?
           ''';
-          final args = <Object?>[ftsQuery, ...typeArgs, ...timeArgs, limit, offset];
+          final args = <Object?>[
+            ftsQuery,
+            ...typeArgs,
+            ...timeArgs,
+            limit,
+            offset,
+          ];
           rows = await db.rawQuery(sql, args);
         } catch (e, st) {
           AppLogger.debug(_tag, 'FTS MATCH failed, falling back to LIKE: $e');
@@ -1818,7 +1909,13 @@ class LifeSearchService {
             ORDER BY ts DESC
             LIMIT ? OFFSET ?
           ''';
-          final args = <Object?>[...likeArgs, ...typeArgs, ...timeArgs, limit, offset];
+          final args = <Object?>[
+            ...likeArgs,
+            ...typeArgs,
+            ...timeArgs,
+            limit,
+            offset,
+          ];
           rows = await db.rawQuery(sql, args);
         } catch (e, st) {
           AppLogger.debug(_tag, 'LIKE fallback query failed: $e');
@@ -1854,11 +1951,9 @@ class LifeSearchService {
         final decay = math.exp(-clampedDays / 30.0);
         final score = bm25Score * decay;
 
-        scored.add(LifeSearchResult.fromMap(
-          r,
-          score: score,
-          bm25Rank: rawRank,
-        ));
+        scored.add(
+          LifeSearchResult.fromMap(r, score: score, bm25Rank: rawRank),
+        );
       }
 
       // Final sort by decayed score descending — brings recent relevant hits up
@@ -1874,8 +1969,7 @@ class LifeSearchService {
   Future<List<LifeSearchResult>> searchWithTimeHint(
     String query, {
     int limit = 20,
-  }) =>
-      search(query, limit: limit);
+  }) => search(query, limit: limit);
 
   // ── Opening a hit ────────────────────────────────────────────────────────
 
@@ -1888,7 +1982,10 @@ class LifeSearchService {
   /// Every platform path is defensive; failures are logged and, when a
   /// [context] is available, surfaced as a snackbar. Returns true when the hit
   /// was handled.
-  Future<bool> openResult(LifeSearchResult result, {BuildContext? context}) async {
+  Future<bool> openResult(
+    LifeSearchResult result, {
+    BuildContext? context,
+  }) async {
     final action = resolveOpenAction(result);
     switch (action.kind) {
       case LifeSearchOpenKind.none:
@@ -1959,7 +2056,12 @@ class LifeSearchService {
       if (action.kind == LifeSearchOpenKind.localImage) {
         await _showImageViewer(context, file, action.label, subtitle);
       } else {
-        await _showFileDetails(context, action.label, action.location, subtitle);
+        await _showFileDetails(
+          context,
+          action.label,
+          action.location,
+          subtitle,
+        );
       }
       return true;
     } catch (e, st) {
@@ -2131,7 +2233,10 @@ class LifeSearchService {
       final db = await _database;
       final where = type != null ? 'WHERE type = ?' : '';
       final args = type != null ? [type] : <Object?>[];
-      final res = await db.rawQuery('SELECT COUNT(*) as c FROM $_table $where', args);
+      final res = await db.rawQuery(
+        'SELECT COUNT(*) as c FROM $_table $where',
+        args,
+      );
       return (res.first['c'] as int?) ?? 0;
     } catch (e, st) {
       AppLogger.debug(_tag, 'count failed: $e');
@@ -2218,14 +2323,15 @@ class LifeSearchService {
       final db = await _database;
       var deleted = 0;
 
-      final cutoff =
-          DateTime.now().subtract(Duration(days: keepDays)).millisecondsSinceEpoch;
+      final cutoff = DateTime.now()
+          .subtract(Duration(days: keepDays))
+          .millisecondsSinceEpoch;
       deleted += await db.delete(_table, where: 'ts < ?', whereArgs: [cutoff]);
 
       final total =
-          (await db.rawQuery('SELECT COUNT(*) as c FROM $_table'))
-              .first['c'] as int? ??
-              0;
+          (await db.rawQuery('SELECT COUNT(*) as c FROM $_table')).first['c']
+              as int? ??
+          0;
       if (total > maxRows) {
         final excess = total - maxRows;
         deleted += await db.rawDelete(
@@ -2257,9 +2363,9 @@ class LifeSearchService {
     }
   }
 
-/// Rebuild entirely from scratch (clear + full index). [clearAll] invalidates
-/// the cached FTS capability so the next probe re-runs against the new handle.
-Future<int> rebuild() async {
+  /// Rebuild entirely from scratch (clear + full index). [clearAll] invalidates
+  /// the cached FTS capability so the next probe re-runs against the new handle.
+  Future<int> rebuild() async {
     await clearAll();
     return indexAll(incremental: false);
   }
