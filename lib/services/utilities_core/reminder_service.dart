@@ -1,16 +1,109 @@
-// TODO(#150) Duplicate ReminderService — canonical periodic reminder service
-// (hydration/gratitude) vs generic MethodChannel scheduler in
-// lib/services/notifications_email/reminder_service.dart. Same class name
-// causes collision. Consolidate by renaming this to WellnessReminderService
-// or merging. This file is preferred for wellness timers.
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+
+class ReminderItem {
+  final String id;
+  final String text;
+  final DateTime triggerAt;
+  final bool fired;
+
+  ReminderItem({
+    required this.id,
+    required this.text,
+    required this.triggerAt,
+    this.fired = false,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'text': text,
+        'triggerAt': triggerAt.toIso8601String(),
+        'fired': fired,
+      };
+
+  factory ReminderItem.fromJson(Map<String, dynamic> map) => ReminderItem(
+        id: map['id'] as String,
+        text: map['text'] as String,
+        triggerAt: DateTime.parse(map['triggerAt'] as String),
+        fired: map['fired'] as bool? ?? false,
+      );
+}
 
 class ReminderService {
   static final ReminderService instance = ReminderService._();
   ReminderService._();
+
+  static const MethodChannel _assistantChannel =
+      MethodChannel('anime_waifu/assistant_mode');
+  static const String _assistantRemindersKey = 'assistant_reminders_v1';
+
+  static Future<String> scheduleReminder({
+    required String text,
+    required int delayMinutes,
+  }) async {
+    if (delayMinutes <= 0) return 'Delay must be at least 1 minute.';
+    final triggerAt = DateTime.now().add(Duration(minutes: delayMinutes));
+    final id = 'rem_${DateTime.now().millisecondsSinceEpoch}';
+
+    final item = ReminderItem(id: id, text: text, triggerAt: triggerAt);
+    await _saveReminder(item);
+
+    try {
+      await _assistantChannel.invokeMethod('scheduleReminder', {
+        'id': id,
+        'text': text,
+        'delayMs': delayMinutes * 60 * 1000,
+      });
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Reminder] scheduleReminder native failed: $e');
+    }
+
+    final h = delayMinutes ~/ 60;
+    final m = delayMinutes % 60;
+    final timeStr = h > 0 ? '${h}h ${m}m' : '${m}m';
+    return 'Reminder set for $text in $timeStr.';
+  }
+
+  static Future<void> _saveReminder(ReminderItem item) async {
+    final prefs = PrefsCache.instance;
+    final raw = prefs.getString(_assistantRemindersKey);
+    final List<dynamic> list = raw != null ? jsonDecode(raw) as List : [];
+    list.add(item.toJson());
+    await prefs.setString(_assistantRemindersKey, jsonEncode(list));
+  }
+
+  static Future<List<ReminderItem>> getAllReminders() async {
+    final prefs = PrefsCache.instance;
+    final raw = prefs.getString(_assistantRemindersKey);
+    if (raw == null) return [];
+    final list = jsonDecode(raw) as List;
+    return list
+        .map((e) => ReminderItem.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  static Future<void> clearFired() async {
+    final prefs = PrefsCache.instance;
+    final all = await getAllReminders();
+    final now = DateTime.now();
+    final pending = all.where((r) => !r.fired && r.triggerAt.isAfter(now.subtract(const Duration(hours: 1)))).toList();
+    await prefs.setString(
+        _assistantRemindersKey, jsonEncode(pending.map((r) => r.toJson()).toList()));
+  }
+
+  static int? parseDelayMinutes(String input) {
+    final s = input.toLowerCase().trim();
+    final mMins = RegExp(r'(\d+)\s*min').firstMatch(s);
+    final mHours = RegExp(r'(\d+)\s*hour').firstMatch(s);
+    int mins = 0;
+    if (mHours != null) mins += int.parse(mHours.group(1)!) * 60;
+    if (mMins != null) mins += int.parse(mMins.group(1)!);
+    return mins > 0 ? mins : null;
+  }
 
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   bool _initialized = false;

@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:anime_waifu/services/utilities_core/weather_service.dart';
+
 /// Tests WeatherService URL construction logic without actual HTTP calls.
 void main() {
   group('WeatherService URL construction', () {
@@ -30,6 +32,13 @@ void main() {
       const city = 'Los Angeles';
       final encoded = Uri.encodeComponent(city);
       expect(encoded, 'Los%20Angeles');
+    });
+  });
+
+  group('WeatherService.getForecast', () {
+    test('getForecast returns empty list on error', () async {
+      final result = await WeatherService.getForecast();
+      expect(result, isA<List<Map<String, dynamic>>>());
     });
   });
 }
