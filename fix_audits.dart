@@ -37,13 +37,13 @@ void main() async {
 
     // Add AppLogger import if not present and if used
     if (content.contains('AppLogger.error') && !content.contains('app_logger.dart')) {
-      content = "import 'package:anime_waifu/utils/app_logger.dart';\n" + content;
+      content = "import 'package:anime_waifu/utils/app_logger.dart';\n$content";
     }
 
     File(file).writeAsStringSync(content);
     
     // Append to plan
-    String planEntry = "\n- [x] **AR Audit:** `$file`\n  - **Status:** ✅ Completed\n  - **Solution:** 🛠️ Strict types, caught empty blocks, added i18n TODOs.\n";
+    String planEntry = '\n- [x] **AR Audit:** `$file`\n  - **Status:** ✅ Completed\n  - **Solution:** 🛠️ Strict types, caught empty blocks, added i18n TODOs.\n';
     File('ENHANCEMENT_PLAN.md').writeAsStringSync(planEntry, mode: FileMode.append);
   }
 }

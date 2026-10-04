@@ -1,0 +1,26 @@
+{
+  "comment": "ASSET-003 — install/download size budgets for the bundled asset tree. Enforced by `dart run tool/asset_manifest.dart audit`. Bytes are exact; keep headroom under 10% when raising a budget.",
+  "totalBytes": 47185920,
+  "categories": {
+    "assets/img": {
+      "maxBytes": 31457280,
+      "maxImageDimension": 1920
+    },
+    "assets/sounds": {
+      "maxBytes": 1048576
+    },
+    "assets/wakeword": {
+      "maxBytes": 8388608
+    },
+    "assets/template": {
+      "maxBytes": 262144
+    },
+    "assets/data": {
+      "maxBytes": 262144
+    }
+  },
+  "audio": {
+    "allowedSampleRates": [8000, 16000, 22050, 44100, 48000],
+    "maxDurationSeconds": 600
+  }
+}

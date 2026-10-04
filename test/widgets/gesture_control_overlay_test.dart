@@ -1,5 +1,11 @@
 // test/widgets/gesture_control_overlay_test.dart
 // AI5 — Widget tests for GestureControlOverlay swipe velocity state changes.
+//
+// The overlay gates swipes on *velocity* (200 px/s), so these tests drive it
+// with `timedDrag`, not `drag`. `WidgetTester.drag` emits its pointer events at
+// an unchanging fake-clock timestamp, which yields `Velocity.zero` — a
+// velocity-gated detector can never fire under it, so `drag` made these
+// assertions unreachable rather than meaningful.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +13,10 @@ import 'package:anime_waifu/widgets/gesture_control_overlay.dart';
 
 void main() {
   group('GestureControlOverlay', () {
+    // -200px over 300ms == -666.7 px/s: well past the 200 px/s gate, while
+    // staying far below the ~6667 px/s a single-step drag implies.
+    const swipeDuration = Duration(milliseconds: 300);
+
     testWidgets('renders without error', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
@@ -45,7 +55,11 @@ void main() {
           ),
         ),
       );
-      await tester.drag(find.byType(GestureControlOverlay), const Offset(-200, 0));
+      await tester.timedDrag(
+        find.byType(GestureControlOverlay),
+        const Offset(-200, 0),
+        swipeDuration,
+      );
       await tester.pumpAndSettle();
       expect(swipedLeft, isTrue);
     });
@@ -62,7 +76,11 @@ void main() {
           ),
         ),
       );
-      await tester.drag(find.byType(GestureControlOverlay), const Offset(200, 0));
+      await tester.timedDrag(
+        find.byType(GestureControlOverlay),
+        const Offset(200, 0),
+        swipeDuration,
+      );
       await tester.pumpAndSettle();
       expect(swipedRight, isTrue);
     });
@@ -79,7 +97,11 @@ void main() {
           ),
         ),
       );
-      await tester.drag(find.byType(GestureControlOverlay), const Offset(0, -200));
+      await tester.timedDrag(
+        find.byType(GestureControlOverlay),
+        const Offset(0, -200),
+        swipeDuration,
+      );
       await tester.pumpAndSettle();
       expect(swipedUp, isTrue);
     });
@@ -96,7 +118,14 @@ void main() {
           ),
         ),
       );
-      await tester.drag(find.byType(GestureControlOverlay), const Offset(-5, 0));
+      // 5px over 300ms == 16.7 px/s, and it never clears kTouchSlop, so the
+      // pan recognizer is rejected outright. The overlay must still receive the
+      // pointer events (see HitTestBehavior.opaque in the widget) and decline.
+      await tester.timedDrag(
+        find.byType(GestureControlOverlay),
+        const Offset(-5, 0),
+        swipeDuration,
+      );
       await tester.pumpAndSettle();
       expect(triggered, isFalse);
     });
