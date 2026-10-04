@@ -10,7 +10,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
-
 class TimeMachinePage extends StatefulWidget {
   const TimeMachinePage({super.key});
 
@@ -68,8 +67,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('time_machine'));
+    unawaited(AppDB.instance.recordUsage('time_machine'));
     _loadForDate(_selectedDate);
   }
 
@@ -81,10 +79,11 @@ AppDB.instance.recordUsage('time_machine'));
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
       return decoded
           .whereType<Map<dynamic, dynamic>>()
-          .map((Map<dynamic, dynamic> entry) => entry.map(
-                (dynamic key, dynamic value) =>
-                    MapEntry(key.toString(), value),
-              ))
+          .map(
+            (Map<dynamic, dynamic> entry) => entry.map(
+              (dynamic key, dynamic value) => MapEntry(key.toString(), value),
+            ),
+          )
           .toList();
     } catch (_, st) {
       return <Map<String, dynamic>>[];
@@ -101,12 +100,15 @@ AppDB.instance.recordUsage('time_machine'));
     }
 
     final SharedPreferences prefs = PrefsCache.instance;
-    final List<Map<String, dynamic>> logs =
-        _decodeList(prefs.getString('autolifelog_entries'));
-    final List<Map<String, dynamic>> thoughts =
-        _decodeList(prefs.getString('thought_capture'));
-    final List<Map<String, dynamic>> goals =
-        _decodeList(prefs.getString('goal_tracker_goals'));
+    final List<Map<String, dynamic>> logs = _decodeList(
+      prefs.getString('autolifelog_entries'),
+    );
+    final List<Map<String, dynamic>> thoughts = _decodeList(
+      prefs.getString('thought_capture'),
+    );
+    final List<Map<String, dynamic>> goals = _decodeList(
+      prefs.getString('goal_tracker_goals'),
+    );
 
     final List<Map<String, dynamic>> events = <Map<String, dynamic>>[];
 
@@ -129,8 +131,8 @@ AppDB.instance.recordUsage('time_machine'));
     }
 
     for (final Map<String, dynamic> thought in thoughts) {
-      final String timeRaw =
-          (thought['time'] ?? thought['createdAt'] ?? '').toString();
+      final String timeRaw = (thought['time'] ?? thought['createdAt'] ?? '')
+          .toString();
       final DateTime? time = DateTime.tryParse(timeRaw);
       if (time != null && _sameDay(time, date)) {
         events.add(<String, dynamic>{
@@ -147,8 +149,8 @@ AppDB.instance.recordUsage('time_machine'));
     }
 
     for (final Map<String, dynamic> goal in goals) {
-      final String timeRaw =
-          (goal['created'] ?? goal['createdAt'] ?? '').toString();
+      final String timeRaw = (goal['created'] ?? goal['createdAt'] ?? '')
+          .toString();
       final DateTime? time = DateTime.tryParse(timeRaw);
       if (time != null && _sameDay(time, date)) {
         events.add(<String, dynamic>{
@@ -362,11 +364,13 @@ AppDB.instance.recordUsage('time_machine'));
                       color: V2Theme.primaryColor,
                     ),
                   ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                  const SizedBox(width: 8),
+                  Expanded(
                     child: StatCard(
                       title: 'Date',
-                      value: _isToday ? 'Today' : _dayNames[_selectedDate.weekday - 1],
+                      value: _isToday
+                          ? 'Today'
+                          : _dayNames[_selectedDate.weekday - 1],
                       icon: Icons.event_rounded,
                       color: V2Theme.secondaryColor,
                     ),
@@ -378,13 +382,14 @@ AppDB.instance.recordUsage('time_machine'));
                   Expanded(
                     child: StatCard(
                       title: 'Sources',
-                      value: '${_events.map((Map<String, dynamic> event) => event['source']).toSet().length}',
+                      value:
+                          '${_events.map((Map<String, dynamic> event) => event['source']).toSet().length}',
                       icon: Icons.hub_rounded,
                       color: Colors.amberAccent,
                     ),
                   ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                  const SizedBox(width: 8),
+                  Expanded(
                     child: StatCard(
                       title: 'Mode',
                       value: _events.isEmpty ? 'Quiet' : 'Loaded',
@@ -409,12 +414,15 @@ AppDB.instance.recordUsage('time_machine'));
                     Expanded(
                       child: GestureDetector(
                         onTap: _selectDate,
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
                               _isToday
                                   ? 'TODAY'
-                                  : _dayNames[_selectedDate.weekday - 1].toUpperCase(),
+                                  : _dayNames[_selectedDate.weekday - 1]
+                                        .toUpperCase(),
                               style: GoogleFonts.outfit(
                                 color: V2Theme.secondaryColor,
                                 fontSize: 11,
@@ -447,7 +455,9 @@ AppDB.instance.recordUsage('time_machine'));
                       onPressed: _isToday ? null : () => _navigate(1),
                       icon: Icon(
                         Icons.chevron_right_rounded,
-                        color: _isToday ? Colors.white.withValues(alpha: 0.24) : Colors.white.withValues(alpha: 0.7),
+                        color: _isToday
+                            ? Colors.white.withValues(alpha: 0.24)
+                            : Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                   ],
@@ -474,7 +484,9 @@ AppDB.instance.recordUsage('time_machine'));
                   ),
                 )
               else
-                ..._events.asMap().entries.map((MapEntry<int, Map<String, dynamic>> entry) {
+                ..._events.asMap().entries.map((
+                  MapEntry<int, Map<String, dynamic>> entry,
+                ) {
                   final Map<String, dynamic> event = entry.value;
                   final Color color = event['color'] as Color;
                   final DateTime time = event['time'] as DateTime;
@@ -548,7 +560,9 @@ AppDB.instance.recordUsage('time_machine'));
                                         Text(
                                           event['detail']?.toString() ?? '',
                                           style: GoogleFonts.outfit(
-                                            color: Colors.white.withValues(alpha: 0.54),
+                                            color: Colors.white.withValues(
+                                              alpha: 0.54,
+                                            ),
                                             fontSize: 12,
                                           ),
                                         ),
@@ -579,6 +593,3 @@ AppDB.instance.recordUsage('time_machine'));
     );
   }
 }
-
-
-

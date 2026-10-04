@@ -41,10 +41,15 @@ class DownloadService {
         final ext = urlParts.length > 1 ? urlParts.last : 'bin';
         final filePath = '${chapterDir.path}/page_${i + 1}.$ext';
 
-        final resp = await secureHttpClient.get(Uri.parse(imgUrl), headers: {
-          'User-Agent': 'Mozilla/5.0',
-          'Referer': 'https://mangadex.org/',
-        }).timeout(const Duration(seconds: 30));
+        final resp = await secureHttpClient
+            .get(
+              Uri.parse(imgUrl),
+              headers: {
+                'User-Agent': 'Mozilla/5.0',
+                'Referer': 'https://mangadex.org/',
+              },
+            )
+            .timeout(const Duration(seconds: 30));
 
         if (resp.statusCode == 200) {
           await File(filePath).writeAsBytes(resp.bodyBytes);
@@ -89,18 +94,27 @@ class DownloadService {
       // For M3U8 streaming, save the manifest + download TS segments
       if (streamUrl.contains('.m3u8')) {
         // Save the M3U8 manifest
-        final manifestResp = await secureHttpClient.get(Uri.parse(streamUrl), headers: {
-          'User-Agent': 'Mozilla/5.0',
-          'Referer': 'https://gogocdn.net/',
-        }).timeout(const Duration(seconds: 15));
+        final manifestResp = await secureHttpClient
+            .get(
+              Uri.parse(streamUrl),
+              headers: {
+                'User-Agent': 'Mozilla/5.0',
+                'Referer': 'https://gogocdn.net/',
+              },
+            )
+            .timeout(const Duration(seconds: 15));
 
         if (manifestResp.statusCode == 200) {
-          await File('${epDir.path}/manifest.m3u8')
-              .writeAsString(manifestResp.body);
+          await File(
+            '${epDir.path}/manifest.m3u8',
+          ).writeAsString(manifestResp.body);
 
           // Parse TS segment URLs from manifest
           final lines = manifestResp.body.split('\n');
-          final baseUrl = streamUrl.substring(0, streamUrl.lastIndexOf('/') + 1);
+          final baseUrl = streamUrl.substring(
+            0,
+            streamUrl.lastIndexOf('/') + 1,
+          );
           final tsUrls = lines
               .where((l) => l.trim().isNotEmpty && !l.startsWith('#'))
               .map((l) => l.startsWith('http') ? l : '$baseUrl$l')
@@ -109,24 +123,33 @@ class DownloadService {
           // Download each TS segment
           for (int i = 0; i < tsUrls.length; i++) {
             try {
-              final tsResp = await secureHttpClient.get(Uri.parse(tsUrls[i].trim()), headers: {
-                'User-Agent': 'Mozilla/5.0',
-                'Referer': 'https://gogocdn.net/',
-              }).timeout(const Duration(seconds: 30));
+              final tsResp = await secureHttpClient
+                  .get(
+                    Uri.parse(tsUrls[i].trim()),
+                    headers: {
+                      'User-Agent': 'Mozilla/5.0',
+                      'Referer': 'https://gogocdn.net/',
+                    },
+                  )
+                  .timeout(const Duration(seconds: 30));
 
               if (tsResp.statusCode == 200) {
-                await File('${epDir.path}/segment_$i.ts')
-                    .writeAsBytes(tsResp.bodyBytes);
+                await File(
+                  '${epDir.path}/segment_$i.ts',
+                ).writeAsBytes(tsResp.bodyBytes);
               }
-            } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', 'Download segment failed: $e'); }
+            } catch (e, st) {
+              if (kDebugMode)
+                AppLogger.debug('Auto', 'Download segment failed: $e');
+            }
             onProgress?.call((i + 1) / tsUrls.length);
           }
         }
       } else {
         // Direct MP4 download
-        final resp = await secureHttpClient.get(Uri.parse(streamUrl), headers: {
-          'User-Agent': 'Mozilla/5.0',
-        }).timeout(const Duration(minutes: 5));
+        final resp = await secureHttpClient
+            .get(Uri.parse(streamUrl), headers: {'User-Agent': 'Mozilla/5.0'})
+            .timeout(const Duration(minutes: 5));
 
         if (resp.statusCode == 200) {
           await File('${epDir.path}/video.mp4').writeAsBytes(resp.bodyBytes);
@@ -222,23 +245,32 @@ class DownloadItem {
   final DateTime downloadedAt;
 
   DownloadItem({
-    required this.id, required this.title, required this.coverUrl,
-    required this.type, required this.localPath, this.pageCount = 0,
+    required this.id,
+    required this.title,
+    required this.coverUrl,
+    required this.type,
+    required this.localPath,
+    this.pageCount = 0,
     required this.downloadedAt,
   });
 
   Map<String, dynamic> toJson() => {
-    'id': id, 'title': title, 'coverUrl': coverUrl,
-    'type': type, 'localPath': localPath, 'pageCount': pageCount,
+    'id': id,
+    'title': title,
+    'coverUrl': coverUrl,
+    'type': type,
+    'localPath': localPath,
+    'pageCount': pageCount,
     'downloadedAt': downloadedAt.toIso8601String(),
   };
 
   factory DownloadItem.fromJson(Map<String, dynamic> j) => DownloadItem(
-    id: j['id'] ?? '', title: j['title'] ?? '', coverUrl: j['coverUrl'] ?? '',
-    type: j['type'] ?? '', localPath: j['localPath'] ?? '',
+    id: j['id'] ?? '',
+    title: j['title'] ?? '',
+    coverUrl: j['coverUrl'] ?? '',
+    type: j['type'] ?? '',
+    localPath: j['localPath'] ?? '',
     pageCount: j['pageCount'] ?? 0,
     downloadedAt: DateTime.tryParse(j['downloadedAt'] ?? '') ?? DateTime.now(),
   );
 }
-
-

@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/utils/api_call.dart';
 
-
 class ScannedDocument {
   final String id;
   final String title;
@@ -26,14 +25,14 @@ class ScannedDocument {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'text': text,
-        'docType': docType,
-        'summary': summary,
-        'keyInfo': keyInfo,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'text': text,
+    'docType': docType,
+    'summary': summary,
+    'keyInfo': keyInfo,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory ScannedDocument.fromJson(Map<String, dynamic> json) =>
       ScannedDocument(
@@ -49,7 +48,8 @@ class ScannedDocument {
 
 class DocumentScannerService {
   DocumentScannerService._internal();
-  static final DocumentScannerService instance = DocumentScannerService._internal();
+  static final DocumentScannerService instance =
+      DocumentScannerService._internal();
 
   static const String _storageKey = 'scanned_documents_v1';
   static const List<String> validDocTypes = [
@@ -72,15 +72,15 @@ class DocumentScannerService {
           .map((e) => ScannedDocument.fromJson(e as Map<String, dynamic>))
           .toList();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] _loadDocuments failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DocScanner] _loadDocuments failed: $e');
       return [];
     }
   }
 
   Future<void> _saveDocuments(List<ScannedDocument> documents) async {
     final prefs = PrefsCache.instance;
-    final encoded = jsonEncode(
-        documents.map((d) => d.toJson()).toList());
+    final encoded = jsonEncode(documents.map((d) => d.toJson()).toList());
     await prefs.setString(_storageKey, encoded);
   }
 
@@ -106,11 +106,13 @@ class DocumentScannerService {
     try {
       final prompt =
           'Provide a concise summary of the following document text in 2-3 sentences. Focus on the main purpose and key points:\n\n$documentText';
-      final summary = await ApiService()
-          .sendConversation([{'role': 'user', 'content': prompt}]);
+      final summary = await ApiService().sendConversation([
+        {'role': 'user', 'content': prompt},
+      ]);
       return summary;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] summarizeDocument failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DocScanner] summarizeDocument failed: $e');
       return 'Unable to generate summary. Please try again.';
     }
   }
@@ -119,11 +121,13 @@ class DocumentScannerService {
     try {
       final prompt =
           'Extract key information from the following document. List any dates, amounts, names, addresses, reference numbers, or other important details in a clean bulleted format. If certain types of info are not found, skip them:\n\n$documentText';
-      final result = await ApiService()
-          .sendConversation([{'role': 'user', 'content': prompt}]);
+      final result = await ApiService().sendConversation([
+        {'role': 'user', 'content': prompt},
+      ]);
       return result;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] extractKeyInfo failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DocScanner] extractKeyInfo failed: $e');
       return 'Unable to extract key information. Please try again.';
     }
   }
@@ -145,7 +149,11 @@ class DocumentScannerService {
       summary = results[0];
       keyInfo = results[1];
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] analyzeAndSaveDocument failed: $e');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[DocScanner] analyzeAndSaveDocument failed: $e',
+        );
       summary = 'Summary pending';
       keyInfo = 'Key info pending';
     }
@@ -174,7 +182,8 @@ class DocumentScannerService {
     try {
       return documents.firstWhere((d) => d.id == id);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] getDocumentById failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DocScanner] getDocumentById failed: $e');
       return null;
     }
   }
@@ -223,27 +232,23 @@ class DocumentScannerService {
         {
           'role': 'system',
           'content':
-              'You are an OCR text extraction tool. Extract ALL text visible in the image. Return only the extracted text, preserving line breaks and formatting. If no text is found, say "No text detected in this image."'
+              'You are an OCR text extraction tool. Extract ALL text visible in the image. Return only the extracted text, preserving line breaks and formatting. If no text is found, say "No text detected in this image."',
         },
         {
           'role': 'user',
           'content': [
-            {
-              'type': 'text',
-              'text': 'Extract all text from this image:'
-            },
+            {'type': 'text', 'text': 'Extract all text from this image:'},
             {
               'type': 'image_url',
-              'image_url': {
-                'url': 'data:image/jpeg;base64,$base64Image'
-              }
-            }
-          ]
-        }
+              'image_url': {'url': 'data:image/jpeg;base64,$base64Image'},
+            },
+          ],
+        },
       ]);
       return result;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] scanImageFromBytes failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DocScanner] scanImageFromBytes failed: $e');
       return 'Failed to scan image. Please try again.';
     }
   }

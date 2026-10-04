@@ -5,7 +5,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// 💰 Budget Coach Service
 ///
 /// Analyze spending patterns, suggest savings strategies.
@@ -31,12 +30,14 @@ class BudgetCoachService {
   static const int _maxTransactions = 1000;
 
   Future<void> initialize() async {
-    await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('budget_coach');
+    await AppDB.instance.recordUsage('budget_coach');
     await _loadData();
     await _loadFromFirestore();
     await _migrateLegacyBudgetTracker();
-    AppLogger.debug('BudgetCoach', 'Initialized with $_totalTransactions transactions');
+    AppLogger.debug(
+      'BudgetCoach',
+      'Initialized with $_totalTransactions transactions',
+    );
 
     // Initialize default categories if empty
     if (_categories.isEmpty) {
@@ -119,7 +120,10 @@ AppDB.instance.recordUsage('budget_coach');
 
     await _saveData();
 
-    AppLogger.debug('BudgetCoach', 'Added transaction: $description (${_money(amount)})');
+    AppLogger.debug(
+      'BudgetCoach',
+      'Added transaction: $description (${_money(amount)})',
+    );
     return transaction;
   }
 
@@ -233,19 +237,25 @@ AppDB.instance.recordUsage('budget_coach');
     final categoryIndex = _categories.indexWhere((c) => c.name == categoryName);
     if (categoryIndex == -1) return;
 
-    _categories[categoryIndex] =
-        _categories[categoryIndex].copyWith(budget: budget);
+    _categories[categoryIndex] = _categories[categoryIndex].copyWith(
+      budget: budget,
+    );
 
     await _saveData();
 
-    AppLogger.debug('BudgetCoach', 'Updated budget for $categoryName: ${_money(budget)}');
+    AppLogger.debug(
+      'BudgetCoach',
+      'Updated budget for $categoryName: ${_money(budget)}',
+    );
   }
 
   List<Transaction> getTransactionsByDateRange(DateTime start, DateTime end) {
     return _transactions
-        .where((t) =>
-            t.date.isAfter(start.subtract(const Duration(days: 1))) &&
-            t.date.isBefore(end.add(const Duration(days: 1))))
+        .where(
+          (t) =>
+              t.date.isAfter(start.subtract(const Duration(days: 1))) &&
+              t.date.isBefore(end.add(const Duration(days: 1))),
+        )
         .toList();
   }
 
@@ -261,65 +271,82 @@ AppDB.instance.recordUsage('budget_coach');
 
   List<Transaction> getAllTransactions() => List.unmodifiable(_transactions);
 
-  double getCategorySpending(String category,
-      {DateTime? startDate, DateTime? endDate}) {
+  double getCategorySpending(
+    String category, {
+    DateTime? startDate,
+    DateTime? endDate,
+  }) {
     var filteredTransactions = _transactions.where(
-        (t) => t.category == category && t.type == TransactionType.expense);
+      (t) => t.category == category && t.type == TransactionType.expense,
+    );
 
     if (startDate != null) {
-      filteredTransactions =
-          filteredTransactions.where((t) => t.date.isAfter(startDate));
+      filteredTransactions = filteredTransactions.where(
+        (t) => t.date.isAfter(startDate),
+      );
     }
 
     if (endDate != null) {
-      filteredTransactions =
-          filteredTransactions.where((t) => t.date.isBefore(endDate));
+      filteredTransactions = filteredTransactions.where(
+        (t) => t.date.isBefore(endDate),
+      );
     }
 
     return filteredTransactions.fold<double>(0, (total, t) => total + t.amount);
   }
 
   double getTotalIncome({DateTime? startDate, DateTime? endDate}) {
-    var incomeTransactions =
-        _transactions.where((t) => t.type == TransactionType.income);
+    var incomeTransactions = _transactions.where(
+      (t) => t.type == TransactionType.income,
+    );
 
     if (startDate != null) {
-      incomeTransactions =
-          incomeTransactions.where((t) => t.date.isAfter(startDate));
+      incomeTransactions = incomeTransactions.where(
+        (t) => t.date.isAfter(startDate),
+      );
     }
 
     if (endDate != null) {
-      incomeTransactions =
-          incomeTransactions.where((t) => t.date.isBefore(endDate));
+      incomeTransactions = incomeTransactions.where(
+        (t) => t.date.isBefore(endDate),
+      );
     }
 
     return incomeTransactions.fold<double>(0, (total, t) => total + t.amount);
   }
 
   double getTotalExpenses({DateTime? startDate, DateTime? endDate}) {
-    var expenseTransactions =
-        _transactions.where((t) => t.type == TransactionType.expense);
+    var expenseTransactions = _transactions.where(
+      (t) => t.type == TransactionType.expense,
+    );
 
     if (startDate != null) {
-      expenseTransactions =
-          expenseTransactions.where((t) => t.date.isAfter(startDate));
+      expenseTransactions = expenseTransactions.where(
+        (t) => t.date.isAfter(startDate),
+      );
     }
 
     if (endDate != null) {
-      expenseTransactions =
-          expenseTransactions.where((t) => t.date.isBefore(endDate));
+      expenseTransactions = expenseTransactions.where(
+        (t) => t.date.isBefore(endDate),
+      );
     }
 
     return expenseTransactions.fold<double>(0, (total, t) => total + t.amount);
   }
 
-  Map<String, double> getSpendingByCategory(
-      {DateTime? startDate, DateTime? endDate}) {
+  Map<String, double> getSpendingByCategory({
+    DateTime? startDate,
+    DateTime? endDate,
+  }) {
     final spending = <String, double>{};
 
     for (final category in _categories) {
-      final amount = getCategorySpending(category.name,
-          startDate: startDate, endDate: endDate);
+      final amount = getCategorySpending(
+        category.name,
+        startDate: startDate,
+        endDate: endDate,
+      );
       if (amount > 0) {
         spending[category.name] = amount;
       }
@@ -337,14 +364,20 @@ AppDB.instance.recordUsage('budget_coach');
     final monthStart = DateTime(thisMonth.year, thisMonth.month, 1);
     final monthEnd = DateTime(thisMonth.year, thisMonth.month + 1, 0);
 
-    final monthlyIncome =
-        getTotalIncome(startDate: monthStart, endDate: monthEnd);
-    final monthlyExpenses =
-        getTotalExpenses(startDate: monthStart, endDate: monthEnd);
+    final monthlyIncome = getTotalIncome(
+      startDate: monthStart,
+      endDate: monthEnd,
+    );
+    final monthlyExpenses = getTotalExpenses(
+      startDate: monthStart,
+      endDate: monthEnd,
+    );
     final monthlySavings = monthlyIncome - monthlyExpenses;
 
-    final spendingByCategory =
-        getSpendingByCategory(startDate: monthStart, endDate: monthEnd);
+    final spendingByCategory = getSpendingByCategory(
+      startDate: monthStart,
+      endDate: monthEnd,
+    );
 
     final buffer = StringBuffer();
     buffer.writeln('💰 Monthly Budget Analysis');
@@ -355,8 +388,8 @@ AppDB.instance.recordUsage('budget_coach');
     buffer.writeln('');
 
     if (monthlyIncome > 0) {
-      final savingsRate =
-          (monthlySavings / monthlyIncome * 100).toStringAsFixed(1);
+      final savingsRate = (monthlySavings / monthlyIncome * 100)
+          .toStringAsFixed(1);
       buffer.writeln('Savings Rate: $savingsRate%');
       buffer.writeln('');
     }
@@ -387,12 +420,18 @@ AppDB.instance.recordUsage('budget_coach');
     final monthStart = DateTime(thisMonth.year, thisMonth.month, 1);
     final monthEnd = DateTime(thisMonth.year, thisMonth.month + 1, 0);
 
-    final monthlyIncome =
-        getTotalIncome(startDate: monthStart, endDate: monthEnd);
-    final monthlyExpenses =
-        getTotalExpenses(startDate: monthStart, endDate: monthEnd);
-    final spendingByCategory =
-        getSpendingByCategory(startDate: monthStart, endDate: monthEnd);
+    final monthlyIncome = getTotalIncome(
+      startDate: monthStart,
+      endDate: monthEnd,
+    );
+    final monthlyExpenses = getTotalExpenses(
+      startDate: monthStart,
+      endDate: monthEnd,
+    );
+    final spendingByCategory = getSpendingByCategory(
+      startDate: monthStart,
+      endDate: monthEnd,
+    );
 
     // Check savings rate
     if (monthlyIncome > 0) {
@@ -400,10 +439,12 @@ AppDB.instance.recordUsage('budget_coach');
       final savingsRate = monthlySavings / monthlyIncome;
       if (savingsRate < 0.1) {
         recommendations.add(
-            'Try to save at least 10% of your income (${_money(monthlyIncome * 0.1)})');
+          'Try to save at least 10% of your income (${_money(monthlyIncome * 0.1)})',
+        );
       } else if (savingsRate < 0.2) {
         recommendations.add(
-            'Good progress! Aim to save 20% of your income (${_money(monthlyIncome * 0.2)})');
+          'Good progress! Aim to save 20% of your income (${_money(monthlyIncome * 0.2)})',
+        );
       }
     }
 
@@ -417,7 +458,8 @@ AppDB.instance.recordUsage('budget_coach');
 
       if (topCategorySpending > monthlyIncome * 0.3) {
         recommendations.add(
-            'Consider reducing ${topCategory.key} expenses (currently ${_money(topCategorySpending)})');
+          'Consider reducing ${topCategory.key} expenses (currently ${_money(topCategorySpending)})',
+        );
       }
 
       // Check for dining/entertainment overspending
@@ -429,7 +471,8 @@ AppDB.instance.recordUsage('budget_coach');
 
       if (leisureSpending > monthlyIncome * 0.2) {
         recommendations.add(
-            'Leisure spending is high (${_money(leisureSpending)}). Consider budget-friendly alternatives.');
+          'Leisure spending is high (${_money(leisureSpending)}). Consider budget-friendly alternatives.',
+        );
       }
     }
 
@@ -440,7 +483,8 @@ AppDB.instance.recordUsage('budget_coach');
 
     if (recommendations.length <= 3) {
       recommendations.add(
-          'You\'re doing well! Keep tracking your expenses to maintain good habits');
+        'You\'re doing well! Keep tracking your expenses to maintain good habits',
+      );
     }
 
     return '💡 Savings Recommendations:\n${recommendations.map((r) => '• $r').join('\n')}';
@@ -487,10 +531,14 @@ AppDB.instance.recordUsage('budget_coach');
     final monthStart = DateTime(thisMonth.year, thisMonth.month, 1);
     final monthEnd = DateTime(thisMonth.year, thisMonth.month + 1, 0);
 
-    final monthlyIncome =
-        getTotalIncome(startDate: monthStart, endDate: monthEnd);
-    final monthlyExpenses =
-        getTotalExpenses(startDate: monthStart, endDate: monthEnd);
+    final monthlyIncome = getTotalIncome(
+      startDate: monthStart,
+      endDate: monthEnd,
+    );
+    final monthlyExpenses = getTotalExpenses(
+      startDate: monthStart,
+      endDate: monthEnd,
+    );
 
     double score = 100;
 
@@ -501,21 +549,26 @@ AppDB.instance.recordUsage('budget_coach');
         score -= 30;
       else if (expenseRatio > 0.7)
         score -= 20;
-      else if (expenseRatio > 0.5) score -= 10;
+      else if (expenseRatio > 0.5)
+        score -= 10;
     }
 
     // Deduct points for no savings goals
     if (_savingsGoals.isEmpty) score -= 10;
 
     // Deduct points for incomplete savings goals
-    final incompleteGoals =
-        _savingsGoals.where((g) => g.status != GoalStatus.completed).length;
+    final incompleteGoals = _savingsGoals
+        .where((g) => g.status != GoalStatus.completed)
+        .length;
     if (incompleteGoals > 0) score -= 5;
 
     // Deduct points for high spending in discretionary categories
-    final spendingByCategory =
-        getSpendingByCategory(startDate: monthStart, endDate: monthEnd);
-    final discretionarySpending = (spendingByCategory['Entertainment'] ?? 0) +
+    final spendingByCategory = getSpendingByCategory(
+      startDate: monthStart,
+      endDate: monthEnd,
+    );
+    final discretionarySpending =
+        (spendingByCategory['Entertainment'] ?? 0) +
         (spendingByCategory['Shopping'] ?? 0);
     if (monthlyIncome > 0 && discretionarySpending > monthlyIncome * 0.2) {
       score -= 10;
@@ -552,10 +605,8 @@ AppDB.instance.recordUsage('budget_coach');
         'totalSaved': _totalSaved,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-      await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.setMap(_dbStorageKey, data);
-      await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.saveFeatureStats(
+      await AppDB.instance.setMap(_dbStorageKey, data);
+      await AppDB.instance.saveFeatureStats(
         'budget_coach',
         totalPlayed: _totalTransactions,
         extra: {
@@ -574,8 +625,7 @@ AppDB.instance.saveFeatureStats(
 
   Future<void> _syncToFirestore(Map<String, dynamic> data) async {
     try {
-      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
       if (user == null) return;
       await FirebaseFirestore.instance
           .collection('users')
@@ -583,9 +633,9 @@ FirebaseAuth.instance.currentUser;
           .collection('budget_data')
           .doc('coach')
           .set({
-        ...data,
-        'lastSynced': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+            ...data,
+            'lastSynced': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
     } catch (e, st) {
       AppLogger.debug('BudgetCoach', 'Firestore sync error: $e');
     }
@@ -593,8 +643,7 @@ FirebaseAuth.instance.currentUser;
 
   Future<void> _loadFromFirestore() async {
     try {
-      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
       if (user == null) return;
       final doc = await FirebaseFirestore.instance
           .collection('users')
@@ -610,22 +659,36 @@ FirebaseAuth.instance.currentUser;
       if (firestoreTs != null) {
         final prefs = PrefsCache.instance;
         final localRaw = prefs.getString(_storageKey);
-        if (localRaw != null && localRaw.isNotEmpty && localRaw.length > 100) return;
+        if (localRaw != null && localRaw.isNotEmpty && localRaw.length > 100)
+          return;
       }
       // Load from Firestore
       _budgets.clear();
-      _budgets.addAll((data['budgets'] as List<dynamic>? ?? [])
-          .map((b) => Budget.fromJson(b as Map<String, dynamic>)));
+      _budgets.addAll(
+        (data['budgets'] as List<dynamic>? ?? []).map(
+          (b) => Budget.fromJson(b as Map<String, dynamic>),
+        ),
+      );
       _transactions.clear();
-      _transactions.addAll((data['transactions'] as List<dynamic>? ?? [])
-          .map((t) => Transaction.fromJson(t as Map<String, dynamic>)));
+      _transactions.addAll(
+        (data['transactions'] as List<dynamic>? ?? []).map(
+          (t) => Transaction.fromJson(t as Map<String, dynamic>),
+        ),
+      );
       _categories.clear();
-      _categories.addAll((data['categories'] as List<dynamic>? ?? [])
-          .map((c) => Category.fromJson(c as Map<String, dynamic>)));
+      _categories.addAll(
+        (data['categories'] as List<dynamic>? ?? []).map(
+          (c) => Category.fromJson(c as Map<String, dynamic>),
+        ),
+      );
       _savingsGoals.clear();
-      _savingsGoals.addAll((data['savingsGoals'] as List<dynamic>? ?? [])
-          .map((g) => SavingsGoal.fromJson(g as Map<String, dynamic>)));
-      _totalTransactions = data['totalTransactions'] as int? ?? _transactions.length;
+      _savingsGoals.addAll(
+        (data['savingsGoals'] as List<dynamic>? ?? []).map(
+          (g) => SavingsGoal.fromJson(g as Map<String, dynamic>),
+        ),
+      );
+      _totalTransactions =
+          data['totalTransactions'] as int? ?? _transactions.length;
       _totalSpent = (data['totalSpent'] as num?)?.toDouble() ?? 0;
       _totalSaved = (data['totalSaved'] as num?)?.toDouble() ?? 0;
       _recalculateTotals();
@@ -637,29 +700,41 @@ FirebaseAuth.instance.currentUser;
   Future<void> _loadData() async {
     try {
       final prefs = PrefsCache.instance;
-      final dbData = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.getMap(_dbStorageKey);
-      final jsonString =
-          dbData.isNotEmpty ? jsonEncode(dbData) : prefs.getString(_storageKey);
+      final dbData = await AppDB.instance.getMap(_dbStorageKey);
+      final jsonString = dbData.isNotEmpty
+          ? jsonEncode(dbData)
+          : prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _budgets.clear();
-        _budgets.addAll((data['budgets'] as List<dynamic>? ?? [])
-            .map((b) => Budget.fromJson(b as Map<String, dynamic>)));
+        _budgets.addAll(
+          (data['budgets'] as List<dynamic>? ?? []).map(
+            (b) => Budget.fromJson(b as Map<String, dynamic>),
+          ),
+        );
 
         _transactions.clear();
-        _transactions.addAll((data['transactions'] as List<dynamic>? ?? [])
-            .map((t) => Transaction.fromJson(t as Map<String, dynamic>)));
+        _transactions.addAll(
+          (data['transactions'] as List<dynamic>? ?? []).map(
+            (t) => Transaction.fromJson(t as Map<String, dynamic>),
+          ),
+        );
 
         _categories.clear();
-        _categories.addAll((data['categories'] as List<dynamic>? ?? [])
-            .map((c) => Category.fromJson(c as Map<String, dynamic>)));
+        _categories.addAll(
+          (data['categories'] as List<dynamic>? ?? []).map(
+            (c) => Category.fromJson(c as Map<String, dynamic>),
+          ),
+        );
 
         _savingsGoals.clear();
-        _savingsGoals.addAll((data['savingsGoals'] as List<dynamic>? ?? [])
-            .map((g) => SavingsGoal.fromJson(g as Map<String, dynamic>)));
+        _savingsGoals.addAll(
+          (data['savingsGoals'] as List<dynamic>? ?? []).map(
+            (g) => SavingsGoal.fromJson(g as Map<String, dynamic>),
+          ),
+        );
 
         _totalTransactions =
             data['totalTransactions'] as int? ?? _transactions.length;
@@ -684,27 +759,32 @@ AppDB.instance.getMap(_dbStorageKey);
       }
 
       final decoded = jsonDecode(raw) as List<dynamic>;
-      final migrated = decoded.map((item) {
-        final map = Map<String, dynamic>.from(item as Map);
-        final amount = ((map['amount'] as num?)?.toDouble() ?? 0).abs();
-        final time =
-            map['time'] as int? ?? DateTime.now().millisecondsSinceEpoch;
-        final isExpense = map['isExpense'] as bool? ?? true;
-        final label =
-            (map['label'] ?? map['cat'] ?? 'Migrated transaction').toString();
-        final category =
-            _normalizeLegacyCategory((map['cat'] ?? '').toString());
-        return Transaction(
-          id: 'legacy_budget_${time}_${amount.toStringAsFixed(2)}',
-          description: label,
-          amount: amount,
-          category: category,
-          date: DateTime.fromMillisecondsSinceEpoch(time),
-          type: isExpense ? TransactionType.expense : TransactionType.income,
-          notes: 'Migrated from legacy budget data',
-          createdAt: DateTime.now(),
-        );
-      }).where((tx) => tx.amount > 0);
+      final migrated = decoded
+          .map((item) {
+            final map = Map<String, dynamic>.from(item as Map);
+            final amount = ((map['amount'] as num?)?.toDouble() ?? 0).abs();
+            final time =
+                map['time'] as int? ?? DateTime.now().millisecondsSinceEpoch;
+            final isExpense = map['isExpense'] as bool? ?? true;
+            final label = (map['label'] ?? map['cat'] ?? 'Migrated transaction')
+                .toString();
+            final category = _normalizeLegacyCategory(
+              (map['cat'] ?? '').toString(),
+            );
+            return Transaction(
+              id: 'legacy_budget_${time}_${amount.toStringAsFixed(2)}',
+              description: label,
+              amount: amount,
+              category: category,
+              date: DateTime.fromMillisecondsSinceEpoch(time),
+              type: isExpense
+                  ? TransactionType.expense
+                  : TransactionType.income,
+              notes: 'Migrated from legacy budget data',
+              createdAt: DateTime.now(),
+            );
+          })
+          .where((tx) => tx.amount > 0);
 
       await importTransactions(migrated);
       await prefs.setBool(_legacyMigratedKey, true);
@@ -761,9 +841,7 @@ class Budget {
     required this.createdAt,
   });
 
-  Budget copyWith({
-    BudgetStatus? status,
-  }) {
+  Budget copyWith({BudgetStatus? status}) {
     return Budget(
       id: id,
       name: name,
@@ -777,29 +855,29 @@ class Budget {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'amount': amount,
-        'startDate': startDate.toIso8601String(),
-        'endDate': endDate.toIso8601String(),
-        'categories': categories,
-        'status': status.name,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'amount': amount,
+    'startDate': startDate.toIso8601String(),
+    'endDate': endDate.toIso8601String(),
+    'categories': categories,
+    'status': status.name,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory Budget.fromJson(Map<String, dynamic> json) => Budget(
-        id: json['id'],
-        name: json['name'],
-        amount: (json['amount'] as num).toDouble(),
-        startDate: DateTime.parse(json['startDate']),
-        endDate: DateTime.parse(json['endDate']),
-        categories: List<String>.from(json['categories'] ?? []),
-        status: BudgetStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => BudgetStatus.active,
-        ),
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    name: json['name'],
+    amount: (json['amount'] as num).toDouble(),
+    startDate: DateTime.parse(json['startDate']),
+    endDate: DateTime.parse(json['endDate']),
+    categories: List<String>.from(json['categories'] ?? []),
+    status: BudgetStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => BudgetStatus.active,
+    ),
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class Transaction {
@@ -824,29 +902,29 @@ class Transaction {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'description': description,
-        'amount': amount,
-        'category': category,
-        'date': date.toIso8601String(),
-        'type': type.name,
-        'notes': notes,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'description': description,
+    'amount': amount,
+    'category': category,
+    'date': date.toIso8601String(),
+    'type': type.name,
+    'notes': notes,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory Transaction.fromJson(Map<String, dynamic> json) => Transaction(
-        id: json['id'],
-        description: json['description'],
-        amount: (json['amount'] as num).toDouble(),
-        category: json['category'],
-        date: DateTime.parse(json['date']),
-        type: TransactionType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => TransactionType.expense,
-        ),
-        notes: json['notes'],
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    description: json['description'],
+    amount: (json['amount'] as num).toDouble(),
+    category: json['category'],
+    date: DateTime.parse(json['date']),
+    type: TransactionType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => TransactionType.expense,
+    ),
+    notes: json['notes'],
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class Category {
@@ -854,33 +932,23 @@ class Category {
   final double budget;
   final String color;
 
-  Category({
-    required this.name,
-    required this.budget,
-    required this.color,
-  });
+  Category({required this.name, required this.budget, required this.color});
 
-  Category copyWith({
-    double? budget,
-  }) {
-    return Category(
-      name: name,
-      budget: budget ?? this.budget,
-      color: color,
-    );
+  Category copyWith({double? budget}) {
+    return Category(name: name, budget: budget ?? this.budget, color: color);
   }
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'budget': budget,
-        'color': color,
-      };
+    'name': name,
+    'budget': budget,
+    'color': color,
+  };
 
   factory Category.fromJson(Map<String, dynamic> json) => Category(
-        name: json['name'],
-        budget: (json['budget'] as num).toDouble(),
-        color: json['color'],
-      );
+    name: json['name'],
+    budget: (json['budget'] as num).toDouble(),
+    color: json['color'],
+  );
 }
 
 class SavingsGoal {
@@ -904,10 +972,7 @@ class SavingsGoal {
     required this.createdAt,
   });
 
-  SavingsGoal copyWith({
-    double? currentAmount,
-    GoalStatus? status,
-  }) {
+  SavingsGoal copyWith({double? currentAmount, GoalStatus? status}) {
     return SavingsGoal(
       id: id,
       name: name,
@@ -921,29 +986,29 @@ class SavingsGoal {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'targetAmount': targetAmount,
-        'currentAmount': currentAmount,
-        'targetDate': targetDate.toIso8601String(),
-        'description': description,
-        'status': status.name,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'targetAmount': targetAmount,
+    'currentAmount': currentAmount,
+    'targetDate': targetDate.toIso8601String(),
+    'description': description,
+    'status': status.name,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory SavingsGoal.fromJson(Map<String, dynamic> json) => SavingsGoal(
-        id: json['id'],
-        name: json['name'],
-        targetAmount: (json['targetAmount'] as num).toDouble(),
-        currentAmount: (json['currentAmount'] as num).toDouble(),
-        targetDate: DateTime.parse(json['targetDate']),
-        description: json['description'],
-        status: GoalStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => GoalStatus.inProgress,
-        ),
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    name: json['name'],
+    targetAmount: (json['targetAmount'] as num).toDouble(),
+    currentAmount: (json['currentAmount'] as num).toDouble(),
+    targetDate: DateTime.parse(json['targetDate']),
+    description: json['description'],
+    status: GoalStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => GoalStatus.inProgress,
+    ),
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 enum BudgetStatus { active, completed, cancelled }

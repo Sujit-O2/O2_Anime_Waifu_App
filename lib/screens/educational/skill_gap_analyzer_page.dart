@@ -71,7 +71,8 @@ class _SkillGapAnalyzerPageState extends State<SkillGapAnalyzerPage>
   }
 
   Future<void> _scoreSkill() async {
-    final assessment = _active ??
+    final assessment =
+        _active ??
         (_service.getAssessments().isEmpty
             ? null
             : _service.getAssessments().first);
@@ -103,9 +104,13 @@ class _SkillGapAnalyzerPageState extends State<SkillGapAnalyzerPage>
             ),
           ),
         ),
-        title: Text(/* TODO(i18n) */ 'Skill Gap Analyzer',
-            style: GoogleFonts.outfit(
-                fontWeight: FontWeight.bold, color: cs.onSecondary)),
+        title: Text(
+          /* TODO(i18n) */ 'Skill Gap Analyzer',
+          style: GoogleFonts.outfit(
+            fontWeight: FontWeight.bold,
+            color: cs.onSecondary,
+          ),
+        ),
         iconTheme: IconThemeData(color: cs.onSecondary),
         bottom: TabBar(
           controller: _tabs,
@@ -124,7 +129,8 @@ class _SkillGapAnalyzerPageState extends State<SkillGapAnalyzerPage>
           ? const ListSkeleton()
           : Padding(
               padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom),
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
               child: TabBarView(
                 controller: _tabs,
                 children: [
@@ -143,8 +149,11 @@ class _SkillGapAnalyzerPageState extends State<SkillGapAnalyzerPage>
                     ),
                   ),
                   KeepAliveTab(
-                      child: _GapsTab(
-                          service: _service, priorityColor: _priorityColor)),
+                    child: _GapsTab(
+                      service: _service,
+                      priorityColor: _priorityColor,
+                    ),
+                  ),
                   KeepAliveTab(child: _GoalsTab(service: _service)),
                 ],
               ),
@@ -184,16 +193,21 @@ class _AssessTab extends StatelessWidget {
       children: [
         // Create assessment
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(/* TODO(i18n) */ 'New Assessment',
-                    style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold, fontSize: 16)),
+                Text(
+                  /* TODO(i18n) */ 'New Assessment',
+                  style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 // Y12: clear (X) button on the title field.
                 ValueListenableBuilder<TextEditingValue>(
@@ -203,7 +217,8 @@ class _AssessTab extends StatelessWidget {
                     decoration: InputDecoration(
                       labelText: 'Assessment title (optional)',
                       border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       suffixIcon: value.text.isEmpty
                           ? null
                           : IconButton(
@@ -220,9 +235,10 @@ class _AssessTab extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onCreate,
                     icon: const Icon(Icons.assignment_rounded),
-                    label: Text(/* TODO(i18n) */ 'Create Assessment',
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w600)),
+                    label: Text(
+                      /* TODO(i18n) */ 'Create Assessment',
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               ],
@@ -232,29 +248,34 @@ class _AssessTab extends StatelessWidget {
         const SizedBox(height: 16),
         // Score a skill
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(/* TODO(i18n) */ 'Rate a Skill',
-                    style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold, fontSize: 16)),
+                Text(
+                  /* TODO(i18n) */ 'Rate a Skill',
+                  style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<SkillArea>(
                   value: skill,
                   decoration: InputDecoration(
                     labelText: 'Skill area',
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   items: SkillArea.values
-                      .map((s) => DropdownMenuItem(
-                            value: s,
-                            child: Text(s.label),
-                          ))
+                      .map(
+                        (s) => DropdownMenuItem(value: s, child: Text(s.label)),
+                      )
                       .toList(),
                   onChanged: (v) {
                     if (v != null) onSkillChanged(v);
@@ -263,17 +284,24 @@ class _AssessTab extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Text(/* TODO(i18n) */ 'Score: ',
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w600)),
-                    Text(score.toStringAsFixed(1),
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                            color: cs.primary)),
-                    Text(/* TODO(i18n) */ '/10',
-                        style: GoogleFonts.outfit(
-                            color: cs.onSurface.withAlpha(153))),
+                    Text(
+                      /* TODO(i18n) */ 'Score: ',
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      score.toStringAsFixed(1),
+                      style: GoogleFonts.outfit(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                        color: cs.primary,
+                      ),
+                    ),
+                    Text(
+                      /* TODO(i18n) */ '/10',
+                      style: GoogleFonts.outfit(
+                        color: cs.onSurface.withAlpha(153),
+                      ),
+                    ),
                   ],
                 ),
                 // Y9: accessible score control with Semantics label.
@@ -293,9 +321,10 @@ class _AssessTab extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: active != null ? onScore : null,
                     icon: const Icon(Icons.analytics_rounded),
-                    label: Text(/* TODO(i18n) */ 'Submit Score',
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w600)),
+                    label: Text(
+                      /* TODO(i18n) */ 'Submit Score',
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               ],
@@ -307,7 +336,8 @@ class _AssessTab extends StatelessWidget {
         if (active != null)
           Card(
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+              borderRadius: BorderRadius.circular(16),
+            ),
             color: cs.secondaryContainer,
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -316,19 +346,25 @@ class _AssessTab extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.bar_chart_rounded,
-                          color: cs.onSecondaryContainer),
+                      Icon(
+                        Icons.bar_chart_rounded,
+                        color: cs.onSecondaryContainer,
+                      ),
                       const SizedBox(width: 8),
-                      Text(/* TODO(i18n) */ 'Analysis',
-                          style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.bold,
-                              color: cs.onSecondaryContainer)),
+                      Text(
+                        /* TODO(i18n) */ 'Analysis',
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.bold,
+                          color: cs.onSecondaryContainer,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text(service.getSkillAnalysis(active!.id),
-                      style: GoogleFonts.outfit(
-                          color: cs.onSecondaryContainer)),
+                  Text(
+                    service.getSkillAnalysis(active!.id),
+                    style: GoogleFonts.outfit(color: cs.onSecondaryContainer),
+                  ),
                 ],
               ),
             ),
@@ -342,8 +378,7 @@ class _GapsTab extends StatelessWidget {
   final SkillGapAnalyzerService service;
   final Map<GapPriority, MaterialColor> priorityColor;
 
-  const _GapsTab(
-      {required this.service, required this.priorityColor});
+  const _GapsTab({required this.service, required this.priorityColor});
 
   @override
   Widget build(BuildContext context) {
@@ -354,8 +389,9 @@ class _GapsTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           color: cs.tertiaryContainer,
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -369,35 +405,47 @@ class _GapsTab extends StatelessWidget {
         if (gaps.isEmpty)
           Card(
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  const Icon(Icons.check_circle_outline_rounded,
-                      size: 48, color: Colors.green),
+                  const Icon(
+                    Icons.check_circle_outline_rounded,
+                    size: 48,
+                    color: Colors.green,
+                  ),
                   const SizedBox(height: 12),
-                  Text(/* TODO(i18n) */ 'No gaps identified yet',
-                      style: GoogleFonts.outfit(
-                          fontSize: 16, color: Colors.grey)),
-                  Text(/* TODO(i18n) */ 'Complete an assessment to find areas to improve',
-                      style: GoogleFonts.outfit(color: Colors.grey),
-                      textAlign: TextAlign.center),
+                  Text(
+                    /* TODO(i18n) */ 'No gaps identified yet',
+                    style: GoogleFonts.outfit(fontSize: 16, color: Colors.grey),
+                  ),
+                  Text(
+                    /* TODO(i18n) */ 'Complete an assessment to find areas to improve',
+                    style: GoogleFonts.outfit(color: Colors.grey),
+                    textAlign: TextAlign.center,
+                  ),
                 ],
               ),
             ),
           )
         else ...[
-          Text(/* TODO(i18n) */ 'Identified Gaps (${gaps.length})',
-              style: GoogleFonts.outfit(
-                  fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(
+            /* TODO(i18n) */ 'Identified Gaps (${gaps.length})',
+            style: GoogleFonts.outfit(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+            ),
+          ),
           const SizedBox(height: 8),
           ...gaps.map((gap) {
             final color = priorityColor[gap.priority] ?? Colors.grey;
             final gapSize = gap.targetLevel - gap.currentLevel;
             return Card(
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -406,25 +454,32 @@ class _GapsTab extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(gap.skillArea,
-                              style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15)),
+                          child: Text(
+                            gap.skillArea,
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: color.withAlpha(30),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                                color: color.withAlpha(100)),
+                            border: Border.all(color: color.withAlpha(100)),
                           ),
-                          child: Text(gap.priority.name,
-                              style: GoogleFonts.outfit(
-                                  color: color,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 12)),
+                          child: Text(
+                            gap.priority.name,
+                            style: GoogleFonts.outfit(
+                              color: color,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -432,23 +487,33 @@ class _GapsTab extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                            gap.currentLevel.toStringAsFixed(1),
-                            style: GoogleFonts.outfit(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                                color: color)),
-                        Text(/* TODO(i18n) */ ' / 10  →  target: ',
-                            style: GoogleFonts.outfit(
-                                color: cs.onSurface.withAlpha(153))),
+                          gap.currentLevel.toStringAsFixed(1),
+                          style: GoogleFonts.outfit(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                            color: color,
+                          ),
+                        ),
                         Text(
-                            gap.targetLevel.toStringAsFixed(1),
-                            style: GoogleFonts.outfit(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.green)),
-                        Text(/* TODO(i18n) */ '  (+${gapSize.toStringAsFixed(1)})',
-                            style: GoogleFonts.outfit(
-                                color: cs.onSurface.withAlpha(153),
-                                fontSize: 12)),
+                          /* TODO(i18n) */ ' / 10  →  target: ',
+                          style: GoogleFonts.outfit(
+                            color: cs.onSurface.withAlpha(153),
+                          ),
+                        ),
+                        Text(
+                          gap.targetLevel.toStringAsFixed(1),
+                          style: GoogleFonts.outfit(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.green,
+                          ),
+                        ),
+                        Text(
+                          /* TODO(i18n) */ '  (+${gapSize.toStringAsFixed(1)})',
+                          style: GoogleFonts.outfit(
+                            color: cs.onSurface.withAlpha(153),
+                            fontSize: 12,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -482,8 +547,9 @@ class _GoalsTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           color: cs.primaryContainer,
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -497,28 +563,35 @@ class _GoalsTab extends StatelessWidget {
         if (goals.isEmpty)
           Card(
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  const Icon(Icons.flag_outlined,
-                      size: 48, color: Colors.grey),
+                  const Icon(Icons.flag_outlined, size: 48, color: Colors.grey),
                   const SizedBox(height: 12),
-                  Text(/* TODO(i18n) */ 'No goals yet',
-                      style: GoogleFonts.outfit(
-                          fontSize: 16, color: Colors.grey)),
-                  Text(/* TODO(i18n) */ 'Goals are created automatically from skill gaps',
-                      style: GoogleFonts.outfit(color: Colors.grey),
-                      textAlign: TextAlign.center),
+                  Text(
+                    /* TODO(i18n) */ 'No goals yet',
+                    style: GoogleFonts.outfit(fontSize: 16, color: Colors.grey),
+                  ),
+                  Text(
+                    /* TODO(i18n) */ 'Goals are created automatically from skill gaps',
+                    style: GoogleFonts.outfit(color: Colors.grey),
+                    textAlign: TextAlign.center,
+                  ),
                 ],
               ),
             ),
           )
         else ...[
-          Text(/* TODO(i18n) */ 'Learning Goals',
-              style: GoogleFonts.outfit(
-                  fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(
+            /* TODO(i18n) */ 'Learning Goals',
+            style: GoogleFonts.outfit(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+            ),
+          ),
           const SizedBox(height: 8),
           ...goals.map((goal) {
             final progress = goal.targetScore > 0
@@ -529,7 +602,8 @@ class _GoalsTab extends StatelessWidget {
                 : 0.0;
             return Card(
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -538,19 +612,25 @@ class _GoalsTab extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(goal.title,
-                              style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15)),
+                          child: Text(
+                            goal.title,
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
                         ),
                         _StatusBadge(goal.status),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(goal.skillArea,
-                        style: GoogleFonts.outfit(
-                            color: cs.onSurface.withAlpha(153),
-                            fontSize: 12)),
+                    Text(
+                      goal.skillArea,
+                      style: GoogleFonts.outfit(
+                        color: cs.onSurface.withAlpha(153),
+                        fontSize: 12,
+                      ),
+                    ),
                     const SizedBox(height: 10),
                     Row(
                       children: [
@@ -558,8 +638,10 @@ class _GoalsTab extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(/* TODO(i18n) */ 'Score progress',
-                                  style: GoogleFonts.outfit(fontSize: 11)),
+                              Text(
+                                /* TODO(i18n) */ 'Score progress',
+                                style: GoogleFonts.outfit(fontSize: 11),
+                              ),
                               const SizedBox(height: 4),
                               LinearProgressIndicator(
                                 value: progress,
@@ -573,8 +655,10 @@ class _GoalsTab extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(/* TODO(i18n) */ 'Steps',
-                                  style: GoogleFonts.outfit(fontSize: 11)),
+                              Text(
+                                /* TODO(i18n) */ 'Steps',
+                                style: GoogleFonts.outfit(fontSize: 11),
+                              ),
                               const SizedBox(height: 4),
                               LinearProgressIndicator(
                                 value: stepsProgress,
@@ -587,10 +671,13 @@ class _GoalsTab extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Text(/* TODO(i18n) */ '${goal.completedSteps}/${goal.steps.length} steps • deadline ${_formatDate(goal.deadline)}',
-                        style: GoogleFonts.outfit(
-                            fontSize: 11,
-                            color: cs.onSurface.withAlpha(153))),
+                    Text(
+                      /* TODO(i18n) */ '${goal.completedSteps}/${goal.steps.length} steps • deadline ${_formatDate(goal.deadline)}',
+                      style: GoogleFonts.outfit(
+                        fontSize: 11,
+                        color: cs.onSurface.withAlpha(153),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -622,9 +709,14 @@ class _StatusBadge extends StatelessWidget {
         color: color.withAlpha(30),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(status.name,
-          style: GoogleFonts.outfit(
-              color: color, fontWeight: FontWeight.w600, fontSize: 11)),
+      child: Text(
+        status.name,
+        style: GoogleFonts.outfit(
+          color: color,
+          fontWeight: FontWeight.w600,
+          fontSize: 11,
+        ),
+      ),
     );
   }
 }

@@ -8,25 +8,21 @@ import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 class ImageGenService {
   static final Random _random = Random();
 
-  static const List<String> _models = [
-    'flux',
-    'turbo',
-  ];
+  static const List<String> _models = ['flux', 'turbo'];
 
   static String _buildUrl(String prompt, String model, int seed) {
     final encodedPrompt = Uri.encodeComponent(prompt);
-    final uri = Uri.parse(
-      'https://image.pollinations.ai/prompt/$encodedPrompt',
-    ).replace(
-      queryParameters: <String, String>{
-        'seed': '$seed',
-        'width': '768',
-        'height': '768',
-        'nologo': 'true',
-        'private': 'true',
-        if (model.isNotEmpty) 'model': model,
-      },
-    );
+    final uri = Uri.parse('https://image.pollinations.ai/prompt/$encodedPrompt')
+        .replace(
+          queryParameters: <String, String>{
+            'seed': '$seed',
+            'width': '768',
+            'height': '768',
+            'nologo': 'true',
+            'private': 'true',
+            if (model.isNotEmpty) 'model': model,
+          },
+        );
     return uri.toString();
   }
 
@@ -38,13 +34,15 @@ class ImageGenService {
       final seed = _random.nextInt(999999);
       final url = _buildUrl(enhancedPrompt, model, seed);
       try {
-        final response = await secureHttpClient.get(
-          Uri.parse(url),
-          headers: const {
-            'User-Agent': 'AnimeWaifuApp/5.0',
-            'Accept': 'image/*',
-          },
-        ).timeout(const Duration(seconds: 45));
+        final response = await secureHttpClient
+            .get(
+              Uri.parse(url),
+              headers: const {
+                'User-Agent': 'AnimeWaifuApp/5.0',
+                'Accept': 'image/*',
+              },
+            )
+            .timeout(const Duration(seconds: 45));
 
         if (response.statusCode == 200 && response.bodyBytes.length > 2048) {
           final contentType = response.headers['content-type'] ?? '';
@@ -54,7 +52,8 @@ class ImageGenService {
           }
         }
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[ImageGen] Model $model failed: $e');
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[ImageGen] Model $model failed: $e');
       }
 
       await Future.delayed(const Duration(milliseconds: 800));
@@ -89,13 +88,8 @@ class ImageGenService {
 }
 
 class ImageGenResult {
-  const ImageGenResult({
-    required this.url,
-    required this.bytes,
-  });
+  const ImageGenResult({required this.url, required this.bytes});
 
   final String url;
   final Uint8List bytes;
 }
-
-

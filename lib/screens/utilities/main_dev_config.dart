@@ -35,10 +35,8 @@ class _DevConfigPageState extends State<DevConfigPage> {
   int get _advancedMemoryLimit => _sp.advancedMemoryLimit;
   bool get _advancedDebugLogs => _sp.advancedDebugLogs;
   bool get _advancedStrictWake => _sp.advancedStrictWake;
-  String get _selectedPersona =>
-      context.read<ChatProvider>().selectedPersona;
-  bool get _sleepModeEnabled =>
-      context.read<ChatProvider>().sleepModeEnabled;
+  String get _selectedPersona => context.read<ChatProvider>().selectedPersona;
+  bool get _sleepModeEnabled => context.read<ChatProvider>().sleepModeEnabled;
 
   void updateState(void Function() fn) {
     if (mounted) setState(fn);
@@ -48,6 +46,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
   Widget build(BuildContext context) {
     return _buildDevConfigPage();
   }
+
   Widget _buildDevConfigPage() {
     return SafeArea(
       top: false,
@@ -78,7 +77,9 @@ class _DevConfigPageState extends State<DevConfigPage> {
                 children: [
                   ElevatedButton.icon(
                     icon: const Icon(Icons.edit_note_rounded),
-                    label: const Text('Edit All Config Fields' /* TODO(i18n): extract string */),
+                    label: const Text(
+                      'Edit All Config Fields' /* TODO(i18n): extract string */,
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white10,
                       foregroundColor: Colors.white,
@@ -93,129 +94,146 @@ class _DevConfigPageState extends State<DevConfigPage> {
                   // ── AI / API ──────────────────────────────────────────────
                   _devSectionLabel('AI / API'),
                   _devInfoCard(
-                      'API Key',
-                      _devApiKeyOverride.isNotEmpty
-                          ? '${_devApiKeyOverride.substring(0, _devApiKeyOverride.length.clamp(0, 12))}...'
-                          : 'Using .env default',
-                      _devApiKeyOverride.isNotEmpty),
+                    'API Key',
+                    _devApiKeyOverride.isNotEmpty
+                        ? '${_devApiKeyOverride.substring(0, _devApiKeyOverride.length.clamp(0, 12))}...'
+                        : 'Using .env default',
+                    _devApiKeyOverride.isNotEmpty,
+                  ),
                   _devInfoCard(
-                      'Model',
-                      _devModelOverride.isNotEmpty
-                          ? _devModelOverride
-                          : 'Using .env default',
-                      _devModelOverride.isNotEmpty),
+                    'Model',
+                    _devModelOverride.isNotEmpty
+                        ? _devModelOverride
+                        : 'Using .env default',
+                    _devModelOverride.isNotEmpty,
+                  ),
                   _devInfoCard(
-                      'API URL',
-                      _devApiUrlOverride.isNotEmpty
-                          ? _devApiUrlOverride
-                          : 'Default endpoint',
-                      _devApiUrlOverride.isNotEmpty),
+                    'API URL',
+                    _devApiUrlOverride.isNotEmpty
+                        ? _devApiUrlOverride
+                        : 'Default endpoint',
+                    _devApiUrlOverride.isNotEmpty,
+                  ),
                   _devInfoCard(
-                      'System Persona',
-                      _devSystemQuery.isNotEmpty
-                          ? 'Custom active (${_devSystemQuery.length} chars)'
-                          : 'Default persona',
-                      _devSystemQuery.isNotEmpty),
+                    'System Persona',
+                    _devSystemQuery.isNotEmpty
+                        ? 'Custom active (${_devSystemQuery.length} chars)'
+                        : 'Default persona',
+                    _devSystemQuery.isNotEmpty,
+                  ),
                   const SizedBox(height: 8),
                   // ── TTS ───────────────────────────────────────────────────
                   _devSectionLabel('TTS'),
                   _devInfoCard(
-                      'TTS Voice',
-                      _devTtsVoiceOverride.isNotEmpty
-                          ? _devTtsVoiceOverride
-                          : 'aisha (default)',
-                      _devTtsVoiceOverride.isNotEmpty),
+                    'TTS Voice',
+                    _devTtsVoiceOverride.isNotEmpty
+                        ? _devTtsVoiceOverride
+                        : 'aisha (default)',
+                    _devTtsVoiceOverride.isNotEmpty,
+                  ),
                   _devInfoCard(
-                      'TTS API Key',
-                      _devTtsApiKeyOverride.isNotEmpty
-                          ? '${_devTtsApiKeyOverride.substring(0, _devTtsApiKeyOverride.length.clamp(0, 10))}...'
-                          : 'Using .env default',
-                      _devTtsApiKeyOverride.isNotEmpty),
+                    'TTS API Key',
+                    _devTtsApiKeyOverride.isNotEmpty
+                        ? '${_devTtsApiKeyOverride.substring(0, _devTtsApiKeyOverride.length.clamp(0, 10))}...'
+                        : 'Using .env default',
+                    _devTtsApiKeyOverride.isNotEmpty,
+                  ),
                   _devInfoCard(
-                      'TTS Model',
-                      _devTtsModelOverride.isNotEmpty
-                          ? _devTtsModelOverride
-                          : 'Using .env default',
-                      _devTtsModelOverride.isNotEmpty),
+                    'TTS Model',
+                    _devTtsModelOverride.isNotEmpty
+                        ? _devTtsModelOverride
+                        : 'Using .env default',
+                    _devTtsModelOverride.isNotEmpty,
+                  ),
                   const SizedBox(height: 8),
                   // ── Wake Word ─────────────────────────────────────────────
                   _devSectionLabel('WAKE WORD'),
                   _devInfoCard(
-                      'Wake Key',
-                      _devWakeKeyOverride.isNotEmpty
-                          ? 'Custom key set'
-                          : 'Using .env default',
-                      _devWakeKeyOverride.isNotEmpty),
+                    'Wake Key',
+                    _devWakeKeyOverride.isNotEmpty
+                        ? 'Custom key set'
+                        : 'Using .env default',
+                    _devWakeKeyOverride.isNotEmpty,
+                  ),
                   const SizedBox(height: 8),
                   // ── STT ───────────────────────────────────────────────────
                   _devSectionLabel('STT (Speech-to-Text)'),
                   _devInfoCard(
-                      'STT Lang',
-                      _devSttLangOverride.isNotEmpty
-                          ? _devSttLangOverride
-                          : 'System Default',
-                      _devSttLangOverride.isNotEmpty),
+                    'STT Lang',
+                    _devSttLangOverride.isNotEmpty
+                        ? _devSttLangOverride
+                        : 'System Default',
+                    _devSttLangOverride.isNotEmpty,
+                  ),
                   _devInfoCard(
-                      'STT Timeout',
-                      _devSttTimeoutOverride > 0
-                          ? '$_devSttTimeoutOverride seconds'
-                          : 'System Default',
-                      _devSttTimeoutOverride > 0),
+                    'STT Timeout',
+                    _devSttTimeoutOverride > 0
+                        ? '$_devSttTimeoutOverride seconds'
+                        : 'System Default',
+                    _devSttTimeoutOverride > 0,
+                  ),
                   const SizedBox(height: 8),
                   // ── Email Service ─────────────────────────────────────────
                   _devSectionLabel('EMAIL (Brevo)'),
                   _devInfoCard(
-                      'Brevo API Key',
-                      _devBrevoApiKeyOverride.isNotEmpty
-                          ? '${_devBrevoApiKeyOverride.substring(0, _devBrevoApiKeyOverride.length.clamp(0, 10))}...'
-                          : dotenv.env['BREVO_API_KEY']
-                                      ?.startsWith('xkeysib-') ==
-                                  true
-                              ? '✅ .env configured'
-                              : '❌ Not configured',
-                      _devBrevoApiKeyOverride.isNotEmpty ||
-                          dotenv.env['BREVO_API_KEY']?.startsWith('xkeysib-') ==
-                              true),
+                    'Brevo API Key',
+                    _devBrevoApiKeyOverride.isNotEmpty
+                        ? '${_devBrevoApiKeyOverride.substring(0, _devBrevoApiKeyOverride.length.clamp(0, 10))}...'
+                        : dotenv.env['BREVO_API_KEY']?.startsWith('xkeysib-') ==
+                              true
+                        ? '✅ .env configured'
+                        : '❌ Not configured',
+                    _devBrevoApiKeyOverride.isNotEmpty ||
+                        dotenv.env['BREVO_API_KEY']?.startsWith('xkeysib-') ==
+                            true,
+                  ),
                   _devInfoCard(
-                      'Sender Email',
-                      dotenv.env['SENDER_EMAIL']?.trim().isNotEmpty == true
-                          ? dotenv.env['SENDER_EMAIL']!.trim()
-                          : '❌ Not set — add to .env',
-                      dotenv.env['SENDER_EMAIL']?.trim().isNotEmpty == true),
+                    'Sender Email',
+                    dotenv.env['SENDER_EMAIL']?.trim().isNotEmpty == true
+                        ? dotenv.env['SENDER_EMAIL']!.trim()
+                        : '❌ Not set — add to .env',
+                    dotenv.env['SENDER_EMAIL']?.trim().isNotEmpty == true,
+                  ),
                   _devInfoCard(
-                      'Test Email', 'Send to sujitswain077@gmail.com', true,
-                      () async {
-                    final result = await EmailService.instance.sendTestMail();
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(result.message),
-                          duration: const Duration(seconds: 5),
-                          backgroundColor: result.success
-                              ? Colors.green.shade800
-                              : Colors.red.shade800,
-                        ),
-                      );
-                    }
-                  }),
+                    'Test Email',
+                    'Send to sujitswain077@gmail.com',
+                    true,
+                    () async {
+                      final result = await EmailService.instance.sendTestMail();
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(result.message),
+                            duration: const Duration(seconds: 5),
+                            backgroundColor: result.success
+                                ? Colors.green.shade800
+                                : Colors.red.shade800,
+                          ),
+                        );
+                      }
+                    },
+                  ),
                   const SizedBox(height: 8),
 
                   // ── SYSTEM LIMITS & DEBUG ─────────────────────────────────
                   _devSectionLabel('SYSTEM LIMITS (Advanced)'),
                   _devInfoCard(
-                      'Context Memory (Tokens)',
-                      '$_advancedMemoryLimit max messages retained',
-                      _advancedMemoryLimit != 15),
+                    'Context Memory (Tokens)',
+                    '$_advancedMemoryLimit max messages retained',
+                    _advancedMemoryLimit != 15,
+                  ),
                   _devInfoCard(
-                      'Debug Logs (Console)',
-                      _advancedDebugLogs ? 'Enabled ⚠️' : 'Disabled',
-                      _advancedDebugLogs),
+                    'Debug Logs (Console)',
+                    _advancedDebugLogs ? 'Enabled ⚠️' : 'Disabled',
+                    _advancedDebugLogs,
+                  ),
                   _devInfoCard(
-                      'Strict Wake Word',
-                      _advancedStrictWake
-                          ? 'Enabled (Lower false positives)'
-                          : 'Disabled',
-                      _advancedStrictWake),
+                    'Strict Wake Word',
+                    _advancedStrictWake
+                        ? 'Enabled (Lower false positives)'
+                        : 'Disabled',
+                    _advancedStrictWake,
+                  ),
                   const SizedBox(height: 8),
 
                   // ── FEATURE STATUS ────────────────────────────────────────
@@ -228,18 +246,20 @@ class _DevConfigPageState extends State<DevConfigPage> {
                     return '${keys.length} key${keys.length == 1 ? '' : 's'} configured (round-robin)';
                   }(), true),
                   _devInfoCard(
-                      'Weather API',
-                      (dotenv.env['OPENWEATHER_API_KEY'] ?? '').isNotEmpty
-                          ? 'OPENWEATHER_API_KEY set ✅'
-                          : '❌ Missing — add to .env',
-                      (dotenv.env['OPENWEATHER_API_KEY'] ?? '').isNotEmpty),
+                    'Weather API',
+                    (dotenv.env['OPENWEATHER_API_KEY'] ?? '').isNotEmpty
+                        ? 'OPENWEATHER_API_KEY set ✅'
+                        : '❌ Missing — add to .env',
+                    (dotenv.env['OPENWEATHER_API_KEY'] ?? '').isNotEmpty,
+                  ),
                   _devInfoCard('AI Persona', _selectedPersona, true),
                   _devInfoCard(
-                      'Sleep Mode',
-                      _sleepModeEnabled
-                          ? 'Enabled (mutes midnight–7AM)'
-                          : 'Disabled',
-                      _sleepModeEnabled),
+                    'Sleep Mode',
+                    _sleepModeEnabled
+                        ? 'Enabled (mutes midnight–7AM)'
+                        : 'Disabled',
+                    _sleepModeEnabled,
+                  ),
                   const SizedBox(height: 20),
                 ],
               ),
@@ -274,7 +294,8 @@ class _DevConfigPageState extends State<DevConfigPage> {
           fit: StackFit.expand,
           children: [
             Image.asset(
-              WaifuProfiles.current.avatar, cacheWidth: 300,
+              WaifuProfiles.current.avatar,
+              cacheWidth: 300,
               fit: BoxFit.cover,
               alignment: Alignment.topCenter,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -321,8 +342,12 @@ class _DevConfigPageState extends State<DevConfigPage> {
     );
   }
 
-  Widget _devInfoCard(String label, String value,
-      [bool isOverriding = false, VoidCallback? onTap]) {
+  Widget _devInfoCard(
+    String label,
+    String value, [
+    bool isOverriding = false,
+    VoidCallback? onTap,
+  ]) {
     final content = Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -332,15 +357,19 @@ class _DevConfigPageState extends State<DevConfigPage> {
             : Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-            color: isOverriding
-                ? Colors.greenAccent.withValues(alpha: 0.3)
-                : Colors.white12),
+          color: isOverriding
+              ? Colors.greenAccent.withValues(alpha: 0.3)
+              : Colors.white12,
+        ),
       ),
       child: Row(
         children: [
           Text(
             label,
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12),
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontSize: 12,
+            ),
           ),
           if (isOverriding) ...[
             const SizedBox(width: 6),
@@ -386,9 +415,8 @@ class _DevConfigPageState extends State<DevConfigPage> {
     final systemC = TextEditingController(text: _devSystemQuery);
     final sttLangC = TextEditingController(text: _devSttLangOverride);
     final sttTimeoutC = TextEditingController(
-        text: _devSttTimeoutOverride > 0
-            ? _devSttTimeoutOverride.toString()
-            : '');
+      text: _devSttTimeoutOverride > 0 ? _devSttTimeoutOverride.toString() : '',
+    );
     final brevoApiC = TextEditingController(text: _devBrevoApiKeyOverride);
 
     showModalBottomSheet(
@@ -415,14 +443,19 @@ class _DevConfigPageState extends State<DevConfigPage> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.tune_rounded, color: Colors.white.withValues(alpha: 0.7)),
+                      Icon(
+                        Icons.tune_rounded,
+                        color: Colors.white.withValues(alpha: 0.7),
+                      ),
                       const SizedBox(width: 10),
-                      Text('Runtime Config' /* TODO(i18n): extract string */,
-                          style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          )),
+                      Text(
+                        'Runtime Config' /* TODO(i18n): extract string */,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 18),
@@ -433,8 +466,11 @@ class _DevConfigPageState extends State<DevConfigPage> {
                   const SizedBox(height: 10),
                   _buildConfigTextField('API URL Override', apiUrlC),
                   const SizedBox(height: 10),
-                  _buildConfigTextField('System Persona Prompt', systemC,
-                      maxLines: 3),
+                  _buildConfigTextField(
+                    'System Persona Prompt',
+                    systemC,
+                    maxLines: 3,
+                  ),
                   const SizedBox(height: 14),
                   _cfgLabel('TTS (Text-to-Speech)'),
                   _buildConfigTextField('TTS Voice Override', ttsVoiceC),
@@ -448,10 +484,14 @@ class _DevConfigPageState extends State<DevConfigPage> {
                   const SizedBox(height: 14),
                   _cfgLabel('STT (Speech-to-Text)'),
                   _buildConfigTextField(
-                      'STT Language Code (e.g., en-US)', sttLangC),
+                    'STT Language Code (e.g., en-US)',
+                    sttLangC,
+                  ),
                   const SizedBox(height: 10),
                   _buildConfigTextField(
-                      'STT Timeout (seconds, e.g., 5)', sttTimeoutC),
+                    'STT Timeout (seconds, e.g., 5)',
+                    sttTimeoutC,
+                  ),
                   const SizedBox(height: 14),
                   _cfgLabel('EMAIL SERVICE'),
                   _buildConfigTextField('Brevo API Key', brevoApiC),
@@ -473,23 +513,29 @@ class _DevConfigPageState extends State<DevConfigPage> {
                               _sp.devSttLangOverride = '';
                               _sp.devSttTimeoutOverride = 0;
                             });
-                            await _sp.applyDevConfig(
-                              brevoApiKey: '',
-                            );
-EmailService.instance.resetOverrides();
+                            await _sp.applyDevConfig(brevoApiKey: '');
+                            EmailService.instance.resetOverrides();
                             if (!mounted) return;
                             Navigator.pop(context);
                           },
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white.withValues(alpha: 0.54),
-                            side: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
+                            foregroundColor: Colors.white.withValues(
+                              alpha: 0.54,
+                            ),
+                            side: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.24),
+                            ),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10)),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
-                          child: Text('Reset All' /* TODO(i18n): extract string */,
-                              style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.w600)),
+                          child: Text(
+                            'Reset All' /* TODO(i18n): extract string */,
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -521,11 +567,15 @@ EmailService.instance.resetOverrides();
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10)),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
-                          child: Text('Apply Changes' /* TODO(i18n): extract string */,
-                              style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.w700)),
+                          child: Text(
+                            'Apply Changes' /* TODO(i18n): extract string */,
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -543,12 +593,15 @@ EmailService.instance.resetOverrides();
   Widget _cfgLabel(String label) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text(label,
-          style: GoogleFonts.outfit(
-              color: Colors.cyanAccent,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.5)),
+      child: Text(
+        label,
+        style: GoogleFonts.outfit(
+          color: Colors.cyanAccent,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.5,
+        ),
+      ),
     );
   }
 
@@ -563,7 +616,10 @@ EmailService.instance.resetOverrides();
       style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12),
+        labelStyle: GoogleFonts.outfit(
+          color: Colors.white.withValues(alpha: 0.54),
+          fontSize: 12,
+        ),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.05),
         border: OutlineInputBorder(

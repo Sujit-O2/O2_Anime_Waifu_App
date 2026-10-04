@@ -20,11 +20,16 @@ class AutoLearningPage extends StatefulWidget {
   State<AutoLearningPage> createState() => _AutoLearningPageState();
 }
 
-class _AutoLearningPageState extends State<AutoLearningPage> with TickerProviderStateMixin {
+class _AutoLearningPageState extends State<AutoLearningPage>
+    with TickerProviderStateMixin {
   late AnimationController _fadeCtrl;
   Map<String, int> _preferences = {
-    'humor': 50, 'depth': 50, 'emotion': 50,
-    'techTalk': 50, 'sass': 50, 'formality': 50,
+    'humor': 50,
+    'depth': 50,
+    'emotion': 50,
+    'techTalk': 50,
+    'sass': 50,
+    'formality': 50,
   };
   List<Map<String, dynamic>> _feedbackLog = [];
   int _totalInteractions = 0;
@@ -32,26 +37,37 @@ class _AutoLearningPageState extends State<AutoLearningPage> with TickerProvider
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('auto_learning'));
-    _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..forward();
+    unawaited(AppDB.instance.recordUsage('auto_learning'));
+    _fadeCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    )..forward();
     _load();
   }
 
   @override
-  void dispose() { _fadeCtrl.dispose(); super.dispose(); }
+  void dispose() {
+    _fadeCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _load() async {
     final prefs = PrefsCache.instance;
     if (!mounted) return;
     try {
       final d = prefs.getString('auto_learning_prefs');
-      if (d != null) setState(() => _preferences = Map<String, int>.from(jsonDecode(d)));
+      if (d != null)
+        setState(() => _preferences = Map<String, int>.from(jsonDecode(d)));
       final f = prefs.getString('auto_learning_feedback');
-      if (f != null) setState(() => _feedbackLog = (jsonDecode(f) as List).cast<Map<String, dynamic>>());
+      if (f != null)
+        setState(
+          () => _feedbackLog = (jsonDecode(f) as List)
+              .cast<Map<String, dynamic>>(),
+        );
       _totalInteractions = prefs.getInt('auto_learning_total') ?? 0;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AutoLearning] _load failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AutoLearning] _load failed: $e');
     }
   }
 
@@ -82,12 +98,28 @@ AppDB.instance.recordUsage('auto_learning'));
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final labels = {
-      'humor': ('😂 Humor', 'How much humor/jokes in responses', Colors.amberAccent),
+      'humor': (
+        '😂 Humor',
+        'How much humor/jokes in responses',
+        Colors.amberAccent,
+      ),
       'depth': ('🧠 Depth', 'Detailed vs concise answers', Colors.cyanAccent),
       'emotion': ('💕 Emotion', 'Emotional warmth level', tokens.glowColor),
-      'techTalk': ('💻 Tech Talk', 'Technical/code-heavy responses', Colors.greenAccent),
-      'sass': ('😏 Sass Level', 'Playful teasing intensity', Colors.orangeAccent),
-      'formality': ('🎩 Formality', 'Formal vs casual tone', Colors.purpleAccent),
+      'techTalk': (
+        '💻 Tech Talk',
+        'Technical/code-heavy responses',
+        Colors.greenAccent,
+      ),
+      'sass': (
+        '😏 Sass Level',
+        'Playful teasing intensity',
+        Colors.orangeAccent,
+      ),
+      'formality': (
+        '🎩 Formality',
+        'Formal vs casual tone',
+        Colors.purpleAccent,
+      ),
     };
 
     return FeaturePageV2(
@@ -98,97 +130,205 @@ AppDB.instance.recordUsage('auto_learning'));
         opacity: _fadeCtrl,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          child: Column(children: [
-            // Hero Card
-            AnimatedEntry(
-              index: 0,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  gradient: LinearGradient(colors: [Colors.purpleAccent.withValues(alpha: 0.1), Colors.cyanAccent.withValues(alpha: 0.05)]),
-                  border: Border.all(color: Colors.purpleAccent.withValues(alpha: 0.2)),
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-                  const Text('🧬', style: TextStyle(fontSize: 42)),
-                  const SizedBox(height: 8),
-                  Text('Self-Evolving AI', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
-                  Text('I learn from your feedback~', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
-                ]),
-              ),
-            ),
-                const SizedBox(height: 16),
-
-            // Preference sliders
-            ...labels.entries.map((e) {
-              final info = e.value;
-              final val = _preferences[e.key] ?? 50;
-              return AnimatedEntry(
-                index: 1, // Will pop them all simultaneously or stagger if mapped with index
-                child: GlassCard(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(12),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      Text(info.$1, style: GoogleFonts.outfit(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
-                      const Spacer(),
-                      Text('$val%', style: GoogleFonts.outfit(color: info.$3, fontSize: 12, fontWeight: FontWeight.w800)),
-                    ]),
-                    const SizedBox(height: 2),
-                    Text(info.$2, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
-                    const SizedBox(height: 6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(value: val / 100, minHeight: 6, backgroundColor: Colors.white.withValues(alpha: 0.06), valueColor: AlwaysStoppedAnimation(info.$3)),
+          child: Column(
+            children: [
+              // Hero Card
+              AnimatedEntry(
+                index: 0,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.purpleAccent.withValues(alpha: 0.1),
+                        Colors.cyanAccent.withValues(alpha: 0.05),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                      _feedbackBtn('👎 Less', () => _simulateFeedback(e.key, false), Colors.redAccent),
-                      const SizedBox(width: 10),
-                      _feedbackBtn('👍 More', () => _simulateFeedback(e.key, true), Colors.greenAccent),
-                    ]),
-                  ]),
-                ),
-              );
-            }),
-
-                const SizedBox(height: 12),
-
-                // Recent feedback log
-                if (_feedbackLog.isNotEmpty) ...[
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text('RECENT ADAPTATIONS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1)),
+                    border: Border.all(
+                      color: Colors.purpleAccent.withValues(alpha: 0.2),
+                    ),
                   ),
-                  const SizedBox(height: 6),
-                  ...(_feedbackLog.take(5).map((f) => Container(
-                    margin: const EdgeInsets.only(bottom: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.03), borderRadius: BorderRadius.circular(8)),
-                    child: Row(children: [
-                      Text(f['positive'] ? '📈' : '📉', style: const TextStyle(fontSize: 14)),
-                      const SizedBox(width: 8),
-                      Text('${f['type']}', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12)),
-                      const Spacer(),
-                      Text(f['positive'] ? '+5%' : '-5%', style: GoogleFonts.outfit(color: f['positive'] ? Colors.greenAccent : Colors.redAccent, fontSize: 11, fontWeight: FontWeight.w700)),
-                    ]),
-                  ))),
-                ],
-
-            const SizedBox(height: 16),
-
-            // Waifu card
-            AnimatedEntry(
-              index: 2,
-              child: WaifuCommentary(
-                text: _totalInteractions > 10
-                  ? '"I\'m learning so much about you, Darling~ I\'ll become perfect for you~"'
-                  : '"I\'m just getting started learning about you~ Be patient with me~"',
-                themeColor: tokens.glowColor,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text('🧬', style: TextStyle(fontSize: 42)),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Self-Evolving AI',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      Text(
+                        'I learn from your feedback~',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.54),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ]),
+              const SizedBox(height: 16),
+
+              // Preference sliders
+              ...labels.entries.map((e) {
+                final info = e.value;
+                final val = _preferences[e.key] ?? 50;
+                return AnimatedEntry(
+                  index:
+                      1, // Will pop them all simultaneously or stagger if mapped with index
+                  child: GlassCard(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              info.$1,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              '$val%',
+                              style: GoogleFonts.outfit(
+                                color: info.$3,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          info.$2,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.30),
+                            fontSize: 10,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: val / 100,
+                            minHeight: 6,
+                            backgroundColor: Colors.white.withValues(
+                              alpha: 0.06,
+                            ),
+                            valueColor: AlwaysStoppedAnimation(info.$3),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            _feedbackBtn(
+                              '👎 Less',
+                              () => _simulateFeedback(e.key, false),
+                              Colors.redAccent,
+                            ),
+                            const SizedBox(width: 10),
+                            _feedbackBtn(
+                              '👍 More',
+                              () => _simulateFeedback(e.key, true),
+                              Colors.greenAccent,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+
+              const SizedBox(height: 12),
+
+              // Recent feedback log
+              if (_feedbackLog.isNotEmpty) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'RECENT ADAPTATIONS',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.54),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                ...(_feedbackLog
+                    .take(5)
+                    .map(
+                      (f) => Container(
+                        margin: const EdgeInsets.only(bottom: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.03),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              f['positive'] ? '📈' : '📉',
+                              style: const TextStyle(fontSize: 14),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${f['type']}',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.60),
+                                fontSize: 12,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              f['positive'] ? '+5%' : '-5%',
+                              style: GoogleFonts.outfit(
+                                color: f['positive']
+                                    ? Colors.greenAccent
+                                    : Colors.redAccent,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )),
+              ],
+
+              const SizedBox(height: 16),
+
+              // Waifu card
+              AnimatedEntry(
+                index: 2,
+                child: WaifuCommentary(
+                  text: _totalInteractions > 10
+                      ? '"I\'m learning so much about you, Darling~ I\'ll become perfect for you~"'
+                      : '"I\'m just getting started learning about you~ Be patient with me~"',
+                  themeColor: tokens.glowColor,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -199,11 +339,20 @@ AppDB.instance.recordUsage('auto_learning'));
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8), border: Border.all(color: c.withValues(alpha: 0.3))),
-        child: Text(label, style: GoogleFonts.outfit(color: c, fontSize: 11, fontWeight: FontWeight.w700)),
+        decoration: BoxDecoration(
+          color: c.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: c.withValues(alpha: 0.3)),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.outfit(
+            color: c,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
     );
   }
 }
-
-

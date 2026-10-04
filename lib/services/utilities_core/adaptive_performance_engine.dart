@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
-
 export 'package:anime_waifu/widgets/adaptive_widgets.dart'
     show AdaptiveWidget, BatteryAwareParticles;
 
@@ -17,11 +16,11 @@ export 'package:anime_waifu/widgets/adaptive_widgets.dart'
 /// ═══════════════════════════════════════════════════════════════════════════
 
 enum PerformanceTier {
-  ultra,    // Plugged in, cool, high-end device
-  high,     // Good battery, normal temp
+  ultra, // Plugged in, cool, high-end device
+  high, // Good battery, normal temp
   balanced, // Mid battery or mild thermal
-  eco,      // Low battery or warm device
-  minimal,  // Critical battery or hot device
+  eco, // Low battery or warm device
+  minimal, // Critical battery or hot device
 }
 
 class PerformanceProfile {
@@ -137,15 +136,16 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
     _startFrameMonitor();
     _startThermalMonitor();
     _monitorTimer = Timer.periodic(
-        const Duration(seconds: 15), (_) => _evaluate());
+      const Duration(seconds: 15),
+      (_) => _evaluate(),
+    );
     _evaluate();
   }
 
   // ── Frame Monitor ─────────────────────────────────────────────────────────
 
   void _startFrameMonitor() {
-    // TODO(Architecture): Migrate SchedulerBinding.instance to DI
-SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
+    SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
   }
 
   void _onFrameTimings(List<FrameTiming> timings) {
@@ -199,18 +199,29 @@ SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
 
     final avgMs = _avgFrameMs;
     final variance = _frameVariance;
-    
+
     // Score based on average frame time (lower is better)
-    final frameScore = avgMs < 16.67 ? 1.0 : avgMs < 25 ? 0.8 : avgMs < 33 ? 0.5 : 0.2;
-    
+    final frameScore = avgMs < 16.67
+        ? 1.0
+        : avgMs < 25
+        ? 0.8
+        : avgMs < 33
+        ? 0.5
+        : 0.2;
+
     // Penalize for high variance (unstable framerate)
-    final stabilityScore = variance < 10 ? 1.0 : variance < 30 ? 0.6 : 0.2;
-    
+    final stabilityScore = variance < 10
+        ? 1.0
+        : variance < 30
+        ? 0.6
+        : 0.2;
+
     // Battery score
     final batteryScore = _isCharging ? 1.0 : _batteryLevel;
-    
+
     // Combined with stability weight
-    final combined = (frameScore * 0.35 + stabilityScore * 0.25 + batteryScore * 0.4);
+    final combined =
+        (frameScore * 0.35 + stabilityScore * 0.25 + batteryScore * 0.4);
 
     PerformanceTier newTier;
     if (combined >= 0.8) {
@@ -258,12 +269,12 @@ SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
   double get animScale => _profile.animationScale;
 
   String get tierLabel => switch (_tier) {
-        PerformanceTier.ultra => '⚡ Ultra',
-        PerformanceTier.high => '🔥 High',
-        PerformanceTier.balanced => '⚖️ Balanced',
-        PerformanceTier.eco => '🌿 Eco',
-        PerformanceTier.minimal => '🔋 Minimal',
-      };
+    PerformanceTier.ultra => '⚡ Ultra',
+    PerformanceTier.high => '🔥 High',
+    PerformanceTier.balanced => '⚖️ Balanced',
+    PerformanceTier.eco => '🌿 Eco',
+    PerformanceTier.minimal => '🔋 Minimal',
+  };
 
   // ── Persistence ───────────────────────────────────────────────────────────
 
@@ -276,7 +287,8 @@ SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
         await prefs.remove('perf_override');
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PerfEngine] _savePrefs failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PerfEngine] _savePrefs failed: $e');
     }
   }
 
@@ -289,14 +301,14 @@ SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
         _overrideTier = PerformanceTier.values[idx];
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PerfEngine] _loadPrefs failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PerfEngine] _loadPrefs failed: $e');
     }
   }
 
   @override
   void dispose() {
-    // TODO(Architecture): Migrate SchedulerBinding.instance to DI
-SchedulerBinding.instance.removeTimingsCallback(_onFrameTimings);
+    SchedulerBinding.instance.removeTimingsCallback(_onFrameTimings);
     _monitorTimer?.cancel();
     _accelSub?.cancel();
     super.dispose();

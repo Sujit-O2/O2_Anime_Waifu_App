@@ -38,8 +38,7 @@ class _CharacterDatabasePageState extends State<CharacterDatabasePage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('character_db'));
+    unawaited(AppDB.instance.recordUsage('character_db'));
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 800),
       vsync: this,
@@ -67,7 +66,9 @@ AppDB.instance.recordUsage('character_db'));
         final data = jsonDecode(cachedData) as List;
         if (mounted) {
           setState(() {
-            _characters = data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+            _characters = data
+                .map((e) => Map<String, dynamic>.from(e as Map))
+                .toList();
             _filteredCharacters = _characters;
             _loading = false;
           });
@@ -75,18 +76,25 @@ AppDB.instance.recordUsage('character_db'));
         _animationController.forward();
         return;
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[CharDB] cache parse failed: $e');
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[CharDB] cache parse failed: $e');
       }
     }
 
     try {
-      final resp = await secureHttpClient.get(
-        Uri.parse('https://api.jikan.moe/v4/anime/${widget.animeId}/characters'),
-        headers: {'User-Agent': 'AnimeWaifuApp/3.0'},
-      ).timeout(const Duration(seconds: 12));
+      final resp = await secureHttpClient
+          .get(
+            Uri.parse(
+              'https://api.jikan.moe/v4/anime/${widget.animeId}/characters',
+            ),
+            headers: {'User-Agent': 'AnimeWaifuApp/3.0'},
+          )
+          .timeout(const Duration(seconds: 12));
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body)['data'] as List? ?? [];
-        final characters = data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+        final characters = data
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList();
         await prefs.setString(cacheKey, jsonEncode(data));
         if (mounted) {
           setState(() {
@@ -109,9 +117,11 @@ AppDB.instance.recordUsage('character_db'));
         _filteredCharacters = _characters;
       } else {
         _filteredCharacters = _characters.where((char) {
-          final name = char['character']?['name']?.toString().toLowerCase() ?? '';
+          final name =
+              char['character']?['name']?.toString().toLowerCase() ?? '';
           final role = char['role']?.toString().toLowerCase() ?? '';
-          return name.contains(query.toLowerCase()) || role.contains(query.toLowerCase());
+          return name.contains(query.toLowerCase()) ||
+              role.contains(query.toLowerCase());
         }).toList();
       }
     });
@@ -168,11 +178,7 @@ AppDB.instance.recordUsage('character_db'));
     }).toList();
 
     return PieChart(
-      PieChartData(
-        sections: sections,
-        sectionsSpace: 2,
-        centerSpaceRadius: 40,
-      ),
+      PieChartData(sections: sections, sectionsSpace: 2, centerSpaceRadius: 40),
     );
   }
 
@@ -188,8 +194,13 @@ AppDB.instance.recordUsage('character_db'));
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('AI Commentary on $name',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          Text(
+            'AI Commentary on $name',
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 8),
           Text(
             'This character plays a crucial role in the story. Their personality and actions drive the plot forward in fascinating ways.',
@@ -211,10 +222,14 @@ AppDB.instance.recordUsage('character_db'));
         onRefresh: _onRefresh,
         color: V2Theme.primaryColor,
         child: _loading
-          ? _buildShimmerLoading()
-          : _characters.isEmpty
-            ? Center(child: Text('No character data found',
-                style: TextStyle(color: Colors.grey.shade600)))
+            ? _buildShimmerLoading()
+            : _characters.isEmpty
+            ? Center(
+                child: Text(
+                  'No character data found',
+                  style: TextStyle(color: Colors.grey.shade600),
+                ),
+              )
             : FadeTransition(
                 opacity: _fadeAnimation,
                 child: CustomScrollView(
@@ -226,7 +241,10 @@ AppDB.instance.recordUsage('character_db'));
                           onChanged: _filterCharacters,
                           decoration: InputDecoration(
                             hintText: 'Search by name or role...',
-                            prefixIcon: const Icon(Icons.search, color: Colors.deepOrange),
+                            prefixIcon: const Icon(
+                              Icons.search,
+                              color: Colors.deepOrange,
+                            ),
                             filled: true,
                             fillColor: Colors.white.withValues(alpha: 0.1),
                             border: OutlineInputBorder(
@@ -287,8 +305,10 @@ class _CharacterTile extends StatelessWidget {
 
     // Voice actors
     final voiceActors = data['voice_actors'] as List? ?? [];
-    final jpVA = voiceActors.map((e) => Map<String, dynamic>.from(e as Map)).where(
-      (va) => va['language'] == 'Japanese').toList();
+    final jpVA = voiceActors
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .where((va) => va['language'] == 'Japanese')
+        .toList();
 
     return AnimatedEntry(
       index: index,
@@ -302,53 +322,95 @@ class _CharacterTile extends StatelessWidget {
               // Character image
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: AppCachedImage(url: charImage, width: 55, height: 75, borderRadius: 10),
+                child: AppCachedImage(
+                  url: charImage,
+                  width: 55,
+                  height: 75,
+                  borderRadius: 10,
+                ),
               ),
               const SizedBox(width: 12),
 
               // Character info
-              Expanded(child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(name, style: const TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
-                  const SizedBox(height: 3),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: role == 'Main'
-                          ? V2Theme.primaryColor.withValues(alpha: 0.2)
-                          : Colors.grey.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
                     ),
-                    child: Text(role, style: TextStyle(
-                      color: role == 'Main' ? V2Theme.primaryColor : Colors.grey.shade500,
-                      fontSize: 10, fontWeight: FontWeight.w600)),
-                  ),
-                  if (jpVA.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Row(children: [
-                      Icon(Icons.mic, color: Colors.grey.shade600, size: 12),
-                      const SizedBox(width: 4),
-                      Expanded(child: Text(
-                        jpVA[0]['person']?['name'] ?? '',
-                        style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
-                        maxLines: 1, overflow: TextOverflow.ellipsis,
-                      )),
-                    ]),
+                    const SizedBox(height: 3),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: role == 'Main'
+                            ? V2Theme.primaryColor.withValues(alpha: 0.2)
+                            : Colors.grey.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        role,
+                        style: TextStyle(
+                          color: role == 'Main'
+                              ? V2Theme.primaryColor
+                              : Colors.grey.shade500,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (jpVA.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.mic,
+                            color: Colors.grey.shade600,
+                            size: 12,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              jpVA[0]['person']?['name'] ?? '',
+                              style: TextStyle(
+                                color: Colors.grey.shade500,
+                                fontSize: 11,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
-                ],
-              )),
+                ),
+              ),
 
               // VA image
               if (jpVA.isNotEmpty)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: () {
-                    final vaImg = jpVA[0]['person']?['images']?['jpg']?['image_url'] ?? '';
+                    final vaImg =
+                        jpVA[0]['person']?['images']?['jpg']?['image_url'] ??
+                        '';
                     return vaImg.isNotEmpty
-                      ? AppCachedImage(url: vaImg, width: 40, height: 55, fit: BoxFit.cover)
-                      : const SizedBox.shrink();
+                        ? AppCachedImage(
+                            url: vaImg,
+                            width: 40,
+                            height: 55,
+                            fit: BoxFit.cover,
+                          )
+                        : const SizedBox.shrink();
                   }(),
                 ),
             ],
@@ -358,6 +420,3 @@ class _CharacterTile extends StatelessWidget {
     );
   }
 }
-
-
-

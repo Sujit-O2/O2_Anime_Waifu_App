@@ -41,8 +41,8 @@ class WeatherService {
     final effectiveCity = cityParam?.trim().isNotEmpty == true
         ? cityParam!
         : _cityOverride.trim().isNotEmpty
-            ? _cityOverride
-            : '';
+        ? _cityOverride
+        : '';
 
     // Try GPS first
     Position? position;
@@ -69,8 +69,9 @@ class WeatherService {
 
     // Fall back to wttr.in (free, no key needed)
     if (position != null) {
-      final wttrByCoords =
-          await _fetchWttr('${position.latitude},${position.longitude}');
+      final wttrByCoords = await _fetchWttr(
+        '${position.latitude},${position.longitude}',
+      );
       if (wttrByCoords != null) return wttrByCoords;
     }
 
@@ -100,8 +101,10 @@ class WeatherService {
     if (permission == LocationPermission.deniedForever) {
       _locationPermanentlyDenied = true;
       if (kDebugMode) {
-        AppLogger.debug('Auto',
-            'WeatherService location permanently denied — will not re-request');
+        AppLogger.debug(
+          'Auto',
+          'WeatherService location permanently denied — will not re-request',
+        );
       }
       return null;
     }
@@ -110,8 +113,10 @@ class WeatherService {
       if (permission == LocationPermission.deniedForever) {
         _locationPermanentlyDenied = true;
         if (kDebugMode) {
-          AppLogger.debug('Auto',
-              'WeatherService location permanently denied — will not re-request');
+          AppLogger.debug(
+            'Auto',
+            'WeatherService location permanently denied — will not re-request',
+          );
         }
         return null;
       }
@@ -134,12 +139,15 @@ class WeatherService {
       final uri = Uri.parse(
         '$_baseUrl?lat=$lat&lon=$lon&appid=$_apiKey&units=$units&lang=en',
       );
-      final res = await secureHttpClient.get(uri).timeout(const Duration(seconds: 10));
+      final res = await secureHttpClient
+          .get(uri)
+          .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         return _parseOpenWeather(jsonDecode(res.body) as Map<String, dynamic>);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'WeatherService coord fetch error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'WeatherService coord fetch error: $e');
     }
     return null;
   }
@@ -150,12 +158,15 @@ class WeatherService {
       final uri = Uri.parse(
         '$_baseUrl?q=${Uri.encodeQueryComponent(city)}&appid=$_apiKey&units=$units&lang=en',
       );
-      final res = await secureHttpClient.get(uri).timeout(const Duration(seconds: 10));
+      final res = await secureHttpClient
+          .get(uri)
+          .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         return _parseOpenWeather(jsonDecode(res.body) as Map<String, dynamic>);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'WeatherService city fetch error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'WeatherService city fetch error: $e');
     }
     return null;
   }
@@ -166,15 +177,15 @@ class WeatherService {
       final encodedLoc = location.isEmpty ? '' : Uri.encodeFull(location);
       final loc = location.isEmpty ? '/' : '/$encodedLoc';
       final uri = Uri.parse('$_wttrBaseUrl$loc$unitParam');
-      final res = await secureHttpClient.get(
-        uri,
-        headers: const {'User-Agent': 'O2Waifu/1.0'},
-      ).timeout(const Duration(seconds: 10));
+      final res = await secureHttpClient
+          .get(uri, headers: const {'User-Agent': 'O2Waifu/1.0'})
+          .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         return _parseWttr(jsonDecode(res.body) as Map<String, dynamic>);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'WeatherService wttr fetch error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'WeatherService wttr fetch error: $e');
     }
     return null;
   }
@@ -197,12 +208,14 @@ class WeatherService {
   }
 
   /// Fetches structured 3-day forecast from wttr.in
-  static Future<List<Map<String, dynamic>>> getForecast([String? cityParam]) async {
+  static Future<List<Map<String, dynamic>>> getForecast([
+    String? cityParam,
+  ]) async {
     final effectiveCity = cityParam?.trim().isNotEmpty == true
         ? cityParam!
         : _cityOverride.trim().isNotEmpty
-            ? _cityOverride
-            : '';
+        ? _cityOverride
+        : '';
 
     String location = effectiveCity;
     if (location.isEmpty) {
@@ -211,25 +224,38 @@ class WeatherService {
         if (pos != null) {
           location = '${pos.latitude},${pos.longitude}';
         }
-      } catch (e, st) { AppLogger.warn('WeatherService', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('WeatherService', 'Caught: $e', e, st);
+      }
     }
 
     try {
       final encodedLoc = location.isEmpty ? '' : Uri.encodeFull(location);
       final loc = location.isEmpty ? '/' : '/$encodedLoc';
       final uri = Uri.parse('$_wttrBaseUrl$loc?format=j1');
-      final res = await secureHttpClient.get(
-        uri,
-        headers: const {'User-Agent': 'O2Waifu/1.0'},
-      ).timeout(const Duration(seconds: 10));
+      final res = await secureHttpClient
+          .get(uri, headers: const {'User-Agent': 'O2Waifu/1.0'})
+          .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         final forecast = (data['weather'] as List?) ?? [];
         return forecast.take(5).map<Map<String, dynamic>>((day) {
           final hourly = (day['hourly'] as List?) ?? [];
-          final midDay = hourly.length > 3 ? hourly[3] : (hourly.isNotEmpty ? hourly.last : null) as Map<String, dynamic>? ?? {};
-          final weatherCode = ((midDay['weatherCode'] as List?)?.first as Map<String, dynamic>?)?['value']?.toString() ?? '';
-          final desc = ((midDay['weatherDesc'] as List?)?.first as Map<String, dynamic>?)?['value']?.toString() ?? 'Clear';
+          final midDay = hourly.length > 3
+              ? hourly[3]
+              : (hourly.isNotEmpty ? hourly.last : null)
+                        as Map<String, dynamic>? ??
+                    {};
+          final weatherCode =
+              ((midDay['weatherCode'] as List?)?.first
+                      as Map<String, dynamic>?)?['value']
+                  ?.toString() ??
+              '';
+          final desc =
+              ((midDay['weatherDesc'] as List?)?.first
+                      as Map<String, dynamic>?)?['value']
+                  ?.toString() ??
+              'Clear';
           final maxTemp = day['maxtempC']?.toString() ?? '25';
           final minTemp = day['mintempC']?.toString() ?? '15';
           final dateStr = day['date']?.toString() ?? '';
@@ -243,20 +269,33 @@ class WeatherService {
         }).toList();
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'WeatherService forecast error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'WeatherService forecast error: $e');
     }
     return [];
   }
 
   static String _wttrEmoji(String code, String desc) {
     final c = code.isEmpty ? desc.toLowerCase() : code;
-    if (c.contains('113') || c.contains('sunny') || c.contains('clear')) return '☀️';
+    if (c.contains('113') || c.contains('sunny') || c.contains('clear'))
+      return '☀️';
     if (c.contains('116') || c.contains('partly')) return '⛅';
-    if (c.contains('119') || c.contains('cloudy') || c.contains('overcast')) return '☁️';
-    if (c.contains('185') || c.contains('296') || c.contains('rain') || c.contains('drizzle')) return '🌧️';
-    if (c.contains('200') || c.contains('thunder') || c.contains('storm')) return '⛈️';
-    if (c.contains('179') || c.contains('snow') || c.contains('sleet')) return '🌨️';
-    if (c.contains('143') || c.contains('fog') || c.contains('mist') || c.contains('haze')) return '🌫️';
+    if (c.contains('119') || c.contains('cloudy') || c.contains('overcast'))
+      return '☁️';
+    if (c.contains('185') ||
+        c.contains('296') ||
+        c.contains('rain') ||
+        c.contains('drizzle'))
+      return '🌧️';
+    if (c.contains('200') || c.contains('thunder') || c.contains('storm'))
+      return '⛈️';
+    if (c.contains('179') || c.contains('snow') || c.contains('sleet'))
+      return '🌨️';
+    if (c.contains('143') ||
+        c.contains('fog') ||
+        c.contains('mist') ||
+        c.contains('haze'))
+      return '🌫️';
     return '☀️';
   }
 
@@ -268,12 +307,14 @@ class WeatherService {
         : const {};
     final nearestArea =
         (data['nearest_area'] as List?)?.first as Map<String, dynamic>? ??
-            const {};
-    final areaName = ((nearestArea['areaName'] as List?)?.first
+        const {};
+    final areaName =
+        ((nearestArea['areaName'] as List?)?.first
                 as Map<String, dynamic>?)?['value']
             ?.toString() ??
         'Your Location';
-    final weather = ((current['weatherDesc'] as List?)?.first
+    final weather =
+        ((current['weatherDesc'] as List?)?.first
                 as Map<String, dynamic>?)?['value']
             ?.toString() ??
         'unknown';
@@ -291,5 +332,3 @@ class WeatherService {
     return '$areaName: $weather, $temp °$unit (feels $feels °$unit), humidity $humidity%, wind $wind $windUnit.';
   }
 }
-
-

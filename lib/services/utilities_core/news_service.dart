@@ -20,25 +20,31 @@ class NewsService {
   }) async {
     try {
       final uri = Uri.parse(
-          'https://saurav.tech/NewsAPI/top-headlines/category/general/us.json');
-      final response = await secureHttpClient.get(uri).timeout(const Duration(seconds: 10));
+        'https://saurav.tech/NewsAPI/top-headlines/category/general/us.json',
+      );
+      final response = await secureHttpClient
+          .get(uri)
+          .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final articles = (data['articles'] as List?) ?? const [];
         return articles
             .take(limit)
-            .map<Map<String, dynamic>>((a) => {
-                  'title': (a['title'] ?? '').toString(),
-                  'source': (a['source']?['name'] ?? 'News').toString(),
-                  'url': (a['url'] ?? '').toString(),
-                  'publishedAt': (a['publishedAt'] ?? '').toString(),
-                })
+            .map<Map<String, dynamic>>(
+              (a) => {
+                'title': (a['title'] ?? '').toString(),
+                'source': (a['source']?['name'] ?? 'News').toString(),
+                'url': (a['url'] ?? '').toString(),
+                'publishedAt': (a['publishedAt'] ?? '').toString(),
+              },
+            )
             .where((m) => (m['title'] as String).isNotEmpty)
             .toList();
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[NewsService] getTopHeadlinesData failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[NewsService] getTopHeadlinesData failed: $e');
     }
     return [];
   }
@@ -47,8 +53,11 @@ class NewsService {
   static Future<String?> getTopHeadlines() async {
     try {
       final uri = Uri.parse(
-          'https://saurav.tech/NewsAPI/top-headlines/category/general/us.json');
-      final response = await secureHttpClient.get(uri).timeout(const Duration(seconds: 10));
+        'https://saurav.tech/NewsAPI/top-headlines/category/general/us.json',
+      );
+      final response = await secureHttpClient
+          .get(uri)
+          .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -57,19 +66,21 @@ class NewsService {
         if (articles.isEmpty) return null;
 
         // Take top 5 news articles
-        final top5 = articles.take(5).map((a) {
-          final title = a['title'] ?? 'No title';
-          final source = a['source']?['name'] ?? 'Unknown';
-          return '• $title ($source)';
-        }).join('\n');
+        final top5 = articles
+            .take(5)
+            .map((a) {
+              final title = a['title'] ?? 'No title';
+              final source = a['source']?['name'] ?? 'Unknown';
+              return '• $title ($source)';
+            })
+            .join('\n');
 
         return top5;
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[NewsService] getTopHeadlines failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[NewsService] getTopHeadlines failed: $e');
     }
     return _fallbackHeadlines.join('\n');
   }
 }
-
-

@@ -1,7 +1,6 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 
-
 enum ActivityType { chat, photo, mood, task, location, event, note }
 
 class TimelineActivity {
@@ -22,15 +21,16 @@ class TimelineActivity {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'type': type.name,
-        'title': title,
-        'description': description,
-        'timestamp': timestamp.toIso8601String(),
-        'metadata': metadata,
-      };
+    'id': id,
+    'type': type.name,
+    'title': title,
+    'description': description,
+    'timestamp': timestamp.toIso8601String(),
+    'metadata': metadata,
+  };
 
-  factory TimelineActivity.fromJson(Map<String, dynamic> json) => TimelineActivity(
+  factory TimelineActivity.fromJson(Map<String, dynamic> json) =>
+      TimelineActivity(
         id: json['id'],
         type: ActivityType.values.firstWhere((e) => e.name == json['type']),
         title: json['title'],
@@ -60,7 +60,10 @@ class LifeTimelineService {
 
   static const _storageKey = 'timeline_activities';
 
-  Future<List<TimelineActivity>> getActivities({int? limit, DateTime? date}) async {
+  Future<List<TimelineActivity>> getActivities({
+    int? limit,
+    DateTime? date,
+  }) async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString(_storageKey);
     if (raw == null) return [];
@@ -71,10 +74,12 @@ class LifeTimelineService {
 
     if (date != null) {
       activities = activities
-          .where((a) =>
-              a.timestamp.year == date.year &&
-              a.timestamp.month == date.month &&
-              a.timestamp.day == date.day)
+          .where(
+            (a) =>
+                a.timestamp.year == date.year &&
+                a.timestamp.month == date.month &&
+                a.timestamp.day == date.day,
+          )
           .toList();
     }
 

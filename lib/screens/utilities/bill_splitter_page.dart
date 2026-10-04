@@ -13,7 +13,6 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 class BillSplitterPage extends StatefulWidget {
   const BillSplitterPage({super.key});
 
@@ -53,8 +52,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('bill_splitter'));
+    unawaited(AppDB.instance.recordUsage('bill_splitter'));
     _load();
   }
 
@@ -89,7 +87,8 @@ AppDB.instance.recordUsage('bill_splitter'));
         }
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[BillSplitter] _load failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[BillSplitter] _load failed: $e');
     }
 
     if (!mounted) {
@@ -147,15 +146,11 @@ AppDB.instance.recordUsage('bill_splitter'));
     HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _people.removeAt(index));
     _save();
-    showUndoSnackbar(
-      context,
-      '$removed removed from this split.',
-      () {
-        final restoreIndex = index > _people.length ? _people.length : index;
-        setState(() => _people.insert(restoreIndex, removed));
-        _save();
-      },
-    );
+    showUndoSnackbar(context, '$removed removed from this split.', () {
+      final restoreIndex = index > _people.length ? _people.length : index;
+      setState(() => _people.insert(restoreIndex, removed));
+      _save();
+    });
   }
 
   void _shareResult() {
@@ -254,7 +249,10 @@ AppDB.instance.recordUsage('bill_splitter'));
                                 ..add('You');
                             });
                             _save();
-                            showSuccessSnackbar(context, 'Bill reset to fresh start.');
+                            showSuccessSnackbar(
+                              context,
+                              'Bill reset to fresh start.',
+                            );
                           },
                           icon: Icon(
                             Icons.restart_alt_rounded,
@@ -265,7 +263,9 @@ AppDB.instance.recordUsage('bill_splitter'));
                       FilledButton.icon(
                         onPressed: _total > 0 ? _shareResult : null,
                         style: FilledButton.styleFrom(
-                          backgroundColor: Colors.amberAccent.withValues(alpha: 0.2),
+                          backgroundColor: Colors.amberAccent.withValues(
+                            alpha: 0.2,
+                          ),
                           foregroundColor: Colors.amberAccent,
                         ),
                         icon: const Icon(Icons.share_rounded, size: 16),
@@ -370,8 +370,8 @@ AppDB.instance.recordUsage('bill_splitter'));
                       color: Colors.amberAccent,
                     ),
                   ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                  const SizedBox(width: 8),
+                  Expanded(
                     child: StatCard(
                       title: 'Tip',
                       value: '${_tipPct.round()}%',
@@ -391,8 +391,8 @@ AppDB.instance.recordUsage('bill_splitter'));
                       color: V2Theme.secondaryColor,
                     ),
                   ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                  const SizedBox(width: 8),
+                  Expanded(
                     child: StatCard(
                       title: 'People',
                       value: '${_people.length}',
@@ -495,12 +495,14 @@ AppDB.instance.recordUsage('bill_splitter'));
                         return ChoiceChip(
                           label: Text('${value.round()}%'),
                           selected: selected,
-                          selectedColor:
-                              Colors.amberAccent.withValues(alpha: 0.22),
+                          selectedColor: Colors.amberAccent.withValues(
+                            alpha: 0.22,
+                          ),
                           backgroundColor: Colors.white.withValues(alpha: 0.05),
                           labelStyle: GoogleFonts.outfit(
-                            color:
-                                selected ? Colors.amberAccent : Colors.white.withValues(alpha: 0.7),
+                            color: selected
+                                ? Colors.amberAccent
+                                : Colors.white.withValues(alpha: 0.7),
                             fontWeight: FontWeight.w700,
                           ),
                           onSelected: (_) {
@@ -589,8 +591,9 @@ AppDB.instance.recordUsage('bill_splitter'));
                         FilledButton(
                           onPressed: _addPerson,
                           style: FilledButton.styleFrom(
-                            backgroundColor:
-                                Colors.amberAccent.withValues(alpha: 0.2),
+                            backgroundColor: Colors.amberAccent.withValues(
+                              alpha: 0.2,
+                            ),
                             foregroundColor: Colors.amberAccent,
                           ),
                           child: const Icon(Icons.person_add_rounded),
@@ -603,32 +606,64 @@ AppDB.instance.recordUsage('bill_splitter'));
                       spacing: 6,
                       runSpacing: 6,
                       children: ['Partner', 'Friend', 'Roommate', 'Family']
-                          .where((name) => !_people.any(
-                              (p) => p.toLowerCase() == name.toLowerCase()))
-                          .map((name) => GestureDetector(
-                                onTap: () {
-                                  HapticGate.run(HapticFeedback.lightImpact);
-                                  setState(() => _people.add(name));
-                                  _save();
-                                  showSuccessSnackbar(context, '$name joined the split.');
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: Colors.amberAccent.withValues(alpha: 0.08),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: Colors.amberAccent.withValues(alpha: 0.2)),
+                          .where(
+                            (name) => !_people.any(
+                              (p) => p.toLowerCase() == name.toLowerCase(),
+                            ),
+                          )
+                          .map(
+                            (name) => GestureDetector(
+                              onTap: () {
+                                HapticGate.run(HapticFeedback.lightImpact);
+                                setState(() => _people.add(name));
+                                _save();
+                                showSuccessSnackbar(
+                                  context,
+                                  '$name joined the split.',
+                                );
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.amberAccent.withValues(
+                                    alpha: 0.08,
                                   ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(Icons.add_rounded, size: 13, color: Colors.amberAccent.withValues(alpha: 0.7)),
-                                      const SizedBox(width: 4),
-                                      Text(name, style: GoogleFonts.outfit(color: Colors.amberAccent.withValues(alpha: 0.7), fontSize: 11, fontWeight: FontWeight.w600)),
-                                    ],
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: Colors.amberAccent.withValues(
+                                      alpha: 0.2,
+                                    ),
                                   ),
                                 ),
-                              ))
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.add_rounded,
+                                      size: 13,
+                                      color: Colors.amberAccent.withValues(
+                                        alpha: 0.7,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      name,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.amberAccent.withValues(
+                                          alpha: 0.7,
+                                        ),
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          )
                           .toList(),
                     ),
                     const SizedBox(height: 12),
@@ -654,7 +689,9 @@ AppDB.instance.recordUsage('bill_splitter'));
                               width: 38,
                               height: 38,
                               decoration: BoxDecoration(
-                                color: Colors.amberAccent.withValues(alpha: 0.15),
+                                color: Colors.amberAccent.withValues(
+                                  alpha: 0.15,
+                                ),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: const Icon(
@@ -680,7 +717,9 @@ AppDB.instance.recordUsage('bill_splitter'));
                                         ? 'Owes ${_currency(_perPerson)}'
                                         : 'Waiting for the bill total',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.54),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -726,7 +765,9 @@ AppDB.instance.recordUsage('bill_splitter'));
                 GlassCard(
                   margin: EdgeInsets.zero,
                   glow: true,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _summaryRow(
                         'Subtotal',
@@ -783,7 +824,9 @@ AppDB.instance.recordUsage('bill_splitter'));
                             Text(
                               ' / person',
                               style: GoogleFonts.outfit(
-                                color: Colors.amberAccent.withValues(alpha: 0.6),
+                                color: Colors.amberAccent.withValues(
+                                  alpha: 0.6,
+                                ),
                                 fontSize: 13,
                               ),
                             ),
@@ -806,10 +849,7 @@ AppDB.instance.recordUsage('bill_splitter'));
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: GoogleFonts.outfit(color: color, fontSize: 13),
-          ),
+          Text(label, style: GoogleFonts.outfit(color: color, fontSize: 13)),
           Text(
             value,
             style: GoogleFonts.outfit(
@@ -823,6 +863,3 @@ AppDB.instance.recordUsage('bill_splitter'));
     );
   }
 }
-
-
-

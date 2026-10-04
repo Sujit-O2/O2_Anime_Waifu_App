@@ -25,8 +25,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('zero_two_calendar'));
+    unawaited(AppDB.instance.recordUsage('zero_two_calendar'));
     _loadEvents();
   }
 
@@ -43,22 +42,27 @@ AppDB.instance.recordUsage('zero_two_calendar'));
             .toList();
       });
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Calendar] Events load failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[Calendar] Events load failed: $e');
     }
   }
 
   Future<void> _saveEvents() async {
     final prefs = PrefsCache.instance;
     await prefs.setString(
-        'calendar_events', jsonEncode(_events.map((e) => e.toJson()).toList()));
+      'calendar_events',
+      jsonEncode(_events.map((e) => e.toJson()).toList()),
+    );
   }
 
   List<_CalendarEvent> _eventsForDay(DateTime day) {
     return _events
-        .where((e) =>
-            e.date.year == day.year &&
-            e.date.month == day.month &&
-            e.date.day == day.day)
+        .where(
+          (e) =>
+              e.date.year == day.year &&
+              e.date.month == day.month &&
+              e.date.day == day.day,
+        )
         .toList();
   }
 
@@ -71,8 +75,9 @@ AppDB.instance.recordUsage('zero_two_calendar'));
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
-            'Add Event for ${_selectedDay.day}/${_selectedDay.month}/${_selectedDay.year}',
-            style: GoogleFonts.outfit(color: Colors.white, fontSize: 14)),
+          'Add Event for ${_selectedDay.day}/${_selectedDay.month}/${_selectedDay.year}',
+          style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
+        ),
         content: TextField(
           controller: titleCtrl,
           style: const TextStyle(color: Colors.white),
@@ -80,8 +85,9 @@ AppDB.instance.recordUsage('zero_two_calendar'));
             hintText: 'Event title...',
             hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
             enabledBorder: OutlineInputBorder(
-              borderSide:
-                  BorderSide(color: tokens.glowColor.withValues(alpha: 0.4)),
+              borderSide: BorderSide(
+                color: tokens.glowColor.withValues(alpha: 0.4),
+              ),
               borderRadius: BorderRadius.circular(10),
             ),
             focusedBorder: OutlineInputBorder(
@@ -93,19 +99,25 @@ AppDB.instance.recordUsage('zero_two_calendar'));
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel',
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+              ),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: tokens.glowColor),
             onPressed: () async {
               if (titleCtrl.text.trim().isNotEmpty) {
                 setState(() {
-                  _events.add(_CalendarEvent(
-                    date: _selectedDay,
-                    title: titleCtrl.text.trim(),
-                    emoji: '💕',
-                  ));
+                  _events.add(
+                    _CalendarEvent(
+                      date: _selectedDay,
+                      title: titleCtrl.text.trim(),
+                      emoji: '💕',
+                    ),
+                  );
                 });
                 final nav = Navigator.of(context);
                 await _saveEvents();
@@ -122,15 +134,20 @@ AppDB.instance.recordUsage('zero_two_calendar'));
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    final daysInMonth =
-        DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0).day;
+    final daysInMonth = DateTime(
+      _selectedMonth.year,
+      _selectedMonth.month + 1,
+      0,
+    ).day;
     final firstWeekday =
         DateTime(_selectedMonth.year, _selectedMonth.month, 1).weekday % 7;
     final now = DateTime.now();
     final monthEvents = _events
-        .where((e) =>
-            e.date.year == _selectedMonth.year &&
-            e.date.month == _selectedMonth.month)
+        .where(
+          (e) =>
+              e.date.year == _selectedMonth.year &&
+              e.date.month == _selectedMonth.month,
+        )
         .toList();
 
     return Scaffold(
@@ -144,15 +161,20 @@ AppDB.instance.recordUsage('zero_two_calendar'));
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded,
-              color: Colors.white.withValues(alpha: 0.54)),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white.withValues(alpha: 0.54),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('Zero Two Calendar',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-                fontSize: 18)),
+        title: Text(
+          'Zero Two Calendar',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+          ),
+        ),
         actions: [
           // Today button
           TextButton(
@@ -160,203 +182,249 @@ AppDB.instance.recordUsage('zero_two_calendar'));
               _selectedMonth = DateTime(now.year, now.month);
               _selectedDay = now;
             }),
-            child: Text('Today',
-                style: GoogleFonts.outfit(
-                    color: tokens.glowColor, fontWeight: FontWeight.w600)),
+            child: Text(
+              'Today',
+              style: GoogleFonts.outfit(
+                color: tokens.glowColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ],
       ),
-      body: Column(children: [
-        // Month navigation
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(children: [
-            IconButton(
-              icon:
-                  Icon(Icons.chevron_left_rounded, color: Colors.white.withValues(alpha: 0.54)),
-              onPressed: () => setState(() {
-                _selectedMonth =
-                    DateTime(_selectedMonth.year, _selectedMonth.month - 1);
-              }),
-            ),
-            Expanded(
-              child: Text(
-                '${_monthName(_selectedMonth.month)} ${_selectedMonth.year}',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700),
-              ),
-            ),
-            IconButton(
-              icon: Icon(Icons.chevron_right_rounded,
-                  color: Colors.white.withValues(alpha: 0.54)),
-              onPressed: () => setState(() {
-                _selectedMonth =
-                    DateTime(_selectedMonth.year, _selectedMonth.month + 1);
-              }),
-            ),
-          ]),
-        ),
-        // Day of week headers
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children:
-                ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) {
-              return Expanded(
-                child: Center(
-                  child: Text(d,
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600)),
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-        const SizedBox(height: 6),
-        // Calendar grid
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7,
-              childAspectRatio: 1.0,
-            ),
-            itemCount: firstWeekday + daysInMonth,
-            itemBuilder: (_, idx) {
-              if (idx < firstWeekday) return const SizedBox();
-              final day = idx - firstWeekday + 1;
-              final date =
-                  DateTime(_selectedMonth.year, _selectedMonth.month, day);
-              final isToday = date.year == now.year &&
-                  date.month == now.month &&
-                  date.day == now.day;
-              final isSelected = date.year == _selectedDay.year &&
-                  date.month == _selectedDay.month &&
-                  date.day == _selectedDay.day;
-              final hasEvents = _eventsForDay(date).isNotEmpty;
-
-              return GestureDetector(
-                onTap: () => setState(() => _selectedDay = date),
-                child: Container(
-                  margin: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isSelected
-                        ? tokens.glowColor
-                        : isToday
-                            ? tokens.glowColor.withValues(alpha: 0.2)
-                            : Colors.transparent,
-                    border: isToday && !isSelected
-                        ? Border.all(
-                            color: tokens.glowColor.withValues(alpha: 0.6))
-                        : null,
+      body: Column(
+        children: [
+          // Month navigation
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: Icon(
+                    Icons.chevron_left_rounded,
+                    color: Colors.white.withValues(alpha: 0.54),
                   ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Text('$day',
+                  onPressed: () => setState(() {
+                    _selectedMonth = DateTime(
+                      _selectedMonth.year,
+                      _selectedMonth.month - 1,
+                    );
+                  }),
+                ),
+                Expanded(
+                  child: Text(
+                    '${_monthName(_selectedMonth.month)} ${_selectedMonth.year}',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  icon: Icon(
+                    Icons.chevron_right_rounded,
+                    color: Colors.white.withValues(alpha: 0.54),
+                  ),
+                  onPressed: () => setState(() {
+                    _selectedMonth = DateTime(
+                      _selectedMonth.year,
+                      _selectedMonth.month + 1,
+                    );
+                  }),
+                ),
+              ],
+            ),
+          ),
+          // Day of week headers
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((
+                d,
+              ) {
+                return Expanded(
+                  child: Center(
+                    child: Text(
+                      d,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: 6),
+          // Calendar grid
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 7,
+                childAspectRatio: 1.0,
+              ),
+              itemCount: firstWeekday + daysInMonth,
+              itemBuilder: (_, idx) {
+                if (idx < firstWeekday) return const SizedBox();
+                final day = idx - firstWeekday + 1;
+                final date = DateTime(
+                  _selectedMonth.year,
+                  _selectedMonth.month,
+                  day,
+                );
+                final isToday =
+                    date.year == now.year &&
+                    date.month == now.month &&
+                    date.day == now.day;
+                final isSelected =
+                    date.year == _selectedDay.year &&
+                    date.month == _selectedDay.month &&
+                    date.day == _selectedDay.day;
+                final hasEvents = _eventsForDay(date).isNotEmpty;
+
+                return GestureDetector(
+                  onTap: () => setState(() => _selectedDay = date),
+                  child: Container(
+                    margin: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isSelected
+                          ? tokens.glowColor
+                          : isToday
+                          ? tokens.glowColor.withValues(alpha: 0.2)
+                          : Colors.transparent,
+                      border: isToday && !isSelected
+                          ? Border.all(
+                              color: tokens.glowColor.withValues(alpha: 0.6),
+                            )
+                          : null,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Text(
+                          '$day',
                           style: GoogleFonts.outfit(
-                            color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7),
+                            color: isSelected
+                                ? Colors.white
+                                : Colors.white.withValues(alpha: 0.7),
                             fontSize: 13,
                             fontWeight: isToday || isSelected
                                 ? FontWeight.w700
                                 : FontWeight.w400,
-                          )),
-                      if (hasEvents)
-                        Positioned(
-                          bottom: 3,
-                          child: Container(
-                            width: 4,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color:
-                                  isSelected ? Colors.white : tokens.glowColor,
-                              shape: BoxShape.circle,
-                            ),
                           ),
                         ),
-                    ],
+                        if (hasEvents)
+                          Positioned(
+                            bottom: 3,
+                            child: Container(
+                              width: 4,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? Colors.white
+                                    : tokens.glowColor,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
-        ),
-        const Divider(color: Colors.white12),
-        // Events for selected day
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(12),
-            children: [
-              Text(
-                '${_selectedDay.day} ${_monthName(_selectedDay.month)} ${_selectedDay.year}',
-                style: GoogleFonts.outfit(
+          const Divider(color: Colors.white12),
+          // Events for selected day
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(12),
+              children: [
+                Text(
+                  '${_selectedDay.day} ${_monthName(_selectedDay.month)} ${_selectedDay.year}',
+                  style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 15,
-                    fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 8),
-              ..._eventsForDay(_selectedDay).map((e) => _EventTile(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ..._eventsForDay(_selectedDay).map(
+                  (e) => _EventTile(
                     event: e,
                     onDelete: () async {
                       if (!mounted) return;
                       setState(() => _events.remove(e));
                       await _saveEvents();
                     },
-                  )),
-              if (_eventsForDay(_selectedDay).isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 20),
-                  child: Text('No events — tap + to add one 💕',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
-                      textAlign: TextAlign.center),
+                  ),
                 ),
-              if (monthEvents.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                Text('This Month (${monthEvents.length})',
+                if (_eventsForDay(_selectedDay).isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 20),
+                    child: Text(
+                      'No events — tap + to add one 💕',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 13,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                if (monthEvents.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  Text(
+                    'This Month (${monthEvents.length})',
                     style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.54),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600)),
-                const SizedBox(height: 8),
-                ...monthEvents.map((e) => Padding(
+                      color: Colors.white.withValues(alpha: 0.54),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...monthEvents.map(
+                    (e) => Padding(
                       padding: const EdgeInsets.only(bottom: 6),
                       child: Text(
                         '${e.emoji} ${e.date.day}/${e.date.month} — ${e.title}',
                         style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.60), fontSize: 12),
+                          color: Colors.white.withValues(alpha: 0.60),
+                          fontSize: 12,
+                        ),
                       ),
-                    )),
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 
   String _monthName(int month) => [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec'
-      ][month - 1];
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ][month - 1];
 }
 
 class _EventTile extends StatelessWidget {
@@ -375,21 +443,28 @@ class _EventTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: tokens.glowColor.withValues(alpha: 0.25)),
       ),
-      child: Row(children: [
-        Text(event.emoji, style: const TextStyle(fontSize: 20)),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(event.title,
-              style: GoogleFonts.outfit(color: Colors.white, fontSize: 13)),
-        ),
-        IconButton(
-          icon: Icon(Icons.delete_outline_rounded,
-              color: Colors.white.withValues(alpha: 0.30), size: 18),
-          onPressed: onDelete,
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
-        ),
-      ]),
+      child: Row(
+        children: [
+          Text(event.emoji, style: const TextStyle(fontSize: 20)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              event.title,
+              style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
+            ),
+          ),
+          IconButton(
+            icon: Icon(
+              Icons.delete_outline_rounded,
+              color: Colors.white.withValues(alpha: 0.30),
+              size: 18,
+            ),
+            onPressed: onDelete,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -399,18 +474,21 @@ class _CalendarEvent {
   final String title;
   final String emoji;
 
-  const _CalendarEvent(
-      {required this.date, required this.title, required this.emoji});
+  const _CalendarEvent({
+    required this.date,
+    required this.title,
+    required this.emoji,
+  });
 
   Map<String, dynamic> toJson() => {
-        'date': date.toIso8601String(),
-        'title': title,
-        'emoji': emoji,
-      };
+    'date': date.toIso8601String(),
+    'title': title,
+    'emoji': emoji,
+  };
 
   factory _CalendarEvent.fromJson(Map<String, dynamic> j) => _CalendarEvent(
-        date: DateTime.parse(j['date']?.toString() ?? ''),
-        title: j['title']?.toString() ?? '',
-        emoji: j['emoji'] as String? ?? '💕',
-      );
+    date: DateTime.parse(j['date']?.toString() ?? ''),
+    title: j['title']?.toString() ?? '',
+    emoji: j['emoji'] as String? ?? '💕',
+  );
 }

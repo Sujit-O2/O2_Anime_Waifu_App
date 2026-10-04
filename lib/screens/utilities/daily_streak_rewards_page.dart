@@ -7,7 +7,6 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 class DailyStreakRewardsPage extends StatefulWidget {
   const DailyStreakRewardsPage({super.key});
   @override
@@ -35,7 +34,10 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
   @override
   void initState() {
     super.initState();
-    _streakPulseCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat(reverse: true);
+    _streakPulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
     _loadData();
   }
 
@@ -122,13 +124,17 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _buildStreakCard(tokens, theme),
                       const SizedBox(height: 16),
@@ -155,7 +161,11 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Container(
@@ -164,10 +174,21 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
               borderRadius: BorderRadius.circular(10),
               color: theme.colorScheme.primary.withValues(alpha: 0.12),
             ),
-            child: Icon(Icons.local_fire_department, color: theme.colorScheme.primary, size: 20),
+            child: Icon(
+              Icons.local_fire_department,
+              color: theme.colorScheme.primary,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 10),
-          Text('Daily Streak', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            'Daily Streak',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );
@@ -178,8 +199,12 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
       animation: _streakPulseCtrl,
       builder: (_, _) => GlassCard(
         glow: true,
-        glowColor: _currentStreak > 0 ? const Color(0xFFFF6D00) : theme.colorScheme.primary,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+        glowColor: _currentStreak > 0
+            ? const Color(0xFFFF6D00)
+            : theme.colorScheme.primary,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             TweenAnimationBuilder<int>(
               tween: Tween(begin: 0, end: _currentStreak),
@@ -194,7 +219,10 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
                 ),
               ),
             ),
-            Text('Day Streak', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14)),
+            Text(
+              'Day Streak',
+              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14),
+            ),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -223,8 +251,18 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
   Widget _statItem(String label, String value, AppDesignTokens tokens) {
     return Column(
       children: [
-        Text(value, style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
-        Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+        Text(
+          value,
+          style: GoogleFonts.outfit(
+            color: tokens.onSurface,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        Text(
+          label,
+          style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11),
+        ),
       ],
     );
   }
@@ -237,26 +275,56 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
         children: List.generate(7, (i) {
           final done = _weekCheckins[i];
           final today = DateTime.now().weekday - 1 == i;
-          return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(days[i], style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+              Text(
+                days[i],
+                style: GoogleFonts.outfit(
+                  color: tokens.textMuted,
+                  fontSize: 11,
+                ),
+              ),
               const SizedBox(height: 4),
               AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
-                width: 32, height: 32,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: done ? const Color(0xFF4CAF50) : today ? theme.colorScheme.primary.withValues(alpha: 0.2) : tokens.panelMuted,
+                  color: done
+                      ? const Color(0xFF4CAF50)
+                      : today
+                      ? theme.colorScheme.primary.withValues(alpha: 0.2)
+                      : tokens.panelMuted,
                   border: Border.all(
-                    color: done ? const Color(0xFF4CAF50) : today ? theme.colorScheme.primary : tokens.outline,
+                    color: done
+                        ? const Color(0xFF4CAF50)
+                        : today
+                        ? theme.colorScheme.primary
+                        : tokens.outline,
                   ),
-                  boxShadow: done ? [BoxShadow(color: const Color(0xFF4CAF50).withValues(alpha: 0.3), blurRadius: 6)] : null,
+                  boxShadow: done
+                      ? [
+                          BoxShadow(
+                            color: const Color(
+                              0xFF4CAF50,
+                            ).withValues(alpha: 0.3),
+                            blurRadius: 6,
+                          ),
+                        ]
+                      : null,
                 ),
                 child: done
                     ? const Icon(Icons.check, color: Colors.white, size: 16)
                     : today
-                        ? Icon(Icons.circle, color: theme.colorScheme.primary, size: 8)
-                        : null,
+                    ? Icon(
+                        Icons.circle,
+                        color: theme.colorScheme.primary,
+                        size: 8,
+                      )
+                    : null,
               ),
             ],
           );
@@ -278,7 +346,14 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Rewards', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+        Text(
+          'Rewards',
+          style: GoogleFonts.outfit(
+            color: tokens.textMuted,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 8),
         ..._rewards.map((r) {
           final unlocked = _currentStreak >= (r['days'] as int);
@@ -290,17 +365,35 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
             glowColor: rewardColor,
             child: Row(
               children: [
-                Text(r['emoji'] as String, style: TextStyle(fontSize: 28, color: unlocked ? null : Colors.white.withValues(alpha: 0.30))),
+                Text(
+                  r['emoji'] as String,
+                  style: TextStyle(
+                    fontSize: 28,
+                    color: unlocked
+                        ? null
+                        : Colors.white.withValues(alpha: 0.30),
+                  ),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(r['title'] as String, style: GoogleFonts.outfit(
-                        color: unlocked ? tokens.onSurface : tokens.textMuted,
-                        fontWeight: FontWeight.w700, fontSize: 14,
-                      )),
-                      Text('${r['days']} day streak', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+                      Text(
+                        r['title'] as String,
+                        style: GoogleFonts.outfit(
+                          color: unlocked ? tokens.onSurface : tokens.textMuted,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                      Text(
+                        '${r['days']} day streak',
+                        style: GoogleFonts.outfit(
+                          color: tokens.textMuted,
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),

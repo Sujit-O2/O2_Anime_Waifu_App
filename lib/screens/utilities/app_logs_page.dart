@@ -42,8 +42,7 @@ class _AppLogsPageState extends State<AppLogsPage> {
     super.initState();
     _scrollController.addListener(_onScroll);
 
-    _streamSub = // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.stream.listen((entry) {
+    _streamSub = AppLog.instance.stream.listen((entry) {
       if (!mounted) return;
 
       if (_isLiveStreamingPaused) {
@@ -61,19 +60,21 @@ AppLog.instance.stream.listen((entry) {
 
       setState(() {});
 
-      if (_autoScroll && !_isUserScrolledUp && _currentTab == 0 && matches && !_newestFirst) {
+      if (_autoScroll &&
+          !_isUserScrolledUp &&
+          _currentTab == 0 &&
+          matches &&
+          !_newestFirst) {
         _scrollToBottom();
       }
     });
 
-    _rotationSub = // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.rotationStream.listen((_) {
+    _rotationSub = AppLog.instance.rotationStream.listen((_) {
       if (mounted) setState(() {});
     });
 
     // Initial scroll to bottom after initial build
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_autoScroll && !_newestFirst) {
         _scrollToBottom(force: true, animated: false);
       }
@@ -132,8 +133,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
 
   void _scrollToBottom({bool force = false, bool animated = true}) {
     if (!_autoScroll && !force) return;
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
       if (!_scrollController.position.hasContentDimensions) return;
 
@@ -169,10 +169,8 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
 
   List<LogEntry> _getVisibleLogs() {
     final rawList = _currentTab == 0
-        ? // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.live
-        : // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.previous;
+        ?AppLog.instance.live
+        : AppLog.instance.previous;
 
     final filtered = rawList.where(_matchesFilter).toList();
 
@@ -209,9 +207,9 @@ AppLog.instance.previous;
   }
 
   int _countForLevel(LogLevel level) {
-    final list = _currentTab == 0 ? // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.live : // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.previous;
+    final list = _currentTab == 0
+        ?AppLog.instance.live
+        : AppLog.instance.previous;
     return list.where((e) => e.level == level).length;
   }
 
@@ -243,7 +241,10 @@ AppLog.instance.previous;
     HapticGate.run(HapticFeedback.mediumImpact);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Copied ${logs.length} logs to clipboard', style: GoogleFonts.outfit()),
+        content: Text(
+          'Copied ${logs.length} logs to clipboard',
+          style: GoogleFonts.outfit(),
+        ),
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
       ),
@@ -254,7 +255,12 @@ AppLog.instance.previous;
     final logs = _getVisibleLogs();
     if (logs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No visible logs to share', style: GoogleFonts.outfit())),
+        SnackBar(
+          content: Text(
+            'No visible logs to share',
+            style: GoogleFonts.outfit(),
+          ),
+        ),
       );
       return;
     }
@@ -301,11 +307,16 @@ AppLog.instance.previous;
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: _levelBg(entry.level),
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: color.withValues(alpha: 0.4)),
+                          border: Border.all(
+                            color: color.withValues(alpha: 0.4),
+                          ),
                         ),
                         child: Text(
                           entry.levelLabel,
@@ -318,7 +329,10 @@ AppLog.instance.previous;
                       ),
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFF21262D),
                           borderRadius: BorderRadius.circular(6),
@@ -386,21 +400,27 @@ AppLog.instance.previous;
                             foregroundColor: Colors.white,
                             side: const BorderSide(color: Color(0xFF30363D)),
                             padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
                           onPressed: () {
-                            Clipboard.setData(ClipboardData(text: entry.message));
+                            Clipboard.setData(
+                              ClipboardData(text: entry.message),
+                            );
                             Navigator.pop(ctx);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Message text copied', style: GoogleFonts.outfit()),
+                                content: Text(
+                                  'Message text copied',
+                                  style: GoogleFonts.outfit(),
+                                ),
                                 duration: const Duration(seconds: 1),
                               ),
                             );
                           },
                           icon: const Icon(Icons.copy_rounded, size: 16),
-                          label: const // TODO(i18n):
- Text('Copy Text'),
+                          label: const Text('Copy Text'),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -409,7 +429,9 @@ AppLog.instance.previous;
                           style: FilledButton.styleFrom(
                             backgroundColor: const Color(0xFF238636),
                             padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
                           onPressed: () {
                             Navigator.pop(ctx);
@@ -418,7 +440,10 @@ AppLog.instance.previous;
                             });
                           },
                           icon: const Icon(Icons.filter_alt_rounded, size: 16),
-                          label: Text('Filter Tag: ${entry.tag}', overflow: TextOverflow.ellipsis),
+                          label: Text(
+                            'Filter Tag: ${entry.tag}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
                     ],
@@ -435,8 +460,7 @@ AppLog.instance.previous;
   @override
   Widget build(BuildContext context) {
     final logs = _getVisibleLogs();
-    final availableTags = // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.availableTags;
+    final availableTags = AppLog.instance.availableTags;
 
     return Scaffold(
       backgroundColor: const Color(0xFF0D1117), // Obsidian terminal dark
@@ -444,7 +468,11 @@ AppLog.instance.availableTags;
         backgroundColor: const Color(0xFF161B22),
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white,
+            size: 18,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Row(
@@ -454,11 +482,16 @@ AppLog.instance.availableTags;
               height: 9,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: _isLiveStreamingPaused ? Colors.amberAccent : const Color(0xFF39D353),
+                color: _isLiveStreamingPaused
+                    ? Colors.amberAccent
+                    : const Color(0xFF39D353),
                 boxShadow: [
                   BoxShadow(
-                    color: (_isLiveStreamingPaused ? Colors.amberAccent : const Color(0xFF39D353))
-                        .withValues(alpha: 0.6),
+                    color:
+                        (_isLiveStreamingPaused
+                                ? Colors.amberAccent
+                                : const Color(0xFF39D353))
+                            .withValues(alpha: 0.6),
                     blurRadius: 6,
                   ),
                 ],
@@ -478,7 +511,9 @@ AppLog.instance.availableTags;
         actions: [
           IconButton(
             icon: Icon(
-              _isSearchVisible ? Icons.search_off_rounded : Icons.search_rounded,
+              _isSearchVisible
+                  ? Icons.search_off_rounded
+                  : Icons.search_rounded,
               color: _isSearchVisible ? Colors.cyanAccent : Colors.white70,
             ),
             tooltip: 'Search logs',
@@ -494,10 +529,16 @@ AppLog.instance.availableTags;
           ),
           IconButton(
             icon: Icon(
-              _isLiveStreamingPaused ? Icons.play_circle_fill_rounded : Icons.pause_circle_outline_rounded,
-              color: _isLiveStreamingPaused ? Colors.amberAccent : Colors.white70,
+              _isLiveStreamingPaused
+                  ? Icons.play_circle_fill_rounded
+                  : Icons.pause_circle_outline_rounded,
+              color: _isLiveStreamingPaused
+                  ? Colors.amberAccent
+                  : Colors.white70,
             ),
-            tooltip: _isLiveStreamingPaused ? 'Resume live stream' : 'Pause live stream',
+            tooltip: _isLiveStreamingPaused
+                ? 'Resume live stream'
+                : 'Pause live stream',
             onPressed: () {
               setState(() {
                 _isLiveStreamingPaused = !_isLiveStreamingPaused;
@@ -510,7 +551,9 @@ AppLog.instance.availableTags;
           ),
           IconButton(
             icon: Icon(
-              _autoScroll ? Icons.vertical_align_bottom_rounded : Icons.pan_tool_alt_rounded,
+              _autoScroll
+                  ? Icons.vertical_align_bottom_rounded
+                  : Icons.pan_tool_alt_rounded,
               color: _autoScroll ? const Color(0xFF58A6FF) : Colors.white38,
             ),
             tooltip: _autoScroll ? 'Auto-scroll ON' : 'Auto-scroll OFF',
@@ -528,7 +571,9 @@ AppLog.instance.availableTags;
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert_rounded, color: Colors.white70),
             color: const Color(0xFF1F242C),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             onSelected: (val) {
               switch (val) {
                 case 'copy_all':
@@ -538,12 +583,14 @@ AppLog.instance.availableTags;
                   _shareVisibleLogs();
                   break;
                 case 'test_logs':
-                  // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.injectTestLogs();
+                  AppLog.instance.injectTestLogs();
                   _scrollToBottom(force: true);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Injected 4 test logs (DEBUG, INFO, WARN, ERROR)', style: GoogleFonts.outfit()),
+                      content: Text(
+                        'Injected 4 test logs (DEBUG, INFO, WARN, ERROR)',
+                        style: GoogleFonts.outfit(),
+                      ),
                       duration: const Duration(seconds: 1),
                     ),
                   );
@@ -555,13 +602,11 @@ AppLog.instance.injectTestLogs();
                   });
                   break;
                 case 'clear_live':
-                  // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.clearLive();
+                  AppLog.instance.clearLive();
                   setState(() {});
                   break;
                 case 'clear_all':
-                  // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.clearAll();
+                  AppLog.instance.clearAll();
                   setState(() {});
                   break;
               }
@@ -571,9 +616,16 @@ AppLog.instance.clearAll();
                 value: 'copy_all',
                 child: Row(
                   children: [
-                    const Icon(Icons.copy_all_rounded, color: Colors.white70, size: 18),
+                    const Icon(
+                      Icons.copy_all_rounded,
+                      color: Colors.white70,
+                      size: 18,
+                    ),
                     const SizedBox(width: 10),
-                    Text('Copy Visible Logs (${logs.length})', style: GoogleFonts.outfit(color: Colors.white)),
+                    Text(
+                      'Copy Visible Logs (${logs.length})',
+                      style: GoogleFonts.outfit(color: Colors.white),
+                    ),
                   ],
                 ),
               ),
@@ -581,9 +633,16 @@ AppLog.instance.clearAll();
                 value: 'share',
                 child: Row(
                   children: [
-                    const Icon(Icons.share_rounded, color: Colors.white70, size: 18),
+                    const Icon(
+                      Icons.share_rounded,
+                      color: Colors.white70,
+                      size: 18,
+                    ),
                     const SizedBox(width: 10),
-                    Text('Share Visible Logs', style: GoogleFonts.outfit(color: Colors.white)),
+                    Text(
+                      'Share Visible Logs',
+                      style: GoogleFonts.outfit(color: Colors.white),
+                    ),
                   ],
                 ),
               ),
@@ -591,9 +650,16 @@ AppLog.instance.clearAll();
                 value: 'test_logs',
                 child: Row(
                   children: [
-                    const Icon(Icons.science_rounded, color: Colors.cyanAccent, size: 18),
+                    const Icon(
+                      Icons.science_rounded,
+                      color: Colors.cyanAccent,
+                      size: 18,
+                    ),
                     const SizedBox(width: 10),
-                    Text('Inject Test Logs', style: GoogleFonts.outfit(color: Colors.white)),
+                    Text(
+                      'Inject Test Logs',
+                      style: GoogleFonts.outfit(color: Colors.white),
+                    ),
                   ],
                 ),
               ),
@@ -601,9 +667,20 @@ AppLog.instance.clearAll();
                 value: 'sort_order',
                 child: Row(
                   children: [
-                    Icon(_newestFirst ? Icons.arrow_downward_rounded : Icons.arrow_upward_rounded, color: Colors.amberAccent, size: 18),
+                    Icon(
+                      _newestFirst
+                          ? Icons.arrow_downward_rounded
+                          : Icons.arrow_upward_rounded,
+                      color: Colors.amberAccent,
+                      size: 18,
+                    ),
                     const SizedBox(width: 10),
-                    Text(_newestFirst ? 'Order: Newest First' : 'Order: Chronological', style: GoogleFonts.outfit(color: Colors.white)),
+                    Text(
+                      _newestFirst
+                          ? 'Order: Newest First'
+                          : 'Order: Chronological',
+                      style: GoogleFonts.outfit(color: Colors.white),
+                    ),
                   ],
                 ),
               ),
@@ -612,9 +689,16 @@ AppLog.instance.clearAll();
                 value: 'clear_live',
                 child: Row(
                   children: [
-                    const Icon(Icons.delete_sweep_rounded, color: Colors.orangeAccent, size: 18),
+                    const Icon(
+                      Icons.delete_sweep_rounded,
+                      color: Colors.orangeAccent,
+                      size: 18,
+                    ),
                     const SizedBox(width: 10),
-                    Text('Clear Live Buffer', style: GoogleFonts.outfit(color: Colors.white)),
+                    Text(
+                      'Clear Live Buffer',
+                      style: GoogleFonts.outfit(color: Colors.white),
+                    ),
                   ],
                 ),
               ),
@@ -622,9 +706,16 @@ AppLog.instance.clearAll();
                 value: 'clear_all',
                 child: Row(
                   children: [
-                    const Icon(Icons.delete_forever_rounded, color: Colors.redAccent, size: 18),
+                    const Icon(
+                      Icons.delete_forever_rounded,
+                      color: Colors.redAccent,
+                      size: 18,
+                    ),
                     const SizedBox(width: 10),
-                    Text('Clear All Logs', style: GoogleFonts.outfit(color: Colors.white)),
+                    Text(
+                      'Clear All Logs',
+                      style: GoogleFonts.outfit(color: Colors.white),
+                    ),
                   ],
                 ),
               ),
@@ -646,11 +737,22 @@ AppLog.instance.clearAll();
                     style: const TextStyle(color: Colors.white, fontSize: 13),
                     decoration: InputDecoration(
                       hintText: 'Search message, tag, or level...',
-                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
-                      prefixIcon: const Icon(Icons.search_rounded, color: Colors.white54, size: 18),
+                      hintStyle: const TextStyle(
+                        color: Colors.white38,
+                        fontSize: 13,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
+                        color: Colors.white54,
+                        size: 18,
+                      ),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 16),
+                              icon: const Icon(
+                                Icons.close_rounded,
+                                color: Colors.white54,
+                                size: 16,
+                              ),
                               onPressed: () {
                                 setState(() {
                                   _searchQuery = '';
@@ -685,7 +787,10 @@ AppLog.instance.clearAll();
               // Segmented Buffer Switcher (Live vs Archived)
               Container(
                 color: const Color(0xFF161B22),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -702,20 +807,27 @@ AppLog.instance.clearAll();
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           decoration: BoxDecoration(
-                            color: _currentTab == 0 ? const Color(0xFF21262D) : Colors.transparent,
+                            color: _currentTab == 0
+                                ? const Color(0xFF21262D)
+                                : Colors.transparent,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: _currentTab == 0 ? const Color(0xFF58A6FF) : Colors.transparent,
+                              color: _currentTab == 0
+                                  ? const Color(0xFF58A6FF)
+                                  : Colors.transparent,
                             ),
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            'Live Buffer (${// TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.live.length})',
+                            'Live Buffer (${AppLog.instance.live.length})',
                             style: GoogleFonts.outfit(
-                              color: _currentTab == 0 ? Colors.white : Colors.white60,
+                              color: _currentTab == 0
+                                  ? Colors.white
+                                  : Colors.white60,
                               fontSize: 12,
-                              fontWeight: _currentTab == 0 ? FontWeight.w700 : FontWeight.w500,
+                              fontWeight: _currentTab == 0
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                             ),
                           ),
                         ),
@@ -736,20 +848,27 @@ AppLog.instance.live.length})',
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           decoration: BoxDecoration(
-                            color: _currentTab == 1 ? const Color(0xFF21262D) : Colors.transparent,
+                            color: _currentTab == 1
+                                ? const Color(0xFF21262D)
+                                : Colors.transparent,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: _currentTab == 1 ? const Color(0xFF58A6FF) : Colors.transparent,
+                              color: _currentTab == 1
+                                  ? const Color(0xFF58A6FF)
+                                  : Colors.transparent,
                             ),
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            'Archived Hour (${// TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.previous.length})',
+                            'Archived Hour (${AppLog.instance.previous.length})',
                             style: GoogleFonts.outfit(
-                              color: _currentTab == 1 ? Colors.white : Colors.white60,
+                              color: _currentTab == 1
+                                  ? Colors.white
+                                  : Colors.white60,
                               fontSize: 12,
-                              fontWeight: _currentTab == 1 ? FontWeight.w700 : FontWeight.w500,
+                              fontWeight: _currentTab == 1
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                             ),
                           ),
                         ),
@@ -776,22 +895,32 @@ AppLog.instance.previous.length})',
                         return Padding(
                           padding: const EdgeInsets.only(right: 6),
                           child: FilterChip(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
-                            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 0,
+                            ),
+                            labelPadding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                            ),
                             visualDensity: VisualDensity.compact,
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
                             selected: isSelected,
                             backgroundColor: const Color(0xFF21262D),
                             selectedColor: _levelBg(lvl),
                             side: BorderSide(
-                              color: isSelected ? color.withValues(alpha: 0.8) : const Color(0xFF30363D),
+                              color: isSelected
+                                  ? color.withValues(alpha: 0.8)
+                                  : const Color(0xFF30363D),
                             ),
                             label: Text(
                               '${lvl.name.toUpperCase()} ($count)',
                               style: TextStyle(
                                 color: isSelected ? color : Colors.white60,
                                 fontSize: 11,
-                                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                                fontWeight: isSelected
+                                    ? FontWeight.w800
+                                    : FontWeight.w500,
                               ),
                             ),
                             onSelected: (selected) {
@@ -814,27 +943,46 @@ AppLog.instance.previous.length})',
                         const SizedBox(width: 4),
                         PopupMenuButton<String?>(
                           color: const Color(0xFF1F242C),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                           onSelected: (tag) {
                             setState(() => _selectedTag = tag);
                           },
                           itemBuilder: (_) => [
                             PopupMenuItem<String?>(
                               value: null,
-                              child: Text('All Tags', style: GoogleFonts.outfit(color: Colors.white)),
+                              child: Text(
+                                'All Tags',
+                                style: GoogleFonts.outfit(color: Colors.white),
+                              ),
                             ),
-                            ...availableTags.map((t) => PopupMenuItem<String?>(
-                                  value: t,
-                                  child: Text(t, style: GoogleFonts.outfit(color: const Color(0xFF56D4DD))),
-                                )),
+                            ...availableTags.map(
+                              (t) => PopupMenuItem<String?>(
+                                value: t,
+                                child: Text(
+                                  t,
+                                  style: GoogleFonts.outfit(
+                                    color: const Color(0xFF56D4DD),
+                                  ),
+                                ),
+                              ),
+                            ),
                           ],
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 5,
+                            ),
                             decoration: BoxDecoration(
-                              color: _selectedTag != null ? const Color(0xFF1C3238) : const Color(0xFF21262D),
+                              color: _selectedTag != null
+                                  ? const Color(0xFF1C3238)
+                                  : const Color(0xFF21262D),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: _selectedTag != null ? const Color(0xFF56D4DD) : const Color(0xFF30363D),
+                                color: _selectedTag != null
+                                    ? const Color(0xFF56D4DD)
+                                    : const Color(0xFF30363D),
                               ),
                             ),
                             child: Row(
@@ -843,22 +991,32 @@ AppLog.instance.previous.length})',
                                 Icon(
                                   Icons.tag_rounded,
                                   size: 13,
-                                  color: _selectedTag != null ? const Color(0xFF56D4DD) : Colors.white60,
+                                  color: _selectedTag != null
+                                      ? const Color(0xFF56D4DD)
+                                      : Colors.white60,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  _selectedTag != null ? 'Tag: $_selectedTag' : 'Filter Tag',
+                                  _selectedTag != null
+                                      ? 'Tag: $_selectedTag'
+                                      : 'Filter Tag',
                                   style: TextStyle(
-                                    color: _selectedTag != null ? const Color(0xFF56D4DD) : Colors.white70,
+                                    color: _selectedTag != null
+                                        ? const Color(0xFF56D4DD)
+                                        : Colors.white70,
                                     fontSize: 11,
-                                    fontWeight: _selectedTag != null ? FontWeight.w700 : FontWeight.w500,
+                                    fontWeight: _selectedTag != null
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
                                   ),
                                 ),
                                 const SizedBox(width: 4),
                                 Icon(
                                   Icons.arrow_drop_down,
                                   size: 14,
-                                  color: _selectedTag != null ? const Color(0xFF56D4DD) : Colors.white54,
+                                  color: _selectedTag != null
+                                      ? const Color(0xFF56D4DD)
+                                      : Colors.white54,
                                 ),
                               ],
                             ),
@@ -872,7 +1030,11 @@ AppLog.instance.previous.length})',
                           onTap: () => setState(() => _selectedTag = null),
                           child: const Padding(
                             padding: EdgeInsets.only(left: 6),
-                            child: Icon(Icons.cancel_rounded, color: Colors.white54, size: 16),
+                            child: Icon(
+                              Icons.cancel_rounded,
+                              color: Colors.white54,
+                              size: 16,
+                            ),
                           ),
                         ),
                     ],
@@ -885,15 +1047,26 @@ AppLog.instance.previous.length})',
                 Container(
                   width: double.infinity,
                   color: const Color(0xFF382914),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
                   child: Row(
                     children: [
-                      const Icon(Icons.pause_circle_filled_rounded, color: Colors.amberAccent, size: 16),
+                      const Icon(
+                        Icons.pause_circle_filled_rounded,
+                        color: Colors.amberAccent,
+                        size: 16,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Live streaming is paused. ($_unseenNewLogsCount new events buffered)',
-                          style: const TextStyle(color: Colors.amberAccent, fontSize: 11.5, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            color: Colors.amberAccent,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       GestureDetector(
@@ -905,12 +1078,22 @@ AppLog.instance.previous.length})',
                           _scrollToBottom(force: true);
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.amberAccent.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Text('RESUME', style: TextStyle(color: Colors.amberAccent, fontSize: 10.5, fontWeight: FontWeight.bold)),
+                          child: const Text(
+                            'RESUME',
+                            style: TextStyle(
+                              color: Colors.amberAccent,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -926,20 +1109,30 @@ AppLog.instance.previous.length})',
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.terminal_rounded, size: 48, color: Colors.white24),
+                              const Icon(
+                                Icons.terminal_rounded,
+                                size: 48,
+                                color: Colors.white24,
+                              ),
                               const SizedBox(height: 12),
                               Text(
                                 _searchQuery.isNotEmpty || _selectedTag != null
                                     ? 'No logs matching current filters'
                                     : 'No logs recorded in this buffer yet',
-                                style: GoogleFonts.outfit(color: Colors.white60, fontSize: 14),
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white60,
+                                  fontSize: 14,
+                                ),
                               ),
                               const SizedBox(height: 12),
-                              if (_searchQuery.isNotEmpty || _selectedTag != null)
+                              if (_searchQuery.isNotEmpty ||
+                                  _selectedTag != null)
                                 OutlinedButton(
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: Colors.cyanAccent,
-                                    side: const BorderSide(color: Colors.cyanAccent),
+                                    side: const BorderSide(
+                                      color: Colors.cyanAccent,
+                                    ),
                                   ),
                                   onPressed: () {
                                     setState(() {
@@ -949,8 +1142,7 @@ AppLog.instance.previous.length})',
                                       _selectedLevels.addAll(LogLevel.values);
                                     });
                                   },
-                                  child: const // TODO(i18n):
- Text('Reset Filters'),
+                                  child: const Text('Reset Filters'),
                                 )
                               else
                                 FilledButton.icon(
@@ -958,13 +1150,14 @@ AppLog.instance.previous.length})',
                                     backgroundColor: const Color(0xFF238636),
                                   ),
                                   onPressed: () {
-                                    // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.injectTestLogs();
+                                    AppLog.instance.injectTestLogs();
                                     _scrollToBottom(force: true);
                                   },
-                                  icon: const Icon(Icons.science_rounded, size: 16),
-                                  label: const // TODO(i18n):
- Text('Generate Sample Logs'),
+                                  icon: const Icon(
+                                    Icons.science_rounded,
+                                    size: 16,
+                                  ),
+                                  label: const Text('Generate Sample Logs'),
                                 ),
                             ],
                           ),
@@ -973,7 +1166,10 @@ AppLog.instance.injectTestLogs();
                     : ListView.builder(
                         controller: _scrollController,
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
                         // AL31: rows are cheap Text/InkWell — skip per-row
                         // RepaintBoundaries to cut layer/memory overhead on
                         // 1000+ line logs. Keep `true` for animated/complex
@@ -990,7 +1186,10 @@ AppLog.instance.injectTestLogs();
                             splashColor: Colors.white10,
                             borderRadius: BorderRadius.circular(4),
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 2.5, horizontal: 4),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 2.5,
+                                horizontal: 4,
+                              ),
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -1007,7 +1206,10 @@ AppLog.instance.injectTestLogs();
 
                                   // Level indicator pill
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0.5),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                      vertical: 0.5,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: _levelBg(entry.level),
                                       borderRadius: BorderRadius.circular(3),
@@ -1060,21 +1262,28 @@ AppLog.instance.injectTestLogs();
 
               // Bottom Status Bar
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 4,
+                ),
                 color: const Color(0xFF161B22),
                 child: Row(
                   children: [
                     Text(
-                      'Showing ${logs.length} / ${_currentTab == 0 ? // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.live.length : // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.previous.length} logs',
-                      style: const TextStyle(color: Color(0xFF8B949E), fontSize: 11, fontFamily: 'monospace'),
+                      'Showing ${logs.length} / ${_currentTab == 0 ? AppLog.instance.previous.length : logs.length} logs',
+                      style: const TextStyle(
+                        color: Color(0xFF8B949E),
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                      ),
                     ),
                     const Spacer(),
                     Text(
                       _autoScroll ? 'AUTO-SCROLL ON' : 'AUTO-SCROLL PAUSED',
                       style: TextStyle(
-                        color: _autoScroll ? const Color(0xFF58A6FF) : Colors.white38,
+                        color: _autoScroll
+                            ? const Color(0xFF58A6FF)
+                            : Colors.white38,
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
                         fontFamily: 'monospace',
@@ -1103,7 +1312,10 @@ AppLog.instance.previous.length} logs',
                   },
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFF1F6FEB),
                       borderRadius: BorderRadius.circular(20),
@@ -1119,7 +1331,9 @@ AppLog.instance.previous.length} logs',
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          _newestFirst ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+                          _newestFirst
+                              ? Icons.arrow_upward_rounded
+                              : Icons.arrow_downward_rounded,
                           size: 16,
                           color: Colors.white,
                         ),

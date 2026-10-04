@@ -53,14 +53,12 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
   DateTime? _aboutLastTap;
   bool _isForeground = true;
 
-  String get _chatImageAsset =>
-      context.read<SettingsProvider>().chatImageAsset;
+  String get _chatImageAsset => context.read<SettingsProvider>().chatImageAsset;
   String? get _effectiveChatCustomPath =>
       context.read<SettingsProvider>().effectiveChatCustomPath;
   bool get _assistantModeEnabled =>
       context.read<VoiceProvider>().assistantModeEnabled;
-  bool get _idleTimerEnabled =>
-      context.read<ChatProvider>().idleTimerEnabled;
+  bool get _idleTimerEnabled => context.read<ChatProvider>().idleTimerEnabled;
   bool get _isInForeground => _isForeground;
   WakeWordService get _wakeWordService => WakeWordService();
 
@@ -81,23 +79,17 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this);
     _isForeground =
-        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused &&
-            // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.lifecycleState != AppLifecycleState.inactive &&
-            // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden &&
-            // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.lifecycleState != AppLifecycleState.detached;
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused &&
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.inactive &&
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden &&
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.detached;
   }
 
   @override
   void dispose() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
@@ -111,12 +103,16 @@ WidgetsBinding.instance.removeObserver(this);
   Widget build(BuildContext context) {
     return _buildAboutPage();
   }
+
   Widget _buildAboutPage() {
     return Stack(
       children: [
         Positioned.fill(
           child: Image.asset(
-            WaifuProfiles.current.id == 'zero_two' ? WaifuProfiles.current.sleepGif : WaifuProfiles.current.sidebarBg, cacheWidth: 300,
+            WaifuProfiles.current.id == 'zero_two'
+                ? WaifuProfiles.current.sleepGif
+                : WaifuProfiles.current.sidebarBg,
+            cacheWidth: 300,
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.low,
@@ -631,8 +627,7 @@ WidgetsBinding.instance.removeObserver(this);
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (ok || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: // TODO(i18n):
- Text('Could not open GitHub link.')),
+      const SnackBar(content: Text('Could not open GitHub link.')),
     );
   }
 
@@ -804,8 +799,7 @@ WidgetsBinding.instance.removeObserver(this);
     final profile = WaifuProfiles.current;
     final userProfile = UserProfileService.instance;
     final affection = AffectionService.instance;
-    final mood = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood;
+    final mood = PersonalityEngine.instance.mood;
 
     return Container(
       width: double.infinity,
@@ -850,7 +844,11 @@ PersonalityEngine.instance.mood;
                     border: Border.all(color: profile.accentColor, width: 2),
                   ),
                   child: ClipOval(
-                    child: Image.asset(profile.avatar, cacheWidth: 300, fit: BoxFit.cover),
+                    child: Image.asset(
+                      profile.avatar,
+                      cacheWidth: 300,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -872,7 +870,11 @@ PersonalityEngine.instance.mood;
                             ),
                           ),
                           const SizedBox(width: 6),
-                          const Icon(Icons.favorite, color: Colors.pinkAccent, size: 13),
+                          const Icon(
+                            Icons.favorite,
+                            color: Colors.pinkAccent,
+                            size: 13,
+                          ),
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
@@ -900,7 +902,10 @@ PersonalityEngine.instance.mood;
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.purpleAccent.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(8),
@@ -939,12 +944,18 @@ PersonalityEngine.instance.mood;
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.15),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.badge_rounded, color: Colors.cyanAccent, size: 16),
+                        const Icon(
+                          Icons.badge_rounded,
+                          color: Colors.cyanAccent,
+                          size: 16,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           'Edit Profile',
@@ -967,7 +978,8 @@ PersonalityEngine.instance.mood;
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const CompanionSelectionPage(isStandalone: true),
+                        builder: (_) =>
+                            const CompanionSelectionPage(isStandalone: true),
                       ),
                     );
                   },
@@ -977,12 +989,18 @@ PersonalityEngine.instance.mood;
                     decoration: BoxDecoration(
                       color: profile.accentColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: profile.accentColor.withValues(alpha: 0.4)),
+                      border: Border.all(
+                        color: profile.accentColor.withValues(alpha: 0.4),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.swap_horiz_rounded, color: profile.accentColor, size: 16),
+                        Icon(
+                          Icons.swap_horiz_rounded,
+                          color: profile.accentColor,
+                          size: 16,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           'Switch Waifu',
@@ -1527,7 +1545,6 @@ PersonalityEngine.instance.mood;
     );
   }
 }
-
 
 class _Firefly {
   double x;

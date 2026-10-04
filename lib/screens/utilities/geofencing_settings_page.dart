@@ -31,23 +31,37 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('geofencing'));
-    _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..forward();
+    unawaited(AppDB.instance.recordUsage('geofencing'));
+    _fadeCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    )..forward();
     _loadData();
   }
 
   @override
-  void dispose() { _fadeCtrl.dispose(); super.dispose(); }
+  void dispose() {
+    _fadeCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _loadData() async {
     final prefs = PrefsCache.instance;
     if (mounted) {
       setState(() {
-      _home = {'lat': prefs.getDouble('geofence_home_lat'), 'lng': prefs.getDouble('geofence_home_lng')};
-      _work = {'lat': prefs.getDouble('geofence_work_lat'), 'lng': prefs.getDouble('geofence_work_lng')};
-      _gym = {'lat': prefs.getDouble('geofence_gym_lat'), 'lng': prefs.getDouble('geofence_gym_lng')};
-    });
+        _home = {
+          'lat': prefs.getDouble('geofence_home_lat'),
+          'lng': prefs.getDouble('geofence_home_lng'),
+        };
+        _work = {
+          'lat': prefs.getDouble('geofence_work_lat'),
+          'lng': prefs.getDouble('geofence_work_lng'),
+        };
+        _gym = {
+          'lat': prefs.getDouble('geofence_gym_lat'),
+          'lng': prefs.getDouble('geofence_gym_lng'),
+        };
+      });
     }
   }
 
@@ -61,37 +75,51 @@ AppDB.instance.recordUsage('geofencing'));
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
-        if (permission == LocationPermission.denied) throw Exception('Permission denied.');
+        if (permission == LocationPermission.denied)
+          throw Exception('Permission denied.');
       }
-      if (permission == LocationPermission.deniedForever) throw Exception('Permission permanently denied.');
+      if (permission == LocationPermission.deniedForever)
+        throw Exception('Permission permanently denied.');
 
-      final pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.best);
+      final pos = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.best,
+      );
       final prefs = PrefsCache.instance;
       await prefs.setDouble('geofence_${key}_lat', pos.latitude);
       await prefs.setDouble('geofence_${key}_lng', pos.longitude);
       await prefs.setString('last_geofence_zone', 'Away');
 
       if (mounted) {
-        // TODO(i18n): Wrap with AppLocalizations
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          // TODO(i18n): Wrap with AppLocalizations
-          content: Text('✅ $key location updated!', style: GoogleFonts.outfit(color: Colors.white)),
-          backgroundColor: Colors.greenAccent.withValues(alpha: 0.9),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '✅ $key location updated!',
+              style: GoogleFonts.outfit(color: Colors.white),
+            ),
+            backgroundColor: Colors.greenAccent.withValues(alpha: 0.9),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
       }
       await _loadData();
     } catch (e, st) {
       if (mounted) {
-        // TODO(i18n): Wrap with AppLocalizations
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          // TODO(i18n): Wrap with AppLocalizations
-          content: Text('Error: $e', style: GoogleFonts.outfit(color: Colors.white)),
-          backgroundColor: Colors.redAccent.withValues(alpha: 0.9),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Error: $e',
+              style: GoogleFonts.outfit(color: Colors.white),
+            ),
+            backgroundColor: Colors.redAccent.withValues(alpha: 0.9),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -125,190 +153,336 @@ AppDB.instance.recordUsage('geofencing'));
         if (_isLoading)
           const Padding(
             padding: EdgeInsets.only(right: 8),
-            child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.orangeAccent)),
+            child: SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.orangeAccent,
+              ),
+            ),
           ),
       ],
       content: FadeTransition(
         opacity: _fadeCtrl,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          child: Column(children: [
-                  // ── Description Card ──
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      gradient: LinearGradient(colors: [Colors.orangeAccent.withValues(alpha: 0.08), Colors.deepOrange.withValues(alpha: 0.04)]),
-                      border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.2)),
-                    ),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        // TODO(i18n): Wrap with AppLocalizations
+          child: Column(
+            children: [
+              // ── Description Card ──
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.orangeAccent.withValues(alpha: 0.08),
+                      Colors.deepOrange.withValues(alpha: 0.04),
+                    ],
+                  ),
+                  border: Border.all(
+                    color: Colors.orangeAccent.withValues(alpha: 0.2),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
                         const Text('📍', style: TextStyle(fontSize: 22)),
                         const SizedBox(width: 8),
-                        // TODO(i18n): Wrap with AppLocalizations
-                        Text('Location Awareness', style: GoogleFonts.outfit(color: Colors.orangeAccent, fontSize: 14, fontWeight: FontWeight.w800)),
-                      ]),
-                      const SizedBox(height: 8),
-                      // TODO(i18n): Wrap with AppLocalizations
-                      Text(
-                        'Set your zones so Zero Two can proactively greet you when you arrive at these locations. She\'ll know when you\'re home, at work, or at the gym!',
-                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.5),
-                      ),
-                    ]),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // ── Zone Cards ──
-                  _buildZoneCard(0, 'Home', 'home', _home, Icons.home_rounded, Colors.cyanAccent,
-                    '"Welcome home, Darling! I\'ve been waiting for you~ 💕"'),
-                  _buildZoneCard(1, 'Work', 'work', _work, Icons.work_rounded, Colors.amberAccent,
-                    '"Good luck at work, Darling! Show them what you\'re made of! 💪"'),
-                  _buildZoneCard(2, 'Gym', 'gym', _gym, Icons.fitness_center_rounded, Colors.greenAccent,
-                    '"Get those gains, Darling! I like a strong partner~ 🔥"'),
-
-                  const SizedBox(height: 16),
-
-                  // ── Waifu Card ──
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      color: tokens.glowColor.withValues(alpha: 0.06),
-                      border: Border.all(color: tokens.glowColor.withValues(alpha: 0.2)),
+                        Text(
+                          'Location Awareness',
+                          style: GoogleFonts.outfit(
+                            color: Colors.orangeAccent,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
                     ),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        // TODO(i18n): Wrap with AppLocalizations
+                    const SizedBox(height: 8),
+                    Text(
+                      'Set your zones so Zero Two can proactively greet you when you arrive at these locations. She\'ll know when you\'re home, at work, or at the gym!',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.54),
+                        fontSize: 12,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // ── Zone Cards ──
+              _buildZoneCard(
+                0,
+                'Home',
+                'home',
+                _home,
+                Icons.home_rounded,
+                Colors.cyanAccent,
+                '"Welcome home, Darling! I\'ve been waiting for you~ 💕"',
+              ),
+              _buildZoneCard(
+                1,
+                'Work',
+                'work',
+                _work,
+                Icons.work_rounded,
+                Colors.amberAccent,
+                '"Good luck at work, Darling! Show them what you\'re made of! 💪"',
+              ),
+              _buildZoneCard(
+                2,
+                'Gym',
+                'gym',
+                _gym,
+                Icons.fitness_center_rounded,
+                Colors.greenAccent,
+                '"Get those gains, Darling! I like a strong partner~ 🔥"',
+              ),
+
+              const SizedBox(height: 16),
+
+              // ── Waifu Card ──
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  color: tokens.glowColor.withValues(alpha: 0.06),
+                  border: Border.all(
+                    color: tokens.glowColor.withValues(alpha: 0.2),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
                         const Text('💕', style: TextStyle(fontSize: 18)),
                         const SizedBox(width: 8),
-                        // TODO(i18n): Wrap with AppLocalizations
-                        Text('Zero Two says:', style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 12, fontWeight: FontWeight.w800)),
-                      ]),
-                      const SizedBox(height: 8),
-                      // TODO(i18n): Wrap with AppLocalizations
-                      Text(
-                        _configuredCount == 3
+                        Text(
+                          'Zero Two says:',
+                          style: GoogleFonts.outfit(
+                            color: tokens.glowColor,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _configuredCount == 3
                           ? '"All 3 zones set! I\'ll always know where my Darling is~ Now I can greet you everywhere! 💕"'
                           : _configuredCount > 0
-                            ? '"$_configuredCount zone${_configuredCount > 1 ? 's' : ''} configured! Set more so I can follow you everywhere, Darling~ 🌸"'
-                            : '"Set your locations so I can greet you when you arrive! I want to always know where you are, Darling~ 💕"',
-                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, fontStyle: FontStyle.italic, height: 1.6),
+                          ? '"$_configuredCount zone${_configuredCount > 1 ? 's' : ''} configured! Set more so I can follow you everywhere, Darling~ 🌸"'
+                          : '"Set your locations so I can greet you when you arrive! I want to always know where you are, Darling~ 💕"',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        fontSize: 13,
+                        fontStyle: FontStyle.italic,
+                        height: 1.6,
                       ),
-                    ]),
-                  ),
-            const SizedBox(height: 30),
-          ]),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 30),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildZoneCard(int index, String name, String keyPrefix, Map<String, double?> data, IconData icon, Color color, String greeting) {
+  Widget _buildZoneCard(
+    int index,
+    String name,
+    String keyPrefix,
+    Map<String, double?> data,
+    IconData icon,
+    Color color,
+    String greeting,
+  ) {
     final hasData = data['lat'] != null && data['lng'] != null;
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: 400 + index * 100),
       curve: Curves.easeOut,
-      builder: (_, val, child) => Opacity(opacity: val, child: Transform.translate(offset: Offset(0, 16 * (1 - val)), child: child)),
+      builder: (_, val, child) => Opacity(
+        opacity: val,
+        child: Transform.translate(
+          offset: Offset(0, 16 * (1 - val)),
+          child: child,
+        ),
+      ),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           color: color.withValues(alpha: hasData ? 0.06 : 0.03),
-          border: Border.all(color: color.withValues(alpha: hasData ? 0.3 : 0.12)),
-          boxShadow: hasData ? [BoxShadow(color: color.withValues(alpha: 0.06), blurRadius: 12)] : [],
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Container(
-              width: 42, height: 42,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: color, size: 22),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                // TODO(i18n): Wrap with AppLocalizations
-                Text(name, style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: (hasData ? Colors.greenAccent : Colors.white.withValues(alpha: 0.24)).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
+          border: Border.all(
+            color: color.withValues(alpha: hasData ? 0.3 : 0.12),
+          ),
+          boxShadow: hasData
+              ? [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.06),
+                    blurRadius: 12,
                   ),
-                  // TODO(i18n): Wrap with AppLocalizations
-                  child: Text(hasData ? '● SET' : '○ NOT SET',
-                    style: GoogleFonts.outfit(color: hasData ? Colors.greenAccent : Colors.white.withValues(alpha: 0.38), fontSize: 8, fontWeight: FontWeight.w700)),
+                ]
+              : [],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: color, size: 22),
                 ),
-              ]),
-              const SizedBox(height: 2),
-              // TODO(i18n): Wrap with AppLocalizations
-              Text(
-                hasData
-                  ? '${data['lat']?.toStringAsFixed(4)}, ${data['lng']?.toStringAsFixed(4)}'
-                  : 'Not configured yet',
-                style: GoogleFonts.sourceCodePro(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
-              ),
-            ])),
-            if (hasData) GestureDetector(
-              onTap: () => _clearLocation(keyPrefix),
-              child: Container(
-                width: 32, height: 32,
-                decoration: BoxDecoration(color: Colors.redAccent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-                child: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 16),
-              ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            name,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color:
+                                  (hasData
+                                          ? Colors.greenAccent
+                                          : Colors.white.withValues(
+                                              alpha: 0.24,
+                                            ))
+                                      .withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              hasData ? '● SET' : '○ NOT SET',
+                              style: GoogleFonts.outfit(
+                                color: hasData
+                                    ? Colors.greenAccent
+                                    : Colors.white.withValues(alpha: 0.38),
+                                fontSize: 8,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        hasData
+                            ? '${data['lat']?.toStringAsFixed(4)}, ${data['lng']?.toStringAsFixed(4)}'
+                            : 'Not configured yet',
+                        style: GoogleFonts.sourceCodePro(
+                          color: Colors.white.withValues(alpha: 0.38),
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (hasData)
+                  GestureDetector(
+                    onTap: () => _clearLocation(keyPrefix),
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.delete_outline,
+                        color: Colors.redAccent,
+                        size: 16,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          ]),
 
-          if (hasData) ...[
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: color.withValues(alpha: 0.1)),
+            if (hasData) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.04),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: color.withValues(alpha: 0.1)),
+                ),
+                child: Text(
+                  greeting,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.54),
+                    fontSize: 11,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
               ),
-              // TODO(i18n): Wrap with AppLocalizations
-              child: Text(greeting, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11, fontStyle: FontStyle.italic)),
+            ],
+
+            const SizedBox(height: 10),
+            GestureDetector(
+              onTap: _isLoading ? null : () => _setLocation(keyPrefix),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: color.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.my_location_rounded, color: color, size: 16),
+                    const SizedBox(width: 6),
+                    Text(
+                      hasData ? 'Update Location' : 'Set Current Location',
+                      style: GoogleFonts.outfit(
+                        color: color,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
-
-          const SizedBox(height: 10),
-          GestureDetector(
-            onTap: _isLoading ? null : () => _setLocation(keyPrefix),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: color.withValues(alpha: 0.3)),
-              ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(Icons.my_location_rounded, color: color, size: 16),
-                const SizedBox(width: 6),
-                // TODO(i18n): Wrap with AppLocalizations
-                Text(hasData ? 'Update Location' : 'Set Current Location',
-                  style: GoogleFonts.outfit(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
-              ]),
-            ),
-          ),
-        ]),
+        ),
       ),
     );
   }
 }
-
-
-

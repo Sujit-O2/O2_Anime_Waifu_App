@@ -119,8 +119,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
   }
 
   Future<void> _load() async {
-    final User? user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+    final User? user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       if (mounted) {
         setState(() => _loading = false);
@@ -130,8 +129,7 @@ FirebaseAuth.instance.currentUser;
 
     try {
       final DocumentSnapshot<Map<String, dynamic>> snap =
-          await // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
+          await FirebaseFirestore.instance
               .collection('notification_settings')
               .doc(user.uid)
               .get();
@@ -145,7 +143,8 @@ FirebaseFirestore.instance
         }
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[NotifSettings] _load failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[NotifSettings] _load failed: $e');
     }
 
     if (mounted) {
@@ -154,8 +153,7 @@ FirebaseFirestore.instance
   }
 
   Future<void> _save() async {
-    final User? user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+    final User? user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       showSuccessSnackbar(context, 'Sign in to sync notification settings.');
       return;
@@ -169,8 +167,7 @@ FirebaseAuth.instance.currentUser;
         for (final _NotifItem item in _items) item.title: item.enabled,
         'updatedAt': FieldValue.serverTimestamp(),
       };
-      await // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
+      await FirebaseFirestore.instance
           .collection('notification_settings')
           .doc(user.uid)
           .set(prefs, SetOptions(merge: true));
@@ -215,16 +212,32 @@ FirebaseFirestore.instance
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Colors.white.withValues(alpha: 0.08), Colors.white.withValues(alpha: 0.035)],
+                    colors: [
+                      Colors.white.withValues(alpha: 0.08),
+                      Colors.white.withValues(alpha: 0.035),
+                    ],
                   ),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: V2Theme.primaryColor.withValues(alpha: 0.14), width: 0.9),
-                  boxShadow: [BoxShadow(color: V2Theme.primaryColor.withValues(alpha: 0.08), blurRadius: 18, spreadRadius: -8, offset: const Offset(0, 8))],
+                  border: Border.all(
+                    color: V2Theme.primaryColor.withValues(alpha: 0.14),
+                    width: 0.9,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: V2Theme.primaryColor.withValues(alpha: 0.08),
+                      blurRadius: 18,
+                      spreadRadius: -8,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
                 ),
                 child: Row(
                   children: [
@@ -234,13 +247,23 @@ FirebaseFirestore.instance
                       decoration: BoxDecoration(
                         color: V2Theme.primaryColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: V2Theme.primaryColor.withValues(alpha: 0.18), width: 0.8),
+                        border: Border.all(
+                          color: V2Theme.primaryColor.withValues(alpha: 0.18),
+                          width: 0.8,
+                        ),
                       ),
                       child: IconButton(
                         padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 42, minHeight: 42),
+                        constraints: const BoxConstraints(
+                          minWidth: 42,
+                          minHeight: 42,
+                        ),
                         onPressed: () => Navigator.pop(context),
-                        icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.85), size: 18),
+                        icon: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: Colors.white.withValues(alpha: 0.85),
+                          size: 18,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -277,7 +300,10 @@ FirebaseFirestore.instance
                       style: FilledButton.styleFrom(
                         backgroundColor: V2Theme.primaryColor,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                         minimumSize: const Size(0, 36),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
@@ -290,7 +316,10 @@ FirebaseFirestore.instance
                                 color: Colors.white,
                               ),
                             )
-                          : const Text('Save' /* TODO(i18n): extract string */, style: TextStyle(fontSize: 12)),
+                          : const Text(
+                              'Save' /* TODO(i18n): extract string */,
+                              style: TextStyle(fontSize: 12),
+                            ),
                     ),
                   ],
                 ),
@@ -468,14 +497,18 @@ FirebaseFirestore.instance
         minTileHeight: 64,
         secondary: Icon(
           item.icon,
-          color: item.enabled ? item.color : Colors.white.withValues(alpha: 0.24),
+          color: item.enabled
+              ? item.color
+              : Colors.white.withValues(alpha: 0.24),
         ),
         title: Text(
           item.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.outfit(
-            color: item.enabled ? Colors.white : Colors.white.withValues(alpha: 0.54),
+            color: item.enabled
+                ? Colors.white
+                : Colors.white.withValues(alpha: 0.54),
             fontSize: 13,
             fontWeight: item.enabled ? FontWeight.w700 : FontWeight.w500,
           ),
@@ -501,6 +534,3 @@ FirebaseFirestore.instance
     );
   }
 }
-
-
-

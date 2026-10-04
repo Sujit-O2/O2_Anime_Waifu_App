@@ -53,18 +53,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final accent = theme.colorScheme.primary;
-    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+    final user = FirebaseAuth.instance.currentUser;
     final affection = AffectionService.instance;
     final achievements = AchievementsService.instance;
 
-    final displayName = _profile['displayName'] as String? ??
+    final displayName =
+        _profile['displayName'] as String? ??
         user?.displayName ??
         user?.email?.split('@').first ??
         'Darling';
 
-    final anniversary =
-        _formatAnniversary(_profile['anniversaryDate'] as String?);
+    final anniversary = _formatAnniversary(
+      _profile['anniversaryDate'] as String?,
+    );
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -72,7 +73,10 @@ FirebaseAuth.instance.currentUser;
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -86,8 +90,7 @@ FirebaseAuth.instance.currentUser;
         centerTitle: true,
       ),
       body: _loading
-          ? Center(
-              child: CircularProgressIndicator(color: accent))
+          ? Center(child: CircularProgressIndicator(color: accent))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -143,13 +146,15 @@ FirebaseAuth.instance.currentUser;
                           child: user?.photoURL != null
                               ? CircleAvatar(
                                   radius: 52,
-                                  backgroundImage:
-                                      NetworkImage(user!.photoURL!),
+                                  backgroundImage: NetworkImage(
+                                    user!.photoURL!,
+                                  ),
                                 )
                               : CircleAvatar(
                                   radius: 52,
-                                  backgroundColor:
-                                      accent.withValues(alpha: 0.18),
+                                  backgroundColor: accent.withValues(
+                                    alpha: 0.18,
+                                  ),
                                   child: Text(
                                     displayName.isNotEmpty
                                         ? displayName[0].toUpperCase()
@@ -173,12 +178,16 @@ FirebaseAuth.instance.currentUser;
                               shape: BoxShape.circle,
                               color: Colors.greenAccent,
                               border: Border.all(
-                                color: Theme.of(context).scaffoldBackgroundColor,
+                                color: Theme.of(
+                                  context,
+                                ).scaffoldBackgroundColor,
                                 width: 3,
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.greenAccent.withValues(alpha: 0.5),
+                                  color: Colors.greenAccent.withValues(
+                                    alpha: 0.5,
+                                  ),
                                   blurRadius: 6,
                                 ),
                               ],
@@ -199,8 +208,10 @@ FirebaseAuth.instance.currentUser;
                   ),
                   Text(
                     user?.email ?? '',
-                    style:
-                        GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.54),
+                      fontSize: 13,
+                    ),
                   ),
                   const SizedBox(height: 24),
 
@@ -219,8 +230,9 @@ FirebaseAuth.instance.currentUser;
                             value: val,
                             minHeight: 8,
                             backgroundColor: Colors.white12,
-                            valueColor:
-                                AlwaysStoppedAnimation(affection.levelColor),
+                            valueColor: AlwaysStoppedAnimation(
+                              affection.levelColor,
+                            ),
                           ),
                         ),
                       ),
@@ -235,8 +247,10 @@ FirebaseAuth.instance.currentUser;
                   _card(
                     children: [
                       _row('📅 Together Since', anniversary),
-                      _row('🏅 Achievements',
-                          '${achievements.unlocked.length} / ${AchievementsService.all.length}'),
+                      _row(
+                        '🏅 Achievements',
+                        '${achievements.unlocked.length} / ${AchievementsService.all.length}',
+                      ),
                       GestureDetector(
                         onLongPress: () {
                           final uid = user?.uid ?? '';
@@ -251,10 +265,11 @@ FirebaseAuth.instance.currentUser;
                           }
                         },
                         child: _row(
-                            '👤 UID (long press to copy)',
-                            (user?.uid ?? '').length > 12
-                                ? '${user!.uid.substring(0, 12)}...'
-                                : user?.uid ?? '—'),
+                          '👤 UID (long press to copy)',
+                          (user?.uid ?? '').length > 12
+                              ? '${user!.uid.substring(0, 12)}...'
+                              : user?.uid ?? '—',
+                        ),
                       ),
                     ],
                   ),
@@ -269,14 +284,19 @@ FirebaseAuth.instance.currentUser;
                           Text(
                             '✏️ Display Name',
                             style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.7), fontSize: 14),
+                              color: Colors.white.withValues(alpha: 0.7),
+                              fontSize: 14,
+                            ),
                           ),
                           TextButton(
                             onPressed: () => _editDisplayName(context),
-                            child: Text('Edit',
-                                style: GoogleFonts.outfit(
-                                    color: accent,
-                                    fontWeight: FontWeight.bold)),
+                            child: Text(
+                              'Edit',
+                              style: GoogleFonts.outfit(
+                                color: accent,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -293,42 +313,57 @@ FirebaseAuth.instance.currentUser;
                         final confirm = await showDialog<bool>(
                           context: context,
                           builder: (_) => AlertDialog(
-                            backgroundColor: Theme.of(context)
-                                .scaffoldBackgroundColor
-                                .withValues(alpha: 0.95),
+                            backgroundColor: Theme.of(
+                              context,
+                            ).scaffoldBackgroundColor.withValues(alpha: 0.95),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16)),
-                            title: Text('Sign Out?',
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold)),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            title: Text(
+                              'Sign Out?',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                             content: Text(
                               'Are you sure you want to sign out, Darling?',
-                              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.7),
+                              ),
                             ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(context, false),
-                                child: Text('Cancel',
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.white.withValues(alpha: 0.54))),
+                                child: Text(
+                                  'Cancel',
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white.withValues(alpha: 0.54),
+                                  ),
+                                ),
                               ),
                               TextButton(
                                 onPressed: () => Navigator.pop(context, true),
-                                child: Text('Sign Out',
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.redAccent,
-                                        fontWeight: FontWeight.bold)),
+                                child: Text(
+                                  'Sign Out',
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.redAccent,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
                         );
                         if (confirm == true) {
                           try {
-                            await // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.signOut();
+                            await FirebaseAuth.instance.signOut();
                           } catch (e, st) {
-                            if (kDebugMode) AppLogger.debug('Auto', '[Profile] signOut failed: $e');
+                            if (kDebugMode)
+                              AppLogger.debug(
+                                'Auto',
+                                '[Profile] signOut failed: $e',
+                              );
                           }
                           try {
                             // AN4: transactional wipe — prefs, AppDB SQLite,
@@ -336,26 +371,38 @@ FirebaseAuth.instance.signOut();
                             final result = await UserDataWipeService.instance
                                 .wipeOnLogout();
                             if (!result.ok && kDebugMode) {
-                              AppLogger.debug('Auto',
-                                  '[Profile] partial wipe: ${result.failedSteps}');
+                              AppLogger.debug(
+                                'Auto',
+                                '[Profile] partial wipe: ${result.failedSteps}',
+                              );
                             }
                           } catch (e, st) {
-                            if (kDebugMode) AppLogger.debug('Auto', '[Profile] prefs.clear failed: $e');
+                            if (kDebugMode)
+                              AppLogger.debug(
+                                'Auto',
+                                '[Profile] prefs.clear failed: $e',
+                              );
                           }
                           if (!context.mounted) return;
                           Navigator.of(context).popUntil((r) => r.isFirst);
                         }
                       },
-                      icon: const Icon(Icons.logout_rounded,
-                          color: Colors.redAccent),
-                      label: Text('Sign Out',
-                          style: GoogleFonts.outfit(
-                              color: Colors.redAccent,
-                              fontWeight: FontWeight.w600)),
+                      icon: const Icon(
+                        Icons.logout_rounded,
+                        color: Colors.redAccent,
+                      ),
+                      label: Text(
+                        'Sign Out',
+                        style: GoogleFonts.outfit(
+                          color: Colors.redAccent,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: Colors.redAccent),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
                     ),
                   ),
@@ -390,7 +437,9 @@ FirebaseAuth.instance.signOut();
         ],
       ),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start, children: children),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
     );
   }
 
@@ -400,13 +449,21 @@ FirebaseAuth.instance.signOut();
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 13)),
-          Text(value,
-              style: GoogleFonts.outfit(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.60),
+              fontSize: 13,
+            ),
+          ),
+          Text(
+            value,
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -414,17 +471,23 @@ FirebaseAuth.instance.signOut();
 
   Future<void> _editDisplayName(BuildContext context) async {
     final accent = Theme.of(context).colorScheme.primary;
-    final ctrl =
-        TextEditingController(text: _profile['displayName'] as String? ?? '');
+    final ctrl = TextEditingController(
+      text: _profile['displayName'] as String? ?? '',
+    );
     final result = await showDialog<String>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor:
-            Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.95),
+        backgroundColor: Theme.of(
+          context,
+        ).scaffoldBackgroundColor.withValues(alpha: 0.95),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Display Name',
-            style: GoogleFonts.outfit(
-                color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text(
+          'Display Name',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         content: TextField(
           controller: ctrl,
           style: const TextStyle(color: Colors.white),
@@ -433,7 +496,9 @@ FirebaseAuth.instance.signOut();
             hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
+              borderSide: BorderSide(
+                color: Colors.white.withValues(alpha: 0.24),
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
@@ -444,14 +509,22 @@ FirebaseAuth.instance.signOut();
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel',
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+              ),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, ctrl.text.trim()),
-            child: Text('Save',
-                style: GoogleFonts.outfit(
-                    color: accent, fontWeight: FontWeight.bold)),
+            child: Text(
+              'Save',
+              style: GoogleFonts.outfit(
+                color: accent,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),

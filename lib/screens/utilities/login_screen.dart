@@ -38,28 +38,39 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   void initState() {
     super.initState();
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-    ));
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+      ),
+    );
 
     _enterCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1100));
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    );
     _heroFade = CurvedAnimation(
-        parent: _enterCtrl,
-        curve: const Interval(0.0, 0.6, curve: Curves.easeOut));
+      parent: _enterCtrl,
+      curve: const Interval(0.0, 0.6, curve: Curves.easeOut),
+    );
 
     _pulseCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 2400))
-      ..repeat(reverse: true);
-    _pulse = Tween<double>(begin: 0.6, end: 1.0)
-        .animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    )..repeat(reverse: true);
+    _pulse = Tween<double>(
+      begin: 0.6,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
 
     _floatCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 4000))
-      ..repeat(reverse: true);
-    _float = Tween<double>(begin: -8, end: 8)
-        .animate(CurvedAnimation(parent: _floatCtrl, curve: Curves.easeInOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 4000),
+    )..repeat(reverse: true);
+    _float = Tween<double>(
+      begin: -8,
+      end: 8,
+    ).animate(CurvedAnimation(parent: _floatCtrl, curve: Curves.easeInOut));
 
     _enterCtrl.forward();
   }
@@ -86,21 +97,26 @@ class _LoginScreenState extends State<LoginScreen>
     _setLoading(true);
     try {
       if (_isSignUp) {
-        await // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.createUserWithEmailAndPassword(
-            email: email, password: pass);
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: email,
+          password: pass,
+        );
       } else {
-        await // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.signInWithEmailAndPassword(
-            email: email, password: pass);
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: email,
+          password: pass,
+        );
       }
       if (mounted) widget.onDone?.call();
     } on FirebaseAuthException catch (e, st) {
       if (!mounted) return;
       String msg = e.message ?? 'Authentication failed.';
-      if (e.code == 'weak-password') msg = 'Password is too weak (min 6 chars).';
-      if (e.code == 'email-already-in-use') msg = 'Account already exists. Sign in instead.';
-      if (e.code == 'user-not-found') msg = 'No account found. Sign up instead.';
+      if (e.code == 'weak-password')
+        msg = 'Password is too weak (min 6 chars).';
+      if (e.code == 'email-already-in-use')
+        msg = 'Account already exists. Sign in instead.';
+      if (e.code == 'user-not-found')
+        msg = 'No account found. Sign up instead.';
       if (e.code == 'wrong-password') msg = 'Wrong password.';
       if (e.code == 'invalid-email') msg = 'Invalid email address.';
       if (e.code == 'network-request-failed') msg = 'No internet connection.';
@@ -120,14 +136,18 @@ FirebaseAuth.instance.signInWithEmailAndPassword(
     }
     _setLoading(true);
     try {
-      await // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
       if (mounted) {
         setState(() => _error = null);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Reset email sent!' /* TODO(i18n): extract string */, style: GoogleFonts.outfit()),
-          backgroundColor: Colors.green.shade700,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Reset email sent!' /* TODO(i18n): extract string */,
+              style: GoogleFonts.outfit(),
+            ),
+            backgroundColor: Colors.green.shade700,
+          ),
+        );
       }
     } on FirebaseAuthException catch (e, st) {
       if (mounted) setState(() => _error = e.message ?? 'Reset failed.');
@@ -139,7 +159,11 @@ FirebaseAuth.instance.sendPasswordResetEmail(email: email);
   }
 
   void _setLoading(bool v) {
-    if (mounted) setState(() { _loading = v; if (v) _error = null; });
+    if (mounted)
+      setState(() {
+        _loading = v;
+        if (v) _error = null;
+      });
   }
 
   // ── Build ─────────────────────────────────────────────────────────────────
@@ -160,216 +184,265 @@ FirebaseAuth.instance.sendPasswordResetEmail(email: email);
             child: SizedBox(
               height: size.height,
               child: Stack(
-              children: [
-                // ── Character art ────────────────────────────────────
-                FadeTransition(
-                  opacity: _heroFade,
-                  child: SizedBox.expand(
-                    child: Image.asset(
-                      WaifuProfiles.current.avatar, cacheWidth: 300,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
-                      errorBuilder: (_, _, _) => Container(
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0xFF2A0030), LauncherColors.surfaceDark],
+                children: [
+                  // ── Character art ────────────────────────────────────
+                  FadeTransition(
+                    opacity: _heroFade,
+                    child: SizedBox.expand(
+                      child: Image.asset(
+                        WaifuProfiles.current.avatar,
+                        cacheWidth: 300,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.topCenter,
+                        errorBuilder: (_, _, _) => Container(
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Color(0xFF2A0030),
+                                LauncherColors.surfaceDark,
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
 
-                // ── Gradient overlay ─────────────────────────────────
-                Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: [0.0, 0.35, 0.62, 1.0],
-                      colors: [
-                        Color(0x00000000),
-                        Color(0x22000000),
-                        Color(0xCC08000F),
-                        LauncherColors.surfaceDark,
-                      ],
-                    ),
-                  ),
-                ),
-
-                // ── Glow orbs ───────────────────────────────────────
-                AnimatedBuilder(
-                  animation: _pulse,
-                  builder: (_, _) => Stack(children: [
-                    Positioned(
-                      top: size.height * 0.28,
-                      left: -40,
-                      child: _glowOrb(tokens.glowColor, 200, _pulse.value * 0.18),
-                    ),
-                    Positioned(
-                      top: size.height * 0.18,
-                      right: -30,
-                      child: _glowOrb(const Color(0xFF00D1FF), 160, _pulse.value * 0.12),
-                    ),
-                    Positioned(
-                      top: size.height * 0.35,
-                      right: size.width * 0.15,
-                      child: _glowOrb(tokens.tertiary, 100, _pulse.value * 0.10),
-                    ),
-                  ]),
-                ),
-
-                // ── Top badge + branding ─────────────────────────────
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                    child: FadeTransition(
-                      opacity: _heroFade,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  color: Colors.white.withValues(alpha: 0.08),
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      width: 6, height: 6,
-                                      decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: Color(0xFF00FF88),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text('NEURAL CORE ONLINE' /* TODO(i18n): extract string */,
-                                        style: GoogleFonts.jetBrainsMono(
-                                          color: Colors.white.withValues(alpha: 0.6),
-                                          fontSize: 9,
-                                          letterSpacing: 1.5,
-                                        )),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-                          // Floating Zero Two logo
-                          AnimatedBuilder(
-                            animation: _float,
-                            builder: (_, child) => Transform.translate(
-                              offset: Offset(0, _float.value),
-                              child: child,
-                            ),
-                            child: ShaderMask(
-                              shaderCallback: (b) => LinearGradient(
-                                colors: [tokens.glowColor, const Color(0xFFFF6BA8), tokens.tertiary],
-                              ).createShader(b),
-                              child: Text(
-                                '02' /* TODO(i18n): extract string */,
-                                style: GoogleFonts.outfit(
-                                  color: Colors.white,
-                                  fontSize: 64,
-                                  fontWeight: FontWeight.w900,
-                                  height: 1.0,
-                                  letterSpacing: -2,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'O2-WAIFU' /* TODO(i18n): extract string */,
-                            style: GoogleFonts.jetBrainsMono(
-                              color: Colors.white.withValues(alpha: 0.3),
-                              fontSize: 11,
-                              letterSpacing: 6,
-                            ),
-                          ),
+                  // ── Gradient overlay ─────────────────────────────────
+                  Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        stops: [0.0, 0.35, 0.62, 1.0],
+                        colors: [
+                          Color(0x00000000),
+                          Color(0x22000000),
+                          Color(0xCC08000F),
+                          LauncherColors.surfaceDark,
                         ],
                       ),
                     ),
                   ),
-                ),
 
-                // ── Feature pills (floating) ─────────────────────────
-                Positioned(
-                  top: size.height * 0.42,
-                  left: 20,
-                  child: FadeTransition(
-                    opacity: _heroFade,
-                    child: _featurePill(Icons.auto_awesome, 'AI Companion'),
+                  // ── Glow orbs ───────────────────────────────────────
+                  AnimatedBuilder(
+                    animation: _pulse,
+                    builder: (_, _) => Stack(
+                      children: [
+                        Positioned(
+                          top: size.height * 0.28,
+                          left: -40,
+                          child: _glowOrb(
+                            tokens.glowColor,
+                            200,
+                            _pulse.value * 0.18,
+                          ),
+                        ),
+                        Positioned(
+                          top: size.height * 0.18,
+                          right: -30,
+                          child: _glowOrb(
+                            const Color(0xFF00D1FF),
+                            160,
+                            _pulse.value * 0.12,
+                          ),
+                        ),
+                        Positioned(
+                          top: size.height * 0.35,
+                          right: size.width * 0.15,
+                          child: _glowOrb(
+                            tokens.tertiary,
+                            100,
+                            _pulse.value * 0.10,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Positioned(
-                  top: size.height * 0.48,
-                  right: 24,
-                  child: FadeTransition(
-                    opacity: _heroFade,
-                    child: _featurePill(Icons.psychology, 'Smart Memory'),
-                  ),
-                ),
-                Positioned(
-                  top: size.height * 0.55,
-                  left: 32,
-                  child: FadeTransition(
-                    opacity: _heroFade,
-                    child: _featurePill(Icons.favorite, 'Always Yours'),
-                  ),
-                ),
 
-                // ── Login card ──────────────────────────────────────
-                Positioned(
-                  left: 0, right: 0, bottom: 0,
-                  child: _buildCard(size),
-                ),
-              ],
+                  // ── Top badge + branding ─────────────────────────────
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
+                      child: FadeTransition(
+                        opacity: _heroFade,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    color: Colors.white.withValues(alpha: 0.08),
+                                    border: Border.all(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.12,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        width: 6,
+                                        height: 6,
+                                        decoration: const BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: Color(0xFF00FF88),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'NEURAL CORE ONLINE' /* TODO(i18n): extract string */,
+                                        style: GoogleFonts.jetBrainsMono(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.6,
+                                          ),
+                                          fontSize: 9,
+                                          letterSpacing: 1.5,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            // Floating Zero Two logo
+                            AnimatedBuilder(
+                              animation: _float,
+                              builder: (_, child) => Transform.translate(
+                                offset: Offset(0, _float.value),
+                                child: child,
+                              ),
+                              child: ShaderMask(
+                                shaderCallback: (b) => LinearGradient(
+                                  colors: [
+                                    tokens.glowColor,
+                                    const Color(0xFFFF6BA8),
+                                    tokens.tertiary,
+                                  ],
+                                ).createShader(b),
+                                child: Text(
+                                  '02' /* TODO(i18n): extract string */,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white,
+                                    fontSize: 64,
+                                    fontWeight: FontWeight.w900,
+                                    height: 1.0,
+                                    letterSpacing: -2,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'O2-WAIFU' /* TODO(i18n): extract string */,
+                              style: GoogleFonts.jetBrainsMono(
+                                color: Colors.white.withValues(alpha: 0.3),
+                                fontSize: 11,
+                                letterSpacing: 6,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // ── Feature pills (floating) ─────────────────────────
+                  Positioned(
+                    top: size.height * 0.42,
+                    left: 20,
+                    child: FadeTransition(
+                      opacity: _heroFade,
+                      child: _featurePill(Icons.auto_awesome, 'AI Companion'),
+                    ),
+                  ),
+                  Positioned(
+                    top: size.height * 0.48,
+                    right: 24,
+                    child: FadeTransition(
+                      opacity: _heroFade,
+                      child: _featurePill(Icons.psychology, 'Smart Memory'),
+                    ),
+                  ),
+                  Positioned(
+                    top: size.height * 0.55,
+                    left: 32,
+                    child: FadeTransition(
+                      opacity: _heroFade,
+                      child: _featurePill(Icons.favorite, 'Always Yours'),
+                    ),
+                  ),
+
+                  // ── Login card ──────────────────────────────────────
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: _buildCard(size),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
 
   Widget _glowOrb(Color color, double size, double alpha) => Container(
-        width: size, height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow: [BoxShadow(color: color.withValues(alpha: alpha), blurRadius: size * 0.8, spreadRadius: size * 0.3)],
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      boxShadow: [
+        BoxShadow(
+          color: color.withValues(alpha: alpha),
+          blurRadius: size * 0.8,
+          spreadRadius: size * 0.3,
         ),
-      );
+      ],
+    ),
+  );
 
   Widget _featurePill(IconData icon, String text) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: Colors.white.withValues(alpha: 0.06),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 13, color: tokens.glowColor.withValues(alpha: 0.7)),
-            const SizedBox(width: 6),
-            Text(text, style: GoogleFonts.outfit(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: Colors.white.withValues(alpha: 0.06),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: tokens.glowColor.withValues(alpha: 0.7)),
+          const SizedBox(width: 6),
+          Text(
+            text,
+            style: GoogleFonts.outfit(
               color: Colors.white.withValues(alpha: 0.4),
               fontSize: 11,
               fontWeight: FontWeight.w500,
-            )),
-          ],
-        ),
-      );
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildCard(Size size) {
@@ -385,7 +458,9 @@ FirebaseAuth.instance.sendPasswordResetEmail(email: email);
               end: Alignment.bottomRight,
               colors: [
                 const Color(0xFF1A0025).withValues(alpha: 0.92),
-                Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.96),
+                Theme.of(
+                  context,
+                ).scaffoldBackgroundColor.withValues(alpha: 0.96),
               ],
             ),
             border: const Border(
@@ -396,7 +471,11 @@ FirebaseAuth.instance.sendPasswordResetEmail(email: email);
           ),
           child: Padding(
             padding: EdgeInsets.fromLTRB(
-                28, 28, 28, MediaQuery.viewInsetsOf(context).bottom + 32),
+              28,
+              28,
+              28,
+              MediaQuery.viewInsetsOf(context).bottom + 32,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -404,7 +483,8 @@ FirebaseAuth.instance.sendPasswordResetEmail(email: email);
                 // Drag handle
                 Center(
                   child: Container(
-                    width: 40, height: 4,
+                    width: 40,
+                    height: 4,
                     margin: const EdgeInsets.only(bottom: 20),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(2),
@@ -417,7 +497,8 @@ FirebaseAuth.instance.sendPasswordResetEmail(email: email);
                 Row(
                   children: [
                     Container(
-                      width: 4, height: 28,
+                      width: 4,
+                      height: 28,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(2),
                         gradient: LinearGradient(
@@ -431,20 +512,26 @@ FirebaseAuth.instance.sendPasswordResetEmail(email: email);
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(_isSignUp ? 'Create Account' : 'Welcome Back',
-                            style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
-                              height: 1.1,
-                            )),
+                        Text(
+                          _isSignUp ? 'Create Account' : 'Welcome Back',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            height: 1.1,
+                          ),
+                        ),
                         const SizedBox(height: 2),
-                        Text(_isSignUp ? 'Join Zero Two now' : 'Darling, I missed you',
-                            style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.4),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w400,
-                            )),
+                        Text(
+                          _isSignUp
+                              ? 'Join Zero Two now'
+                              : 'Darling, I missed you',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.4),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -469,8 +556,11 @@ FirebaseAuth.instance.sendPasswordResetEmail(email: email);
                   suffix: GestureDetector(
                     onTap: () => setState(() => _obscure = !_obscure),
                     child: Icon(
-                      _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                      color: Colors.white.withValues(alpha: 0.30), size: 20,
+                      _obscure
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      color: Colors.white.withValues(alpha: 0.30),
+                      size: 20,
                     ),
                   ),
                 ),
@@ -484,12 +574,14 @@ FirebaseAuth.instance.sendPasswordResetEmail(email: email);
                       onTap: _resetPassword,
                       child: Padding(
                         padding: const EdgeInsets.only(top: 8),
-                        child: Text('Forgot password?' /* TODO(i18n): extract string */,
-                            style: GoogleFonts.outfit(
-                              color: tokens.glowColor.withValues(alpha: 0.7),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                            )),
+                        child: Text(
+                          'Forgot password?' /* TODO(i18n): extract string */,
+                          style: GoogleFonts.outfit(
+                            color: tokens.glowColor.withValues(alpha: 0.7),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -503,7 +595,10 @@ FirebaseAuth.instance.sendPasswordResetEmail(email: email);
                 ],
 
                 // Submit button
-                _primaryButton(_isSignUp ? 'CREATE ACCOUNT' : 'SIGN IN', _submit),
+                _primaryButton(
+                  _isSignUp ? 'CREATE ACCOUNT' : 'SIGN IN',
+                  _submit,
+                ),
                 const SizedBox(height: 14),
 
                 // Toggle
@@ -521,9 +616,10 @@ FirebaseAuth.instance.sendPasswordResetEmail(email: email);
                         ),
                         children: [
                           TextSpan(
-                              text: _isSignUp
-                                  ? 'Already have an account? '
-                                  : "Don't have an account? "),
+                            text: _isSignUp
+                                ? 'Already have an account? '
+                                : "Don't have an account? ",
+                          ),
                           TextSpan(
                             text: _isSignUp ? 'Sign In' : 'Sign Up',
                             style: TextStyle(
@@ -539,12 +635,14 @@ FirebaseAuth.instance.sendPasswordResetEmail(email: email);
 
                 const SizedBox(height: 20),
                 Center(
-                  child: Text('${sl<AppConfig>().appVersion} · Zero Two' /* TODO(i18n): extract string */,
-                      style: GoogleFonts.jetBrainsMono(
-                        color: Colors.white.withValues(alpha: 0.12),
-                        fontSize: 9,
-                        letterSpacing: 2,
-                      )),
+                  child: Text(
+                    '${sl<AppConfig>().appVersion} · Zero Two' /* TODO(i18n): extract string */,
+                    style: GoogleFonts.jetBrainsMono(
+                      color: Colors.white.withValues(alpha: 0.12),
+                      fontSize: 9,
+                      letterSpacing: 2,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -578,80 +676,105 @@ FirebaseAuth.instance.sendPasswordResetEmail(email: email);
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: GoogleFonts.outfit(
-              color: Colors.white.withValues(alpha: 0.22), fontSize: 14),
-          prefixIcon: Icon(icon,
-              color: tokens.glowColor.withValues(alpha: 0.7), size: 20),
+            color: Colors.white.withValues(alpha: 0.22),
+            fontSize: 14,
+          ),
+          prefixIcon: Icon(
+            icon,
+            color: tokens.glowColor.withValues(alpha: 0.7),
+            size: 20,
+          ),
           suffixIcon: suffix != null
-              ? Padding(padding: const EdgeInsets.only(right: 12), child: suffix)
+              ? Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: suffix,
+                )
               : null,
           border: InputBorder.none,
-          contentPadding:
-              const EdgeInsets.symmetric(vertical: 18, horizontal: 4),
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 18,
+            horizontal: 4,
+          ),
         ),
       ),
     );
   }
 
   Widget _errorBanner() => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: Colors.redAccent.withValues(alpha: 0.08),
-          border: Border.all(color: Colors.redAccent.withValues(alpha: 0.2)),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(12),
+      color: Colors.redAccent.withValues(alpha: 0.08),
+      border: Border.all(color: Colors.redAccent.withValues(alpha: 0.2)),
+    ),
+    child: Row(
+      children: [
+        const Icon(
+          Icons.error_outline_rounded,
+          color: Colors.redAccent,
+          size: 16,
         ),
-        child: Row(children: [
-          const Icon(Icons.error_outline_rounded,
-              color: Colors.redAccent, size: 16),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(_error!,
-                style: GoogleFonts.outfit(
-                    color: Colors.redAccent.withValues(alpha: 0.9),
-                    fontSize: 12)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            _error!,
+            style: GoogleFonts.outfit(
+              color: Colors.redAccent.withValues(alpha: 0.9),
+              fontSize: 12,
+            ),
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 
   Widget _primaryButton(String label, VoidCallback onTap) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return SizedBox(
-        width: double.infinity,
-        height: 56,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: LinearGradient(
-                colors: [tokens.glowColor, tokens.tertiary]),
-            boxShadow: [
-              BoxShadow(
-                color: tokens.glowColor.withValues(alpha: 0.4),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-                spreadRadius: -4,
-              ),
-            ],
-          ),
-          child: ElevatedButton(
-            onPressed: _loading ? null : onTap,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              shadowColor: Colors.transparent,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+      width: double.infinity,
+      height: 56,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(colors: [tokens.glowColor, tokens.tertiary]),
+          boxShadow: [
+            BoxShadow(
+              color: tokens.glowColor.withValues(alpha: 0.4),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+              spreadRadius: -4,
             ),
-            child: _loading
-                ? const SizedBox(
-                    width: 22, height: 22,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2.5, color: Colors.white))
-                : Text(label,
-                    style: GoogleFonts.outfit(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 2,
-                        color: Colors.white)),
-          ),
+          ],
         ),
-      );
+        child: ElevatedButton(
+          onPressed: _loading ? null : onTap,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            shadowColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          child: _loading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: Colors.white,
+                  ),
+                )
+              : Text(
+                  label,
+                  style: GoogleFonts.outfit(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 2,
+                    color: Colors.white,
+                  ),
+                ),
+        ),
+      ),
+    );
   }
 }

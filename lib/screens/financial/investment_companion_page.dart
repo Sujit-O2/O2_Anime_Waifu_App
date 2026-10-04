@@ -65,7 +65,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
       _nameCtrl.clear();
       _amountCtrl.clear();
     } catch (e, st) {
-      AppLogger.error('InvestmentCompanionPage._createPortfolio', error: e, stackTrace: st);
+      AppLogger.error('InvestmentCompanionPage._createPortfolio', '', e, st);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -85,7 +85,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
       _symbolCtrl.clear();
       if (mounted) setState(() {});
     } catch (e, st) {
-      AppLogger.error('InvestmentCompanionPage._addWatch', error: e, stackTrace: st);
+      AppLogger.error('InvestmentCompanionPage._addWatch', '', e, st);
     }
   }
 
@@ -98,18 +98,30 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 18),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.60),
+            size: 18,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(/* TODO(i18n) */ '📈 Investment Companion',
-            style: GoogleFonts.outfit(
-                color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18)),
+        title: Text(
+          /* TODO(i18n) */ '📈 Investment Companion',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+          ),
+        ),
         bottom: TabBar(
           controller: _tabs,
           indicatorColor: _accent,
           labelColor: _accent,
           unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
-          labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 13),
+          labelStyle: GoogleFonts.outfit(
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+          ),
           tabs: const [
             Tab(text: 'Portfolio'),
             Tab(text: 'Watchlist'),
@@ -137,75 +149,113 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
       children: [
         // Summary card
         _gradientCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              const Text(/* TODO(i18n) */ '💼', style: TextStyle(fontSize: 24)),
-              const SizedBox(width: 10),
-              Text(/* TODO(i18n) */ 'Portfolio Summary',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15)),
-            ]),
-            const SizedBox(height: 12),
-            Text(_service.getPortfolioSummary(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Text(
+                    /* TODO(i18n) */ '💼',
+                    style: TextStyle(fontSize: 24),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    /* TODO(i18n) */ 'Portfolio Summary',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                _service.getPortfolioSummary(),
                 style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.5)),
-          ]),
+                  color: Colors.white.withValues(alpha: 0.7),
+                  fontSize: 13,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
           color: _accent,
         ),
         const SizedBox(height: 12),
-        _infoCard(Icons.lightbulb_rounded, 'Recommendations',
-            _service.getInvestmentRecommendations(), Colors.amberAccent),
+        _infoCard(
+          Icons.lightbulb_rounded,
+          'Recommendations',
+          _service.getInvestmentRecommendations(),
+          Colors.amberAccent,
+        ),
         const SizedBox(height: 16),
 
         // Create portfolio form
         _formCard(
           title: 'New Portfolio',
-          child: Column(children: [
-            _field(_nameCtrl, 'Portfolio Name', Icons.pie_chart_rounded),
-            const SizedBox(height: 10),
-            _field(_amountCtrl, 'Initial Amount (\$)',
+          child: Column(
+            children: [
+              _field(_nameCtrl, 'Portfolio Name', Icons.pie_chart_rounded),
+              const SizedBox(height: 10),
+              _field(
+                _amountCtrl,
+                'Initial Amount (\$)',
                 Icons.attach_money_rounded,
-                type: TextInputType.number),
-            const SizedBox(height: 12),
-            // Type selector
-            Wrap(
-              spacing: 8,
-              children: PortfolioType.values.map((t) {
-                final sel = _portfolioType == t;
-                return GestureDetector(
-                  onTap: () {
-                    HapticGate.run(HapticFeedback.selectionClick);
-                    setState(() => _portfolioType = t);
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: sel
-                          ? _accent.withValues(alpha: 0.2)
-                          : Colors.white.withValues(alpha: 0.04),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
+                type: TextInputType.number,
+              ),
+              const SizedBox(height: 12),
+              // Type selector
+              Wrap(
+                spacing: 8,
+                children: PortfolioType.values.map((t) {
+                  final sel = _portfolioType == t;
+                  return GestureDetector(
+                    onTap: () {
+                      HapticGate.run(HapticFeedback.selectionClick);
+                      setState(() => _portfolioType = t);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: sel
+                            ? _accent.withValues(alpha: 0.2)
+                            : Colors.white.withValues(alpha: 0.04),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
                           color: sel
                               ? _accent.withValues(alpha: 0.6)
-                              : Colors.white12),
-                    ),
-                    child: Text(t.name,
+                              : Colors.white12,
+                        ),
+                      ),
+                      child: Text(
+                        t.name,
                         style: GoogleFonts.outfit(
-                            color: sel ? _accent : Colors.white.withValues(alpha: 0.54),
-                            fontSize: 11,
-                            fontWeight: sel
-                                ? FontWeight.w700
-                                : FontWeight.normal)),
-                  ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 14),
-            _actionBtn('Create Portfolio', Icons.add_rounded, _accent,
-                _saving ? null : _createPortfolio, _saving),
-          ]),
+                          color: sel
+                              ? _accent
+                              : Colors.white.withValues(alpha: 0.54),
+                          fontSize: 11,
+                          fontWeight: sel ? FontWeight.w700 : FontWeight.normal,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 14),
+              _actionBtn(
+                'Create Portfolio',
+                Icons.add_rounded,
+                _accent,
+                _saving ? null : _createPortfolio,
+                _saving,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
 
@@ -229,21 +279,30 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
                   color: _accent.withValues(alpha: 0.12),
                 ),
                 child: const Center(
-                    child: Text(/* TODO(i18n) */ '📊', style: TextStyle(fontSize: 18))),
+                  child: Text(
+                    /* TODO(i18n) */ '📊',
+                    style: TextStyle(fontSize: 18),
+                  ),
+                ),
               ),
               title: p.name,
               subtitle:
                   '\$${p.currentValue.toStringAsFixed(2)} • ${p.type.name}',
-              trailing: Text(/* TODO(i18n) */ '${isPos ? '+' : ''}${gainPct.toStringAsFixed(1)}%',
+              trailing: Text(
+                /* TODO(i18n) */ '${isPos ? '+' : ''}${gainPct.toStringAsFixed(1)}%',
                 style: GoogleFonts.outfit(
-                    color: isPos ? Colors.greenAccent : Colors.redAccent,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13),
+                  color: isPos ? Colors.greenAccent : Colors.redAccent,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
               ),
               expandedContent: Text(
                 _service.getPortfolioPerformance(p.id),
                 style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.5),
+                  color: Colors.white.withValues(alpha: 0.7),
+                  fontSize: 12,
+                  height: 1.5,
+                ),
               ),
             );
           }),
@@ -260,42 +319,57 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
       children: [
         _formCard(
           title: 'Add to Watchlist',
-          child: Row(children: [
-            Expanded(
-                child: _field(_symbolCtrl, 'Symbol (e.g. AAPL)',
-                    Icons.show_chart_rounded)),
-            const SizedBox(width: 10),
-            GestureDetector(
-              onTap: _addWatch,
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: _accent.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: _accent.withValues(alpha: 0.4)),
+          child: Row(
+            children: [
+              Expanded(
+                child: _field(
+                  _symbolCtrl,
+                  'Symbol (e.g. AAPL)',
+                  Icons.show_chart_rounded,
                 ),
-                child: const Icon(Icons.add_rounded, color: _accent, size: 20),
               ),
-            ),
-          ]),
+              const SizedBox(width: 10),
+              GestureDetector(
+                onTap: _addWatch,
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: _accent.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: _accent.withValues(alpha: 0.4)),
+                  ),
+                  child: const Icon(
+                    Icons.add_rounded,
+                    color: _accent,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         if (watches.isEmpty)
-          _emptyState('Watchlist empty',
-              'Add stock symbols to track them here')
+          _emptyState('Watchlist empty', 'Add stock symbols to track them here')
         else ...[
           _sectionLabel('Watching ${watches.length} symbols'),
           const SizedBox(height: 8),
-          ...watches.map((w) => _listCard(
-                icon: Icons.show_chart_rounded,
-                iconColor: Colors.greenAccent,
-                title: w.symbol,
-                subtitle: '${w.name} • ${w.exchange}',
-                trailing: Text(w.type,
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-              )),
+          ...watches.map(
+            (w) => _listCard(
+              icon: Icons.show_chart_rounded,
+              iconColor: Colors.greenAccent,
+              title: w.symbol,
+              subtitle: '${w.name} • ${w.exchange}',
+              trailing: Text(
+                w.type,
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.38),
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          ),
         ],
         const SizedBox(height: 32),
       ],
@@ -307,31 +381,42 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _infoCard(Icons.school_rounded, 'Financial Education',
-            'Expand your investment knowledge with these key concepts.',
-            Colors.purpleAccent),
+        _infoCard(
+          Icons.school_rounded,
+          'Financial Education',
+          'Expand your investment knowledge with these key concepts.',
+          Colors.purpleAccent,
+        ),
         const SizedBox(height: 16),
         _sectionLabel('Key Concepts'),
         const SizedBox(height: 8),
-        ...concepts.map((c) => _expandableCard(
-              leading: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.purpleAccent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(Icons.menu_book_rounded,
-                    color: Colors.purpleAccent, size: 16),
+        ...concepts.map(
+          (c) => _expandableCard(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.purpleAccent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(8),
               ),
-              title: c.title,
-              subtitle: '${c.category.label} • ${c.difficulty.label}',
-              trailing: _diffBadge(c.difficulty),
-              expandedContent: Text(
-                _service.getFinancialConcept(c.title),
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.5),
+              child: const Icon(
+                Icons.menu_book_rounded,
+                color: Colors.purpleAccent,
+                size: 16,
               ),
-            )),
+            ),
+            title: c.title,
+            subtitle: '${c.category.label} • ${c.difficulty.label}',
+            trailing: _diffBadge(c.difficulty),
+            expandedContent: Text(
+              _service.getFinancialConcept(c.title),
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.7),
+                fontSize: 12,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ),
         const SizedBox(height: 32),
       ],
     );
@@ -341,16 +426,18 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
     final color = d == ConceptDifficulty.beginner
         ? Colors.greenAccent
         : d == ConceptDifficulty.intermediate
-            ? Colors.amberAccent
-            : Colors.redAccent;
+        ? Colors.amberAccent
+        : Colors.redAccent;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(d.label,
-          style: GoogleFonts.outfit(color: color, fontSize: 10)),
+      child: Text(
+        d.label,
+        style: GoogleFonts.outfit(color: color, fontSize: 10),
+      ),
     );
   }
 
@@ -381,13 +468,21 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white12),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
             style: GoogleFonts.outfit(
-                color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
-        const SizedBox(height: 12),
-        child,
-      ]),
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
+          ),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
     );
   }
 
@@ -399,19 +494,34 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(icon, color: color, size: 16),
-          const SizedBox(width: 8),
-          Text(title,
-              style: GoogleFonts.outfit(
-                  color: color, fontWeight: FontWeight.w700, fontSize: 13)),
-        ]),
-        const SizedBox(height: 8),
-        Text(body,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: color, size: 16),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: GoogleFonts.outfit(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            body,
             style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.5)),
-      ]),
+              color: Colors.white.withValues(alpha: 0.7),
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -431,11 +541,21 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
       ),
       child: ExpansionTile(
         leading: leading,
-        title: Text(title,
-            style: GoogleFonts.outfit(
-                color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
-        subtitle: Text(subtitle,
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+        title: Text(
+          title,
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+          ),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.54),
+            fontSize: 11,
+          ),
+        ),
         trailing: trailing,
         iconColor: Colors.white.withValues(alpha: 0.38),
         collapsedIconColor: Colors.white.withValues(alpha: 0.38),
@@ -466,30 +586,42 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
       ),
-      child: Row(children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: iconColor.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(8),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, color: iconColor, size: 16),
           ),
-          child: Icon(icon, color: iconColor, size: 16),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title,
-                style: GoogleFonts.outfit(
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
-                    fontSize: 13)),
-            Text(subtitle,
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
-          ]),
-        ),
-        trailing,
-      ]),
+                    fontSize: 13,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.54),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          trailing,
+        ],
+      ),
     );
   }
 
@@ -501,53 +633,88 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-        const Text(/* TODO(i18n) */ '📊', style: TextStyle(fontSize: 36)),
-        const SizedBox(height: 12),
-        Text(title,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text(/* TODO(i18n) */ '📊', style: TextStyle(fontSize: 36)),
+          const SizedBox(height: 12),
+          Text(
+            title,
             style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.7), fontWeight: FontWeight.w600)),
-        const SizedBox(height: 4),
-        Text(subtitle,
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12),
-            textAlign: TextAlign.center),
-      ]),
+              color: Colors.white.withValues(alpha: 0.7),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.38),
+              fontSize: 12,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
     );
   }
 
   Widget _sectionLabel(String label) {
-    return Text(label,
-        style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.54),
-            fontWeight: FontWeight.w700,
-            fontSize: 12,
-            letterSpacing: 0.8));
+    return Text(
+      label,
+      style: GoogleFonts.outfit(
+        color: Colors.white.withValues(alpha: 0.54),
+        fontWeight: FontWeight.w700,
+        fontSize: 12,
+        letterSpacing: 0.8,
+      ),
+    );
   }
 
-  Widget _field(TextEditingController ctrl, String hint, IconData icon,
-      {TextInputType type = TextInputType.text}) {
+  Widget _field(
+    TextEditingController ctrl,
+    String hint,
+    IconData icon, {
+    TextInputType type = TextInputType.text,
+  }) {
     return TextField(
       controller: ctrl,
       keyboardType: type,
       style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
-        prefixIcon: Icon(icon, color: Colors.white.withValues(alpha: 0.38), size: 18),
+        hintStyle: GoogleFonts.outfit(
+          color: Colors.white.withValues(alpha: 0.30),
+          fontSize: 12,
+        ),
+        prefixIcon: Icon(
+          icon,
+          color: Colors.white.withValues(alpha: 0.38),
+          size: 18,
+        ),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.04),
         border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide.none),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide.none,
+        ),
         isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 10,
+        ),
       ),
     );
   }
 
-  Widget _actionBtn(String label, IconData icon, Color color,
-      VoidCallback? onTap, bool loading) {
+  Widget _actionBtn(
+    String label,
+    IconData icon,
+    Color color,
+    VoidCallback? onTap,
+    bool loading,
+  ) {
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton.icon(
@@ -557,15 +724,21 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
                 width: 16,
                 height: 16,
                 child: CircularProgressIndicator(
-                    strokeWidth: 2, color: Colors.black))
+                  strokeWidth: 2,
+                  color: Colors.black,
+                ),
+              )
             : Icon(icon, size: 18),
-        label: Text(loading ? 'Saving...' : label,
-            style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        label: Text(
+          loading ? 'Saving...' : label,
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+        ),
         style: ElevatedButton.styleFrom(
           backgroundColor: color,
           foregroundColor: Colors.black,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           padding: const EdgeInsets.symmetric(vertical: 12),
         ),
       ),

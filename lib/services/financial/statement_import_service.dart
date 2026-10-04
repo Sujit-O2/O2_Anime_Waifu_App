@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:flutter/foundation.dart' ;
+import 'package:flutter/foundation.dart';
 import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:excel/excel.dart';
@@ -71,7 +71,9 @@ class StatementImportService {
       for (var table in excel.tables.keys) {
         for (var row in excel.tables[table]!.rows) {
           // Convert row to a simple string for our existing line parser
-          final line = row.map((cell) => cell?.value?.toString() ?? '').join(' ');
+          final line = row
+              .map((cell) => cell?.value?.toString() ?? '')
+              .join(' ');
           final tx = _parseLine(line);
           if (tx != null) transactions.add(tx);
         }
@@ -89,7 +91,10 @@ class StatementImportService {
     if (date == null) return null;
 
     // Look for amount (Rs. 100 or 100.00)
-    final amountMatch = RegExp(r'(?:Rs\.?|INR)?\s*([\d,]+\.\d{2})', caseSensitive: false).firstMatch(line);
+    final amountMatch = RegExp(
+      r'(?:Rs\.?|INR)?\s*([\d,]+\.\d{2})',
+      caseSensitive: false,
+    ).firstMatch(line);
     if (amountMatch == null) return null;
 
     final amount = double.tryParse(amountMatch.group(1)!.replaceAll(',', ''));
@@ -97,7 +102,8 @@ class StatementImportService {
 
     // Guess if it's a debit or credit
     TransactionType type = TransactionType.expense;
-    if (line.toLowerCase().contains('cr') || line.toLowerCase().contains('credit')) {
+    if (line.toLowerCase().contains('cr') ||
+        line.toLowerCase().contains('credit')) {
       type = TransactionType.income;
     }
 
@@ -119,11 +125,10 @@ class StatementImportService {
   String _extractDescription(String line) {
     // Basic heuristic: find words longer than 3 chars that aren't dates or amounts
     final parts = line.split(RegExp(r'\s+'));
-    final descParts = parts.where((p) => 
-      p.length > 3 && 
-      !RegExp(r'\d').hasMatch(p)
-    ).toList();
-    
+    final descParts = parts
+        .where((p) => p.length > 3 && !RegExp(r'\d').hasMatch(p))
+        .toList();
+
     return descParts.isNotEmpty ? descParts.join(' ') : 'Imported Transaction';
   }
 
@@ -162,7 +167,9 @@ class StatementImportService {
       return DateTime(year, month, day);
     }
     // Matches DD-MM-YYYY or DD/MM/YYYY
-    final dmy = RegExp(r'(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})').firstMatch(input);
+    final dmy = RegExp(
+      r'(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})',
+    ).firstMatch(input);
     if (dmy != null) {
       int day = int.parse(dmy.group(1)!);
       int month = int.parse(dmy.group(2)!);
@@ -176,8 +183,12 @@ class StatementImportService {
   String _guessCategory(String description) {
     final desc = description.toLowerCase();
     if (desc.contains('amazon') || desc.contains('flipkart')) return 'Shopping';
-    if (desc.contains('zomato') || desc.contains('swiggy') || desc.contains('restau')) return 'Food';
-    if (desc.contains('uber') || desc.contains('ola') || desc.contains('fuel')) return 'Transport';
+    if (desc.contains('zomato') ||
+        desc.contains('swiggy') ||
+        desc.contains('restau'))
+      return 'Food';
+    if (desc.contains('uber') || desc.contains('ola') || desc.contains('fuel'))
+      return 'Transport';
     if (desc.contains('rent') || desc.contains('bill')) return 'Bills';
     return 'General';
   }

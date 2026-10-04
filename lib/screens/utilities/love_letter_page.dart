@@ -57,8 +57,7 @@ class _LoveLetterPageState extends State<LoveLetterPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('love_letter'));
+    unawaited(AppDB.instance.recordUsage('love_letter'));
     _loadLetters();
   }
 
@@ -77,7 +76,8 @@ AppDB.instance.recordUsage('love_letter'));
         opening: _openings[rng.nextInt(_openings.length)],
         body: _bodies[rng.nextInt(_bodies.length)],
         middle: _middles[rng.nextInt(_middles.length)],
-        stats: 'This week you sent $msgCount messages and earned $affection affection points.',
+        stats:
+            'This week you sent $msgCount messages and earned $affection affection points.',
         closing: _closings[rng.nextInt(_closings.length)],
         dateStr: '${_monthName(now.month)} ${now.day}, ${now.year}',
         seed: rng.nextInt(999999).toString(),
@@ -101,7 +101,8 @@ AppDB.instance.recordUsage('love_letter'));
     });
   }
 
-  int _weekOfYear(DateTime d) => (d.difference(DateTime(d.year, 1, 1)).inDays / 7).floor();
+  int _weekOfYear(DateTime d) =>
+      (d.difference(DateTime(d.year, 1, 1)).inDays / 7).floor();
 
   String _weekLabel(DateTime d) {
     final end = d;
@@ -109,7 +110,20 @@ AppDB.instance.recordUsage('love_letter'));
     return '${_monthName(start.month)} ${start.day} – ${_monthName(end.month)} ${end.day}';
   }
 
-  String _monthName(int m) => ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1];
+  String _monthName(int m) => [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ][m - 1];
 
   @override
   Widget build(BuildContext context) {
@@ -121,13 +135,20 @@ AppDB.instance.recordUsage('love_letter'));
       content: _loading
           ? Center(child: CircularProgressIndicator(color: tokens.glowColor))
           : _letters.isEmpty
-              ? Center(child: Text('No letters yet, Darling~',
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))))
-              : ListView.builder(
-                  padding: const EdgeInsets.all(20),
-                  itemCount: _letters.length,
-                  itemBuilder: (_, i) => _LetterCard(letter: _letters[i], isLatest: i == 0),
+          ? Center(
+              child: Text(
+                'No letters yet, Darling~',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.38),
                 ),
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(20),
+              itemCount: _letters.length,
+              itemBuilder: (_, i) =>
+                  _LetterCard(letter: _letters[i], isLatest: i == 0),
+            ),
     );
   }
 }
@@ -141,8 +162,10 @@ class _LetterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return GestureDetector(
-      onTap: () => Navigator.push(context, MaterialPageRoute(
-          builder: (_) => _LetterDetailPage(letter: letter))),
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => _LetterDetailPage(letter: letter)),
+      ),
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(18),
@@ -151,32 +174,78 @@ class _LetterCard extends StatelessWidget {
           gradient: LinearGradient(
             colors: isLatest
                 ? [const Color(0xFF6C1B3A), const Color(0xFF2D0030)]
-                : [Colors.white.withValues(alpha: 0.07), Colors.white.withValues(alpha: 0.03)],
-            begin: Alignment.topLeft, end: Alignment.bottomRight,
+                : [
+                    Colors.white.withValues(alpha: 0.07),
+                    Colors.white.withValues(alpha: 0.03),
+                  ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
           border: Border.all(
-              color: isLatest ? tokens.glowColor.withValues(alpha: 0.4) : Colors.white12),
+            color: isLatest
+                ? tokens.glowColor.withValues(alpha: 0.4)
+                : Colors.white12,
+          ),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const Text('💌', style: TextStyle(fontSize: 20)),
-            const SizedBox(width: 10),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(isLatest ? 'This Week\'s Letter 💕' : 'Week of ${letter.weekLabel}',
-                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
-              Text(letter.dateStr,
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-            ])),
-            Icon(Icons.chevron_right_rounded, color: Colors.white.withValues(alpha: 0.30), size: 20),
-          ]),
-          const SizedBox(height: 10),
-          Text(letter.opening,
-              style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 12, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 4),
-          Text(letter.body,
-              maxLines: 2, overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Text('💌', style: TextStyle(fontSize: 20)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isLatest
+                            ? 'This Week\'s Letter 💕'
+                            : 'Week of ${letter.weekLabel}',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        letter.dateStr,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.38),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: Colors.white.withValues(alpha: 0.30),
+                  size: 20,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              letter.opening,
+              style: GoogleFonts.outfit(
+                color: tokens.glowColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              letter.body,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.7),
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -201,37 +270,78 @@ class _LetterDetailPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
             gradient: const LinearGradient(
               colors: [Color(0xFF6C1B3A), Color(0xFF2D0030)],
-              begin: Alignment.topLeft, end: Alignment.bottomRight,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
             border: Border.all(color: tokens.glowColor.withValues(alpha: 0.3)),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Center(child: Text('💌', style: TextStyle(fontSize: 48))),
-            const SizedBox(height: 4),
-            Center(child: Text(letter.dateStr,
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11))),
-            const SizedBox(height: 24),
-            Text(letter.opening,
-                style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 16, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 16),
-            Text(letter.body,
-                style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, height: 1.7)),
-            const SizedBox(height: 12),
-            Text(letter.middle,
-                style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, height: 1.7)),
-            const SizedBox(height: 12),
-            Text(letter.stats,
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12, fontStyle: FontStyle.italic)),
-            const SizedBox(height: 24),
-            Divider(color: tokens.glowColor.withValues(alpha: 0.2)),
-            const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(letter.closing,
-                  style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 13,
-                      fontWeight: FontWeight.w600, fontStyle: FontStyle.italic)),
-            ),
-          ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Center(child: Text('💌', style: TextStyle(fontSize: 48))),
+              const SizedBox(height: 4),
+              Center(
+                child: Text(
+                  letter.dateStr,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                letter.opening,
+                style: GoogleFonts.outfit(
+                  color: tokens.glowColor,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                letter.body,
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 14,
+                  height: 1.7,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                letter.middle,
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 14,
+                  height: 1.7,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                letter.stats,
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.60),
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+              const SizedBox(height: 24),
+              Divider(color: tokens.glowColor.withValues(alpha: 0.2)),
+              const SizedBox(height: 16),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  letter.closing,
+                  style: GoogleFonts.outfit(
+                    color: tokens.glowColor,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -240,22 +350,43 @@ class _LetterDetailPage extends StatelessWidget {
 
 class _Letter {
   final String weekLabel, opening, body, middle, stats, closing, dateStr, seed;
-  _Letter({required this.weekLabel, required this.opening, required this.body,
-    required this.middle, required this.stats, required this.closing,
-    required this.dateStr, required this.seed});
+  _Letter({
+    required this.weekLabel,
+    required this.opening,
+    required this.body,
+    required this.middle,
+    required this.stats,
+    required this.closing,
+    required this.dateStr,
+    required this.seed,
+  });
 
-  String toJson() => '$weekLabel|$opening|$body|$middle|$stats|$closing|$dateStr|$seed';
+  String toJson() =>
+      '$weekLabel|$opening|$body|$middle|$stats|$closing|$dateStr|$seed';
 
   factory _Letter.fromJson(String raw) {
     final p = raw.split('|');
     if (p.length < 8) {
-      return _Letter(weekLabel: '', opening: p[0], body: p.length > 1 ? p[1] : '',
-          middle: '', stats: '', closing: '', dateStr: '', seed: '');
+      return _Letter(
+        weekLabel: '',
+        opening: p[0],
+        body: p.length > 1 ? p[1] : '',
+        middle: '',
+        stats: '',
+        closing: '',
+        dateStr: '',
+        seed: '',
+      );
     }
-    return _Letter(weekLabel: p[0], opening: p[1], body: p[2],
-        middle: p[3], stats: p[4], closing: p[5], dateStr: p[6], seed: p[7]);
+    return _Letter(
+      weekLabel: p[0],
+      opening: p[1],
+      body: p[2],
+      middle: p[3],
+      stats: p[4],
+      closing: p[5],
+      dateStr: p[6],
+      seed: p[7],
+    );
   }
 }
-
-
-

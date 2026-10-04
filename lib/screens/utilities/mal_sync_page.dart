@@ -47,7 +47,8 @@ class _MalSyncPageState extends State<MalSyncPage> {
     }
     final bool enabled = await MalSyncService.isEnabled();
     final String? username = await MalSyncService.getUsername();
-    final List<MalAnimeEntry> entries = enabled && username != null && username.isNotEmpty
+    final List<MalAnimeEntry> entries =
+        enabled && username != null && username.isNotEmpty
         ? await MalSyncService.getMyList(limit: 30)
         : <MalAnimeEntry>[];
 
@@ -188,7 +189,9 @@ class _MalSyncPageState extends State<MalSyncPage> {
                                   Text(
                                     'Sync status',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.7),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.7,
+                                      ),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -210,7 +213,9 @@ class _MalSyncPageState extends State<MalSyncPage> {
                                         ? 'Your recent list is pulled in and ready to browse.'
                                         : 'Use your public MAL username to fetch your anime list without a login flow.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.60),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.60,
+                                      ),
                                       fontSize: 12,
                                       height: 1.35,
                                     ),
@@ -242,7 +247,9 @@ class _MalSyncPageState extends State<MalSyncPage> {
                                   Text(
                                     'Items',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.54),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -268,8 +275,8 @@ class _MalSyncPageState extends State<MalSyncPage> {
                             color: Colors.greenAccent,
                           ),
                         ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                        const SizedBox(width: 8),
+                        Expanded(
                           child: StatCard(
                             title: 'Entries',
                             value: '${_malList.length}',
@@ -374,8 +381,9 @@ class _MalSyncPageState extends State<MalSyncPage> {
                               style: FilledButton.styleFrom(
                                 backgroundColor: Colors.redAccent,
                                 foregroundColor: Colors.white,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                               ),
                               icon: const Icon(Icons.logout_rounded),
                               label: const Text('Disconnect'),
@@ -436,7 +444,9 @@ class _MalSyncPageState extends State<MalSyncPage> {
                                       Text(
                                         '${entry.status.replaceAll('_', ' ')} • ${entry.episodesWatched} eps',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.54),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.54,
+                                          ),
                                           fontSize: 11,
                                         ),
                                       ),
@@ -486,7 +496,3 @@ class _MalSyncPageState extends State<MalSyncPage> {
     );
   }
 }
-
-
-
-

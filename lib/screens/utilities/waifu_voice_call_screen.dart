@@ -43,15 +43,21 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
   void initState() {
     super.initState();
     _pulseCtrl = AnimationController(
-        vsync: this, duration: const Duration(seconds: 2))
-      ..repeat(reverse: true);
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
     _rippleCtrl = AnimationController(
-        vsync: this, duration: const Duration(seconds: 1, milliseconds: 500))
-      ..repeat();
-    _pulseAnim = Tween<double>(begin: 1.0, end: 1.08)
-        .animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
-    _rippleAnim = Tween<double>(begin: 0.85, end: 1.25)
-        .animate(CurvedAnimation(parent: _rippleCtrl, curve: Curves.easeOut));
+      vsync: this,
+      duration: const Duration(seconds: 1, milliseconds: 500),
+    )..repeat();
+    _pulseAnim = Tween<double>(
+      begin: 1.0,
+      end: 1.08,
+    ).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
+    _rippleAnim = Tween<double>(
+      begin: 0.85,
+      end: 1.25,
+    ).animate(CurvedAnimation(parent: _rippleCtrl, curve: Curves.easeOut));
 
     _callTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() => _callSeconds++);
@@ -90,16 +96,18 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
           // Background: blurred waifu
           Positioned.fill(
             child: Image.asset(
-              widget.waifuImageAsset ?? WaifuProfiles.current.avatar, cacheWidth: 300,
+              widget.waifuImageAsset ?? WaifuProfiles.current.avatar,
+              cacheWidth: 300,
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0xFF1A0028), Color(0xFF0D000F)],
-                    ),
-                  )),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF1A0028), Color(0xFF0D000F)],
+                  ),
+                ),
+              ),
             ),
           ),
           // Dark overlay
@@ -117,35 +125,49 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
           ),
           // Content
           SafeArea(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const SizedBox(height: 40),
                 // Call status
                 Text(
                   widget.waifuName,
                   style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1),
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1,
+                  ),
                 ),
                 const SizedBox(height: 6),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.greenAccent,
-                      boxShadow: [
-                        BoxShadow(color: Colors.greenAccent.withValues(alpha: 0.6), blurRadius: 8)
-                      ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.greenAccent,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.greenAccent.withValues(alpha: 0.6),
+                            blurRadius: 8,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(_callDuration,
-                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 16)),
-                ]),
+                    const SizedBox(width: 6),
+                    Text(
+                      _callDuration,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
+                ),
                 const Spacer(),
                 // Avatar with pulse rings
                 _buildAvatar(),
@@ -195,7 +217,9 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: tokens.glowColor.withValues(alpha: (1.25 - _rippleAnim.value).clamp(0, 1)),
+                    color: tokens.glowColor.withValues(
+                      alpha: (1.25 - _rippleAnim.value).clamp(0, 1),
+                    ),
                     width: 2,
                   ),
                 ),
@@ -237,11 +261,16 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
             ),
             child: ClipOval(
               child: Image.asset(
-                widget.waifuImageAsset ?? WaifuProfiles.current.avatar, cacheWidth: 300,
+                widget.waifuImageAsset ?? WaifuProfiles.current.avatar,
+                cacheWidth: 300,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(
                   color: const Color(0xFF2A0040),
-                  child: Icon(Icons.person_rounded, color: tokens.glowColor, size: 64),
+                  child: Icon(
+                    Icons.person_rounded,
+                    color: tokens.glowColor,
+                    size: 64,
+                  ),
                 ),
               ),
             ),
@@ -318,7 +347,9 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
           ),
           // Speaker
           _ControlBtn(
-            icon: _speakerOn ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+            icon: _speakerOn
+                ? Icons.volume_up_rounded
+                : Icons.volume_off_rounded,
             label: _speakerOn ? 'Speaker' : 'Earpiece',
             isActive: _speakerOn,
             color: Colors.white,
@@ -350,7 +381,11 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
             ),
           ],
         ),
-        child: const Icon(Icons.call_end_rounded, color: Colors.white, size: 32),
+        child: const Icon(
+          Icons.call_end_rounded,
+          color: Colors.white,
+          size: 32,
+        ),
       ),
     );
   }
@@ -388,15 +423,22 @@ class _ControlBtn extends StatelessWidget {
                   : Colors.white.withValues(alpha: 0.06),
               border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
             ),
-            child: Icon(icon, color: isActive ? color : Colors.white.withValues(alpha: 0.38), size: 24),
+            child: Icon(
+              icon,
+              color: isActive ? color : Colors.white.withValues(alpha: 0.38),
+              size: 24,
+            ),
           ),
           const SizedBox(height: 6),
-          Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+          Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontSize: 11,
+            ),
+          ),
         ],
       ),
     );
   }
 }
-
-
-

@@ -27,8 +27,7 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('digital_clone'));
+    unawaited(AppDB.instance.recordUsage('digital_clone'));
     _load();
   }
 
@@ -38,7 +37,10 @@ AppDB.instance.recordUsage('digital_clone'));
     if (d != null) {
       if (!mounted) return;
       setState(() {
-        _samples = (jsonDecode(d) as List).cast<Map<String, dynamic>>().map((m) => m.map((k, v) => MapEntry(k, v.toString()))).toList();
+        _samples = (jsonDecode(d) as List)
+            .cast<Map<String, dynamic>>()
+            .map((m) => m.map((k, v) => MapEntry(k, v.toString())))
+            .toList();
         _accuracy = (_samples.length * 4.5).clamp(0, 95);
       });
     }
@@ -70,7 +72,7 @@ AppDB.instance.recordUsage('digital_clone'));
     if (_samples.isEmpty) return;
     final question = _ctrl.text.trim();
     if (question.isEmpty) return;
-    
+
     setState(() {
       _cloneChat.add({'role': 'user', 'text': question});
       _cloneChat.add({'role': 'clone', 'text': '🧬 Thinking like you...'});
@@ -82,16 +84,17 @@ AppDB.instance.recordUsage('digital_clone'));
       String sampleContext = _samples.map((s) => "- ${s['input']}").join('\n');
       final prompt = [
         {
-          'role': 'system', 
-          'content': 'You are a Digital Clone of the user. You must adopt their EXACT personality, logic, typing style, and habits based strictly on the following training data they provided about themselves:\n'
-                     '$sampleContext\n\n'
-                     'When the user asks you a question, DO NOT act like an AI assistant. Answer EXACTLY how they would answer it themselves based on these patterns.'
+          'role': 'system',
+          'content':
+              'You are a Digital Clone of the user. You must adopt their EXACT personality, logic, typing style, and habits based strictly on the following training data they provided about themselves:\n'
+              '$sampleContext\n\n'
+              'When the user asks you a question, DO NOT act like an AI assistant. Answer EXACTLY how they would answer it themselves based on these patterns.',
         },
-        {'role': 'user', 'content': question}
+        {'role': 'user', 'content': question},
       ];
-      
+
       final response = await api.sendConversation(prompt);
-      
+
       if (!mounted) return;
       setState(() {
         _cloneChat.removeLast(); // remove thinking message
@@ -105,8 +108,6 @@ AppDB.instance.recordUsage('digital_clone'));
       });
     }
   }
-
-  
 
   @override
   void dispose() {
@@ -122,8 +123,21 @@ AppDB.instance.recordUsage('digital_clone'));
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)), onPressed: () => Navigator.pop(context)),
-        title: Text('DIGITAL CLONE', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'DIGITAL CLONE',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.5,
+          ),
+        ),
         centerTitle: true,
       ),
       body: Column(
@@ -133,28 +147,70 @@ AppDB.instance.recordUsage('digital_clone'));
             margin: const EdgeInsets.all(12),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [Colors.cyanAccent.withValues(alpha: 0.08), Colors.purpleAccent.withValues(alpha: 0.08)]),
+              gradient: LinearGradient(
+                colors: [
+                  Colors.cyanAccent.withValues(alpha: 0.08),
+                  Colors.purpleAccent.withValues(alpha: 0.08),
+                ],
+              ),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.2)),
+              border: Border.all(
+                color: Colors.cyanAccent.withValues(alpha: 0.2),
+              ),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Text('🧬', style: TextStyle(fontSize: 36)),
                 const SizedBox(height: 6),
-                Text('Clone Accuracy: ${_accuracy.toStringAsFixed(1)}%', style: GoogleFonts.outfit(color: Colors.cyanAccent, fontSize: 16, fontWeight: FontWeight.w800)),
+                Text(
+                  'Clone Accuracy: ${_accuracy.toStringAsFixed(1)}%',
+                  style: GoogleFonts.outfit(
+                    color: Colors.cyanAccent,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text('${_samples.length} training samples', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
+                Text(
+                  '${_samples.length} training samples',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 12,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(value: _accuracy / 100, minHeight: 6, backgroundColor: Colors.white.withValues(alpha: 0.06), valueColor: const AlwaysStoppedAnimation(Colors.cyanAccent)),
+                  child: LinearProgressIndicator(
+                    value: _accuracy / 100,
+                    minHeight: 6,
+                    backgroundColor: Colors.white.withValues(alpha: 0.06),
+                    valueColor: const AlwaysStoppedAnimation(Colors.cyanAccent),
+                  ),
                 ),
                 const SizedBox(height: 8),
-                Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-                  _miniStat('Typing Style', _samples.length >= 3 ? '✅ Learned' : '⏳ Learning', Colors.greenAccent),
-                  _miniStat('Decisions', _samples.length >= 5 ? '✅ Learned' : '⏳ Learning', Colors.amberAccent),
-                  _miniStat('Habits', _samples.length >= 8 ? '✅ Learned' : '⏳ Learning', tokens.glowColor),
-                ]),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _miniStat(
+                      'Typing Style',
+                      _samples.length >= 3 ? '✅ Learned' : '⏳ Learning',
+                      Colors.greenAccent,
+                    ),
+                    _miniStat(
+                      'Decisions',
+                      _samples.length >= 5 ? '✅ Learned' : '⏳ Learning',
+                      Colors.amberAccent,
+                    ),
+                    _miniStat(
+                      'Habits',
+                      _samples.length >= 8 ? '✅ Learned' : '⏳ Learning',
+                      tokens.glowColor,
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -162,25 +218,55 @@ AppDB.instance.recordUsage('digital_clone'));
           // Mode toggle
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(children: [
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: () {},
-                  icon: const Icon(Icons.school_rounded, size: 16),
-                  label: Text('TRAIN', style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 12)),
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.cyanAccent.withValues(alpha: 0.15), foregroundColor: Colors.cyanAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () {},
+                    icon: const Icon(Icons.school_rounded, size: 16),
+                    label: Text(
+                      'TRAIN',
+                      style: GoogleFonts.outfit(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.cyanAccent.withValues(
+                        alpha: 0.15,
+                      ),
+                      foregroundColor: Colors.cyanAccent,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: () {},
-                  icon: const Icon(Icons.chat_rounded, size: 16),
-                  label: Text('ASK CLONE', style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 12)),
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.purpleAccent.withValues(alpha: 0.15), foregroundColor: Colors.purpleAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () {},
+                    icon: const Icon(Icons.chat_rounded, size: 16),
+                    label: Text(
+                      'ASK CLONE',
+                      style: GoogleFonts.outfit(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.purpleAccent.withValues(
+                        alpha: 0.15,
+                      ),
+                      foregroundColor: Colors.purpleAccent,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ),
           const SizedBox(height: 8),
 
@@ -188,11 +274,26 @@ AppDB.instance.recordUsage('digital_clone'));
           Expanded(
             child: _cloneChat.isEmpty
                 ? Center(
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Text('Train your clone by typing how you think', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 13)),
-                      const SizedBox(height: 4),
-                      Text('Then ask "What would I do?" 🧬', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
-                    ]),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Train your clone by typing how you think',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.30),
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Then ask "What would I do?" 🧬',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.24),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -201,22 +302,52 @@ AppDB.instance.recordUsage('digital_clone'));
                       final m = _cloneChat[i];
                       final isClone = m['role'] == 'clone';
                       return Align(
-                        alignment: isClone ? Alignment.centerLeft : Alignment.centerRight,
+                        alignment: isClone
+                            ? Alignment.centerLeft
+                            : Alignment.centerRight,
                         child: Container(
                           margin: const EdgeInsets.only(bottom: 6),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.75),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.sizeOf(context).width * 0.75,
+                          ),
                           decoration: BoxDecoration(
-                            color: isClone ? Colors.cyanAccent.withValues(alpha: 0.08) : Colors.purpleAccent.withValues(alpha: 0.08),
+                            color: isClone
+                                ? Colors.cyanAccent.withValues(alpha: 0.08)
+                                : Colors.purpleAccent.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: (isClone ? Colors.cyanAccent : Colors.purpleAccent).withValues(alpha: 0.2)),
+                            border: Border.all(
+                              color:
+                                  (isClone
+                                          ? Colors.cyanAccent
+                                          : Colors.purpleAccent)
+                                      .withValues(alpha: 0.2),
+                            ),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(isClone ? '🧬 Your Clone' : '👤 You', style: GoogleFonts.outfit(color: isClone ? Colors.cyanAccent : Colors.purpleAccent, fontSize: 10, fontWeight: FontWeight.w800)),
+                              Text(
+                                isClone ? '🧬 Your Clone' : '👤 You',
+                                style: GoogleFonts.outfit(
+                                  color: isClone
+                                      ? Colors.cyanAccent
+                                      : Colors.purpleAccent,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
                               const SizedBox(height: 2),
-                              Text(m['text'] ?? '', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
+                              Text(
+                                m['text'] ?? '',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.7),
+                                  fontSize: 13,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -232,28 +363,59 @@ AppDB.instance.recordUsage('digital_clone'));
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.3)),
+              border: Border.all(
+                color: Colors.cyanAccent.withValues(alpha: 0.3),
+              ),
             ),
-            child: Row(children: [
-              Expanded(
-                child: TextField(
-                  controller: _ctrl,
-                  style: GoogleFonts.outfit(color: Colors.white),
-                  cursorColor: Colors.cyanAccent,
-                  decoration: InputDecoration(
-                    hintText: _samples.length < 5 ? 'Train: type how you think/decide...' : 'Ask your clone anything...',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
-                    border: InputBorder.none,
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _ctrl,
+                    style: GoogleFonts.outfit(color: Colors.white),
+                    cursorColor: Colors.cyanAccent,
+                    decoration: InputDecoration(
+                      hintText: _samples.length < 5
+                          ? 'Train: type how you think/decide...'
+                          : 'Ask your clone anything...',
+                      hintStyle: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.24),
+                      ),
+                      border: InputBorder.none,
+                    ),
                   ),
                 ),
-              ),
-              if (_training)
-                const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.cyanAccent))
-              else ...[
-                IconButton(icon: const Icon(Icons.school_rounded, color: Colors.cyanAccent, size: 20), onPressed: _trainSample, tooltip: 'Train'),
-                IconButton(icon: const Icon(Icons.send_rounded, color: Colors.purpleAccent, size: 20), onPressed: _askClone, tooltip: 'Ask Clone'),
+                if (_training)
+                  const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.cyanAccent,
+                    ),
+                  )
+                else ...[
+                  IconButton(
+                    icon: const Icon(
+                      Icons.school_rounded,
+                      color: Colors.cyanAccent,
+                      size: 20,
+                    ),
+                    onPressed: _trainSample,
+                    tooltip: 'Train',
+                  ),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.send_rounded,
+                      color: Colors.purpleAccent,
+                      size: 20,
+                    ),
+                    onPressed: _askClone,
+                    tooltip: 'Ask Clone',
+                  ),
+                ],
               ],
-            ]),
+            ),
           ),
         ],
       ),
@@ -261,12 +423,24 @@ AppDB.instance.recordUsage('digital_clone'));
   }
 
   Widget _miniStat(String label, String val, Color c) {
-    return Column(children: [
-      Text(val, style: GoogleFonts.outfit(color: c, fontSize: 11, fontWeight: FontWeight.w700)),
-      Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
-    ]);
+    return Column(
+      children: [
+        Text(
+          val,
+          style: GoogleFonts.outfit(
+            color: c,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        Text(
+          label,
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.30),
+            fontSize: 10,
+          ),
+        ),
+      ],
+    );
   }
 }
-
-
-

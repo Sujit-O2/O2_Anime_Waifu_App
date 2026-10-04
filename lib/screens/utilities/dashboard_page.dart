@@ -57,8 +57,8 @@ class _DashboardPageState extends State<DashboardPage> {
     final aaEnabled = _aa.enabled;
     final aaAcc = await _aa.isAccessibilityEnabled();
     final bbRunning = await BlackBoxService.instance.isRunning();
-    final aaAnswered = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getAutoAnswerAnsweredCount();
+    final aaAnswered = await AndroidBridge.instance
+        .getAutoAnswerAnsweredCount();
     if (mounted) {
       setState(() {
         _cmEnabled = cmEnabled;
@@ -85,13 +85,11 @@ AndroidBridge.instance.getAutoAnswerAnsweredCount();
     try {
       await _cm.setEnabled(v);
       if (v) {
-        await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.restartCallMonitor();
+        await AndroidBridge.instance.restartCallMonitor();
         await _cm.requestPermissions();
         final p = await _cm.permissionStatus();
         final needLog = p['android.permission.READ_CALL_LOG'] != true;
-        final nl = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.isNotificationListenerEnabled();
+        final nl = await AndroidBridge.instance.isNotificationListenerEnabled();
         if (needLog && !nl && mounted) {
           final action = await showDialog<String>(
             context: context,
@@ -102,16 +100,24 @@ AndroidBridge.instance.isNotificationListenerEnabled();
                 'in App Settings, or enable Notification Access as a backup.',
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx, 'later'), child: const Text('Later')),
-                TextButton(onPressed: () => Navigator.pop(ctx, 'notif'), child: const Text('Notification Access')),
-                TextButton(onPressed: () => Navigator.pop(ctx, 'app'), child: const Text('App Settings')),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, 'later'),
+                  child: const Text('Later'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, 'notif'),
+                  child: const Text('Notification Access'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, 'app'),
+                  child: const Text('App Settings'),
+                ),
               ],
             ),
           );
-          if (action == 'app') await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openAppSettings();
-          if (action == 'notif') await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openNotificationListenerSettings();
+          if (action == 'app') await AndroidBridge.instance.openAppSettings();
+          if (action == 'notif')
+            await AndroidBridge.instance.openNotificationListenerSettings();
         }
       }
     } finally {
@@ -137,8 +143,14 @@ AndroidBridge.instance.openNotificationListenerSettings();
                 'Please enable the service in the next screen.',
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Later')),
-                TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Open Accessibility')),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text('Later'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: const Text('Open Accessibility'),
+                ),
               ],
             ),
           );
@@ -158,9 +170,13 @@ AndroidBridge.instance.openNotificationListenerSettings();
       if (v && !_aaEnabled) {
         // AI Receptionist needs Auto-Answer to pick up the call first.
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Enable Auto-Answer too, or the call won\'t be picked up.'),
-          ));
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Enable Auto-Answer too, or the call won\'t be picked up.',
+              ),
+            ),
+          );
         }
       }
     } finally {
@@ -264,10 +280,14 @@ AndroidBridge.instance.openNotificationListenerSettings();
       final msg = r['message'] as String? ?? '';
       return '${_hhmmLocal(t)} · $name\n$msg';
     }).toList();
-    _showLogSheet('Auto-reply log', items, onClear: () async {
-      await _cm.clearReplies();
-      if (mounted) await _refresh();
-    });
+    _showLogSheet(
+      'Auto-reply log',
+      items,
+      onClear: () async {
+        await _cm.clearReplies();
+        if (mounted) await _refresh();
+      },
+    );
   }
 
   void _showMessages() {
@@ -279,7 +299,11 @@ AndroidBridge.instance.openNotificationListenerSettings();
     _showLogSheet('Messages taken by Receptionist', items);
   }
 
-  void _showLogSheet(String title, List<String> items, {VoidCallback? onClear}) {
+  void _showLogSheet(
+    String title,
+    List<String> items, {
+    VoidCallback? onClear,
+  }) {
     showModalBottomSheet(
       context: context,
       builder: (ctx) => Padding(
@@ -290,9 +314,13 @@ AndroidBridge.instance.openNotificationListenerSettings();
             Row(
               children: [
                 Expanded(
-                  child: Text(title,
-                      style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold)),
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
                 if (onClear != null)
                   TextButton(
@@ -312,13 +340,18 @@ AndroidBridge.instance.openNotificationListenerSettings();
             Expanded(
               child: items.isEmpty
                   ? const Center(
-                      child: Text('Nothing yet.',
-                          style: TextStyle(color: Colors.grey)))
+                      child: Text(
+                        'Nothing yet.',
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    )
                   : ListView.separated(
                       itemCount: items.length,
                       separatorBuilder: (_, _) => const Divider(),
-                      itemBuilder: (_, i) => Text(items[i],
-                          style: const TextStyle(fontSize: 13, height: 1.4)),
+                      itemBuilder: (_, i) => Text(
+                        items[i],
+                        style: const TextStyle(fontSize: 13, height: 1.4),
+                      ),
                     ),
             ),
           ],
@@ -350,13 +383,17 @@ class _BlackBoxCard extends StatelessWidget {
                 const Icon(Icons.fiber_manual_record),
                 const SizedBox(width: 10),
                 const Expanded(
-                  child: Text('Phone Black Box',
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                  child: Text(
+                    'Phone Black Box',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                  ),
                 ),
                 Icon(Icons.circle, color: dot, size: 12),
                 const SizedBox(width: 6),
-                Text(running ? 'Recording' : 'Off',
-                    style: TextStyle(color: dot, fontSize: 13)),
+                Text(
+                  running ? 'Recording' : 'Off',
+                  style: TextStyle(color: dot, fontSize: 13),
+                ),
               ],
             ),
             const SizedBox(height: 6),
@@ -392,21 +429,26 @@ class _StatusBanner extends StatelessWidget {
     final active = <String>[];
     if (cmEnabled) active.add('Call Monitor');
     if (aaEnabled && aaAccessibility) active.add('Auto-Answer');
-    final text = active.isEmpty ? 'No call features active' : active.join('  •  ');
+    final text = active.isEmpty
+        ? 'No call features active'
+        : active.join('  •  ');
     final color = active.isEmpty ? Colors.grey : Colors.green;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withValues(alpha:0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha:0.5)),
+        border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
           Icon(Icons.circle, color: color, size: 12),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(text, style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(
+              text,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -446,7 +488,9 @@ class _CallMonitorCard extends StatelessWidget {
       final ok = perms[e.key] == true;
       return Chip(
         label: Text(e.value),
-        backgroundColor: ok ? Colors.green.withValues(alpha:0.2) : Colors.red.withValues(alpha:0.2),
+        backgroundColor: ok
+            ? Colors.green.withValues(alpha: 0.2)
+            : Colors.red.withValues(alpha: 0.2),
         visualDensity: VisualDensity.compact,
       );
     }).toList();
@@ -461,12 +505,20 @@ class _CallMonitorCard extends StatelessWidget {
               children: [
                 const Icon(Icons.call_missed_outgoing),
                 const SizedBox(width: 10),
-                const Expanded(child: Text('Call Monitor', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
+                const Expanded(
+                  child: Text(
+                    'Call Monitor',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                  ),
+                ),
                 Switch(value: enabled, onChanged: busy ? null : onToggle),
               ],
             ),
             const SizedBox(height: 8),
-            const Text('Auto-replies to missed calls via SMS.', style: TextStyle(color: Colors.grey)),
+            const Text(
+              'Auto-replies to missed calls via SMS.',
+              style: TextStyle(color: Colors.grey),
+            ),
             const SizedBox(height: 10),
             Wrap(spacing: 6, runSpacing: 6, children: chips),
             const SizedBox(height: 10),
@@ -532,12 +584,20 @@ class _AutoAnswerCard extends StatelessWidget {
               children: [
                 const Icon(Icons.call_received),
                 const SizedBox(width: 10),
-                const Expanded(child: Text('Auto-Answer', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
+                const Expanded(
+                  child: Text(
+                    'Auto-Answer',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                  ),
+                ),
                 Switch(value: enabled, onChanged: busy ? null : onToggle),
               ],
             ),
             const SizedBox(height: 8),
-            const Text('Automatically picks up incoming calls after a delay.', style: TextStyle(color: Colors.grey)),
+            const Text(
+              'Automatically picks up incoming calls after a delay.',
+              style: TextStyle(color: Colors.grey),
+            ),
             const SizedBox(height: 10),
             Row(
               children: [
@@ -545,12 +605,17 @@ class _AutoAnswerCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    accessibility ? 'Accessibility service: ON' : 'Accessibility service: OFF (tap to enable)',
+                    accessibility
+                        ? 'Accessibility service: ON'
+                        : 'Accessibility service: OFF (tap to enable)',
                     style: TextStyle(color: accColor, fontSize: 13),
                   ),
                 ),
                 if (!accessibility)
-                  TextButton(onPressed: busy ? null : onOpenSettings, child: const Text('Enable')),
+                  TextButton(
+                    onPressed: busy ? null : onOpenSettings,
+                    child: const Text('Enable'),
+                  ),
               ],
             ),
             const SizedBox(height: 6),
@@ -631,8 +696,10 @@ class _AiReceptionistCard extends StatelessWidget {
                 const Icon(Icons.smart_toy_outlined),
                 const SizedBox(width: 10),
                 const Expanded(
-                  child: Text('AI Receptionist',
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                  child: Text(
+                    'AI Receptionist',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                  ),
                 ),
                 Switch(value: enabled, onChanged: busy ? null : onToggle),
               ],
@@ -683,21 +750,25 @@ class _Stat extends StatelessWidget {
   const _Stat(this.label, this.value);
   @override
   Widget build(BuildContext context) => Expanded(
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(10),
+    child: Container(
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            '$value',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
-            children: [
-              Text('$value',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 2),
-              Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-            ],
-          ),
-        ),
-      );
+          const SizedBox(height: 2),
+          Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+        ],
+      ),
+    ),
+  );
 }

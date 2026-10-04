@@ -24,9 +24,10 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
   @override
   void initState() {
     super.initState();
-    _rotateCtrl =
-        AnimationController(vsync: this, duration: const Duration(seconds: 8))
-          ..repeat();
+    _rotateCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 8),
+    )..repeat();
     _service.init();
     _service.isPlaying.addListener(_onPlayState);
   }
@@ -62,9 +63,10 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
           Navigator.pop(context);
         } else {
           Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (_) => const ChatHomePage()),
-              (r) => false);
+            context,
+            MaterialPageRoute(builder: (_) => const ChatHomePage()),
+            (r) => false,
+          );
         }
       },
       child: Scaffold(
@@ -85,7 +87,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                         colors: [
                           Color(0xFF1a0038),
                           Color(0xFF0A0A0F),
-                          Color(0xFF001a30)
+                          Color(0xFF001a30),
                         ],
                       ),
                     ),
@@ -94,45 +96,58 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
               ),
             ),
             SafeArea(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // ── Top bar ──────────────────────────────────────────────
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 12),
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
                     child: Row(
                       children: [
                         IconButton(
-                          icon: Icon(Icons.arrow_back_ios_new_rounded,
-                              color: Colors.white.withValues(alpha: 0.7), size: 20),
+                          icon: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: Colors.white.withValues(alpha: 0.7),
+                            size: 20,
+                          ),
                           onPressed: () {
                             if (Navigator.canPop(context)) {
                               Navigator.pop(context);
                             } else {
                               Navigator.pushAndRemoveUntil(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (_) => const ChatHomePage()),
-                                  (r) => false);
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const ChatHomePage(),
+                                ),
+                                (r) => false,
+                              );
                             }
                           },
                         ),
                         Expanded(
-                          child: Text('NOW PLAYING',
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.outfit(
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 2)),
+                          child: Text(
+                            'NOW PLAYING',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 2,
+                            ),
+                          ),
                         ),
                         IconButton(
                           icon: Icon(
-                              _showList
-                                  ? Icons.music_note_rounded
-                                  : Icons.queue_music_rounded,
-                              color: Colors.white.withValues(alpha: 0.7),
-                              size: 22),
+                            _showList
+                                ? Icons.music_note_rounded
+                                : Icons.queue_music_rounded,
+                            color: Colors.white.withValues(alpha: 0.7),
+                            size: 22,
+                          ),
                           onPressed: () =>
                               setState(() => _showList = !_showList),
                         ),
@@ -159,8 +174,8 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                     (_selectedTab == 0
                         ? _buildSongList()
                         : (_openFolderName == null
-                            ? _buildFolderList()
-                            : _buildFolderSongsView()))
+                              ? _buildFolderList()
+                              : _buildFolderSongsView()))
                   else
                     _buildPlayer(),
                 ],
@@ -235,15 +250,18 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700),
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       song?.artist ?? 'Unknown Artist',
                       style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.54), fontSize: 14),
+                        color: Colors.white.withValues(alpha: 0.54),
+                        fontSize: 14,
+                      ),
                     ),
                   ],
                 );
@@ -259,27 +277,33 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                   builder: (_, dur, _) {
                     final total = dur.inMilliseconds.toDouble();
                     final current = pos.inMilliseconds.toDouble().clamp(
-                        0.0, (total.isFinite && total > 0) ? total : 1.0);
+                      0.0,
+                      (total.isFinite && total > 0) ? total : 1.0,
+                    );
                     return Column(
                       children: [
                         SliderTheme(
                           data: SliderThemeData(
                             thumbShape: const RoundSliderThumbShape(
-                                enabledThumbRadius: 6),
+                              enabledThumbRadius: 6,
+                            ),
                             overlayShape: const RoundSliderOverlayShape(
-                                overlayRadius: 14),
+                              overlayRadius: 14,
+                            ),
                             activeTrackColor: Colors.purpleAccent,
                             inactiveTrackColor: Colors.white12,
                             thumbColor: Colors.white,
-                            overlayColor:
-                                Colors.purpleAccent.withValues(alpha: 0.2),
+                            overlayColor: Colors.purpleAccent.withValues(
+                              alpha: 0.2,
+                            ),
                           ),
                           child: Slider(
                             value: current,
                             min: 0,
                             max: (total.isFinite && total > 0) ? total : 1,
-                            onChanged: (v) => _service
-                                .seekTo(Duration(milliseconds: v.toInt())),
+                            onChanged: (v) => _service.seekTo(
+                              Duration(milliseconds: v.toInt()),
+                            ),
                           ),
                         ),
                         Padding(
@@ -287,12 +311,20 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(_fmt(pos),
-                                  style: TextStyle(
-                                      color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-                              Text(_fmt(dur),
-                                  style: TextStyle(
-                                      color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
+                              Text(
+                                _fmt(pos),
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.38),
+                                  fontSize: 11,
+                                ),
+                              ),
+                              Text(
+                                _fmt(dur),
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.38),
+                                  fontSize: 11,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -319,14 +351,18 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                             shuffle
                                 ? Icons.shuffle_on_rounded
                                 : Icons.shuffle_rounded,
-                            color:
-                                shuffle ? Colors.purpleAccent : Colors.white.withValues(alpha: 0.38),
+                            color: shuffle
+                                ? Colors.purpleAccent
+                                : Colors.white.withValues(alpha: 0.38),
                             size: 24,
                           ),
                           onPressed: _service.toggleShuffle,
                         ),
-                        _ctrlBtn(Icons.skip_previous_rounded, 36,
-                            () => _service.skipPrevious()),
+                        _ctrlBtn(
+                          Icons.skip_previous_rounded,
+                          36,
+                          () => _service.skipPrevious(),
+                        ),
                         ValueListenableBuilder<bool>(
                           valueListenable: _service.isPlaying,
                           builder: (_, playing, _) => GestureDetector(
@@ -337,17 +373,18 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 gradient: LinearGradient(
-                                    colors: [
-                                      tokens.tertiary,
-                                      const Color(0xFF3498DB)
-                                    ],
+                                  colors: [
+                                    tokens.tertiary,
+                                    const Color(0xFF3498DB),
+                                  ],
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.purpleAccent
-                                        .withValues(alpha: 0.5),
+                                    color: Colors.purpleAccent.withValues(
+                                      alpha: 0.5,
+                                    ),
                                     blurRadius: 20,
                                     spreadRadius: 2,
                                   ),
@@ -363,16 +400,20 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                             ),
                           ),
                         ),
-                        _ctrlBtn(Icons.skip_next_rounded, 36,
-                            () => _service.skipNext()),
+                        _ctrlBtn(
+                          Icons.skip_next_rounded,
+                          36,
+                          () => _service.skipNext(),
+                        ),
                         // Repeat
                         IconButton(
                           icon: Icon(
                             repeat
                                 ? Icons.repeat_one_on_rounded
                                 : Icons.repeat_rounded,
-                            color:
-                                repeat ? Colors.purpleAccent : Colors.white.withValues(alpha: 0.38),
+                            color: repeat
+                                ? Colors.purpleAccent
+                                : Colors.white.withValues(alpha: 0.38),
                             size: 24,
                           ),
                           onPressed: _service.toggleRepeat,
@@ -401,16 +442,27 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.music_off_rounded,
-                      color: Colors.white.withValues(alpha: 0.24), size: 48),
+                  Icon(
+                    Icons.music_off_rounded,
+                    color: Colors.white.withValues(alpha: 0.24),
+                    size: 48,
+                  ),
                   const SizedBox(height: 16),
-                  Text('No music found on device',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 14)),
+                  Text(
+                    'No music found on device',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.38),
+                      fontSize: 14,
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  Text('Add some music files to your device',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
+                  Text(
+                    'Add some music files to your device',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.24),
+                      fontSize: 12,
+                    ),
+                  ),
                 ],
               ),
             );
@@ -439,8 +491,11 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                           type: ArtworkType.AUDIO,
                           nullArtworkWidget: Container(
                             color: Colors.white10,
-                            child: Icon(Icons.music_note_rounded,
-                                color: Colors.white.withValues(alpha: 0.30), size: 24),
+                            child: Icon(
+                              Icons.music_note_rounded,
+                              color: Colors.white.withValues(alpha: 0.30),
+                              size: 24,
+                            ),
                           ),
                           artworkFit: BoxFit.cover,
                         ),
@@ -453,8 +508,9 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                       style: GoogleFonts.outfit(
                         color: isActive ? Colors.purpleAccent : Colors.white,
                         fontSize: 13,
-                        fontWeight:
-                            isActive ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: isActive
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
                     ),
                     subtitle: Text(
@@ -462,7 +518,9 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 11,
+                      ),
                     ),
                     trailing: isActive
                         ? ValueListenableBuilder<bool>(
@@ -498,12 +556,15 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
             tokens.tertiary,
             const Color(0xFF3498DB),
             const Color(0xFF1abc9c),
-            tokens.tertiary
+            tokens.tertiary,
           ],
         ),
       ),
-      child:
-          Icon(Icons.music_note_rounded, color: Colors.white.withValues(alpha: 0.30), size: 80),
+      child: Icon(
+        Icons.music_note_rounded,
+        color: Colors.white.withValues(alpha: 0.30),
+        size: 80,
+      ),
     );
   }
 
@@ -530,9 +591,10 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
               : Colors.white.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-              color: active
-                  ? Colors.purpleAccent
-                  : Colors.white.withValues(alpha: 0.1)),
+            color: active
+                ? Colors.purpleAccent
+                : Colors.white.withValues(alpha: 0.1),
+          ),
         ),
         child: Text(
           label,
@@ -553,8 +615,12 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
         builder: (_, folders, _) {
           if (folders.isEmpty) {
             return Center(
-              child: Text('No folders found',
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24))),
+              child: Text(
+                'No folders found',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.24),
+                ),
+              ),
             );
           }
           final paths = folders.keys.toList()..sort();
@@ -572,16 +638,27 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                     _openFolderSongs = songs;
                   });
                 },
-                leading: const Icon(Icons.folder_rounded,
-                    color: Colors.amberAccent, size: 28),
-                title: Text(folderName,
-                    style:
-                        GoogleFonts.outfit(color: Colors.white, fontSize: 14)),
-                subtitle: Text('${songs.length} songs',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-                trailing: Icon(Icons.chevron_right_rounded,
-                    color: Colors.white.withValues(alpha: 0.24), size: 20),
+                leading: const Icon(
+                  Icons.folder_rounded,
+                  color: Colors.amberAccent,
+                  size: 28,
+                ),
+                title: Text(
+                  folderName,
+                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
+                ),
+                subtitle: Text(
+                  '${songs.length} songs',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 11,
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: Colors.white.withValues(alpha: 0.24),
+                  size: 20,
+                ),
               );
             },
           );
@@ -603,18 +680,24 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                     _openFolderName = null;
                     _openFolderSongs = null;
                   }),
-                  child: const Icon(Icons.arrow_back_ios_new_rounded,
-                      color: Colors.purpleAccent, size: 16),
+                  child: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: Colors.purpleAccent,
+                    size: 16,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(_openFolderName ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
-                          color: Colors.purpleAccent,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14)),
+                  child: Text(
+                    _openFolderName ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.outfit(
+                      color: Colors.purpleAccent,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -634,18 +717,27 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                         _service.playSongAt(i, playlist: _openFolderSongs);
                         setState(() => _showList = false);
                       },
-                      leading: Icon(Icons.music_note_rounded,
-                          color: Colors.white.withValues(alpha: 0.24), size: 20),
-                      title: Text(song.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
-                              color:
-                                  isActive ? Colors.purpleAccent : Colors.white,
-                              fontSize: 13)),
-                      subtitle: Text(song.artist ?? 'Unknown',
-                          style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
+                      leading: Icon(
+                        Icons.music_note_rounded,
+                        color: Colors.white.withValues(alpha: 0.24),
+                        size: 20,
+                      ),
+                      title: Text(
+                        song.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                          color: isActive ? Colors.purpleAccent : Colors.white,
+                          fontSize: 13,
+                        ),
+                      ),
+                      subtitle: Text(
+                        song.artist ?? 'Unknown',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.38),
+                          fontSize: 11,
+                        ),
+                      ),
                     );
                   },
                 );
@@ -692,8 +784,9 @@ class MiniMusicPlayer extends StatelessWidget {
                           color: const Color(0xFF2D1B69),
                           shape: BoxShape.circle,
                           border: Border.all(
-                              color: Colors.purpleAccent.withValues(alpha: 0.5),
-                              width: 2),
+                            color: Colors.purpleAccent.withValues(alpha: 0.5),
+                            width: 2,
+                          ),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.purpleAccent.withValues(alpha: 0.4),
@@ -702,8 +795,11 @@ class MiniMusicPlayer extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const Icon(Icons.music_note_rounded,
-                            color: Colors.white, size: 24),
+                        child: const Icon(
+                          Icons.music_note_rounded,
+                          color: Colors.white,
+                          size: 24,
+                        ),
                       ),
                     ),
                   );
@@ -718,19 +814,22 @@ class MiniMusicPlayer extends StatelessWidget {
                     child: Container(
                       margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
                           colors: [Color(0xFF2D1B69), Color(0xFF11113B)],
                         ),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                            color: Colors.purpleAccent.withValues(alpha: 0.3)),
+                          color: Colors.purpleAccent.withValues(alpha: 0.3),
+                        ),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.purpleAccent.withValues(alpha: 0.2),
                             blurRadius: 12,
-                          )
+                          ),
                         ],
                       ),
                       child: Row(
@@ -746,8 +845,11 @@ class MiniMusicPlayer extends StatelessWidget {
                                 type: ArtworkType.AUDIO,
                                 nullArtworkWidget: Container(
                                   color: tokens.tertiary,
-                                  child: Icon(Icons.music_note_rounded,
-                                      color: Colors.white.withValues(alpha: 0.54), size: 20),
+                                  child: Icon(
+                                    Icons.music_note_rounded,
+                                    color: Colors.white.withValues(alpha: 0.54),
+                                    size: 20,
+                                  ),
                                 ),
                                 artworkFit: BoxFit.cover,
                               ),
@@ -791,9 +893,12 @@ class MiniMusicPlayer extends StatelessWidget {
                                 children: [
                                   IconButton(
                                     icon: Icon(
-                                        Icons.skip_previous_rounded,
-                                        color: Colors.white.withValues(alpha: 0.7),
-                                        size: 20),
+                                      Icons.skip_previous_rounded,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.7,
+                                      ),
+                                      size: 20,
+                                    ),
                                     onPressed: service.skipPrevious,
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
@@ -813,17 +918,25 @@ class MiniMusicPlayer extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 4),
                                   IconButton(
-                                    icon: Icon(Icons.skip_next_rounded,
-                                        color: Colors.white.withValues(alpha: 0.7), size: 20),
+                                    icon: Icon(
+                                      Icons.skip_next_rounded,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.7,
+                                      ),
+                                      size: 20,
+                                    ),
                                     onPressed: service.skipNext,
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
                                   ),
                                   IconButton(
                                     icon: Icon(
-                                        Icons.keyboard_arrow_down_rounded,
-                                        color: Colors.white.withValues(alpha: 0.54),
-                                        size: 24),
+                                      Icons.keyboard_arrow_down_rounded,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
+                                      size: 24,
+                                    ),
                                     onPressed: service.toggleMinimize,
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),

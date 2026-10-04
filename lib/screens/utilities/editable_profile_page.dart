@@ -55,9 +55,14 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
       firstDate: DateTime(1940),
       lastDate: now,
       builder: (context, child) {
-        return Theme(data: Theme.of(context).copyWith(
-          colorScheme: ColorScheme.dark(primary: Theme.of(context).colorScheme.primary),
-        ), child: child!);
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.dark(
+              primary: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+          child: child!,
+        );
       },
     );
     if (picked != null) setState(() => _dob = picked);
@@ -77,13 +82,19 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
       if (mounted) {
         setState(() => _editing = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profile updated!'), backgroundColor: Color(0xFF4CAF50)),
+          const SnackBar(
+            content: Text('Profile updated!'),
+            backgroundColor: Color(0xFF4CAF50),
+          ),
         );
       }
     } catch (e, st) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.redAccent),
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: Colors.redAccent,
+          ),
         );
       }
     } finally {
@@ -112,29 +123,37 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
                   children: [
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: Icon(Icons.arrow_back_ios_new_rounded,
-                          color: theme.colorScheme.onSurface, size: 20),
+                      icon: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: theme.colorScheme.onSurface,
+                        size: 20,
+                      ),
                       tooltip: 'Back',
                     ),
                     Expanded(
-                      child: Text('My Profile',
-                          style: GoogleFonts.outfit(
-                              color: theme.colorScheme.onSurface,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800)),
+                      child: Text(
+                        'My Profile',
+                        style: GoogleFonts.outfit(
+                          color: theme.colorScheme.onSurface,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ),
                     TextButton.icon(
                       onPressed: () => setState(() => _editing = !_editing),
                       icon: Icon(
-                        _editing
-                            ? Icons.close_rounded
-                            : Icons.edit_rounded,
+                        _editing ? Icons.close_rounded : Icons.edit_rounded,
                         size: 18,
                         color: accent,
                       ),
-                      label: Text(_editing ? 'Cancel' : 'Edit',
-                          style: GoogleFonts.outfit(
-                              color: accent, fontWeight: FontWeight.w700)),
+                      label: Text(
+                        _editing ? 'Cancel' : 'Edit',
+                        style: GoogleFonts.outfit(
+                          color: accent,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -159,39 +178,74 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
                             end: Alignment.bottomRight,
                           ),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: accent.withValues(alpha: 0.2)),
+                          border: Border.all(
+                            color: accent.withValues(alpha: 0.2),
+                          ),
                         ),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Container(
-                              width: 80, height: 80,
+                              width: 80,
+                              height: 80,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 gradient: tokens.heroGradient,
-                                boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.3), blurRadius: 20)],
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: accent.withValues(alpha: 0.3),
+                                    blurRadius: 20,
+                                  ),
+                                ],
                               ),
                               child: Text(
-                                _profile.name.isNotEmpty ? _profile.name[0].toUpperCase() : '?',
-                                style: GoogleFonts.outfit(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900),
+                                _profile.name.isNotEmpty
+                                    ? _profile.name[0].toUpperCase()
+                                    : '?',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white,
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.w900,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 14),
-                            Text(_profile.name.isNotEmpty ? _profile.name : 'No name set',
+                            Text(
+                              _profile.name.isNotEmpty
+                                  ? _profile.name
+                                  : 'No name set',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 20, fontWeight: FontWeight.w700),
-                              maxLines: 1, overflow: TextOverflow.ellipsis),
+                              style: GoogleFonts.outfit(
+                                color: theme.colorScheme.onSurface,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                             if (_profile.location.isNotEmpty) ...[
                               const SizedBox(height: 4),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.location_on_rounded, size: 13, color: tokens.textMuted),
+                                  Icon(
+                                    Icons.location_on_rounded,
+                                    size: 13,
+                                    color: tokens.textMuted,
+                                  ),
                                   const SizedBox(width: 4),
                                   Flexible(
-                                    child: Text(_profile.location,
-                                      style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
-                                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                                    child: Text(
+                                      _profile.location,
+                                      style: GoogleFonts.outfit(
+                                        color: tokens.textMuted,
+                                        fontSize: 13,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -217,13 +271,37 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
   Widget _buildViewMode() {
     return Column(
       children: [
-        _infoTile(Icons.person_rounded, 'Name', _profile.name.isNotEmpty ? _profile.name : 'Not set'),
-        _infoTile(Icons.cake_rounded, 'Birthday', _profile.dob != null ? '${_profile.dob!.day}/${_profile.dob!.month}/${_profile.dob!.year}' : 'Not set'),
-        if (_profile.age > 0) _infoTile(Icons.numbers_rounded, 'Age', '${_profile.age}'),
-        _infoTile(Icons.transgender_rounded, 'Gender', _profile.gender.isNotEmpty ? _profile.gender : 'Not set'),
-        _infoTile(Icons.location_on_rounded, 'Location', _profile.location.isNotEmpty ? _profile.location : 'Not set'),
-        _infoTile(Icons.email_rounded, 'Email', _profile.email.isNotEmpty ? _profile.email : 'Not set'),
-        if (_profile.bio.isNotEmpty) _infoTile(Icons.info_rounded, 'Bio', _profile.bio),
+        _infoTile(
+          Icons.person_rounded,
+          'Name',
+          _profile.name.isNotEmpty ? _profile.name : 'Not set',
+        ),
+        _infoTile(
+          Icons.cake_rounded,
+          'Birthday',
+          _profile.dob != null
+              ? '${_profile.dob!.day}/${_profile.dob!.month}/${_profile.dob!.year}'
+              : 'Not set',
+        ),
+        if (_profile.age > 0)
+          _infoTile(Icons.numbers_rounded, 'Age', '${_profile.age}'),
+        _infoTile(
+          Icons.transgender_rounded,
+          'Gender',
+          _profile.gender.isNotEmpty ? _profile.gender : 'Not set',
+        ),
+        _infoTile(
+          Icons.location_on_rounded,
+          'Location',
+          _profile.location.isNotEmpty ? _profile.location : 'Not set',
+        ),
+        _infoTile(
+          Icons.email_rounded,
+          'Email',
+          _profile.email.isNotEmpty ? _profile.email : 'Not set',
+        ),
+        if (_profile.bio.isNotEmpty)
+          _infoTile(Icons.info_rounded, 'Bio', _profile.bio),
       ],
     );
   }
@@ -235,22 +313,35 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
         const SizedBox(height: 14),
         _editField(_locationCtrl, 'Location', Icons.location_on_rounded),
         const SizedBox(height: 14),
-        _editField(_emailCtrl, 'Email', Icons.email_rounded, keyboardType: TextInputType.emailAddress),
+        _editField(
+          _emailCtrl,
+          'Email',
+          Icons.email_rounded,
+          keyboardType: TextInputType.emailAddress,
+        ),
         const SizedBox(height: 14),
         _editField(_bioCtrl, 'Bio', Icons.info_rounded, maxLines: 3),
         const SizedBox(height: 14),
         // Gender
         GestureDetector(
           onTap: () => _showGenderPicker(),
-          child: _infoTile(Icons.transgender_rounded, 'Gender',
-            _gender.isNotEmpty ? _gender : 'Tap to set'),
+          child: _infoTile(
+            Icons.transgender_rounded,
+            'Gender',
+            _gender.isNotEmpty ? _gender : 'Tap to set',
+          ),
         ),
         const SizedBox(height: 14),
         // DOB
         GestureDetector(
           onTap: _pickDob,
-            child: _infoTile(Icons.cake_rounded, 'Birthday',
-              _dob != null ? '${_dob!.day}/${_dob!.month}/${_dob!.year}' : 'Tap to set'),
+          child: _infoTile(
+            Icons.cake_rounded,
+            'Birthday',
+            _dob != null
+                ? '${_dob!.day}/${_dob!.month}/${_dob!.year}'
+                : 'Tap to set',
+          ),
         ),
         const SizedBox(height: 20),
         // Save button
@@ -262,11 +353,23 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
               backgroundColor: Theme.of(context).colorScheme.primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 15),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
             child: _saving
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : Text('Save Changes', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : Text(
+                    'Save Changes',
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+                  ),
           ),
         ),
       ],
@@ -303,9 +406,23 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
+                Text(
+                  label,
+                  style: GoogleFonts.outfit(
+                    color: tokens.textMuted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(value, style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 14, fontWeight: FontWeight.w500)),
+                Text(
+                  value,
+                  style: GoogleFonts.outfit(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ],
             ),
           ),
@@ -314,7 +431,13 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
     );
   }
 
-  Widget _editField(TextEditingController ctrl, String label, IconData icon, {TextInputType? keyboardType, int maxLines = 1}) {
+  Widget _editField(
+    TextEditingController ctrl,
+    String label,
+    IconData icon, {
+    TextInputType? keyboardType,
+    int maxLines = 1,
+  }) {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
     final accent = theme.colorScheme.primary;
@@ -322,11 +445,17 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
       controller: ctrl,
       keyboardType: keyboardType,
       maxLines: maxLines,
-      style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 14),
+      style: GoogleFonts.outfit(
+        color: theme.colorScheme.onSurface,
+        fontSize: 14,
+      ),
       decoration: InputDecoration(
         labelText: label,
         labelStyle: GoogleFonts.outfit(color: tokens.textMuted),
-        floatingLabelStyle: GoogleFonts.outfit(color: accent, fontWeight: FontWeight.w700),
+        floatingLabelStyle: GoogleFonts.outfit(
+          color: accent,
+          fontWeight: FontWeight.w700,
+        ),
         prefixIcon: Icon(icon, color: accent.withValues(alpha: 0.8), size: 20),
         filled: true,
         fillColor: tokens.panel.withValues(alpha: 0.4),
@@ -353,25 +482,54 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
     showModalBottomSheet(
       context: context,
       backgroundColor: tokens.panel,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (context) {
         return SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 12),
-              Container(width: 40, height: 4, decoration: BoxDecoration(color: tokens.outlineStrong, borderRadius: BorderRadius.circular(2))),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: tokens.outlineStrong,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
               const SizedBox(height: 16),
-              Text('Select Gender', style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 16, fontWeight: FontWeight.w700)),
+              Text(
+                'Select Gender',
+                style: GoogleFonts.outfit(
+                  color: theme.colorScheme.onSurface,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(height: 12),
               for (final g in ['Male', 'Female', 'Other', 'Prefer not to say'])
                 ListTile(
                   leading: Icon(
-                    g == 'Male' ? Icons.male_rounded : g == 'Female' ? Icons.female_rounded : Icons.transgender_rounded,
+                    g == 'Male'
+                        ? Icons.male_rounded
+                        : g == 'Female'
+                        ? Icons.female_rounded
+                        : Icons.transgender_rounded,
                     color: _gender == g ? accent : tokens.textMuted,
                   ),
-                  title: Text(g, style: GoogleFonts.outfit(color: _gender == g ? theme.colorScheme.onSurface : tokens.textSoft)),
-                  trailing: _gender == g ? Icon(Icons.check_circle, color: accent) : null,
+                  title: Text(
+                    g,
+                    style: GoogleFonts.outfit(
+                      color: _gender == g
+                          ? theme.colorScheme.onSurface
+                          : tokens.textSoft,
+                    ),
+                  ),
+                  trailing: _gender == g
+                      ? Icon(Icons.check_circle, color: accent)
+                      : null,
                   onTap: () {
                     HapticGate.run(HapticFeedback.lightImpact);
                     setState(() => _gender = g);

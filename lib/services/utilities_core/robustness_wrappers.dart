@@ -24,18 +24,21 @@ class RobustAnimeWrapper implements AnimeProvider {
   @override
   Future<List<AnimeItem>> searchAnime(String title, {int limit = 24}) async {
     try {
-      final List<AnimeItem> res = await primary.searchAnime(title, limit: limit);
+      final List<AnimeItem> res = await primary.searchAnime(
+        title,
+        limit: limit,
+      );
       if (res.isNotEmpty) return res;
       AppLogger.warn(
         'RobustAnime',
         '${primary.name}.searchAnime returned no results for "$title", '
-        'falling back to ${secondary.name}',
+            'falling back to ${secondary.name}',
       );
     } catch (e, st) {
       AppLogger.warn(
         'RobustAnime',
         '${primary.name}.searchAnime failed, falling back to '
-        '${secondary.name}: $e',
+            '${secondary.name}: $e',
         e,
         st,
       );
@@ -51,13 +54,13 @@ class RobustAnimeWrapper implements AnimeProvider {
       AppLogger.warn(
         'RobustAnime',
         '${primary.name}.getTrending returned no results, falling back to '
-        '${secondary.name}',
+            '${secondary.name}',
       );
     } catch (e, st) {
       AppLogger.warn(
         'RobustAnime',
         '${primary.name}.getTrending failed, falling back to '
-        '${secondary.name}: $e',
+            '${secondary.name}: $e',
         e,
         st,
       );
@@ -73,13 +76,13 @@ class RobustAnimeWrapper implements AnimeProvider {
       AppLogger.warn(
         'RobustAnime',
         '${primary.name}.getPopular returned no results, falling back to '
-        '${secondary.name}',
+            '${secondary.name}',
       );
     } catch (e, st) {
       AppLogger.warn(
         'RobustAnime',
         '${primary.name}.getPopular failed, falling back to '
-        '${secondary.name}: $e',
+            '${secondary.name}: $e',
         e,
         st,
       );
@@ -95,13 +98,13 @@ class RobustAnimeWrapper implements AnimeProvider {
       AppLogger.warn(
         'RobustAnime',
         '${primary.name}.getEpisodes returned no results for "$animeId", '
-        'falling back to ${secondary.name}',
+            'falling back to ${secondary.name}',
       );
     } catch (e, st) {
       AppLogger.warn(
         'RobustAnime',
         '${primary.name}.getEpisodes failed, falling back to '
-        '${secondary.name}: $e',
+            '${secondary.name}: $e',
         e,
         st,
       );
@@ -112,19 +115,20 @@ class RobustAnimeWrapper implements AnimeProvider {
   @override
   Future<List<AnimeVideoSource>> getVideoSources(String episodeId) async {
     try {
-      final List<AnimeVideoSource> res =
-          await primary.getVideoSources(episodeId);
+      final List<AnimeVideoSource> res = await primary.getVideoSources(
+        episodeId,
+      );
       if (res.isNotEmpty) return res;
       AppLogger.warn(
         'RobustAnime',
         '${primary.name}.getVideoSources returned no sources for '
-        '"$episodeId", falling back to ${secondary.name}',
+            '"$episodeId", falling back to ${secondary.name}',
       );
     } catch (e, st) {
       AppLogger.warn(
         'RobustAnime',
         '${primary.name}.getVideoSources failed, falling back to '
-        '${secondary.name}: $e',
+            '${secondary.name}: $e',
         e,
         st,
       );
@@ -148,18 +152,21 @@ class RobustMangaWrapper implements MangaProvider {
   @override
   Future<List<MangaItem>> searchManga(String title, {int limit = 24}) async {
     try {
-      final List<MangaItem> res = await primary.searchManga(title, limit: limit);
+      final List<MangaItem> res = await primary.searchManga(
+        title,
+        limit: limit,
+      );
       if (res.isNotEmpty) return res;
       AppLogger.warn(
         'RobustManga',
         '${primary.name}.searchManga returned no results for "$title", '
-        'falling back to ${secondary.name}',
+            'falling back to ${secondary.name}',
       );
     } catch (e, st) {
       AppLogger.warn(
         'RobustManga',
         '${primary.name}.searchManga failed, falling back to '
-        '${secondary.name}: $e',
+            '${secondary.name}: $e',
         e,
         st,
       );
@@ -170,19 +177,21 @@ class RobustMangaWrapper implements MangaProvider {
   @override
   Future<List<MangaItem>> getTrending({int limit = 24, int offset = 0}) async {
     try {
-      final List<MangaItem> res =
-          await primary.getTrending(limit: limit, offset: offset);
+      final List<MangaItem> res = await primary.getTrending(
+        limit: limit,
+        offset: offset,
+      );
       if (res.isNotEmpty) return res;
       AppLogger.warn(
         'RobustManga',
         '${primary.name}.getTrending returned no results, falling back to '
-        '${secondary.name}',
+            '${secondary.name}',
       );
     } catch (e, st) {
       AppLogger.warn(
         'RobustManga',
         '${primary.name}.getTrending failed, falling back to '
-        '${secondary.name}: $e',
+            '${secondary.name}: $e',
         e,
         st,
       );
@@ -191,21 +200,28 @@ class RobustMangaWrapper implements MangaProvider {
   }
 
   @override
-  Future<List<MangaItem>> getByTag(String tagId, {int limit = 24, int offset = 0}) async {
+  Future<List<MangaItem>> getByTag(
+    String tagId, {
+    int limit = 24,
+    int offset = 0,
+  }) async {
     try {
-      final List<MangaItem> res =
-          await primary.getByTag(tagId, limit: limit, offset: offset);
+      final List<MangaItem> res = await primary.getByTag(
+        tagId,
+        limit: limit,
+        offset: offset,
+      );
       if (res.isNotEmpty) return res;
       AppLogger.warn(
         'RobustManga',
         '${primary.name}.getByTag returned no results for "$tagId", '
-        'falling back to ${secondary.name}',
+            'falling back to ${secondary.name}',
       );
     } catch (e, st) {
       AppLogger.warn(
         'RobustManga',
         '${primary.name}.getByTag failed, falling back to '
-        '${secondary.name}: $e',
+            '${secondary.name}: $e',
         e,
         st,
       );
@@ -214,43 +230,63 @@ class RobustMangaWrapper implements MangaProvider {
   }
 
   @override
-  Future<List<ChapterItem>> getChapters(String mangaId, {String lang = 'en', int limit = 100, int offset = 0}) async {
+  Future<List<ChapterItem>> getChapters(
+    String mangaId, {
+    String lang = 'en',
+    int limit = 100,
+    int offset = 0,
+  }) async {
     try {
-      final List<ChapterItem> res = await primary.getChapters(mangaId, lang: lang, limit: limit, offset: offset);
+      final List<ChapterItem> res = await primary.getChapters(
+        mangaId,
+        lang: lang,
+        limit: limit,
+        offset: offset,
+      );
       if (res.isNotEmpty) return res;
       AppLogger.warn(
         'RobustManga',
         '${primary.name}.getChapters returned no results for "$mangaId", '
-        'falling back to ${secondary.name}',
+            'falling back to ${secondary.name}',
       );
     } catch (e, st) {
       AppLogger.warn(
         'RobustManga',
         '${primary.name}.getChapters failed, falling back to '
-        '${secondary.name}: $e',
+            '${secondary.name}: $e',
         e,
         st,
       );
     }
-    return secondary.getChapters(mangaId, lang: lang, limit: limit, offset: offset);
+    return secondary.getChapters(
+      mangaId,
+      lang: lang,
+      limit: limit,
+      offset: offset,
+    );
   }
 
   @override
-  Future<ChapterPages?> getChapterPages(String chapterId, {bool dataSaver = false}) async {
+  Future<ChapterPages?> getChapterPages(
+    String chapterId, {
+    bool dataSaver = false,
+  }) async {
     try {
-      final ChapterPages? res =
-          await primary.getChapterPages(chapterId, dataSaver: dataSaver);
+      final ChapterPages? res = await primary.getChapterPages(
+        chapterId,
+        dataSaver: dataSaver,
+      );
       if (res != null && res.pageUrls.isNotEmpty) return res;
       AppLogger.warn(
         'RobustManga',
         '${primary.name}.getChapterPages returned no pages for "$chapterId", '
-        'falling back to ${secondary.name}',
+            'falling back to ${secondary.name}',
       );
     } catch (e, st) {
       AppLogger.warn(
         'RobustManga',
         '${primary.name}.getChapterPages failed, falling back to '
-        '${secondary.name}: $e',
+            '${secondary.name}: $e',
         e,
         st,
       );
@@ -266,7 +302,7 @@ class RobustMangaWrapper implements MangaProvider {
       AppLogger.warn(
         'RobustManga',
         '${primary.name}.getTags returned no tags, falling back to '
-        '${secondary.name}',
+            '${secondary.name}',
       );
     } catch (e, st) {
       AppLogger.warn(

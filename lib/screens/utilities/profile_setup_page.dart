@@ -13,7 +13,8 @@ class ProfileSetupPage extends StatefulWidget {
   State<ProfileSetupPage> createState() => _ProfileSetupPageState();
 }
 
-class _ProfileSetupPageState extends State<ProfileSetupPage> with SingleTickerProviderStateMixin {
+class _ProfileSetupPageState extends State<ProfileSetupPage>
+    with SingleTickerProviderStateMixin {
   int _mainPhase = 0; // 0 = Profile, 1 = Companion
 
   // Profile State
@@ -30,7 +31,10 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
+    _fadeCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
     _fade = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
     _fadeCtrl.forward();
   }
@@ -51,7 +55,9 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> with SingleTickerPr
       _fadeCtrl.forward();
     } else {
       if (_nameCtrl.text.trim().isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please tell me your name, Darling!')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please tell me your name, Darling!')),
+        );
         return;
       }
       // Save Profile
@@ -92,12 +98,12 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> with SingleTickerPr
                   Expanded(
                     child: FadeTransition(
                       opacity: _fade,
-                      child: _mainPhase == 0 
-                        ? _buildProfilePhase(accent) 
-                        : CompanionSelectionPage(
-                            isStandalone: false,
-                            onComplete: widget.onComplete,
-                          ),
+                      child: _mainPhase == 0
+                          ? _buildProfilePhase(accent)
+                          : CompanionSelectionPage(
+                              isStandalone: false,
+                              onComplete: widget.onComplete,
+                            ),
                     ),
                   ),
                 ],
@@ -130,7 +136,9 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> with SingleTickerPr
               duration: const Duration(milliseconds: 300),
               height: 4,
               decoration: BoxDecoration(
-                color: _mainPhase == 1 ? accent : Colors.white.withValues(alpha: 0.2),
+                color: _mainPhase == 1
+                    ? accent
+                    : Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -148,21 +156,61 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> with SingleTickerPr
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('Step ${_step + 1} of 5', style: GoogleFonts.outfit(color: accent, fontWeight: FontWeight.w600, letterSpacing: 1.2)),
+          Text(
+            'Step ${_step + 1} of 5',
+            style: GoogleFonts.outfit(
+              color: accent,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.2,
+            ),
+          ),
           const SizedBox(height: 16),
-          if (_step == 0) _buildInputStep('What should I call you?', 'Your Name', _nameCtrl, 'So I can call you by name', Icons.person),
+          if (_step == 0)
+            _buildInputStep(
+              'What should I call you?',
+              'Your Name',
+              _nameCtrl,
+              'So I can call you by name',
+              Icons.person,
+            ),
           if (_step == 1) _buildGenderStep(accent),
           if (_step == 2) _buildDobStep(accent),
-          if (_step == 3) _buildInputStep('Where are you from?', 'City, Country', _locationCtrl, 'Helps personalize weather and greetings', Icons.location_on),
-          if (_step == 4) _buildInputStep('What is your email?', 'Email Address', _emailCtrl, 'For account recovery & features', Icons.email),
+          if (_step == 3)
+            _buildInputStep(
+              'Where are you from?',
+              'City, Country',
+              _locationCtrl,
+              'Helps personalize weather and greetings',
+              Icons.location_on,
+            ),
+          if (_step == 4)
+            _buildInputStep(
+              'What is your email?',
+              'Email Address',
+              _emailCtrl,
+              'For account recovery & features',
+              Icons.email,
+            ),
           const SizedBox(height: 40),
           SizedBox(
             width: double.infinity,
             height: 56,
             child: ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: accent, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: accent,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
               onPressed: _nextStep,
-              child: Text(_step == 4 ? 'Next: AI Companion' : 'Continue', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold)),
+              child: Text(
+                _step == 4 ? 'Next: AI Companion' : 'Continue',
+                style: GoogleFonts.outfit(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ),
         ],
@@ -170,15 +218,46 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> with SingleTickerPr
     );
   }
 
-  Widget _buildInputStep(String title, String hint, TextEditingController ctrl, String desc, IconData icon) {
+  Widget _buildInputStep(
+    String title,
+    String hint,
+    TextEditingController ctrl,
+    String desc,
+    IconData icon,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: GoogleFonts.outfit(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800, height: 1.1)),
+        Text(
+          title,
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontSize: 32,
+            fontWeight: FontWeight.w800,
+            height: 1.1,
+          ),
+        ),
         const SizedBox(height: 12),
-        Text(desc, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 16)),
+        Text(
+          desc,
+          style: GoogleFonts.outfit(color: Colors.white70, fontSize: 16),
+        ),
         const SizedBox(height: 32),
-        TextField(controller: ctrl, style: GoogleFonts.outfit(color: Colors.white, fontSize: 20), decoration: InputDecoration(hintText: hint, hintStyle: GoogleFonts.outfit(color: Colors.white30), prefixIcon: Icon(icon, color: Colors.white54), filled: true, fillColor: Colors.white.withValues(alpha: 0.1), border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none))),
+        TextField(
+          controller: ctrl,
+          style: GoogleFonts.outfit(color: Colors.white, fontSize: 20),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: GoogleFonts.outfit(color: Colors.white30),
+            prefixIcon: Icon(icon, color: Colors.white54),
+            filled: true,
+            fillColor: Colors.white.withValues(alpha: 0.1),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -187,9 +266,19 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> with SingleTickerPr
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('How do you identify?', style: GoogleFonts.outfit(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800)),
+        Text(
+          'How do you identify?',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontSize: 32,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         const SizedBox(height: 12),
-        Text('Helps me understand you better', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 16)),
+        Text(
+          'Helps me understand you better',
+          style: GoogleFonts.outfit(color: Colors.white70, fontSize: 16),
+        ),
         const SizedBox(height: 32),
         Row(
           children: [
@@ -211,12 +300,30 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> with SingleTickerPr
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(color: selected ? accent.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(16), border: Border.all(color: selected ? accent : Colors.white.withValues(alpha: 0.15))),
+        decoration: BoxDecoration(
+          color: selected
+              ? accent.withValues(alpha: 0.15)
+              : Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? accent : Colors.white.withValues(alpha: 0.15),
+          ),
+        ),
         child: Column(
           children: [
-            Icon(icon, color: selected ? accent : Colors.white.withValues(alpha: 0.54), size: 32),
+            Icon(
+              icon,
+              color: selected ? accent : Colors.white.withValues(alpha: 0.54),
+              size: 32,
+            ),
             const SizedBox(height: 8),
-            Text(label, style: GoogleFonts.outfit(color: selected ? Colors.white : Colors.white70, fontWeight: selected ? FontWeight.bold : FontWeight.w500)),
+            Text(
+              label,
+              style: GoogleFonts.outfit(
+                color: selected ? Colors.white : Colors.white70,
+                fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+              ),
+            ),
           ],
         ),
       ),
@@ -227,23 +334,49 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> with SingleTickerPr
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('When is your birthday?', style: GoogleFonts.outfit(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800)),
+        Text(
+          'When is your birthday?',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontSize: 32,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         const SizedBox(height: 12),
-        Text('So I can celebrate with you!', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 16)),
+        Text(
+          'So I can celebrate with you!',
+          style: GoogleFonts.outfit(color: Colors.white70, fontSize: 16),
+        ),
         const SizedBox(height: 32),
         GestureDetector(
           onTap: () async {
-            final date = await showDatePicker(context: context, initialDate: DateTime(2000), firstDate: DateTime(1900), lastDate: DateTime.now());
+            final date = await showDatePicker(
+              context: context,
+              initialDate: DateTime(2000),
+              firstDate: DateTime(1900),
+              lastDate: DateTime.now(),
+            );
             if (date != null) setState(() => _dob = date);
           },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: Row(
               children: [
                 const Icon(Icons.cake, color: Colors.white54),
                 const SizedBox(width: 16),
-                Text(_dob != null ? '${_dob!.day}/${_dob!.month}/${_dob!.year}' : 'Tap to select date', style: GoogleFonts.outfit(color: _dob != null ? Colors.white : Colors.white54, fontSize: 18)),
+                Text(
+                  _dob != null
+                      ? '${_dob!.day}/${_dob!.month}/${_dob!.year}'
+                      : 'Tap to select date',
+                  style: GoogleFonts.outfit(
+                    color: _dob != null ? Colors.white : Colors.white54,
+                    fontSize: 18,
+                  ),
+                ),
               ],
             ),
           ),

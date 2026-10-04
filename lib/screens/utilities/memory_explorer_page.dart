@@ -50,9 +50,11 @@ class _MemoryExplorerPageState extends State<MemoryExplorerPage> {
       } else {
         final q = query.toLowerCase();
         _filteredKeys = _facts.entries
-            .where((e) =>
-                e.key.toLowerCase().contains(q) ||
-                e.value.toLowerCase().contains(q))
+            .where(
+              (e) =>
+                  e.key.toLowerCase().contains(q) ||
+                  e.value.toLowerCase().contains(q),
+            )
             .map((e) => e.key)
             .toList();
       }
@@ -72,11 +74,14 @@ class _MemoryExplorerPageState extends State<MemoryExplorerPage> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text('Memory Explorer',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w600)),
+        title: Text(
+          'Memory Explorer',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           onPressed: () => Navigator.pop(context),
@@ -92,10 +97,14 @@ class _MemoryExplorerPageState extends State<MemoryExplorerPage> {
               style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
               decoration: InputDecoration(
                 hintText: 'Search memories...',
-                hintStyle:
-                    TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.3)),
-                prefixIcon: Icon(Icons.search_rounded,
-                    color: Colors.white.withValues(alpha: 0.38), size: 20),
+                hintStyle: TextStyle(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
+                ),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: Colors.white.withValues(alpha: 0.38),
+                  size: 20,
+                ),
                 filled: true,
                 fillColor: Colors.white.withValues(alpha: 0.05),
                 border: OutlineInputBorder(
@@ -109,66 +118,75 @@ class _MemoryExplorerPageState extends State<MemoryExplorerPage> {
             child: _loading
                 ? const ListSkeleton()
                 : _filteredKeys.isEmpty
-                    ? Center(
-                        child: Text(
-                          _facts.isEmpty
-                              ? 'No memories yet.\nTell her something to remember!'
-                              : 'No results found',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
+                ? Center(
+                    child: Text(
+                      _facts.isEmpty
+                          ? 'No memories yet.\nTell her something to remember!'
+                          : 'No results found',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 13,
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: _filteredKeys.length,
+                    itemBuilder: (ctx, i) {
+                      final key = _filteredKeys[i];
+                      final value = _facts[key]!;
+                      return Dismissible(
+                        key: ValueKey(key),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.only(right: 20),
+                          decoration: BoxDecoration(
+                            color: Colors.redAccent.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(
+                            Icons.delete_outline,
+                            color: Colors.redAccent,
+                          ),
                         ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        itemCount: _filteredKeys.length,
-                        itemBuilder: (ctx, i) {
-                          final key = _filteredKeys[i];
-                          final value = _facts[key]!;
-                          return Dismissible(
-                            key: ValueKey(key),
-                            direction: DismissDirection.endToStart,
-                            background: Container(
-                              alignment: Alignment.centerRight,
-                              padding: const EdgeInsets.only(right: 20),
-                              decoration: BoxDecoration(
-                                color: Colors.redAccent.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: const Icon(Icons.delete_outline,
-                                  color: Colors.redAccent),
+                        onDismissed: (_) => _deleteFact(key),
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.04),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.06),
                             ),
-                            onDismissed: (_) => _deleteFact(key),
-                            child: Container(
-                              margin: const EdgeInsets.only(bottom: 8),
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.04),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.06),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                key,
+                                style: GoogleFonts.outfit(
+                                  color: LauncherColors.secondary,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(key,
-                                      style: GoogleFonts.outfit(
-                                          color: LauncherColors.secondary,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700)),
-                                  const SizedBox(height: 4),
-                                  Text(value,
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.8),
-                                          fontSize: 12)),
-                                ],
+                              const SizedBox(height: 4),
+                              Text(
+                                value,
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                  fontSize: 12,
+                                ),
                               ),
-                            ),
-                          );
-                        },
-                      ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

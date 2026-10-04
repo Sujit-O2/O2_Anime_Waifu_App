@@ -183,8 +183,9 @@ class _AnimeEmbedPlayerPageState extends State<AnimeEmbedPlayerPage> {
                       FilledButton(
                         onPressed: _toggleSubDub,
                         style: FilledButton.styleFrom(
-                          backgroundColor:
-                              V2Theme.primaryColor.withValues(alpha: 0.18),
+                          backgroundColor: V2Theme.primaryColor.withValues(
+                            alpha: 0.18,
+                          ),
                           foregroundColor: V2Theme.primaryColor,
                         ),
                         child: Text(_subOrDub.toUpperCase()),
@@ -246,6 +247,3 @@ class _AnimeEmbedPlayerPageState extends State<AnimeEmbedPlayerPage> {
     );
   }
 }
-
-
-

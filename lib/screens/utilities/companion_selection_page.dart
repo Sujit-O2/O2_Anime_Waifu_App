@@ -63,9 +63,7 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: /* TODO(i18n) */ Text('Delete ${persona.name}?',
             style: GoogleFonts.outfit(color: Colors.redAccent, fontWeight: FontWeight.bold)),
-        content: Text(
-          // TODO(i18n): extract string
-          'This will permanently delete this custom companion and its chat history. You cannot undo this.',
+        content: Text(          'This will permanently delete this custom companion and its chat history. You cannot undo this.',
           style: GoogleFonts.outfit(color: Colors.white),
         ),
         actions: [
@@ -107,8 +105,8 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
     _loadCustomPersonas();
 
     if (mounted) {
-      ScaffoldMessenger.of(context).show/* TODO(i18n) */ SnackBar(
-        /* TODO(i18n) */ SnackBar(content: Text('${persona.name} deleted')),
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${persona.name} deleted')),
       );
     }
   }
@@ -122,13 +120,12 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
     try {
       await WaifuProfileApplier.apply(context, normalized);
     } catch (e, st) {
-      AppLogger.warning('Ignored exception', error: e, stackTrace: st);
+      AppLogger.warn('CompanionSelection', 'Ignored exception: $e', e, st);
       // Fallback for contexts without providers (e.g. onboarding):
       // persist at least the id + theme + outfit headlessly.
       await WaifuProfileApplier.applyHeadless(normalized);
       try {
-        await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(
+        await PrefsCache.instance.setString(
             PrefsKeys.selectedPersona, normalized);
       } catch (e, st) { AppLogger.warn('CompanionSelection', 'Caught: $e', e, st); }
     }
@@ -300,9 +297,7 @@ PrefsCache.instance.setString(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  /* TODO(i18n) */ Text('Create Custom AI', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                  // TODO(i18n): extract string
-                  Text('Build your own persona from scratch.', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14)),
+                  /* TODO(i18n) */ Text('Create Custom AI', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),                  Text('Build your own persona from scratch.', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14)),
                 ],
               ),
             ),

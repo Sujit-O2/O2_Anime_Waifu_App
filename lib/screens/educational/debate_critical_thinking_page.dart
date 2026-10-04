@@ -21,8 +21,7 @@ class DebateCriticalThinkingPage extends StatefulWidget {
       _DebateCriticalThinkingPageState();
 }
 
-class _DebateCriticalThinkingPageState
-    extends State<DebateCriticalThinkingPage>
+class _DebateCriticalThinkingPageState extends State<DebateCriticalThinkingPage>
     with SingleTickerProviderStateMixin {
   final _service = DebateCriticalThinkingService.instance;
   late final TabController _tabs;
@@ -38,7 +37,9 @@ class _DebateCriticalThinkingPageState
   DateTime? _lastAddAt; // Y7: debounce window.
   final _topicFormKey = GlobalKey<FormState>(); // Y6
   final _argFormKey = GlobalKey<FormState>(); // Y6
-  final _draftDebouncer = Debouncer(delay: const Duration(milliseconds: 500)); // Y10
+  final _draftDebouncer = Debouncer(
+    delay: const Duration(milliseconds: 500),
+  ); // Y10
 
   // Y2: rotating topic suggestions instead of one hardcoded hint.
   static const _topicHints = [
@@ -55,7 +56,8 @@ class _DebateCriticalThinkingPageState
     super.initState();
     _tabs = TabController(length: 3, vsync: this);
     _hintTimer = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (mounted) setState(() => _hintIndex = (_hintIndex + 1) % _topicHints.length);
+      if (mounted)
+        setState(() => _hintIndex = (_hintIndex + 1) % _topicHints.length);
     });
     _topicCtrl.addListener(_scheduleDraftSave);
     _claimCtrl.addListener(_scheduleDraftSave);
@@ -125,8 +127,13 @@ class _DebateCriticalThinkingPageState
     }
     // Y14: localized restore confirmation.
     if (restored && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(aiFeedbackMessage(context, AiFeedbackKey.draftRestored))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            aiFeedbackMessage(context, AiFeedbackKey.draftRestored),
+          ),
+        ),
+      );
     }
   }
 
@@ -136,8 +143,11 @@ class _DebateCriticalThinkingPageState
     } catch (_, st) {
       // Y14: localized load-failure copy.
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(aiFeedbackMessage(context, AiFeedbackKey.loadFailed))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(aiFeedbackMessage(context, AiFeedbackKey.loadFailed)),
+          ),
+        );
       }
     }
     if (mounted) {
@@ -212,11 +222,17 @@ class _DebateCriticalThinkingPageState
     for (final a in arguments) {
       buf.writeln('• ${a.claim} (${a.logicalValidity.toStringAsFixed(1)}/10)');
     }
-    final ok = await ShareHelper.shareText(buf.toString(), subject: topic.title);
+    final ok = await ShareHelper.shareText(
+      buf.toString(),
+      subject: topic.title,
+    );
     // Y14: localized share confirmation.
     if (ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(aiFeedbackMessage(context, AiFeedbackKey.shareDone))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(aiFeedbackMessage(context, AiFeedbackKey.shareDone)),
+        ),
+      );
     }
   }
 
@@ -225,8 +241,9 @@ class _DebateCriticalThinkingPageState
     final cs = Theme.of(context).colorScheme;
     final topics = _safeTopics(); // Y8
     final topic = _selectedTopic ?? (topics.isEmpty ? null : topics.first);
-    final arguments =
-        topic == null ? <Argument>[] : _safeArguments(topic.id); // Y8
+    final arguments = topic == null
+        ? <Argument>[]
+        : _safeArguments(topic.id); // Y8
 
     return Scaffold(
       appBar: AppBar(
@@ -239,9 +256,13 @@ class _DebateCriticalThinkingPageState
             ),
           ),
         ),
-        title: Text('Debate & Critical Thinking',
-            style: GoogleFonts.outfit(
-                fontWeight: FontWeight.bold, color: cs.onError)),
+        title: Text(
+          'Debate & Critical Thinking',
+          style: GoogleFonts.outfit(
+            fontWeight: FontWeight.bold,
+            color: cs.onError,
+          ),
+        ),
         iconTheme: IconThemeData(color: cs.onError),
         actions: [
           // Y15: share/export debate arguments.
@@ -268,7 +289,8 @@ class _DebateCriticalThinkingPageState
           ? const ListSkeleton()
           : Padding(
               padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom),
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
               child: TabBarView(
                 controller: _tabs,
                 children: [
@@ -347,8 +369,9 @@ class _TopicsTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           color: cs.errorContainer,
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -360,104 +383,119 @@ class _TopicsTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Form(
               key: formKey, // Y6
               child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('New Debate Topic',
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'New Debate Topic',
                     style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold, fontSize: 16)),
-                const SizedBox(height: 12),
-                // Y6+Y12: validated field with clear (X) button.
-                ValueListenableBuilder<TextEditingValue>(
-                  valueListenable: topicCtrl,
-                  builder: (_, value, child) => TextFormField(
-                    controller: topicCtrl,
-                    decoration: InputDecoration(
-                      labelText: 'Topic statement',
-                      hintText: hint, // Y2
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                      suffixIcon: value.text.isEmpty
-                          ? null
-                          : IconButton(
-                              icon: const Icon(Icons.clear_rounded, size: 18),
-                              tooltip: 'Clear topic',
-                              onPressed: topicCtrl.clear,
-                            ),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
                     ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Required' : null,
                   ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<DebateCategory>(
-                        value: category,
-                        // Y3: require an explicit selection before submit.
-                        validator: (v) =>
-                            v == null ? 'Select a category' : null,
-                        decoration: InputDecoration(
-                          labelText: 'Category',
-                          border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12)),
+                  const SizedBox(height: 12),
+                  // Y6+Y12: validated field with clear (X) button.
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: topicCtrl,
+                    builder: (_, value, child) => TextFormField(
+                      controller: topicCtrl,
+                      decoration: InputDecoration(
+                        labelText: 'Topic statement',
+                        hintText: hint, // Y2
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        items: DebateCategory.values
-                            .map((c) => DropdownMenuItem(
-                                  value: c,
-                                  child: Text(c.label,
-                                      overflow: TextOverflow.ellipsis),
-                                ))
-                            .toList(),
-                        onChanged: (v) {
-                          if (v != null) onCategoryChanged(v);
-                        },
+                        suffixIcon: value.text.isEmpty
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.clear_rounded, size: 18),
+                                tooltip: 'Clear topic',
+                                onPressed: topicCtrl.clear,
+                              ),
                       ),
+                      validator: (v) =>
+                          (v == null || v.trim().isEmpty) ? 'Required' : null,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: DropdownButtonFormField<DifficultyLevel>(
-                        value: difficulty,
-                        // Y3: require an explicit selection before submit.
-                        validator: (v) =>
-                            v == null ? 'Select a difficulty' : null,
-                        decoration: InputDecoration(
-                          labelText: 'Difficulty',
-                          border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12)),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DropdownButtonFormField<DebateCategory>(
+                          value: category,
+                          // Y3: require an explicit selection before submit.
+                          validator: (v) =>
+                              v == null ? 'Select a category' : null,
+                          decoration: InputDecoration(
+                            labelText: 'Category',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          items: DebateCategory.values
+                              .map(
+                                (c) => DropdownMenuItem(
+                                  value: c,
+                                  child: Text(
+                                    c.label,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (v) {
+                            if (v != null) onCategoryChanged(v);
+                          },
                         ),
-                        items: DifficultyLevel.values
-                            .map((d) => DropdownMenuItem(
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: DropdownButtonFormField<DifficultyLevel>(
+                          value: difficulty,
+                          // Y3: require an explicit selection before submit.
+                          validator: (v) =>
+                              v == null ? 'Select a difficulty' : null,
+                          decoration: InputDecoration(
+                            labelText: 'Difficulty',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          items: DifficultyLevel.values
+                              .map(
+                                (d) => DropdownMenuItem(
                                   value: d,
                                   child: Text(d.name),
-                                ))
-                            .toList(),
-                        onChanged: (v) {
-                          if (v != null) onDifficultyChanged(v);
-                        },
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (v) {
+                            if (v != null) onDifficultyChanged(v);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: onCreate,
+                      icon: const Icon(Icons.add_rounded),
+                      label: Text(
+                        'Create Topic',
+                        style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: onCreate,
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text('Create Topic',
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w600)),
                   ),
-                ),
-              ],
+                ],
               ),
             ),
           ),
@@ -466,27 +504,38 @@ class _TopicsTab extends StatelessWidget {
         if (topics.isEmpty)
           Card(
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  const Icon(Icons.forum_outlined,
-                      size: 48, color: Colors.grey),
+                  const Icon(
+                    Icons.forum_outlined,
+                    size: 48,
+                    color: Colors.grey,
+                  ),
                   const SizedBox(height: 12),
-                  Text('No topics yet',
-                      style: GoogleFonts.outfit(
-                          fontSize: 16, color: Colors.grey)),
-                  Text('Create a debate topic to start practicing',
-                      style: GoogleFonts.outfit(color: Colors.grey)),
+                  Text(
+                    'No topics yet',
+                    style: GoogleFonts.outfit(fontSize: 16, color: Colors.grey),
+                  ),
+                  Text(
+                    'Create a debate topic to start practicing',
+                    style: GoogleFonts.outfit(color: Colors.grey),
+                  ),
                 ],
               ),
             ),
           )
         else ...[
-          Text('Your Topics',
-              style: GoogleFonts.outfit(
-                  fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(
+            'Your Topics',
+            style: GoogleFonts.outfit(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+            ),
+          ),
           const SizedBox(height: 8),
           ...topics.map((t) {
             final isSelected = selected?.id == t.id;
@@ -511,14 +560,16 @@ class _TopicsTab extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(t.title,
-                                style: GoogleFonts.outfit(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15)),
+                            child: Text(
+                              t.title,
+                              style: GoogleFonts.outfit(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
+                            ),
                           ),
                           if (isSelected)
-                            Icon(Icons.check_circle_rounded,
-                                color: cs.error),
+                            Icon(Icons.check_circle_rounded, color: cs.error),
                         ],
                       ),
                       const SizedBox(height: 6),
@@ -573,19 +624,20 @@ class _ArgumentsTab extends StatelessWidget {
         if (topic == null)
           Card(
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+              borderRadius: BorderRadius.circular(16),
+            ),
             color: cs.errorContainer,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline_rounded,
-                      color: cs.onErrorContainer),
+                  Icon(Icons.info_outline_rounded, color: cs.onErrorContainer),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text('Select a topic first',
-                        style: GoogleFonts.outfit(
-                            color: cs.onErrorContainer)),
+                    child: Text(
+                      'Select a topic first',
+                      style: GoogleFonts.outfit(color: cs.onErrorContainer),
+                    ),
                   ),
                 ],
               ),
@@ -594,7 +646,8 @@ class _ArgumentsTab extends StatelessWidget {
         else
           Card(
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+              borderRadius: BorderRadius.circular(16),
+            ),
             color: cs.secondaryContainer,
             child: Padding(
               padding: const EdgeInsets.all(12),
@@ -603,9 +656,10 @@ class _ArgumentsTab extends StatelessWidget {
                   const Icon(Icons.forum_rounded),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(topic!.title,
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w600)),
+                    child: Text(
+                      topic!.title,
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ],
               ),
@@ -613,111 +667,124 @@ class _ArgumentsTab extends StatelessWidget {
           ),
         const SizedBox(height: 16),
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Form(
               key: formKey, // Y6
               child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Build an Argument',
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Build an Argument',
                     style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold, fontSize: 16)),
-                // Y7: loading overlay bar while the argument is analyzed.
-                if (busy) ...[
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  // Y7: loading overlay bar while the argument is analyzed.
+                  if (busy) ...[
+                    const SizedBox(height: 12),
+                    const LinearProgressIndicator(),
+                  ],
                   const SizedBox(height: 12),
-                  const LinearProgressIndicator(),
-                ],
-                const SizedBox(height: 12),
-                // Y6+Y12: validated claim with clear (X) button.
-                ValueListenableBuilder<TextEditingValue>(
-                  valueListenable: claimCtrl,
-                  builder: (_, value, child) => TextFormField(
-                    controller: claimCtrl,
-                    decoration: InputDecoration(
-                      labelText: 'Your claim',
-                      hintText: 'State your position clearly',
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                      suffixIcon: value.text.isEmpty
-                          ? null
-                          : IconButton(
-                              icon: const Icon(Icons.clear_rounded, size: 18),
-                              tooltip: 'Clear claim',
-                              onPressed: claimCtrl.clear,
-                            ),
+                  // Y6+Y12: validated claim with clear (X) button.
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: claimCtrl,
+                    builder: (_, value, child) => TextFormField(
+                      controller: claimCtrl,
+                      decoration: InputDecoration(
+                        labelText: 'Your claim',
+                        hintText: 'State your position clearly',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        suffixIcon: value.text.isEmpty
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.clear_rounded, size: 18),
+                                tooltip: 'Clear claim',
+                                onPressed: claimCtrl.clear,
+                              ),
+                      ),
+                      validator: (v) =>
+                          (v == null || v.trim().isEmpty) ? 'Required' : null,
                     ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Required' : null,
                   ),
-                ),
-                const SizedBox(height: 12),
-                // Y6+Y12: validated reasoning with clear (X) button.
-                ValueListenableBuilder<TextEditingValue>(
-                  valueListenable: reasoningCtrl,
-                  builder: (_, value, child) => TextFormField(
-                    controller: reasoningCtrl,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      labelText: 'Reasoning & evidence',
-                      alignLabelWithHint: true,
-                      hintText: 'Explain why your claim is valid',
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                      suffixIcon: value.text.isEmpty
-                          ? null
-                          : IconButton(
-                              icon: const Icon(Icons.clear_rounded, size: 18),
-                              tooltip: 'Clear reasoning',
-                              onPressed: reasoningCtrl.clear,
-                            ),
+                  const SizedBox(height: 12),
+                  // Y6+Y12: validated reasoning with clear (X) button.
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: reasoningCtrl,
+                    builder: (_, value, child) => TextFormField(
+                      controller: reasoningCtrl,
+                      maxLines: 3,
+                      decoration: InputDecoration(
+                        labelText: 'Reasoning & evidence',
+                        alignLabelWithHint: true,
+                        hintText: 'Explain why your claim is valid',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        suffixIcon: value.text.isEmpty
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.clear_rounded, size: 18),
+                                tooltip: 'Clear reasoning',
+                                onPressed: reasoningCtrl.clear,
+                              ),
+                      ),
+                      validator: (v) => (v == null || v.trim().length < 10)
+                          ? 'Add at least 10 characters'
+                          : null,
                     ),
-                    validator: (v) => (v == null || v.trim().length < 10)
-                        ? 'Add at least 10 characters'
-                        : null,
                   ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    // Y7: disabled while busy to prevent duplicates.
-                    onPressed: (topic != null && !busy) ? onAdd : null,
-                    icon: busy
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.fact_check_rounded),
-                    label: Text(
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      // Y7: disabled while busy to prevent duplicates.
+                      onPressed: (topic != null && !busy) ? onAdd : null,
+                      icon: busy
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.fact_check_rounded),
+                      label: Text(
                         // Y14: localized in-flight copy.
                         busy
                             ? aiFeedbackMessage(
-                                context, AiFeedbackKey.generating)
+                                context,
+                                AiFeedbackKey.generating,
+                              )
                             : 'Analyze Argument',
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w600)),
+                        style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                ],
               ),
             ),
           ),
         ),
         const SizedBox(height: 16),
         if (arguments.isNotEmpty) ...[
-          Text('Arguments (${arguments.length})',
-              style: GoogleFonts.outfit(
-                  fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(
+            'Arguments (${arguments.length})',
+            style: GoogleFonts.outfit(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+            ),
+          ),
           const SizedBox(height: 8),
           // Y5: pass only the argument ID so a single card expansion
           // doesn't rebuild siblings holding whole Argument objects.
-          ...arguments.map((arg) => _ArgumentCard(
-                argumentId: arg.id,
-                service: service,
-              )),
+          ...arguments.map(
+            (arg) => _ArgumentCard(argumentId: arg.id, service: service),
+          ),
         ],
       ],
     );
@@ -741,9 +808,9 @@ class _ArgumentCardState extends State<_ArgumentCard> {
 
   Argument? _lookup() {
     try {
-      return widget.service
-          .getArguments()
-          .firstWhere((a) => a.id == widget.argumentId);
+      return widget.service.getArguments().firstWhere(
+        (a) => a.id == widget.argumentId,
+      );
     } on StateError {
       return null; // Y8: service not ready or argument removed.
     }
@@ -768,12 +835,11 @@ class _ArgumentCardState extends State<_ArgumentCard> {
     final color = validity >= 7
         ? Colors.green
         : validity >= 5
-            ? Colors.orange
-            : Colors.red;
+        ? Colors.orange
+        : Colors.red;
 
     return Card(
-      shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
@@ -788,23 +854,28 @@ class _ArgumentCardState extends State<_ArgumentCard> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(argument.claim,
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w600)),
+                    child: Text(
+                      argument.claim,
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                    ),
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 4),
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 30 / 255.0),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                        '${validity.toStringAsFixed(1)}/10',
-                        style: GoogleFonts.outfit(
-                            color: color,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13)),
+                      '${validity.toStringAsFixed(1)}/10',
+                      style: GoogleFonts.outfit(
+                        color: color,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 4),
                   Icon(
@@ -826,18 +897,19 @@ class _ArgumentCardState extends State<_ArgumentCard> {
                     const SizedBox(height: 8),
                     // Y9: accessible confidence gauge with Semantics.
                     Semantics(
-                      label:
-                          'Confidence ${(confidence * 100).round()} percent',
+                      label: 'Confidence ${(confidence * 100).round()} percent',
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
                               Text(
-                                  'Confidence ${(confidence * 100).round()}%',
-                                  style: GoogleFonts.outfit(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600)),
+                                'Confidence ${(confidence * 100).round()}%',
+                                style: GoogleFonts.outfit(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: LinearProgressIndicator(
@@ -886,8 +958,9 @@ class _TipsTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           color: cs.tertiaryContainer,
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -895,30 +968,36 @@ class _TipsTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                    lines.isNotEmpty ? lines.first : 'Tips',
-                    style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        color: cs.onTertiaryContainer)),
+                  lines.isNotEmpty ? lines.first : 'Tips',
+                  style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: cs.onTertiaryContainer,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 ...lines.skip(1).map((line) {
-                  final tip = line.startsWith('• ')
-                      ? line.substring(2)
-                      : line;
+                  final tip = line.startsWith('• ') ? line.substring(2) : line;
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.psychology_outlined,
-                            size: 18,
-                            color:
-                                cs.onTertiaryContainer.withValues(alpha: 180 / 255.0)),
+                        Icon(
+                          Icons.psychology_outlined,
+                          size: 18,
+                          color: cs.onTertiaryContainer.withValues(
+                            alpha: 180 / 255.0,
+                          ),
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(tip,
-                              style: GoogleFonts.outfit(
-                                  color: cs.onTertiaryContainer)),
+                          child: Text(
+                            tip,
+                            style: GoogleFonts.outfit(
+                              color: cs.onTertiaryContainer,
+                            ),
+                          ),
                         ),
                       ],
                     ),
