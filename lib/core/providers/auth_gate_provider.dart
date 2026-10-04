@@ -95,9 +95,9 @@ FirebaseAuth.instance.currentUser;
         return;
       }
       // Load profile from Firestore/local cache BEFORE checking setup status
-      awaitUserProfileService.instance.load();
+      await UserProfileService.instance.load();
       // Check if profile setup is needed
-      final setupComplete = awaitUserProfileService.instance.isSetupComplete();
+      final setupComplete = await UserProfileService.instance.isSetupComplete();
       AppLogger.info(
         'Profile',
         'Profile setup complete: $setupComplete, name: "${UserProfileService.instance.name}"',

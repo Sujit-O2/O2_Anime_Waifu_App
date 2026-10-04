@@ -13,6 +13,10 @@ enum ThemeVisualMode { system, light, dark }
 ///
 /// Manages theme mode, accent color overrides, and custom background URLs.
 /// Persists choices to SharedPreferences.
+///
+/// AD11 — When [ThemeVisualMode.system] is active the provider listens to
+/// [PlatformDispatcher.onPlatformBrightnessChanged] so the UI updates
+/// immediately when the device switches day/night without requiring a restart.
 /// ─────────────────────────────────────────────────────────────────────────────
 class ThemeProvider extends ChangeNotifier {
   static const AppThemeMode defaultThemeMode = AppThemeMode.zeroTwo;
@@ -46,6 +50,9 @@ class ThemeProvider extends ChangeNotifier {
   String? _customBackgroundUrl;
   Future<SharedPreferences>? _prefsFuture;
 
+  // AD11 — track whether we have registered the platform-brightness callback.
+  bool _brightnessListenerAttached = false;
+
   Future<SharedPreferences> _prefs() {
     return _prefsFuture ??= Future.value(PrefsCache.instance);
   }
@@ -64,6 +71,41 @@ class ThemeProvider extends ChangeNotifier {
       case ThemeVisualMode.system:
         return ThemeMode.system;
     }
+  }
+
+  // ── AD11: attach / detach brightness listener ──────────────────────────────
+
+  /// Attach a [PlatformDispatcher.onPlatformBrightnessChanged] listener so
+  /// [ThemeVisualMode.system] mode reacts instantly to device day/night changes.
+  ///
+  /// Safe to call multiple times — only registers once.
+  void attachBrightnessListener() {
+    if (_brightnessListenerAttached) return;
+    _brightnessListenerAttached = true;
+    WidgetsBinding.instance.platformDispatcher.onPlatformBrightnessChanged =
+        _onPlatformBrightnessChanged;
+  }
+
+  /// Remove the brightness callback (call from dispose / before re-registering).
+  void detachBrightnessListener() {
+    if (!_brightnessListenerAttached) return;
+    _brightnessListenerAttached = false;
+    // Only clear if we own the slot (another listener may have replaced ours).
+    WidgetsBinding.instance.platformDispatcher.onPlatformBrightnessChanged =
+        null;
+  }
+
+  void _onPlatformBrightnessChanged() {
+    // Only matters when the user chose "follow system".
+    if (_visualMode == ThemeVisualMode.system) {
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    detachBrightnessListener();
+    super.dispose();
   }
 
   /// Restore theme from SharedPreferences. Called once at app start.

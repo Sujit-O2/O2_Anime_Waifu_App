@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 /// AL21 — Consistent state-management policy + safe base classes.
 ///
 /// Policy: `Provider` + `ChangeNotifier` for app state; `setState` only for
@@ -27,7 +28,7 @@ abstract class SafeChangeNotifier extends ChangeNotifier {
   void notifyListeners() {
     if (_disposed) {
       assert(() {
-        debugPrint('SafeChangeNotifier: notify after dispose ignored');
+        AppLogger.debug('Console', ''SafeChangeNotifier: notify after dispose ignored'');
         return true;
       }());
       return;
