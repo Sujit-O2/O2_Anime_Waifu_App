@@ -53,7 +53,7 @@ class V2Storage {
           (mapKey, value) => MapEntry(mapKey.toString(), value),
         );
       }
-    } on FormatException catch (e, st) {
+    } on FormatException catch (e) {
       AppLogger.warn(
         'V2Storage',
         'getMap parse failed (bad format) for $key: $e',
@@ -61,7 +61,7 @@ class V2Storage {
       if (kDebugMode)
         AppLogger.debug('Auto', '[V2Storage] getMap parse failed: $e');
       return null;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn('V2Storage', 'getMap failed for $key: $e');
       if (kDebugMode)
         AppLogger.debug('Auto', '[V2Storage] getMap parse failed: $e');

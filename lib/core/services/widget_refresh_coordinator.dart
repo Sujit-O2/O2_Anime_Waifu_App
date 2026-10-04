@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
@@ -13,7 +12,25 @@ import 'package:anime_waifu/services/utilities_core/quote_service.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
+/// OpenWeather's documented default endpoint, used whenever [AppConfig]
+/// carries no usable value.
+const String defaultOpenWeatherBaseUrl =
+    'https://api.openweathermap.org/data/2.5/weather';
+
 class WidgetRefreshCoordinator {
+  /// Resolves the OpenWeather endpoint to request.
+  ///
+  /// [AppConfig.openWeatherBaseUrl] is non-nullable, so a `??` against this
+  /// default was statically dead and its safety net could never fire. The
+  /// fallback that was intended is "no usable endpoint configured", which for a
+  /// non-nullable getter means empty/whitespace — resolving that here means a
+  /// blank config can no longer send the request to an empty host.
+  @visibleForTesting
+  static String resolveWeatherBaseUrl(AppConfig config) {
+    final configured = config.openWeatherBaseUrl.trim();
+    return configured.isEmpty ? defaultOpenWeatherBaseUrl : configured;
+  }
+
   /// Fetches weather directly from OpenWeatherMap and pushes to widget
   static Future<void> refreshWeatherWidget() async {
     if (!WeatherService.isConfigured) {
@@ -22,11 +39,9 @@ class WidgetRefreshCoordinator {
     }
     try {
       final apiKey =
-          dotenv.env['OPENWEATHER_API_KEY']?.replaceAll('"', '').trim() ?? '';
+          (const bool.hasEnvironment('OPENWEATHER_API_KEY') ? const String.fromEnvironment('OPENWEATHER_API_KEY') : null)?.replaceAll('"', '').trim() ?? '';
       if (apiKey.isEmpty) return;
-      final baseUrl =
-          sl<AppConfig>().openWeatherBaseUrl ??
-          'https://api.openweathermap.org/data/2.5/weather';
+      final baseUrl = resolveWeatherBaseUrl(sl<AppConfig>());
       final uri = Uri.parse(
         '$baseUrl?q=${sl<UserSettingsRepository>().defaultCity}&appid=$apiKey&units=metric&lang=en',
       );
@@ -55,7 +70,7 @@ class WidgetRefreshCoordinator {
         }
         await HomeWidgetService.updateWeather('--°', 'Unable to fetch');
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Weather', 'Widget refresh error: $e');
     }
   }
@@ -81,21 +96,21 @@ class WidgetRefreshCoordinator {
         levelName,
         emoji,
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) {
         AppLogger.debug('Widgets', 'Streak/Mood widget update error: $e');
       }
     }
     try {
       await HomeWidgetService.updateAffectionWidget();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) {
         AppLogger.debug('Widgets', 'Affection widget update error: $e');
       }
     }
     try {
       await HomeWidgetService.updateQuoteWidget(QuoteService.getDailyQuote());
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) {
         AppLogger.debug('Widgets', 'Quote widget update error: $e');
       }

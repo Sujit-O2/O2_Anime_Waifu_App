@@ -1,6 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/prefs_keys.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/config/app_themes.dart';

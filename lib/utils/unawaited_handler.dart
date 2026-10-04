@@ -22,13 +22,13 @@ const String _tag = 'SafeUnawaited';
 ///   context: 'ChatProvider.syncNow',
 /// );
 /// ```
-void safeUnawaited(
-  Future<void> future, {
+void safeUnawaited<T>(
+  Future<T> future, {
   required String context,
   void Function(Object error, StackTrace st)? onError,
 }) {
   unawaited(
-    future.catchError((Object error, StackTrace st) {
+    future.then<void>((_) {}, onError: (Object error, StackTrace st) {
       AppLogger.error(_tag, 'Unhandled error in [$context]', error, st);
       onError?.call(error, st);
     }),
@@ -40,8 +40,8 @@ void safeUnawaited(
 /// ```dart
 /// safeUnawaitedFn(() => myService.syncNow(), context: 'sync');
 /// ```
-void safeUnawaitedFn(
-  Future<void> Function() fn, {
+void safeUnawaitedFn<T>(
+  Future<T> Function() fn, {
   required String context,
   void Function(Object error, StackTrace st)? onError,
 }) {
@@ -53,7 +53,7 @@ void safeUnawaitedFn(
 /// ```dart
 /// myService.syncNow().ignoreErrors(context: 'sync');
 /// ```
-extension SafeUnawaitedExtension on Future<void> {
+extension SafeUnawaitedExtension<T> on Future<T> {
   void ignoreErrors({required String context}) {
     safeUnawaited(this, context: context);
   }

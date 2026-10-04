@@ -136,4 +136,52 @@ class PrefsKeys {
   static const String wakeNoiseFloorRms = 'wake_noise_floor_rms_v1';
 
   static const String outfitV1 = 'flutter.outfit_v1';
+
+  // Onboarding progress (P1/P6/P12)
+  /// Index of the last onboarding carousel page the user actually reached.
+  /// Lets a first run resume instead of restarting from page 0.
+  static const String onboardingTourPage = 'onboarding_tour_page_v1';
+
+  /// Index of the last completed profile-setup sub-step (0-4).
+  /// Lets the 5-step wizard resume instead of restarting from step 0.
+  static const String onboardingProfileStep = 'onboarding_profile_step_v1';
+
+  /// Whether the pre-permission rationale screen has been shown.
+  static const String permissionsRationaleDone = 'permissions_rationale_done_v1';
+
+  /// Lifestyle goals / focus areas selected during onboarding (JSON list).
+  /// Empty means "not answered" — used to personalise daily goals.
+  static const String lifestyleGoals = 'lifestyle_goals_v1';
+
+  /// Preferred response tone picked during onboarding (see `ResponseTone`).
+  static const String tonePreference = 'tone_preference_v1';
+
+  /// AI personality mode selected on `ai_personality_modes_page`.
+  /// The companion prompt override itself lives in [aiPersonalityPrompt].
+  static const String aiPersonalityMode = 'ai_personality_mode';
+
+  /// Whether the AI copilot suggestion engine is switched on.
+  static const String aiCopilotEnabled = 'ai_copilot_enabled_v1';
+
+  // Retention & streaks (P2/P8)
+  /// Canonical day-streak book keeping, owned by `StreakService`.
+  /// `streak_last` is an ISO date, the rest are ints.
+  static const String streakLastActivityDate = 'streak_last_date_v2';
+  static const String streakCurrentDays = 'streak_current_v2';
+  static const String streakBestDays = 'streak_best_v2';
+  static const String streakTotalDays = 'streak_total_days_v2';
+
+  /// ISO dates (yyyy-MM-dd) of the last 7 days the user checked in.
+  /// JSON-encoded `List<String>`.
+  static const String streakWeekCheckins = 'streak_week_v2';
+
+  /// Milestone index already celebrated, so the dialog only fires once.
+  static const String lastCelebratedMilestone = 'last_celebrated_milestone_v1';
+  static const String lastCelebratedLevel = 'last_celebrated_level_v1';
+
+  // Daily ritual / goals (P7)
+  /// JSON-encoded `List<bool>` completion state for the current day's goals.
+  static const String dailyGoalsState = 'daily_goals_state_v1';
+  /// ISO date the goal completion state above belongs to.
+  static const String dailyGoalsDate = 'daily_goals_date_v1';
 }

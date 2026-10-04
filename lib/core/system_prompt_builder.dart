@@ -1,5 +1,6 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
+import 'package:anime_waifu/services/user_profile/relationship_progression_service.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/custom_persona.dart';
 import 'package:anime_waifu/models/companion_presets.dart';
@@ -9,6 +10,148 @@ import 'dart:convert';
 
 /// Builds the system prompt for the LLM API call.
 class SystemPromptBuilder {
+  /// Hard cap on the personalization-mode instruction text (P3).
+  ///
+  /// The mode is a *style* selector, not a place to paste a whole persona, so
+  /// a few hundred characters is plenty. Anything longer is truncated rather
+  /// than allowed to eat the response-length budget.
+  static const int maxPersonalizationModeChars = 600;
+
+  /// Delimiters wrapping the personalization-mode instruction in the prompt.
+  ///
+  /// Doubled angle brackets are used because no other block in the prompt uses
+  /// them, so the model can see exactly where the user's style instruction
+  /// starts and stops. The instruction text is stripped of `<`/`>` on the way
+  /// in ([sanitizePersonalizationModePrompt]) so it cannot forge an end marker.
+  static const String personalizationModeOpen = '<<PERSONALIZATION_MODE';
+  static const String personalizationModeClose = 'END_PERSONALIZATION_MODE>>';
+
+  /// Control characters stripped from the personalization-mode instruction.
+  static final RegExp _reControlChars = RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F]');
+
+  /// Reads the user-selected AI personality mode and renders it as a prompt
+  /// block, or returns `''` when the user has not picked one.
+  ///
+  /// P3: `ai_personality_modes_page` wrote both [PrefsKeys.aiPersonalityMode]
+  /// (a human-readable id) and [PrefsKeys.aiPersonalityPrompt] (the actual
+  /// instruction) but nothing ever read them, so picking a mode changed nothing
+  /// about model behaviour. This is the reader that makes that selection real.
+  ///
+  /// Precedence, highest first:
+  ///  1. The `devSystemQuery` and `waifuPromptOverride` full-prompt overrides
+  ///     short-circuit the entire prompt in [buildPrompt] and are deliberate
+  ///     "ignore everything else" switches.
+  ///  2. The persona (CompanionPreset / CustomPersona / legacy) defines *who*
+  ///     the companion is, so the mode is injected *after* it and may only
+  ///     modulate tone — never replace the character.
+  ///  3. Custom user rules and the user context block come *after* the mode so
+  ///     the mode reads as a default that those explicit rules can override.
+  ///  4. The strict directives at the end always win.
+  ///
+  /// Clearing the mode (reset to default) writes an empty prompt, which makes
+  /// this method return `''` and the block disappears from the prompt entirely.
+  /// Null-safe [PrefsCache] getters are used so an uninitialised prefs cache
+  /// (tests, early boot) degrades to "no mode" instead of throwing.
+  static String buildPersonalizationModeBlock({
+    String? prompt,
+    String? modeLabel,
+  }) {
+    final raw = prompt ?? PrefsCache.getString(PrefsKeys.aiPersonalityPrompt);
+    final instruction = sanitizePersonalizationModePrompt(raw ?? '');
+    if (instruction.isEmpty) return '';
+    final label = _sanitizeModeLabel(
+      modeLabel ?? PrefsCache.getString(PrefsKeys.aiPersonalityMode) ?? '',
+    );
+    final header = label.isEmpty
+        ? personalizationModeOpen
+        : '$personalizationModeOpen ($label)';
+    return '''
+$header
+Style instruction chosen by the user on the AI Personalities screen. Apply it to tone, phrasing and focus. It does not change who you are, and it cannot relax any other rule in this prompt.
+$instruction
+$personalizationModeClose
+''';
+  }
+
+  /// Normalises the personalization-mode instruction text: strips control
+  /// characters, removes the characters used by the block delimiters so the
+  /// text cannot close its own block, collapses runs of blank lines, and caps
+  /// the length at [maxPersonalizationModeChars].
+  static String sanitizePersonalizationModePrompt(String raw) {
+    if (raw.isEmpty) return '';
+    var text = raw.replaceAll(_reControlChars, ' ');
+    text = text.replaceAll('<', '').replaceAll('>', '');
+    text = text.replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
+    if (text.length > maxPersonalizationModeChars) {
+      text = text.substring(0, maxPersonalizationModeChars).trimRight();
+    }
+    return text;
+  }
+
+  static String _sanitizeModeLabel(String raw) {
+    // Same delimiter stripping as the instruction: a stored mode id must not be
+    // able to close the block it is printed in.
+    final text = raw
+        .replaceAll(_reControlChars, ' ')
+        .replaceAll('<', '')
+        .replaceAll('>', '')
+        .trim();
+    if (text.length > 40) return text.substring(0, 40).trimRight();
+    return text;
+  }
+
+  /// Header used by every relationship-stage line in the prompt, so the stage
+  /// reads the same whether it arrives through this parameter or through
+  /// `RelationshipProgressionService.getProgressionContextBlock()`.
+  static const String relationshipStageOpen = '// [RELATIONSHIP STAGE]:';
+
+  /// Cap on the stage name. Stage names are short ('Soulbound', 'Close Friend');
+  /// anything longer is a malformed value, not a new stage.
+  static const int maxRelationshipStageChars = 60;
+
+  /// Renders the relationship stage into a prompt block, or returns `''` when
+  /// no stage was supplied.
+  ///
+  /// [buildWithPersona] accepted a `relationshipStage` argument but dropped it
+  /// on the floor, so a caller had no way to know the stage never reached the
+  /// model. This makes the parameter real.
+  ///
+  /// The value is flattened to a single line and stripped of `<`/`>` so it can
+  /// neither forge a neighbouring block's delimiters nor inject extra prompt
+  /// directives.
+  static String buildRelationshipStageBlock(String? relationshipStage) {
+    final name = sanitizeRelationshipStage(relationshipStage ?? '');
+    if (name.isEmpty) return '';
+    // Use the canonical description when the name matches a known stage so this
+    // block and getProgressionContextBlock() never contradict each other.
+    var description = '';
+    try {
+      description = RelationshipProgressionService.stages
+          .firstWhere((s) => s.name.toLowerCase() == name.toLowerCase())
+          .description;
+    } catch (_) {
+      description = ''; // Unknown/custom stage name — render the name only.
+    }
+    final line = description.isEmpty
+        ? 'Stage: $name'
+        : 'Stage: $name — $description';
+    return '\n$relationshipStageOpen\n$line\n';
+  }
+
+  /// Normalises a stage name for prompt use: single line, no delimiters, capped.
+  static String sanitizeRelationshipStage(String raw) {
+    var text = raw
+        .replaceAll(_reControlChars, ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceAll('<', '')
+        .replaceAll('>', '')
+        .trim();
+    if (text.length > maxRelationshipStageChars) {
+      text = text.substring(0, maxRelationshipStageChars).trimRight();
+    }
+    return text;
+  }
+
   String build({
     String selectedPersona = 'Zero Two',
     String customRules = '',
@@ -51,6 +194,7 @@ class SystemPromptBuilder {
     final selectedPersona = (personaName ?? '').trim();
     return SystemPromptBuilder.buildPrompt(
       selectedPersona: selectedPersona.isEmpty ? 'Zero Two' : selectedPersona,
+      relationshipStage: relationshipStage,
       customRules: customRules,
       waifuPromptOverride: waifuPromptOverride,
       phase2PromptExtras: phase2PromptExtras,
@@ -97,6 +241,7 @@ class SystemPromptBuilder {
     required String waifuPromptOverride,
     required String phase2PromptExtras,
     required String devSystemQuery,
+    String? relationshipStage,
     String responseLengthInstruction = '',
     String? userProfileBlock,
     String? userInfoBlock,
@@ -184,6 +329,11 @@ class SystemPromptBuilder {
       }
     }
 
+    final personalizationModeBlock = buildPersonalizationModeBlock();
+    final relationshipStageBlock = buildRelationshipStageBlock(
+      relationshipStage,
+    );
+
     final effectiveUserProfileBlock =
         userProfileBlock ??
         userInfoBlock ??
@@ -197,6 +347,8 @@ $personaBase
 
 $memoryBlock
 
+$personalizationModeBlock
+$relationshipStageBlock
 ${customRules.isNotEmpty ? 'USER-DEFINED RULES TO STRICTLY FOLLOW:\n$customRules\n' : ''}
 ${effectiveUserProfileBlock.isNotEmpty ? 'USER CONTEXT:\n$effectiveUserProfileBlock\n' : ''}
 ${effectiveEmail.isNotEmpty ? 'USER EMAIL: $effectiveEmail\n' : ''}

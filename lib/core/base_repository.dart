@@ -18,6 +18,15 @@ abstract class BaseRepository<T> {
   BaseRepository({required this.collectionName, FirebaseFirestore? firestore})
     : firestore = firestore ?? FirebaseFirestore.instance;
 
+  bool _isCancellation(Object error) {
+    if (error is FirebaseException) {
+      final code = error.code.toLowerCase();
+      return code == 'cancelled' || code == 'canceled' || code == 'aborted';
+    }
+    final type = error.runtimeType.toString().toLowerCase();
+    return type.contains('cancel') || type.contains('abort');
+  }
+
   /// Convert Firestore document to model
   T fromFirestore(Map<String, Object?> data);
 
@@ -34,7 +43,7 @@ abstract class BaseRepository<T> {
     for (final doc in docs) {
       try {
         items.add(fromFirestore(doc.data()));
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn(
           'Repository',
           'Skipping unparseable doc ${doc.id} in $collectionName: $e',
@@ -47,9 +56,15 @@ abstract class BaseRepository<T> {
   /// Create a new document
   Future<Result<String>> create(T item) async {
     try {
-      final docRef = await firestore
-          .collection(collectionName)
-          .add(toFirestore(item));
+      final docRef = await AppLogger.measure(
+        category: 'network',
+        operation: 'firestore.create',
+        action: () => firestore
+            .collection(collectionName)
+            .add(toFirestore(item)),
+        budget: const Duration(seconds: 5),
+        isCancellation: _isCancellation,
+      );
 
       AppLogger.debug('Repository', 'Document created: ${docRef.id}');
       return Result.success(docRef.id);
@@ -71,10 +86,16 @@ abstract class BaseRepository<T> {
   /// Read a single document
   Future<Result<T?>> read(String documentId) async {
     try {
-      final snapshot = await firestore
-          .collection(collectionName)
-          .doc(documentId)
-          .get();
+      final snapshot = await AppLogger.measure(
+        category: 'network',
+        operation: 'firestore.read',
+        action: () => firestore
+            .collection(collectionName)
+            .doc(documentId)
+            .get(),
+        budget: const Duration(seconds: 5),
+        isCancellation: _isCancellation,
+      );
 
       if (!snapshot.exists) {
         return Result.success(null);
@@ -92,10 +113,16 @@ abstract class BaseRepository<T> {
   /// Update a document
   Future<Result<void>> update(String documentId, T item) async {
     try {
-      await firestore
-          .collection(collectionName)
-          .doc(documentId)
-          .update(toFirestore(item));
+      await AppLogger.measure<void>(
+        category: 'network',
+        operation: 'firestore.update',
+        action: () => firestore
+            .collection(collectionName)
+            .doc(documentId)
+            .update(toFirestore(item)),
+        budget: const Duration(seconds: 5),
+        isCancellation: _isCancellation,
+      );
 
       AppLogger.debug('Repository', 'Document updated: $documentId');
       return Result.success(null);
@@ -107,7 +134,14 @@ abstract class BaseRepository<T> {
   /// Delete a document
   Future<Result<void>> delete(String documentId) async {
     try {
-      await firestore.collection(collectionName).doc(documentId).delete();
+      await AppLogger.measure<void>(
+        category: 'network',
+        operation: 'firestore.delete',
+        action: () =>
+            firestore.collection(collectionName).doc(documentId).delete(),
+        budget: const Duration(seconds: 5),
+        isCancellation: _isCancellation,
+      );
 
       AppLogger.debug('Repository', 'Document deleted: $documentId');
       return Result.success(null);
@@ -119,7 +153,13 @@ abstract class BaseRepository<T> {
   /// Get all documents
   Future<Result<List<T>>> getAll() async {
     try {
-      final snapshot = await firestore.collection(collectionName).get();
+      final snapshot = await AppLogger.measure(
+        category: 'network',
+        operation: 'firestore.get_all',
+        action: () => firestore.collection(collectionName).get(),
+        budget: const Duration(seconds: 5),
+        isCancellation: _isCancellation,
+      );
 
       final items = _mapDocsSafely(snapshot.docs);
 
@@ -132,10 +172,16 @@ abstract class BaseRepository<T> {
   /// Query documents with where condition
   Future<Result<List<T>>> where(String field, dynamic isEqualTo) async {
     try {
-      final snapshot = await firestore
-          .collection(collectionName)
-          .where(field, isEqualTo: isEqualTo)
-          .get();
+      final snapshot = await AppLogger.measure(
+        category: 'network',
+        operation: 'firestore.where',
+        action: () => firestore
+            .collection(collectionName)
+            .where(field, isEqualTo: isEqualTo)
+            .get(),
+        budget: const Duration(seconds: 5),
+        isCancellation: _isCancellation,
+      );
 
       final items = _mapDocsSafely(snapshot.docs);
 
@@ -150,7 +196,13 @@ abstract class BaseRepository<T> {
     try {
       Query query = firestore.collection(collectionName);
       query = queryBuilder(query);
-      final snapshot = await query.get();
+      final snapshot = await AppLogger.measure(
+        category: 'network',
+        operation: 'firestore.query',
+        action: () => query.get(),
+        budget: const Duration(seconds: 5),
+        isCancellation: _isCancellation,
+      );
 
       final items = snapshot.docs
           .map((doc) {
@@ -174,7 +226,13 @@ abstract class BaseRepository<T> {
   /// of propagating null, and surfaces exception via [Result.failure].
   Future<Result<int>> count() async {
     try {
-      final snapshot = await firestore.collection(collectionName).count().get();
+      final snapshot = await AppLogger.measure(
+        category: 'network',
+        operation: 'firestore.count',
+        action: () => firestore.collection(collectionName).count().get(),
+        budget: const Duration(seconds: 5),
+        isCancellation: _isCancellation,
+      );
       final rawCount = snapshot.count;
       if (rawCount == null) {
         AppLogger.warn(
@@ -200,7 +258,13 @@ abstract class BaseRepository<T> {
         batch.set(docRef, toFirestore(item));
       }
 
-      await batch.commit();
+      await AppLogger.measure<void>(
+        category: 'network',
+        operation: 'firestore.batch_create',
+        action: batch.commit,
+        budget: const Duration(seconds: 5),
+        isCancellation: _isCancellation,
+      );
       AppLogger.debug('Repository', 'Batch created ${items.length} documents');
       return Result.success(null);
     } catch (e, stackTrace) {
@@ -217,7 +281,13 @@ abstract class BaseRepository<T> {
         batch.delete(firestore.collection(collectionName).doc(docId));
       }
 
-      await batch.commit();
+      await AppLogger.measure<void>(
+        category: 'network',
+        operation: 'firestore.batch_delete',
+        action: batch.commit,
+        budget: const Duration(seconds: 5),
+        isCancellation: _isCancellation,
+      );
       AppLogger.debug(
         'Repository',
         'Batch deleted ${documentIds.length} documents',
@@ -262,11 +332,17 @@ abstract class BaseRepository<T> {
   /// Search documents
   Future<Result<List<T>>> search(String searchField, String searchTerm) async {
     try {
-      final snapshot = await firestore
-          .collection(collectionName)
-          .where(searchField, isGreaterThanOrEqualTo: searchTerm)
-          .where(searchField, isLessThan: '$searchTerm~')
-          .get();
+      final snapshot = await AppLogger.measure(
+        category: 'network',
+        operation: 'firestore.search',
+        action: () => firestore
+            .collection(collectionName)
+            .where(searchField, isGreaterThanOrEqualTo: searchTerm)
+            .where(searchField, isLessThan: '$searchTerm~')
+            .get(),
+        budget: const Duration(seconds: 5),
+        isCancellation: _isCancellation,
+      );
 
       final items = _mapDocsSafely(snapshot.docs);
 
@@ -371,7 +447,13 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
           );
         }
 
-        await batch.commit();
+        await AppLogger.measure<void>(
+          category: 'network',
+          operation: 'offline_cache.sync',
+          action: batch.commit,
+          budget: const Duration(seconds: 5),
+          isCancellation: _isCancellation,
+        );
         _offlineCache.clear();
         await _persistOfflineCache();
 
@@ -428,7 +510,13 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
           );
         }
       }
-      await _store.save(collectionName, encoded);
+      await AppLogger.measure<void>(
+        category: 'storage',
+        operation: 'offline_cache.persist',
+        action: () => _store.save(collectionName, encoded),
+        budget: const Duration(seconds: 2),
+        isCancellation: _isCancellation,
+      );
     } catch (e, st) {
       AppLogger.warn(
         'Repository',
@@ -441,7 +529,13 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
 
   Future<void> _restoreOfflineCache() async {
     try {
-      final decoded = await _store.load(collectionName);
+      final decoded = await AppLogger.measure<Map<String, String>>(
+        category: 'storage',
+        operation: 'offline_cache.restore',
+        action: () => _store.load(collectionName),
+        budget: const Duration(seconds: 2),
+        isCancellation: _isCancellation,
+      );
       for (final entry in decoded.entries) {
         try {
           final map = jsonDecode(entry.value) as Map<String, Object?>;

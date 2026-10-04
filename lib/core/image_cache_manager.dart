@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:anime_waifu/core/error_handler.dart';
+import 'package:anime_waifu/services/anime_media/cdn_cache_policy.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
@@ -148,7 +149,12 @@ class ImageCacheManager {
           AppException(message: 'Cache manager not initialized'),
         );
       }
-      final file = await _cacheManager!.getSingleFile(url);
+      final file = await _cacheManager!.getSingleFile(
+        url,
+        // Key on the normalised, version-salted URL so tracking variants share
+        // one entry and a re-encoded remote asset cannot serve stale bytes.
+        key: CdnCachePolicy.instance.cacheKeyFor(url),
+      );
       final data = await file.readAsBytes();
       return Result.success(data);
     } on SocketException catch (e, stackTrace) {

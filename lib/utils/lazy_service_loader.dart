@@ -1,4 +1,5 @@
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'dart:async';
 
 /// Lazy-loads services in background to not block UI thread
 class LazyServiceLoader {
@@ -29,7 +30,7 @@ class LazyServiceLoader {
       try {
         await loader();
         _initialized.add(name);
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.error('LazyLoader', 'Failed to load service $name', e);
         rethrow;
       }
@@ -38,7 +39,7 @@ class LazyServiceLoader {
     try {
       await future;
     } finally {
-      _pending.remove(name);
+      unawaited(_pending.remove(name));
     }
   }
 
@@ -50,17 +51,23 @@ class LazyServiceLoader {
     }
 
     // Load remaining services in background
-    Future.wait(
-          _services.keys
-              .where((s) => !_initialized.contains(s))
-              .map((s) => init(s)),
-          eagerError: false,
-        )
-        .then((_) {
-          AppLogger.info('LazyLoader', 'All services loaded');
-        })
-        .catchError((e) {
-          AppLogger.error('LazyLoader', 'Background service loading error', e);
-        });
+    unawaited(
+      Future.wait(
+            _services.keys
+                .where((s) => !_initialized.contains(s))
+                .map((s) => init(s)),
+            eagerError: false,
+          )
+          .then((_) {
+            AppLogger.info('LazyLoader', 'All services loaded');
+          })
+          .catchError((e) {
+            AppLogger.error(
+              'LazyLoader',
+              'Background service loading error',
+              e,
+            );
+          }),
+    );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/system_prompt_builder.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
@@ -85,12 +86,12 @@ class PersonaProvider extends ChangeNotifier {
             );
           }
         }
-      } on FormatException catch (e, st) {
+      } on FormatException catch (e) {
         AppLogger.warn(
           'PersonaProvider',
           'Failed to parse persona blend (bad format): $e',
         );
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn('PersonaProvider', 'Failed to load persona blend: $e');
       }
     }
@@ -146,6 +147,12 @@ class PersonaProvider extends ChangeNotifier {
 
   /// Builds the full system prompt for the LLM API call.
   /// If persona blend is active, uses blended archetype prompts.
+  ///
+  /// P3: the user-selected AI personality mode is injected right after the
+  /// persona block via [SystemPromptBuilder.buildPersonalizationModeBlock] so
+  /// this path stays in sync with [SystemPromptBuilder.buildPrompt]. Like the
+  /// main builder, a non-empty `_waifuPromptOverride` or `_devSystemQuery`
+  /// still short-circuits everything.
   String buildSystemPrompt({
     required String memoryBlock,
     required String responseLengthInstruction,
@@ -163,8 +170,12 @@ class PersonaProvider extends ChangeNotifier {
       personaBase = _buildSinglePersonaPrompt();
     }
 
+    final personalizationModeBlock =
+        SystemPromptBuilder.buildPersonalizationModeBlock();
+
     return """
 $personaBase
+$personalizationModeBlock
 (Important) Rules:
 1. If asked to send mail, then your response must include:
    Mail: <email>

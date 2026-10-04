@@ -1,6 +1,5 @@
 library;
 
-import 'package:anime_waifu/utils/app_logger.dart';
 
 /// AL23 — Global haptic gate: every haptic honors the user preference.
 ///
@@ -29,7 +28,7 @@ abstract final class HapticGate {
     if (!_enabled) return;
     try {
       effect();
-    } catch (_, st) {
+    } catch (_) {
       // Haptics are best-effort; never crash callers.
     }
   }

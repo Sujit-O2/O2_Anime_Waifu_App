@@ -1,4 +1,4 @@
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:anime_waifu/core/observability/crashlytics_reporter.dart';
 import 'dart:async' as dart_async;
 import 'dart:async' show unawaited;
 import 'dart:io' show HandshakeException, HttpException, SocketException;
@@ -611,7 +611,7 @@ class ErrorHandler {
     final sanitizedReason = PiiSanitizer.sanitize(exception.message);
 
     unawaited(
-      FirebaseCrashlytics.instance.recordError(
+      CrashlyticsReporter.recordError(
         exception.originalError ?? exception,
         exception.stackTrace,
         reason: sanitizedReason,
@@ -640,7 +640,7 @@ class ErrorHandler {
     );
 
     unawaited(
-      FirebaseCrashlytics.instance.recordError(
+      CrashlyticsReporter.recordError(
         exception.originalError ?? exception,
         exception.stackTrace,
         reason: sanitizedReason,

@@ -132,7 +132,7 @@ class BatchOperationsHelper {
     try {
       await batchToCommit.commit();
       AppLogger.debug('BatchOps', 'Flushed $count operations');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error(
         'BatchOps',
         'Error flushing batch ($count operations)',
@@ -154,7 +154,7 @@ class BatchOperationsHelper {
         'BatchOps',
         'All batch operations committed successfully',
       );
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error('BatchOps', 'Error committing batches', e);
       rethrow;
     }

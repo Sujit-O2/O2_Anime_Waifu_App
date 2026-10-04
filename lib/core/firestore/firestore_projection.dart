@@ -1,6 +1,5 @@
 library;
 
-import 'package:anime_waifu/utils/app_logger.dart';
 
 /// AL40 — Firestore over-fetch guard: read only the keys a screen needs.
 ///
@@ -27,7 +26,7 @@ abstract final class FirestoreProjection {
       final data = snap.data();
       if (data == null) return <String, dynamic>{};
       return project(data, keys);
-    } catch (_, st) {
+    } catch (_) {
       return <String, dynamic>{};
     }
   }
