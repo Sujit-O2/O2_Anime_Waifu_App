@@ -26,12 +26,22 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
   String _displayedText = '';
   int _typewriterNodeIndex = -1;
 
-  static const _genres = ['Fantasy', 'Sci-Fi', 'Romance', 'Horror', 'Mystery', 'Adventure'];
+  static const _genres = [
+    'Fantasy',
+    'Sci-Fi',
+    'Romance',
+    'Horror',
+    'Mystery',
+    'Adventure',
+  ];
 
   @override
   void initState() {
     super.initState();
-    _typewriterCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 2));
+    _typewriterCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    );
     _typewriterCtrl.addListener(_onTypewriterTick);
   }
 
@@ -43,7 +53,8 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
   }
 
   void _onTypewriterTick() {
-    if (_typewriterNodeIndex < 0 || _typewriterNodeIndex >= _storyNodes.length) return;
+    if (_typewriterNodeIndex < 0 || _typewriterNodeIndex >= _storyNodes.length)
+      return;
     final fullText = _storyNodes[_typewriterNodeIndex]['text'] as String;
     final charCount = (fullText.length * _typewriterCtrl.value).floor();
     setState(() => _displayedText = fullText.substring(0, charCount));
@@ -57,22 +68,37 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
 
   Future<void> _startStory() async {
     if (_themeCtrl.text.trim().isEmpty) return;
-    setState(() { _loading = true; _storyNodes.clear(); });
+    setState(() {
+      _loading = true;
+      _storyNodes.clear();
+    });
 
     try {
-      final resp = await secureHttpClient.post(
-        Uri.parse(ApiConfig.groqChatUrl),
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}' },
-        body: jsonEncode({
-          'model': 'openai/gpt-oss-120b',
-          'messages': [
-            {'role': 'system', 'content': 'You are an interactive fiction writer. Given a theme, write a short story paragraph (3-4 sentences) that ends with exactly 2 choices. Format:\nSTORY: [paragraph]\nA) [choice 1]\nB) [choice 2]'},
-            {'role': 'user', 'content': 'Genre: $_genre. Theme: ${_themeCtrl.text.trim()}'}
-          ],
-          'temperature': 0.8,
-          'max_tokens': 400,
-        }),
-      ).timeout(const Duration(seconds: 30));
+      final resp = await secureHttpClient
+          .post(
+            Uri.parse(ApiConfig.groqChatUrl),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
+            },
+            body: jsonEncode({
+              'model': 'openai/gpt-oss-120b',
+              'messages': [
+                {
+                  'role': 'system',
+                  'content':
+                      'You are an interactive fiction writer. Given a theme, write a short story paragraph (3-4 sentences) that ends with exactly 2 choices. Format:\nSTORY: [paragraph]\nA) [choice 1]\nB) [choice 2]',
+                },
+                {
+                  'role': 'user',
+                  'content': 'Genre: $_genre. Theme: ${_themeCtrl.text.trim()}',
+                },
+              ],
+              'temperature': 0.8,
+              'max_tokens': 400,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
@@ -81,8 +107,13 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
         if (_storyNodes.isNotEmpty) _startTypewriter(_storyNodes.length - 1);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[StoryBrancher] _startStory failed: $e');
-      _storyNodes.add({'text': 'A mysterious adventure begins...', 'choices': ['Explore the forest', 'Enter the cave'], 'parentIndex': -1});
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[StoryBrancher] _startStory failed: $e');
+      _storyNodes.add({
+        'text': 'A mysterious adventure begins...',
+        'choices': ['Explore the forest', 'Enter the cave'],
+        'parentIndex': -1,
+      });
       _startTypewriter(_storyNodes.length - 1);
     } finally {
       setState(() => _loading = false);
@@ -110,27 +141,47 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
       choices = ['Continue', 'End story'];
     }
 
-    setState(() => _storyNodes.add({'text': storyText, 'choices': choices, 'parentIndex': _storyNodes.length - 1}));
+    setState(
+      () => _storyNodes.add({
+        'text': storyText,
+        'choices': choices,
+        'parentIndex': _storyNodes.length - 1,
+      }),
+    );
   }
 
   Future<void> _makeChoice(String choice) async {
-    setState(() { _loading = true; });
+    setState(() {
+      _loading = true;
+    });
 
     try {
       final storySoFar = _storyNodes.map((n) => n['text'] as String).join('\n');
-      final resp = await secureHttpClient.post(
-        Uri.parse(ApiConfig.groqChatUrl),
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}' },
-        body: jsonEncode({
-          'model': 'openai/gpt-oss-120b',
-          'messages': [
-            {'role': 'system', 'content': 'Continue the interactive fiction. Write a short paragraph (3-4 sentences) ending with 2 choices. Format:\nSTORY: [paragraph]\nA) [choice 1]\nB) [choice 2]'},
-            {'role': 'user', 'content': 'Story so far: $storySoFar\nLast choice: $choice'}
-          ],
-          'temperature': 0.8,
-          'max_tokens': 400,
-        }),
-      ).timeout(const Duration(seconds: 30));
+      final resp = await secureHttpClient
+          .post(
+            Uri.parse(ApiConfig.groqChatUrl),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
+            },
+            body: jsonEncode({
+              'model': 'openai/gpt-oss-120b',
+              'messages': [
+                {
+                  'role': 'system',
+                  'content':
+                      'Continue the interactive fiction. Write a short paragraph (3-4 sentences) ending with 2 choices. Format:\nSTORY: [paragraph]\nA) [choice 1]\nB) [choice 2]',
+                },
+                {
+                  'role': 'user',
+                  'content': 'Story so far: $storySoFar\nLast choice: $choice',
+                },
+              ],
+              'temperature': 0.8,
+              'max_tokens': 400,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
@@ -138,8 +189,15 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
         if (_storyNodes.isNotEmpty) _startTypewriter(_storyNodes.length - 1);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[StoryBrancher] _makeChoice failed: $e');
-      setState(() => _storyNodes.add({'text': 'The story continues in unexpected ways...', 'choices': ['Press forward', 'Look back'], 'parentIndex': _storyNodes.length - 1}));
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[StoryBrancher] _makeChoice failed: $e');
+      setState(
+        () => _storyNodes.add({
+          'text': 'The story continues in unexpected ways...',
+          'choices': ['Press forward', 'Look back'],
+          'parentIndex': _storyNodes.length - 1,
+        }),
+      );
       _startTypewriter(_storyNodes.length - 1);
     } finally {
       setState(() => _loading = false);
@@ -154,13 +212,20 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [tokens.panelMuted, tokens.panel, tokens.panelMuted]),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [tokens.panelMuted, tokens.panel, tokens.panelMuted],
+          ),
         ),
         child: SafeArea(
           child: Column(
             children: [
               _buildHeader(tokens, theme),
-              if (_storyNodes.isEmpty) _buildStartView(tokens, theme) else Expanded(child: _buildStoryView(tokens, theme)),
+              if (_storyNodes.isEmpty)
+                _buildStartView(tokens, theme)
+              else
+                Expanded(child: _buildStoryView(tokens, theme)),
             ],
           ),
         ),
@@ -173,11 +238,25 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20)),
+          IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
+          ),
           const SizedBox(width: 8),
           Icon(Icons.account_tree, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          Text('Story Brancher', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            'Story Brancher',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );
@@ -191,9 +270,19 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
           children: [
             const Text('📖', style: TextStyle(fontSize: 64)),
             const SizedBox(height: 12),
-            Text('Choose Your Adventure', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+            Text(
+              'Choose Your Adventure',
+              style: GoogleFonts.outfit(
+                color: tokens.onSurface,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 8),
-            Text('Every choice changes the story', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
+            Text(
+              'Every choice changes the story',
+              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
+            ),
             const SizedBox(height: 20),
             SizedBox(
               height: 36,
@@ -206,9 +295,29 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
                     onTap: () => setState(() => _genre = _genres[i]),
                     child: Container(
                       margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: s ? theme.colorScheme.primary.withValues(alpha: 0.2) : tokens.panelElevated, border: Border.all(color: s ? theme.colorScheme.primary : tokens.outline)),
-                      child: Text(_genres[i], style: GoogleFonts.outfit(color: s ? theme.colorScheme.primary : tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        color: s
+                            ? theme.colorScheme.primary.withValues(alpha: 0.2)
+                            : tokens.panelElevated,
+                        border: Border.all(
+                          color: s ? theme.colorScheme.primary : tokens.outline,
+                        ),
+                      ),
+                      child: Text(
+                        _genres[i],
+                        style: GoogleFonts.outfit(
+                          color: s
+                              ? theme.colorScheme.primary
+                              : tokens.textSoft,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   );
                 },
@@ -220,17 +329,30 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
               child: TextField(
                 controller: _themeCtrl,
                 maxLines: 3,
-                style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14),
+                style: GoogleFonts.outfit(
+                  color: tokens.onSurface,
+                  fontSize: 14,
+                ),
                 decoration: InputDecoration(
-                  hintText: 'Describe your story theme...\n\nExample: "A knight discovers a hidden kingdom beneath the ocean"',
-                  hintStyle: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
+                  hintText:
+                      'Describe your story theme...\n\nExample: "A knight discovers a hidden kingdom beneath the ocean"',
+                  hintStyle: GoogleFonts.outfit(
+                    color: tokens.textMuted,
+                    fontSize: 13,
+                  ),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.all(12),
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            PremiumButton(text: _loading ? 'Writing...' : 'Start Story', icon: _loading ? null : Icons.play_arrow, isLoading: _loading, onPressed: _loading ? null : _startStory, width: double.infinity),
+            PremiumButton(
+              text: _loading ? 'Writing...' : 'Start Story',
+              icon: _loading ? null : Icons.play_arrow,
+              isLoading: _loading,
+              onPressed: _loading ? null : _startStory,
+              width: double.infinity,
+            ),
           ],
         ),
       ),
@@ -241,10 +363,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
     return Column(
       children: [
         if (_storyNodes.length > 1)
-          SizedBox(
-            height: 60,
-            child: _buildBranchTree(tokens, theme),
-          ),
+          SizedBox(height: 60, child: _buildBranchTree(tokens, theme)),
         Expanded(
           child: ListView.builder(
             padding: const EdgeInsets.all(16),
@@ -252,7 +371,10 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
             itemBuilder: (_, i) {
               final node = _storyNodes[i];
               final isLast = i == _storyNodes.length - 1;
-              final isTyping = isLast && _typewriterCtrl.isAnimating && i == _typewriterNodeIndex;
+              final isTyping =
+                  isLast &&
+                  _typewriterCtrl.isAnimating &&
+                  i == _typewriterNodeIndex;
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,15 +384,32 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(children: [
-                          Icon(Icons.book, size: 16, color: theme.colorScheme.primary),
-                          const SizedBox(width: 6),
-                          Text('Chapter ${i + 1}', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontSize: 11, fontWeight: FontWeight.w700)),
-                        ]),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.book,
+                              size: 16,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Chapter ${i + 1}',
+                              style: GoogleFonts.outfit(
+                                color: theme.colorScheme.primary,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
                         const SizedBox(height: 8),
                         SelectableText(
                           isTyping ? _displayedText : (node['text'] as String),
-                          style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14, height: 1.6),
+                          style: GoogleFonts.outfit(
+                            color: tokens.onSurface,
+                            fontSize: 14,
+                            height: 1.6,
+                          ),
                         ),
                         if (isTyping)
                           Padding(
@@ -278,15 +417,26 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
                             child: AnimatedBuilder(
                               animation: _typewriterCtrl,
                               builder: (_, _) => Opacity(
-                                opacity: (_typewriterCtrl.value * 10 % 2).floor() == 0 ? 1.0 : 0.0,
-                                child: Container(width: 8, height: 14, color: theme.colorScheme.primary),
+                                opacity:
+                                    (_typewriterCtrl.value * 10 % 2).floor() ==
+                                        0
+                                    ? 1.0
+                                    : 0.0,
+                                child: Container(
+                                  width: 8,
+                                  height: 14,
+                                  color: theme.colorScheme.primary,
+                                ),
                               ),
                             ),
                           ),
                       ],
                     ),
                   ),
-                  if (isLast && !_loading && !_typewriterCtrl.isAnimating && (node['choices'] as List).isNotEmpty)
+                  if (isLast &&
+                      !_loading &&
+                      !_typewriterCtrl.isAnimating &&
+                      (node['choices'] as List).isNotEmpty)
                     ...List.generate((node['choices'] as List).length, (ci) {
                       final choice = (node['choices'] as List)[ci] as String;
                       return TweenAnimationBuilder<double>(
@@ -304,7 +454,9 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
                           padding: const EdgeInsets.only(bottom: 8),
                           child: PremiumButton(
                             text: choice,
-                            icon: ci == 0 ? Icons.arrow_forward : Icons.alt_route,
+                            icon: ci == 0
+                                ? Icons.arrow_forward
+                                : Icons.alt_route,
                             isSecondary: ci > 0,
                             onPressed: () => _makeChoice(choice),
                             width: double.infinity,
@@ -317,13 +469,35 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
                       alignment: Alignment.centerLeft,
                       child: Container(
                         margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: tokens.panelElevated),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: tokens.textMuted)),
-                          const SizedBox(width: 8),
-                          Text('Writing next chapter...', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
-                        ]),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: tokens.panelElevated,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: tokens.textMuted,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Writing next chapter...',
+                              style: GoogleFonts.outfit(
+                                color: tokens.textMuted,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                 ],
@@ -349,16 +523,32 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
               height: 28,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isCurrent ? theme.colorScheme.primary : tokens.panelElevated,
-                border: Border.all(color: isCurrent ? theme.colorScheme.primary : tokens.outline),
-                boxShadow: isCurrent ? [BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 8)] : null,
+                color: isCurrent
+                    ? theme.colorScheme.primary
+                    : tokens.panelElevated,
+                border: Border.all(
+                  color: isCurrent ? theme.colorScheme.primary : tokens.outline,
+                ),
+                boxShadow: isCurrent
+                    ? [
+                        BoxShadow(
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.3,
+                          ),
+                          blurRadius: 8,
+                        ),
+                      ]
+                    : null,
               ),
               child: Center(
-                child: Text('${i + 1}', style: GoogleFonts.outfit(
-                  color: isCurrent ? Colors.white : tokens.textMuted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                )),
+                child: Text(
+                  '${i + 1}',
+                  style: GoogleFonts.outfit(
+                    color: isCurrent ? Colors.white : tokens.textMuted,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
             if (i < _storyNodes.length - 1)

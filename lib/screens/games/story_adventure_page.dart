@@ -9,7 +9,6 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
-
 class StoryAdventurePage extends StatefulWidget {
   const StoryAdventurePage({super.key});
   @override
@@ -32,47 +31,51 @@ class _StoryScenario {
   });
 }
 
-class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTickerProviderStateMixin {
+class _StoryAdventurePageState extends State<StoryAdventurePage>
+    with SingleTickerProviderStateMixin {
   static const _scenarios = [
     _StoryScenario(
-        id: 'space',
-        emoji: '🚀',
-        title: 'Space Mission',
-        description:
-            'You and Zero Two pilot Strelizia into uncharted territory.',
-        color: Colors.indigo),
+      id: 'space',
+      emoji: '🚀',
+      title: 'Space Mission',
+      description: 'You and Zero Two pilot Strelizia into uncharted territory.',
+      color: Colors.indigo,
+    ),
     _StoryScenario(
-        id: 'cafe',
-        emoji: '☕',
-        title: 'Rainy Café Day',
-        description: 'A peaceful date at a cosy café while rain falls outside.',
-        color: Colors.brown),
+      id: 'cafe',
+      emoji: '☕',
+      title: 'Rainy Café Day',
+      description: 'A peaceful date at a cosy café while rain falls outside.',
+      color: Colors.brown,
+    ),
     _StoryScenario(
-        id: 'beach',
-        emoji: '🌊',
-        title: 'Beach Adventure',
-        description: 'A summer day exploring a secret beach together.',
-        color: Colors.blue),
+      id: 'beach',
+      emoji: '🌊',
+      title: 'Beach Adventure',
+      description: 'A summer day exploring a secret beach together.',
+      color: Colors.blue,
+    ),
     _StoryScenario(
-        id: 'festival',
-        emoji: '🏮',
-        title: 'Night Festival',
-        description:
-            'Wandering hand in hand through a magical lantern festival.',
-        color: Colors.deepOrange),
+      id: 'festival',
+      emoji: '🏮',
+      title: 'Night Festival',
+      description: 'Wandering hand in hand through a magical lantern festival.',
+      color: Colors.deepOrange,
+    ),
     _StoryScenario(
-        id: 'survival',
-        emoji: '🌲',
-        title: 'Forest Survival',
-        description:
-            'Lost together in a magical forest — Zero Two takes charge.',
-        color: Colors.green),
+      id: 'survival',
+      emoji: '🌲',
+      title: 'Forest Survival',
+      description: 'Lost together in a magical forest — Zero Two takes charge.',
+      color: Colors.green,
+    ),
     _StoryScenario(
-        id: 'library',
-        emoji: '📚',
-        title: 'Magical Library',
-        description: 'Exploring an enchanted library full of impossible books.',
-        color: Colors.teal),
+      id: 'library',
+      emoji: '📚',
+      title: 'Magical Library',
+      description: 'Exploring an enchanted library full of impossible books.',
+      color: Colors.teal,
+    ),
   ];
 
   _StoryScenario? _selected;
@@ -82,12 +85,14 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
   bool _started = false;
   late AnimationController _animCtrl;
 
-
   @override
   void initState() {
     super.initState();
     unawaited(AppDB.instance.recordUsage('story_adventure'));
-    _animCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..forward();
+    _animCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    )..forward();
     _loadStory();
   }
 
@@ -109,8 +114,12 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
         if (scenId != null) {
           if (!mounted) return;
           setState(() {
-            _selected = _scenarios.isNotEmpty ? _scenarios.firstWhere((s) => s.id == scenId,
-                orElse: () => _scenarios[0]) : null;
+            _selected = _scenarios.isNotEmpty
+                ? _scenarios.firstWhere(
+                    (s) => s.id == scenId,
+                    orElse: () => _scenarios[0],
+                  )
+                : null;
             _storyMessages = (data['messages'] as List<dynamic>)
                 .map((e) => Map<String, String>.from(e as Map))
                 .toList();
@@ -118,7 +127,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
           });
         }
       } catch (e, st) {
-        if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+        if (kDebugMode) AppLogger.error('Auto', '', e, st);
       }
     }
   }
@@ -126,11 +135,9 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
   Future<void> _saveStory() async {
     final prefs = PrefsCache.instance;
     await prefs.setString(
-        _storyKey,
-        jsonEncode({
-          'scenarioId': _selected?.id,
-          'messages': _storyMessages,
-        }));
+      _storyKey,
+      jsonEncode({'scenarioId': _selected?.id, 'messages': _storyMessages}),
+    );
   }
 
   Future<void> _startStory(_StoryScenario scenario) async {
@@ -141,7 +148,8 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
       _loading = true;
     });
     try {
-      final systemPrompt = 'You are Zero Two from DARLING in the FRANXX. '
+      final systemPrompt =
+          'You are Zero Two from DARLING in the FRANXX. '
           'You are narrating an interactive story called "${scenario.title}". '
           'Setting: ${scenario.description} '
           'Start the story with 2-3 vivid sentences, then present 3 short choices for the user labeled A, B, and C. '
@@ -161,7 +169,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
       setState(() {
         _storyMessages.add({
           'role': 'assistant',
-          'content': 'Something interrupted our adventure... Try again!'
+          'content': 'Something interrupted our adventure... Try again!',
         });
       });
     } finally {
@@ -198,7 +206,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
       setState(() {
         _storyMessages.add({
           'role': 'assistant',
-          'content': 'The adventure pauses... Try again!'
+          'content': 'The adventure pauses... Try again!',
         });
       });
     } finally {
@@ -224,22 +232,30 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-            _started && _selected != null
-                ? '${_selected!.emoji} ${_selected!.title}'
-                : 'STORY ADVENTURE',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.5)),
+          _started && _selected != null
+              ? '${_selected!.emoji} ${_selected!.title}'
+              : 'STORY ADVENTURE',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.5,
+          ),
+        ),
         centerTitle: true,
         actions: [
           if (_started)
             IconButton(
-              icon: Icon(Icons.refresh_rounded, color: Colors.white.withValues(alpha: 0.38)),
+              icon: Icon(
+                Icons.refresh_rounded,
+                color: Colors.white.withValues(alpha: 0.38),
+              ),
               onPressed: _resetStory,
               tooltip: 'New Story',
             ),
@@ -253,10 +269,11 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
     return GridView.builder(
       padding: const EdgeInsets.all(20),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.1),
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 1.1,
+      ),
       itemCount: _scenarios.length,
       itemBuilder: (ctx, i) {
         final s = _scenarios[i];
@@ -274,19 +291,26 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
               children: [
                 Text(s.emoji, style: const TextStyle(fontSize: 32)),
                 const SizedBox(height: 8),
-                Text(s.title,
-                    style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13),
-                    textAlign: TextAlign.center),
+                Text(
+                  s.title,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: 4),
-                Text(s.description,
-                    style:
-                        GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis),
+                Text(
+                  s.description,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 10,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
             ),
           ),
@@ -296,108 +320,146 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
   }
 
   Widget _buildStoryView() {
-    return Column(children: [
-      Expanded(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          children: [
-            ..._storyMessages.map((msg) {
-              final isUser = msg['role'] == 'user';
-              return Container(
-                margin: EdgeInsets.only(
-                    top: 8, left: isUser ? 40 : 0, right: isUser ? 0 : 40),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: isUser
-                      ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.15)
-                      : Colors.white.withValues(alpha: 0.04),
-                  border: Border.all(
-                      color: isUser
-                          ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)
-                          : Colors.white.withValues(alpha: 0.06)),
-                ),
-                child: Text(msg['content'] ?? '',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        fontSize: 13,
-                        height: 1.6)),
-              );
-            }),
-            if (_loading)
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(children: [
-                  SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Theme.of(context).colorScheme.primary)),
-                  const SizedBox(width: 12),
-                  Text('Zero Two is weaving the story~',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */, fontSize: 12)),
-                ]),
-              ),
-          ],
-        ),
-      ),
-
-      // Input area
-      if (!_loading)
-        Container(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.3),
-            border: Border(
-                top: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
-          ),
-          child: Row(children: [
-            Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: Colors.white.withValues(alpha: 0.05),
-                  border:
-                      Border.all(color: Colors.white.withValues(alpha: 0.1)),
-                ),
-                child: TextField(
-                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
-                  cursorColor: Theme.of(context).colorScheme.primary,
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
-                    hintText: 'Type A, B, C or a custom choice…',
-                    hintStyle:
-                        GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 13),
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            children: [
+              ..._storyMessages.map((msg) {
+                final isUser = msg['role'] == 'user';
+                return Container(
+                  margin: EdgeInsets.only(
+                    top: 8,
+                    left: isUser ? 40 : 0,
+                    right: isUser ? 0 : 40,
                   ),
-                  onChanged: (v) => _userChoice = v,
-                  onSubmitted: (v) => _sendChoice(v),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: isUser
+                        ? Theme.of(
+                            context,
+                          ).colorScheme.primary.withValues(alpha: 0.15)
+                        : Colors.white.withValues(alpha: 0.04),
+                    border: Border.all(
+                      color: isUser
+                          ? Theme.of(
+                              context,
+                            ).colorScheme.primary.withValues(alpha: 0.3)
+                          : Colors.white.withValues(alpha: 0.06),
+                    ),
+                  ),
+                  child: Text(
+                    msg['content'] ?? '',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontSize: 13,
+                      height: 1.6,
+                    ),
+                  ),
+                );
+              }),
+              if (_loading)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        'Zero Two is weaving the story~',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(
+                            alpha: 0.38,
+                          ) /* TODO(i18n) */,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            GestureDetector(
-              onTap: () => _sendChoice(_userChoice),
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                      colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.secondary]),
-                ),
-                child: const Icon(Icons.send_rounded,
-                    color: Colors.white, size: 18),
-              ),
-            ),
-          ]),
+            ],
+          ),
         ),
-    ]);
+
+        // Input area
+        if (!_loading)
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.3),
+              border: Border(
+                top: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: Colors.white.withValues(alpha: 0.05),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.1),
+                      ),
+                    ),
+                    child: TextField(
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 14,
+                      ),
+                      cursorColor: Theme.of(context).colorScheme.primary,
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        hintText: 'Type A, B, C or a custom choice…',
+                        hintStyle: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.24),
+                          fontSize: 13,
+                        ),
+                      ),
+                      onChanged: (v) => _userChoice = v,
+                      onSubmitted: (v) => _sendChoice(v),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () => _sendChoice(_userChoice),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        colors: [
+                          Theme.of(context).colorScheme.primary,
+                          Theme.of(context).colorScheme.secondary,
+                        ],
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.send_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 }
-
-
-
-

@@ -27,8 +27,7 @@ class _GameMasterPageState extends State<GameMasterPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('game_master'));
+    unawaited(AppDB.instance.recordUsage('game_master'));
     _tabs = TabController(length: 3, vsync: this);
     _init();
   }
@@ -102,12 +101,21 @@ AppDB.instance.recordUsage('game_master'));
             pinned: true,
             titleSpacing: 16,
             flexibleSpace: FlexibleSpaceBar(
-              titlePadding: const EdgeInsets.only(left: 16, bottom: 54, right: 16),
+              titlePadding: const EdgeInsets.only(
+                left: 16,
+                bottom: 54,
+                right: 16,
+              ),
               centerTitle: false,
-              title: Text('Game Master',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 18)),
+              title: Text(
+                'Game Master',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.outfit(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                ),
+              ),
               background: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
@@ -126,8 +134,14 @@ AppDB.instance.recordUsage('game_master'));
                   controller: _tabs,
                   indicatorColor: Colors.white,
                   indicatorWeight: 3,
-                  labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
-                  unselectedLabelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w500, fontSize: 13),
+                  labelStyle: GoogleFonts.outfit(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                  unselectedLabelStyle: GoogleFonts.outfit(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13,
+                  ),
                   labelPadding: const EdgeInsets.symmetric(horizontal: 10),
                   tabs: const [
                     Tab(text: 'Campaigns'),
@@ -151,8 +165,7 @@ AppDB.instance.recordUsage('game_master'));
                     difficulty: _difficulty,
                     encounter: _encounter,
                     onGenreChanged: (v) => setState(() => _genre = v),
-                    onDifficultyChanged: (v) =>
-                        setState(() => _difficulty = v),
+                    onDifficultyChanged: (v) => setState(() => _difficulty = v),
                     onGenerate: _generateEncounter,
                     cs: cs,
                   ),
@@ -187,17 +200,28 @@ class _CampaignsTab extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.castle_outlined,
-                  size: 64, color: cs.onSurfaceVariant.withAlpha(80)),
+              Icon(
+                Icons.castle_outlined,
+                size: 64,
+                color: cs.onSurfaceVariant.withAlpha(80),
+              ),
               const SizedBox(height: 16),
-              Text('No campaigns yet',
-                  style: GoogleFonts.outfit(
-                      fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(
+                'No campaigns yet',
+                style: GoogleFonts.outfit(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 8),
-              Text('Tap + to create your first D&D campaign!',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
-                      fontSize: 13, color: cs.onSurfaceVariant)),
+              Text(
+                'Tap + to create your first D&D campaign!',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.outfit(
+                  fontSize: 13,
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
         ),
@@ -215,8 +239,11 @@ class _CampaignsTab extends StatelessWidget {
 }
 
 class _CampaignCard extends StatelessWidget {
-  const _CampaignCard(
-      {required this.campaign, required this.cs, required this.service});
+  const _CampaignCard({
+    required this.campaign,
+    required this.cs,
+    required this.service,
+  });
   final RPGCampaign campaign;
   final ColorScheme cs;
   final GameMasterService service;
@@ -254,7 +281,10 @@ class _CampaignCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5))),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5)),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -265,26 +295,37 @@ class _CampaignCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   backgroundColor: const Color(0xFF4E342E).withAlpha(30),
-                  child: Icon(_genreIcon,
-                      color: const Color(0xFF4E342E), size: 18),
+                  child: Icon(
+                    _genreIcon,
+                    color: const Color(0xFF4E342E),
+                    size: 18,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(campaign.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.w700, fontSize: 14, height: 1.2)),
+                      Text(
+                        campaign.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          height: 1.2,
+                        ),
+                      ),
                       const SizedBox(height: 2),
                       Text(
-                          '${campaign.genre.name} • ${campaign.setting} • ${campaign.playerCount} players',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
-                              fontSize: 11, color: cs.onSurfaceVariant)),
+                        '${campaign.genre.name} • ${campaign.setting} • ${campaign.playerCount} players',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                          fontSize: 11,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -293,20 +334,25 @@ class _CampaignCard extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: _statusColor.withAlpha(28),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: _statusColor.withAlpha(90)),
                       ),
-                      child: Text(campaign.status.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
-                              fontSize: 10,
-                              color: _statusColor,
-                              fontWeight: FontWeight.w700)),
+                      child: Text(
+                        campaign.status.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                          fontSize: 10,
+                          color: _statusColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -318,25 +364,34 @@ class _CampaignCard extends StatelessWidget {
               runSpacing: 6,
               children: [
                 _StatChip(
-                    icon: Icons.people_outline,
-                    label: '${campaign.npcs.length} NPCs'),
+                  icon: Icons.people_outline,
+                  label: '${campaign.npcs.length} NPCs',
+                ),
                 _StatChip(
-                    icon: Icons.psychology_outlined,
-                    label: '${campaign.plotTwists.length} Twists'),
+                  icon: Icons.psychology_outlined,
+                  label: '${campaign.plotTwists.length} Twists',
+                ),
                 _StatChip(
-                    icon: Icons.map_outlined,
-                    label: '${campaign.worldElements.length} Lore'),
+                  icon: Icons.map_outlined,
+                  label: '${campaign.worldElements.length} Lore',
+                ),
               ],
             ),
             const SizedBox(height: 10),
             Text(
-              service.getCampaignIdeas(
-                genre: campaign.genre,
-                difficulty: campaign.difficulty,
-                playerCount: campaign.playerCount,
-              ).split('\n').take(2).join('\n'),
+              service
+                  .getCampaignIdeas(
+                    genre: campaign.genre,
+                    difficulty: campaign.difficulty,
+                    playerCount: campaign.playerCount,
+                  )
+                  .split('\n')
+                  .take(2)
+                  .join('\n'),
               style: GoogleFonts.outfit(
-                  fontSize: 12, color: cs.onSurfaceVariant),
+                fontSize: 12,
+                color: cs.onSurfaceVariant,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -366,9 +421,10 @@ class _StatChip extends StatelessWidget {
         children: [
           Icon(icon, size: 12, color: cs.onSurfaceVariant),
           const SizedBox(width: 4),
-          Text(label,
-              style: GoogleFonts.outfit(
-                  fontSize: 11, color: cs.onSurfaceVariant)),
+          Text(
+            label,
+            style: GoogleFonts.outfit(fontSize: 11, color: cs.onSurfaceVariant),
+          ),
         ],
       ),
     );
@@ -407,9 +463,13 @@ class _EncounterTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Random Encounter Generator',
-                    style: GoogleFonts.outfit(
-                        fontSize: 15, fontWeight: FontWeight.w700)),
+                Text(
+                  'Random Encounter Generator',
+                  style: GoogleFonts.outfit(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<RPGGenre>(
                   value: genre,
@@ -421,9 +481,12 @@ class _EncounterTab extends StatelessWidget {
                     prefixIcon: const Icon(Icons.category_outlined),
                   ),
                   items: RPGGenre.values
-                      .map((g) => DropdownMenuItem(
+                      .map(
+                        (g) => DropdownMenuItem(
                           value: g,
-                          child: Text(g.name, style: GoogleFonts.outfit())))
+                          child: Text(g.name, style: GoogleFonts.outfit()),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) {
                     if (v != null) onGenreChanged(v);
@@ -440,9 +503,12 @@ class _EncounterTab extends StatelessWidget {
                     prefixIcon: const Icon(Icons.signal_cellular_alt),
                   ),
                   items: DifficultyLevel.values
-                      .map((d) => DropdownMenuItem(
+                      .map(
+                        (d) => DropdownMenuItem(
                           value: d,
-                          child: Text(d.name, style: GoogleFonts.outfit())))
+                          child: Text(d.name, style: GoogleFonts.outfit()),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) {
                     if (v != null) onDifficultyChanged(v);
@@ -456,7 +522,8 @@ class _EncounterTab extends StatelessWidget {
                     icon: const Icon(Icons.casino),
                     label: Text('Roll Encounter', style: GoogleFonts.outfit()),
                     style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF4E342E)),
+                      backgroundColor: const Color(0xFF4E342E),
+                    ),
                   ),
                 ),
               ],
@@ -474,18 +541,26 @@ class _EncounterTab extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.shield,
-                          color: Color(0xFF4E342E), size: 18),
+                      const Icon(
+                        Icons.shield,
+                        color: Color(0xFF4E342E),
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
-                      Text('Encounter',
-                          style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF4E342E))),
+                      Text(
+                        'Encounter',
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF4E342E),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Text(encounter,
-                      style: GoogleFonts.outfit(fontSize: 14, height: 1.5)),
+                  Text(
+                    encounter,
+                    style: GoogleFonts.outfit(fontSize: 14, height: 1.5),
+                  ),
                 ],
               ),
             ),
@@ -513,15 +588,22 @@ class _GMTipsTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('GM Insights',
-                    style: GoogleFonts.outfit(
-                        fontSize: 15, fontWeight: FontWeight.w700)),
+                Text(
+                  'GM Insights',
+                  style: GoogleFonts.outfit(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 8),
-                Text(service.getCampaignInsights(),
-                    style: GoogleFonts.outfit(
-                        fontSize: 13,
-                        color: cs.onSurfaceVariant,
-                        height: 1.5)),
+                Text(
+                  service.getCampaignInsights(),
+                  style: GoogleFonts.outfit(
+                    fontSize: 13,
+                    color: cs.onSurfaceVariant,
+                    height: 1.5,
+                  ),
+                ),
               ],
             ),
           ),
@@ -533,15 +615,22 @@ class _GMTipsTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('GM Advice',
-                    style: GoogleFonts.outfit(
-                        fontSize: 15, fontWeight: FontWeight.w700)),
+                Text(
+                  'GM Advice',
+                  style: GoogleFonts.outfit(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 8),
-                Text(service.getGMAdvice(),
-                    style: GoogleFonts.outfit(
-                        fontSize: 13,
-                        color: cs.onSurfaceVariant,
-                        height: 1.5)),
+                Text(
+                  service.getGMAdvice(),
+                  style: GoogleFonts.outfit(
+                    fontSize: 13,
+                    color: cs.onSurfaceVariant,
+                    height: 1.5,
+                  ),
+                ),
               ],
             ),
           ),
@@ -594,7 +683,11 @@ class _CreateCampaignSheetState extends State<_CreateCampaignSheet> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(
-          20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+        20,
+        20,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -604,14 +697,19 @@ class _CreateCampaignSheetState extends State<_CreateCampaignSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                  color: cs.outlineVariant,
-                  borderRadius: BorderRadius.circular(2)),
+                color: cs.outlineVariant,
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
           ),
           const SizedBox(height: 16),
-          Text('New Campaign',
-              style: GoogleFonts.outfit(
-                  fontSize: 18, fontWeight: FontWeight.w700)),
+          Text(
+            'New Campaign',
+            style: GoogleFonts.outfit(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 16),
           TextField(
             controller: widget.titleCtrl,
@@ -645,9 +743,12 @@ class _CreateCampaignSheetState extends State<_CreateCampaignSheet> {
               prefixIcon: const Icon(Icons.category_outlined),
             ),
             items: RPGGenre.values
-                .map((g) => DropdownMenuItem(
+                .map(
+                  (g) => DropdownMenuItem(
                     value: g,
-                    child: Text(g.name, style: GoogleFonts.outfit())))
+                    child: Text(g.name, style: GoogleFonts.outfit()),
+                  ),
+                )
                 .toList(),
             onChanged: (v) {
               if (v != null) {
@@ -667,9 +768,12 @@ class _CreateCampaignSheetState extends State<_CreateCampaignSheet> {
               prefixIcon: const Icon(Icons.signal_cellular_alt),
             ),
             items: DifficultyLevel.values
-                .map((d) => DropdownMenuItem(
+                .map(
+                  (d) => DropdownMenuItem(
                     value: d,
-                    child: Text(d.name, style: GoogleFonts.outfit())))
+                    child: Text(d.name, style: GoogleFonts.outfit()),
+                  ),
+                )
                 .toList(),
             onChanged: (v) {
               if (v != null) {
@@ -686,7 +790,8 @@ class _CreateCampaignSheetState extends State<_CreateCampaignSheet> {
               icon: const Icon(Icons.add),
               label: Text('Create Campaign', style: GoogleFonts.outfit()),
               style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF4E342E)),
+                backgroundColor: const Color(0xFF4E342E),
+              ),
             ),
           ),
         ],

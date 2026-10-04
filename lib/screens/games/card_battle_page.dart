@@ -33,37 +33,73 @@ class _CardBattlePageState extends State<CardBattlePage>
   final _rng = Random();
 
   static const _allCards = [
-    _CardData('Slash', 15, Icons.content_cut, Color(0xFFE53935), 'Quick strike'),
-    _CardData('Fireball', 25, Icons.local_fire_department, Color(0xFFFF6D00), 'Burns enemy'),
+    _CardData(
+      'Slash',
+      15,
+      Icons.content_cut,
+      Color(0xFFE53935),
+      'Quick strike',
+    ),
+    _CardData(
+      'Fireball',
+      25,
+      Icons.local_fire_department,
+      Color(0xFFFF6D00),
+      'Burns enemy',
+    ),
     _CardData('Shield', 0, Icons.shield, Color(0xFF2196F3), '+20 HP restore'),
     _CardData('Lightning', 30, Icons.bolt, Color(0xFFFFEB3B), 'High damage'),
     _CardData('Heal', 0, Icons.favorite, Color(0xFF4CAF50), '+30 HP restore'),
-    _CardData('Poison', 20, Icons.science, Color(0xFF9C27B0), 'Poisons over time'),
+    _CardData(
+      'Poison',
+      20,
+      Icons.science,
+      Color(0xFF9C27B0),
+      'Poisons over time',
+    ),
     _CardData('Ice', 18, Icons.ac_unit, Color(0xFF00BCD4), 'Freezes enemy'),
-    _CardData('Dark Void', 35, Icons.dark_mode, Color(0xFF311B92), 'Devastating hit'),
+    _CardData(
+      'Dark Void',
+      35,
+      Icons.dark_mode,
+      Color(0xFF311B92),
+      'Devastating hit',
+    ),
   ];
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(vsync: this, duration: const Duration(seconds: 2));
-    _glowAnim = Tween<double>(begin: 0.3, end: 1.0).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
-    )..addStatusListener((s) {
-        if (s == AnimationStatus.completed) _ctrl.reverse();
-        if (s == AnimationStatus.dismissed) _ctrl.forward();
-      });
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    );
+    _glowAnim =
+        Tween<double>(begin: 0.3, end: 1.0).animate(
+          CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
+        )..addStatusListener((s) {
+          if (s == AnimationStatus.completed) _ctrl.reverse();
+          if (s == AnimationStatus.dismissed) _ctrl.forward();
+        });
     _ctrl.forward();
 
-    _orbCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat(reverse: true);
-    _orbScale = Tween<double>(begin: 0.8, end: 1.2).animate(
-      CurvedAnimation(parent: _orbCtrl, curve: Curves.easeInOut),
-    );
-    _orbOpacity = Tween<double>(begin: 0.15, end: 0.45).animate(
-      CurvedAnimation(parent: _orbCtrl, curve: Curves.easeInOut),
-    );
+    _orbCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
+    _orbScale = Tween<double>(
+      begin: 0.8,
+      end: 1.2,
+    ).animate(CurvedAnimation(parent: _orbCtrl, curve: Curves.easeInOut));
+    _orbOpacity = Tween<double>(
+      begin: 0.15,
+      end: 0.45,
+    ).animate(CurvedAnimation(parent: _orbCtrl, curve: Curves.easeInOut));
 
-    _energyPulseCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..repeat(reverse: true);
+    _energyPulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    )..repeat(reverse: true);
     _energyPulse = Tween<double>(begin: 0.7, end: 1.0).animate(
       CurvedAnimation(parent: _energyPulseCtrl, curve: Curves.easeInOut),
     );
@@ -120,7 +156,8 @@ class _CardBattlePageState extends State<CardBattlePage>
     setState(() {
       if (card.damage > 0) {
         _playerHP = (_playerHP - card.damage).clamp(0, 100);
-        _battleLog = '${WaifuProfiles.current.name} used ${card.name} for ${card.damage}!';
+        _battleLog =
+            '${WaifuProfiles.current.name} used ${card.name} for ${card.damage}!';
       } else {
         _enemyHP = (_enemyHP + 20).clamp(0, 100);
         _battleLog = '${WaifuProfiles.current.name} used ${card.name} to heal!';
@@ -165,7 +202,9 @@ class _CardBattlePageState extends State<CardBattlePage>
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               _buildBattleField(tokens, theme),
@@ -198,22 +237,39 @@ class _CardBattlePageState extends State<CardBattlePage>
               ),
             ),
           ),
-          _buildHPBar(WaifuProfiles.current.name, _enemyHP, tokens.glowColor, tokens),
+          _buildHPBar(
+            WaifuProfiles.current.name,
+            _enemyHP,
+            tokens.glowColor,
+            tokens,
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildHPBar(String label, int hp, Color color, AppDesignTokens tokens) {
+  Widget _buildHPBar(
+    String label,
+    int hp,
+    Color color,
+    AppDesignTokens tokens,
+  ) {
     final hpRatio = hp / 100;
     final gradientColors = hpRatio > 0.5
         ? [color, Color.lerp(color, const Color(0xFF4CAF50), 0.4) ?? color]
         : hpRatio > 0.25
-            ? [color, Color.lerp(color, const Color(0xFFFFEB3B), 0.3) ?? color]
-            : [color, const Color(0xFFE53935)];
+        ? [color, Color.lerp(color, const Color(0xFFFFEB3B), 0.3) ?? color]
+        : [color, const Color(0xFFE53935)];
     return Column(
       children: [
-        Text(label, style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
+        Text(
+          label,
+          style: GoogleFonts.outfit(
+            color: tokens.textSoft,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 4),
         SizedBox(
           width: 120,
@@ -227,8 +283,14 @@ class _CardBattlePageState extends State<CardBattlePage>
             ),
           ),
         ),
-        // TODO(i18n): Localize string
-        Text('$hp HP', style: GoogleFonts.outfit(color: color, fontSize: 11, fontWeight: FontWeight.w700)),
+        Text(
+          '$hp HP',
+          style: GoogleFonts.outfit(
+            color: color,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ],
     );
   }
@@ -251,7 +313,9 @@ class _CardBattlePageState extends State<CardBattlePage>
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        theme.colorScheme.primary.withValues(alpha: _orbOpacity.value),
+                        theme.colorScheme.primary.withValues(
+                          alpha: _orbOpacity.value,
+                        ),
                         theme.colorScheme.primary.withValues(alpha: 0.02),
                       ],
                     ),
@@ -268,13 +332,17 @@ class _CardBattlePageState extends State<CardBattlePage>
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      theme.colorScheme.primary.withValues(alpha: 0.3 * _glowAnim.value),
+                      theme.colorScheme.primary.withValues(
+                        alpha: 0.3 * _glowAnim.value,
+                      ),
                       theme.colorScheme.primary.withValues(alpha: 0.05),
                     ],
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.2 * _glowAnim.value),
+                      color: theme.colorScheme.primary.withValues(
+                        alpha: 0.2 * _glowAnim.value,
+                      ),
                       blurRadius: 40,
                       spreadRadius: 10,
                     ),
@@ -284,7 +352,9 @@ class _CardBattlePageState extends State<CardBattlePage>
                   _gameOver ? Icons.emoji_events : Icons.shield,
                   size: 60,
                   color: _gameOver
-                      ? (_playerHP > 0 ? const Color(0xFFFFD700) : theme.colorScheme.error)
+                      ? (_playerHP > 0
+                            ? const Color(0xFFFFD700)
+                            : theme.colorScheme.error)
                       : theme.colorScheme.primary,
                 ),
               ),
@@ -324,7 +394,9 @@ class _CardBattlePageState extends State<CardBattlePage>
               child: Text(
                 '⚡ $_playerEnergy',
                 style: GoogleFonts.outfit(
-                  color: _playerEnergy <= 1 ? theme.colorScheme.error : const Color(0xFFFFEB3B),
+                  color: _playerEnergy <= 1
+                      ? theme.colorScheme.error
+                      : const Color(0xFFFFEB3B),
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
                 ),
@@ -383,9 +455,16 @@ class _CardBattlePageState extends State<CardBattlePage>
                       card.color.withValues(alpha: 0.1),
                     ],
                   ),
-                  border: Border.all(color: card.color.withValues(alpha: 0.5), width: 1.5),
+                  border: Border.all(
+                    color: card.color.withValues(alpha: 0.5),
+                    width: 1.5,
+                  ),
                   boxShadow: [
-                    BoxShadow(color: card.color.withValues(alpha: 0.2), blurRadius: 12, offset: const Offset(0, 4)),
+                    BoxShadow(
+                      color: card.color.withValues(alpha: 0.2),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
                   ],
                 ),
                 child: Column(
@@ -395,13 +474,20 @@ class _CardBattlePageState extends State<CardBattlePage>
                     const SizedBox(height: 6),
                     Text(
                       card.name,
-                      style: GoogleFonts.outfit(color: card.color, fontWeight: FontWeight.w700, fontSize: 11),
+                      style: GoogleFonts.outfit(
+                        color: card.color,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       card.damage > 0 ? '${card.damage} DMG' : '+30 HP',
-                      style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
+                      style: GoogleFonts.outfit(
+                        color: tokens.textMuted,
+                        fontSize: 10,
+                      ),
                     ),
                   ],
                 ),

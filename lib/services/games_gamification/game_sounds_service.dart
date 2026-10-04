@@ -271,21 +271,22 @@ class GameSoundsService {
   /// Play looping background music for games
   Future<void> playBackgroundMusic(String bgmAsset) async {
     if (!_soundEnabled) return;
-    
+
     // Initialize if needed
     if (!_isInitialized) await initialize();
-    
+
     if (_currentBgm == bgmAsset) return;
-    
+
     try {
       await _bgmPlayer.stop();
       await _bgmPlayer.setReleaseMode(ReleaseMode.loop);
-      
+
       // Try the provided path first
       try {
         await _bgmPlayer.play(AssetSource(bgmAsset));
         _currentBgm = bgmAsset;
-        if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] 🎵 Playing BGM: $bgmAsset');
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[GameSounds] 🎵 Playing BGM: $bgmAsset');
       } catch (e, st) {
         // If it fails and was .mp3, try .wav
         if (bgmAsset.endsWith('.mp3')) {
@@ -301,7 +302,11 @@ class GameSoundsService {
         }
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] ❌ Failed to play BGM $bgmAsset: $e');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[GameSounds] ❌ Failed to play BGM $bgmAsset: $e',
+        );
     }
   }
 
@@ -312,7 +317,8 @@ class GameSoundsService {
       _currentBgm = null;
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] ⏹️ Stopped BGM');
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to stop BGM: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[GameSounds] Failed to stop BGM: $e');
     }
   }
 
@@ -321,7 +327,8 @@ class GameSoundsService {
     try {
       await _bgmPlayer.pause();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to pause BGM: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[GameSounds] Failed to pause BGM: $e');
     }
   }
 
@@ -330,7 +337,8 @@ class GameSoundsService {
     try {
       await _bgmPlayer.resume();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to resume BGM: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[GameSounds] Failed to resume BGM: $e');
     }
   }
 
@@ -347,17 +355,18 @@ class GameSoundsService {
   /// Internal: Try to play audio asset with fallback (.wav then .mp3)
   Future<void> _tryPlay(String name) async {
     if (!_soundEnabled) return;
-    
+
     // Initialize if needed
     if (!_isInitialized) await initialize();
-    
+
     try {
       await _player.play(AssetSource('sounds/$name.ogg'));
     } catch (e1, st) {
       try {
         await _player.play(AssetSource('sounds/$name.mp3'));
       } catch (e2, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to play $name: $e2');
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[GameSounds] Failed to play $name: $e2');
       }
     }
   }
@@ -366,11 +375,12 @@ class GameSoundsService {
   Future<void> playCustom(String assetPath) async {
     if (!_soundEnabled) return;
     if (!_isInitialized) await initialize();
-    
+
     try {
       await _player.play(AssetSource(assetPath));
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to play custom sound: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[GameSounds] Failed to play custom sound: $e');
     }
   }
 
@@ -379,7 +389,8 @@ class GameSoundsService {
     try {
       await _player.stop();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to stop sound: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[GameSounds] Failed to stop sound: $e');
     }
   }
 

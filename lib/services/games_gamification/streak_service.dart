@@ -1,6 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 
-
 /// Tracks daily watching/reading streaks for gamification.
 class StreakService {
   static const String _lastDateKey = 'streak_last_date';
@@ -23,7 +22,9 @@ class StreakService {
       return StreakInfo(current: current, best: best, totalDays: totalDays);
     }
 
-    final yesterday = _dateString(DateTime.now().subtract(const Duration(days: 1)));
+    final yesterday = _dateString(
+      DateTime.now().subtract(const Duration(days: 1)),
+    );
     if (lastDate == yesterday) {
       current++;
     } else {
@@ -50,7 +51,9 @@ class StreakService {
 
     // Check if streak is still active
     final today = _dateString(DateTime.now());
-    final yesterday = _dateString(DateTime.now().subtract(const Duration(days: 1)));
+    final yesterday = _dateString(
+      DateTime.now().subtract(const Duration(days: 1)),
+    );
     if (lastDate != today && lastDate != yesterday) {
       current = 0; // Streak broken
     }
@@ -77,7 +80,9 @@ class StreakInfo {
   final int current;
   final int best;
   final int totalDays;
-  const StreakInfo({required this.current, required this.best, required this.totalDays});
+  const StreakInfo({
+    required this.current,
+    required this.best,
+    required this.totalDays,
+  });
 }
-
-

@@ -79,16 +79,46 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
   }
 
   static const _fallbackQuizData = [
-    {'title': 'Naruto', 'cover': 'https://cdn.myanimelist.net/images/anime/13/17405.jpg'},
-    {'title': 'One Piece', 'cover': 'https://cdn.myanimelist.net/images/anime/6/73245.jpg'},
-    {'title': 'Attack on Titan', 'cover': 'https://cdn.myanimelist.net/images/anime/10/47347.jpg'},
-    {'title': 'Demon Slayer', 'cover': 'https://cdn.myanimelist.net/images/anime/1286/99889.jpg'},
-    {'title': 'Death Note', 'cover': 'https://cdn.myanimelist.net/images/anime/9/9453.jpg'},
-    {'title': 'Dragon Ball Z', 'cover': 'https://cdn.myanimelist.net/images/anime/1607/117394.jpg'},
-    {'title': 'My Hero Academia', 'cover': 'https://cdn.myanimelist.net/images/anime/10/78745.jpg'},
-    {'title': 'Sword Art Online', 'cover': 'https://cdn.myanimelist.net/images/anime/11/39717.jpg'},
-    {'title': 'Fullmetal Alchemist', 'cover': 'https://cdn.myanimelist.net/images/anime/1223/96541.jpg'},
-    {'title': 'Jujutsu Kaisen', 'cover': 'https://cdn.myanimelist.net/images/anime/1171/109222.jpg'},
+    {
+      'title': 'Naruto',
+      'cover': 'https://cdn.myanimelist.net/images/anime/13/17405.jpg',
+    },
+    {
+      'title': 'One Piece',
+      'cover': 'https://cdn.myanimelist.net/images/anime/6/73245.jpg',
+    },
+    {
+      'title': 'Attack on Titan',
+      'cover': 'https://cdn.myanimelist.net/images/anime/10/47347.jpg',
+    },
+    {
+      'title': 'Demon Slayer',
+      'cover': 'https://cdn.myanimelist.net/images/anime/1286/99889.jpg',
+    },
+    {
+      'title': 'Death Note',
+      'cover': 'https://cdn.myanimelist.net/images/anime/9/9453.jpg',
+    },
+    {
+      'title': 'Dragon Ball Z',
+      'cover': 'https://cdn.myanimelist.net/images/anime/1607/117394.jpg',
+    },
+    {
+      'title': 'My Hero Academia',
+      'cover': 'https://cdn.myanimelist.net/images/anime/10/78745.jpg',
+    },
+    {
+      'title': 'Sword Art Online',
+      'cover': 'https://cdn.myanimelist.net/images/anime/11/39717.jpg',
+    },
+    {
+      'title': 'Fullmetal Alchemist',
+      'cover': 'https://cdn.myanimelist.net/images/anime/1223/96541.jpg',
+    },
+    {
+      'title': 'Jujutsu Kaisen',
+      'cover': 'https://cdn.myanimelist.net/images/anime/1171/109222.jpg',
+    },
   ];
 
   // #84: Helper for parallel fetch with per-request timeout
@@ -106,7 +136,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
         return data;
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      if (kDebugMode) AppLogger.error('Auto', '', e, st);
     }
     return null;
   }
@@ -141,8 +171,8 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
           if (item != null) animeList.add(item);
           if (animeList.length >= 4) break;
         }
-      } on TimeoutException {
-        if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      } on TimeoutException catch (e, st) {
+        if (kDebugMode) AppLogger.error('Auto', '', e, st);
       }
 
       if (animeList.length >= 4) {
@@ -184,7 +214,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
         setState(() => _loading = false);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      if (kDebugMode) AppLogger.error('Auto', '', e, st);
       _useFallbackQuestion();
       if (mounted) {
         setState(() => _loading = false);
@@ -228,8 +258,14 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
       }
     });
     _saveStats();
-    unawaited(GameProgressDB.instance.save('anime_quiz_v2',
-        level: _level, bestScore: _bestScore, totalPlayed: _totalQuestions));
+    unawaited(
+      GameProgressDB.instance.save(
+        'anime_quiz_v2',
+        level: _level,
+        bestScore: _bestScore,
+        totalPlayed: _totalQuestions,
+      ),
+    );
 
     Future<void>.delayed(const Duration(milliseconds: 1500), () {
       if (mounted) {
@@ -251,8 +287,11 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded,
-              color: tokens.textSoft, size: 20),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: tokens.textSoft,
+            size: 20,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Row(
@@ -270,16 +309,22 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(/* TODO(i18n) */ 'Anime Quiz Challenge',
-                      style: GoogleFonts.outfit(
-                          color: theme.colorScheme.onSurface,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800)),
-                  Text(/* TODO(i18n) */ 'Guess the anime from its cover',
-                      style: GoogleFonts.outfit(
-                          color: tokens.textSoft,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500)),
+                  Text(
+                    /* TODO(i18n) */ 'Anime Quiz Challenge',
+                    style: GoogleFonts.outfit(
+                      color: theme.colorScheme.onSurface,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    /* TODO(i18n) */ 'Guess the anime from its cover',
+                    style: GoogleFonts.outfit(
+                      color: tokens.textSoft,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -305,11 +350,14 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
               children: [
                 Icon(Icons.star_rounded, color: primary, size: 16),
                 const SizedBox(width: 6),
-                Text(/* TODO(i18n) */ '$_score/$_totalQuestions',
-                    style: GoogleFonts.outfit(
-                        color: primary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800)),
+                Text(
+                  /* TODO(i18n) */ '$_score/$_totalQuestions',
+                  style: GoogleFonts.outfit(
+                    color: primary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ],
             ),
           ),
@@ -337,287 +385,335 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: tokens.outline, width: 1),
                     ),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         CircularProgressIndicator(
-                            color: primary, strokeWidth: 3),
+                          color: primary,
+                          strokeWidth: 3,
+                        ),
                         const SizedBox(height: 16),
-                        Text(/* TODO(i18n) */ 'Loading anime quiz...',
-                            style: GoogleFonts.outfit(
-                                color: tokens.textSoft,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500)),
+                        Text(
+                          /* TODO(i18n) */ 'Loading anime quiz...',
+                          style: GoogleFonts.outfit(
+                            color: tokens.textSoft,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 )
               : _options.length < 4
-                  ? Container(
-                      margin: const EdgeInsets.all(20),
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: tokens.panel.withValues(alpha: 0.8),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: tokens.outline, width: 1),
+              ? Container(
+                  margin: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: tokens.panel.withValues(alpha: 0.8),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: tokens.outline, width: 1),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.quiz_rounded,
+                        color: tokens.textMuted,
+                        size: 48,
                       ),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.quiz_rounded,
-                              color: tokens.textMuted, size: 48),
-                          const SizedBox(height: 16),
-                          Text(/* TODO(i18n) */ 'Quiz data unavailable',
-                              style: GoogleFonts.outfit(
-                                  color: theme.colorScheme.onSurface,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 8),
-                          Text(/* TODO(i18n) */ 'The anime feed did not return enough options. Try again.',
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.outfit(
-                                  color: tokens.textSoft, fontSize: 14)),
-                          const SizedBox(height: 20),
-                          ElevatedButton.icon(
-                            onPressed: _loadQuestion,
-                            icon: const Icon(Icons.refresh_rounded,
-                                color: Colors.white),
-                            label: const Text(/* TODO(i18n) */ 'Retry',
-                                style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: primary,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 24, vertical: 12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                          ),
-                        ],
+                      const SizedBox(height: 16),
+                      Text(
+                        /* TODO(i18n) */ 'Quiz data unavailable',
+                        style: GoogleFonts.outfit(
+                          color: theme.colorScheme.onSurface,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    )
-                  : Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        children: [
-                          if (_streak > 0)
-                            Container(
-                              margin: const EdgeInsets.only(bottom: 16),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 12),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Colors.orangeAccent.withValues(alpha: 0.15),
-                                    Colors.redAccent.withValues(alpha: 0.1),
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: Colors.orangeAccent
-                                      .withValues(alpha: 0.3),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(
-                                      Icons.local_fire_department_rounded,
-                                      color: Colors.orangeAccent,
-                                      size: 20),
-                                  const SizedBox(width: 8),
-                                  Text(/* TODO(i18n) */ 'STREAK: $_streak',
-                                      style: GoogleFonts.outfit(
-                                          color: theme.colorScheme.onSurface,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: 1)),
-                                  if (_streak >= 3) ...[
-                                    const SizedBox(width: 8),
-                                    const Icon(Icons.emoji_events_rounded,
-                                        color: Colors.amber, size: 18),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          Expanded(
-                            child: AnimatedBuilder(
-                              animation: _shakeCtrl,
-                              builder: (_, child) {
-                                final double offset =
-                                    sin(_shakeCtrl.value * 4 * pi) * 10;
-                                return Transform.translate(
-                                  offset: Offset(offset, 0),
-                                  child: child,
-                                );
-                              },
-                              child: Container(
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 8),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(
-                                      color: tokens.outline, width: 2),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          Colors.black.withValues(alpha: 0.2),
-                                      blurRadius: 20,
-                                      offset: const Offset(0, 10),
-                                    ),
-                                  ],
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(22),
-                                  child: _coverUrl.isNotEmpty
-                                      ? AppCachedImage(
-                                          url: _coverUrl,
-                                          width: double.infinity,
-                                          height: double.infinity,
-                                          fit: BoxFit.cover,
-                                        )
-                                      : Container(
-                                          color: tokens.panel,
-                                          child: Icon(
-                                              Icons.image_not_supported_rounded,
-                                              color: tokens.textMuted,
-                                              size: 48),
-                                        ),
-                                ),
-                              ),
-                            ),
+                      const SizedBox(height: 8),
+                      Text(
+                        /* TODO(i18n) */ 'The anime feed did not return enough options. Try again.',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.outfit(
+                          color: tokens.textSoft,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      ElevatedButton.icon(
+                        onPressed: _loadQuestion,
+                        icon: const Icon(
+                          Icons.refresh_rounded,
+                          color: Colors.white,
+                        ),
+                        label: const Text(
+                          /* TODO(i18n) */ 'Retry',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
                           ),
-                          const SizedBox(height: 20),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 12),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  primary.withValues(alpha: 0.08),
-                                  primary.withValues(alpha: 0.04),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                  color: primary.withValues(alpha: 0.2),
-                                  width: 1),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(Icons.quiz_rounded,
-                                    color: primary, size: 20),
-                                const SizedBox(width: 12),
-                                Text(/* TODO(i18n) */ 'Which anime is this?',
-                                    style: GoogleFonts.outfit(
-                                      color: theme.colorScheme.onSurface,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                    )),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primary,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      if (_streak > 0)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 16),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.orangeAccent.withValues(alpha: 0.15),
+                                Colors.redAccent.withValues(alpha: 0.1),
                               ],
                             ),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: Colors.orangeAccent.withValues(alpha: 0.3),
+                              width: 1,
+                            ),
                           ),
-                          const SizedBox(height: 16),
-                          Expanded(
-                            child: ListView.builder(
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: 4,
-                              itemBuilder: (context, i) {
-                                final bool isCorrect = i == _correctIndex;
-                                final bool isSelected = i == _selectedIndex;
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.local_fire_department_rounded,
+                                color: Colors.orangeAccent,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                /* TODO(i18n) */ 'STREAK: $_streak',
+                                style: GoogleFonts.outfit(
+                                  color: theme.colorScheme.onSurface,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1,
+                                ),
+                              ),
+                              if (_streak >= 3) ...[
+                                const SizedBox(width: 8),
+                                const Icon(
+                                  Icons.emoji_events_rounded,
+                                  color: Colors.amber,
+                                  size: 18,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      Expanded(
+                        child: AnimatedBuilder(
+                          animation: _shakeCtrl,
+                          builder: (_, child) {
+                            final double offset =
+                                sin(_shakeCtrl.value * 4 * pi) * 10;
+                            return Transform.translate(
+                              offset: Offset(offset, 0),
+                              child: child,
+                            );
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: tokens.outline,
+                                width: 2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.2),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(22),
+                              child: _coverUrl.isNotEmpty
+                                  ? AppCachedImage(
+                                      url: _coverUrl,
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Container(
+                                      color: tokens.panel,
+                                      child: Icon(
+                                        Icons.image_not_supported_rounded,
+                                        color: tokens.textMuted,
+                                        size: 48,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              primary.withValues(alpha: 0.08),
+                              primary.withValues(alpha: 0.04),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: primary.withValues(alpha: 0.2),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.quiz_rounded, color: primary, size: 20),
+                            const SizedBox(width: 12),
+                            Text(
+                              /* TODO(i18n) */ 'Which anime is this?',
+                              style: GoogleFonts.outfit(
+                                color: theme.colorScheme.onSurface,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Expanded(
+                        child: ListView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: 4,
+                          itemBuilder: (context, i) {
+                            final bool isCorrect = i == _correctIndex;
+                            final bool isSelected = i == _selectedIndex;
 
-                                Color backgroundColor =
-                                    tokens.panel.withValues(alpha: 0.8);
-                                Color borderColor = tokens.outline;
-                                Color textColor = theme.colorScheme.onSurface;
-                                IconData? statusIcon;
-                                Color? statusColor;
+                            Color backgroundColor = tokens.panel.withValues(
+                              alpha: 0.8,
+                            );
+                            Color borderColor = tokens.outline;
+                            Color textColor = theme.colorScheme.onSurface;
+                            IconData? statusIcon;
+                            Color? statusColor;
 
-                                if (_answered) {
-                                  if (isCorrect) {
-                                    backgroundColor = Colors.greenAccent
-                                        .withValues(alpha: 0.15);
-                                    borderColor = Colors.greenAccent;
-                                    statusIcon = Icons.check_circle_rounded;
-                                    statusColor = Colors.greenAccent;
-                                  } else if (isSelected) {
-                                    backgroundColor = Colors.redAccent
-                                        .withValues(alpha: 0.15);
-                                    borderColor = Colors.redAccent;
-                                    statusIcon = Icons.cancel_rounded;
-                                    statusColor = Colors.redAccent;
-                                  }
-                                }
+                            if (_answered) {
+                              if (isCorrect) {
+                                backgroundColor = Colors.greenAccent.withValues(
+                                  alpha: 0.15,
+                                );
+                                borderColor = Colors.greenAccent;
+                                statusIcon = Icons.check_circle_rounded;
+                                statusColor = Colors.greenAccent;
+                              } else if (isSelected) {
+                                backgroundColor = Colors.redAccent.withValues(
+                                  alpha: 0.15,
+                                );
+                                borderColor = Colors.redAccent;
+                                statusIcon = Icons.cancel_rounded;
+                                statusColor = Colors.redAccent;
+                              }
+                            }
 
-                                return GestureDetector(
-                                  behavior: HitTestBehavior.translucent,
-                                  onTap: _answered
-                                      ? null
-                                      : () {
-                                          HapticFeedback.lightImpact();
-                                          _onAnswer(i);
-                                        },
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(bottom: 8),
-                                    child: Material(
-                                      color: Colors.transparent,
-                                      child: InkWell(
+                            return GestureDetector(
+                              behavior: HitTestBehavior.translucent,
+                              onTap: _answered
+                                  ? null
+                                  : () {
+                                      HapticFeedback.lightImpact();
+                                      _onAnswer(i);
+                                    },
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(16),
+                                    child: AnimatedContainer(
+                                      duration: const Duration(
+                                        milliseconds: 400,
+                                      ),
+                                      padding: const EdgeInsets.all(16),
+                                      decoration: BoxDecoration(
+                                        color: backgroundColor,
                                         borderRadius: BorderRadius.circular(16),
-                                        child: AnimatedContainer(
-                                          duration:
-                                              const Duration(milliseconds: 400),
-                                          padding: const EdgeInsets.all(16),
-                                          decoration: BoxDecoration(
-                                            color: backgroundColor,
-                                            borderRadius:
-                                                BorderRadius.circular(16),
-                                            border: Border.all(
-                                                color: borderColor, width: 2),
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Text(_options[i],
-                                                    style: GoogleFonts.outfit(
-                                                      color: textColor,
-                                                      fontSize: 15,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    )),
-                                              ),
-                                              if (statusIcon != null) ...[
-                                                const SizedBox(width: 12),
-                                                Icon(statusIcon,
-                                                    color: statusColor,
-                                                    size: 20),
-                                              ] else if (!_answered) ...[
-                                                Container(
-                                                  width: 20,
-                                                  height: 20,
-                                                  decoration: BoxDecoration(
-                                                    shape: BoxShape.circle,
-                                                    border: Border.all(
-                                                        color: tokens.textSoft,
-                                                        width: 1.5),
-                                                  ),
-                                                ),
-                                              ],
-                                            ],
-                                          ),
+                                        border: Border.all(
+                                          color: borderColor,
+                                          width: 2,
                                         ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              _options[i],
+                                              style: GoogleFonts.outfit(
+                                                color: textColor,
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                          if (statusIcon != null) ...[
+                                            const SizedBox(width: 12),
+                                            Icon(
+                                              statusIcon,
+                                              color: statusColor,
+                                              size: 20,
+                                            ),
+                                          ] else if (!_answered) ...[
+                                            Container(
+                                              width: 20,
+                                              height: 20,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: tokens.textSoft,
+                                                  width: 1.5,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
                                       ),
                                     ),
                                   ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       ),
-                    ),
+                    ],
+                  ),
+                ),
         ),
       ),
     );

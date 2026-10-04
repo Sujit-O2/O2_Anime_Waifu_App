@@ -19,7 +19,8 @@ class BossBattlePage extends StatefulWidget {
   State<BossBattlePage> createState() => _BossBattlePageState();
 }
 
-class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStateMixin {
+class _BossBattlePageState extends State<BossBattlePage>
+    with TickerProviderStateMixin {
   int _bossHp = 100, _playerHp = 100;
   int _bossLevel = 1, _streak = 0, _score = 0;
   bool _loading = true, _gameOver = false, _bossDefeated = false;
@@ -44,14 +45,22 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
   void initState() {
     super.initState();
     unawaited(AppDB.instance.recordUsage('boss_battle'));
-    _shakeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
-    _shakeAnim = Tween<double>(begin: 0, end: 10).animate(
-      CurvedAnimation(parent: _shakeCtrl, curve: Curves.elasticIn));
+    _shakeCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+    _shakeAnim = Tween<double>(
+      begin: 0,
+      end: 10,
+    ).animate(CurvedAnimation(parent: _shakeCtrl, curve: Curves.elasticIn));
     _startBoss();
   }
 
   @override
-  void dispose() { _shakeCtrl.dispose(); super.dispose(); }
+  void dispose() {
+    _shakeCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _startBoss() async {
     setState(() {
@@ -64,19 +73,30 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
   }
 
   Future<void> _loadQuestion() async {
-    setState(() { _loading = true; _selectedAnswer = null; });
+    setState(() {
+      _loading = true;
+      _selectedAnswer = null;
+    });
     try {
-      final resp = await secureHttpClient.get(Uri.parse('https://api.jikan.moe/v4/random/anime')).timeout(const Duration(seconds: 8));
+      final resp = await secureHttpClient
+          .get(Uri.parse('https://api.jikan.moe/v4/random/anime'))
+          .timeout(const Duration(seconds: 8));
       if (resp.statusCode == 200) {
         final anime = jsonDecode(resp.body)['data'];
         final title = anime['title']?.toString() ?? 'Unknown';
-        final genres = (anime['genres'] as List?)?.map((g) => g['name'].toString()).toList() ?? [];
-        
+        final genres =
+            (anime['genres'] as List?)
+                ?.map((g) => g['name'].toString())
+                .toList() ??
+            [];
+
         int year = 0;
         if (anime['year'] != null) {
           year = int.tryParse(anime['year'].toString()) ?? 0;
         } else if (anime['aired']?['prop']?['from']?['year'] != null) {
-          year = int.tryParse(anime['aired']['prop']['from']['year'].toString()) ?? 0;
+          year =
+              int.tryParse(anime['aired']['prop']['from']['year'].toString()) ??
+              0;
         }
 
         int episodes = 0;
@@ -93,7 +113,16 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
           _currentQ = 'What genre is "$title"?';
           _correctAnswer = genres[rng.nextInt(genres.length)];
           _options = _generateFakeOptions(_correctAnswer!, [
-            'Action', 'Romance', 'Comedy', 'Horror', 'Sci-Fi', 'Fantasy', 'Mystery', 'Drama', 'Sports', 'Slice of Life'
+            'Action',
+            'Romance',
+            'Comedy',
+            'Horror',
+            'Sci-Fi',
+            'Fantasy',
+            'Mystery',
+            'Drama',
+            'Sports',
+            'Slice of Life',
           ]);
         } else if (qType == 1 && year > 0) {
           _currentQ = 'When did "$title" air?';
@@ -103,17 +132,26 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
           // New episode count question to fix the unused variable
           _currentQ = 'How many episodes does "$title" have?';
           _correctAnswer = '$episodes';
-          _options = _generateNumericOptions(episodes, episodes > 100 ? 50 : (episodes > 24 ? 12 : 3));
+          _options = _generateNumericOptions(
+            episodes,
+            episodes > 100 ? 50 : (episodes > 24 ? 12 : 3),
+          );
         } else {
           _currentQ = '"$title" is a ___?';
           _correctAnswer = type;
-          _options = _generateFakeOptions(type, ['TV', 'Movie', 'OVA', 'ONA', 'Special']);
+          _options = _generateFakeOptions(type, [
+            'TV',
+            'Movie',
+            'OVA',
+            'ONA',
+            'Special',
+          ]);
         }
       } else {
         _loadOfflineQuestion();
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      if (kDebugMode) AppLogger.error('Auto', '', e, st);
       _loadOfflineQuestion();
     }
     if (mounted) setState(() => _loading = false);
@@ -121,10 +159,31 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
 
   void _loadOfflineQuestion() {
     final questions = [
-      {'q': 'What is ${WaifuProfiles.current.name} from?', 'a': 'Darling in the Franxx', 'opts': ['Darling in the Franxx', 'Evangelion', 'Kill la Kill', 'Code Geass']},
-      {'q': 'Who is the main character?', 'a': WaifuProfiles.current.name, 'opts': [WaifuProfiles.current.name, 'Rem', 'Emilia', 'Asuna']},
-      {'q': 'What year started anime?', 'a': '1917', 'opts': ['1917', '1956', '1970', '1980']},
-      {'q': 'Anime is from which country?', 'a': 'Japan', 'opts': ['Japan', 'China', 'Korea', 'USA']},
+      {
+        'q': 'What is ${WaifuProfiles.current.name} from?',
+        'a': 'Darling in the Franxx',
+        'opts': [
+          'Darling in the Franxx',
+          'Evangelion',
+          'Kill la Kill',
+          'Code Geass',
+        ],
+      },
+      {
+        'q': 'Who is the main character?',
+        'a': WaifuProfiles.current.name,
+        'opts': [WaifuProfiles.current.name, 'Rem', 'Emilia', 'Asuna'],
+      },
+      {
+        'q': 'What year started anime?',
+        'a': '1917',
+        'opts': ['1917', '1956', '1970', '1980'],
+      },
+      {
+        'q': 'Anime is from which country?',
+        'a': 'Japan',
+        'opts': ['Japan', 'China', 'Korea', 'USA'],
+      },
     ];
     final q = questions[Random().nextInt(questions.length)];
     _currentQ = q['q'] as String;
@@ -195,122 +254,277 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
       subtitle: 'Defeat anime trivia bosses!',
       onBack: () => Navigator.pop(context),
       actions: [
-        Center(child: Padding(padding: const EdgeInsets.only(right: 16),
-            // TODO(i18n): Localize string
-            child: Text('Score: $_score', style: GoogleFonts.outfit(color: Colors.amberAccent, fontWeight: FontWeight.w800)))),
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Text(
+              'Score: $_score',
+              style: GoogleFonts.outfit(
+                color: Colors.amberAccent,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ),
       ],
       content: FadeTransition(
-        opacity: Tween<double>(begin: 0, end: 1).animate(CurvedAnimation(parent: _shakeCtrl, curve: const Interval(0, 1))),
-        child: Column(children: [
-          const SizedBox(height: 16),
-          // Boss display
-          AnimatedEntry(
-            index: 0,
-            child: GlassCard(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.all(20),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(boss.emoji, style: const TextStyle(fontSize: 64)),
-                Text(boss.name, style: GoogleFonts.outfit(color: boss.color, fontWeight: FontWeight.w900, fontSize: 20)),
-                Text(boss.difficulty, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12)),
-                const SizedBox(height: 12),
-                // Boss HP bar
-                _hpBar('BOSS', _bossHp, boss.maxHp, boss.color),
-              ]),
-            ),
-          ),
-          const SizedBox(height: 12),
-          // Player HP bar
-          AnimatedEntry(
-            index: 1,
-            child: AnimatedBuilder(animation: _shakeAnim, builder: (_, child) =>
-              Transform.translate(offset: Offset(_shakeAnim.value * sin(_shakeCtrl.value * pi * 4), 0),
-                child: child),
-              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 40),
-                child: _hpBar('YOU', _playerHp, 100, Colors.cyan))),
-          ),
-          // Streak
-          if (_streak > 0) Padding(padding: const EdgeInsets.only(top: 8),
-            // TODO(i18n): Localize string
-            child: Text('🔥 Streak x$_streak (${20 + _streak * 5} dmg)',
-              style: GoogleFonts.outfit(color: Colors.amber, fontSize: 12, fontWeight: FontWeight.bold))),
-          const Spacer(),
-          // Game state
-          if (_bossDefeated)
-            AnimatedEntry(index: 2, child: _resultCard('🎉 Boss Defeated!', 'Score: $_score', Colors.greenAccent, 'Next Boss →', _nextBoss))
-          else if (_gameOver)
-            AnimatedEntry(index: 2, child: _resultCard('💀 Game Over', 'Score: $_score', Colors.redAccent, 'Retry', _startBoss))
-          else if (_loading)
-            const Padding(padding: EdgeInsets.all(40),
-              child: CircularProgressIndicator(color: Colors.amber))
-          else ...[
-            AnimatedEntry(
-              index: 2,
-              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20),
-                // TODO(i18n): Localize string
-                child: Text(_currentQ ?? '', textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600))),
-            ),
+        opacity: Tween<double>(begin: 0, end: 1).animate(
+          CurvedAnimation(parent: _shakeCtrl, curve: const Interval(0, 1)),
+        ),
+        child: Column(
+          children: [
             const SizedBox(height: 16),
-            ...List.generate(_options.length, (i) => AnimatedEntry(
-              index: 3 + i,
-              child: GestureDetector(
-                onTap: () => _answer(_options[i]),
+            // Boss display
+            AnimatedEntry(
+              index: 0,
+              child: GlassCard(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(boss.emoji, style: const TextStyle(fontSize: 64)),
+                    Text(
+                      boss.name,
+                      style: GoogleFonts.outfit(
+                        color: boss.color,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 20,
+                      ),
+                    ),
+                    Text(
+                      boss.difficulty,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.30),
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    // Boss HP bar
+                    _hpBar('BOSS', _bossHp, boss.maxHp, boss.color),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Player HP bar
+            AnimatedEntry(
+              index: 1,
+              child: AnimatedBuilder(
+                animation: _shakeAnim,
+                builder: (_, child) => Transform.translate(
+                  offset: Offset(
+                    _shakeAnim.value * sin(_shakeCtrl.value * pi * 4),
+                    0,
+                  ),
+                  child: child,
+                ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: _selectedAnswer == null
-                        ? Colors.white.withValues(alpha: 0.04)
-                        : _options[i] == _correctAnswer
-                          ? Colors.green.withValues(alpha: 0.3)
-                          : _options[i] == _selectedAnswer
-                            ? Colors.red.withValues(alpha: 0.3)
-                            : Colors.white.withValues(alpha: 0.03),
-                      border: Border.all(color: _selectedAnswer == null
-                        ? Colors.white.withValues(alpha: 0.08)
-                        : _options[i] == _correctAnswer ? Colors.green : Colors.transparent)),
-                    child: Text(_options[i], style: GoogleFonts.outfit(color: Colors.white, fontSize: 14)),
+                  padding: const EdgeInsets.symmetric(horizontal: 40),
+                  child: _hpBar('YOU', _playerHp, 100, Colors.cyan),
+                ),
+              ),
+            ),
+            // Streak
+            if (_streak > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  '🔥 Streak x$_streak (${20 + _streak * 5} dmg)',
+                  style: GoogleFonts.outfit(
+                    color: Colors.amber,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-            )),
+            const Spacer(),
+            // Game state
+            if (_bossDefeated)
+              AnimatedEntry(
+                index: 2,
+                child: _resultCard(
+                  '🎉 Boss Defeated!',
+                  'Score: $_score',
+                  Colors.greenAccent,
+                  'Next Boss →',
+                  _nextBoss,
+                ),
+              )
+            else if (_gameOver)
+              AnimatedEntry(
+                index: 2,
+                child: _resultCard(
+                  '💀 Game Over',
+                  'Score: $_score',
+                  Colors.redAccent,
+                  'Retry',
+                  _startBoss,
+                ),
+              )
+            else if (_loading)
+              const Padding(
+                padding: EdgeInsets.all(40),
+                child: CircularProgressIndicator(color: Colors.amber),
+              )
+            else ...[
+              AnimatedEntry(
+                index: 2,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Text(
+                    _currentQ ?? '',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              ...List.generate(
+                _options.length,
+                (i) => AnimatedEntry(
+                  index: 3 + i,
+                  child: GestureDetector(
+                    onTap: () => _answer(_options[i]),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 4,
+                      ),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: _selectedAnswer == null
+                              ? Colors.white.withValues(alpha: 0.04)
+                              : _options[i] == _correctAnswer
+                              ? Colors.green.withValues(alpha: 0.3)
+                              : _options[i] == _selectedAnswer
+                              ? Colors.red.withValues(alpha: 0.3)
+                              : Colors.white.withValues(alpha: 0.03),
+                          border: Border.all(
+                            color: _selectedAnswer == null
+                                ? Colors.white.withValues(alpha: 0.08)
+                                : _options[i] == _correctAnswer
+                                ? Colors.green
+                                : Colors.transparent,
+                          ),
+                        ),
+                        child: Text(
+                          _options[i],
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            const Spacer(),
           ],
-          const Spacer(),
-        ]),
+        ),
       ),
     );
   }
 
   Widget _hpBar(String label, int hp, int maxHp, Color color) {
     final pct = (hp / maxHp).clamp(0.0, 1.0);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text(label, style: TextStyle(color: Colors.grey.shade400, fontSize: 11, fontWeight: FontWeight.bold)),
-        // TODO(i18n): Localize string
-        Text('$hp/$maxHp', style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold)),
-      ]),
-      const SizedBox(height: 4),
-      ClipRRect(borderRadius: BorderRadius.circular(6),
-        child: LinearProgressIndicator(value: pct, minHeight: 10,
-          backgroundColor: Colors.white.withValues(alpha: 0.08), color: color)),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                color: Colors.grey.shade400,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              '$hp/$maxHp',
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: pct,
+            minHeight: 10,
+            backgroundColor: Colors.white.withValues(alpha: 0.08),
+            color: color,
+          ),
+        ),
+      ],
+    );
   }
 
-  Widget _resultCard(String title, String sub, Color color, String btnLabel, VoidCallback onTap) =>
-    Container(margin: const EdgeInsets.all(20), padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20),
-        color: color.withValues(alpha: 0.15), border: Border.all(color: color.withValues(alpha: 0.3))),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text(title, style: GoogleFonts.outfit(color: color, fontSize: 22, fontWeight: FontWeight.w900)),
-        Text(sub, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
+  Widget _resultCard(
+    String title,
+    String sub,
+    Color color,
+    String btnLabel,
+    VoidCallback onTap,
+  ) => Container(
+    margin: const EdgeInsets.all(20),
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(20),
+      color: color.withValues(alpha: 0.15),
+      border: Border.all(color: color.withValues(alpha: 0.3)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          title,
+          style: GoogleFonts.outfit(
+            color: color,
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        Text(
+          sub,
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.54),
+          ),
+        ),
         const SizedBox(height: 12),
-        ElevatedButton(onPressed: onTap, style: ElevatedButton.styleFrom(backgroundColor: color.withValues(alpha: 0.2)),
-          child: Text(btnLabel, style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w800))),
-      ]));
+        ElevatedButton(
+          onPressed: onTap,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: color.withValues(alpha: 0.2),
+          ),
+          child: Text(
+            btnLabel,
+            style: GoogleFonts.outfit(
+              color: color,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Boss {
@@ -320,6 +534,3 @@ class _Boss {
   const _Boss(this.name, this.maxHp, this.color, this.difficulty);
   String get emoji => name.split(' ')[0];
 }
-
-
-

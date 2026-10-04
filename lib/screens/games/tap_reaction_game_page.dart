@@ -39,8 +39,9 @@ class _TapReactionState extends State<TapReactionPage> {
     super.initState();
     _bgAsset = randomO2GameBackground();
     _loadDB();
-    GameSoundsService.instance
-        .playBackgroundMusic('sounds/game_reaction_bgm.ogg');
+    GameSoundsService.instance.playBackgroundMusic(
+      'sounds/game_reaction_bgm.ogg',
+    );
   }
 
   Future<void> _loadDB() async {
@@ -56,8 +57,12 @@ class _TapReactionState extends State<TapReactionPage> {
   Future<void> _saveDB() async {
     _totalPlayed++;
     if (_score > _bestScore) _bestScore = _score;
-    await GameProgressDB.instance.save('tap_reaction',
-        level: _level, bestScore: _bestScore, totalPlayed: _totalPlayed);
+    await GameProgressDB.instance.save(
+      'tap_reaction',
+      level: _level,
+      bestScore: _bestScore,
+      totalPlayed: _totalPlayed,
+    );
   }
 
   void _startRound() {
@@ -163,165 +168,248 @@ class _TapReactionState extends State<TapReactionPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                color: Colors.white),
-            onPressed: () => Navigator.pop(context)),
-        title: Text('Tap Reaction — $_score pts',
-            style: GoogleFonts.outfit(
-                color: Colors.orangeAccent, fontWeight: FontWeight.w800)),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'Tap Reaction — $_score pts',
+          style: GoogleFonts.outfit(
+            color: Colors.orangeAccent,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ),
-      body: Stack(children: [
-        GameBackdrop(
+      body: Stack(
+        children: [
+          GameBackdrop(
             asset: _bgAsset,
             glowColor: Colors.orangeAccent,
-            surfaceTint: const Color(0xFF120A00)),
-        Column(children: [
-          Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child:
-                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                for (int i = 0; i < 3; i++)
-                  Text(i < _lives ? '❤️' : '🖤',
-                      style: const TextStyle(fontSize: 18)),
-                const SizedBox(width: 12),
-                Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                    decoration: BoxDecoration(
+            surfaceTint: const Color(0xFF120A00),
+          ),
+          Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (int i = 0; i < 3; i++)
+                      Text(
+                        i < _lives ? '❤️' : '🖤',
+                        style: const TextStyle(fontSize: 18),
+                      ),
+                    const SizedBox(width: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
                         color: Colors.orangeAccent.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(12)),
-                    child: Text('LVL $_level  •  ${_windowMs}ms',
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        'LVL $_level  •  ${_windowMs}ms',
                         style: GoogleFonts.outfit(
-                            color: Colors.orangeAccent,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800))),
-                const SizedBox(width: 8),
-                Text('🏆 $_bestScore',
-                    style: GoogleFonts.outfit(
+                          color: Colors.orangeAccent,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '🏆 $_bestScore',
+                      style: GoogleFonts.outfit(
                         color: Colors.amberAccent,
                         fontSize: 13,
-                        fontWeight: FontWeight.w700)),
-              ])),
-          Expanded(
-              child: _gameOver
-                  ? Center(
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Text('Game Over!',
-                          style: GoogleFonts.outfit(
-                              color: Colors.redAccent,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w900)),
-                      const SizedBox(height: 8),
-                      Text('Score: $_score',
-                          style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 20),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.orangeAccent,
-                            foregroundColor: Colors.black,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20)),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 36, vertical: 14)),
-                        onPressed: _restart,
-                        child: Text('Play Again',
-                            style: GoogleFonts.outfit(
-                                fontWeight: FontWeight.w800, fontSize: 16)),
+                        fontWeight: FontWeight.w700,
                       ),
-                    ]))
-                  : GestureDetector(
-                      onTap: _onTap,
-                      behavior: HitTestBehavior.opaque,
-                      child: Center(
-                          child:
-                              Column(mainAxisSize: MainAxisSize.min, children: [
-                        if (!_targetVisible &&
-                            _waiting &&
-                            !_tooEarly &&
-                            !_missed)
-                          Text('Get ready…',
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: _gameOver
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Game Over!',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.7),
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w600)),
-                        if (_tooEarly)
-                          Text('Too early! 😬',
-                              style: GoogleFonts.outfit(
-                                  color: Colors.redAccent,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700)),
-                        if (_missed)
-                          Text('Too slow! 🐢',
-                              style: GoogleFonts.outfit(
-                                  color: Colors.redAccent,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700)),
-                        if (_lastReactionMs != null && !_tooEarly && !_missed)
-                          Text('${_lastReactionMs}ms ⚡',
-                              style: GoogleFonts.outfit(
-                                  color: Colors.greenAccent,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 40),
-                        AnimatedScale(
-                          scale: _targetVisible ? 1.0 : 0.0,
-                          duration: const Duration(milliseconds: 150),
-                          child: GestureDetector(
-                            onTap: _onTap,
-                            child: Container(
-                              width: 140,
-                              height: 140,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: const RadialGradient(colors: [
-                                  Colors.orangeAccent,
-                                  Colors.deepOrange
-                                ]),
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: Colors.orangeAccent
-                                          .withValues(alpha: 0.6),
-                                      blurRadius: 40,
-                                      spreadRadius: 8)
-                                ],
+                                color: Colors.redAccent,
+                                fontSize: 28,
+                                fontWeight: FontWeight.w900,
                               ),
-                              child: const Center(
-                                  child: Text('TAP!',
-                                      style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 28,
-                                          fontWeight: FontWeight.w900))),
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 40),
-                        if (!_targetVisible &&
-                            _waiting &&
-                            !_tooEarly &&
-                            !_missed)
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
+                            const SizedBox(height: 8),
+                            Text(
+                              'Score: $_score',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.orangeAccent,
                                 foregroundColor: Colors.black,
                                 shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20)),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 36, vertical: 14)),
-                            onPressed: _startRound,
-                            child: Text('Start Round',
+                                  horizontal: 36,
+                                  vertical: 14,
+                                ),
+                              ),
+                              onPressed: _restart,
+                              child: Text(
+                                'Play Again',
                                 style: GoogleFonts.outfit(
-                                    fontWeight: FontWeight.w800, fontSize: 16)),
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : GestureDetector(
+                        onTap: _onTap,
+                        behavior: HitTestBehavior.opaque,
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (!_targetVisible &&
+                                  _waiting &&
+                                  !_tooEarly &&
+                                  !_missed)
+                                Text(
+                                  'Get ready…',
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white.withValues(alpha: 0.7),
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              if (_tooEarly)
+                                Text(
+                                  'Too early! 😬',
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.redAccent,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              if (_missed)
+                                Text(
+                                  'Too slow! 🐢',
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.redAccent,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              if (_lastReactionMs != null &&
+                                  !_tooEarly &&
+                                  !_missed)
+                                Text(
+                                  '${_lastReactionMs}ms ⚡',
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.greenAccent,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              const SizedBox(height: 40),
+                              AnimatedScale(
+                                scale: _targetVisible ? 1.0 : 0.0,
+                                duration: const Duration(milliseconds: 150),
+                                child: GestureDetector(
+                                  onTap: _onTap,
+                                  child: Container(
+                                    width: 140,
+                                    height: 140,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: const RadialGradient(
+                                        colors: [
+                                          Colors.orangeAccent,
+                                          Colors.deepOrange,
+                                        ],
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.orangeAccent.withValues(
+                                            alpha: 0.6,
+                                          ),
+                                          blurRadius: 40,
+                                          spreadRadius: 8,
+                                        ),
+                                      ],
+                                    ),
+                                    child: const Center(
+                                      child: Text(
+                                        'TAP!',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 28,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 40),
+                              if (!_targetVisible &&
+                                  _waiting &&
+                                  !_tooEarly &&
+                                  !_missed)
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.orangeAccent,
+                                    foregroundColor: Colors.black,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 36,
+                                      vertical: 14,
+                                    ),
+                                  ),
+                                  onPressed: _startRound,
+                                  child: Text(
+                                    'Start Round',
+                                    style: GoogleFonts.outfit(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ),
+                              Text(
+                                'Round ${_round + 1} / $_roundsPerLevel',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.54),
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
                           ),
-                        Text('Round ${_round + 1} / $_roundsPerLevel',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
-                      ])),
-                    )),
-        ]),
-      ]),
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -55,10 +55,13 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
     super.initState();
     unawaited(AppDB.instance.recordUsage('berserker_fury'));
     _rageCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 400))
-      ..repeat(reverse: true);
-    _rageAnim = Tween<double>(begin: 0.7, end: 1.0).animate(
-        CurvedAnimation(parent: _rageCtrl, curve: Curves.easeInOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    )..repeat(reverse: true);
+    _rageAnim = Tween<double>(
+      begin: 0.7,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _rageCtrl, curve: Curves.easeInOut));
   }
 
   @override
@@ -78,7 +81,10 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
       _timesUsed++;
     });
     _berserkTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       setState(() {
         _berserkSec--;
         if (_berserkSec <= 0) {
@@ -95,7 +101,10 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
   void _startExhaust() {
     _exhaustTimer?.cancel();
     _exhaustTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       setState(() {
         _exhaustSec--;
         if (_exhaustSec <= 0) {
@@ -112,7 +121,10 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
   void _startCooldown() {
     _cooldownTimer?.cancel();
     _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       setState(() {
         _cooldownSec--;
         if (_cooldownSec <= 0) {
@@ -126,39 +138,53 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
 
   Color get _modeColor {
     switch (_currentMode) {
-      case 'BERSERK': return const Color(0xFFFF2200);
-      case 'EXHAUSTED': return Colors.grey;
-      case 'COOLDOWN': return Colors.orange;
-      default: return const Color(0xFFFF6600);
+      case 'BERSERK':
+        return const Color(0xFFFF2200);
+      case 'EXHAUSTED':
+        return Colors.grey;
+      case 'COOLDOWN':
+        return Colors.orange;
+      default:
+        return const Color(0xFFFF6600);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _berserkActive ? const Color(0xFF1A0000) : const Color(0xFF0A0A0A),
+      backgroundColor: _berserkActive
+          ? const Color(0xFF1A0000)
+          : const Color(0xFF0A0A0A),
       appBar: AppBar(
-        backgroundColor: _berserkActive ? const Color(0xFF1A0000) : const Color(0xFF0A0A0A),
-        title: Text(/* TODO(i18n) */ '🔥 Berserker Fury',
-            style: GoogleFonts.orbitron(
-                color: const Color(0xFFFF4400), fontWeight: FontWeight.bold)),
+        backgroundColor: _berserkActive
+            ? const Color(0xFF1A0000)
+            : const Color(0xFF0A0A0A),
+        title: Text(
+          /* TODO(i18n) */ '🔥 Berserker Fury',
+          style: GoogleFonts.orbitron(
+            color: const Color(0xFFFF4400),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         iconTheme: const IconThemeData(color: Color(0xFFFF4400)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(children: [
-          _buildCharacterDisplay(),
-          const SizedBox(height: 20),
-          _buildStatsPanel(),
-          const SizedBox(height: 16),
-          _buildStatusCard(),
-          const SizedBox(height: 16),
-          _buildFireButton(),
-          const SizedBox(height: 16),
-          _buildHistoryCard(),
-          const SizedBox(height: 16),
-          _buildInfoCard(),
-        ]),
+        child: Column(
+          children: [
+            _buildCharacterDisplay(),
+            const SizedBox(height: 20),
+            _buildStatsPanel(),
+            const SizedBox(height: 16),
+            _buildStatusCard(),
+            const SizedBox(height: 16),
+            _buildFireButton(),
+            const SizedBox(height: 16),
+            _buildHistoryCard(),
+            const SizedBox(height: 16),
+            _buildInfoCard(),
+          ],
+        ),
       ),
     );
   }
@@ -173,7 +199,9 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
           gradient: RadialGradient(
             colors: _berserkActive
                 ? [
-                    const Color(0xFFFF2200).withAlpha((80 * _rageAnim.value).toInt()),
+                    const Color(
+                      0xFFFF2200,
+                    ).withAlpha((80 * _rageAnim.value).toInt()),
                     const Color(0xFF1A0000),
                   ]
                 : [const Color(0xFF1A1A1A), const Color(0xFF0A0A0A)],
@@ -181,27 +209,40 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
           border: Border.all(color: _modeColor.withAlpha(180)),
         ),
         child: Center(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-            Icon(
-              _berserkActive ? Icons.whatshot : Icons.person,
-              size: _berserkActive ? 80 * _rageAnim.value : 60,
-              color: _modeColor,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _currentMode,
-              style: GoogleFonts.orbitron(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                _berserkActive ? Icons.whatshot : Icons.person,
+                size: _berserkActive ? 80 * _rageAnim.value : 60,
+                color: _modeColor,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _currentMode,
+                style: GoogleFonts.orbitron(
                   color: _modeColor,
                   fontSize: 18,
-                  fontWeight: FontWeight.bold),
-            ),
-            if (_berserkActive)
-              Text(/* TODO(i18n) */ '$_berserkSec s remaining',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
-            if (_exhausted)
-              Text(/* TODO(i18n) */ 'Exhausted: $_exhaustSec s',
-                  style: const TextStyle(color: Colors.grey, fontSize: 12)),
-          ]),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              if (_berserkActive)
+                Text(
+                  /* TODO(i18n) */ '$_berserkSec s remaining',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.54),
+                    fontSize: 12,
+                  ),
+                ),
+              if (_exhausted)
+                Text(
+                  /* TODO(i18n) */ 'Exhausted: $_exhaustSec s',
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -215,35 +256,54 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
-      child: Column(children: [
-        _statBar('ATTACK POWER', _displayAttack, 200, _modeColor),
-        const SizedBox(height: 12),
-        _statBar('MOVE SPEED', _displaySpeed, 150, Colors.orange),
-        const SizedBox(height: 12),
-        _statBar('DEFENSE', _berserkActive ? 60 : 100, 100, Colors.blue),
-      ]),
+      child: Column(
+        children: [
+          _statBar('ATTACK POWER', _displayAttack, 200, _modeColor),
+          const SizedBox(height: 12),
+          _statBar('MOVE SPEED', _displaySpeed, 150, Colors.orange),
+          const SizedBox(height: 12),
+          _statBar('DEFENSE', _berserkActive ? 60 : 100, 100, Colors.blue),
+        ],
+      ),
     );
   }
 
   Widget _statBar(String label, double value, double max, Color color) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
-        Text(/* TODO(i18n) */ '${value.toInt()}',
-            style: TextStyle(
-                color: color, fontWeight: FontWeight.bold, fontSize: 13)),
-      ]),
-      const SizedBox(height: 4),
-      ClipRRect(
-        borderRadius: BorderRadius.circular(4),
-        child: LinearProgressIndicator(
-          value: (value / max).clamp(0.0, 1.0),
-          minHeight: 8,
-          backgroundColor: Colors.white12,
-          valueColor: AlwaysStoppedAnimation<Color>(color),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.54),
+                fontSize: 12,
+              ),
+            ),
+            Text(
+              /* TODO(i18n) */ '${value.toInt()}',
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
+            ),
+          ],
         ),
-      ),
-    ]);
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: (value / max).clamp(0.0, 1.0),
+            minHeight: 8,
+            backgroundColor: Colors.white12,
+            valueColor: AlwaysStoppedAnimation<Color>(color),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildStatusCard() {
@@ -258,10 +318,10 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
         _berserkActive
             ? '🔥 BERSERK MODE! Attack ×2, Speed ×1.3 for $_berserkSec more seconds!'
             : _exhausted
-                ? '😮‍💨 Exhausted... recovering for $_exhaustSec s'
-                : _onCooldown
-                    ? '⏳ Cooldown: $_cooldownSec s'
-                    : '⚔️ Ready to unleash berserker fury!',
+            ? '😮‍💨 Exhausted... recovering for $_exhaustSec s'
+            : _onCooldown
+            ? '⏳ Cooldown: $_cooldownSec s'
+            : '⚔️ Ready to unleash berserker fury!',
         style: TextStyle(color: _modeColor, fontSize: 13),
         textAlign: TextAlign.center,
       ),
@@ -279,17 +339,23 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
           _berserkActive
               ? '🔥 BERSERK ($_berserkSec s)'
               : _exhausted
-                  ? '😮‍💨 EXHAUSTED ($_exhaustSec s)'
-                  : _onCooldown
-                      ? 'COOLDOWN: $_cooldownSec s'
-                      : '🔥 BERSERKER FURY!',
+              ? '😮‍💨 EXHAUSTED ($_exhaustSec s)'
+              : _onCooldown
+              ? 'COOLDOWN: $_cooldownSec s'
+              : '🔥 BERSERKER FURY!',
           style: GoogleFonts.orbitron(fontWeight: FontWeight.bold),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: canFire ? const Color(0xFFFF4400) : const Color(0xFF1A1A1A),
-          foregroundColor: canFire ? Colors.white : Colors.white.withValues(alpha: 0.38),
+          backgroundColor: canFire
+              ? const Color(0xFFFF4400)
+              : const Color(0xFF1A1A1A),
+          foregroundColor: canFire
+              ? Colors.white
+              : Colors.white.withValues(alpha: 0.38),
           padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
     );
@@ -303,23 +369,35 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
-      child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-        _stat('RAGES', '$_timesUsed', Icons.whatshot),
-        _stat('DURATION', '${_berserkDuration}s', Icons.timer),
-        _stat('COOLDOWN', '${_cooldownDuration}s', Icons.refresh),
-      ]),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _stat('RAGES', '$_timesUsed', Icons.whatshot),
+          _stat('DURATION', '${_berserkDuration}s', Icons.timer),
+          _stat('COOLDOWN', '${_cooldownDuration}s', Icons.refresh),
+        ],
+      ),
     );
   }
 
   Widget _stat(String label, String value, IconData icon) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-      Icon(icon, color: const Color(0xFFFF4400), size: 20),
-      const SizedBox(height: 4),
-      Text(value,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, color: const Color(0xFFFF4400), size: 20),
+        const SizedBox(height: 4),
+        Text(
+          value,
           style: GoogleFonts.orbitron(
-              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-      Text(label, style: const TextStyle(color: Colors.grey, fontSize: 10)),
-    ]);
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 15,
+          ),
+        ),
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 10)),
+      ],
+    );
   }
 
   Widget _buildInfoCard() {
@@ -330,19 +408,31 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(/* TODO(i18n) */ 'ABILITY INFO',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            /* TODO(i18n) */ 'ABILITY INFO',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFFFF4400), fontSize: 11)),
-        const SizedBox(height: 8),
-        Text(/* TODO(i18n) */ '• Transforms into a raging berserker for 8 seconds\n'
-          '• Attack power ×2, Move speed ×1.3\n'
-          '• Defense reduced — high risk, high reward!\n'
-          '• 3-second exhaustion phase after berserk ends\n'
-          '• 20-second cooldown — pure power fantasy',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
-        ),
-      ]),
+              color: const Color(0xFFFF4400),
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            /* TODO(i18n) */ '• Transforms into a raging berserker for 8 seconds\n'
+            '• Attack power ×2, Move speed ×1.3\n'
+            '• Defense reduced — high risk, high reward!\n'
+            '• 3-second exhaustion phase after berserk ends\n'
+            '• 20-second cooldown — pure power fantasy',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontSize: 12,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
