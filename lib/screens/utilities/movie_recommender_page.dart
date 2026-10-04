@@ -73,7 +73,7 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
     });
     _fadeCtrl.reset();
     try {
-      final results = awaitFreeApisService.instance.searchAnimeMovies(query);
+      final results = await FreeApisService.instance.searchAnimeMovies(query);
       if (mounted) {
         // Cache full results, show first page
         _cache[query] = results;

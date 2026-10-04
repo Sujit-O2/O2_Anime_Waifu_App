@@ -185,7 +185,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
                   _devInfoCard(
                       'Test Email', 'Send to sujitswain077@gmail.com', true,
                       () async {
-                    final result = awaitEmailService.instance.sendTestMail();
+                    final result = await EmailService.instance.sendTestMail();
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -274,7 +274,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
           fit: StackFit.expand,
           children: [
             Image.asset(
-              WaifuProfiles.current.avatar,
+              WaifuProfiles.current.avatar, cacheWidth: 300,
               fit: BoxFit.cover,
               alignment: Alignment.topCenter,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),

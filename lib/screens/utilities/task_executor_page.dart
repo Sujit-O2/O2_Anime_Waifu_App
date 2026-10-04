@@ -89,7 +89,7 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
           }        }
       });
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[TaskExecutor] History load failed: $e');
+      AppLogger.error('task_executor_page', error: e, stackTrace: st);
     }
   }
 

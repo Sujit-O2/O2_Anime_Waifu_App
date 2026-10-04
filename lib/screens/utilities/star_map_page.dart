@@ -385,7 +385,7 @@ AppDB.instance.recordUsage('star_map'));
           unlocked = Set<String>.from((data['unlocked'] as List? ?? []).cast<String>());
         }
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[StarMap] Firestore load failed: $e');
+        AppLogger.error('star_map_page', error: e, stackTrace: st);
       }
     }
 

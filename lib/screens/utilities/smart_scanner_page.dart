@@ -41,7 +41,7 @@ AppDB.instance.recordUsage('smart_scanner'));
       setState(() =>
           _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>());
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SmartScanner] _load failed: $e');
+      AppLogger.error('smart_scanner_page', error: e, stackTrace: st);
     }
   }
 

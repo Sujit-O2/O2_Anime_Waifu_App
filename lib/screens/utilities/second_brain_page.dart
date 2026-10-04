@@ -44,7 +44,7 @@ class _SecondBrainPageState extends State<SecondBrainPage> {
         if (!mounted) return;
         setState(() => _notes = (jsonDecode(data) as List).cast<Map<String, dynamic>>());
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[SecondBrain] _load failed: $e');
+        AppLogger.error('second_brain_page', error: e, stackTrace: st);
       }
     }
   }

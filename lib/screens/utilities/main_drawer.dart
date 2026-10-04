@@ -1043,7 +1043,7 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                       children: [
                         // Static cover image to keep drawer motion smooth
                         Image.asset(
-                          WaifuProfiles.current.sidebarTop,
+                          WaifuProfiles.current.sidebarTop, cacheWidth: 300,
                           fit: BoxFit.cover,
                           filterQuality: FilterQuality.low,
                           errorBuilder: (_, _, _) => const SizedBox.shrink(),

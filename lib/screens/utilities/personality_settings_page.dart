@@ -36,7 +36,7 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
   }
 
   Future<void> _setAutoMode(bool value) async {
-    awaitAlterEgoService.instance.setAutoMode(value);
+    await AlterEgoService.instance.setAutoMode(value);
     if (!mounted) {
       return;
     }
@@ -45,7 +45,7 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
   }
 
   Future<void> _setMode(AlterEgoMode mode) async {
-    awaitAlterEgoService.instance.setMode(mode);
+    await AlterEgoService.instance.setMode(mode);
     if (!mounted) {
       return;
     }

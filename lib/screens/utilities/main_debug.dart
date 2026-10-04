@@ -1162,7 +1162,7 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
           fit: StackFit.expand,
           children: [
             Image.asset(
-              WaifuProfiles.current.debugGif,
+              WaifuProfiles.current.debugGif, cacheWidth: 300,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.low,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),

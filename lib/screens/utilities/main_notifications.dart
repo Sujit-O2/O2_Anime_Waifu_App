@@ -111,7 +111,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
           child: FadeTransition(
             opacity: _headerFade,
             child: Image.asset(
-              WaifuProfiles.current.notificationGif,
+              WaifuProfiles.current.notificationGif, cacheWidth: 300,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.low,
               // AQ64: full-bleed header — cap the decode at one screen width.
@@ -220,7 +220,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                       children: [
                         ClipOval(
                           child: Image.asset(
-                            WaifuProfiles.current.avatar,
+                            WaifuProfiles.current.avatar, cacheWidth: 300,
                             width: 72,
                             height: 72,
                             fit: BoxFit.cover,
@@ -358,7 +358,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
           fit: StackFit.expand,
           children: [
             Image.asset(
-              WaifuProfiles.current.notificationGif,
+              WaifuProfiles.current.notificationGif, cacheWidth: 300,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.low,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -1218,7 +1218,7 @@ WidgetsBinding.instance.removeObserver(this);
                         VideoPlayer(controller)
                       else
                         Image.asset(
-                          WaifuProfiles.current.outfit,
+                          WaifuProfiles.current.outfit, cacheWidth: 300,
                           fit: BoxFit.cover,
                           width: double.infinity,
                           height: double.infinity,
@@ -2055,7 +2055,8 @@ class _LandscapeEpisodePlayerPageState
             Positioned.fill(
               child: IgnorePointer(
                 ignoring: !_showControls,
-                child: AnimatedOpacity(
+                child: AnimatedOpacity( // TODO(Perf): Migrate to FadeTransition
+
                   opacity: _showControls ? 1 : 0,
                   duration: const Duration(milliseconds: 180),
                   child: Stack(

@@ -166,7 +166,7 @@ FirebaseAuth.instance.sendPasswordResetEmail(email: email);
                   opacity: _heroFade,
                   child: SizedBox.expand(
                     child: Image.asset(
-                      WaifuProfiles.current.avatar,
+                      WaifuProfiles.current.avatar, cacheWidth: 300,
                       fit: BoxFit.cover,
                       alignment: Alignment.topCenter,
                       errorBuilder: (_, _, _) => Container(
