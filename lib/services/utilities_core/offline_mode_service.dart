@@ -1,5 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'dart:math' as math;
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -48,7 +49,7 @@ class OfflineModeService {
           return map['ai'] as String;
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[OfflineMode] Cache lookup failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[OfflineMode] Cache lookup failed: $e');
       }
     }
     

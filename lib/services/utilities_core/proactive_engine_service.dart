@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -251,7 +252,7 @@ class ProactiveEngineService {
         }
       }
     } catch (e, st) {
-      if (kDebugMode) debugPrint('[ProactiveEngine] Check failed: $e\n$st');
+      if (kDebugMode) AppLogger.debug('Auto', '[ProactiveEngine] Check failed: $e\n$st');
     }
   }
 
@@ -270,7 +271,7 @@ class ProactiveEngineService {
       _cachedLargeIcon = data.buffer.asUint8List();
     } catch (e) {
       if (kDebugMode)
-        debugPrint('[ProactiveEngine] Failed to load large icon: $e');
+        AppLogger.debug('Auto', '[ProactiveEngine] Failed to load large icon: $e');
     }
   }
 
@@ -284,7 +285,7 @@ class ProactiveEngineService {
       _cachedBigPicture = data.buffer.asUint8List();
     } catch (e) {
       if (kDebugMode)
-        debugPrint('[ProactiveEngine] Failed to load big picture: $e');
+        AppLogger.debug('Auto', '[ProactiveEngine] Failed to load big picture: $e');
     }
   }
 
@@ -300,7 +301,7 @@ class ProactiveEngineService {
       try {
         cb(msg, trigger);
       } catch (e) {
-        if (kDebugMode) debugPrint('[ProactiveEngine] Listener error: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[ProactiveEngine] Listener error: $e');
       }
     }
     // Push notification (when app is backgrounded)
@@ -350,7 +351,7 @@ class ProactiveEngineService {
         ),
       );
     }
-    if (kDebugMode) debugPrint('[ProactiveEngine] $trigger: $msg');
+    if (kDebugMode) AppLogger.debug('Auto', '[ProactiveEngine] $trigger: $msg');
   }
 
   // ── Message generators ─────────────────────────────────────────────────────

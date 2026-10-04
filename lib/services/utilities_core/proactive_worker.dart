@@ -1,11 +1,12 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
@@ -33,7 +34,7 @@ const Duration _maxInterval = Duration(hours: 3);
 void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     if (kDebugMode)
-      debugPrint('[ProactiveWorker] Native background task triggered: $task');
+      AppLogger.debug('Auto', '[ProactiveWorker] Native background task triggered: $task');
 
     if (task != proactiveTaskName) {
       return true;
@@ -48,7 +49,7 @@ void callbackDispatcher() {
       final enabled = prefs.getBool(_bgEnabledPrefKey) ?? true;
       if (!enabled) {
         if (kDebugMode)
-          debugPrint('[ProactiveWorker] Background check-ins disabled. Skipping.');
+          AppLogger.debug('Auto', '[ProactiveWorker] Background check-ins disabled. Skipping.');
         return true;
       }
 
@@ -60,7 +61,7 @@ void callbackDispatcher() {
       final elapsedSecs = (nowEpochMs - lastRunEpochMs) ~/ 1000;
 
       if (elapsedSecs < minIntervalSecs) {
-        if (kDebugMode) debugPrint('[ProactiveWorker] Skipping due to min interval.');
+        if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] Skipping due to min interval.');
         return true;
       }
       await prefs.setInt(_lastBgRunEpochMsKey, nowEpochMs);
@@ -68,7 +69,7 @@ void callbackDispatcher() {
       String apiKey = prefs.getString('dev_api_key_override') ?? '';
       if (apiKey.isEmpty) apiKey = dotenv.env['GROQ_API_KEY'] ?? '';
       if (apiKey.isEmpty) {
-        if (kDebugMode) debugPrint('[ProactiveWorker] No API key found.');
+        if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] No API key found.');
         return true;
       }
 
@@ -110,7 +111,7 @@ void callbackDispatcher() {
           if (resp.statusCode == 200) break;
           await Future.delayed(Duration(seconds: 1 << attempt));
         } on TimeoutException catch (e) {
-          if (kDebugMode) debugPrint('[ProactiveWorker] API timeout attempt ${attempt + 1}: $e');
+          if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] API timeout attempt ${attempt + 1}: $e');
           if (attempt == _maxApiRetries - 1) rethrow;
         }
       }
@@ -125,19 +126,19 @@ void callbackDispatcher() {
               ? choiceMap['message'] as Map<String, dynamic>
               : <String, dynamic>{};
           final aiMessage = messageMap['content'] ?? '';
-          if (kDebugMode) debugPrint('[ProactiveWorker] Generated message: $aiMessage');
+          if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] Generated message: $aiMessage');
           await prefs.setInt(_lastBgSuccessEpochMsKey, nowEpochMs);
           await prefs.setString(_lastBgMessageKey, aiMessage.toString());
           await prefs.remove(_lastBgErrorKey);
         }
       } else {
-        if (kDebugMode) debugPrint('[ProactiveWorker] API error: ${resp?.statusCode}');
+        if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] API error: ${resp?.statusCode}');
         await prefs.setString(_lastBgErrorKey, 'API ${resp?.statusCode}');
       }
 
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('[ProactiveWorker] Background task error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] Background task error: $e');
       return false;
     }
   });
@@ -219,7 +220,7 @@ Future<void> configureProactiveBackgroundTask({
     backoffPolicyDelay: const Duration(minutes: 15),
   );
 
-  if (kDebugMode) debugPrint('[ProactiveWorker] Scheduled every ${safeMinutes}min');
+  if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] Scheduled every ${safeMinutes}min');
 }
 
 /// Singleton notification plugin to avoid creating a new instance per call.
@@ -382,6 +383,6 @@ Future<void> _saveToNotifHistory(String title, String message) async {
     if (pendingList.length > 50) pendingList.removeRange(0, pendingList.length - 50);
     await prefs.setString('pending_proactive_messages', jsonEncode(pendingList));
   } catch (e) {
-    if (kDebugMode) debugPrint('[ProactiveWorker] _saveToNotifHistory failed: $e');
+    if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] _saveToNotifHistory failed: $e');
   }
 }

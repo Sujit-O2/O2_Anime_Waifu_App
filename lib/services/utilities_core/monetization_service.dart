@@ -1,6 +1,7 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -26,7 +27,7 @@ class MonetizationService {
     await _loadPurchaseHistory();
     await _loadSubscriptions();
     await _loadInventory();
-    if (kDebugMode) debugPrint('[Monetization] Service initialized');
+    if (kDebugMode) AppLogger.debug('Auto', '[Monetization] Service initialized');
   }
 
   // ===== CURRENCY MANAGEMENT =====
@@ -50,7 +51,7 @@ class MonetizationService {
     wallet.lastUpdated = DateTime.now();
     await _saveWallet(wallet);
     if (kDebugMode)
-      debugPrint('[Monetization] Added $amount coins. Reason: $reason');
+      AppLogger.debug('Auto', '[Monetization] Added $amount coins. Reason: $reason');
   }
 
   Future<void> addPremiumCurrency(int amount, String transactionId) async {
@@ -74,7 +75,7 @@ class MonetizationService {
     // ✅ UNLIMITED COINS FOR ALL USERS (Free Access Mode)
     // Skip deduction entirely in unlimited mode
     if (kDebugMode) {
-      debugPrint('[Monetization] Skipped spending $amount coins on $purpose (unlimited mode)');
+      AppLogger.debug('Auto', '[Monetization] Skipped spending $amount coins on $purpose (unlimited mode)');
     }
     return true;
   }
@@ -117,8 +118,7 @@ class MonetizationService {
     await addCoins((price * 100).toInt(), 'purchase_reward_$itemId');
 
     if (kDebugMode)
-      debugPrint(
-          '[Monetization] Purchase recorded: $itemName for $price $currency');
+      AppLogger.debug('Auto', '[Monetization] Purchase recorded: $itemName for $price $currency');
   }
 
   Future<List<PurchaseItem>> getPurchaseHistory() async {
@@ -158,7 +158,7 @@ class MonetizationService {
             : 100;
     await addCoins(bonusCoins, 'subscription_bonus_$tier');
 
-    if (kDebugMode) debugPrint('[Monetization] Subscription activated: $tier');
+    if (kDebugMode) AppLogger.debug('Auto', '[Monetization] Subscription activated: $tier');
   }
 
   Future<Subscription?> getActiveSubscription(String tier) async {
@@ -189,7 +189,7 @@ class MonetizationService {
     _inventory[item.id] = item;
     await _saveInventory();
     if (kDebugMode)
-      debugPrint('[Monetization] Cosmetic unlocked: ${item.name}');
+      AppLogger.debug('Auto', '[Monetization] Cosmetic unlocked: ${item.name}');
   }
 
   Future<List<CosmeticItem>> getInventory({String? type}) async {
@@ -211,7 +211,7 @@ class MonetizationService {
     await _prefs.setString(
         'equipped_cosmetic_$slot', jsonEncode(item.toJson()));
     if (kDebugMode)
-      debugPrint('[Monetization] Equipped: ${item.name} to $slot');
+      AppLogger.debug('Auto', '[Monetization] Equipped: ${item.name} to $slot');
   }
 
   // ===== BATTLE PASS =====
@@ -245,7 +245,7 @@ class MonetizationService {
 
     await _prefs.setString('battle_pass_data', jsonEncode(bpData.toJson()));
     if (kDebugMode)
-      debugPrint('[Monetization] Battle Pass XP +$xp from $activity');
+      AppLogger.debug('Auto', '[Monetization] Battle Pass XP +$xp from $activity');
   }
 
   Future<List<BattlePassReward>> claimBattlePassReward(int rewardLevel) async {
@@ -254,7 +254,7 @@ class MonetizationService {
     // ✅ ALL BATTLE PASS REWARDS UNLOCKED (Free Access Mode)
     // Skip level check - allow claiming any reward without level requirement
     if (bpData.claimedRewards.contains(rewardLevel)) {
-      if (kDebugMode) debugPrint('[Monetization] Reward already claimed');
+      if (kDebugMode) AppLogger.debug('Auto', '[Monetization] Reward already claimed');
       return [];
     }
 
@@ -345,7 +345,7 @@ class MonetizationService {
     );
 
     if (item.stock <= 0) {
-      if (kDebugMode) debugPrint('[Monetization] Item out of stock');
+      if (kDebugMode) AppLogger.debug('Auto', '[Monetization] Item out of stock');
       return false;
     }
 
@@ -367,7 +367,7 @@ class MonetizationService {
     }
 
     if (kDebugMode)
-      debugPrint('[Monetization] Purchased from shop: ${item.name}');
+      AppLogger.debug('Auto', '[Monetization] Purchased from shop: ${item.name}');
     return true;
   }
 
@@ -476,7 +476,7 @@ class MonetizationService {
         final purchase = PurchaseItem.fromJson(jsonDecode(item));
         _purchaseHistory[purchase.id] = purchase;
       } catch (e) {
-        if (kDebugMode) debugPrint('[Monetization] Error loading purchase: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[Monetization] Error loading purchase: $e');
       }
     }
   }
@@ -497,7 +497,7 @@ class MonetizationService {
         _activeSubscriptions[sub.tier] = sub;
       } catch (e) {
         if (kDebugMode)
-          debugPrint('[Monetization] Error loading subscription: $e');
+          AppLogger.debug('Auto', '[Monetization] Error loading subscription: $e');
       }
     }
   }
@@ -516,7 +516,7 @@ class MonetizationService {
         final cosmetic = CosmeticItem.fromJson(jsonDecode(item));
         _inventory[cosmetic.id] = cosmetic;
       } catch (e) {
-        if (kDebugMode) debugPrint('[Monetization] Error loading cosmetic: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[Monetization] Error loading cosmetic: $e');
       }
     }
   }

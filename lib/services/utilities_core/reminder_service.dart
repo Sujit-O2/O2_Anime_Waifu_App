@@ -1,6 +1,7 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -59,7 +60,7 @@ class ReminderService {
         'delayMs': delayMinutes * 60 * 1000,
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('[Reminder] scheduleReminder native failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Reminder] scheduleReminder native failed: $e');
     }
 
     final h = delayMinutes ~/ 60;
@@ -128,7 +129,7 @@ class ReminderService {
       );
       _initialized = true;
     } catch (e) {
-      if (kDebugMode) debugPrint('[ReminderService] Init failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ReminderService] Init failed: $e');
     }
   }
 
@@ -139,7 +140,7 @@ class ReminderService {
       _startHydrationTimer();
     }
     if (kDebugMode) {
-      debugPrint('[ReminderService] Hydration ${enabled ? 'enabled' : 'disabled'}');
+      AppLogger.debug('Auto', '[ReminderService] Hydration ${enabled ? 'enabled' : 'disabled'}');
     }
   }
 
@@ -191,7 +192,7 @@ class ReminderService {
         ),
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('[ReminderService] Hydration notif failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ReminderService] Hydration notif failed: $e');
     }
   }
 
@@ -202,7 +203,7 @@ class ReminderService {
       _scheduleNextGratitudeCheck();
     }
     if (kDebugMode) {
-      debugPrint('[ReminderService] Gratitude ${enabled ? 'enabled' : 'disabled'}');
+      AppLogger.debug('Auto', '[ReminderService] Gratitude ${enabled ? 'enabled' : 'disabled'}');
     }
   }
 
@@ -219,7 +220,7 @@ class ReminderService {
       _scheduleNextGratitudeCheck();
     });
     if (kDebugMode) {
-      debugPrint('[ReminderService] Gratitude in ${delay.inMinutes} min');
+      AppLogger.debug('Auto', '[ReminderService] Gratitude in ${delay.inMinutes} min');
     }
   }
 
@@ -256,7 +257,7 @@ class ReminderService {
       );
       await PrefsCache.instance.setBool(lastKey, true);
     } catch (e) {
-      if (kDebugMode) debugPrint('[ReminderService] Gratitude notif failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ReminderService] Gratitude notif failed: $e');
     }
   }
 

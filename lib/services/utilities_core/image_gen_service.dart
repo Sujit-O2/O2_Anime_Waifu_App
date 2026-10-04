@@ -1,7 +1,8 @@
 import 'dart:math';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class ImageGenService {
@@ -53,7 +54,7 @@ class ImageGenService {
           }
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[ImageGen] Model $model failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[ImageGen] Model $model failed: $e');
       }
 
       await Future.delayed(const Duration(milliseconds: 800));

@@ -1,7 +1,8 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:geolocator/geolocator.dart';
 import 'dart:convert';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -446,7 +447,7 @@ class GeoIntelligenceService {
       await prefs.setString(
           'geo_history', jsonEncode(recent.map((p) => p.toJson()).toList()));
     } catch (e) {
-      if (kDebugMode) debugPrint('[GeoInt] _saveHistory failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] _saveHistory failed: $e');
     }
   }
 
@@ -456,7 +457,7 @@ class GeoIntelligenceService {
       await prefs.setString(
           'geo_fences', jsonEncode(_fences.map((f) => f.toJson()).toList()));
     } catch (e) {
-      if (kDebugMode) debugPrint('[GeoInt] _saveFences failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] _saveFences failed: $e');
     }
   }
 
@@ -478,7 +479,7 @@ class GeoIntelligenceService {
 
       _recluster();
     } catch (e) {
-      if (kDebugMode) debugPrint('[GeoInt] _loadFromPrefs failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] _loadFromPrefs failed: $e');
     }
   }
 

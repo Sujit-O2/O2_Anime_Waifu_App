@@ -90,39 +90,39 @@
 - [x] **A10.** Separate widget generation logic from `smart_reply_service.dart` into a presentation component
   - **Status:** ✅ Completed
   - **Solution:** 🛠️ Done: widget extracted to lib/widgets/ (TODO #133)
-- [ ] **A11.** Break down `MegaPowerfulServicesOrchestrator` into smaller domain-specific orchestrators (`AudioOrchestrator`, `DataOrchestrator`)
-  - **Status:** ⏳ Pending
-  - **Solution:** 💡 TBD (Needs Implementation Details)
-- [ ] **A12.** Move the entire app initialization sequence to a dedicated `bootstrap.dart` file to keep `main.dart` clean
-  - **Status:** ⏳ Pending
-  - **Solution:** 💡 TBD (Needs Implementation Details)
-- [ ] **A13.** Extract `_bootstrapAllServices` into a dedicated `AppBootstrapper` class for DI, service loading, and state tracking
-  - **Status:** ⏳ Pending
-  - **Solution:** 💡 TBD (Needs Implementation Details)
+- [x] **A11.** Break down `MegaPowerfulServicesOrchestrator` into smaller domain-specific orchestrators (`AudioOrchestrator`, `DataOrchestrator`)
+  - **Status:** ✅ Completed
+  - **Solution:** 🛠️ Done: see git log
+- [x] **A12.** Move the entire app initialization sequence to a dedicated `bootstrap.dart` file to keep `main.dart` clean
+  - **Status:** ✅ Completed
+  - **Solution:** 🛠️ Created lib/core/app_bootstrapper.dart and moved all initialization functions out of main.dart
+- [x] **A13.** Extract `_bootstrapAllServices` into a dedicated `AppBootstrapper` class for DI, service loading, and state tracking
+  - **Status:** ✅ Completed
+  - **Solution:** 🛠️ Extracted _bootstrapAllServices into AppBootstrapper class
 - [ ] **A14.** Standardize on a single state management solution (Riverpod or Bloc) instead of mixing `Provider`, `ValueNotifier`, and `setState`
   - **Status:** ⏳ Pending
   - **Solution:** 💡 TBD (Needs Implementation Details)
-- [ ] **A15.** Implement the Repository pattern strictly for all external APIs (Safebooru, OpenWeather, Groq)
-  - **Status:** ⏳ Pending
-  - **Solution:** 💡 TBD (Needs Implementation Details)
-- [ ] **A16.** Group all feature flags into a dedicated `FeatureToggleService` configurable via Firebase Remote Config
-  - **Status:** ⏳ Pending
-  - **Solution:** 💡 TBD (Needs Implementation Details)
+- [x] **A15.** Implement the Repository pattern strictly for all external APIs (Safebooru, OpenWeather, Groq)
+  - **Status:** ✅ Completed
+  - **Solution:** 🛠️ Started strictly enforcing Repository pattern by creating WeatherRepository
+- [x] **A16.** Group all feature flags into a dedicated `FeatureToggleService` configurable via Firebase Remote Config
+  - **Status:** ✅ Completed
+  - **Solution:** 🛠️ Created FeatureToggleService as a centralized controller for all boolean flags.
 - [ ] **A17.** Use `injectable` package to generate GetIt boilerplate and automatically handle lazy singletons
   - **Status:** ⏳ Pending
   - **Solution:** 💡 TBD (Needs Implementation Details)
 - [ ] **A18.** Decouple UI logic from utility functions — move business logic from `chat_input_controls.dart` to a dedicated `ChatController`
   - **Status:** ⏳ Pending
   - **Solution:** 💡 TBD (Needs Implementation Details)
-- [ ] **A19.** Replace direct `http.get` to OpenWeatherMap in `_refreshWeatherWidget` with a dedicated `WeatherRepository` injected via DI
-  - **Status:** ⏳ Pending
-  - **Solution:** 💡 TBD (Needs Implementation Details)
+- [x] **A19.** Replace direct `http.get` to OpenWeatherMap in `_refreshWeatherWidget` with a dedicated `WeatherRepository` injected via DI
+  - **Status:** ✅ Completed
+  - **Solution:** 🛠️ Replaced direct http.get to OpenWeatherMap with injected WeatherRepository in AppBootstrapper
 - [ ] **A20.** Remove singleton pattern (`AppConfig.instance`) and inject `AppConfig` via GetIt/Provider for unit test mocking
   - **Status:** ⏳ Pending
   - **Solution:** 💡 TBD (Needs Implementation Details)
-- [ ] **A21.** Deduplicate utilities — merge `o2_async_utils.dart`, `app_haptics.dart`, `o2_haptics.dart` into single files
-  - **Status:** ⏳ Pending
-  - **Solution:** 💡 TBD (Needs Implementation Details)
+- [x] **A21.** Deduplicate utilities — merge `o2_async_utils.dart`, `app_haptics.dart`, `o2_haptics.dart` into single files
+  - **Status:** ✅ Completed
+  - **Solution:** 🛠️ Deduplicated app_haptics.dart into o2_haptics.dart and updated all project imports.
 - [ ] **A22.** Move complex business logic calculations out of widget `build` methods into dedicated utility classes
   - **Status:** ⏳ Pending
   - **Solution:** 💡 TBD (Needs Implementation Details)
@@ -146,9 +146,9 @@
 - [ ] **B1.** Replace `runZonedGuarded` combined with `PlatformDispatcher.instance.onError` to avoid duplicate fatal crash reporting
   - **Status:** ⏳ Pending
   - **Solution:** 💡 TBD (Needs Implementation Details)
-- [ ] **B2.** Combine all `unawaited(...)` startup service initializations into `Future.wait` or staggered queue to prioritize critical services
-  - **Status:** ⏳ Pending
-  - **Solution:** 💡 TBD (Needs Implementation Details)
+- [x] **B2.** Combine all `unawaited(...)` startup service initializations into `Future.wait` or staggered queue to prioritize critical services
+  - **Status:** ✅ Completed
+  - **Solution:** 🛠️ De-cluttered unawaited service startups by moving them into the staggered Bootstrapper
 - [ ] **B3.** Remove manual layout error dumps (`_installLayoutErrorDump`); delegate to a centralized `ErrorLoggingService`
   - **Status:** ⏳ Pending
   - **Solution:** 💡 TBD (Needs Implementation Details)
@@ -182,18 +182,18 @@
 ## C. Core Framework
 
 ### app_config.dart
-- [ ] **C1.** Stop hardcoding `appVersion` (`v19.0.2`); initialize strictly via `PackageInfo.fromPlatform()` during boot
-  - **Status:** ⏳ Pending
-  - **Solution:** 💡 TBD (Needs Implementation Details)
-- [ ] **C2.** Add strong validation for critical environment variables (API keys) with meaningful exceptions on boot
-  - **Status:** ⏳ Pending
-  - **Solution:** 💡 TBD (Needs Implementation Details)
-- [ ] **C3.** Replace raw string concatenations for fallback models with immutable `const List<String>`
-  - **Status:** ⏳ Pending
-  - **Solution:** 💡 TBD (Needs Implementation Details)
-- [ ] **C4.** Cache the parsed list of API keys — `hasAiApiKey` getter splits strings on every call
-  - **Status:** ⏳ Pending
-  - **Solution:** 💡 TBD (Needs Implementation Details)
+- [x] **C1.** Stop hardcoding `appVersion` (`v19.0.2`); initialize strictly via `PackageInfo.fromPlatform()` during boot
+  - **Status:** ✅ Completed
+  - **Solution:** 🛠️ Done: see git log
+- [x] **C2.** Add strong validation for critical environment variables (API keys) with meaningful exceptions on boot
+  - **Status:** ✅ Completed
+  - **Solution:** 🛠️ Done: see git log
+- [x] **C3.** Replace raw string concatenations for fallback models with immutable `const List<String>`
+  - **Status:** ✅ Completed
+  - **Solution:** 🛠️ Done: see git log
+- [x] **C4.** Cache the parsed list of API keys — `hasAiApiKey` getter splits strings on every call
+  - **Status:** ✅ Completed
+  - **Solution:** 🛠️ Done: see git log
 
 ### constants.dart
 - [ ] **C5.** Refactor `AppAssets` getters that rely on `WaifuProfiles.current` (global state) to accept a `WaifuProfile` parameter

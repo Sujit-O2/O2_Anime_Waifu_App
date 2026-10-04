@@ -1,8 +1,9 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
@@ -25,12 +26,12 @@ class GeofencingService {
       exact: false,
       rescheduleOnReboot: true,
     );
-    if (kDebugMode) debugPrint('[Geofencing] Service initialized & alarm scheduled.');
+    if (kDebugMode) AppLogger.debug('Auto', '[Geofencing] Service initialized & alarm scheduled.');
   }
 
   static Future<void> stop() async {
     await AndroidAlarmManager.cancel(_alarmId);
-    if (kDebugMode) debugPrint('[Geofencing] Service stopped.');
+    if (kDebugMode) AppLogger.debug('Auto', '[Geofencing] Service stopped.');
   }
 
   @pragma('vm:entry-point')
@@ -38,19 +39,19 @@ class GeofencingService {
     // No WidgetsFlutterBinding.ensureInitialized() here: android_alarm_manager_plus
     // already initializes the binding inside its own background callback
     // dispatcher, so calling it again is redundant.
-    if (kDebugMode) debugPrint('[Geofencing] Background check started...');
+    if (kDebugMode) AppLogger.debug('Auto', '[Geofencing] Background check started...');
 
     final prefs = PrefsCache.instance;
     
     // Ensure Location Permissions
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      if (kDebugMode) debugPrint('[Geofencing] Location services are disabled.');
+      if (kDebugMode) AppLogger.debug('Auto', '[Geofencing] Location services are disabled.');
       return;
     }
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-      if (kDebugMode) debugPrint('[Geofencing] Location permissions denied.');
+      if (kDebugMode) AppLogger.debug('Auto', '[Geofencing] Location permissions denied.');
       return;
     }
 
@@ -62,7 +63,7 @@ class GeofencingService {
         timeLimit: const Duration(seconds: 15),
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('[Geofencing] Failed to get position in background: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Geofencing] Failed to get position in background: $e');
       return;
     }
 
@@ -94,7 +95,7 @@ class GeofencingService {
     final lastZone = prefs.getString('last_geofence_zone') ?? 'Away';
 
     if (currentZone != lastZone) {
-      if (kDebugMode) debugPrint('[Geofencing] Zone changed from $lastZone to $currentZone');
+      if (kDebugMode) AppLogger.debug('Auto', '[Geofencing] Zone changed from $lastZone to $currentZone');
       await prefs.setString('last_geofence_zone', currentZone);
 
       if (currentZone != 'Away') {
@@ -102,7 +103,7 @@ class GeofencingService {
         await _fireProactiveGreeting(currentZone);
       }
     } else {
-      if (kDebugMode) debugPrint('[Geofencing] Still in zone: $currentZone');
+      if (kDebugMode) AppLogger.debug('Auto', '[Geofencing] Still in zone: $currentZone');
     }
   }
 
@@ -158,10 +159,10 @@ $_zeroTwoSystemExtra''';
         await prefs.setString('proactive_greet_queue', aiMessage);
         
         // Try playing a silent ring or popping a notification if a package exists.
-        if (kDebugMode) debugPrint('[Geofencing] Gen Greeting: $aiMessage');
+        if (kDebugMode) AppLogger.debug('Auto', '[Geofencing] Gen Greeting: $aiMessage');
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[Geofencing] AI trigger error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Geofencing] AI trigger error: $e');
     }
   }
 }
