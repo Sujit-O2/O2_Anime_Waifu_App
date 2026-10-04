@@ -4,7 +4,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
-
 /// 😴 Sleep Tracking & Analysis Service
 ///
 /// Integrates with device sensors to monitor sleep patterns and provide
@@ -26,7 +25,10 @@ class SleepTrackingService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      AppLogger.debug('Auto', '[SleepTracking] Initialized with $_totalNightsTracked nights tracked');
+      AppLogger.debug(
+        'Auto',
+        '[SleepTracking] Initialized with $_totalNightsTracked nights tracked',
+      );
   }
 
   Future<void> startSleepTracking() async {
@@ -35,7 +37,8 @@ class SleepTrackingService {
     _sleepData['startTime'] = DateTime.now().toIso8601String();
     _sleepData['isTracking'] = true;
 
-    if (kDebugMode) AppLogger.debug('Auto', '[SleepTracking] Sleep tracking started');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[SleepTracking] Sleep tracking started');
   }
 
   Future<void> stopSleepTracking({required double sleepQuality}) async {
@@ -70,7 +73,10 @@ class SleepTrackingService {
     await _saveData();
 
     if (kDebugMode) {
-      AppLogger.debug('Auto', '[SleepTracking] Sleep session recorded: ${durationInHours.toStringAsFixed(1)}h, Quality: $sleepQuality/10');
+      AppLogger.debug(
+        'Auto',
+        '[SleepTracking] Sleep session recorded: ${durationInHours.toStringAsFixed(1)}h, Quality: $sleepQuality/10',
+      );
     }
   }
 
@@ -97,23 +103,26 @@ class SleepTrackingService {
     final recentSessions = _sleepHistory.take(7).toList();
     final avgDuration =
         recentSessions.fold<double>(0, (sum, s) => sum + s.durationHours) /
-            recentSessions.length;
+        recentSessions.length;
     final avgQuality =
         recentSessions.fold<double>(0, (sum, s) => sum + s.sleepQuality) /
-            recentSessions.length;
+        recentSessions.length;
 
     final buffer = StringBuffer();
     buffer.writeln('😴 Sleep Insights (Last 7 nights):');
-    buffer
-        .writeln('• Average Duration: ${avgDuration.toStringAsFixed(1)} hours');
+    buffer.writeln(
+      '• Average Duration: ${avgDuration.toStringAsFixed(1)} hours',
+    );
     buffer.writeln('• Average Quality: ${avgQuality.toStringAsFixed(1)}/10');
 
     if (avgDuration < 7) {
       buffer.writeln(
-          '💡 Try to get at least 7-8 hours of sleep for optimal recovery.');
+        '💡 Try to get at least 7-8 hours of sleep for optimal recovery.',
+      );
     } else if (avgQuality < 6) {
       buffer.writeln(
-          '💡 Your sleep quality could improve. Consider a consistent bedtime routine.');
+        '💡 Your sleep quality could improve. Consider a consistent bedtime routine.',
+      );
     } else {
       buffer.writeln('🌟 Great sleep habits! Keep up the consistent routine.');
     }
@@ -129,8 +138,9 @@ class SleepTrackingService {
     final recommendations = <String>[];
 
     if (lastSession.durationHours < 6) {
-      recommendations
-          .add('Try going to bed earlier to increase sleep duration');
+      recommendations.add(
+        'Try going to bed earlier to increase sleep duration',
+      );
     }
 
     if (lastSession.sleepQuality < 5) {
@@ -144,8 +154,9 @@ class SleepTrackingService {
     }
 
     if (recommendations.isEmpty) {
-      recommendations
-          .add('Your sleep looks great! Maintain your current routine');
+      recommendations.add(
+        'Your sleep looks great! Maintain your current routine',
+      );
     }
 
     return '💤 Sleep Recommendation: ${recommendations.join(' • ')}';
@@ -181,12 +192,16 @@ class SleepTrackingService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _sleepHistory.clear();
-        _sleepHistory.addAll((data['sleepHistory'] as List<dynamic>)
-            .map((s) => SleepSession.fromJson(s as Map<String, dynamic>)));
+        _sleepHistory.addAll(
+          (data['sleepHistory'] as List<dynamic>).map(
+            (s) => SleepSession.fromJson(s as Map<String, dynamic>),
+          ),
+        );
 
         _totalNightsTracked = data['totalNightsTracked'] as int;
-        final loadedScores =
-            Map<String, double>.from(data['sleepScores'] ?? {});
+        final loadedScores = Map<String, double>.from(
+          data['sleepScores'] ?? {},
+        );
         _sleepScores.clear();
         _sleepScores.addAll(loadedScores);
 
@@ -220,22 +235,22 @@ class SleepSession {
   });
 
   Map<String, dynamic> toJson() => {
-        'startTime': startTime.toIso8601String(),
-        'endTime': endTime.toIso8601String(),
-        'durationHours': durationHours,
-        'sleepQuality': sleepQuality,
-        'remPercentage': remPercentage,
-        'deepSleepPercentage': deepSleepPercentage,
-        'awakeCount': awakeCount,
-      };
+    'startTime': startTime.toIso8601String(),
+    'endTime': endTime.toIso8601String(),
+    'durationHours': durationHours,
+    'sleepQuality': sleepQuality,
+    'remPercentage': remPercentage,
+    'deepSleepPercentage': deepSleepPercentage,
+    'awakeCount': awakeCount,
+  };
 
   factory SleepSession.fromJson(Map<String, dynamic> json) => SleepSession(
-        startTime: DateTime.parse(json['startTime']),
-        endTime: DateTime.parse(json['endTime']),
-        durationHours: (json['durationHours'] as num).toDouble(),
-        sleepQuality: (json['sleepQuality'] as num).toDouble(),
-        remPercentage: (json['remPercentage'] as num).toDouble(),
-        deepSleepPercentage: (json['deepSleepPercentage'] as num).toDouble(),
-        awakeCount: (json['awakeCount'] as int),
-      );
+    startTime: DateTime.parse(json['startTime']),
+    endTime: DateTime.parse(json['endTime']),
+    durationHours: (json['durationHours'] as num).toDouble(),
+    sleepQuality: (json['sleepQuality'] as num).toDouble(),
+    remPercentage: (json['remPercentage'] as num).toDouble(),
+    deepSleepPercentage: (json['deepSleepPercentage'] as num).toDouble(),
+    awakeCount: (json['awakeCount'] as int),
+  );
 }

@@ -22,18 +22,45 @@ class _ChatCardsPageState extends State<ChatCardsPage>
   late AnimationController _staggerCtrl;
 
   static const _cardTemplates = [
-    {'title': 'Love Note', 'icon': '💌', 'gradient': [0xFFFF0057, 0xFFFF6090]},
-    {'title': 'Friendship', 'icon': '🤝', 'gradient': [0xFF2196F3, 0xFF64B5F6]},
-    {'title': 'Celebration', 'icon': '🎉', 'gradient': [0xFFFFD700, 0xFFFFA000]},
-    {'title': 'Motivation', 'icon': '💪', 'gradient': [0xFF4CAF50, 0xFF81C784]},
-    {'title': 'Sweet Memory', 'icon': '💜', 'gradient': [0xFFAA00FF, 0xFFCE93D8]},
-    {'title': 'Thank You', 'icon': '🙏', 'gradient': [0xFFFF6D00, 0xFFFFAB91]},
+    {
+      'title': 'Love Note',
+      'icon': '💌',
+      'gradient': [0xFFFF0057, 0xFFFF6090],
+    },
+    {
+      'title': 'Friendship',
+      'icon': '🤝',
+      'gradient': [0xFF2196F3, 0xFF64B5F6],
+    },
+    {
+      'title': 'Celebration',
+      'icon': '🎉',
+      'gradient': [0xFFFFD700, 0xFFFFA000],
+    },
+    {
+      'title': 'Motivation',
+      'icon': '💪',
+      'gradient': [0xFF4CAF50, 0xFF81C784],
+    },
+    {
+      'title': 'Sweet Memory',
+      'icon': '💜',
+      'gradient': [0xFFAA00FF, 0xFFCE93D8],
+    },
+    {
+      'title': 'Thank You',
+      'icon': '🙏',
+      'gradient': [0xFFFF6D00, 0xFFFFAB91],
+    },
   ];
 
   @override
   void initState() {
     super.initState();
-    _staggerCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+    _staggerCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
     _loadCards();
     _staggerCtrl.forward();
   }
@@ -51,7 +78,13 @@ class _ChatCardsPageState extends State<ChatCardsPage>
       final decoded = jsonDecode(raw) as List;
       _cards = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
     } catch (e, st) {
-      AppLogger.error('Error in lib/screens/social/chat_cards_page.dart', error: e, stackTrace: st); AppLogger.debug('Auto', '[ChatCards] _loadCards decode failed: $e');
+      AppLogger.error(
+        'Error in lib/screens/social/chat_cards_page.dart',
+        '',
+        e,
+        st,
+      );
+      AppLogger.debug('Auto', '[ChatCards] _loadCards decode failed: $e');
     }
     if (mounted) setState(() {});
   }
@@ -67,22 +100,34 @@ class _ChatCardsPageState extends State<ChatCardsPage>
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text('${template['icon']} ${template['title']}', style: GoogleFonts.outfit(color: Colors.white)),
+        title: Text(
+          '${template['icon']} ${template['title']}',
+          style: GoogleFonts.outfit(color: Colors.white),
+        ),
         content: TextField(
           controller: textCtrl,
           maxLines: 3,
           style: GoogleFonts.outfit(color: Colors.white),
           decoration: InputDecoration(
             hintText: 'Write your message...',
-            hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)),
-            border: OutlineInputBorder(borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.24))),
+            hintStyle: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.38),
+            ),
+            border: OutlineInputBorder(
+              borderSide: BorderSide(
+                color: Colors.white.withValues(alpha: 0.24),
+              ),
+            ),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Cancel', style: TextStyle(color: Colors.white.withValues(alpha: 0.54)))),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child:Text(
+                  'Cancel',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.54)),
+                ),
+          ),
           TextButton(
             onPressed: () {
               if (textCtrl.text.trim().isNotEmpty) {
@@ -100,10 +145,12 @@ class _ChatCardsPageState extends State<ChatCardsPage>
               }
               Navigator.pop(context);
             },
-            child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Create', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+            child: Text(
+              'Create',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
           ),
         ],
       ),
@@ -111,13 +158,14 @@ class _ChatCardsPageState extends State<ChatCardsPage>
   }
 
   void _shareCard(Map<String, dynamic> card) {
-    final text = '${card['icon']} ${card['title']}\n\n${card['message']}\n\n— ${card['from']}';
+    final text =
+        '${card['icon']} ${card['title']}\n\n${card['message']}\n\n— ${card['from']}';
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Card copied to clipboard!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)),
+      SnackBar(
+        content: Text('Card copied to clipboard', style: GoogleFonts.outfit()),
+        backgroundColor: const Color(0xFF4CAF50),
+      ),
     );
   }
 
@@ -136,7 +184,9 @@ class _ChatCardsPageState extends State<ChatCardsPage>
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               _buildTemplateGrid(tokens, theme),
@@ -145,10 +195,14 @@ class _ChatCardsPageState extends State<ChatCardsPage>
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Your Cards', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+                  child:Text(
+                        'Your Cards',
+                        style: GoogleFonts.outfit(
+                          color: tokens.textMuted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -167,15 +221,21 @@ class _ChatCardsPageState extends State<ChatCardsPage>
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Icon(Icons.style, color: theme.colorScheme.primary, size: 24),
-          const SizedBox(width: 8),
-          // TODO(i18n): wrap with AppLocalizations
-          Text(
+          const SizedBox(width: 8),          Text(
             'Shareable Chat Cards',
-            style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800),
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ],
       ),
@@ -191,10 +251,16 @@ class _ChatCardsPageState extends State<ChatCardsPage>
         itemCount: _cardTemplates.length,
         itemBuilder: (_, i) {
           final t = _cardTemplates[i];
-          final colors = (t['gradient'] as List).map((c) => Color(c as int)).toList();
+          final colors = (t['gradient'] as List)
+              .map((c) => Color(c as int))
+              .toList();
           final staggerDelay = (i / _cardTemplates.length).clamp(0.0, 1.0);
-          final itemProgress = (_staggerCtrl.value - staggerDelay * 0.5).clamp(0.0, 1.0);
-          final slideOffset = (1 - Curves.easeOutBack.transform(itemProgress)) * 40;
+          final itemProgress = (_staggerCtrl.value - staggerDelay * 0.5).clamp(
+            0.0,
+            1.0,
+          );
+          final slideOffset =
+              (1 - Curves.easeOutBack.transform(itemProgress)) * 40;
 
           return AnimatedBuilder(
             animation: _staggerCtrl,
@@ -210,18 +276,41 @@ class _ChatCardsPageState extends State<ChatCardsPage>
                       margin: const EdgeInsets.symmetric(horizontal: 4),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
-                        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: colors,
+                        ),
                         boxShadow: [
-                          BoxShadow(color: colors[0].withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 4)),
-                          BoxShadow(color: colors[0].withValues(alpha: 0.15), blurRadius: 20, offset: const Offset(0, 2), spreadRadius: 2),
+                          BoxShadow(
+                            color: colors[0].withValues(alpha: 0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                          BoxShadow(
+                            color: colors[0].withValues(alpha: 0.15),
+                            blurRadius: 20,
+                            offset: const Offset(0, 2),
+                            spreadRadius: 2,
+                          ),
                         ],
                       ),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-                          Text(t['icon'] as String, style: const TextStyle(fontSize: 24)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            t['icon'] as String,
+                            style: const TextStyle(fontSize: 24),
+                          ),
                           const SizedBox(height: 4),
                           Text(
                             t['title'] as String,
-                            style: GoogleFonts.outfit(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                         ],
@@ -244,15 +333,13 @@ class _ChatCardsPageState extends State<ChatCardsPage>
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.style, size: 48, color: tokens.textMuted),
-            const SizedBox(height: 8),
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            Text('No cards yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14)),
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            Text('Tap a template above to create one!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+            const SizedBox(height: 8),Text(
+              'No cards yet',
+              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14),
+            ),Text(
+              'Tap a template above to create one!',
+              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+            ),
           ],
         ),
       );
@@ -263,7 +350,9 @@ class _ChatCardsPageState extends State<ChatCardsPage>
       itemCount: _cards.length,
       itemBuilder: (_, i) {
         final card = _cards[i];
-        final colors = (card['gradient'] as List).map((c) => Color(c as int)).toList();
+        final colors = (card['gradient'] as List)
+            .map((c) => Color(c as int))
+            .toList();
         return TweenAnimationBuilder<double>(
           tween: Tween(begin: 0.0, end: 1.0),
           duration: Duration(milliseconds: 400 + i * 100),
@@ -282,17 +371,29 @@ class _ChatCardsPageState extends State<ChatCardsPage>
               children: [
                 Row(
                   children: [
-                    Text(card['icon'] ?? '', style: const TextStyle(fontSize: 28)),
+                    Text(
+                      card['icon'] ?? '',
+                      style: const TextStyle(fontSize: 28),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(card['title'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 16)),
-                          // TODO(i18n): wrap with AppLocalizations
-                          // TODO(i18n): wrap with AppLocalizations
-                          // TODO(i18n): wrap with AppLocalizations
-                          Text('From: ${card['from']}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+                          Text(
+                            card['title'] ?? '',
+                            style: GoogleFonts.outfit(
+                              color: tokens.onSurface,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
+                          ),Text(
+                            'From: ${card['from']}',
+                            style: GoogleFonts.outfit(
+                              color: tokens.textMuted,
+                              fontSize: 11,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -304,9 +405,20 @@ class _ChatCardsPageState extends State<ChatCardsPage>
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    gradient: LinearGradient(colors: colors.map((c) => c.withValues(alpha: 0.15)).toList()),
+                    gradient: LinearGradient(
+                      colors: colors
+                          .map((c) => c.withValues(alpha: 0.15))
+                          .toList(),
+                    ),
                   ),
-                  child: Text(card['message'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14, height: 1.5)),
+                  child: Text(
+                    card['message'] ?? '',
+                    style: GoogleFonts.outfit(
+                      color: tokens.onSurface,
+                      fontSize: 14,
+                      height: 1.5,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -314,14 +426,22 @@ class _ChatCardsPageState extends State<ChatCardsPage>
                   children: [
                     IconButton(
                       onPressed: () => _shareCard(card),
-                      icon: Icon(Icons.share, color: tokens.textMuted, size: 18),
+                      icon: Icon(
+                        Icons.share,
+                        color: tokens.textMuted,
+                        size: 18,
+                      ),
                     ),
                     IconButton(
                       onPressed: () {
                         setState(() => _cards.removeAt(i));
                         _saveCards();
                       },
-                      icon: Icon(Icons.delete_outline, color: tokens.textMuted, size: 18),
+                      icon: Icon(
+                        Icons.delete_outline,
+                        color: tokens.textMuted,
+                        size: 18,
+                      ),
                     ),
                   ],
                 ),

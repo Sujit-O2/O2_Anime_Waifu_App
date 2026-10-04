@@ -46,7 +46,8 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
   }
 
   Future<void> _forget(EmotionalMemory memory) async {
-    final approved = await showDialog<bool>(
+    final approved =
+        await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
             backgroundColor: V2Theme.surfaceLight,
@@ -97,8 +98,9 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final pinnedCount = _memories.where((memory) => memory.pinned).length;
-    final highImportance =
-        _memories.where((memory) => memory.importance >= 0.75).length;
+    final highImportance = _memories
+        .where((memory) => memory.importance >= 0.75)
+        .length;
 
     return Scaffold(
       backgroundColor: V2Theme.surfaceDark,
@@ -144,7 +146,9 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                                   Text(
                                     'Emotional moments, pins, and important memories.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.54),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
                                       fontSize: 12,
                                     ),
                                   ),
@@ -154,7 +158,6 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                           ],
                         ),
                         const SizedBox(height: 12),
-
                       ],
                     ),
                   ),
@@ -249,13 +252,18 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                                   width: 42,
                                   height: 42,
                                   decoration: BoxDecoration(
-                                    color: _emotionColor(memory.emotion, tokens)
-                                        .withValues(alpha: 0.18),
+                                    color: _emotionColor(
+                                      memory.emotion,
+                                      tokens,
+                                    ).withValues(alpha: 0.18),
                                     borderRadius: BorderRadius.circular(14),
                                   ),
                                   child: Icon(
                                     _emotionIcon(memory.emotion),
-                                    color: _emotionColor(memory.emotion, tokens),
+                                    color: _emotionColor(
+                                      memory.emotion,
+                                      tokens,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 14),
@@ -271,7 +279,9 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                                               memory.emotion.label,
                                               style: GoogleFonts.outfit(
                                                 color: _emotionColor(
-                                                    memory.emotion, tokens),
+                                                  memory.emotion,
+                                                  tokens,
+                                                ),
                                                 fontWeight: FontWeight.w700,
                                               ),
                                             ),
@@ -294,16 +304,20 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                                       ),
                                       const SizedBox(height: 12),
                                       ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(999),
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
                                         child: LinearProgressIndicator(
                                           minHeight: 6,
                                           value: memory.importance,
                                           backgroundColor: Colors.white10,
                                           valueColor:
                                               AlwaysStoppedAnimation<Color>(
-                                            _emotionColor(memory.emotion, tokens),
-                                          ),
+                                                _emotionColor(
+                                                  memory.emotion,
+                                                  tokens,
+                                                ),
+                                              ),
                                         ),
                                       ),
                                       const SizedBox(height: 8),
@@ -312,7 +326,9 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                                           Text(
                                             '${(memory.importance * 10).round()}/10 importance',
                                             style: GoogleFonts.outfit(
-                                              color: Colors.white.withValues(alpha: 0.54),
+                                              color: Colors.white.withValues(
+                                                alpha: 0.54,
+                                              ),
                                               fontSize: 11,
                                             ),
                                           ),
@@ -320,7 +336,9 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                                           Text(
                                             _formatDate(memory.timestamp),
                                             style: GoogleFonts.outfit(
-                                              color: Colors.white.withValues(alpha: 0.38),
+                                              color: Colors.white.withValues(
+                                                alpha: 0.38,
+                                              ),
                                               fontSize: 11,
                                             ),
                                           ),
@@ -414,6 +432,3 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
     return '${(difference.inDays / 30).floor()}mo ago';
   }
 }
-
-
-

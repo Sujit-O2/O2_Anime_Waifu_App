@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 
-
 class HealthDashboardPage extends StatefulWidget {
   const HealthDashboardPage({super.key});
   @override
@@ -26,7 +25,10 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
   @override
   void initState() {
     super.initState();
-    _scoreAnimCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
+    _scoreAnimCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    );
     _loadData().then((_) => _scoreAnimCtrl.forward());
   }
 
@@ -71,13 +73,17 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _buildOverallScore(tokens, theme),
                       const SizedBox(height: 12),
@@ -110,12 +116,23 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Icon(Icons.favorite, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          Text('Health Dashboard', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            'Health Dashboard',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );
@@ -128,19 +145,34 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
     final moodScore = _mood >= 0 ? 25.0 : 0.0;
     final total = (waterScore + sleepScore + stepsScore + moodScore).round();
 
-    final scoreColor = total > 70 ? const Color(0xFF4CAF50) : total > 40 ? const Color(0xFFFFEB3B) : theme.colorScheme.primary;
+    final scoreColor = total > 70
+        ? const Color(0xFF4CAF50)
+        : total > 40
+        ? const Color(0xFFFFEB3B)
+        : theme.colorScheme.primary;
 
     return GlassCard(
       glow: true,
       glowColor: scoreColor,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('Health Score', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+          Text(
+            'Health Score',
+            style: GoogleFonts.outfit(
+              color: tokens.textMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 8),
           AnimatedBuilder(
             animation: _scoreAnimCtrl,
             builder: (_, _) {
-              final animProgress = Curves.easeOutCubic.transform(_scoreAnimCtrl.value);
+              final animProgress = Curves.easeOutCubic.transform(
+                _scoreAnimCtrl.value,
+              );
               return SizedBox(
                 width: 110,
                 height: 110,
@@ -154,7 +186,9 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: scoreColor.withValues(alpha: 0.15 * animProgress),
+                            color: scoreColor.withValues(
+                              alpha: 0.15 * animProgress,
+                            ),
                             blurRadius: 24,
                             spreadRadius: 4,
                           ),
@@ -171,14 +205,25 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
                         valueColor: AlwaysStoppedAnimation(scoreColor),
                       ),
                     ),
-                    Text('${(total * animProgress).round()}', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 32, fontWeight: FontWeight.w800)),
+                    Text(
+                      '${(total * animProgress).round()}',
+                      style: GoogleFonts.outfit(
+                        color: tokens.onSurface,
+                        fontSize: 32,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ],
                 ),
               );
             },
           ),
           Text(
-            total > 70 ? 'Great job! 🎉' : total > 40 ? 'Keep going! 💪' : 'Take care of yourself! 💜',
+            total > 70
+                ? 'Great job! 🎉'
+                : total > 40
+                ? 'Keep going! 💪'
+                : 'Take care of yourself! 💜',
             style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 13),
           ),
         ],
@@ -196,14 +241,31 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Water Intake', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
-                Text('${_waterIntake.toInt()}/${_waterGoal.toInt()} glasses', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+                Text(
+                  'Water Intake',
+                  style: GoogleFonts.outfit(
+                    color: tokens.onSurface,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
+                Text(
+                  '${_waterIntake.toInt()}/${_waterGoal.toInt()} glasses',
+                  style: GoogleFonts.outfit(
+                    color: tokens.textMuted,
+                    fontSize: 12,
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(4),
                     boxShadow: [
-                      BoxShadow(color: const Color(0xFF2196F3).withValues(alpha: 0.2), blurRadius: 6, spreadRadius: 1),
+                      BoxShadow(
+                        color: const Color(0xFF2196F3).withValues(alpha: 0.2),
+                        blurRadius: 6,
+                        spreadRadius: 1,
+                      ),
                     ],
                   ),
                   child: LinearProgressIndicator(
@@ -222,7 +284,10 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
             },
             icon: Container(
               padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF2196F3).withValues(alpha: 0.2)),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF2196F3).withValues(alpha: 0.2),
+              ),
               child: const Icon(Icons.add, color: Color(0xFF2196F3), size: 18),
             ),
           ),
@@ -241,8 +306,21 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Sleep', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
-                Text('${_sleepHours.toStringAsFixed(1)} hours', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+                Text(
+                  'Sleep',
+                  style: GoogleFonts.outfit(
+                    color: tokens.onSurface,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
+                Text(
+                  '${_sleepHours.toStringAsFixed(1)} hours',
+                  style: GoogleFonts.outfit(
+                    color: tokens.textMuted,
+                    fontSize: 12,
+                  ),
+                ),
                 Slider(
                   value: _sleepHours,
                   min: 0,
@@ -270,14 +348,31 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Steps', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
-                Text('$_steps / 10,000', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+                Text(
+                  'Steps',
+                  style: GoogleFonts.outfit(
+                    color: tokens.onSurface,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
+                Text(
+                  '$_steps / 10,000',
+                  style: GoogleFonts.outfit(
+                    color: tokens.textMuted,
+                    fontSize: 12,
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(4),
                     boxShadow: [
-                      BoxShadow(color: const Color(0xFF4CAF50).withValues(alpha: 0.2), blurRadius: 6, spreadRadius: 1),
+                      BoxShadow(
+                        color: const Color(0xFF4CAF50).withValues(alpha: 0.2),
+                        blurRadius: 6,
+                        spreadRadius: 1,
+                      ),
                     ],
                   ),
                   child: LinearProgressIndicator(
@@ -291,8 +386,16 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
           ),
           Row(
             children: [
-              _stepButton(Icons.remove, () { if (_steps > 0) { setState(() => _steps -= 500); _saveData(); } }),
-              _stepButton(Icons.add, () { setState(() => _steps += 500); _saveData(); }),
+              _stepButton(Icons.remove, () {
+                if (_steps > 0) {
+                  setState(() => _steps -= 500);
+                  _saveData();
+                }
+              }),
+              _stepButton(Icons.add, () {
+                setState(() => _steps += 500);
+                _saveData();
+              }),
             ],
           ),
         ],
@@ -308,7 +411,10 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
         constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
         margin: const EdgeInsets.symmetric(horizontal: 2),
         padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF4CAF50).withValues(alpha: 0.2)),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: const Color(0xFF4CAF50).withValues(alpha: 0.2),
+        ),
         child: Icon(icon, color: const Color(0xFF4CAF50), size: 22),
       ),
     );
@@ -319,26 +425,51 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Current Mood', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+          Text(
+            'Current Mood',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
+          ),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(_moods.length, (i) {
               final selected = _mood == i;
               return GestureDetector(
-                onTap: () { setState(() => _mood = i); _saveData(); },
+                onTap: () {
+                  setState(() => _mood = i);
+                  _saveData();
+                },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: selected ? theme.colorScheme.primary.withValues(alpha: 0.2) : null,
-                    border: selected ? Border.all(color: theme.colorScheme.primary, width: 2) : null,
-                    boxShadow: selected ? [
-                      BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.2), blurRadius: 12, spreadRadius: 2),
-                    ] : null,
+                    color: selected
+                        ? theme.colorScheme.primary.withValues(alpha: 0.2)
+                        : null,
+                    border: selected
+                        ? Border.all(color: theme.colorScheme.primary, width: 2)
+                        : null,
+                    boxShadow: selected
+                        ? [
+                            BoxShadow(
+                              color: theme.colorScheme.primary.withValues(
+                                alpha: 0.2,
+                              ),
+                              blurRadius: 12,
+                              spreadRadius: 2,
+                            ),
+                          ]
+                        : null,
                   ),
-                  child: Text(_moods[i], style: TextStyle(fontSize: selected ? 30 : 24)),
+                  child: Text(
+                    _moods[i],
+                    style: TextStyle(fontSize: selected ? 30 : 24),
+                  ),
                 ),
               );
             }),
@@ -356,10 +487,24 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Stress Level', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
               Text(
-                _stress < 30 ? 'Low 😌' : _stress < 60 ? 'Medium 😐' : 'High 😰',
-                style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+                'Stress Level',
+                style: GoogleFonts.outfit(
+                  color: tokens.onSurface,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
+              Text(
+                _stress < 30
+                    ? 'Low 😌'
+                    : _stress < 60
+                    ? 'Medium 😐'
+                    : 'High 😰',
+                style: GoogleFonts.outfit(
+                  color: tokens.textMuted,
+                  fontSize: 12,
+                ),
               ),
             ],
           ),
@@ -371,7 +516,11 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
             divisions: 20,
             onChanged: (v) => setState(() => _stress = v),
             onChangeEnd: (_) => _saveData(),
-            activeColor: _stress < 30 ? const Color(0xFF4CAF50) : _stress < 60 ? const Color(0xFFFFEB3B) : theme.colorScheme.primary,
+            activeColor: _stress < 30
+                ? const Color(0xFF4CAF50)
+                : _stress < 60
+                ? const Color(0xFFFFEB3B)
+                : theme.colorScheme.primary,
           ),
         ],
       ),
@@ -391,12 +540,28 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('💡 Recommendations', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+          Text(
+            '💡 Recommendations',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
+          ),
           const SizedBox(height: 8),
-          ...tips.map((t) => Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(t, style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 13, height: 1.4)),
-          )),
+          ...tips.map(
+            (t) => Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                t,
+                style: GoogleFonts.outfit(
+                  color: tokens.textSoft,
+                  fontSize: 13,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

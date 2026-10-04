@@ -17,9 +17,12 @@ class DateNightService {
     'Take a gentle walk',
   ];
 
-  static String getRandomPrompt() => _romanticPrompts[DateTime.now().millisecondsSinceEpoch % _romanticPrompts.length];
-  
-  static String getRandomDateIdea() => _dateIdeas[DateTime.now().millisecondsSinceEpoch % _dateIdeas.length];
+  static String getRandomPrompt() =>
+      _romanticPrompts[DateTime.now().millisecondsSinceEpoch %
+          _romanticPrompts.length];
+
+  static String getRandomDateIdea() =>
+      _dateIdeas[DateTime.now().millisecondsSinceEpoch % _dateIdeas.length];
 
   static BoxDecoration getDateNightDecoration() => const BoxDecoration(
     gradient: LinearGradient(

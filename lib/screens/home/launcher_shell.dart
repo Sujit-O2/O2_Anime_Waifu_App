@@ -111,8 +111,9 @@ class _LauncherShellState extends State<LauncherShell> {
   /// global `SystemChrome.setSystemUIOverlayStyle` call.
   static SystemUiOverlayStyle _overlayStyleFor(BuildContext context) {
     final Brightness brightness = Theme.of(context).brightness;
-    final Brightness icons =
-        brightness == Brightness.dark ? Brightness.light : Brightness.dark;
+    final Brightness icons = brightness == Brightness.dark
+        ? Brightness.light
+        : Brightness.dark;
     return SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: icons,
@@ -127,7 +128,9 @@ class _LauncherShellState extends State<LauncherShell> {
 
   void _showExitHint() {
     if (!mounted) return;
-    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(context);
+    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
+      context,
+    );
     if (messenger == null) return;
     messenger
       ..hideCurrentSnackBar()
@@ -218,16 +221,14 @@ class _LauncherShellState extends State<LauncherShell> {
                 children: [
                   IndexedStack(
                     index: _currentIndex,
-                    children: [
-                      _buildTab(0),
-                      _buildTab(1),
-                    ],
+                    children: [_buildTab(0), _buildTab(1)],
                   ),
                   // Back-to-launcher button on the Chat tab. The bottom nav is
                   // hidden there, so without this there's no visible way home.
-                   if (_currentIndex == 1)
+                  if (_currentIndex == 1)
                     PositionedDirectional(
-                      top: MediaQuery.of(context).padding.top +
+                      top:
+                          MediaQuery.of(context).padding.top +
                           kToolbarHeight +
                           8,
                       end: 16,
@@ -273,8 +274,7 @@ class _LauncherShellState extends State<LauncherShell> {
             ),
 
             // App drawer overlay with animated entrance
-            if (_showAppDrawer)
-              _AppDrawerOverlay(onClose: _closeAppsDrawer),
+            if (_showAppDrawer) _AppDrawerOverlay(onClose: _closeAppsDrawer),
           ],
         ),
       ),
@@ -392,11 +392,7 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              color: color,
-              size: isSelected ? 23 : 21,
-            ),
+            Icon(icon, color: color, size: isSelected ? 23 : 21),
             const SizedBox(height: 4),
             Text(
               label,
@@ -484,7 +480,8 @@ class _AppDrawerOverlayState extends State<_AppDrawerOverlay>
                 ),
                 PositionedDirectional(
                   top: MediaQuery.of(context).padding.top + 8,
-                  end: 16,                    child: GestureDetector(
+                  end: 16,
+                  child: GestureDetector(
                     onTap: _close,
                     child: Container(
                       width: 48,

@@ -43,18 +43,21 @@ class WaifuProfileApplier {
     // 1. Persist canonical id FIRST so synchronous readers
     //    (WaifuProfiles.current) flip immediately.
     try {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(
+      await PrefsCache.instance.setString(
         PrefsKeys.selectedPersona,
         profile.id,
       );
-    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
 
     // 2. Theme — full app recolor. Must be in activeThemeModes or
     //    ThemeProvider.restore() would reject it on next launch.
     try {
       await context.read<ThemeProvider>().setMode(profile.themeMode);
-    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
 
     // 3. Accent — drop any manual override so the waifu theme's own
     //    primary/accent is used. User can still override afterwards
@@ -62,41 +65,54 @@ PrefsCache.instance.setString(
     if (clearManualAccent) {
       try {
         await context.read<ThemeProvider>().setAccentColor(null);
-      } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+      }
     }
 
     // 4. Outfit / chat image — all pics come from this waifu's folder.
     try {
       await context.read<SettingsProvider>().setOutfit(profile.outfit);
-    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
 
     // 4b. App icon — clear any custom override so the waifu's built-in icon shows.
     try {
       await context.read<SettingsProvider>().clearCustomAppIcon();
-    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
 
     // 4c. Native launcher icon + app name — Android only.
     if (!kIsWeb) {
       try {
         await LauncherIconService.switchIcon(profile.id);
         await LauncherIconService.setAppName(profile.name);
-      } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+      }
     }
 
     // 5. Persona + chat identity (prompt + history bucket).
     try {
       await context.read<PersonaProvider>().setPersona(profile.personaKey);
-    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
     try {
       context.read<ChatProvider>().selectedPersona = profile.personaKey;
       try {
-        await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(
+        await PrefsCache.instance.setString(
           PrefsKeys.selectedPersona,
           profile.id,
         );
-      } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
-    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+      }
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
 
     return profile;
   }
@@ -107,26 +123,26 @@ PrefsCache.instance.setString(
   static Future<WaifuProfile> applyHeadless(String rawId) async {
     final profile = WaifuProfiles.getById(rawId);
     try {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(
+      await PrefsCache.instance.setString(
         PrefsKeys.selectedPersona,
         profile.id,
       );
-    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
     try {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(
-        PrefsKeys.outfitV1,
-        profile.outfit,
-      );
-    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
+      await PrefsCache.instance.setString(PrefsKeys.outfitV1, profile.outfit);
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
     try {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setInt(
+      await PrefsCache.instance.setInt(
         PrefsKeys.appThemeIndex,
         profile.themeMode.index,
       );
-    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st);
+    }
     return profile;
   }
 }

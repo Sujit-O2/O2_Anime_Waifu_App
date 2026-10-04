@@ -13,8 +13,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
-
 /// Gratitude Journal — Firestore: gratitude/{uid}
 class GratitudeJournalPage extends StatefulWidget {
   const GratitudeJournalPage({super.key});
@@ -24,8 +22,7 @@ class GratitudeJournalPage extends StatefulWidget {
 
 class _GratitudeJournalPageState extends State<GratitudeJournalPage>
     with SingleTickerProviderStateMixin {
-  final _db = // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance;
+  final _db = FirebaseFirestore.instance;
   final _auth = FirebaseAuth.instance;
   final _ctrl = TextEditingController();
   List<Map<String, dynamic>> _entries = [];
@@ -46,20 +43,21 @@ FirebaseFirestore.instance;
   ];
   int _promptIdx = 0;
   int get _weeklyEntries => _entries.where((entry) {
-        final time = entry['time'] as int? ?? 0;
-        return DateTime.now()
-                .difference(DateTime.fromMillisecondsSinceEpoch(time))
-                .inDays <
-            7;
-      }).length;
+    final time = entry['time'] as int? ?? 0;
+    return DateTime.now()
+            .difference(DateTime.fromMillisecondsSinceEpoch(time))
+            .inDays <
+        7;
+  }).length;
 
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('gratitude_journal'));
+    unawaited(AppDB.instance.recordUsage('gratitude_journal'));
     _fadeCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 400));
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
     _load();
     _promptIdx = DateTime.now().day % _prompts.length;
   }
@@ -90,7 +88,12 @@ AppDB.instance.recordUsage('gratitude_journal'));
           }
         }
       } catch (e, st) {
-        AppLogger.error('GratitudeJournalPage._load: Firestore failed', error: e, stackTrace: st);
+        AppLogger.error(
+          'GratitudeJournalPage._load: Firestore failed',
+          '',
+          e,
+          st,
+        );
       }
     }
     final p = PrefsCache.instance;
@@ -99,7 +102,12 @@ AppDB.instance.recordUsage('gratitude_journal'));
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
     } catch (e, st) {
-      AppLogger.error('GratitudeJournalPage._load: local decode failed', error: e, stackTrace: st);
+      AppLogger.error(
+        'GratitudeJournalPage._load: local decode failed',
+        '',
+        e,
+        st,
+      );
     }
     if (mounted) {
       setState(() => _loading = false);
@@ -112,10 +120,17 @@ AppDB.instance.recordUsage('gratitude_journal'));
     (PrefsCache.instance).setString('gratitude', encoded);
     if (_uid != null) {
       try {
-        await _db.collection('gratitude').doc(_uid).set(
-            {'entries': encoded, 'updatedAt': FieldValue.serverTimestamp()});
+        await _db.collection('gratitude').doc(_uid).set({
+          'entries': encoded,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
       } catch (e, st) {
-        AppLogger.error('GratitudeJournalPage._sync: Firestore failed', error: e, stackTrace: st);
+        AppLogger.error(
+          'GratitudeJournalPage._sync: Firestore failed',
+          '',
+          e,
+          st,
+        );
       }
     }
   }
@@ -127,7 +142,7 @@ AppDB.instance.recordUsage('gratitude_journal'));
       _entries.insert(0, {
         'text': _ctrl.text.trim(),
         'time': DateTime.now().millisecondsSinceEpoch,
-        'prompt': _prompts[_promptIdx]
+        'prompt': _prompts[_promptIdx],
       });
       _promptIdx = (_promptIdx + 1) % _prompts.length;
     });
@@ -152,7 +167,7 @@ AppDB.instance.recordUsage('gratitude_journal'));
       'Sep',
       'Oct',
       'Nov',
-      'Dec'
+      'Dec',
     ];
     final now = DateTime.now();
     final diff = now.difference(d).inDays;
@@ -169,22 +184,29 @@ AppDB.instance.recordUsage('gratitude_journal'));
       onBack: () => Navigator.pop(context),
       actions: [
         GestureDetector(
-            onTap: _load,
-            child: Container(
-              width: 36, height: 36,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white12),
-              ),
-              child: Icon(Icons.refresh_rounded, color: Colors.white.withValues(alpha: 0.38), size: 20),
-            )),
+          onTap: _load,
+          child: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.white12),
+            ),
+            child: Icon(
+              Icons.refresh_rounded,
+              color: Colors.white.withValues(alpha: 0.38),
+              size: 20,
+            ),
+          ),
+        ),
       ],
-      content: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-          child: Column(
-            children: [
+      content: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+            child: Column(
+              children: [
                 GlassCard(
                   margin: EdgeInsets.zero,
                   glow: true,
@@ -269,8 +291,8 @@ AppDB.instance.recordUsage('gratitude_journal'));
                         color: Colors.orangeAccent,
                       ),
                     ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                    const SizedBox(width: 8),
+                    Expanded(
                       child: StatCard(
                         title: 'This Week',
                         value: '$_weeklyEntries',
@@ -290,8 +312,8 @@ AppDB.instance.recordUsage('gratitude_journal'));
                         color: V2Theme.primaryColor,
                       ),
                     ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                    const SizedBox(width: 8),
+                    Expanded(
                       child: StatCard(
                         title: 'Storage',
                         value: _uid == null ? 'Local' : 'Cloud',
@@ -314,159 +336,212 @@ AppDB.instance.recordUsage('gratitude_journal'));
                 borderRadius: BorderRadius.circular(16),
                 color: Colors.orangeAccent.withValues(alpha: 0.07),
                 border: Border.all(
-                    color: Colors.orangeAccent.withValues(alpha: 0.2)),
+                  color: Colors.orangeAccent.withValues(alpha: 0.2),
+                ),
               ),
               child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('TODAY\'S PROMPT ✨',
-                        style: GoogleFonts.outfit(
-                            color: Colors.orangeAccent,
-                            fontSize: 9,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.5)),
-                    const SizedBox(height: 4),
-                    Text(_prompts[_promptIdx],
-                        style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontSize: 13,
-                            height: 1.5,
-                            fontWeight: FontWeight.w600)),
-                  ]),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'TODAY\'S PROMPT ✨',
+                    style: GoogleFonts.outfit(
+                      color: Colors.orangeAccent,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _prompts[_promptIdx],
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 13,
+                      height: 1.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           // Input
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-            child: Row(children: [
-              const Text('🙏', style: TextStyle(fontSize: 20)),
-              const SizedBox(width: 10),
-              Expanded(
+            child: Row(
+              children: [
+                const Text('🙏', style: TextStyle(fontSize: 20)),
+                const SizedBox(width: 10),
+                Expanded(
                   child: TextField(
-                      controller: _ctrl,
-                      style:
-                          GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                      cursorColor: Colors.orangeAccent,
-                      onSubmitted: (_) => _add(),
-                      maxLines: 2,
-                      minLines: 1,
-                      decoration: InputDecoration(
-                          hintText: 'I\'m grateful for…',
-                          hintStyle: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
-                          filled: true,
-                          fillColor: Colors.white.withValues(alpha: 0.04),
-                          border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none),
-                          enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(
-                                  color: Colors.orangeAccent
-                                      .withValues(alpha: 0.2))),
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10)))),
-              const SizedBox(width: 8),
-              GestureDetector(
+                    controller: _ctrl,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 13,
+                    ),
+                    cursorColor: Colors.orangeAccent,
+                    onSubmitted: (_) => _add(),
+                    maxLines: 2,
+                    minLines: 1,
+                    decoration: InputDecoration(
+                      hintText: 'I\'m grateful for…',
+                      hintStyle: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.30),
+                        fontSize: 12,
+                      ),
+                      filled: true,
+                      fillColor: Colors.white.withValues(alpha: 0.04),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: Colors.orangeAccent.withValues(alpha: 0.2),
+                        ),
+                      ),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                GestureDetector(
                   onTap: _add,
                   child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                          color: Colors.orangeAccent.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                              color:
-                                  Colors.orangeAccent.withValues(alpha: 0.4))),
-                      child: const Icon(Icons.send_rounded,
-                          color: Colors.orangeAccent, size: 20))),
-            ]),
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.orangeAccent.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.orangeAccent.withValues(alpha: 0.4),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.send_rounded,
+                      color: Colors.orangeAccent,
+                      size: 20,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           Expanded(
             child: _loading
                 ? const Center(
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.orangeAccent))
+                      strokeWidth: 2,
+                      color: Colors.orangeAccent,
+                    ),
+                  )
                 : _entries.isEmpty
-                    ? Center(
-                        child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                            const Text('🙏', style: TextStyle(fontSize: 48)),
-                            const SizedBox(height: 12),
-                            Text('Start your gratitude streak~',
-                                style:
-                                    GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))
-                          ]))
-                    : FadeTransition(
-                        opacity: _fadeCtrl,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                          itemCount: _entries.length,
-                          itemBuilder: (ctx, i) {
-                            final e = _entries[i];
-                            return Dismissible(
-                              key: ValueKey(e['time']),
-                              direction: DismissDirection.endToStart,
-                              background: Container(
-                                  alignment: Alignment.centerRight,
-                                  padding: const EdgeInsets.only(right: 16),
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(12),
-                                      color: Colors.redAccent
-                                          .withValues(alpha: 0.12)),
-                                  child: const Icon(
-                                      Icons.delete_outline_rounded,
-                                      color: Colors.redAccent)),
-                              onDismissed: (_) {
-                                setState(() => _entries.removeAt(i));
-                                _sync();
-                              },
-                              child: Container(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: Colors.orangeAccent
-                                      .withValues(alpha: 0.04),
-                                  border: Border.all(
-                                      color: Colors.orangeAccent
-                                          .withValues(alpha: 0.12)),
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text('🙏', style: TextStyle(fontSize: 48)),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Start your gratitude streak~',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.38),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : FadeTransition(
+                    opacity: _fadeCtrl,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      itemCount: _entries.length,
+                      itemBuilder: (ctx, i) {
+                        final e = _entries[i];
+                        return Dismissible(
+                          key: ValueKey(e['time']),
+                          direction: DismissDirection.endToStart,
+                          background: Container(
+                            alignment: Alignment.centerRight,
+                            padding: const EdgeInsets.only(right: 16),
+                            margin: const EdgeInsets.only(bottom: 8),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: Colors.redAccent.withValues(alpha: 0.12),
+                            ),
+                            child: const Icon(
+                              Icons.delete_outline_rounded,
+                              color: Colors.redAccent,
+                            ),
+                          ),
+                          onDismissed: (_) {
+                            setState(() => _entries.removeAt(i));
+                            _sync();
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: Colors.orangeAccent.withValues(
+                                alpha: 0.04,
+                              ),
+                              border: Border.all(
+                                color: Colors.orangeAccent.withValues(
+                                  alpha: 0.12,
                                 ),
-                                child: Row(
+                              ),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  '🙏',
+                                  style: TextStyle(fontSize: 18),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      const Text('🙏',
-                                          style: TextStyle(fontSize: 18)),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                          child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                            Text(e['text']?.toString() ?? '',
-                                                style: GoogleFonts.outfit(
-                                                    color: Colors.white,
-                                                    fontSize: 13,
-                                                    height: 1.5)),
-                                            const SizedBox(height: 4),
-                                            Text(_date(e['time'] as int),
-                                                style: GoogleFonts.outfit(
-                                                    color: Colors.white.withValues(alpha: 0.24),
-                                                    fontSize: 10)),
-                                          ])),
-                                    ]),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-        ),
-      ]),
+                                      Text(
+                                        e['text']?.toString() ?? '',
+                                        style: GoogleFonts.outfit(
+                                          color: Colors.white,
+                                          fontSize: 13,
+                                          height: 1.5,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        _date(e['time'] as int),
+                                        style: GoogleFonts.outfit(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.24,
+                                          ),
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -476,8 +551,9 @@ AppDB.instance.recordUsage('gratitude_journal'));
     final now = DateTime.now();
     for (int i = 0; i < _entries.length - 1; i++) {
       final d = DateTime.fromMillisecondsSinceEpoch(_entries[i]['time'] as int);
-      final prev =
-          DateTime.fromMillisecondsSinceEpoch(_entries[i + 1]['time'] as int);
+      final prev = DateTime.fromMillisecondsSinceEpoch(
+        _entries[i + 1]['time'] as int,
+      );
       if (now.difference(d).inDays > 1 && i == 0) return 0;
       if (d.difference(prev).inDays <= 1) {
         streak++;
@@ -488,6 +564,3 @@ AppDB.instance.recordUsage('gratitude_journal'));
     return streak;
   }
 }
-
-
-

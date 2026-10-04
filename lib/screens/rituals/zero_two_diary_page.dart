@@ -34,22 +34,19 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('zero_two_diary'));
+    unawaited(AppDB.instance.recordUsage('zero_two_diary'));
     _load();
   }
 
   Future<void> _load() async {
-    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+    final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       // Fallback: load from local storage instead of requiring Firebase login
       await _loadLocal();
       return;
     }
     try {
-      final snap = await // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
+      final snap = await FirebaseFirestore.instance
           .collection('zt_diary')
           .doc(user.uid)
           .collection('entries')
@@ -59,16 +56,22 @@ FirebaseFirestore.instance
       if (mounted) {
         setState(() {
           _entries = snap.docs
-              .map((d) => _DiaryEntry(
-                    date: d['date']?.toString() ?? '',
-                    content: d['content']?.toString() ?? '',
-                  ))
+              .map(
+                (d) => _DiaryEntry(
+                  date: d['date']?.toString() ?? '',
+                  content: d['content']?.toString() ?? '',
+                ),
+              )
               .toList();
         });
       }
     } catch (e, st) {
       AppLogger.error('Auto', 'Error in zero_two_diary_page.dart', e, st);
-      if (kDebugMode) AppLogger.debug('Auto', '[ZTDiary] Firebase load failed, trying local: $e');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[ZTDiary] Firebase load failed, trying local: $e',
+        );
       await _loadLocal();
     }
     if (mounted) setState(() => _loading = false);
@@ -94,7 +97,8 @@ FirebaseFirestore.instance
       }
     } catch (e, st) {
       AppLogger.error('Auto', 'Error in zero_two_diary_page.dart', e, st);
-      if (kDebugMode) AppLogger.debug('Auto', '[ZTDiary] _loadLocal failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[ZTDiary] _loadLocal failed: $e');
       if (mounted) setState(() => _loading = false);
     }
     await _generateTodayIfNeeded();
@@ -139,25 +143,31 @@ FirebaseFirestore.instance
       }
 
       // Save to Firebase if signed in
-      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
         try {
-          await // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
+          await FirebaseFirestore.instance
               .collection('zt_diary')
               .doc(user.uid)
               .collection('entries')
               .doc(todayStr)
               .set({
-            'date': todayStr,
-            'content': reply,
-            'createdAt': FieldValue.serverTimestamp()
-          });
+                'date': todayStr,
+                'content': reply,
+                'createdAt': FieldValue.serverTimestamp(),
+              });
         } catch (fbErr, st) {
-      AppLogger.error('Auto', 'Error in zero_two_diary_page.dart', fbErr, st);
+          AppLogger.error(
+            'Auto',
+            'Error in zero_two_diary_page.dart',
+            fbErr,
+            st,
+          );
           if (kDebugMode)
-            AppLogger.debug('Auto', 'Firebase diary save failed (permission/network): $fbErr');
+            AppLogger.debug(
+              'Auto',
+              'Firebase diary save failed (permission/network): $fbErr',
+            );
           // We ignore this and let it save locally
         }
       }
@@ -171,7 +181,7 @@ FirebaseFirestore.instance
           _generating = false;
         });
       }
-AffectionService.instance.addPoints(3);
+      AffectionService.instance.addPoints(3);
     } catch (e, st) {
       AppLogger.error('Auto', 'Error in zero_two_diary_page.dart', e, st);
       if (kDebugMode) AppLogger.debug('Auto', 'ZT Diary generation failed: $e');
@@ -213,25 +223,31 @@ AffectionService.instance.addPoints(3);
       }
 
       // Save to Firebase if signed in
-      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
         try {
-          await // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
+          await FirebaseFirestore.instance
               .collection('zt_diary')
               .doc(user.uid)
               .collection('entries')
               .doc(todayStr)
               .set({
-            'date': todayStr,
-            'content': reply,
-            'createdAt': FieldValue.serverTimestamp()
-          });
+                'date': todayStr,
+                'content': reply,
+                'createdAt': FieldValue.serverTimestamp(),
+              });
         } catch (fbErr, st) {
-      AppLogger.error('Auto', 'Error in zero_two_diary_page.dart', fbErr, st);
+          AppLogger.error(
+            'Auto',
+            'Error in zero_two_diary_page.dart',
+            fbErr,
+            st,
+          );
           if (kDebugMode)
-            AppLogger.debug('Auto', 'Firebase manual diary save failed: $fbErr');
+            AppLogger.debug(
+              'Auto',
+              'Firebase manual diary save failed: $fbErr',
+            );
           // Ignore and save locally
         }
       }
@@ -250,30 +266,33 @@ FirebaseFirestore.instance
       AppLogger.error('Auto', 'Error in zero_two_diary_page.dart', e, st);
       if (mounted) setState(() => _generating = false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          // TODO(i18n): Extract hardcoded string
-          content: Text('Could not generate — check your connection 💭',
-              style: GoogleFonts.outfit()),
-          backgroundColor: Colors.redAccent.withValues(alpha: 0.8),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Could not generate — check your connection 💭',
+              style: GoogleFonts.outfit(),
+            ),
+            backgroundColor: Colors.redAccent.withValues(alpha: 0.8),
+          ),
+        );
       }
     }
   }
 
   String _monthName(int m) => [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec'
-      ][m - 1];
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ][m - 1];
 
   String _formatDate(String d) {
     final parts = d.split('-');
@@ -290,15 +309,20 @@ FirebaseFirestore.instance
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        // TODO(i18n): Extract hardcoded string
-        title: Text('ZERO TWO\'S DIARY',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2)),
+        title: Text(
+          'ZERO TWO\'S DIARY',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.2,
+          ),
+        ),
         centerTitle: true,
         actions: [
           IconButton(
@@ -312,25 +336,23 @@ FirebaseFirestore.instance
         opacity: 0.08,
         tint: const Color(0xFF0A0814),
         child: _loading
-            ? Center(
-                child: CircularProgressIndicator(color: tokens.glowColor))
+            ? Center(child: CircularProgressIndicator(color: tokens.glowColor))
             : _error != null
-                ? _buildErrorState()
-                : _entries.isEmpty && !_generating
-                    ? _buildEmptyState()
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                        itemCount:
-                            _generating ? _entries.length + 1 : _entries.length,
-                        itemBuilder: (ctx, i) {
-                          if (_generating && i == 0) {
-                            return _buildGeneratingCard();
-                          }
-                          final entry = _entries[_generating ? i - 1 : i];
-                          final isToday = i == (_generating ? 1 : 0);
-                          return _buildEntryCard(entry, isToday);
-                        },
-                      ),
+            ? _buildErrorState()
+            : _entries.isEmpty && !_generating
+            ? _buildEmptyState()
+            : ListView.builder(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                itemCount: _generating ? _entries.length + 1 : _entries.length,
+                itemBuilder: (ctx, i) {
+                  if (_generating && i == 0) {
+                    return _buildGeneratingCard();
+                  }
+                  final entry = _entries[_generating ? i - 1 : i];
+                  final isToday = i == (_generating ? 1 : 0);
+                  return _buildEntryCard(entry, isToday);
+                },
+              ),
       ),
     );
   }
@@ -338,52 +360,74 @@ FirebaseFirestore.instance
   Widget _buildEmptyState() {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Center(
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        // TODO(i18n): Extract hardcoded string
-        const Text('📓', style: TextStyle(fontSize: 64)),
-        const SizedBox(height: 16),
-        // TODO(i18n): Extract hardcoded string
-        Text('No diary entries yet~',
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text('📓', style: TextStyle(fontSize: 64)),
+          const SizedBox(height: 16),
+          Text(
+            'No diary entries yet~',
             style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
-        // TODO(i18n): Extract hardcoded string
-        Text('Zero Two is writing her first entry…',
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
-        const SizedBox(height: 24),
-        if (_generating)
-          CircularProgressIndicator(color: tokens.glowColor)
-        else
-          ElevatedButton.icon(
-            onPressed: _manualGenerate,
-            icon: const Icon(Icons.edit_outlined, color: Colors.white),
-            // TODO(i18n): Extract hardcoded string
-            label: Text('Write Today\'s Entry',
-                style: GoogleFonts.outfit(
-                    color: Colors.white, fontWeight: FontWeight.bold)),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: tokens.glowColor,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
             ),
           ),
-      ]),
+          const SizedBox(height: 8),
+          Text(
+            'Zero Two is writing her first entry…',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 24),
+          if (_generating)
+            CircularProgressIndicator(color: tokens.glowColor)
+          else
+            ElevatedButton.icon(
+              onPressed: _manualGenerate,
+              icon: const Icon(Icons.edit_outlined, color: Colors.white),
+              label: Text(
+                'Write Today\'s Entry',
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: tokens.glowColor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 14,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
   Widget _buildErrorState() {
     return Center(
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        // TODO(i18n): Extract hardcoded string
-        const Text('💕', style: TextStyle(fontSize: 48)),
-        const SizedBox(height: 12),
-        Text(_error!,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text('💕', style: TextStyle(fontSize: 48)),
+          const SizedBox(height: 12),
+          Text(
+            _error!,
             textAlign: TextAlign.center,
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
-      ]),
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.7),
+              fontSize: 14,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -397,19 +441,24 @@ FirebaseFirestore.instance
         color: tokens.glowColor.withValues(alpha: 0.07),
         border: Border.all(color: tokens.glowColor.withValues(alpha: 0.3)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        // TODO(i18n): Extract hardcoded string
-        Text('Zero Two is writing today\'s entry… 🌸',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Zero Two is writing today\'s entry… 🌸',
             style: GoogleFonts.outfit(
-                color: tokens.glowColor,
-                fontSize: 13,
-                fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
-        LinearProgressIndicator(
-          backgroundColor: Colors.white12,
-          valueColor: AlwaysStoppedAnimation(tokens.glowColor),
-        ),
-      ]),
+              color: tokens.glowColor,
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          LinearProgressIndicator(
+            backgroundColor: Colors.white12,
+            valueColor: AlwaysStoppedAnimation(tokens.glowColor),
+          ),
+        ],
+      ),
     );
   }
 
@@ -424,50 +473,73 @@ FirebaseFirestore.instance
             ? const LinearGradient(
                 colors: [Color(0xFF2D0B3E), Color(0xFF0A1A2E)],
                 begin: Alignment.topLeft,
-                end: Alignment.bottomRight)
+                end: Alignment.bottomRight,
+              )
             : null,
-        color: isToday ? Colors.transparent : Colors.white.withValues(alpha: 0.04),
+        color: isToday
+            ? Colors.transparent
+            : Colors.white.withValues(alpha: 0.04),
         border: Border.all(
-            color: isToday
-                ? tokens.glowColor.withValues(alpha: 0.4)
-                : Colors.white.withValues(alpha: 0.07)),
+          color: isToday
+              ? tokens.glowColor.withValues(alpha: 0.4)
+              : Colors.white.withValues(alpha: 0.07),
+        ),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          // TODO(i18n): Extract hardcoded string
-          Text(isToday ? '🌸 Today' : '📅',
-              style: const TextStyle(fontSize: 16)),
-          const SizedBox(width: 8),
-          Text(_formatDate(entry.date),
-              style: GoogleFonts.outfit(
-                  color: isToday ? tokens.glowColor : Colors.white.withValues(alpha: 0.54),
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold)),
-          if (isToday) ...[
-            const Spacer(),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: tokens.glowColor.withValues(alpha: 0.2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                isToday ? '🌸 Today' : '📅',
+                style: const TextStyle(fontSize: 16),
               ),
-              // TODO(i18n): Extract hardcoded string
-              child: Text('NEW',
-                  style: GoogleFonts.outfit(
+              const SizedBox(width: 8),
+              Text(
+                _formatDate(entry.date),
+                style: GoogleFonts.outfit(
+                  color: isToday
+                      ? tokens.glowColor
+                      : Colors.white.withValues(alpha: 0.54),
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              if (isToday) ...[
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: tokens.glowColor.withValues(alpha: 0.2),
+                  ),
+                  child: Text(
+                    'NEW',
+                    style: GoogleFonts.outfit(
                       color: tokens.glowColor,
                       fontSize: 10,
-                      fontWeight: FontWeight.w800)),
-            ),
-          ],
-        ]),
-        const SizedBox(height: 12),
-        Text(entry.content,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            entry.content,
             style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontSize: 14,
-                height: 1.7,
-                fontStyle: FontStyle.italic)),
-      ]),
+              color: Colors.white,
+              fontSize: 14,
+              height: 1.7,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

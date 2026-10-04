@@ -4,7 +4,6 @@ import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-
 /// User profile data stored in Firestore and cached locally.
 /// Populated on first login via ProfileSetupPage, editable via ProfilePage.
 class UserProfileService {
@@ -30,11 +29,13 @@ class UserProfileService {
     if (_dob == null) return 0;
     final now = DateTime.now();
     int age = now.year - _dob!.year;
-    if (now.month < _dob!.month || (now.month == _dob!.month && now.day < _dob!.day)) {
+    if (now.month < _dob!.month ||
+        (now.month == _dob!.month && now.day < _dob!.day)) {
       age--;
     }
     return age;
   }
+
   String get location => _location;
   String get email => _email;
   String get bio => _bio;
@@ -51,8 +52,7 @@ class UserProfileService {
     await _loadLocal();
 
     try {
-      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
       if (user == null) return;
 
       // Try Firestore — if it has data, overwrite local and re-cache
@@ -92,7 +92,7 @@ FirebaseAuth.instance.currentUser;
   Future<void> save() async {
     await _saveLocal(); // Always save locally immediately
     _isDirty = true;
-    
+
     _syncTimer?.cancel();
     _syncTimer = Timer(const Duration(seconds: 5), () => _syncToFirestore());
   }
@@ -100,8 +100,7 @@ FirebaseAuth.instance.currentUser;
   Future<void> _syncToFirestore() async {
     if (!_isDirty) return;
     try {
-      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
         await FirebaseFirestore.instance
             .collection('users')
@@ -109,15 +108,15 @@ FirebaseAuth.instance.currentUser;
             .collection('profile')
             .doc('info')
             .set({
-          'name': _name,
-          'gender': _gender,
-          'dob': _dob?.toIso8601String() ?? '',
-          'location': _location,
-          'email': _email,
-          'bio': _bio,
-          'avatarUrl': _avatarUrl,
-          'updatedAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+              'name': _name,
+              'gender': _gender,
+              'dob': _dob?.toIso8601String() ?? '',
+              'location': _location,
+              'email': _email,
+              'bio': _bio,
+              'avatarUrl': _avatarUrl,
+              'updatedAt': FieldValue.serverTimestamp(),
+            }, SetOptions(merge: true));
       }
       _isDirty = false;
     } catch (e, st) {
@@ -180,8 +179,7 @@ FirebaseAuth.instance.currentUser;
     }
     // Check Firestore with a SHORT timeout — if it hangs, assume existing user
     try {
-      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
         var docExists = false;
         Map<String, dynamic>? docData;
@@ -243,8 +241,20 @@ FirebaseAuth.instance.currentUser;
   }
 
   String _monthName(int month) {
-    const months = ['January','February','March','April','May','June',
-      'July','August','September','October','November','December'];
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
     return months[month - 1];
   }
 }

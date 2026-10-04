@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 
-
 /// 🎉 Social Event Planner Service
 ///
 /// Coordinate gatherings, remember preferences of friends/family.
@@ -24,7 +23,10 @@ class SocialEventPlannerService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      AppLogger.debug('Auto', '[SocialEventPlanner] Initialized with $_totalEvents events');
+      AppLogger.debug(
+        'Auto',
+        '[SocialEventPlanner] Initialized with $_totalEvents events',
+      );
   }
 
   Future<SocialEvent> createEvent({
@@ -57,21 +59,24 @@ class SocialEventPlannerService {
     // Add attendees as contacts if not already present
     for (final attendeeId in attendees) {
       if (!_contacts.any((c) => c.id == attendeeId)) {
-        _contacts.add(Contact(
-          id: attendeeId,
-          name: attendeeId,
-          relationship: Relationship.friend,
-          interests: [],
-          dietaryRestrictions: [],
-          accessibilityNeeds: [],
-          addedAt: DateTime.now(),
-        ));
+        _contacts.add(
+          Contact(
+            id: attendeeId,
+            name: attendeeId,
+            relationship: Relationship.friend,
+            interests: [],
+            dietaryRestrictions: [],
+            accessibilityNeeds: [],
+            addedAt: DateTime.now(),
+          ),
+        );
       }
     }
 
     await _saveData();
 
-    if (kDebugMode) AppLogger.debug('Auto', '[SocialEventPlanner] Created event: $title');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[SocialEventPlanner] Created event: $title');
     return event;
   }
 
@@ -229,7 +234,8 @@ class SocialEventPlannerService {
 
     await _saveData();
 
-    if (kDebugMode) AppLogger.debug('Auto', '[SocialEventPlanner] Added contact: $name');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[SocialEventPlanner] Added contact: $name');
     return contact;
   }
 
@@ -360,16 +366,18 @@ class SocialEventPlannerService {
     // Dietary restrictions
     final dietaryNeeds = <String>[];
     for (final attendeeId in event.attendees) {
-      final contact = _contacts.firstWhere((c) => c.id == attendeeId,
-          orElse: () => Contact(
-                id: attendeeId,
-                name: attendeeId,
-                relationship: Relationship.friend,
-                interests: [],
-                dietaryRestrictions: [],
-                accessibilityNeeds: [],
-                addedAt: DateTime.now(),
-              ));
+      final contact = _contacts.firstWhere(
+        (c) => c.id == attendeeId,
+        orElse: () => Contact(
+          id: attendeeId,
+          name: attendeeId,
+          relationship: Relationship.friend,
+          interests: [],
+          dietaryRestrictions: [],
+          accessibilityNeeds: [],
+          addedAt: DateTime.now(),
+        ),
+      );
       dietaryNeeds.addAll(contact.dietaryRestrictions);
     }
 
@@ -390,10 +398,12 @@ class SocialEventPlannerService {
     }
 
     final upcoming = getUpcomingEvents(days: 30);
-    final completed =
-        _events.where((e) => e.status == EventStatus.completed).length;
-    final planned =
-        _events.where((e) => e.status == EventStatus.planned).length;
+    final completed = _events
+        .where((e) => e.status == EventStatus.completed)
+        .length;
+    final planned = _events
+        .where((e) => e.status == EventStatus.planned)
+        .length;
 
     final totalBudget = _events.fold<double>(0, (sum, e) => sum + e.budget);
     final avgBudget = _events.isNotEmpty ? totalBudget / _events.length : 0;
@@ -432,7 +442,8 @@ class SocialEventPlannerService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SocialEventPlanner] Save error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[SocialEventPlanner] Save error: $e');
     }
   }
 
@@ -445,18 +456,25 @@ class SocialEventPlannerService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _events.clear();
-        _events.addAll((data['events'] as List<dynamic>)
-            .map((e) => SocialEvent.fromJson(e as Map<String, dynamic>)));
+        _events.addAll(
+          (data['events'] as List<dynamic>).map(
+            (e) => SocialEvent.fromJson(e as Map<String, dynamic>),
+          ),
+        );
 
         _contacts.clear();
-        _contacts.addAll((data['contacts'] as List<dynamic>)
-            .map((c) => Contact.fromJson(c as Map<String, dynamic>)));
+        _contacts.addAll(
+          (data['contacts'] as List<dynamic>).map(
+            (c) => Contact.fromJson(c as Map<String, dynamic>),
+          ),
+        );
 
         _preferences.clear();
         if (data['preferences'] != null) {
           (data['preferences'] as Map<String, dynamic>).forEach((k, v) {
-            _preferences[k] =
-                ContactPreferences.fromJson(v as Map<String, dynamic>);
+            _preferences[k] = ContactPreferences.fromJson(
+              v as Map<String, dynamic>,
+            );
           });
         }
 
@@ -464,7 +482,8 @@ class SocialEventPlannerService {
         _eventsAttended = data['eventsAttended'] as int;
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SocialEventPlanner] Load error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[SocialEventPlanner] Load error: $e');
     }
   }
 }
@@ -521,40 +540,40 @@ class SocialEvent {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'date': date.toIso8601String(),
-        'type': type.name,
-        'attendees': attendees,
-        'location': location,
-        'budget': budget,
-        'status': status.name,
-        'checklist': checklist,
-        'notes': notes,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'date': date.toIso8601String(),
+    'type': type.name,
+    'attendees': attendees,
+    'location': location,
+    'budget': budget,
+    'status': status.name,
+    'checklist': checklist,
+    'notes': notes,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory SocialEvent.fromJson(Map<String, dynamic> json) => SocialEvent(
-        id: json['id'],
-        title: json['title'],
-        description: json['description'],
-        date: DateTime.parse(json['date']),
-        type: EventType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => EventType.gathering,
-        ),
-        attendees: List<String>.from(json['attendees'] ?? []),
-        location: json['location'],
-        budget: (json['budget'] as num).toDouble(),
-        status: EventStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => EventStatus.planned,
-        ),
-        checklist: List<String>.from(json['checklist'] ?? []),
-        notes: json['notes'] ?? '',
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    description: json['description'],
+    date: DateTime.parse(json['date']),
+    type: EventType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => EventType.gathering,
+    ),
+    attendees: List<String>.from(json['attendees'] ?? []),
+    location: json['location'],
+    budget: (json['budget'] as num).toDouble(),
+    status: EventStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => EventStatus.planned,
+    ),
+    checklist: List<String>.from(json['checklist'] ?? []),
+    notes: json['notes'] ?? '',
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class Contact {
@@ -579,30 +598,29 @@ class Contact {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'relationship': relationship.name,
-        'interests': interests,
-        'dietaryRestrictions': dietaryRestrictions,
-        'accessibilityNeeds': accessibilityNeeds,
-        'notes': notes,
-        'addedAt': addedAt.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'relationship': relationship.name,
+    'interests': interests,
+    'dietaryRestrictions': dietaryRestrictions,
+    'accessibilityNeeds': accessibilityNeeds,
+    'notes': notes,
+    'addedAt': addedAt.toIso8601String(),
+  };
 
   factory Contact.fromJson(Map<String, dynamic> json) => Contact(
-        id: json['id'],
-        name: json['name'],
-        relationship: Relationship.values.firstWhere(
-          (e) => e.name == json['relationship'],
-          orElse: () => Relationship.friend,
-        ),
-        interests: List<String>.from(json['interests'] ?? []),
-        dietaryRestrictions:
-            List<String>.from(json['dietaryRestrictions'] ?? []),
-        accessibilityNeeds: List<String>.from(json['accessibilityNeeds'] ?? []),
-        notes: json['notes'],
-        addedAt: DateTime.parse(json['addedAt']),
-      );
+    id: json['id'],
+    name: json['name'],
+    relationship: Relationship.values.firstWhere(
+      (e) => e.name == json['relationship'],
+      orElse: () => Relationship.friend,
+    ),
+    interests: List<String>.from(json['interests'] ?? []),
+    dietaryRestrictions: List<String>.from(json['dietaryRestrictions'] ?? []),
+    accessibilityNeeds: List<String>.from(json['accessibilityNeeds'] ?? []),
+    notes: json['notes'],
+    addedAt: DateTime.parse(json['addedAt']),
+  );
 }
 
 class ContactPreferences {
@@ -621,19 +639,20 @@ class ContactPreferences {
   });
 
   Map<String, dynamic> toJson() => {
-        'favoriteFoods': favoriteFoods,
-        'dislikes': dislikes,
-        'preferredActivities': preferredActivities,
-        'communicationStyle': communicationStyle.name,
-        'lastEventAttended': lastEventAttended?.toIso8601String(),
-      };
+    'favoriteFoods': favoriteFoods,
+    'dislikes': dislikes,
+    'preferredActivities': preferredActivities,
+    'communicationStyle': communicationStyle.name,
+    'lastEventAttended': lastEventAttended?.toIso8601String(),
+  };
 
   factory ContactPreferences.fromJson(Map<String, dynamic> json) =>
       ContactPreferences(
         favoriteFoods: List<String>.from(json['favoriteFoods'] ?? []),
         dislikes: List<String>.from(json['dislikes'] ?? []),
-        preferredActivities:
-            List<String>.from(json['preferredActivities'] ?? []),
+        preferredActivities: List<String>.from(
+          json['preferredActivities'] ?? [],
+        ),
         communicationStyle: CommunicationStyle.values.firstWhere(
           (e) => e.name == json['communicationStyle'],
           orElse: () => CommunicationStyle.casual,

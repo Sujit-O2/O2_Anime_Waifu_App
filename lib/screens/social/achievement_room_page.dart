@@ -250,8 +250,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('achievement_room'));
+    unawaited(AppDB.instance.recordUsage('achievement_room'));
     _shimmerController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
@@ -270,13 +269,20 @@ AppDB.instance.recordUsage('achievement_room'));
     if (!mounted) return;
 
     // FIX: `msg_count` was always 0 because `flutter.total_message_count` is never written `lib/screens/utilities/star_map_page.dart:351`
-    int msgCount = prefs.getInt('flutter.total_message_count') ?? prefs.getInt('total_message_count') ?? 0;
+    int msgCount =
+        prefs.getInt('flutter.total_message_count') ??
+        prefs.getInt('total_message_count') ??
+        0;
     try {
-      final hist = await FirestoreService().loadChatHistory().timeout(const Duration(seconds: 2));
+      final hist = await FirestoreService().loadChatHistory().timeout(
+        const Duration(seconds: 2),
+      );
       if (hist.isNotEmpty) msgCount = hist.length;
       await prefs.setInt('total_message_count', msgCount);
       await prefs.setInt('flutter.total_message_count', msgCount);
-    } catch (e, st) { AppLogger.warn('AchievementRoom', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AchievementRoom', 'Caught: $e', e, st);
+    }
     // Fallback: _countMoodLogs was scanning wrong keys `mood_log_` while real store is `mood_entries` JSON `lib/screens/wellness/mood_tracker_page.dart:127`
     int moodLogs = 0;
     try {
@@ -289,38 +295,68 @@ AppDB.instance.recordUsage('achievement_room'));
         if (moodLogs == 0) {
           // Also try Firestore `mood/{uid}` `lib/services/database_storage/firestore_service.dart:588`
           try {
-            final entries = await FirestoreService().loadMoodEntries().timeout(const Duration(seconds: 1));
+            final entries = await FirestoreService().loadMoodEntries().timeout(
+              const Duration(seconds: 1),
+            );
             moodLogs = entries.length;
-          } catch (e, st) { AppLogger.warn('AchievementRoom', 'Caught: $e', e, st); }
+          } catch (e, st) {
+            AppLogger.warn('AchievementRoom', 'Caught: $e', e, st);
+          }
         }
       }
-    } catch (e, st) { AppLogger.warn('AchievementRoom', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AchievementRoom', 'Caught: $e', e, st);
+    }
     // Challenges: try AppDB daily quests + fallback key scan
     int challengesDone = 0;
     try {
-      final allStats = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.allFeatureStats();
-      final entry = allStats.firstWhere((e) => e['featureId'] == 'daily_challenge', orElse: () => <String, dynamic>{});
-      final raw = entry['totalPlayed'] ?? (entry['extraJson'] as Map?)?['totalPlayed'];
-      challengesDone = raw is int ? raw : int.tryParse(raw?.toString() ?? '') ?? 0;
+      final allStats = await AppDB.instance.allFeatureStats();
+      final entry = allStats.firstWhere(
+        (e) => e['featureId'] == 'daily_challenge',
+        orElse: () => <String, dynamic>{},
+      );
+      final raw =
+          entry['totalPlayed'] ?? (entry['extraJson'] as Map?)?['totalPlayed'];
+      challengesDone = raw is int
+          ? raw
+          : int.tryParse(raw?.toString() ?? '') ?? 0;
       if (challengesDone == 0) challengesDone = _countChallenges(prefs);
     } catch (e, st) {
-      AppLogger.error('Error in lib/screens/social/achievement_room_page.dart', error: e, stackTrace: st);challengesDone = _countChallenges(prefs);
+      AppLogger.error(
+        'Error in lib/screens/social/achievement_room_page.dart',
+        '',
+        e,
+        st,
+      );
+      challengesDone = _countChallenges(prefs);
     }
 
     if (!mounted) return;
     setState(() {
       _stats = <String, int>{
         'msg_count': msgCount,
-        'affection': prefs.getInt('flutter.affection_points') ??
+        'affection':
+            prefs.getInt('flutter.affection_points') ??
             prefs.getInt('affection_points') ??
             (AffectionService.instance.points.round()),
-        'heart_reactions': prefs.getInt('heart_reactions_given') ?? prefs.getInt('heart_reactions') ?? 0,
-        'songs_played': prefs.getInt('songs_played_count') ?? prefs.getInt('songs_played') ?? 0,
+        'heart_reactions':
+            prefs.getInt('heart_reactions_given') ??
+            prefs.getInt('heart_reactions') ??
+            0,
+        'songs_played':
+            prefs.getInt('songs_played_count') ??
+            prefs.getInt('songs_played') ??
+            0,
         'mood_logs': moodLogs,
         'challenges_done': challengesDone,
-        'tarot_draws': prefs.getInt('tarot_draws') ?? prefs.getInt('tarot_draw_count') ?? 0,
-        'night_chats': prefs.getInt('night_chats') ?? prefs.getInt('chat_past_midnight') ?? 0,
+        'tarot_draws':
+            prefs.getInt('tarot_draws') ??
+            prefs.getInt('tarot_draw_count') ??
+            0,
+        'night_chats':
+            prefs.getInt('night_chats') ??
+            prefs.getInt('chat_past_midnight') ??
+            0,
       };
       _loading = false;
     });
@@ -341,7 +377,8 @@ AppDB.instance.allFeatureStats();
   int _countChallenges(SharedPreferences prefs) {
     int count = 0;
     for (final key in prefs.getKeys()) {
-      if ((key.startsWith('challenge_') && key.endsWith('_done')) || key.startsWith('daily_challenge')) {
+      if ((key.startsWith('challenge_') && key.endsWith('_done')) ||
+          key.startsWith('daily_challenge')) {
         count++;
       }
     }
@@ -372,7 +409,7 @@ AppDB.instance.allFeatureStats();
       'Affection',
       'Music',
       'Mood',
-      'Special'
+      'Special',
     ];
     final completion = (_completionValue * 100).round();
 
@@ -408,7 +445,6 @@ AppDB.instance.allFeatureStats();
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    // TODO(i18n): wrap with AppLocalizations
                                     Text(
                                       'ACHIEVEMENT ROOM',
                                       style: GoogleFonts.outfit(
@@ -418,11 +454,12 @@ AppDB.instance.allFeatureStats();
                                         letterSpacing: 1.4,
                                       ),
                                     ),
-                                    // TODO(i18n): wrap with AppLocalizations
                                     Text(
                                       'Milestones, rarity, and progression',
                                       style: GoogleFonts.outfit(
-                                        color: Colors.white.withValues(alpha: 0.60),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.60,
+                                        ),
                                         fontSize: 11,
                                       ),
                                     ),
@@ -446,11 +483,12 @@ AppDB.instance.allFeatureStats();
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      // TODO(i18n): wrap with AppLocalizations
                                       Text(
                                         'Vault progress',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.7),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.7,
+                                          ),
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -465,11 +503,12 @@ AppDB.instance.allFeatureStats();
                                         ),
                                       ),
                                       const SizedBox(height: 8),
-                                      // TODO(i18n): wrap with AppLocalizations
                                       Text(
                                         'Total XP: $_totalXp and $completion% completion across every tracked category.',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.60),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.60,
+                                          ),
                                           fontSize: 12,
                                           height: 1.35,
                                         ),
@@ -498,11 +537,12 @@ AppDB.instance.allFeatureStats();
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),
-                                      // TODO(i18n): wrap with AppLocalizations
                                       Text(
                                         'Complete',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.54),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.54,
+                                          ),
                                           fontSize: 11,
                                         ),
                                       ),
@@ -517,7 +557,6 @@ AppDB.instance.allFeatureStats();
                       const SliverToBoxAdapter(
                         child: Padding(
                           padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-
                         ),
                       ),
                       SliverToBoxAdapter(
@@ -533,8 +572,8 @@ AppDB.instance.allFeatureStats();
                                   color: V2Theme.primaryColor,
                                 ),
                               ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                              const SizedBox(width: 8),
+                              Expanded(
                                 child: StatCard(
                                   title: 'Locked',
                                   value: '${_achievements.length - _unlocked}',
@@ -559,8 +598,8 @@ AppDB.instance.allFeatureStats();
                                   color: Colors.amberAccent,
                                 ),
                               ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                              const SizedBox(width: 8),
+                              Expanded(
                                 child: StatCard(
                                   title: 'Categories',
                                   value: '${categories.length}',
@@ -582,8 +621,9 @@ AppDB.instance.allFeatureStats();
                                   width: 34,
                                   height: 34,
                                   decoration: BoxDecoration(
-                                    color: _catColor(category)
-                                        .withValues(alpha: 0.18),
+                                    color: _catColor(
+                                      category,
+                                    ).withValues(alpha: 0.18),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Icon(
@@ -619,10 +659,12 @@ AppDB.instance.allFeatureStats();
                             delegate: SliverChildListDelegate(
                               _achievements
                                   .where((a) => a.category == category)
-                                  .map((a) => AnimatedEntry(
-                                        index: _achievements.indexOf(a),
-                                        child: _buildAchCard(a),
-                                      ))
+                                  .map(
+                                    (a) => AnimatedEntry(
+                                      index: _achievements.indexOf(a),
+                                      child: _buildAchCard(a),
+                                    ),
+                                  )
                                   .toList(),
                             ),
                           ),
@@ -701,7 +743,9 @@ AppDB.instance.allFeatureStats();
                             child: Text(
                               achievement.title,
                               style: GoogleFonts.outfit(
-                                color: unlocked ? Colors.white : Colors.white.withValues(alpha: 0.54),
+                                color: unlocked
+                                    ? Colors.white
+                                    : Colors.white.withValues(alpha: 0.54),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -728,7 +772,9 @@ AppDB.instance.allFeatureStats();
                           value: progress,
                           backgroundColor: Colors.white10,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            unlocked ? rarityColor : Colors.white.withValues(alpha: 0.38),
+                            unlocked
+                                ? rarityColor
+                                : Colors.white.withValues(alpha: 0.38),
                           ),
                           minHeight: 6,
                         ),
@@ -739,7 +785,9 @@ AppDB.instance.allFeatureStats();
                             ? 'Completed'
                             : '$current / ${achievement.goal}',
                         style: GoogleFonts.outfit(
-                          color: unlocked ? rarityColor : Colors.white.withValues(alpha: 0.38),
+                          color: unlocked
+                              ? rarityColor
+                              : Colors.white.withValues(alpha: 0.38),
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                         ),
@@ -753,12 +801,13 @@ AppDB.instance.allFeatureStats();
                     Text(
                       '+${achievement.xp}',
                       style: GoogleFonts.outfit(
-                        color: unlocked ? rarityColor : Colors.white.withValues(alpha: 0.24),
+                        color: unlocked
+                            ? rarityColor
+                            : Colors.white.withValues(alpha: 0.24),
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    // TODO(i18n): wrap with AppLocalizations
                     Text(
                       'XP',
                       style: GoogleFonts.outfit(
@@ -882,6 +931,3 @@ class _Ach {
   final String stat;
   final int goal;
 }
-
-
-

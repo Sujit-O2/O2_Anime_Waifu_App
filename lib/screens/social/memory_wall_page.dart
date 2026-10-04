@@ -12,7 +12,6 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/widgets/optimized_image.dart';
 
-
 class MemoryWallPage extends StatefulWidget {
   const MemoryWallPage({super.key});
 
@@ -46,8 +45,7 @@ class _MemoryWallPageState extends State<MemoryWallPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('memory_wall'));
+    unawaited(AppDB.instance.recordUsage('memory_wall'));
     _fadeCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
@@ -95,7 +93,8 @@ AppDB.instance.recordUsage('memory_wall'));
     for (var i = 0; i < paths.length; i++) {
       final path = paths[i];
       if (await File(path).exists()) {
-        final rawCaption = prefs.getString('image_caption_$i') ??
+        final rawCaption =
+            prefs.getString('image_caption_$i') ??
             _captions[i % _captions.length];
         memories.add(
           _MemoryItem(
@@ -153,23 +152,24 @@ AppDB.instance.recordUsage('memory_wall'));
 
     setState(() => _isLoadingAI = true);
     try {
-      final memoriesText =
-          _memories.map((memory) => memory.caption).take(5).join('; ');
+      final memoriesText = _memories
+          .map((memory) => memory.caption)
+          .take(5)
+          .join('; ');
       final prompt =
           'You are Zero Two, a playful AI waifu. Analyze these memory captions: '
           '$memoriesText. Give one short warm observation under 45 words.';
-      final response =
-          await ApiService().sendConversation(<Map<String, String>>[
-        <String, String>{
-          'role': 'user',
-          'content': prompt,
-        }
-      ]);
+      final response = await ApiService().sendConversation(
+        <Map<String, String>>[
+          <String, String>{'role': 'user', 'content': prompt},
+        ],
+      );
       if (mounted) {
         setState(() => _aiCommentary = response);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[MemoryWall] _fetchAICommentary failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[MemoryWall] _fetchAICommentary failed: $e');
       if (mounted) {
         setState(() {
           _aiCommentary =
@@ -191,8 +191,10 @@ AppDB.instance.recordUsage('memory_wall'));
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded,
-              color: Colors.white.withValues(alpha: 0.54)),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white.withValues(alpha: 0.54),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -221,14 +223,20 @@ AppDB.instance.recordUsage('memory_wall'));
           else
             IconButton(
               onPressed: _refreshMemories,
-              icon: Icon(Icons.refresh_rounded, color: Colors.white.withValues(alpha: 0.54)),
+              icon: Icon(
+                Icons.refresh_rounded,
+                color: Colors.white.withValues(alpha: 0.54),
+              ),
             ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(
               child: Text(
                 '${_filteredMemories.length} memories',
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12),
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.38),
+                  fontSize: 12,
+                ),
               ),
             ),
           ),
@@ -236,7 +244,8 @@ AppDB.instance.recordUsage('memory_wall'));
       ),
       body: _loading
           ? const Center(
-              child: CircularProgressIndicator(color: Colors.white54))
+              child: CircularProgressIndicator(color: Colors.white54),
+            )
           : FadeTransition(
               opacity: _fadeCtrl,
               child: Column(
@@ -248,9 +257,13 @@ AppDB.instance.recordUsage('memory_wall'));
                       style: GoogleFonts.outfit(color: Colors.white),
                       decoration: InputDecoration(
                         hintText: 'Search memories...',
-                        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
-                        prefixIcon:
-                            Icon(Icons.search, color: Colors.white.withValues(alpha: 0.38)),
+                        hintStyle: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.30),
+                        ),
+                        prefixIcon: Icon(
+                          Icons.search,
+                          color: Colors.white.withValues(alpha: 0.38),
+                        ),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(
@@ -272,7 +285,9 @@ AppDB.instance.recordUsage('memory_wall'));
                             width: 46,
                             height: 46,
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.16),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.primary.withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: _isLoadingAI
@@ -280,12 +295,16 @@ AppDB.instance.recordUsage('memory_wall'));
                                     padding: const EdgeInsets.all(12),
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Theme.of(context).colorScheme.primary,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
                                     ),
                                   )
                                 : Icon(
                                     Icons.auto_awesome_rounded,
-                                    color: Theme.of(context).colorScheme.primary,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
                                   ),
                           ),
                           const SizedBox(width: 12),
@@ -317,8 +336,9 @@ AppDB.instance.recordUsage('memory_wall'));
                             subtitle: _memories.isEmpty
                                 ? 'Send some images in chat and they will appear here.'
                                 : 'Try a different caption or date keyword.',
-                            buttonText:
-                                _memories.isEmpty ? null : 'Clear Search',
+                            buttonText: _memories.isEmpty
+                                ? null
+                                : 'Clear Search',
                             onButtonPressed: _memories.isEmpty
                                 ? null
                                 : () {
@@ -338,11 +358,11 @@ AppDB.instance.recordUsage('memory_wall'));
                               padding: const EdgeInsets.all(16),
                               gridDelegate:
                                   const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 12,
-                                mainAxisSpacing: 12,
-                                childAspectRatio: 0.8,
-                              ),
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 12,
+                                    mainAxisSpacing: 12,
+                                    childAspectRatio: 0.8,
+                                  ),
                               itemCount: _filteredMemories.length,
                               itemBuilder: (_, i) => _MemoryCard(
                                 memory: _filteredMemories[i],
@@ -366,10 +386,7 @@ AppDB.instance.recordUsage('memory_wall'));
 }
 
 class _MemoryCard extends StatelessWidget {
-  const _MemoryCard({
-    required this.memory,
-    required this.onTap,
-  });
+  const _MemoryCard({required this.memory, required this.onTap});
 
   final _MemoryItem memory;
   final VoidCallback onTap;
@@ -381,7 +398,9 @@ class _MemoryCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+          ),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(15),
@@ -393,14 +412,20 @@ class _MemoryCard extends StatelessWidget {
                 fit: BoxFit.cover,
                 // Grid tile ~150pt; source photos are frequently 12MP.
                 cacheWidth: ImageDecodeBudget.tile(
-                    150, MediaQuery.devicePixelRatioOf(context)),
+                  150,
+                  MediaQuery.devicePixelRatioOf(context),
+                ),
                 cacheHeight: ImageDecodeBudget.tile(
-                    150, MediaQuery.devicePixelRatioOf(context)),
+                  150,
+                  MediaQuery.devicePixelRatioOf(context),
+                ),
                 errorBuilder: (_, _, _) => Container(
                   color: Colors.white.withValues(alpha: 0.05),
                   child: Center(
-                    child:
-                        Icon(Icons.broken_image_rounded, color: Colors.white.withValues(alpha: 0.24)),
+                    child: Icon(
+                      Icons.broken_image_rounded,
+                      color: Colors.white.withValues(alpha: 0.24),
+                    ),
                   ),
                 ),
               ),
@@ -454,8 +479,10 @@ class _MemoryDetailPage extends StatelessWidget {
         backgroundColor: Colors.black,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded,
-              color: Colors.white.withValues(alpha: 0.54)),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white.withValues(alpha: 0.54),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -485,13 +512,19 @@ class _MemoryDetailPage extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0xFF1A0A18),
               border: Border(
-                top:
-                    BorderSide(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
+                top: BorderSide(
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.primary.withValues(alpha: 0.2),
+                ),
               ),
             ),
             child: Row(
               children: <Widget>[
-                Icon(Icons.favorite, color: Theme.of(context).colorScheme.primary),
+                Icon(
+                  Icons.favorite,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -538,6 +571,3 @@ class _MemoryItem {
   final String caption;
   final String date;
 }
-
-
-

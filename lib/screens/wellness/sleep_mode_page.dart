@@ -7,7 +7,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 class SleepModePage extends StatefulWidget {
   const SleepModePage({super.key});
 
@@ -25,8 +24,7 @@ class _SleepModePageState extends State<SleepModePage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('sleep_mode'));
+    unawaited(AppDB.instance.recordUsage('sleep_mode'));
     _load();
   }
 
@@ -102,170 +100,191 @@ AppDB.instance.recordUsage('sleep_mode'));
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.54)),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white.withValues(alpha: 0.54),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('Sleep Mode',
-            style: GoogleFonts.outfit(
-                color: Colors.white, fontWeight: FontWeight.w700, fontSize: 18)),
+        title: Text(
+          'Sleep Mode',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+          ),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-        child: Column(children: [
-          GlassCard(
-            margin: EdgeInsets.zero,
-            glow: _sleepModeEnabled,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
+          children: [
+            GlassCard(
+              margin: EdgeInsets.zero,
+              glow: _sleepModeEnabled,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '🌙 SLEEP PROTOCOL',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.54),
+                      fontSize: 11,
+                      letterSpacing: 1.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Sleep Mode',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Quiet the app overnight, preserve a softer mood, and keep your wake-up greeting on schedule.',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 13,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('🌙 SLEEP PROTOCOL',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.54),
-                    fontSize: 11,
-                    letterSpacing: 1.5,
-                    fontWeight: FontWeight.w700,
+                Expanded(
+                  child: StatCard(
+                    title: 'Bedtime',
+                    value: _formatTime(_sleepTime),
+                    icon: Icons.nightlight_round,
+                    color: Colors.indigoAccent,
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text('Sleep Mode',
-                  style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.5,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: StatCard(
+                    title: 'Wake time',
+                    value: _formatTime(_wakeTime),
+                    icon: Icons.wb_sunny_rounded,
+                    color: Colors.orangeAccent,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text('Quiet the app overnight, preserve a softer mood, and keep your wake-up greeting on schedule.',
-                  style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.7),
-                    fontSize: 13,
-                    height: 1.4,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: StatCard(
+                    title: 'Status',
+                    value: _sleepModeEnabled ? 'Armed' : 'Off',
+                    icon: _sleepModeEnabled
+                        ? Icons.bedtime_rounded
+                        : Icons.notifications_active_outlined,
+                    color: _sleepModeEnabled
+                        ? Theme.of(context).colorScheme.primary
+                        : Colors.white.withValues(alpha: 0.7),
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: StatCard(
-                  title: 'Bedtime',
-                  value: _formatTime(_sleepTime),
-                  icon: Icons.nightlight_round,
-                  color: Colors.indigoAccent,
-                ),
+            const SizedBox(height: 8),
+            WaifuCommentary(mood: _sleepModeEnabled ? 'relaxed' : 'neutral'),
+            const SizedBox(height: 16),
+            _settingsTile(
+              icon: Icons.bedtime_rounded,
+              iconColor: Colors.indigoAccent,
+              title: 'Enable Sleep Mode',
+              subtitle: _sleepModeEnabled
+                  ? 'Active - notifications silenced'
+                  : 'Disabled',
+              trailing: Switch(
+                value: _sleepModeEnabled,
+                onChanged: (v) async {
+                  HapticGate.run(HapticFeedback.selectionClick);
+                  if (!mounted) return;
+                  setState(() => _sleepModeEnabled = v);
+                  await _save();
+                },
+                activeColor: Theme.of(context).colorScheme.primary,
+                inactiveThumbColor: Colors.white.withValues(alpha: 0.38),
+                inactiveTrackColor: Colors.white12,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: StatCard(
-                  title: 'Wake time',
-                  value: _formatTime(_wakeTime),
-                  icon: Icons.wb_sunny_rounded,
-                  color: Colors.orangeAccent,
-                ),
+            ),
+            const SizedBox(height: 12),
+            _settingsTile(
+              icon: Icons.nightlight_round,
+              iconColor: Colors.blueAccent,
+              title: 'Bedtime',
+              subtitle: _formatTime(_sleepTime),
+              onTap: () => _pickTime(isSleep: true),
+            ),
+            const SizedBox(height: 12),
+            _settingsTile(
+              icon: Icons.wb_sunny_rounded,
+              iconColor: Colors.orangeAccent,
+              title: 'Wake Time',
+              subtitle: _formatTime(_wakeTime),
+              onTap: () => _pickTime(isSleep: false),
+            ),
+            const SizedBox(height: 12),
+            _settingsTile(
+              icon: Icons.favorite_rounded,
+              iconColor: Theme.of(context).colorScheme.primary,
+              title: 'Send Goodnight Message',
+              subtitle: 'Zero Two says goodnight at bedtime',
+              trailing: Switch(
+                value: _sendGoodnight,
+                onChanged: (v) async {
+                  HapticGate.run(HapticFeedback.selectionClick);
+                  if (!mounted) return;
+                  setState(() => _sendGoodnight = v);
+                  await _save();
+                },
+                activeColor: Theme.of(context).colorScheme.primary,
+                inactiveThumbColor: Colors.white.withValues(alpha: 0.38),
+                inactiveTrackColor: Colors.white12,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: StatCard(
-                  title: 'Status',
-                  value: _sleepModeEnabled ? 'Armed' : 'Off',
-                  icon: _sleepModeEnabled ? Icons.bedtime_rounded : Icons.notifications_active_outlined,
-                  color: _sleepModeEnabled ? Theme.of(context).colorScheme.primary : Colors.white.withValues(alpha: 0.7),
-                ),
+            ),
+            const SizedBox(height: 12),
+            _settingsTile(
+              icon: Icons.wb_twilight_rounded,
+              iconColor: Colors.amberAccent,
+              title: 'Send Good Morning Message',
+              subtitle: 'Zero Two greets you at wake time',
+              trailing: Switch(
+                value: _sendGoodmorning,
+                onChanged: (v) async {
+                  HapticGate.run(HapticFeedback.selectionClick);
+                  if (!mounted) return;
+                  setState(() => _sendGoodmorning = v);
+                  await _save();
+                },
+                activeColor: Theme.of(context).colorScheme.primary,
+                inactiveThumbColor: Colors.white.withValues(alpha: 0.38),
+                inactiveTrackColor: Colors.white12,
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          WaifuCommentary(mood: _sleepModeEnabled ? 'relaxed' : 'neutral'),
-          const SizedBox(height: 16),
-          _settingsTile(
-            icon: Icons.bedtime_rounded,
-            iconColor: Colors.indigoAccent,
-            title: 'Enable Sleep Mode',
-            subtitle:
-                _sleepModeEnabled ? 'Active - notifications silenced' : 'Disabled',
-            trailing: Switch(
-              value: _sleepModeEnabled,
-              onChanged: (v) async {
-                HapticGate.run(HapticFeedback.selectionClick);
-                if (!mounted) return;
-                setState(() => _sleepModeEnabled = v);
-                await _save();
-              },
-              activeColor: Theme.of(context).colorScheme.primary,
-              inactiveThumbColor: Colors.white.withValues(alpha: 0.38),
-              inactiveTrackColor: Colors.white12,
             ),
-          ),
-          const SizedBox(height: 12),
-          _settingsTile(
-            icon: Icons.nightlight_round,
-            iconColor: Colors.blueAccent,
-            title: 'Bedtime',
-            subtitle: _formatTime(_sleepTime),
-            onTap: () => _pickTime(isSleep: true),
-          ),
-          const SizedBox(height: 12),
-          _settingsTile(
-            icon: Icons.wb_sunny_rounded,
-            iconColor: Colors.orangeAccent,
-            title: 'Wake Time',
-            subtitle: _formatTime(_wakeTime),
-            onTap: () => _pickTime(isSleep: false),
-          ),
-          const SizedBox(height: 12),
-          _settingsTile(
-            icon: Icons.favorite_rounded,
-            iconColor: Theme.of(context).colorScheme.primary,
-            title: 'Send Goodnight Message',
-            subtitle: 'Zero Two says goodnight at bedtime',
-            trailing: Switch(
-              value: _sendGoodnight,
-              onChanged: (v) async {
-                HapticGate.run(HapticFeedback.selectionClick);
-                if (!mounted) return;
-                setState(() => _sendGoodnight = v);
-                await _save();
-              },
-              activeColor: Theme.of(context).colorScheme.primary,
-              inactiveThumbColor: Colors.white.withValues(alpha: 0.38),
-              inactiveTrackColor: Colors.white12,
+            const SizedBox(height: 24),
+            GlassCard(
+              margin: EdgeInsets.zero,
+              child: Text(
+                _sleepModeEnabled
+                    ? 'Sleep mode is on. The app will stay quiet from ${_formatTime(_sleepTime)} to ${_formatTime(_wakeTime)}.'
+                    : 'Sleep mode is off. Turn it on to silence notifications during sleep hours.',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.60),
+                  fontSize: 12,
+                ),
+                textAlign: TextAlign.center,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          _settingsTile(
-            icon: Icons.wb_twilight_rounded,
-            iconColor: Colors.amberAccent,
-            title: 'Send Good Morning Message',
-            subtitle: 'Zero Two greets you at wake time',
-            trailing: Switch(
-              value: _sendGoodmorning,
-              onChanged: (v) async {
-                HapticGate.run(HapticFeedback.selectionClick);
-                if (!mounted) return;
-                setState(() => _sendGoodmorning = v);
-                await _save();
-              },
-              activeColor: Theme.of(context).colorScheme.primary,
-              inactiveThumbColor: Colors.white.withValues(alpha: 0.38),
-              inactiveTrackColor: Colors.white12,
-            ),
-          ),
-          const SizedBox(height: 24),
-          GlassCard(
-            margin: EdgeInsets.zero,
-            child: Text(
-              _sleepModeEnabled
-                  ? 'Sleep mode is on. The app will stay quiet from ${_formatTime(_sleepTime)} to ${_formatTime(_wakeTime)}.'
-                  : 'Sleep mode is off. Turn it on to silence notifications during sleep hours.',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -283,36 +302,50 @@ AppDB.instance.recordUsage('sleep_mode'));
       child: GlassCard(
         margin: EdgeInsets.zero,
         padding: const EdgeInsets.all(16),
-        child: Row(children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(10),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: iconColor, size: 18),
             ),
-            child: Icon(icon, color: iconColor, size: 18),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title,
-                  style: GoogleFonts.outfit(
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontSize: 14,
-                      fontWeight: FontWeight.w600)),
-              Text(subtitle,
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
-            ]),
-          ),
-          ?trailing,
-          if (onTap != null && trailing == null)
-            Icon(Icons.chevron_right_rounded, color: Colors.white.withValues(alpha: 0.30), size: 20),
-        ]),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.54),
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            ?trailing,
+            if (onTap != null && trailing == null)
+              Icon(
+                Icons.chevron_right_rounded,
+                color: Colors.white.withValues(alpha: 0.30),
+                size: 20,
+              ),
+          ],
+        ),
       ),
     );
   }
 }
-
-
-

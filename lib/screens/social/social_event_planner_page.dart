@@ -9,7 +9,8 @@ class SocialEventPlannerPage extends StatefulWidget {
   State<SocialEventPlannerPage> createState() => _SocialEventPlannerPageState();
 }
 
-class _SocialEventPlannerPageState extends State<SocialEventPlannerPage> with SingleTickerProviderStateMixin {
+class _SocialEventPlannerPageState extends State<SocialEventPlannerPage>
+    with SingleTickerProviderStateMixin {
   final _service = SocialEventPlannerService.instance;
   late TabController _tabController;
   final _formKey = GlobalKey<FormState>();
@@ -51,10 +52,9 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage> with Si
     );
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: // TODO(i18n):
- Text('Event created! 🎉')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Event created! 🎉')));
       _titleController.clear();
       _descController.clear();
       _locationController.clear();
@@ -67,8 +67,7 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage> with Si
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const // TODO(i18n):
- Text('🎉 Event Planner'),
+        title: const Text('🎉 Event Planner'),
         backgroundColor: Colors.orange.shade700,
         bottom: TabBar(
           controller: _tabController,
@@ -80,10 +79,7 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage> with Si
       ),
       body: TabBarView(
         controller: _tabController,
-        children: [
-          _buildCreateTab(),
-          _buildEventsTab(),
-        ],
+        children: [_buildCreateTab(), _buildEventsTab()],
       ),
     );
   }
@@ -156,8 +152,7 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage> with Si
                     const SizedBox(height: 16),
                     ListTile(
                       leading: const Icon(Icons.calendar_today),
-                      title: const // TODO(i18n):
- Text('Event Date'),
+                      title: const Text('Event Date'),
                       subtitle: Text(_selectedDate.toString().substring(0, 10)),
                       trailing: const Icon(Icons.edit),
                       onTap: () async {
@@ -165,7 +160,9 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage> with Si
                           context: context,
                           initialDate: _selectedDate,
                           firstDate: DateTime.now(),
-                          lastDate: DateTime.now().add(const Duration(days: 365)),
+                          lastDate: DateTime.now().add(
+                            const Duration(days: 365),
+                          ),
                         );
                         if (date != null) {
                           setState(() => _selectedDate = date);
@@ -176,8 +173,7 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage> with Si
                     ElevatedButton.icon(
                       onPressed: _createEvent,
                       icon: const Icon(Icons.add),
-                      label: const // TODO(i18n):
- Text('Create Event'),
+                      label: const Text('Create Event'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.orange.shade700,
                         foregroundColor: Colors.white,
@@ -214,51 +210,53 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage> with Si
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
-          ...upcoming.map((event) => Card(
-            child: ExpansionTile(
-              leading: CircleAvatar(
-                backgroundColor: Colors.orange.shade700,
-                child: Icon(_getEventIcon(event.type), color: Colors.white),
-              ),
-              title: Text(event.title),
-              subtitle: Text(
-                '${event.type.label} • ${event.date.toString().substring(0, 10)}',
-              ),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // TODO(i18n):
-
-                      Text('📍 ${event.location}'),
-                      // TODO(i18n):
-
-                      Text('💰 Budget: \$${event.budget.toStringAsFixed(2)}'),
-                      // TODO(i18n):
-
-                      Text('👥 Attendees: ${event.attendees.length}'),
-                      const SizedBox(height: 8),
-                      Text(event.description),
-                      if (event.checklist.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Checklist:',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        ...event.checklist.take(5).map((task) => Padding(
-                          padding: const EdgeInsets.only(left: 8, top: 4),
-                          child: // TODO(i18n):
- Text('□ $task'),
-                        )),
-                      ],
-                    ],
-                  ),
+          ...upcoming.map(
+            (event) => Card(
+              child: ExpansionTile(
+                leading: CircleAvatar(
+                  backgroundColor: Colors.orange.shade700,
+                  child: Icon(_getEventIcon(event.type), color: Colors.white),
                 ),
-              ],
+                title: Text(event.title),
+                subtitle: Text(
+                  '${event.type.label} • ${event.date.toString().substring(0, 10)}',
+                ),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('📍 ${event.location}'),
+                        Text('💰 Budget: \$${event.budget.toStringAsFixed(2)}'),
+                        Text('👥 Attendees: ${event.attendees.length}'),
+                        const SizedBox(height: 8),
+                        Text(event.description),
+                        if (event.checklist.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Checklist:',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          ...event.checklist
+                              .take(5)
+                              .map(
+                                (task) => Padding(
+                                  padding: const EdgeInsets.only(
+                                    left: 8,
+                                    top: 4,
+                                  ),
+                                  child: Text('□ $task'),
+                                ),
+                              ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          )),
+          ),
         ] else
           Center(
             child: Padding(
