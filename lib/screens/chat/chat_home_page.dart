@@ -894,14 +894,14 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
   Future<void> _initPhase2() async {
     try {
       // Record activity for jealousy system (user opened app)
-      awaitJealousyService.instance.recordActivity();
+      await JealousyService.instance.recordActivity();
 
       // Initialize life events (first chat date tracking)
-      awaitLifeEventsService.instance.initializeIfNeeded();
+      await LifeEventsService.instance.initializeIfNeeded();
 
       // Check for jealousy message on return (show if absent 2h+)
       final personaName = WaifuProfiles.current.name;
-      final jealousyMsg = awaitJealousyService.instance.getJealousyMessage(
+      final jealousyMsg = await JealousyService.instance.getJealousyMessage(
         personaName,
       );
       if (jealousyMsg != null && mounted) {
@@ -914,7 +914,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
       }
 
       // Auto-detect alter ego mode from personality mood
-      awaitAlterEgoService.instance.autoDetectFromMood(
+      await AlterEgoService.instance.autoDetectFromMood(
         // TODO(Architecture): Migrate PersonalityEngine.instance to DI
 PersonalityEngine.instance.mood,
       );
@@ -922,9 +922,9 @@ PersonalityEngine.instance.mood,
       // ── Next-Tier Presence Systems init ───────────────────────────
       // TODO(Architecture): Migrate RealWorldPresenceEngine.instance to DI
 RealWorldPresenceEngine.instance.startPolling();
-      awaitHabitLifeService.instance.initialize();
-      awaitHabitLifeService.instance.recordAppOpen();
-      awaitSelfReflectionService.instance.loadModel();
+      await HabitLifeService.instance.initialize();
+      await HabitLifeService.instance.recordAppOpen();
+      await SelfReflectionService.instance.loadModel();
       // TODO(Architecture): Migrate SimulatedLifeLoop.instance to DI
 SimulatedLifeLoop.instance.initialize();
       await // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
@@ -935,17 +935,17 @@ PersonalWorldBuilder.instance.load();
         AppLogger.debug('Phase2', 'Phase 2: All presence systems initialized');
 
       // ── Phase 3: Advanced Cognition Systems ────────────────────────
-      awaitRelationshipProgressionService.instance.load();
-      awaitMemoryTimelineService.instance.load();
-      awaitMemoryTimelineService.instance.recordFirstMessageIfNeeded();
-      awaitEmotionalRecoveryService.instance.loadPhase();
+      await RelationshipProgressionService.instance.load();
+      await MemoryTimelineService.instance.load();
+      await MemoryTimelineService.instance.recordFirstMessageIfNeeded();
+      await EmotionalRecoveryService.instance.loadPhase();
       await // TODO(Architecture): Migrate SignatureMomentsEngine.instance to DI
 SignatureMomentsEngine.instance.recordFirstChatDate();
       // PresenceMessageGenerator reads credentials from SharedPreferences automatically
       await // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
 PresenceMessageGenerator.instance.initialize();
       // Initialize Smart Reply Service for context-aware suggestions
-      awaitSmartReplyService.instance.initialize();
+      await SmartReplyService.instance.initialize();
       if (kDebugMode)
         AppLogger.debug(
           'Phase2',
@@ -1068,7 +1068,7 @@ RelationshipProgressionService.instance.getProgressionContextBlock(),
   Future<void> _phase2AfterReply(String assistantText) async {
     try {
       // Record activity (resets jealousy timer)
-      awaitJealousyService.instance.recordActivity();
+      await JealousyService.instance.recordActivity();
 
       // Auto-detect emotion in the reply and save as memory (if significant)
       final (emotion, importance) = EmotionalMemoryService.detectEmotion(
@@ -1077,7 +1077,7 @@ RelationshipProgressionService.instance.getProgressionContextBlock(),
       if (importance >= 0.5) {
         // Only save emotionally significant moments
         final waifuId = WaifuProfiles.normalize(_selectedPersona);
-        awaitEmotionalMemoryService.instance.saveMemory(
+        await EmotionalMemoryService.instance.saveMemory(
           text: assistantText.length > 200
               ? assistantText.substring(0, 200)
               : assistantText,
@@ -1099,7 +1099,7 @@ PersonalityEngine.instance.onUserInteracted(wasNice: true);
       if (_containsLoveDeclaration(lastUserMsg.content)) {
         await // TODO(Architecture): Migrate PersonalityEngine.instance to DI
 PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
-        awaitLifeEventsService.instance.recordFirstLoveYou();
+        await LifeEventsService.instance.recordFirstLoveYou();
       }
     } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Phase2', 'after-reply error: $e');
@@ -1158,7 +1158,7 @@ PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
           if (mounted) setState(() => _isBusy = false);
           return true;
         }
-        final success = awaitAlterEgoService.instance.setModeByName(modeName);
+        final success = await AlterEgoService.instance.setModeByName(modeName);
         if (success) {
           final newMode =AlterEgoService.instance.currentMode;
           final greeting = newMode.wakeGreeting.replaceAll(
@@ -1180,7 +1180,7 @@ PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
 
       // /remember — pin the last AI memory forever
       case '/remember':
-        final mems = awaitEmotionalMemoryService.instance.getAllMemories();
+        final mems = await EmotionalMemoryService.instance.getAllMemories();
         if (mems.isEmpty) {
           _appendMessage(
             ChatMessage(
@@ -1189,7 +1189,7 @@ PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
             ),
           );
         } else {
-          awaitEmotionalMemoryService.instance.pinMemory(mems.first.id);
+          await EmotionalMemoryService.instance.pinMemory(mems.first.id);
           _appendMessage(
             ChatMessage(
               role: 'assistant',
@@ -1202,14 +1202,14 @@ PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
 
       // /forget — delete the most recent emotional memory
       case '/forget':
-        final mems = awaitEmotionalMemoryService.instance.getAllMemories();
+        final mems = await EmotionalMemoryService.instance.getAllMemories();
         if (mems.isEmpty) {
           _appendMessage(
             ChatMessage(role: 'assistant', content: '💭 Nothing to forget.'),
           );
         } else {
           final toForget = mems.first;
-          awaitEmotionalMemoryService.instance.forgetMemory(toForget.id);
+          await EmotionalMemoryService.instance.forgetMemory(toForget.id);
           _appendMessage(
             ChatMessage(
               role: 'assistant',
@@ -1269,7 +1269,7 @@ PersonalityEngine.instance.mood;
           );
         // Delegate to the advanced engine; it calls onMessage if a message
         // should fire. The onMessage callback is wired in _initProactiveEngine.
-        awaitProactiveEngineService.instance.checkNow();
+        await ProactiveEngineService.instance.checkNow();
       }
     } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Proactive', 'Proactive tick error: $e');
@@ -1379,7 +1379,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) async {
 
         // Load user profile early for system prompt customization
         try {
-          awaitUserProfileService.instance.load();
+          await UserProfileService.instance.load();
         } catch (e, st) {
           if (kDebugMode)
             AppLogger.debug('Startup', 'UserProfileService load failed: $e');
@@ -1829,7 +1829,7 @@ PrefsCache.instance.setInt('last_shown_achievement_milestone', m),
           .toList();
 
       // Generate smart replies using AI service
-      final suggestions = awaitSmartReplyService.instance.generateReplies(
+      final suggestions = await SmartReplyService.instance.generateReplies(
         lastMessage: aiReply,
         conversationContext: contextMessages,
         currentMood: // TODO(Architecture): Migrate PersonalityEngine.instance to DI
@@ -1976,7 +1976,7 @@ PersonalityEngine.instance.mood.label,
                         }
                       });
                       if (isHeart && isNew && msg.role == 'assistant') {
-                        awaitAffectionService.instance.addPoints(5);
+                        await AffectionService.instance.addPoints(5);
                         if (mounted) setState(() {});
                         _showInAppNotificationPopup('+5 affection ❤️');
                       }
@@ -2593,7 +2593,7 @@ SimulatedLifeLoop.instance.dispose(),
       if (kDebugMode) AppLogger.debug('Music', 'AudioService init error: $e');
     }
     try {
-      awaitMusicPlayerService.instance.init();
+      await MusicPlayerService.instance.init();
     } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Music', 'Music player init error: $e');
     }
@@ -6281,7 +6281,7 @@ PersonalityEngine.instance.mood.label;
                           .take(3)
                           .map((m) => m.content)
                           .join(' ');
-                      awaitSmartReplyService.instance.recordUsage(reply, ctx);
+                      await SmartReplyService.instance.recordUsage(reply, ctx);
                       unawaited(_handleTextInput());
                     },
                   ),

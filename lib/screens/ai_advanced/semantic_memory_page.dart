@@ -40,7 +40,7 @@ class _SemanticMemoryPageState extends State<SemanticMemoryPage> {
     setState(() => _loading = true);
     final freq = await _service.getMemoryTopicFrequency();
     final summary = await _service.getPersonalitySummary();
-    final mems = awaitEmotionalMemoryService.instance.getAllMemories();
+    final mems = await EmotionalMemoryService.instance.getAllMemories();
     if (mounted) setState(() { _topicFreq = freq; _summary = summary; _memoryCount = mems.length; _loading = false; });
   }
 

@@ -76,7 +76,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
     setState(() => _loading = true);
     List<Transaction> detected;
     try {
-      detected = awaitBankSmsService.instance.syncTransactions(
+      detected = await BankSmsService.instance.syncTransactions(
         limit: isFullScan ? 2000 : 100,
       );
     } catch (e, st) {
@@ -99,7 +99,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
     setState(() => _loading = true);
     List<Transaction> detected;
     try {
-      detected = awaitStatementImportService.instance.importStatement();
+      detected = await StatementImportService.instance.importStatement();
     } catch (e, st) {
       if (mounted) setState(() => _loading = false);
       AppLogger.error('BudgetCoachPage._importStatement', error: e, stackTrace: st);
@@ -206,11 +206,11 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
   Future<void> _linkBankAccount() async {
     HapticGate.run(HapticFeedback.heavyImpact);
     final customerId =
-        awaitSaltEdgeService.instance.createCustomer('user@animewaifu.app');
+        await SaltEdgeService.instance.createCustomer('user@animewaifu.app');
 
     if (customerId != null) {
       final connectUrl =
-          awaitSaltEdgeService.instance.createConnectSession(customerId);
+          await SaltEdgeService.instance.createConnectSession(customerId);
       if (connectUrl != null) {
         _showSnackBar('Opening secure bank portal...');
       } else {
@@ -254,7 +254,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
               color: Colors.white.withValues(alpha: 0.7), size: 20),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('Budget Coach',
+        title: Text(/* TODO(i18n) */ 'Budget Coach',
             style: GoogleFonts.outfit(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -362,7 +362,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('TOTAL SAVINGS',
+                    Text(/* TODO(i18n) */ 'TOTAL SAVINGS',
                         style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.54),
                             fontSize: 12,
@@ -389,7 +389,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                       const Icon(Icons.auto_graph_rounded,
                           color: _green, size: 14),
                       const SizedBox(width: 4),
-                      Text('HEALTHY',
+                      Text(/* TODO(i18n) */ 'HEALTHY',
                           style: GoogleFonts.outfit(
                               color: _green,
                               fontWeight: FontWeight.w800,
@@ -452,7 +452,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Spending Breakdown',
+        Text(/* TODO(i18n) */ 'Spending Breakdown',
             style: GoogleFonts.outfit(
                 color: Colors.white,
                 fontSize: 20,
@@ -516,7 +516,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                                         color: Colors.white.withValues(alpha: 0.7),
                                         fontSize: 13,
                                         fontWeight: FontWeight.w500))),
-                            Text('$pct%',
+                            Text(/* TODO(i18n) */ '$pct%',
                                 style: GoogleFonts.outfit(
                                     color: Colors.white,
                                     fontSize: 13,
@@ -539,7 +539,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Quick Tools',
+        Text(/* TODO(i18n) */ 'Quick Tools',
             style: GoogleFonts.outfit(
                 color: Colors.white,
                 fontSize: 18,
@@ -659,7 +659,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                         fontSize: 15)),
                 subtitle: Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text('$dateStr • ${tx.category}',
+                  child: Text(/* TODO(i18n) */ '$dateStr • ${tx.category}',
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                 ),
@@ -667,7 +667,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('${isInc ? "+" : "-"}${_money(tx.amount)}',
+                    Text(/* TODO(i18n) */ '${isInc ? "+" : "-"}${_money(tx.amount)}',
                         style: GoogleFonts.outfit(
                             color: isInc ? _green : _red,
                             fontWeight: FontWeight.w900,
@@ -693,7 +693,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
       children: [
         Row(
           children: [
-            Text('Savings Goals',
+            Text(/* TODO(i18n) */ 'Savings Goals',
                 style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 24,
@@ -763,14 +763,13 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
                               fontSize: 16)),
-                      Text(
-                          '${_money(g.currentAmount)} of ${_money(g.targetAmount)} saved',
+                      Text(/* TODO(i18n) */ '${_money(g.currentAmount)} of ${_money(g.targetAmount)} saved',
                           style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                     ],
                   ),
                 ),
-                Text('${(pct * 100).toInt()}%',
+                Text(/* TODO(i18n) */ '${(pct * 100).toInt()}%',
                     style: GoogleFonts.outfit(
                         color: Colors.cyanAccent,
                         fontWeight: FontWeight.w900,
@@ -804,7 +803,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('New Mission',
+          Text(/* TODO(i18n) */ 'New Mission',
               style: GoogleFonts.outfit(
                   color: _accent, fontWeight: FontWeight.w900, fontSize: 18)),
           const SizedBox(height: 20),
@@ -826,7 +825,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                     borderRadius: BorderRadius.circular(18)),
                 elevation: 0,
               ),
-              child: Text('Initialize Goal',
+              child: Text(/* TODO(i18n) */ 'Initialize Goal',
                   style: GoogleFonts.outfit(
                       fontWeight: FontWeight.w900,
                       fontSize: 16,
@@ -913,15 +912,14 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('AI SMART INSIGHT',
+                  Text(/* TODO(i18n) */ 'AI SMART INSIGHT',
                       style: GoogleFonts.outfit(
                           color: Colors.amberAccent,
                           fontWeight: FontWeight.w900,
                           fontSize: 11,
                           letterSpacing: 1.5)),
                   const SizedBox(height: 4),
-                  Text(
-                      'You are saving more than 60% of users this week! Keep it up, Darling~ 💕',
+                  Text(/* TODO(i18n) */ 'You are saving more than 60% of users this week! Keep it up, Darling~ 💕',
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.4)),
                 ],
@@ -989,7 +987,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                   Icon(Icons.playlist_add_rounded, color: color, size: 28),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text('Manual Add',
+                    child: Text(/* TODO(i18n) */ 'Manual Add',
                         style: GoogleFonts.outfit(
                             color: Colors.white,
                             fontSize: 24,
@@ -1162,7 +1160,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                             color: Colors.white,
                             fontSize: 24,
                             fontWeight: FontWeight.w900)),
-                    Text('We found ${transactions.length} entries for you.',
+                    Text(/* TODO(i18n) */ 'We found ${transactions.length} entries for you.',
                         style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
                   ],
@@ -1203,12 +1201,10 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                           style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontWeight: FontWeight.w700)),
-                      subtitle: Text(
-                          '${DateFormat('MMM dd').format(tx.date)} • ${tx.category}',
+                      subtitle: Text(/* TODO(i18n) */ '${DateFormat('MMM dd').format(tx.date)} • ${tx.category}',
                           style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-                      trailing: Text(
-                          '${tx.type == TransactionType.income ? '+' : '-'}${_money(tx.amount)}',
+                      trailing: Text(/* TODO(i18n) */ '${tx.type == TransactionType.income ? '+' : '-'}${_money(tx.amount)}',
                           style: GoogleFonts.outfit(
                               color: tx.type == TransactionType.income
                                   ? _green
@@ -1236,7 +1232,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                   elevation: 8,
                   shadowColor: _accent.withValues(alpha: 0.4),
                 ),
-                child: Text('Import All',
+                child: Text(/* TODO(i18n) */ 'Import All',
                     style: GoogleFonts.outfit(
                         fontWeight: FontWeight.w900,
                         fontSize: 16,
