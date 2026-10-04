@@ -4,7 +4,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
-
 /// 📋 Project Management Assistant Service
 ///
 /// Break down complex tasks, set milestones, and track progress.
@@ -25,7 +24,10 @@ class ProjectManagementService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      AppLogger.debug('Auto', '[ProjectManagement] Initialized with $_totalProjects projects');
+      AppLogger.debug(
+        'Auto',
+        '[ProjectManagement] Initialized with $_totalProjects projects',
+      );
   }
 
   Future<Project> createProject({
@@ -41,8 +43,9 @@ class ProjectManagementService {
       description: description,
       deadline: deadline,
       priority: priority,
-      milestones:
-          milestones.map((m) => Milestone(title: m, completed: false)).toList(),
+      milestones: milestones
+          .map((m) => Milestone(title: m, completed: false))
+          .toList(),
       status: ProjectStatus.active,
       progress: 0.0,
       createdAt: DateTime.now(),
@@ -54,7 +57,8 @@ class ProjectManagementService {
 
     await _saveData();
 
-    if (kDebugMode) AppLogger.debug('Auto', '[ProjectManagement] Created project: $title');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[ProjectManagement] Created project: $title');
     return project;
   }
 
@@ -73,8 +77,9 @@ class ProjectManagementService {
       description: description,
       priority: priority,
       dueDate: dueDate,
-      subtasks:
-          subtasks.map((s) => Subtask(title: s, completed: false)).toList(),
+      subtasks: subtasks
+          .map((s) => Subtask(title: s, completed: false))
+          .toList(),
       status: TaskStatus.todo,
       progress: 0.0,
       createdAt: DateTime.now(),
@@ -86,7 +91,8 @@ class ProjectManagementService {
 
     await _saveData();
 
-    if (kDebugMode) AppLogger.debug('Auto', '[ProjectManagement] Created task: $title');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[ProjectManagement] Created task: $title');
     return task;
   }
 
@@ -98,8 +104,9 @@ class ProjectManagementService {
     _tasks[taskIndex] = task.copyWith(progress: progress.clamp(0.0, 1.0));
 
     if (progress >= 1.0) {
-      _tasks[taskIndex] =
-          _tasks[taskIndex].copyWith(status: TaskStatus.completed);
+      _tasks[taskIndex] = _tasks[taskIndex].copyWith(
+        status: TaskStatus.completed,
+      );
       _completedTasks++;
     }
 
@@ -139,7 +146,9 @@ class ProjectManagementService {
   }
 
   Future<void> completeMilestone(
-      String projectId, String milestoneTitle) async {
+    String projectId,
+    String milestoneTitle,
+  ) async {
     final projectIndex = _projects.indexWhere((p) => p.id == projectId);
     if (projectIndex == -1) return;
 
@@ -166,18 +175,20 @@ class ProjectManagementService {
 
     final avgProgress =
         projectTasks.fold<double>(0, (sum, t) => sum + t.progress) /
-            projectTasks.length;
+        projectTasks.length;
 
     final project = _projects[projectIndex];
     _projects[projectIndex] = project.copyWith(progress: avgProgress);
 
     // Update project status
     if (avgProgress >= 1.0) {
-      _projects[projectIndex] =
-          _projects[projectIndex].copyWith(status: ProjectStatus.completed);
+      _projects[projectIndex] = _projects[projectIndex].copyWith(
+        status: ProjectStatus.completed,
+      );
     } else if (avgProgress > 0) {
-      _projects[projectIndex] =
-          _projects[projectIndex].copyWith(status: ProjectStatus.active);
+      _projects[projectIndex] = _projects[projectIndex].copyWith(
+        status: ProjectStatus.active,
+      );
     }
   }
 
@@ -189,7 +200,8 @@ class ProjectManagementService {
     final now = DateTime.now();
     return _tasks
         .where(
-            (t) => t.dueDate.isBefore(now) && t.status != TaskStatus.completed)
+          (t) => t.dueDate.isBefore(now) && t.status != TaskStatus.completed,
+        )
         .toList();
   }
 
@@ -197,10 +209,12 @@ class ProjectManagementService {
     final now = DateTime.now();
     final future = now.add(Duration(days: days));
     return _tasks
-        .where((t) =>
-            t.dueDate.isAfter(now) &&
-            t.dueDate.isBefore(future) &&
-            t.status != TaskStatus.completed)
+        .where(
+          (t) =>
+              t.dueDate.isAfter(now) &&
+              t.dueDate.isBefore(future) &&
+              t.status != TaskStatus.completed,
+        )
         .toList();
   }
 
@@ -209,13 +223,15 @@ class ProjectManagementService {
       return 'Create your first project to get started!';
     }
 
-    final activeProjects =
-        _projects.where((p) => p.status == ProjectStatus.active).length;
-    final completedProjects =
-        _projects.where((p) => p.status == ProjectStatus.completed).length;
+    final activeProjects = _projects
+        .where((p) => p.status == ProjectStatus.active)
+        .length;
+    final completedProjects = _projects
+        .where((p) => p.status == ProjectStatus.completed)
+        .length;
     final avgProgress =
         _projects.fold<double>(0, (sum, p) => sum + p.progress) /
-            _projects.length;
+        _projects.length;
 
     final overdueTasks = getOverdueTasks();
     final upcomingTasks = getUpcomingTasks();
@@ -225,17 +241,20 @@ class ProjectManagementService {
     buffer.writeln('• Total Projects: $_totalProjects');
     buffer.writeln('• Active: $activeProjects | Completed: $completedProjects');
     buffer.writeln(
-        '• Overall Progress: ${(avgProgress * 100).toStringAsFixed(0)}%');
+      '• Overall Progress: ${(avgProgress * 100).toStringAsFixed(0)}%',
+    );
     buffer.writeln('• Tasks Completed: $_completedTasks/$_totalTasks');
 
     if (overdueTasks.isNotEmpty) {
       buffer.writeln(
-          '\n⚠️ ${overdueTasks.length} overdue task(s) need attention!');
+        '\n⚠️ ${overdueTasks.length} overdue task(s) need attention!',
+      );
     }
 
     if (upcomingTasks.isNotEmpty) {
       buffer.writeln(
-          '\n📅 ${upcomingTasks.length} task(s) due in the next 7 days');
+        '\n📅 ${upcomingTasks.length} task(s) due in the next 7 days',
+      );
     }
 
     return buffer.toString();
@@ -245,12 +264,15 @@ class ProjectManagementService {
     final project = _projects.firstWhere((p) => p.id == projectId);
     final projectTasks = getTasksForProject(projectId);
 
-    final todoTasks =
-        projectTasks.where((t) => t.status == TaskStatus.todo).length;
-    final inProgressTasks =
-        projectTasks.where((t) => t.status == TaskStatus.inProgress).length;
-    final completedTasks =
-        projectTasks.where((t) => t.status == TaskStatus.completed).length;
+    final todoTasks = projectTasks
+        .where((t) => t.status == TaskStatus.todo)
+        .length;
+    final inProgressTasks = projectTasks
+        .where((t) => t.status == TaskStatus.inProgress)
+        .length;
+    final completedTasks = projectTasks
+        .where((t) => t.status == TaskStatus.completed)
+        .length;
 
     final buffer = StringBuffer();
     buffer.writeln('📊 Task Breakdown for "${project.title}":');
@@ -258,13 +280,16 @@ class ProjectManagementService {
     buffer.writeln('• In Progress: $inProgressTasks');
     buffer.writeln('• Completed: $completedTasks');
     buffer.writeln(
-        '• Project Progress: ${(project.progress * 100).toStringAsFixed(0)}%');
+      '• Project Progress: ${(project.progress * 100).toStringAsFixed(0)}%',
+    );
 
     // Milestone status
-    final completedMilestones =
-        project.milestones.where((m) => m.completed).length;
+    final completedMilestones = project.milestones
+        .where((m) => m.completed)
+        .length;
     buffer.writeln(
-        '\n🎯 Milestones: $completedMilestones/${project.milestones.length} completed');
+      '\n🎯 Milestones: $completedMilestones/${project.milestones.length} completed',
+    );
 
     return buffer.toString();
   }
@@ -282,7 +307,8 @@ class ProjectManagementService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[ProjectManagement] Save error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[ProjectManagement] Save error: $e');
     }
   }
 
@@ -295,12 +321,18 @@ class ProjectManagementService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _projects.clear();
-        _projects.addAll((data['projects'] as List<dynamic>)
-            .map((p) => Project.fromJson(p as Map<String, dynamic>)));
+        _projects.addAll(
+          (data['projects'] as List<dynamic>).map(
+            (p) => Project.fromJson(p as Map<String, dynamic>),
+          ),
+        );
 
         _tasks.clear();
-        _tasks.addAll((data['tasks'] as List<dynamic>)
-            .map((t) => Task.fromJson(t as Map<String, dynamic>)));
+        _tasks.addAll(
+          (data['tasks'] as List<dynamic>).map(
+            (t) => Task.fromJson(t as Map<String, dynamic>),
+          ),
+        );
 
         _totalProjects = data['totalProjects'] as int;
         _totalTasks = data['totalTasks'] as int;
@@ -311,7 +343,8 @@ class ProjectManagementService {
         }
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[ProjectManagement] Load error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[ProjectManagement] Load error: $e');
     }
   }
 
@@ -364,36 +397,36 @@ class Project {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'deadline': deadline.toIso8601String(),
-        'priority': priority.name,
-        'milestones': milestones.map((m) => m.toJson()).toList(),
-        'status': status.name,
-        'progress': progress,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'deadline': deadline.toIso8601String(),
+    'priority': priority.name,
+    'milestones': milestones.map((m) => m.toJson()).toList(),
+    'status': status.name,
+    'progress': progress,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory Project.fromJson(Map<String, dynamic> json) => Project(
-        id: json['id'],
-        title: json['title'],
-        description: json['description'],
-        deadline: DateTime.parse(json['deadline']),
-        priority: ProjectPriority.values.firstWhere(
-          (e) => e.name == json['priority'],
-          orElse: () => ProjectPriority.medium,
-        ),
-        milestones: (json['milestones'] as List<dynamic>)
-            .map((m) => Milestone.fromJson(m as Map<String, dynamic>))
-            .toList(),
-        status: ProjectStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => ProjectStatus.active,
-        ),
-        progress: (json['progress'] as num).toDouble(),
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    description: json['description'],
+    deadline: DateTime.parse(json['deadline']),
+    priority: ProjectPriority.values.firstWhere(
+      (e) => e.name == json['priority'],
+      orElse: () => ProjectPriority.medium,
+    ),
+    milestones: (json['milestones'] as List<dynamic>)
+        .map((m) => Milestone.fromJson(m as Map<String, dynamic>))
+        .toList(),
+    status: ProjectStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => ProjectStatus.active,
+    ),
+    progress: (json['progress'] as num).toDouble(),
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class Task {
@@ -445,38 +478,38 @@ class Task {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'projectId': projectId,
-        'title': title,
-        'description': description,
-        'priority': priority.name,
-        'dueDate': dueDate.toIso8601String(),
-        'subtasks': subtasks.map((s) => s.toJson()).toList(),
-        'status': status.name,
-        'progress': progress,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'projectId': projectId,
+    'title': title,
+    'description': description,
+    'priority': priority.name,
+    'dueDate': dueDate.toIso8601String(),
+    'subtasks': subtasks.map((s) => s.toJson()).toList(),
+    'status': status.name,
+    'progress': progress,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory Task.fromJson(Map<String, dynamic> json) => Task(
-        id: json['id'],
-        projectId: json['projectId'],
-        title: json['title'],
-        description: json['description'],
-        priority: TaskPriority.values.firstWhere(
-          (e) => e.name == json['priority'],
-          orElse: () => TaskPriority.medium,
-        ),
-        dueDate: DateTime.parse(json['dueDate']),
-        subtasks: (json['subtasks'] as List<dynamic>)
-            .map((s) => Subtask.fromJson(s as Map<String, dynamic>))
-            .toList(),
-        status: TaskStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => TaskStatus.todo,
-        ),
-        progress: (json['progress'] as num).toDouble(),
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    projectId: json['projectId'],
+    title: json['title'],
+    description: json['description'],
+    priority: TaskPriority.values.firstWhere(
+      (e) => e.name == json['priority'],
+      orElse: () => TaskPriority.medium,
+    ),
+    dueDate: DateTime.parse(json['dueDate']),
+    subtasks: (json['subtasks'] as List<dynamic>)
+        .map((s) => Subtask.fromJson(s as Map<String, dynamic>))
+        .toList(),
+    status: TaskStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => TaskStatus.todo,
+    ),
+    progress: (json['progress'] as num).toDouble(),
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class Milestone {
@@ -485,15 +518,10 @@ class Milestone {
 
   Milestone({required this.title, required this.completed});
 
-  Map<String, dynamic> toJson() => {
-        'title': title,
-        'completed': completed,
-      };
+  Map<String, dynamic> toJson() => {'title': title, 'completed': completed};
 
-  factory Milestone.fromJson(Map<String, dynamic> json) => Milestone(
-        title: json['title'],
-        completed: json['completed'],
-      );
+  factory Milestone.fromJson(Map<String, dynamic> json) =>
+      Milestone(title: json['title'], completed: json['completed']);
 }
 
 class Subtask {
@@ -502,15 +530,10 @@ class Subtask {
 
   Subtask({required this.title, required this.completed});
 
-  Map<String, dynamic> toJson() => {
-        'title': title,
-        'completed': completed,
-      };
+  Map<String, dynamic> toJson() => {'title': title, 'completed': completed};
 
-  factory Subtask.fromJson(Map<String, dynamic> json) => Subtask(
-        title: json['title'],
-        completed: json['completed'],
-      );
+  factory Subtask.fromJson(Map<String, dynamic> json) =>
+      Subtask(title: json['title'], completed: json['completed']);
 }
 
 enum ProjectPriority { low, medium, high, critical }

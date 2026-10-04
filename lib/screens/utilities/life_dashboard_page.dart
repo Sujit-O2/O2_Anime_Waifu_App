@@ -78,21 +78,30 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
     // ── Mood data from MoodTrackerPage ───────────────────────────────
     final moodRaw = prefs.getString('mood_entries') ?? '[]';
     try {
-      final moodEntries = (jsonDecode(moodRaw) as List).cast<Map<String, dynamic>>();
+      final moodEntries = (jsonDecode(moodRaw) as List)
+          .cast<Map<String, dynamic>>();
       _moodCount = moodEntries.length;
       if (moodEntries.isNotEmpty) {
         _latestMood = moodEntries.first['emoji']?.toString() ?? '😐';
       }
-    } catch (e, st) { AppLogger.warn('LifeDashboard', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('LifeDashboard', 'Caught: $e', e, st);
+    }
 
     // ── Habits data from HabitTrackerPage ─────────────────────────────
     final habitsRaw = prefs.getString('habits_data') ?? '[]';
     try {
-      final habits = (jsonDecode(habitsRaw) as List).cast<Map<String, dynamic>>();
+      final habits = (jsonDecode(habitsRaw) as List)
+          .cast<Map<String, dynamic>>();
       _totalHabits = habits.length;
-      final todayKey = '${DateTime.now().year}-${DateTime.now().month}-${DateTime.now().day}';
-      _habitsCompleted = habits.where((h) => (h['completedOn'] as List).contains(todayKey)).length;
-    } catch (e, st) { AppLogger.warn('LifeDashboard', 'Caught: $e', e, st); }
+      final todayKey =
+          '${DateTime.now().year}-${DateTime.now().month}-${DateTime.now().day}';
+      _habitsCompleted = habits
+          .where((h) => (h['completedOn'] as List).contains(todayKey))
+          .length;
+    } catch (e, st) {
+      AppLogger.warn('LifeDashboard', 'Caught: $e', e, st);
+    }
 
     // ── Compute real stats ────────────────────────────────────────────
     final healthScore = _computeHealthScore();
@@ -103,51 +112,96 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
     final wellnessScore = _computeWellnessScore();
 
     _stats = {
-      'Health': _StatEntry(icon: Icons.favorite_rounded, value: healthScore, color: const Color(0xFFFF5252)),
-      'Mind': _StatEntry(icon: Icons.psychology_rounded, value: mindScore, color: const Color(0xFF7C4DFF)),
-      'Social': _StatEntry(icon: Icons.people_rounded, value: socialScore, color: const Color(0xFF00BCD4)),
-      'Productivity': _StatEntry(icon: Icons.bolt_rounded, value: productivityScore, color: const Color(0xFFFFB74D)),
-      'Creativity': _StatEntry(icon: Icons.palette_rounded, value: creativityScore, color: const Color(0xFFE040FB)),
-      'Wellness': _StatEntry(icon: Icons.spa_rounded, value: wellnessScore, color: LauncherColors.green),
+      'Health': _StatEntry(
+        icon: Icons.favorite_rounded,
+        value: healthScore,
+        color: const Color(0xFFFF5252),
+      ),
+      'Mind': _StatEntry(
+        icon: Icons.psychology_rounded,
+        value: mindScore,
+        color: const Color(0xFF7C4DFF),
+      ),
+      'Social': _StatEntry(
+        icon: Icons.people_rounded,
+        value: socialScore,
+        color: const Color(0xFF00BCD4),
+      ),
+      'Productivity': _StatEntry(
+        icon: Icons.bolt_rounded,
+        value: productivityScore,
+        color: const Color(0xFFFFB74D),
+      ),
+      'Creativity': _StatEntry(
+        icon: Icons.palette_rounded,
+        value: creativityScore,
+        color: const Color(0xFFE040FB),
+      ),
+      'Wellness': _StatEntry(
+        icon: Icons.spa_rounded,
+        value: wellnessScore,
+        color: LauncherColors.green,
+      ),
     };
 
-    _lifeScore = ((healthScore + mindScore + socialScore + productivityScore + creativityScore + wellnessScore) / 6).round();
+    _lifeScore =
+        ((healthScore +
+                    mindScore +
+                    socialScore +
+                    productivityScore +
+                    creativityScore +
+                    wellnessScore) /
+                6)
+            .round();
 
     // ── Build recent activity from real data ──────────────────────────
     _recentActivityTexts = [];
-    if (_streak > 0) _recentActivityTexts.add('🔥 Active streak: $_streak days');
-    if (_habitsCompleted > 0) _recentActivityTexts.add('✅ Completed $_habitsCompleted/$_totalHabits habits today');
-    if (_moodCount > 0) _recentActivityTexts.add('$_latestMood Mood logged ($_moodCount entries)');
-    if (_waterGlasses > 0) _recentActivityTexts.add('💧 Water: ${_waterGlasses.toInt()}/8 glasses');
+    if (_streak > 0)
+      _recentActivityTexts.add('🔥 Active streak: $_streak days');
+    if (_habitsCompleted > 0)
+      _recentActivityTexts.add(
+        '✅ Completed $_habitsCompleted/$_totalHabits habits today',
+      );
+    if (_moodCount > 0)
+      _recentActivityTexts.add(
+        '$_latestMood Mood logged ($_moodCount entries)',
+      );
+    if (_waterGlasses > 0)
+      _recentActivityTexts.add('💧 Water: ${_waterGlasses.toInt()}/8 glasses');
     if (_steps > 0) _recentActivityTexts.add('👟 Steps: $_steps today');
-    _recentActivityTexts.add('😴 Sleep: ${_sleepHours.toStringAsFixed(1)}h last night');
-    if (_recentActivityTexts.isEmpty) _recentActivityTexts.add('📊 Start tracking to see activity here');
+    _recentActivityTexts.add(
+      '😴 Sleep: ${_sleepHours.toStringAsFixed(1)}h last night',
+    );
+    if (_recentActivityTexts.isEmpty)
+      _recentActivityTexts.add('📊 Start tracking to see activity here');
 
     if (mounted) setState(() {});
-
-
   }
 
   int _computeHealthScore() {
     int score = 0;
     score += (_waterGlasses / 8 * 30).clamp(0, 30).round(); // Water (30pts)
-    score += (_sleepHours / 8 * 30).clamp(0, 30).round();   // Sleep (30pts)
-    score += (_steps / 10000 * 25).clamp(0, 25).round();    // Steps (25pts)
-    score += _moodCount > 0 ? 15 : 0;                       // Mood logging (15pts)
+    score += (_sleepHours / 8 * 30).clamp(0, 30).round(); // Sleep (30pts)
+    score += (_steps / 10000 * 25).clamp(0, 25).round(); // Steps (25pts)
+    score += _moodCount > 0 ? 15 : 0; // Mood logging (15pts)
     return score.clamp(0, 100);
   }
 
   int _computeMindScore() {
     int score = 0;
-    score += _moodCount > 0 ? 40 : 0;   // Mood tracking = self-awareness
-    score += _moodCount > 5 ? 30 : (_moodCount > 0 ? 15 : 0); // Consistency bonus
-    score += _sleepHours >= 7 ? 30 : (_sleepHours >= 5 ? 15 : 0); // Sleep quality
+    score += _moodCount > 0 ? 40 : 0; // Mood tracking = self-awareness
+    score += _moodCount > 5
+        ? 30
+        : (_moodCount > 0 ? 15 : 0); // Consistency bonus
+    score += _sleepHours >= 7
+        ? 30
+        : (_sleepHours >= 5 ? 15 : 0); // Sleep quality
     return score.clamp(0, 100);
   }
 
   int _computeSocialScore() {
     int score = 0;
-    score += _totalCheckins > 0 ? 40 : 0;  // Regular check-ins
+    score += _totalCheckins > 0 ? 40 : 0; // Regular check-ins
     score += _totalCheckins > 7 ? 30 : (_totalCheckins > 0 ? 15 : 0);
     score += 30; // Base engagement (using the app)
     return score.clamp(0, 100);
@@ -155,9 +209,11 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
 
   int _computeProductivityScore() {
     int score = 0;
-    score += _habitsCompleted * 20;          // Each habit = 20pts
-    score += _totalHabits > 0 ? ((_habitsCompleted / _totalHabits * 40).clamp(0, 40).round()) : 0;
-    score += _streak > 0 ? 20 : 0;          // Streak = discipline
+    score += _habitsCompleted * 20; // Each habit = 20pts
+    score += _totalHabits > 0
+        ? ((_habitsCompleted / _totalHabits * 40).clamp(0, 40).round())
+        : 0;
+    score += _streak > 0 ? 20 : 0; // Streak = discipline
     return score.clamp(0, 100);
   }
 
@@ -172,7 +228,9 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
   int _computeWellnessScore() {
     int score = 0;
     score += (_sleepHours / 8 * 35).clamp(0, 35).round();
-    score += _waterGlasses >= 8 ? 25 : (_waterGlasses / 8 * 25).clamp(0, 25).round();
+    score += _waterGlasses >= 8
+        ? 25
+        : (_waterGlasses / 8 * 25).clamp(0, 25).round();
     score += _streak > 7 ? 25 : (_streak > 0 ? 10 : 0);
     score += _moodCount > 0 ? 15 : 0;
     return score.clamp(0, 100);
@@ -197,11 +255,7 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [
-                Color(0xFF1A0A2E),
-                Color(0xFF0A0A1A),
-                Color(0xFF050510),
-              ],
+              colors: [Color(0xFF1A0A2E), Color(0xFF0A0A1A), Color(0xFF050510)],
             ),
           ),
           child: SafeArea(
@@ -366,7 +420,9 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
                   ),
                 ),
                 // Score text
-                Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
@@ -399,17 +455,33 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
 
   Widget _buildLevelBar() {
     // XP is derived from real activity
-    final xp = _streak * 100 + _totalCheckins * 50 + _moodCount * 20 + _habitsCompleted * 80;
+    final xp =
+        _streak * 100 +
+        _totalCheckins * 50 +
+        _moodCount * 20 +
+        _habitsCompleted * 80;
     final level = (xp / 3000).floor() + 1;
     final xpInLevel = xp % 3000;
-    final titles = ['Novice', 'Beginner', 'Explorer', 'Adventurer', 'Champion', 'Legend', 'Master', 'Sage', 'Ascended', 'Transcendent'];
+    final titles = [
+      'Novice',
+      'Beginner',
+      'Explorer',
+      'Adventurer',
+      'Champion',
+      'Legend',
+      'Master',
+      'Sage',
+      'Ascended',
+      'Transcendent',
+    ];
     final title = titles[(level - 1).clamp(0, titles.length - 1)];
 
     return _GlassCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Row(
-            
             children: [
               Text(
                 'LEVEL $level — $title',
@@ -454,10 +526,7 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
       mainAxisSpacing: 12,
       childAspectRatio: 1.6,
       children: _stats.entries.map((entry) {
-        return _StatCard(
-          label: entry.key,
-          stat: entry.value,
-        );
+        return _StatCard(label: entry.key, stat: entry.value);
       }).toList(),
     );
   }
@@ -486,8 +555,11 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
         children: [
           Row(
             children: [
-              Icon(Icons.timeline_rounded,
-                  color: const Color(0xFF00BCD4).withValues(alpha: 0.6), size: 16),
+              Icon(
+                Icons.timeline_rounded,
+                color: const Color(0xFF00BCD4).withValues(alpha: 0.6),
+                size: 16,
+              ),
               const SizedBox(width: 8),
               Text(
                 'RECENT ACTIVITY',
@@ -519,7 +591,11 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
       _Achievement(icon: '🔥', label: '3-Day Streak', unlocked: _streak >= 3),
       _Achievement(icon: '📚', label: '7-Day Streak', unlocked: _streak >= 7),
       _Achievement(icon: '🏃', label: '14-Day Streak', unlocked: _streak >= 14),
-      _Achievement(icon: '🎯', label: 'Habit Master', unlocked: _totalHabits >= 5),
+      _Achievement(
+        icon: '🎯',
+        label: 'Habit Master',
+        unlocked: _totalHabits >= 5,
+      ),
       _Achievement(icon: '💧', label: 'Hydrated', unlocked: _waterGlasses >= 8),
       _Achievement(icon: '😊', label: 'Mood Logger', unlocked: _moodCount >= 3),
       _Achievement(icon: '🌟', label: '30-Day Legend', unlocked: _streak >= 30),
@@ -563,12 +639,17 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
                     width: 0.5,
                   ),
                 ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
                     Text(
                       a.icon,
                       style: TextStyle(
                         fontSize: 22,
-                        color: a.unlocked ? null : Colors.white.withValues(alpha: 0.15),
+                        color: a.unlocked
+                            ? null
+                            : Colors.white.withValues(alpha: 0.15),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -607,14 +688,22 @@ class _StatEntry {
   final IconData icon;
   final int value;
   final Color color;
-  const _StatEntry({required this.icon, required this.value, required this.color});
+  const _StatEntry({
+    required this.icon,
+    required this.value,
+    required this.color,
+  });
 }
 
 class _Achievement {
   final String icon;
   final String label;
   final bool unlocked;
-  const _Achievement({required this.icon, required this.label, required this.unlocked});
+  const _Achievement({
+    required this.icon,
+    required this.label,
+    required this.unlocked,
+  });
 }
 
 // ── Glass Card ───────────────────────────────────────────────────────────
@@ -714,8 +803,11 @@ class _StatCardState extends State<_StatCard>
             children: [
               Row(
                 children: [
-                  Icon(widget.stat.icon,
-                      color: widget.stat.color.withValues(alpha: 0.7), size: 16),
+                  Icon(
+                    widget.stat.icon,
+                    color: widget.stat.color.withValues(alpha: 0.7),
+                    size: 16,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     widget.label.toUpperCase(),

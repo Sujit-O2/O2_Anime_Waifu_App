@@ -28,8 +28,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('inbox_copilot'));
+    unawaited(AppDB.instance.recordUsage('inbox_copilot'));
     _tabs = TabController(length: 3, vsync: this);
     _init();
   }
@@ -59,17 +58,19 @@ AppDB.instance.recordUsage('inbox_copilot'));
       _emailCtrl.clear();
       if (_service.getEmailSummaries().isNotEmpty) {
         _tabs.animateTo(0);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: // TODO(i18n): wrap with AppLocalizations
- Text(
-            'Analyzed ${_service.getEmailSummaries().length} emails',
-            style: GoogleFonts.outfit(color: Colors.white),
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Analyzed ${_service.getEmailSummaries().length} emails',
+              style: GoogleFonts.outfit(color: Colors.white),
+            ),
+            backgroundColor: _accent,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
-          backgroundColor: _accent,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12)),
-        ));
+        );
       }
     }
   }
@@ -80,34 +81,42 @@ AppDB.instance.recordUsage('inbox_copilot'));
       builder: (ctx) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Clear All Emails?',
-            style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700)),
-        content: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('This will remove all analyzed emails, action items, and suggested replies.',
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
+        title: Text(
+          'Clear All Emails?',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        content: Text(
+          'This will remove all analyzed emails, action items, and suggested replies.',
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Cancel',
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+              ),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.redAccent,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
-            child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Clear',
-                style: GoogleFonts.outfit(
-                    color: Colors.white, fontWeight: FontWeight.w700)),
+            child: Text(
+              'Clear',
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ],
       ),
@@ -180,19 +189,28 @@ AppDB.instance.recordUsage('inbox_copilot'));
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new,
-              color: Colors.white.withValues(alpha: 0.60), size: 18),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.60),
+            size: 18,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('📬 Inbox Copilot',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                fontSize: 18)),
+        title: Text(
+          '📬 Inbox Copilot',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+          ),
+        ),
         actions: [
           IconButton(
-            icon: Icon(Icons.delete_outline_rounded,
-                color: Colors.white.withValues(alpha: 0.54), size: 20),
+            icon: Icon(
+              Icons.delete_outline_rounded,
+              color: Colors.white.withValues(alpha: 0.54),
+              size: 20,
+            ),
             onPressed: _service.getEmailSummaries().isEmpty ? null : _clearAll,
           ),
         ],
@@ -201,8 +219,10 @@ AppDB.instance.recordUsage('inbox_copilot'));
           indicatorColor: _accent,
           labelColor: _accent,
           unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
-          labelStyle:
-              GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 13),
+          labelStyle: GoogleFonts.outfit(
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+          ),
           tabs: const [
             Tab(text: 'Summaries'),
             Tab(text: 'Action Items'),
@@ -219,9 +239,7 @@ AppDB.instance.recordUsage('inbox_copilot'));
                 _buildRepliesTab(),
               ],
             )
-          : const Center(
-              child: CircularProgressIndicator(color: _accent),
-            ),
+          : const Center(child: CircularProgressIndicator(color: _accent)),
     );
   }
 
@@ -241,18 +259,24 @@ AppDB.instance.recordUsage('inbox_copilot'));
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [
-                const Icon(Icons.mail_outline_rounded,
-                    color: _accent, size: 18),
-                const SizedBox(width: 8),
-                // TODO(i18n): wrap with AppLocalizations
-                // TODO(i18n): wrap with AppLocalizations
-                Text('Paste Emails',
+              Row(
+                children: [
+                  const Icon(
+                    Icons.mail_outline_rounded,
+                    color: _accent,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Paste Emails',
                     style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15)),
-              ]),
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 12),
               TextField(
                 controller: _emailCtrl,
@@ -261,21 +285,28 @@ AppDB.instance.recordUsage('inbox_copilot'));
                 decoration: InputDecoration(
                   hintText:
                       'Paste your emails here...\n\nFrom: sender@example.com\nSubject: Meeting Tomorrow\nBody: Hi, can we meet tomorrow at 3 PM?',
-                  hintStyle:
-                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
+                  hintStyle: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.30),
+                    fontSize: 12,
+                  ),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.03),
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
                   enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide:
-                          BorderSide(color: Colors.white.withValues(alpha: 0.06))),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.06),
+                    ),
+                  ),
                   focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide:
-                          BorderSide(color: _accent.withValues(alpha: 0.5))),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: _accent.withValues(alpha: 0.5),
+                    ),
+                  ),
                   contentPadding: const EdgeInsets.all(12),
                 ),
               ),
@@ -288,17 +319,25 @@ AppDB.instance.recordUsage('inbox_copilot'));
                       ? const SizedBox(
                           width: 16,
                           height: 16,
-                          child:
-                              CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : const Icon(Icons.auto_awesome_rounded, size: 18),
-                  label: Text(_analyzing ? 'Analyzing...' : 'Analyze Inbox',
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w700, fontSize: 15)),
+                  label: Text(
+                    _analyzing ? 'Analyzing...' : 'Analyze Inbox',
+                    style: GoogleFonts.outfit(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _accent,
                     foregroundColor: Colors.black,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                 ),
@@ -314,35 +353,44 @@ AppDB.instance.recordUsage('inbox_copilot'));
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.06)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-              const // TODO(i18n): wrap with AppLocalizations
- Text('📬', style: TextStyle(fontSize: 48)),
-              const SizedBox(height: 16),
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('No emails analyzed yet',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('📬', style: TextStyle(fontSize: 48)),
+                const SizedBox(height: 16),
+                Text(
+                  'No emails analyzed yet',
                   style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.7), fontWeight: FontWeight.w600, fontSize: 16)),
-              const SizedBox(height: 8),
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('Paste your emails above and tap Analyze',
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
-            ]),
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Paste your emails above and tap Analyze',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
           ),
 
         if (summaries.isNotEmpty)
-          // TODO(i18n): wrap with AppLocalizations
-          // TODO(i18n): wrap with AppLocalizations
-          Text('Email Summaries (${summaries.length})',
-              style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.54),
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                  letterSpacing: 0.8)),
+          Text(
+            'Email Summaries (${summaries.length})',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+              letterSpacing: 0.8,
+            ),
+          ),
 
         const SizedBox(height: 8),
 
@@ -363,9 +411,10 @@ AppDB.instance.recordUsage('inbox_copilot'));
         color: Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-            color: isAnalyzed
-                ? sentimentColor.withValues(alpha: 0.2)
-                : Colors.white12),
+          color: isAnalyzed
+              ? sentimentColor.withValues(alpha: 0.2)
+              : Colors.white12,
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -380,32 +429,43 @@ AppDB.instance.recordUsage('inbox_copilot'));
                     color: sentimentColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(Icons.person_outline_rounded,
-                      color: sentimentColor, size: 14),
+                  child: Icon(
+                    Icons.person_outline_rounded,
+                    color: sentimentColor,
+                    size: 14,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(email.from,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13)),
-                      Text(email.subject,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.54),
-                              fontSize: 11,
-                              fontStyle: FontStyle.italic),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis),
+                      Text(
+                        email.from,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                      Text(
+                        email.subject,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.54),
+                          fontSize: 11,
+                          fontStyle: FontStyle.italic,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: sentimentColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
@@ -413,14 +473,19 @@ AppDB.instance.recordUsage('inbox_copilot'));
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_sentimentEmoji(email.sentiment),
-                          style: const TextStyle(fontSize: 10)),
+                      Text(
+                        _sentimentEmoji(email.sentiment),
+                        style: const TextStyle(fontSize: 10),
+                      ),
                       const SizedBox(width: 4),
-                      Text(email.sentiment,
-                          style: GoogleFonts.outfit(
-                              color: sentimentColor,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 10)),
+                      Text(
+                        email.sentiment,
+                        style: GoogleFonts.outfit(
+                          color: sentimentColor,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 10,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -433,63 +498,81 @@ AppDB.instance.recordUsage('inbox_copilot'));
                 decoration: BoxDecoration(
                   color: _accent.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                      color: _accent.withValues(alpha: 0.15)),
+                  border: Border.all(color: _accent.withValues(alpha: 0.15)),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.lightbulb_outline_rounded,
-                        color: _accent, size: 14),
+                    const Icon(
+                      Icons.lightbulb_outline_rounded,
+                      color: _accent,
+                      size: 14,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(email.summary,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.7),
-                              fontSize: 12,
-                              height: 1.4)),
+                      child: Text(
+                        email.summary,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 12,
+                          height: 1.4,
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
               if (email.actionItems.isNotEmpty) ...[
                 const SizedBox(height: 10),
-                // TODO(i18n): wrap with AppLocalizations
-                // TODO(i18n): wrap with AppLocalizations
-                Text('Action Items:',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.54),
-                        fontWeight: FontWeight.w600,
-                        fontSize: 11)),
+                Text(
+                  'Action Items:',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.54),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 11,
+                  ),
+                ),
                 const SizedBox(height: 6),
-                ...email.actionItems.map((item) => Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('•',
-                              style: TextStyle(
-                                  color: _accent, fontSize: 14, height: 1.2)),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(item,
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+                ...email.actionItems.map(
+                  (item) => Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          '•',
+                          style: TextStyle(
+                            color: _accent,
+                            fontSize: 14,
+                            height: 1.2,
                           ),
-                        ],
-                      ),
-                    )),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            item,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ] else ...[
               const SizedBox(height: 12),
               Center(
-                child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Tap Analyze to summarize',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.30),
-                        fontStyle: FontStyle.italic,
-                        fontSize: 12)),
+                child: Text(
+                  'Tap Analyze to summarize',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.30),
+                    fontStyle: FontStyle.italic,
+                    fontSize: 12,
+                  ),
+                ),
               ),
             ],
           ],
@@ -510,26 +593,32 @@ AppDB.instance.recordUsage('inbox_copilot'));
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.06)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-              const // TODO(i18n): wrap with AppLocalizations
- Text('✅', style: TextStyle(fontSize: 48)),
-              const SizedBox(height: 16),
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('No action items',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('✅', style: TextStyle(fontSize: 48)),
+                const SizedBox(height: 16),
+                Text(
+                  'No action items',
                   style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.7),
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16)),
-              const SizedBox(height: 8),
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('Analyze emails to extract action items',
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
-            ]),
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Analyze emails to extract action items',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
           ),
 
         if (actionItems.isNotEmpty)
@@ -546,9 +635,14 @@ AppDB.instance.recordUsage('inbox_copilot'));
                 const Icon(Icons.flag_rounded, color: _accent, size: 18),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text('${actionItems.length} action items found',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.4)),
+                  child: Text(
+                    '${actionItems.length} action items found',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 13,
+                      height: 1.4,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -568,39 +662,51 @@ AppDB.instance.recordUsage('inbox_copilot'));
             ),
             child: Row(
               children: [
-                Text(_priorityIcon(item.priority),
-                    style: const TextStyle(fontSize: 16)),
+                Text(
+                  _priorityIcon(item.priority),
+                  style: const TextStyle(fontSize: 16),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item.description,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13)),
+                      Text(
+                        item.description,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      // TODO(i18n): wrap with AppLocalizations
-                      // TODO(i18n): wrap with AppLocalizations
-                      Text('From: ${item.from}',
-                          style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
+                      Text(
+                        'From: ${item.from}',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.38),
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: pColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(item.priority,
-                      style: GoogleFonts.outfit(
-                          color: pColor,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 10)),
+                  child: Text(
+                    item.priority,
+                    style: GoogleFonts.outfit(
+                      color: pColor,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 10,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -624,26 +730,32 @@ AppDB.instance.recordUsage('inbox_copilot'));
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.06)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-              const // TODO(i18n): wrap with AppLocalizations
- Text('💬', style: TextStyle(fontSize: 48)),
-              const SizedBox(height: 16),
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('No suggested replies',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('💬', style: TextStyle(fontSize: 48)),
+                const SizedBox(height: 16),
+                Text(
+                  'No suggested replies',
                   style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.7),
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16)),
-              const SizedBox(height: 8),
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('Analyze emails to generate reply suggestions',
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
-            ]),
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Analyze emails to generate reply suggestions',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
           ),
 
         if (replies.isNotEmpty)
@@ -660,9 +772,14 @@ AppDB.instance.recordUsage('inbox_copilot'));
                 const Icon(Icons.reply_rounded, color: _accent, size: 18),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text('${replies.length} suggested replies ready',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.4)),
+                  child: Text(
+                    '${replies.length} suggested replies ready',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 13,
+                      height: 1.4,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -691,37 +808,51 @@ AppDB.instance.recordUsage('inbox_copilot'));
                           color: _accent.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.reply_rounded,
-                            color: _accent, size: 14),
+                        child: const Icon(
+                          Icons.reply_rounded,
+                          color: _accent,
+                          size: 14,
+                        ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // TODO(i18n): wrap with AppLocalizations
-                            // TODO(i18n): wrap with AppLocalizations
-                            Text('To: ${reply.to}',
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 13)),
-                            Text(reply.subject,
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+                            Text(
+                              'To: ${reply.to}',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                            Text(
+                              reply.subject,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.54),
+                                fontSize: 11,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text(reply.tone,
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.54), fontSize: 10)),
+                        child: Text(
+                          reply.tone,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.54),
+                            fontSize: 10,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -732,13 +863,17 @@ AppDB.instance.recordUsage('inbox_copilot'));
                       color: Colors.white.withValues(alpha: 0.03),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.06)),
+                        color: Colors.white.withValues(alpha: 0.06),
+                      ),
                     ),
-                    child: Text(reply.body,
-                        style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.7),
-                            fontSize: 12,
-                            height: 1.5)),
+                    child: Text(
+                      reply.body,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        fontSize: 12,
+                        height: 1.5,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 10),
                   SizedBox(
@@ -747,30 +882,32 @@ AppDB.instance.recordUsage('inbox_copilot'));
                       onPressed: () {
                         HapticGate.run(HapticFeedback.selectionClick);
                         Clipboard.setData(ClipboardData(text: reply.body));
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Reply copied!',
-                              style: GoogleFonts.outfit(color: Colors.white)),
-                          backgroundColor: _accent,
-                          behavior: SnackBarBehavior.floating,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                          duration: const Duration(seconds: 1),
-                        ));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Reply copied!',
+                              style: GoogleFonts.outfit(color: Colors.white),
+                            ),
+                            backgroundColor: _accent,
+                            behavior: SnackBarBehavior.floating,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            duration: const Duration(seconds: 1),
+                          ),
+                        );
                       },
                       icon: const Icon(Icons.copy_rounded, size: 16),
-                      label: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Copy Reply',
-                          style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.w600)),
+                      label: Text(
+                        'Copy Reply',
+                        style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                      ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: _accent,
-                        side: BorderSide(
-                            color: _accent.withValues(alpha: 0.4)),
+                        side: BorderSide(color: _accent.withValues(alpha: 0.4)),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                       ),
                     ),

@@ -37,7 +37,7 @@ class AnimeStickerSheet extends StatefulWidget {
       '🙄',
       '😌',
       '🤤',
-      '😳'
+      '😳',
     ],
     'Reactions': [
       '❤️',
@@ -55,7 +55,7 @@ class AnimeStickerSheet extends StatefulWidget {
       '🤝',
       '✌️',
       '👌',
-      '🤞'
+      '🤞',
     ],
     'Chibi': [
       '👶',
@@ -73,7 +73,7 @@ class AnimeStickerSheet extends StatefulWidget {
       '👩‍💼',
       '🧑‍🎓',
       '👨‍🎓',
-      '👩‍🎓'
+      '👩‍🎓',
     ],
     'Anime': [
       '🎌',
@@ -91,7 +91,7 @@ class AnimeStickerSheet extends StatefulWidget {
       '🎴',
       '🎭',
       '🎪',
-      '🎨'
+      '🎨',
     ],
   };
 
@@ -143,7 +143,9 @@ class _AnimeStickerSheetState extends State<AnimeStickerSheet>
               color: Color(0xFF12101E),
               borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // Header
                 Container(
@@ -164,7 +166,10 @@ class _AnimeStickerSheetState extends State<AnimeStickerSheet>
                       const Spacer(),
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.38)),
+                        icon: Icon(
+                          Icons.close,
+                          color: Colors.white.withValues(alpha: 0.38),
+                        ),
                       ),
                     ],
                   ),
@@ -176,8 +181,9 @@ class _AnimeStickerSheetState extends State<AnimeStickerSheet>
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    children: AnimeStickerSheet._stickerCategories.keys
-                        .map((category) {
+                    children: AnimeStickerSheet._stickerCategories.keys.map((
+                      category,
+                    ) {
                       final isSelected = _selectedCategory == category;
                       return GestureDetector(
                         onTap: () =>
@@ -186,7 +192,9 @@ class _AnimeStickerSheetState extends State<AnimeStickerSheet>
                           duration: const Duration(milliseconds: 200),
                           margin: const EdgeInsets.only(right: 8),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? Colors.purpleAccent.withValues(alpha: 0.2)
@@ -223,12 +231,14 @@ class _AnimeStickerSheetState extends State<AnimeStickerSheet>
                     child: GridView.builder(
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 6,
-                        crossAxisSpacing: 8,
-                        mainAxisSpacing: 8,
-                      ),
-                      itemCount: AnimeStickerSheet
-                              ._stickerCategories[_selectedCategory]?.length ??
+                            crossAxisCount: 6,
+                            crossAxisSpacing: 8,
+                            mainAxisSpacing: 8,
+                          ),
+                      itemCount:
+                          AnimeStickerSheet
+                              ._stickerCategories[_selectedCategory]
+                              ?.length ??
                           0,
                       itemBuilder: (context, index) {
                         final sticker = AnimeStickerSheet
@@ -246,7 +256,8 @@ class _AnimeStickerSheetState extends State<AnimeStickerSheet>
                                 color: Colors.white.withValues(alpha: 0.05),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.1)),
+                                  color: Colors.white.withValues(alpha: 0.1),
+                                ),
                               ),
                               child: Center(
                                 child: Text(

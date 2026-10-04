@@ -27,15 +27,24 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
   static const _accent = Color(0xFF9C27B0);
   static const _surface = Color(0xFF151620);
 
-  final List<String> _filters = ['All', 'Chat', 'Photo', 'Mood', 'Task', 'Event', 'Note'];
+  final List<String> _filters = [
+    'All',
+    'Chat',
+    'Photo',
+    'Mood',
+    'Task',
+    'Event',
+    'Note',
+  ];
 
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('life_timeline'));
+    unawaited(AppDB.instance.recordUsage('life_timeline'));
     _animCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 800));
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
     _fadeAnim = CurvedAnimation(parent: _animCtrl, curve: Curves.easeInOut);
     _loadData();
   }
@@ -60,7 +69,13 @@ AppDB.instance.recordUsage('life_timeline'));
         _animCtrl.forward();
       }
     } catch (e, st) {
-      AppLogger.error('Error in lib/screens/smart_features/life_timeline_page.dart', error: e, stackTrace: st); AppLogger.debug('Auto', '[LifeTimeline] Load error: $e');
+      AppLogger.error(
+        'Error in lib/screens/smart_features/life_timeline_page.dart',
+        '',
+        e,
+        st,
+      );
+      AppLogger.debug('Auto', '[LifeTimeline] Load error: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -85,10 +100,14 @@ AppDB.instance.recordUsage('life_timeline'));
 
   String _formatDate(DateTime date) {
     final now = DateTime.now();
-    if (date.year == now.year && date.month == now.month && date.day == now.day) {
+    if (date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day) {
       return 'Today';
     }
-    if (date.year == now.year && date.month == now.month && date.day == now.day - 1) {
+    if (date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day - 1) {
       return 'Yesterday';
     }
     return '${date.day}/${date.month}/${date.year}';
@@ -99,10 +118,10 @@ AppDB.instance.recordUsage('life_timeline'));
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Life Timeline', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        title: Text(
+          'Life Timeline',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         actions: [
@@ -115,10 +134,16 @@ AppDB.instance.recordUsage('life_timeline'));
             ),
             child: Row(
               children: [
-                const Icon(Icons.local_fire_department, color: Colors.orange, size: 16),
+                const Icon(
+                  Icons.local_fire_department,
+                  color: Colors.orange,
+                  size: 16,
+                ),
                 const SizedBox(width: 4),
-                Text('${_streakData['totalDays'] ?? 0} days',
-                    style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
+                Text(
+                  '${_streakData['totalDays'] ?? 0} days',
+                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 12),
+                ),
               ],
             ),
           ),
@@ -162,12 +187,14 @@ AppDB.instance.recordUsage('life_timeline'));
                 ),
               ),
               child: Center(
-                child: Text(filter,
-                    style: GoogleFonts.outfit(
-                      color: selected ? Colors.white : Colors.grey[400],
-                      fontSize: 13,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-                    )),
+                child: Text(
+                  filter,
+                  style: GoogleFonts.outfit(
+                    color: selected ? Colors.white : Colors.grey[400],
+                    fontSize: 13,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                  ),
+                ),
               ),
             ),
           );
@@ -188,8 +215,16 @@ AppDB.instance.recordUsage('life_timeline'));
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildStatItem(Icons.analytics, '${_activities.length}', 'Activities'),
-          _buildStatItem(Icons.calendar_today, '${_streakData['totalDays'] ?? 0}', 'Days'),
+          _buildStatItem(
+            Icons.analytics,
+            '${_activities.length}',
+            'Activities',
+          ),
+          _buildStatItem(
+            Icons.calendar_today,
+            '${_streakData['totalDays'] ?? 0}',
+            'Days',
+          ),
           _buildStatItem(Icons.category, '${_getUniqueTypes()}', 'Types'),
         ],
       ),
@@ -201,12 +236,24 @@ AppDB.instance.recordUsage('life_timeline'));
   }
 
   Widget _buildStatItem(IconData icon, String value, String label) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(icon, color: _accent, size: 20),
         const SizedBox(height: 4),
-        Text(value, style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-        Text(label, style: GoogleFonts.outfit(color: Colors.grey[500], fontSize: 11)),
+        Text(
+          value,
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        Text(
+          label,
+          style: GoogleFonts.outfit(color: Colors.grey[500], fontSize: 11),
+        ),
       ],
     );
   }
@@ -220,15 +267,15 @@ AppDB.instance.recordUsage('life_timeline'));
           children: [
             Icon(Icons.timeline, size: 64, color: Colors.grey[700]),
             const SizedBox(height: 16),
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            Text('No activities yet', style: GoogleFonts.outfit(color: Colors.grey[500], fontSize: 16)),
+            Text(
+              'No activities yet',
+              style: GoogleFonts.outfit(color: Colors.grey[500], fontSize: 16),
+            ),
             const SizedBox(height: 8),
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            Text('Your life events will appear here', style: GoogleFonts.outfit(color: Colors.grey[600], fontSize: 13)),
+            Text(
+              'Your life events will appear here',
+              style: GoogleFonts.outfit(color: Colors.grey[600], fontSize: 13),
+            ),
           ],
         ),
       );
@@ -241,7 +288,10 @@ AppDB.instance.recordUsage('life_timeline'));
         final entry = grouped.entries.elementAt(i);
         final dateParts = entry.key.split('-');
         final date = DateTime(
-            int.parse(dateParts[0]), int.parse(dateParts[1]), int.parse(dateParts[2]));
+          int.parse(dateParts[0]),
+          int.parse(dateParts[1]),
+          int.parse(dateParts[2]),
+        );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -250,14 +300,22 @@ AppDB.instance.recordUsage('life_timeline'));
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: _accent.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(_formatDate(date),
-                        style: GoogleFonts.outfit(
-                            color: _accent, fontSize: 13, fontWeight: FontWeight.w600)),
+                    child: Text(
+                      _formatDate(date),
+                      style: GoogleFonts.outfit(
+                        color: _accent,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(child: Divider(color: Colors.grey[800])),
@@ -286,7 +344,9 @@ AppDB.instance.recordUsage('life_timeline'));
             decoration: BoxDecoration(
               color: _accent.withValues(alpha: 0.5),
               borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(2), bottom: Radius.circular(2)),
+                top: Radius.circular(2),
+                bottom: Radius.circular(2),
+              ),
             ),
           ),
           Expanded(
@@ -295,37 +355,52 @@ AppDB.instance.recordUsage('life_timeline'));
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(_service.getTypeEmoji(activity.type),
-                      style: const TextStyle(fontSize: 24)),
+                  Text(
+                    _service.getTypeEmoji(activity.type),
+                    style: const TextStyle(fontSize: 24),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(activity.title,
-                            style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600)),
+                        Text(
+                          activity.title,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         if (activity.description != null) ...[
                           const SizedBox(height: 4),
-                          Text(activity.description!,
-                              style: GoogleFonts.outfit(
-                                  color: Colors.grey[400], fontSize: 12),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis),
+                          Text(
+                            activity.description!,
+                            style: GoogleFonts.outfit(
+                              color: Colors.grey[400],
+                              fontSize: 12,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ],
                         const SizedBox(height: 6),
                         Text(
-                            '${activity.timestamp.hour.toString().padLeft(2, '0')}:${activity.timestamp.minute.toString().padLeft(2, '0')} • ${_service.getTypeLabel(activity.type)}',
-                            style: GoogleFonts.outfit(
-                                color: Colors.grey[600], fontSize: 11)),
+                          '${activity.timestamp.hour.toString().padLeft(2, '0')}:${activity.timestamp.minute.toString().padLeft(2, '0')} • ${_service.getTypeLabel(activity.type)}',
+                          style: GoogleFonts.outfit(
+                            color: Colors.grey[600],
+                            fontSize: 11,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.more_vert,
-                        color: Colors.grey, size: 16),
+                    icon: const Icon(
+                      Icons.more_vert,
+                      color: Colors.grey,
+                      size: 16,
+                    ),
                     onPressed: () => _showActivityOptions(activity),
                   ),
                 ],
@@ -349,17 +424,20 @@ AppDB.instance.recordUsage('life_timeline'));
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 40, height: 4,
+              width: 40,
+              height: 4,
               margin: const EdgeInsets.only(top: 12),
               decoration: BoxDecoration(
-                color: Colors.grey[600], borderRadius: BorderRadius.circular(2)),
+                color: Colors.grey[600],
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
             ListTile(
               leading: const Icon(Icons.delete, color: Colors.redAccent),
-              title: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Delete Activity',
-                  style: GoogleFonts.outfit(color: Colors.redAccent)),
+              title: Text(
+                'Delete Activity',
+                style: GoogleFonts.outfit(color: Colors.redAccent),
+              ),
               onTap: () async {
                 Navigator.pop(context);
                 await _service.deleteActivity(activity.id);
@@ -368,10 +446,10 @@ AppDB.instance.recordUsage('life_timeline'));
             ),
             ListTile(
               leading: const Icon(Icons.info, color: Colors.grey),
-              title: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Details', style: GoogleFonts.outfit(color: Colors.white)),
+              title: Text(
+                'Details',
+                style: GoogleFonts.outfit(color: Colors.white),
+              ),
               onTap: () => Navigator.pop(context),
             ),
             const SizedBox(height: 12),

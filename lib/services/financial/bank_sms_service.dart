@@ -10,24 +10,44 @@ class BankSmsService {
   BankSmsService._();
   static final BankSmsService instance = BankSmsService._();
 
-  static const MethodChannel _channel = MethodChannel('anime_waifu/assistant_mode');
+  static const MethodChannel _channel = MethodChannel(
+    'anime_waifu/assistant_mode',
+  );
 
   /// Common patterns for Indian Bank SMS
   /// Example: "Your A/c XXXXX1234 is debited for Rs. 500.00 on 2026-05-24 by UPI/Amazon"
   final List<RegExp> _debitPatterns = [
-    RegExp(r'(?:Rs\.?|INR)\s*([\d,]+\.?\d*)\s*(?:debited|spent|paid)', caseSensitive: false),
-    RegExp(r'(?:debited|spent|paid)\s*(?:for|of)?\s*(?:Rs\.?|INR)\s*([\d,]+\.?\d*)', caseSensitive: false),
+    RegExp(
+      r'(?:Rs\.?|INR)\s*([\d,]+\.?\d*)\s*(?:debited|spent|paid)',
+      caseSensitive: false,
+    ),
+    RegExp(
+      r'(?:debited|spent|paid)\s*(?:for|of)?\s*(?:Rs\.?|INR)\s*([\d,]+\.?\d*)',
+      caseSensitive: false,
+    ),
     RegExp(r'Txn\s*of\s*(?:Rs\.?|INR)\s*([\d,]+\.?\d*)', caseSensitive: false),
   ];
 
   final List<RegExp> _creditPatterns = [
-    RegExp(r'(?:Rs\.?|INR)\s*([\d,]+\.?\d*)\s*(?:credited|received|deposited)', caseSensitive: false),
-    RegExp(r'(?:credited|received|deposited)\s*(?:with|of)?\s*(?:Rs\.?|INR)\s*([\d,]+\.?\d*)', caseSensitive: false),
+    RegExp(
+      r'(?:Rs\.?|INR)\s*([\d,]+\.?\d*)\s*(?:credited|received|deposited)',
+      caseSensitive: false,
+    ),
+    RegExp(
+      r'(?:credited|received|deposited)\s*(?:with|of)?\s*(?:Rs\.?|INR)\s*([\d,]+\.?\d*)',
+      caseSensitive: false,
+    ),
   ];
 
   final List<RegExp> _balancePatterns = [
-    RegExp(r'(?:bal|balance|avl bal|available balance)\s*(?:is|:)?\s*(?:Rs\.?|INR)\s*([\d,]+\.?\d*)', caseSensitive: false),
-    RegExp(r'(?:Rs\.?|INR)\s*([\d,]+\.?\d*)\s*(?:is\s+your\s+)?(?:bal|balance)', caseSensitive: false),
+    RegExp(
+      r'(?:bal|balance|avl bal|available balance)\s*(?:is|:)?\s*(?:Rs\.?|INR)\s*([\d,]+\.?\d*)',
+      caseSensitive: false,
+    ),
+    RegExp(
+      r'(?:Rs\.?|INR)\s*([\d,]+\.?\d*)\s*(?:is\s+your\s+)?(?:bal|balance)',
+      caseSensitive: false,
+    ),
   ];
 
   /// Fetch and parse recent SMS messages
@@ -42,7 +62,10 @@ class BankSmsService {
       final List<Transaction> detectedTransactions = [];
 
       // 1. Sync from SMS
-      final List<dynamic>? rawSms = await _channel.invokeMethod('getRecentSms', {'limit': limit});
+      final List<dynamic>? rawSms = await _channel.invokeMethod(
+        'getRecentSms',
+        {'limit': limit},
+      );
       if (rawSms != null) {
         double? latestBalance;
         for (final sms in rawSms) {
@@ -50,7 +73,9 @@ class BankSmsService {
           final body = map['body'] as String? ?? '';
           final from = map['from'] as String? ?? 'Unknown';
           final dateStr = map['date'] as String? ?? '0';
-          final date = DateTime.fromMillisecondsSinceEpoch(int.tryParse(dateStr) ?? 0);
+          final date = DateTime.fromMillisecondsSinceEpoch(
+            int.tryParse(dateStr) ?? 0,
+          );
 
           final transaction = _parseSms(body, from, date);
           if (transaction != null) {
@@ -62,14 +87,18 @@ class BankSmsService {
       }
 
       // 2. Sync from Notifications (for UPI apps etc.)
-      final List<dynamic>? rawNotifs = await _channel.invokeMethod('getPendingTransactions');
+      final List<dynamic>? rawNotifs = await _channel.invokeMethod(
+        'getPendingTransactions',
+      );
       if (rawNotifs != null) {
         for (final notif in rawNotifs) {
           final map = Map<String, dynamic>.from(notif);
           final text = map['text'] as String? ?? '';
           final pkg = map['pkg'] as String? ?? '';
           final timeStr = map['time'] as String? ?? '0';
-          final date = DateTime.fromMillisecondsSinceEpoch(int.tryParse(timeStr) ?? 0);
+          final date = DateTime.fromMillisecondsSinceEpoch(
+            int.tryParse(timeStr) ?? 0,
+          );
 
           final transaction = _parseSms(text, pkg, date);
           if (transaction != null) {
@@ -146,14 +175,20 @@ class BankSmsService {
 
   String _extractDescription(String body, String from) {
     // Try to find "at [Merchant]" or "to [Merchant]" or "UPI/[Merchant]"
-    final merchantMatch = RegExp(r'(?:at|to|info|by)\s+([A-Za-z0-9\s*]+?)(?:\s+on|\s+Ref|\.|\s+Rs|$)', caseSensitive: false).firstMatch(body);
+    final merchantMatch = RegExp(
+      r'(?:at|to|info|by)\s+([A-Za-z0-9\s*]+?)(?:\s+on|\s+Ref|\.|\s+Rs|$)',
+      caseSensitive: false,
+    ).firstMatch(body);
     if (merchantMatch != null) {
       return merchantMatch.group(1)?.trim() ?? from;
     }
 
     // Check for UPI
     if (body.contains('UPI/')) {
-      final upiMatch = RegExp(r'UPI/([A-Za-z0-9\s*]+?)/', caseSensitive: false).firstMatch(body);
+      final upiMatch = RegExp(
+        r'UPI/([A-Za-z0-9\s*]+?)/',
+        caseSensitive: false,
+      ).firstMatch(body);
       if (upiMatch != null) return upiMatch.group(1)?.trim() ?? from;
     }
 
@@ -164,12 +199,31 @@ class BankSmsService {
     final desc = description.toLowerCase();
     final fullBody = body.toLowerCase();
 
-    if (desc.contains('amazon') || desc.contains('flipkart') || desc.contains('myntra')) return 'Shopping';
-    if (desc.contains('zomato') || desc.contains('swiggy') || desc.contains('restau') || desc.contains('food')) return 'Food & Dining';
-    if (desc.contains('uber') || desc.contains('ola') || desc.contains('metro') || desc.contains('fuel') || desc.contains('petrol')) return 'Transportation';
-    if (desc.contains('netflix') || desc.contains('prime') || desc.contains('hotstar') || desc.contains('cinema')) return 'Entertainment';
-    if (fullBody.contains('bill') || fullBody.contains('recharge') || fullBody.contains('electricity')) return 'Utilities';
-    
+    if (desc.contains('amazon') ||
+        desc.contains('flipkart') ||
+        desc.contains('myntra'))
+      return 'Shopping';
+    if (desc.contains('zomato') ||
+        desc.contains('swiggy') ||
+        desc.contains('restau') ||
+        desc.contains('food'))
+      return 'Food & Dining';
+    if (desc.contains('uber') ||
+        desc.contains('ola') ||
+        desc.contains('metro') ||
+        desc.contains('fuel') ||
+        desc.contains('petrol'))
+      return 'Transportation';
+    if (desc.contains('netflix') ||
+        desc.contains('prime') ||
+        desc.contains('hotstar') ||
+        desc.contains('cinema'))
+      return 'Entertainment';
+    if (fullBody.contains('bill') ||
+        fullBody.contains('recharge') ||
+        fullBody.contains('electricity'))
+      return 'Utilities';
+
     return 'Other';
   }
 }

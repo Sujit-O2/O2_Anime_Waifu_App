@@ -63,7 +63,8 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
     } catch (e, st) {
       if (mounted) {
         setState(() {
-          _loadError = 'Unable to load Secret Notes. Check your connection and try again.';
+          _loadError =
+              'Unable to load Secret Notes. Check your connection and try again.';
         });
       }
     }
@@ -101,13 +102,15 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Wrong PIN, Darling 😤'))); // TODO(i18n): extract string
+            const SnackBar(content: Text('Wrong PIN, Darling 😤')),
+          ); // TODO(i18n): extract string
         }
       }
     } catch (e, st) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Verification failed: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Verification failed: $e')));
       }
     }
     _pinCtrl.clear();
@@ -129,10 +132,14 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.95),
+        backgroundColor: Theme.of(
+          context,
+        ).scaffoldBackgroundColor.withValues(alpha: 0.95),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('New Secret Note',
-            style: GoogleFonts.outfit(color: Colors.white)),
+        title: Text(
+          'New Secret Note',
+          style: GoogleFonts.outfit(color: Colors.white),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -141,12 +148,15 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'Title',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
+                hintStyle: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.38),
+                ),
                 filled: true,
                 fillColor: Colors.white10,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none),
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none,
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -156,27 +166,37 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
               maxLines: 4,
               decoration: InputDecoration(
                 hintText: 'Write your secret here...',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
+                hintStyle: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.38),
+                ),
                 filled: true,
                 fillColor: Colors.white10,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none),
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none,
+                ),
               ),
             ),
           ],
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text('Cancel',
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+              ),
+            ),
+          ),
           ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                  backgroundColor: tokens.glowColor,
-                  foregroundColor: Colors.white),
-              onPressed: _addNote,
-              child: Text('Save', style: GoogleFonts.outfit())),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: tokens.glowColor,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: _addNote,
+            child: Text('Save', style: GoogleFonts.outfit()),
+          ),
         ],
       ),
     );
@@ -188,7 +208,9 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.95),
+        backgroundColor: Theme.of(
+          context,
+        ).scaffoldBackgroundColor.withValues(alpha: 0.95),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('Set PIN', style: GoogleFonts.outfit(color: Colors.white)),
         content: TextField(
@@ -203,31 +225,40 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
             filled: true,
             fillColor: Colors.white10,
             border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide.none),
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide.none,
+            ),
           ),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text('Cancel',
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+              ),
+            ),
+          ),
           ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                  backgroundColor: tokens.glowColor,
-                  foregroundColor: Colors.white),
-              onPressed: () async {
-                if (ctlr.text.trim().length >= 4) {
-                  await SecretNotesService.setPin(ctlr.text.trim());
-                  if (!ctx.mounted) return;
-                  Navigator.of(ctx).pop();
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('PIN set! 🔒'))); // TODO(i18n): extract string
-                  }
+            style: ElevatedButton.styleFrom(
+              backgroundColor: tokens.glowColor,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              if (ctlr.text.trim().length >= 4) {
+                await SecretNotesService.setPin(ctlr.text.trim());
+                if (!ctx.mounted) return;
+                Navigator.of(ctx).pop();
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('PIN set! 🔒')),
+                  ); // TODO(i18n): extract string
                 }
-              },
-              child: Text('Set PIN', style: GoogleFonts.outfit())),
+              }
+            },
+            child: Text('Set PIN', style: GoogleFonts.outfit()),
+          ),
         ],
       ),
     );
@@ -253,7 +284,10 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -270,18 +304,24 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.lock_rounded,
-                  color: tokens.glowColor, size: 64),
+              Icon(Icons.lock_rounded, color: tokens.glowColor, size: 64),
               const SizedBox(height: 16),
-              Text('Secret Notes',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800)),
+              Text(
+                'Secret Notes',
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 8),
-              Text('Enter your PIN to continue, Darling~',
-                  style:
-                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
+              Text(
+                'Enter your PIN to continue, Darling~',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.54),
+                  fontSize: 13,
+                ),
+              ),
               const SizedBox(height: 24),
               TextField(
                 controller: _pinCtrl,
@@ -290,35 +330,48 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                 obscureText: true,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.outfit(
-                    color: Colors.white, fontSize: 24, letterSpacing: 8),
+                  color: Colors.white,
+                  fontSize: 24,
+                  letterSpacing: 8,
+                ),
                 decoration: InputDecoration(
                   counterText: '',
                   hintText: '● ● ● ●',
-                  hintStyle:
-                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 18),
+                  hintStyle: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.24),
+                    fontSize: 18,
+                  ),
                   filled: true,
                   fillColor: Colors.white10,
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
                 onSubmitted: (_) => _unlock(),
               ),
               const SizedBox(height: 16),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: tokens.glowColor,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(double.infinity, 48)),
+                  backgroundColor: tokens.glowColor,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(double.infinity, 48),
+                ),
                 onPressed: _unlock,
-                child: Text('Unlock',
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+                child: Text(
+                  'Unlock',
+                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+                ),
               ),
               const SizedBox(height: 12),
               TextButton(
                 onPressed: _showResetDialog,
-                child: Text('Forgot PIN? Reset',
-                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
+                child: Text(
+                  'Forgot PIN? Reset',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.54),
+                  ),
+                ),
               ),
             ],
           ),
@@ -336,25 +389,36 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline_rounded,
-                  color: Colors.redAccent.withValues(alpha: 0.7), size: 56),
+              Icon(
+                Icons.error_outline_rounded,
+                color: Colors.redAccent.withValues(alpha: 0.7),
+                size: 56,
+              ),
               const SizedBox(height: 16),
-              Text('Oops!',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800)),
+              Text(
+                'Oops!',
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 8),
-              Text(_loadError ?? 'Something went wrong',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
+              Text(
+                _loadError ?? 'Something went wrong',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.54),
+                  fontSize: 13,
+                ),
+              ),
               const SizedBox(height: 24),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: tokens.glowColor,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(double.infinity, 48)),
+                  backgroundColor: tokens.glowColor,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(double.infinity, 48),
+                ),
                 onPressed: () {
                   setState(() {
                     _loadError = null;
@@ -362,8 +426,10 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                   });
                   _checkPinRequired();
                 },
-                child: Text('Retry',
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+                child: Text(
+                  'Retry',
+                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+                ),
               ),
             ],
           ),
@@ -376,33 +442,51 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.95),
+        backgroundColor: Theme.of(
+          context,
+        ).scaffoldBackgroundColor.withValues(alpha: 0.95),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Reset Secret Notes?',
-            style: GoogleFonts.outfit(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+        title: Text(
+          'Reset Secret Notes?',
+          style: GoogleFonts.outfit(
+            color: Colors.redAccent,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         content: Text(
-            'Are you sure? This will PERMANENTLY DELETE ALL of your secret notes and remove your PIN lock. You cannot undo this!',
-            style: GoogleFonts.outfit(color: Colors.white)),
+          'Are you sure? This will PERMANENTLY DELETE ALL of your secret notes and remove your PIN lock. You cannot undo this!',
+          style: GoogleFonts.outfit(color: Colors.white),
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text('Cancel',
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+              ),
+            ),
+          ),
           ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.redAccent,
-                  foregroundColor: Colors.white),
-              onPressed: () async {
-                Navigator.of(ctx).pop();
-                await SecretNotesService.clearAll();
-                await SecretNotesService.clearPin();
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Notes deleted & PIN removed 🗑️'))); // TODO(i18n): extract string
-                  await _checkPinRequired();
-                }
-              },
-              child: Text('Reset & Delete', style: GoogleFonts.outfit())),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.redAccent,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              await SecretNotesService.clearAll();
+              await SecretNotesService.clearPin();
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Notes deleted & PIN removed 🗑️'),
+                  ),
+                );
+                await _checkPinRequired();
+              }
+            },
+            child: Text('Reset & Delete', style: GoogleFonts.outfit()),
+          ),
         ],
       ),
     );
@@ -421,19 +505,34 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
               decoration: BoxDecoration(
                 color: Colors.redAccent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.redAccent.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: Colors.redAccent.withValues(alpha: 0.3),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 18),
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    color: Colors.redAccent,
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(_loadError!,
-                        style: GoogleFonts.outfit(color: Colors.redAccent, fontSize: 12)),
+                    child: Text(
+                      _loadError!,
+                      style: GoogleFonts.outfit(
+                        color: Colors.redAccent,
+                        fontSize: 12,
+                      ),
+                    ),
                   ),
                   GestureDetector(
                     onTap: () => setState(() => _loadError = null),
-                    child: const Icon(Icons.close, color: Colors.redAccent, size: 16),
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.redAccent,
+                      size: 16,
+                    ),
                   ),
                 ],
               ),
@@ -443,22 +542,31 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text('SECRET NOTES ',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 2)),
+                  child: Text(
+                    'SECRET NOTES ',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 2,
+                    ),
+                  ),
                 ),
                 IconButton(
-                  icon: Icon(Icons.lock_outline,
-                      color: Colors.white.withValues(alpha: 0.38), size: 20),
+                  icon: Icon(
+                    Icons.lock_outline,
+                    color: Colors.white.withValues(alpha: 0.38),
+                    size: 20,
+                  ),
                   tooltip: 'Set PIN',
                   onPressed: _setPin,
                 ),
                 IconButton(
-                  icon: Icon(Icons.add_rounded,
-                      color: tokens.glowColor, size: 26),
+                  icon: Icon(
+                    Icons.add_rounded,
+                    color: tokens.glowColor,
+                    size: 26,
+                  ),
                   onPressed: _showAddDialog,
                 ),
               ],
@@ -470,16 +578,27 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.note_add_outlined,
-                            color: Colors.white.withValues(alpha: 0.24), size: 56),
+                        Icon(
+                          Icons.note_add_outlined,
+                          color: Colors.white.withValues(alpha: 0.24),
+                          size: 56,
+                        ),
                         const SizedBox(height: 12),
-                        Text('No secret notes yet, Darling!',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
+                        Text(
+                          'No secret notes yet, Darling!',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.38),
+                            fontSize: 13,
+                          ),
+                        ),
                         const SizedBox(height: 8),
-                        Text('Tap + to add one',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
+                        Text(
+                          'Tap + to add one',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.24),
+                            fontSize: 11,
+                          ),
+                        ),
                       ],
                     ),
                   )
@@ -500,8 +619,10 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                             color: Colors.red.withValues(alpha: 0.3),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(Icons.delete_outline,
-                              color: Colors.redAccent),
+                          child: const Icon(
+                            Icons.delete_outline,
+                            color: Colors.redAccent,
+                          ),
                         ),
                         onDismissed: (_) async {
                           await SecretNotesService.deleteNote(note['id'] ?? '');
@@ -514,33 +635,44 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                             color: Colors.white.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                                color:
-                                    tokens.glowColor.withValues(alpha: 0.2)),
+                              color: tokens.glowColor.withValues(alpha: 0.2),
+                            ),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: [
-                                  Text(note['title'] ?? '',
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700)),
+                                  Text(
+                                    note['title'] ?? '',
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                   const Spacer(),
                                   Text(
                                     '${ts.day}/${ts.month}',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.38,
+                                      ),
+                                      fontSize: 11,
+                                    ),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 6),
-                              Text(note['content'] ?? '',
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis),
+                              Text(
+                                note['content'] ?? '',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.7),
+                                  fontSize: 13,
+                                ),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ],
                           ),
                         ),
@@ -553,6 +685,3 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
     );
   }
 }
-
-
-

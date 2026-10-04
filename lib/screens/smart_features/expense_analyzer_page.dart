@@ -43,10 +43,11 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('expense_analyzer'));
+    unawaited(AppDB.instance.recordUsage('expense_analyzer'));
     _animCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 800));
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
     _fadeAnim = CurvedAnimation(parent: _animCtrl, curve: Curves.easeInOut);
     _loadData();
     _searchCtrl.addListener(_onSearchChanged);
@@ -75,10 +76,12 @@ AppDB.instance.recordUsage('expense_analyzer'));
       _filteredExpenses = _expenses;
     } else {
       _filteredExpenses = _expenses
-          .where((e) =>
-              e.title.toLowerCase().contains(_searchQuery) ||
-              e.merchant?.toLowerCase().contains(_searchQuery) == true ||
-              e.category.toLowerCase().contains(_searchQuery))
+          .where(
+            (e) =>
+                e.title.toLowerCase().contains(_searchQuery) ||
+                e.merchant?.toLowerCase().contains(_searchQuery) == true ||
+                e.category.toLowerCase().contains(_searchQuery),
+          )
           .toList();
     }
   }
@@ -88,7 +91,9 @@ AppDB.instance.recordUsage('expense_analyzer'));
     try {
       final expenses = await _service.getExpenses();
       final summary = await _service.getSummary(
-          month: _selectedMonth, year: _selectedYear);
+        month: _selectedMonth,
+        year: _selectedYear,
+      );
       if (mounted) {
         setState(() {
           _expenses = expenses;
@@ -100,7 +105,8 @@ AppDB.instance.recordUsage('expense_analyzer'));
       }
     } catch (e, st) {
       AppLogger.error('Auto', 'Error in expense_analyzer_page.dart', e, st);
-      if (kDebugMode) AppLogger.debug('Auto', '[ExpenseAnalyzer] Load error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[ExpenseAnalyzer] Load error: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -124,7 +130,8 @@ AppDB.instance.recordUsage('expense_analyzer'));
       }
     } catch (e, st) {
       AppLogger.error('Auto', 'Error in expense_analyzer_page.dart', e, st);
-      if (kDebugMode) AppLogger.debug('Auto', '[ExpenseAnalyzer] Receipt scan error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[ExpenseAnalyzer] Receipt scan error: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -140,7 +147,9 @@ AppDB.instance.recordUsage('expense_analyzer'));
       builder: (context) => Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-          left: 20, right: 20, top: 24,
+          left: 20,
+          right: 20,
+          top: 24,
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -149,7 +158,8 @@ AppDB.instance.recordUsage('expense_analyzer'));
             children: [
               Center(
                 child: Container(
-                  width: 40, height: 4,
+                  width: 40,
+                  height: 4,
                   decoration: BoxDecoration(
                     color: Colors.grey[600],
                     borderRadius: BorderRadius.circular(2),
@@ -157,18 +167,26 @@ AppDB.instance.recordUsage('expense_analyzer'));
                 ),
               ),
               const SizedBox(height: 20),
-              // TODO(i18n): Extract hardcoded string
-              Text('Add Expense',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+              Text(
+                'Add Expense',
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(height: 20),
               _buildField(_titleCtrl, 'Title', Icons.title),
               const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
-                    child: _buildField(_amountCtrl, 'Amount', Icons.currency_rupee,
-                        inputType: TextInputType.number),
+                    child: _buildField(
+                      _amountCtrl,
+                      'Amount',
+                      Icons.currency_rupee,
+                      inputType: TextInputType.number,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -179,7 +197,12 @@ AppDB.instance.recordUsage('expense_analyzer'));
               const SizedBox(height: 12),
               _buildCategorySelector(),
               const SizedBox(height: 12),
-              _buildField(_notesCtrl, 'Notes (Optional)', Icons.note, maxLines: 2),
+              _buildField(
+                _notesCtrl,
+                'Notes (Optional)',
+                Icons.note,
+                maxLines: 2,
+              ),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
@@ -189,12 +212,16 @@ AppDB.instance.recordUsage('expense_analyzer'));
                     backgroundColor: _accent,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  // TODO(i18n): Extract hardcoded string
-                  child: Text('Save Expense',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white, fontWeight: FontWeight.w600)),
+                  child: Text(
+                    'Save Expense',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -226,18 +253,24 @@ AppDB.instance.recordUsage('expense_analyzer'));
       _loadData();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          // TODO(i18n): Extract hardcoded string
           content: Text('Expense added!', style: GoogleFonts.outfit()),
           backgroundColor: Colors.green,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
     }
   }
 
-  Widget _buildField(TextEditingController ctrl, String label, IconData icon,
-      {TextInputType inputType = TextInputType.text, int maxLines = 1}) {
+  Widget _buildField(
+    TextEditingController ctrl,
+    String label,
+    IconData icon, {
+    TextInputType inputType = TextInputType.text,
+    int maxLines = 1,
+  }) {
     return TextField(
       controller: ctrl,
       keyboardType: inputType,
@@ -261,21 +294,31 @@ AppDB.instance.recordUsage('expense_analyzer'));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // TODO(i18n): Extract hardcoded string
-        Text('Category', style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 14)),
+        Text(
+          'Category',
+          style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 14),
+        ),
         const SizedBox(height: 8),
         Wrap(
-          spacing: 8, runSpacing: 8,
+          spacing: 8,
+          runSpacing: 8,
           children: ExpenseAnalyzerService.categories.map((cat) {
             final selected = cat == _selectedCategory;
             return GestureDetector(
               onTap: () => setState(() => _selectedCategory = cat),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
-                  color: selected ? _accent : Theme.of(context).scaffoldBackgroundColor,
+                  color: selected
+                      ? _accent
+                      : Theme.of(context).scaffoldBackgroundColor,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: selected ? _accent : Colors.grey[700]!),
+                  border: Border.all(
+                    color: selected ? _accent : Colors.grey[700]!,
+                  ),
                 ),
                 child: Text(
                   '${_service.getCategoryIcon(cat)} $cat',
@@ -298,8 +341,10 @@ AppDB.instance.recordUsage('expense_analyzer'));
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        // TODO(i18n): Extract hardcoded string
-        title: Text('Expense Analyzer', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        title: Text(
+          'Expense Analyzer',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         actions: [
@@ -313,7 +358,6 @@ AppDB.instance.recordUsage('expense_analyzer'));
         onPressed: _showAddExpenseSheet,
         backgroundColor: _accent,
         icon: const Icon(Icons.add, color: Colors.white),
-        // TODO(i18n): Extract hardcoded string
         label: Text('Add', style: GoogleFonts.outfit(color: Colors.white)),
       ),
       body: _loading
@@ -331,7 +375,10 @@ AppDB.instance.recordUsage('expense_analyzer'));
                       decoration: InputDecoration(
                         hintText: 'Search expenses...',
                         hintStyle: GoogleFonts.outfit(color: Colors.grey[600]),
-                        prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                        prefixIcon: const Icon(
+                          Icons.search,
+                          color: Colors.grey,
+                        ),
                         filled: true,
                         fillColor: _surface,
                         border: OutlineInputBorder(
@@ -357,13 +404,15 @@ AppDB.instance.recordUsage('expense_analyzer'));
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFFFF6B35), Color(0xFFFF8F5E)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
             color: _accent.withValues(alpha: 0.3),
-            blurRadius: 20, offset: const Offset(0, 8),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -373,23 +422,39 @@ AppDB.instance.recordUsage('expense_analyzer'));
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // TODO(i18n): Extract hardcoded string
-              Text('${s.period} Spend',
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
+              Text(
+                '${s.period} Spend',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.7),
+                  fontSize: 14,
+                ),
+              ),
               GestureDetector(
                 onTap: _scanReceipt,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.camera_alt, color: Colors.white, size: 16),
+                      const Icon(
+                        Icons.camera_alt,
+                        color: Colors.white,
+                        size: 16,
+                      ),
                       const SizedBox(width: 4),
-                      // TODO(i18n): Extract hardcoded string
-                      Text('Scan', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
+                      Text(
+                        'Scan',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 12,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -397,10 +462,14 @@ AppDB.instance.recordUsage('expense_analyzer'));
             ],
           ),
           const SizedBox(height: 8),
-          // TODO(i18n): Extract hardcoded string
-          Text('₹${s.total.toStringAsFixed(2)}',
-              style: GoogleFonts.outfit(
-                  color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold)),
+          Text(
+            '₹${s.total.toStringAsFixed(2)}',
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 16),
           if (s.byCategory.isNotEmpty)
             SizedBox(
@@ -410,14 +479,20 @@ AppDB.instance.recordUsage('expense_analyzer'));
                 children: s.byCategory.entries.map((e) {
                   return Container(
                     margin: const EdgeInsets.only(right: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       '${_service.getCategoryIcon(e.key)} ₹${e.value.toStringAsFixed(0)}',
-                      style: GoogleFonts.outfit(color: Colors.white, fontSize: 12),
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 12,
+                      ),
                     ),
                   );
                 }).toList(),
@@ -437,8 +512,10 @@ AppDB.instance.recordUsage('expense_analyzer'));
           children: [
             Icon(Icons.receipt_long, size: 64, color: Colors.grey[700]),
             const SizedBox(height: 16),
-            // TODO(i18n): Extract hardcoded string
-            Text('No expenses yet', style: GoogleFonts.outfit(color: Colors.grey[500], fontSize: 16)),
+            Text(
+              'No expenses yet',
+              style: GoogleFonts.outfit(color: Colors.grey[500], fontSize: 16),
+            ),
           ],
         ),
       );
@@ -458,14 +535,17 @@ AppDB.instance.recordUsage('expense_analyzer'));
           child: Row(
             children: [
               Container(
-                width: 48, height: 48,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
                   color: _accent.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
-                  child: Text(_service.getCategoryIcon(e.category),
-                      style: const TextStyle(fontSize: 24)),
+                  child: Text(
+                    _service.getCategoryIcon(e.category),
+                    style: const TextStyle(fontSize: 24),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -473,20 +553,32 @@ AppDB.instance.recordUsage('expense_analyzer'));
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(e.title,
-                        style: GoogleFonts.outfit(
-                            color: Colors.white, fontWeight: FontWeight.w600)),
+                    Text(
+                      e.title,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(height: 4),
                     Text(
-                        '${e.merchant ?? e.category} • ${e.date.day}/${e.date.month}',
-                        style: GoogleFonts.outfit(color: Colors.grey[500], fontSize: 12)),
+                      '${e.merchant ?? e.category} • ${e.date.day}/${e.date.month}',
+                      style: GoogleFonts.outfit(
+                        color: Colors.grey[500],
+                        fontSize: 12,
+                      ),
+                    ),
                   ],
                 ),
               ),
-              // TODO(i18n): Extract hardcoded string
-              Text('₹${e.amount.toStringAsFixed(2)}',
-                  style: GoogleFonts.outfit(
-                      color: _accent, fontWeight: FontWeight.bold, fontSize: 16)),
+              Text(
+                '₹${e.amount.toStringAsFixed(2)}',
+                style: GoogleFonts.outfit(
+                  color: _accent,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
             ],
           ),
         );
@@ -502,9 +594,9 @@ AppDB.instance.recordUsage('expense_analyzer'));
       firstDate: DateTime(now.year - 2),
       lastDate: now,
       builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.dark(primary: _accent),
-        ),
+        data: Theme.of(
+          context,
+        ).copyWith(colorScheme: const ColorScheme.dark(primary: _accent)),
         child: child!,
       ),
     );

@@ -7,12 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 class AnimatedSplashScreen extends StatefulWidget {
-  const AnimatedSplashScreen({
-    super.key,
-    required this.nextScreen,
-  });
+  const AnimatedSplashScreen({super.key, required this.nextScreen});
 
   final Widget nextScreen;
 
@@ -39,9 +35,10 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     );
-    _logoScale = Tween<double>(begin: 0.3, end: 1.0).animate(
-      CurvedAnimation(parent: _logoCtrl, curve: Curves.elasticOut),
-    );
+    _logoScale = Tween<double>(
+      begin: 0.3,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _logoCtrl, curve: Curves.elasticOut));
     _logoOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _logoCtrl,
@@ -85,7 +82,7 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
       SystemSound.play(SystemSoundType.click);
     });
 
-Future<void>.delayed(const Duration(milliseconds: 2800), () {
+    Future<void>.delayed(const Duration(milliseconds: 2800), () {
       if (!mounted) {
         return;
       }
@@ -93,7 +90,8 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
       Navigator.pushReplacement(
         context,
         PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) => widget.nextScreen,
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              widget.nextScreen,
           transitionDuration: const Duration(milliseconds: 600),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return FadeTransition(opacity: animation, child: child);
@@ -162,12 +160,15 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
                           shape: BoxShape.circle,
                           boxShadow: <BoxShadow>[
                             BoxShadow(
-                              color: WaifuProfiles.current.accentColor.withValues(alpha: 0.55),
+                              color: WaifuProfiles.current.accentColor
+                                  .withValues(alpha: 0.55),
                               blurRadius: 40,
                               spreadRadius: 8,
                             ),
                             BoxShadow(
-                              color: const Color(0xFF00D1FF).withValues(alpha: 0.25),
+                              color: const Color(
+                                0xFF00D1FF,
+                              ).withValues(alpha: 0.25),
                               blurRadius: 60,
                               spreadRadius: 2,
                             ),
@@ -175,7 +176,8 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
                         ),
                         child: ClipOval(
                           child: Image.asset(
-                            WaifuProfiles.current.greetingGif, cacheWidth: 300,
+                            WaifuProfiles.current.greetingGif,
+                            cacheWidth: 300,
                             fit: BoxFit.cover,
                             filterQuality: FilterQuality.low,
                             errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -186,10 +188,14 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
                       Transform.translate(
                         offset: Offset(0, _textSlide.value),
                         child: ShaderMask(
-                          shaderCallback: (Rect bounds) =>
-                              LinearGradient(
-                                colors: [WaifuProfiles.current.accentColor, WaifuProfiles.current.accentColor.withValues(alpha: 0.5)],
-                              ).createShader(bounds),
+                          shaderCallback: (Rect bounds) => LinearGradient(
+                            colors: [
+                              WaifuProfiles.current.accentColor,
+                              WaifuProfiles.current.accentColor.withValues(
+                                alpha: 0.5,
+                              ),
+                            ],
+                          ).createShader(bounds),
                           child: const Text(
                             'O2-WAIFU',
                             style: TextStyle(
@@ -234,8 +240,9 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
                     SizedBox(
                       width: 56,
                       height: 56,
-                        child: Image.asset(
-                          WaifuProfiles.current.greetingGif, cacheWidth: 300,
+                      child: Image.asset(
+                        WaifuProfiles.current.greetingGif,
+                        cacheWidth: 300,
                         fit: BoxFit.cover,
                         filterQuality: FilterQuality.low,
                         errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -308,6 +315,3 @@ class _SplashParticlePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
-
-
-

@@ -38,11 +38,13 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
       final q = query.toLowerCase();
       _results = messages
           .where((m) => m.content.toLowerCase().contains(q))
-          .map((m) => {
-                'text': m.content,
-                'isUser': m.role == 'user',
-                'time': m.timestamp,
-              })
+          .map(
+            (m) => {
+              'text': m.content,
+              'isUser': m.role == 'user',
+              'time': m.timestamp,
+            },
+          )
           .toList();
     } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ChatSearch] search failed: $e');
@@ -65,30 +67,47 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               _buildSearchBar(tokens, theme),
               if (_query.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
-                          color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.15,
+                          ),
                         ),
                         child: Text(
                           '${_results.length}',
-                          style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontSize: 11, fontWeight: FontWeight.w800),
+                          style: GoogleFonts.outfit(
+                            color: theme.colorScheme.primary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 6),
                       Text(
                         'result${_results.length == 1 ? '' : 's'} found',
-                        style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+                        style: GoogleFonts.outfit(
+                          color: tokens.textMuted,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
@@ -108,7 +127,11 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Container(
@@ -117,10 +140,21 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
               borderRadius: BorderRadius.circular(10),
               color: theme.colorScheme.primary.withValues(alpha: 0.12),
             ),
-            child: Icon(Icons.search, color: theme.colorScheme.primary, size: 20),
+            child: Icon(
+              Icons.search,
+              color: theme.colorScheme.primary,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 10),
-          Text('Chat Search', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            'Chat Search',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );
@@ -150,7 +184,10 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
                   )
                 : null,
             border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 10,
+            ),
           ),
         ),
       ),
@@ -172,7 +209,10 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
               child: Icon(Icons.search, size: 32, color: tokens.textMuted),
             ),
             const SizedBox(height: 12),
-            Text('Type to search your chats', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14)),
+            Text(
+              'Type to search your chats',
+              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14),
+            ),
           ],
         ),
       );
@@ -180,12 +220,17 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
 
     if (_results.isEmpty) {
       return Center(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text('🔍', style: TextStyle(fontSize: 40)),
             const SizedBox(height: 8),
-            Text('No results for "$_query"', style: GoogleFonts.outfit(color: tokens.textMuted)),
+            Text(
+              'No results for "$_query"',
+              style: GoogleFonts.outfit(color: tokens.textMuted),
+            ),
           ],
         ),
       );
@@ -219,19 +264,27 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: (result['isUser'] ? const Color(0xFF4CAF50) : tokens.glowColor).withValues(alpha: 0.15),
+                        color:
+                            (result['isUser']
+                                    ? const Color(0xFF4CAF50)
+                                    : tokens.glowColor)
+                                .withValues(alpha: 0.15),
                       ),
                       child: Icon(
                         result['isUser'] ? Icons.person : Icons.smart_toy,
                         size: 12,
-                        color: result['isUser'] ? const Color(0xFF4CAF50) : tokens.glowColor,
+                        color: result['isUser']
+                            ? const Color(0xFF4CAF50)
+                            : tokens.glowColor,
                       ),
                     ),
                     const SizedBox(width: 6),
                     Text(
                       result['isUser'] ? 'You' : WaifuProfiles.current.name,
                       style: GoogleFonts.outfit(
-                        color: result['isUser'] ? const Color(0xFF4CAF50) : tokens.glowColor,
+                        color: result['isUser']
+                            ? const Color(0xFF4CAF50)
+                            : tokens.glowColor,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -244,7 +297,11 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
                     children: buildHighlightedSpans(
                       result['text'] ?? '',
                       _query,
-                      GoogleFonts.outfit(color: tokens.onSurface, fontSize: 13, height: 1.4),
+                      GoogleFonts.outfit(
+                        color: tokens.onSurface,
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
                       Colors.yellowAccent.withValues(alpha: 0.5),
                       context: context,
                     ),

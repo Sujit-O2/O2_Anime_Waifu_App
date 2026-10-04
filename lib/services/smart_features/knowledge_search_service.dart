@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 
-
 class KnowledgeSearchService {
   KnowledgeSearchService._();
   static final KnowledgeSearchService instance = KnowledgeSearchService._();
@@ -28,7 +27,9 @@ class KnowledgeSearchService {
 
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw) as List;
-        index = decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+        index = decoded
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList();
       }
 
       index.insert(0, {
@@ -45,9 +46,14 @@ class KnowledgeSearchService {
       }
 
       await prefs.setString(_indexKey, jsonEncode(index));
-      if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Indexed: $title from $source');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[KnowledgeSearch] Indexed: $title from $source',
+        );
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Index error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[KnowledgeSearch] Index error: $e');
     }
   }
 
@@ -60,9 +66,15 @@ class KnowledgeSearchService {
       if (raw == null || raw.isEmpty) return [];
 
       final decoded = jsonDecode(raw) as List;
-      final index = decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      final index = decoded
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
 
-      final keywords = query.toLowerCase().split(RegExp(r'\s+')).where((k) => k.length > 2).toList();
+      final keywords = query
+          .toLowerCase()
+          .split(RegExp(r'\s+'))
+          .where((k) => k.length > 2)
+          .toList();
       final keywordResults = <KnowledgeSearchResult>[];
 
       for (final entry in index) {
@@ -77,15 +89,26 @@ class KnowledgeSearchService {
         }
 
         if (matchedKeywords.isNotEmpty) {
-          final score = _calculateKeywordScore(matchedKeywords.length, keywords.length, content, title, query);
-          keywordResults.add(KnowledgeSearchResult(
-            source: entry['source'] as String,
-            title: entry['title'] as String,
-            content: entry['content'] as String,
-            score: score,
-            matchedKeywords: matchedKeywords,
-            summary: _generateSnippet(entry['content'] as String, matchedKeywords),
-          ));
+          final score = _calculateKeywordScore(
+            matchedKeywords.length,
+            keywords.length,
+            content,
+            title,
+            query,
+          );
+          keywordResults.add(
+            KnowledgeSearchResult(
+              source: entry['source'] as String,
+              title: entry['title'] as String,
+              content: entry['content'] as String,
+              score: score,
+              matchedKeywords: matchedKeywords,
+              summary: _generateSnippet(
+                entry['content'] as String,
+                matchedKeywords,
+              ),
+            ),
+          );
         }
       }
 
@@ -95,7 +118,9 @@ class KnowledgeSearchService {
       final combined = <KnowledgeSearchResult>[...keywordResults];
 
       for (final aiResult in aiResults) {
-        if (!combined.any((r) => r.title == aiResult.title && r.source == aiResult.source)) {
+        if (!combined.any(
+          (r) => r.title == aiResult.title && r.source == aiResult.source,
+        )) {
           combined.add(aiResult);
         }
       }
@@ -105,7 +130,8 @@ class KnowledgeSearchService {
 
       return combined.take(50).toList();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Search error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[KnowledgeSearch] Search error: $e');
       return [];
     }
   }
@@ -118,7 +144,11 @@ class KnowledgeSearchService {
     String query,
   ) {
     double score = matchedCount / totalKeywords * 0.6;
-    final titleMatches = query.toLowerCase().split(RegExp(r'\s+')).where((k) => k.length > 2 && title.contains(k)).length;
+    final titleMatches = query
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .where((k) => k.length > 2 && title.contains(k))
+        .length;
     score += (titleMatches / totalKeywords) * 0.3;
     if (content.contains(query.toLowerCase())) {
       score += 0.1;
@@ -154,9 +184,13 @@ class KnowledgeSearchService {
     List<Map<String, dynamic>> index,
   ) async {
     try {
-      final sources = index.map((e) => '${e['title']} (${e['source']})').take(20).join('\n');
+      final sources = index
+          .map((e) => '${e['title']} (${e['source']})')
+          .take(20)
+          .join('\n');
 
-      final prompt = '''You are ${WaifuProfiles.current.name}, a smart knowledge search assistant.
+      final prompt =
+          '''You are ${WaifuProfiles.current.name}, a smart knowledge search assistant.
 Given the search query and available content sources, identify which sources are most relevant.
 Return ONLY a JSON array of objects with: title, source, relevance_score (0.0 to 1.0), summary.
 Do not include any text outside the JSON array.
@@ -189,21 +223,24 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
           );
 
           if (matchedEntry.isNotEmpty) {
-            results.add(KnowledgeSearchResult(
-              source: map['source'] as String? ?? '',
-              title: map['title'] as String? ?? '',
-              content: matchedEntry['content'] as String? ?? '',
-              score: (map['relevance_score'] as num?)?.toDouble() ?? 0.5,
-              matchedKeywords: [],
-              summary: map['summary'] as String? ?? '',
-            ));
+            results.add(
+              KnowledgeSearchResult(
+                source: map['source'] as String? ?? '',
+                title: map['title'] as String? ?? '',
+                content: matchedEntry['content'] as String? ?? '',
+                score: (map['relevance_score'] as num?)?.toDouble() ?? 0.5,
+                matchedKeywords: [],
+                summary: map['summary'] as String? ?? '',
+              ),
+            );
           }
         }
 
         return results;
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] AI search error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[KnowledgeSearch] AI search error: $e');
     }
 
     return [];
@@ -217,7 +254,8 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
       final decoded = jsonDecode(raw) as List;
       return decoded.map((e) => e as String).toList();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Recent searches error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[KnowledgeSearch] Recent searches error: $e');
       return [];
     }
   }
@@ -242,7 +280,8 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
 
       await prefs.setString(_recentSearchesKey, jsonEncode(recent));
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Save recent error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[KnowledgeSearch] Save recent error: $e');
     }
   }
 
@@ -250,9 +289,11 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
     try {
       final prefs = PrefsCache.instance;
       await prefs.remove(_indexKey);
-      if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Index cleared');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[KnowledgeSearch] Index cleared');
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Clear error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[KnowledgeSearch] Clear error: $e');
     }
   }
 
@@ -265,7 +306,9 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
       }
 
       final decoded = jsonDecode(raw) as List;
-      final index = decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      final index = decoded
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
       final sources = <String, int>{};
 
       for (final entry in index) {
@@ -275,34 +318,44 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
 
       return {'total': index.length, 'sources': sources};
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Stats error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[KnowledgeSearch] Stats error: $e');
       return {'total': 0, 'sources': <String, int>{}};
     }
   }
 
-  Future<List<KnowledgeSearchResult>> getAllEntries({String? filterSource}) async {
+  Future<List<KnowledgeSearchResult>> getAllEntries({
+    String? filterSource,
+  }) async {
     try {
       final prefs = PrefsCache.instance;
       final raw = prefs.getString(_indexKey);
       if (raw == null || raw.isEmpty) return [];
 
       final decoded = jsonDecode(raw) as List;
-      final index = decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      final index = decoded
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
 
       final filtered = filterSource != null && filterSource != 'All'
           ? index.where((e) => e['source'] == filterSource).toList()
           : index;
 
-      return filtered.map((e) => KnowledgeSearchResult(
-        source: e['source'] as String,
-        title: e['title'] as String,
-        content: e['content'] as String,
-        score: 1.0,
-        matchedKeywords: [],
-        summary: _generateSnippet(e['content'] as String, []),
-      )).toList();
+      return filtered
+          .map(
+            (e) => KnowledgeSearchResult(
+              source: e['source'] as String,
+              title: e['title'] as String,
+              content: e['content'] as String,
+              score: 1.0,
+              matchedKeywords: [],
+              summary: _generateSnippet(e['content'] as String, []),
+            ),
+          )
+          .toList();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Get all error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[KnowledgeSearch] Get all error: $e');
       return [];
     }
   }

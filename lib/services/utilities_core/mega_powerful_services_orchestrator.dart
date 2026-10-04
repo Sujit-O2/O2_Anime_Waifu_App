@@ -129,7 +129,10 @@ class MegaPowerfulServicesOrchestrator {
       _printInitializationSummary();
 
       if (kDebugMode) {
-        AppLogger.debug('Auto', '\n✅ ALL 17 SERVICES INITIALIZED SUCCESSFULLY!');
+        AppLogger.debug(
+          'Auto',
+          '\n✅ ALL 17 SERVICES INITIALIZED SUCCESSFULLY!',
+        );
       }
     } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '❌ Initialization error: $e');
@@ -321,7 +324,11 @@ Status: ✅ PRODUCTION READY
   }
 
   // ===== INTERNAL HELPERS =====
-  void _markServiceReady(String serviceName, String category, String description) {
+  void _markServiceReady(
+    String serviceName,
+    String category,
+    String description,
+  ) {
     _serviceStatus[serviceName] = ServiceStatus(
       name: serviceName,
       category: category,
@@ -334,13 +341,22 @@ Status: ✅ PRODUCTION READY
 
   void _printInitializationSummary() {
     if (kDebugMode) {
-      AppLogger.debug('Auto', '\n╔════════════════════════════════════════════════╗');
+      AppLogger.debug(
+        'Auto',
+        '\n╔════════════════════════════════════════════════╗',
+      );
     }
     if (kDebugMode) {
-      AppLogger.debug('Auto', '║         INITIALIZATION COMPLETE                ║');
+      AppLogger.debug(
+        'Auto',
+        '║         INITIALIZATION COMPLETE                ║',
+      );
     }
     if (kDebugMode) {
-      AppLogger.debug('Auto', '╚════════════════════════════════════════════════╝');
+      AppLogger.debug(
+        'Auto',
+        '╚════════════════════════════════════════════════╝',
+      );
     }
 
     final byCategory = <String, List<String>>{};
@@ -371,7 +387,9 @@ Status: ✅ PRODUCTION READY
     return {
       'services_active': _serviceStatus.length,
       'all_initialized': _isFullyInitialized,
-      'uptime_ms': DateTime.now().difference(_initializationTime).inMilliseconds,
+      'uptime_ms': DateTime.now()
+          .difference(_initializationTime)
+          .inMilliseconds,
       'status': _isFullyInitialized ? 'healthy' : 'initializing',
     };
   }
@@ -381,11 +399,11 @@ Status: ✅ PRODUCTION READY
 /// ```dart
 /// void main() async {
 ///   WidgetsFlutterBinding.ensureInitialized();
-///   
+///
 ///   // Initialize mega-powerful orchestrator
 ///   final orchestrator = MegaPowerfulServicesOrchestrator();
 ///   await orchestrator.initializeAll();
-///   
+///
 ///   // Access any of 9 active services
 ///   final copilot = orchestrator.getAICopilot();
 ///   final dashboard = await orchestrator.generateMegaDashboard();

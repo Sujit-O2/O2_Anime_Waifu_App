@@ -12,7 +12,6 @@ import 'package:anime_waifu/services/ai_personalization/personality_engine.dart'
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// ProactiveEngineService — startup-level proactive AI.
 ///
@@ -179,7 +178,7 @@ class ProactiveEngineService {
         }
 
         // ── Priority 3: Streak guard (warn if streak at risk) ───────────────
-        final streak =AffectionService.instance.streakDays;
+        final streak = AffectionService.instance.streakDays;
         if (streak > 2) {
           final warnDate = p.getString(_streakWarnKey) ?? '';
           if (warnDate != today && hour >= 20) {
@@ -205,8 +204,7 @@ class ProactiveEngineService {
 
         // ── Priority 5: Mood-based message ───────────────────────────────────
         try {
-          final mood = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood;
+          final mood = PersonalityEngine.instance.mood;
           if (mood == WaifuMood.jealous || mood == WaifuMood.sad) {
             await _send(p, _moodMessage(mood), ProactiveTrigger.moodShift);
             return;
@@ -254,7 +252,8 @@ PersonalityEngine.instance.mood;
         }
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[ProactiveEngine] Check failed: $e\n$st');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[ProactiveEngine] Check failed: $e\n$st');
     }
   }
 
@@ -273,7 +272,10 @@ PersonalityEngine.instance.mood;
       _cachedLargeIcon = data.buffer.asUint8List();
     } catch (e, st) {
       if (kDebugMode)
-        AppLogger.debug('Auto', '[ProactiveEngine] Failed to load large icon: $e');
+        AppLogger.debug(
+          'Auto',
+          '[ProactiveEngine] Failed to load large icon: $e',
+        );
     }
   }
 
@@ -287,7 +289,10 @@ PersonalityEngine.instance.mood;
       _cachedBigPicture = data.buffer.asUint8List();
     } catch (e, st) {
       if (kDebugMode)
-        AppLogger.debug('Auto', '[ProactiveEngine] Failed to load big picture: $e');
+        AppLogger.debug(
+          'Auto',
+          '[ProactiveEngine] Failed to load big picture: $e',
+        );
     }
   }
 
@@ -306,7 +311,8 @@ PersonalityEngine.instance.mood;
       try {
         cb(msg, trigger);
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[ProactiveEngine] Listener error: $e');
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[ProactiveEngine] Listener error: $e');
       }
     }
     // Push notification (when app is backgrounded)

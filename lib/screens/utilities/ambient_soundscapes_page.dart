@@ -22,7 +22,8 @@ class AmbientScene {
   final Color primaryColor;
   final Color secondaryColor;
   final List<Color> gradient;
-  final String particlePreset; // 'rain', 'snow', 'fireflies', 'cosmic', 'bubbles'
+  final String
+  particlePreset; // 'rain', 'snow', 'fireflies', 'cosmic', 'bubbles'
   final String audioAsset; // local asset fallback
   final String? audioUrl; // remote URL for ambient sound (preferred)
 
@@ -105,8 +106,7 @@ class AmbientSoundscapesPage extends StatefulWidget {
   const AmbientSoundscapesPage({super.key});
 
   @override
-  State<AmbientSoundscapesPage> createState() =>
-      _AmbientSoundscapesPageState();
+  State<AmbientSoundscapesPage> createState() => _AmbientSoundscapesPageState();
 }
 
 class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
@@ -142,7 +142,9 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
     try {
       _player?.stop();
       _player?.dispose();
-    } catch (e, st) { AppLogger.warn('AmbientSoundscapes', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AmbientSoundscapes', 'Caught: $e', e, st);
+    }
     _player = null;
   }
 
@@ -190,8 +192,7 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
         setState(() => _isPlaying = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: // TODO(i18n):
- Text('Audio error: $e'),
+            content: Text('Audio error: $e'),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -231,8 +232,9 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
 
   @override
   Widget build(BuildContext context) {
-    final scene =
-        _selectedScene != null ? ambientScenes[_selectedScene!] : null;
+    final scene = _selectedScene != null
+        ? ambientScenes[_selectedScene!]
+        : null;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -243,7 +245,8 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: scene?.gradient ??
+            colors:
+                scene?.gradient ??
                 [const Color(0xFF0A0A1A), const Color(0xFF050510)],
           ),
         ),
@@ -257,7 +260,9 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
                 child: child,
               ),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // ── Header ──────────────────────────────────────────────
                 Padding(
@@ -266,10 +271,11 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
                     children: [
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: Icon(Icons.arrow_back_ios_new_rounded,
-                            color:
-                                Colors.white.withValues(alpha: 0.5),
-                            size: 20),
+                        icon: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: Colors.white.withValues(alpha: 0.5),
+                          size: 20,
+                        ),
                       ),
                       const Spacer(),
                       Text(
@@ -303,15 +309,16 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
                               scale: _isPlaying ? scale : 1.0,
                               child: child,
                             ),
-                            child: Text(scene.emoji,
-                                style: const TextStyle(fontSize: 72)),
+                            child: Text(
+                              scene.emoji,
+                              style: const TextStyle(fontSize: 72),
+                            ),
                           ),
                           const SizedBox(height: 16),
                           Text(
                             scene.name,
                             style: GoogleFonts.outfit(
-                              color:
-                                  Colors.white.withValues(alpha: 0.85),
+                              color: Colors.white.withValues(alpha: 0.85),
                               fontSize: 22,
                               fontWeight: FontWeight.w700,
                             ),
@@ -327,18 +334,21 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
                               height: 64,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: scene.primaryColor
-                                    .withValues(alpha: 0.15),
+                                color: scene.primaryColor.withValues(
+                                  alpha: 0.15,
+                                ),
                                 border: Border.all(
-                                  color: scene.primaryColor
-                                      .withValues(alpha: 0.3),
+                                  color: scene.primaryColor.withValues(
+                                    alpha: 0.3,
+                                  ),
                                   width: 1.5,
                                 ),
                                 boxShadow: _isPlaying
                                     ? [
                                         BoxShadow(
-                                          color: scene.primaryColor
-                                              .withValues(alpha: 0.3),
+                                          color: scene.primaryColor.withValues(
+                                            alpha: 0.3,
+                                          ),
                                           blurRadius: 24,
                                           spreadRadius: -4,
                                         ),
@@ -346,8 +356,7 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
                                     : null,
                               ),
                               child: AnimatedSwitcher(
-                                duration:
-                                    const Duration(milliseconds: 200),
+                                duration: const Duration(milliseconds: 200),
                                 child: Icon(
                                   _isPlaying
                                       ? Icons.pause_rounded
@@ -363,8 +372,7 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
                           Text(
                             _isPlaying ? 'Playing...' : 'Tap to play',
                             style: GoogleFonts.outfit(
-                              color: scene.primaryColor
-                                  .withValues(alpha: 0.5),
+                              color: scene.primaryColor.withValues(alpha: 0.5),
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                             ),
@@ -383,8 +391,7 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
                       child: Text(
                         'Choose a scene',
                         style: GoogleFonts.outfit(
-                          color:
-                              Colors.white.withValues(alpha: 0.25),
+                          color: Colors.white.withValues(alpha: 0.25),
                           fontSize: 16,
                         ),
                       ),
@@ -397,10 +404,11 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 16),
+                      horizontal: 20,
+                      vertical: 16,
+                    ),
                     itemCount: ambientScenes.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(width: 14),
+                    separatorBuilder: (_, _) => const SizedBox(width: 14),
                     itemBuilder: (_, i) {
                       final s = ambientScenes[i];
                       final selected = _selectedScene == i;
@@ -411,34 +419,30 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
                           width: 72,
                           decoration: BoxDecoration(
                             color: selected
-                                ? s.primaryColor
-                                    .withValues(alpha: 0.12)
-                                : Colors.white
-                                    .withValues(alpha: 0.04),
+                                ? s.primaryColor.withValues(alpha: 0.12)
+                                : Colors.white.withValues(alpha: 0.04),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               color: selected
-                                  ? s.primaryColor
-                                      .withValues(alpha: 0.3)
-                                  : Colors.white
-                                      .withValues(alpha: 0.06),
+                                  ? s.primaryColor.withValues(alpha: 0.3)
+                                  : Colors.white.withValues(alpha: 0.06),
                               width: selected ? 1.5 : 0.5,
                             ),
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(s.emoji,
-                                  style: const TextStyle(fontSize: 24)),
+                              Text(
+                                s.emoji,
+                                style: const TextStyle(fontSize: 24),
+                              ),
                               const SizedBox(height: 6),
                               Text(
                                 s.name.split(' ').first,
                                 style: GoogleFonts.outfit(
                                   color: selected
-                                      ? s.primaryColor
-                                          .withValues(alpha: 0.8)
-                                      : Colors.white
-                                          .withValues(alpha: 0.4),
+                                      ? s.primaryColor.withValues(alpha: 0.8)
+                                      : Colors.white.withValues(alpha: 0.4),
                                   fontSize: 9,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -471,8 +475,8 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
                   _volume == 0
                       ? Icons.volume_off_rounded
                       : _volume < 0.5
-                          ? Icons.volume_down_rounded
-                          : Icons.volume_up_rounded,
+                      ? Icons.volume_down_rounded
+                      : Icons.volume_up_rounded,
                   color: scene.primaryColor.withValues(alpha: 0.6),
                   size: 18,
                 ),
@@ -481,22 +485,20 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
                   child: SliderTheme(
                     data: SliderThemeData(
                       trackHeight: 2,
-                      thumbShape:
-                          const RoundSliderThumbShape(enabledThumbRadius: 5),
-                      overlayShape:
-                          const RoundSliderOverlayShape(overlayRadius: 14),
-                      activeTrackColor:
-                          scene.primaryColor.withValues(alpha: 0.6),
-                      inactiveTrackColor:
-                          Colors.white.withValues(alpha: 0.08),
+                      thumbShape: const RoundSliderThumbShape(
+                        enabledThumbRadius: 5,
+                      ),
+                      overlayShape: const RoundSliderOverlayShape(
+                        overlayRadius: 14,
+                      ),
+                      activeTrackColor: scene.primaryColor.withValues(
+                        alpha: 0.6,
+                      ),
+                      inactiveTrackColor: Colors.white.withValues(alpha: 0.08),
                       thumbColor: scene.primaryColor,
-                      overlayColor:
-                          scene.primaryColor.withValues(alpha: 0.12),
+                      overlayColor: scene.primaryColor.withValues(alpha: 0.12),
                     ),
-                    child: Slider(
-                      value: _volume,
-                      onChanged: _onVolumeChanged,
-                    ),
+                    child: Slider(value: _volume, onChanged: _onVolumeChanged),
                   ),
                 ),
                 Text(

@@ -27,9 +27,10 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
   @override
   void initState() {
     super.initState();
-    _floatCtrl =
-        AnimationController(vsync: this, duration: const Duration(seconds: 3))
-          ..repeat(reverse: true);
+    _floatCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
     _loadNotes();
   }
 
@@ -41,10 +42,9 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
     super.dispose();
   }
 
-  String get _uid => // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
-  CollectionReference get _col => // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
+  String get _uid =>
+      FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
+  CollectionReference get _col => FirebaseFirestore.instance
       .collection('users')
       .doc(_uid)
       .collection('voiceNotes');
@@ -55,12 +55,14 @@ FirebaseFirestore.instance
       if (mounted) {
         setState(() {
           _notes = snap.docs
-              .map((d) => {
-                    'id': d.id,
-                    'title': d['title']?.toString() ?? '',
-                    'content': d['content']?.toString() ?? '',
-                    'ts': (d['ts'] as Timestamp?)?.toDate()
-                  })
+              .map(
+                (d) => {
+                  'id': d.id,
+                  'title': d['title']?.toString() ?? '',
+                  'content': d['content']?.toString() ?? '',
+                  'ts': (d['ts'] as Timestamp?)?.toDate(),
+                },
+              )
               .toList();
           _loading = false;
         });
@@ -81,7 +83,7 @@ FirebaseFirestore.instance
       'id': doc.id,
       'title': title,
       'content': content,
-      'ts': DateTime.now()
+      'ts': DateTime.now(),
     };
     setState(() {
       _notes.insert(0, note);
@@ -93,20 +95,21 @@ FirebaseFirestore.instance
       await doc.set({
         'title': title,
         'content': content,
-        'ts': FieldValue.serverTimestamp()      });
+        'ts': FieldValue.serverTimestamp(),
+      });
     } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[VoiceNotes] Save failed: $e');
     }
   }
 
-
   Future<void> _deleteNote(int i) async {
     final note = _notes[i];
     setState(() => _notes.removeAt(i));
-    try {          await _col.doc(note['id']?.toString() ?? '').delete();
-        } catch (e, st) {
-          if (kDebugMode) AppLogger.debug('Auto', '[VoiceNotes] Delete failed: $e');
-        }
+    try {
+      await _col.doc(note['id']?.toString() ?? '').delete();
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', '[VoiceNotes] Delete failed: $e');
+    }
   }
 
   @override
@@ -115,147 +118,192 @@ FirebaseFirestore.instance
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
-          child: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Row(children: [
-            IconButton(
-                icon: Icon(Icons.arrow_back_ios_new_rounded,
-                    color: Colors.white.withValues(alpha: 0.54), size: 20),
-                onPressed: () => Navigator.pop(context)),
-            const Spacer(),
-            Text('📓 Voice Notes',
-                style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700)),
-            const Spacer(),
-            GestureDetector(
-              onTap: () => setState(() => _adding = !_adding),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: _adding
-                      ? Colors.white12
-                      : tokens.glowColor.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(_adding ? Icons.close : Icons.add,
-                    color: tokens.glowColor, size: 20),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: Colors.white.withValues(alpha: 0.54),
+                      size: 20,
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '📓 Voice Notes',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => setState(() => _adding = !_adding),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: _adding
+                            ? Colors.white12
+                            : tokens.glowColor.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        _adding ? Icons.close : Icons.add,
+                        color: tokens.glowColor,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ]),
-        ),
-        const SizedBox(height: 8),
-        // Add form
-        AnimatedSize(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-          child: _adding
-              ? Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                          color: tokens.glowColor.withValues(alpha: 0.3)),
-                    ),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          TextField(
-                            controller: _titleCtrl,
-                            style: GoogleFonts.outfit(
+            const SizedBox(height: 8),
+            // Add form
+            AnimatedSize(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOut,
+              child: _adding
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: tokens.glowColor.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            TextField(
+                              controller: _titleCtrl,
+                              style: GoogleFonts.outfit(
                                 color: Colors.white,
-                                fontWeight: FontWeight.w700),
-                            decoration: InputDecoration(
-                              hintText: 'Note title...',
-                              hintStyle:
-                                  GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
-                              border: InputBorder.none,
-                              contentPadding: EdgeInsets.zero,
-                            ),
-                          ),
-                          const Divider(color: Colors.white12, height: 16),
-                          TextField(
-                            controller: _contentCtrl,
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.7), fontSize: 14),
-                            maxLines: 4,
-                            decoration: InputDecoration(
-                              hintText: 'What\'s on your mind, Darling?',
-                              hintStyle: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.24), fontSize: 13),
-                              border: InputBorder.none,
-                              contentPadding: EdgeInsets.zero,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: GestureDetector(
-                              onTap: _saveNote,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 10),
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(colors: [
-                                    Color(0xFFDB2777),
-                                    Color(0xFF7C3AED)
-                                  ]),
-                                  borderRadius: BorderRadius.circular(14),
+                                fontWeight: FontWeight.w700,
+                              ),
+                              decoration: InputDecoration(
+                                hintText: 'Note title...',
+                                hintStyle: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.30),
                                 ),
-                                child: Text('Save Note',
+                                border: InputBorder.none,
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                            ),
+                            const Divider(color: Colors.white12, height: 16),
+                            TextField(
+                              controller: _contentCtrl,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                fontSize: 14,
+                              ),
+                              maxLines: 4,
+                              decoration: InputDecoration(
+                                hintText: 'What\'s on your mind, Darling?',
+                                hintStyle: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.24),
+                                  fontSize: 13,
+                                ),
+                                border: InputBorder.none,
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: GestureDetector(
+                                onTap: _saveNote,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 20,
+                                    vertical: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [
+                                        Color(0xFFDB2777),
+                                        Color(0xFF7C3AED),
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: Text(
+                                    'Save Note',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700)),
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            Expanded(
+              child: _loading
+                  ? Center(
+                      child: CircularProgressIndicator(color: tokens.glowColor),
+                    )
+                  : _notes.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          AnimatedBuilder(
+                            animation: _floatCtrl,
+                            builder: (_, _) => Transform.translate(
+                              offset: Offset(0, -8 * _floatCtrl.value),
+                              child: const Text(
+                                '📓',
+                                style: TextStyle(fontSize: 64),
                               ),
                             ),
                           ),
-                        ]),
-                  ),
-                )
-              : const SizedBox.shrink(),
-        ),
-        Expanded(
-          child: _loading
-              ? Center(
-                  child: CircularProgressIndicator(color: tokens.glowColor))
-              : _notes.isEmpty
-                  ? Center(
-                      child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                          AnimatedBuilder(
-                              animation: _floatCtrl,
-                              builder: (_, _) => Transform.translate(
-                                    offset: Offset(0, -8 * _floatCtrl.value),
-                                    child: const Text('📓',
-                                        style: TextStyle(fontSize: 64)),
-                                  )),
                           const SizedBox(height: 16),
-                          Text('No notes yet, Darling~',
-                              style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.38), fontSize: 16)),
+                          Text(
+                            'No notes yet, Darling~',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.38),
+                              fontSize: 16,
+                            ),
+                          ),
                           const SizedBox(height: 6),
-                          Text('Tap + to write your first one',
-                              style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.24), fontSize: 13)),
-                        ]))
+                          Text(
+                            'Tap + to write your first one',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.24),
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
                   : GridView.builder(
                       key: const ValueKey('voice_notes_grid'),
                       padding: const EdgeInsets.all(16),
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 12,
-                              mainAxisSpacing: 12,
-                              childAspectRatio: 0.85),
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                            childAspectRatio: 0.85,
+                          ),
                       itemCount: _notes.length,
                       itemBuilder: (_, i) {
                         final note = _notes[i];
@@ -271,9 +319,12 @@ FirebaseFirestore.instance
                           duration: Duration(milliseconds: 400 + i * 80),
                           tween: Tween(begin: 0.0, end: 1.0),
                           builder: (_, v, child) => Opacity(
-                              opacity: v,
-                              child: Transform.scale(
-                                  scale: 0.85 + 0.15 * v, child: child)),
+                            opacity: v,
+                            child: Transform.scale(
+                              scale: 0.85 + 0.15 * v,
+                              child: child,
+                            ),
+                          ),
                           child: GestureDetector(
                             onLongPress: () {
                               HapticGate.run(HapticFeedback.mediumImpact);
@@ -283,45 +334,60 @@ FirebaseFirestore.instance
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
-                                    colors: pair,
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight),
+                                  colors: pair,
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(note['title']?.toString() ?? '',
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.outfit(
-                                            color: Colors.white,
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w700)),
-                                    const SizedBox(height: 8),
-                                    Expanded(
-                                        child: Text(note['content']?.toString() ?? '',
-                                            overflow: TextOverflow.fade,
-                                            style: GoogleFonts.outfit(
-                                                color: Colors.white.withValues(alpha: 0.7),
-                                                fontSize: 12,
-                                                height: 1.5))),
-                                    if (ts != null)
-                                      Text('${ts.day}/${ts.month}',
-                                          style: GoogleFonts.outfit(
-                                              color: Colors.white.withValues(alpha: 0.38),
-                                              fontSize: 10)),
-                                  ]),
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    note['title']?.toString() ?? '',
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Expanded(
+                                    child: Text(
+                                      note['content']?.toString() ?? '',
+                                      overflow: TextOverflow.fade,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.7,
+                                        ),
+                                        fontSize: 12,
+                                        height: 1.5,
+                                      ),
+                                    ),
+                                  ),
+                                  if (ts != null)
+                                    Text(
+                                      '${ts.day}/${ts.month}',
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.38,
+                                        ),
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         );
                       },
                     ),
+            ),
+          ],
         ),
-      ])),
+      ),
     );
   }
 }
-
-
-

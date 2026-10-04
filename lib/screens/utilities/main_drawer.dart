@@ -62,8 +62,7 @@ class _MainDrawerState extends State<MainDrawer> {
     try {
       await WaifuProfileApplier.apply(context, persona);
     } catch (_, st) {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString('selected_persona_v1', persona);
+      await PrefsCache.instance.setString('selected_persona_v1', persona);
       if (!mounted) return;
       context.read<SettingsProvider>();
     }
@@ -96,13 +95,14 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
   Widget build(BuildContext context) {
     return _buildDrawer();
   }
+
   Widget navItem(String label, IconData icon, int navIdx, {int? badgeCount}) {
     final selected = widget.navIndex == navIdx;
 
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
-      HapticGate.run(HapticFeedback.lightImpact);
+        HapticGate.run(HapticFeedback.lightImpact);
         HapticGate.run(HapticFeedback.lightImpact);
         widget.onNavChanged(navIdx);
         Navigator.pop(context);
@@ -143,72 +143,85 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
               borderRadius: BorderRadius.circular(16),
               splashColor: primary.withValues(alpha: 0.1),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                child: Row(children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      gradient: selected
-                          ? LinearGradient(
-                              colors: [
-                                primary.withValues(alpha: 0.25),
-                                primary.withValues(alpha: 0.1),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            )
-                          : LinearGradient(
-                              colors: [
-                                tokens.panelElevated,
-                                tokens.panel,
-                              ],
-                            ),
-                      boxShadow: selected
-                          ? [
-                              BoxShadow(
-                                color: primary.withValues(alpha: 0.2),
-                                blurRadius: 12,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        gradient: selected
+                            ? LinearGradient(
+                                colors: [
+                                  primary.withValues(alpha: 0.25),
+                                  primary.withValues(alpha: 0.1),
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              )
+                            : LinearGradient(
+                                colors: [tokens.panelElevated, tokens.panel],
                               ),
-                            ]
-                          : null,
+                        boxShadow: selected
+                            ? [
+                                BoxShadow(
+                                  color: primary.withValues(alpha: 0.2),
+                                  blurRadius: 12,
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: Icon(
+                        icon,
+                        color: selected ? primary : tokens.textMuted,
+                        size: 20,
+                      ),
                     ),
-                    child: Icon(icon,
-                        color: selected ? primary : tokens.textMuted, size: 20),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Text(label,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        label,
                         style: GoogleFonts.outfit(
                           color: selected ? colors.onSurface : tokens.textSoft,
                           fontSize: 14.5,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           letterSpacing: 0.3,
-                        )),
-                  ),
-                  if (badgeCount != null && badgeCount > 0)
-                    Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        gradient: LinearGradient(
-                          colors: [
-                            primary.withValues(alpha: 0.3),
-                            primary.withValues(alpha: 0.15),
-                          ],
                         ),
                       ),
-                      child: Text('$badgeCount' /* TODO(i18n): extract string */,
-                          style: GoogleFonts.outfit(
-                              fontSize: 11,
-                              color: colors.onSurface,
-                              fontWeight: FontWeight.w800)),
                     ),
-                ]),
+                    if (badgeCount != null && badgeCount > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          gradient: LinearGradient(
+                            colors: [
+                              primary.withValues(alpha: 0.3),
+                              primary.withValues(alpha: 0.15),
+                            ],
+                          ),
+                        ),
+                        child: Text(
+                          '$badgeCount' /* TODO(i18n): extract string */,
+                          style: GoogleFonts.outfit(
+                            fontSize: 11,
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -218,12 +231,16 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
   }
 
   Widget drawerTile(
-      String label, IconData icon, Color color, VoidCallback onTap,
-      {String? badge}) {
+    String label,
+    IconData icon,
+    Color color,
+    VoidCallback onTap, {
+    String? badge,
+  }) {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
-      HapticGate.run(HapticFeedback.lightImpact);
+        HapticGate.run(HapticFeedback.lightImpact);
         Navigator.pop(context);
         onTap();
       },
@@ -244,7 +261,7 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                 gradient: LinearGradient(
                   colors: [
                     tokens.panelElevated.withValues(alpha: 0.8),
-                    tokens.panel.withValues(alpha: 0.6)
+                    tokens.panel.withValues(alpha: 0.6),
                   ],
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
@@ -257,64 +274,77 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                   ),
                 ],
               ),
-              child: Row(children: [
-                // Premium glowing icon with pulse
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    gradient: LinearGradient(
-                      colors: [
-                        color.withValues(alpha: 0.4),
-                        color.withValues(alpha: 0.15)
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
+              child: Row(
+                children: [
+                  // Premium glowing icon with pulse
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      gradient: LinearGradient(
+                        colors: [
+                          color.withValues(alpha: 0.4),
+                          color.withValues(alpha: 0.15),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
                           color: color.withValues(alpha: 0.25),
                           blurRadius: 12,
-                          spreadRadius: -1),
-                    ],
+                          spreadRadius: -1,
+                        ),
+                      ],
+                    ),
+                    child: Icon(icon, color: color, size: 16),
                   ),
-                  child: Icon(icon, color: color, size: 16),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(label,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      label,
                       style: GoogleFonts.outfit(
                         color: colors.onSurface.withValues(alpha: 0.95),
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.3,
-                      )),
-                ),
-                if (badge != null)
-                  Container(
-                    margin: const EdgeInsets.only(right: 8),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      gradient: LinearGradient(
-                        colors: [
-                          color.withValues(alpha: 0.2),
-                          color.withValues(alpha: 0.1)
-                        ],
                       ),
                     ),
-                    child: Text(badge,
-                        style: GoogleFonts.jetBrainsMono(
-                            color: color,
-                            fontSize: 9,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.5)),
                   ),
-                Icon(Icons.arrow_forward_ios_rounded,
-                    color: color.withValues(alpha: 0.5), size: 14),
-              ]),
+                  if (badge != null)
+                    Container(
+                      margin: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        gradient: LinearGradient(
+                          colors: [
+                            color.withValues(alpha: 0.2),
+                            color.withValues(alpha: 0.1),
+                          ],
+                        ),
+                      ),
+                      child: Text(
+                        badge,
+                        style: GoogleFonts.jetBrainsMono(
+                          color: color,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: color.withValues(alpha: 0.5),
+                    size: 14,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -323,8 +353,12 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
   }
 
   Widget hubAccordion(
-      String title, IconData icon, Color color, List<Widget> children,
-      {String? badge}) {
+    String title,
+    IconData icon,
+    Color color,
+    List<Widget> children, {
+    String? badge,
+  }) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -343,7 +377,7 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
             blurRadius: 12,
             offset: const Offset(0, 4),
             spreadRadius: -2,
-          )
+          ),
         ],
       ),
       child: Theme(
@@ -357,10 +391,12 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
           iconColor: color,
           childrenPadding: const EdgeInsets.only(bottom: 8),
           tilePadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          collapsedShape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          collapsedShape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
           leading: Padding(
             padding: const EdgeInsets.all(4),
             child: Container(
@@ -378,22 +414,27 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
             child: Row(
               children: [
                 Expanded(
-                  child: Text(title,
-                      style: GoogleFonts.outfit(
-                          color: colors.onSurface,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700)),
+                  child: Text(
+                    title,
+                    style: GoogleFonts.outfit(
+                      color: colors.onSurface,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
                 if (badge != null)
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
                       gradient: LinearGradient(
                         colors: [
                           color.withValues(alpha: 0.3),
-                          color.withValues(alpha: 0.1)
+                          color.withValues(alpha: 0.1),
                         ],
                       ),
                       border: Border.all(
@@ -401,33 +442,39 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                         width: 1,
                       ),
                     ),
-                    child: Text(badge,
-                        style: GoogleFonts.outfit(
-                            fontSize: 9,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700)),
+                    child: Text(
+                      badge,
+                      style: GoogleFonts.outfit(
+                        fontSize: 9,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
               ],
             ),
           ),
           children: children
-              .map((child) => Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    child: DefaultTextStyle(
-                      style: GoogleFonts.outfit(
-                        fontSize: 12,
-                        color: tokens.textSoft,
-                      ),
-                      child: child,
+              .map(
+                (child) => Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  child: DefaultTextStyle(
+                    style: GoogleFonts.outfit(
+                      fontSize: 12,
+                      color: tokens.textSoft,
                     ),
-                  ))
+                    child: child,
+                  ),
+                ),
+              )
               .toList(),
         ),
       ),
     );
   }
-
 
   // ═══ STAT ITEM ═══
   Widget _statItem(IconData icon, String value, String label, Color color) {
@@ -443,21 +490,21 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
           child: Icon(icon, color: color, size: 20),
         ),
         const SizedBox(height: 8),
-        Text(value,
-            style: GoogleFonts.outfit(
-              color: colors.onSurface,
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-            )),
-        Text(label,
-            style: GoogleFonts.outfit(
-              color: tokens.textMuted,
-              fontSize: 10,
-            )),
+        Text(
+          value,
+          style: GoogleFonts.outfit(
+            color: colors.onSurface,
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        Text(
+          label,
+          style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
+        ),
       ],
     );
   }
-
 
   // ═══ HELPER METHODS FOR CUSTOM FAVORITES ═══
   IconData _getIconFromString(String iconName) {
@@ -567,14 +614,16 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
 
       if (action.isEmpty) continue;
 
-      tiles.add(_favoriteTile(
-        name: name,
-        iconName: iconName,
-        color: color,
-        index: i,
-        onTap: () => _handleFavoriteAction(action),
-        badge: badge,
-      ));
+      tiles.add(
+        _favoriteTile(
+          name: name,
+          iconName: iconName,
+          color: color,
+          index: i,
+          onTap: () => _handleFavoriteAction(action),
+          badge: badge,
+        ),
+      );
     }
     if (tiles.isEmpty) {
       tiles.add(
@@ -631,8 +680,10 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
               ),
               if (badge != null && badge.isNotEmpty)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(10),
@@ -649,8 +700,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
               const SizedBox(width: 8),
               GestureDetector(
                 onTap: () async {
-                  final currentFavs =
-                      List<Map<String, dynamic>>.from(_customFavorites);
+                  final currentFavs = List<Map<String, dynamic>>.from(
+                    _customFavorites,
+                  );
                   if (index >= 0 && index < currentFavs.length) {
                     currentFavs.removeAt(index);
                     await _sp.setCustomFavorites(currentFavs);
@@ -671,12 +723,16 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
   }
 
   Widget _availableFeatureChip(
-      String name, IconData icon, Color color, String action,
-      {bool isAdded = false,
-      required void Function() onChanged}) {
+    String name,
+    IconData icon,
+    Color color,
+    String action, {
+    bool isAdded = false,
+    required void Function() onChanged,
+  }) {
     return GestureDetector(
       onTap: () {
-      HapticGate.run(HapticFeedback.lightImpact);
+        HapticGate.run(HapticFeedback.lightImpact);
         final currentFavs = List<Map<String, dynamic>>.from(_customFavorites);
         if (isAdded) {
           currentFavs.removeWhere((f) => f['action'] == action);
@@ -698,29 +754,37 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
               ? LinearGradient(
                   colors: [
                     color.withValues(alpha: 0.2),
-                    color.withValues(alpha: 0.05)
+                    color.withValues(alpha: 0.05),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 )
               : null,
-          border:
-              Border.all(color: color.withValues(alpha: isAdded ? 0.5 : 0.2)),
+          border: Border.all(
+            color: color.withValues(alpha: isAdded ? 0.5 : 0.2),
+          ),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon,
-                color: isAdded ? color : color.withValues(alpha: 0.6),
-                size: 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              color: isAdded ? color : color.withValues(alpha: 0.6),
+              size: 24,
+            ),
             const SizedBox(height: 4),
-            Text(name,
-                style: GoogleFonts.outfit(
-                  color: isAdded ? colors.onSurface : tokens.textMuted,
-                  fontSize: 10,
-                  fontWeight: isAdded ? FontWeight.w600 : FontWeight.w400,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis),
+            Text(
+              name,
+              style: GoogleFonts.outfit(
+                color: isAdded ? colors.onSurface : tokens.textMuted,
+                fontSize: 10,
+                fontWeight: isAdded ? FontWeight.w600 : FontWeight.w400,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             if (isAdded) ...[
               const SizedBox(height: 2),
               Icon(Icons.check_circle, color: color, size: 12),
@@ -737,104 +801,104 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
         'name': 'Videos',
         'icon': 'cloud_queue_rounded',
         'color': '0xFF2196F3',
-        'action': 'cloud_videos'
+        'action': 'cloud_videos',
       },
       {
         'name': 'Manga',
         'icon': 'menu_book_rounded',
         'color': '0xFF9C27B0',
-        'action': 'manga'
+        'action': 'manga',
       },
       {
         'name': 'Music',
         'icon': 'music_note_rounded',
         'color': '0xFFE91E63',
-        'action': 'music'
+        'action': 'music',
       },
       {
         'name': 'Watchlist',
         'icon': 'favorite_rounded',
         'color': '0xFFFF5722',
-        'action': 'favorites'
+        'action': 'favorites',
       },
       {
         'name': 'Budget',
         'icon': 'account_balance_wallet_rounded',
         'color': '0xFF00E676',
-        'action': 'budget'
+        'action': 'budget',
       },
       {
         'name': 'Quiz',
         'icon': 'quiz_rounded',
         'color': '0xFF00BCD4',
-        'action': 'anime_quiz'
+        'action': 'anime_quiz',
       },
       {
         'name': 'Explore',
         'icon': 'travel_explore_rounded',
         'color': '0xFF8BC34A',
-        'action': 'explore'
+        'action': 'explore',
       },
 
       {
         'name': 'Games',
         'icon': 'sports_esports_rounded',
         'color': '0xFF673AB7',
-        'action': 'games'
+        'action': 'games',
       },
       {
         'name': 'Meditation',
         'icon': 'self_improvement_rounded',
         'color': '0xFF009688',
-        'action': 'meditation'
+        'action': 'meditation',
       },
       {
         'name': 'Story',
         'icon': 'psychology_rounded',
         'color': '0xFFCDDC39',
-        'action': 'story'
+        'action': 'story',
       },
       {
         'name': 'Quotes',
         'icon': 'format_quote_rounded',
         'color': '0xFFFFEB3B',
-        'action': 'quotes'
+        'action': 'quotes',
       },
       {
         'name': 'Diary',
         'icon': 'book_rounded',
         'color': '0xFFF44336',
-        'action': 'diary'
+        'action': 'diary',
       },
       {
         'name': 'Themes',
         'icon': 'palette_rounded',
         'color': '0xFFE91E63',
-        'action': 'themes'
+        'action': 'themes',
       },
       {
         'name': 'Affirmation',
         'icon': 'self_improvement_rounded',
         'color': '0xFF4CAF50',
-        'action': 'affirmation'
+        'action': 'affirmation',
       },
       {
         'name': 'Horoscope',
         'icon': 'auto_awesome_rounded',
         'color': '0xFF9C27B0',
-        'action': 'horoscope'
+        'action': 'horoscope',
       },
       {
         'name': 'Trivia',
         'icon': 'quiz_rounded',
         'color': '0xFF2196F3',
-        'action': 'trivia'
+        'action': 'trivia',
       },
       {
         'name': 'Challenge',
         'icon': 'emoji_events_rounded',
         'color': '0xFFFF5722',
-        'action': 'challenge'
+        'action': 'challenge',
       },
     ];
 
@@ -849,7 +913,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
             color: tokens.panel,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
                 margin: const EdgeInsets.only(top: 12),
@@ -864,12 +930,14 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
-                    Text('Customize Favorites' /* TODO(i18n): extract string */,
-                        style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                        )),
+                    Text(
+                      'Customize Favorites' /* TODO(i18n): extract string */,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const Spacer(),
                     IconButton(
                       icon: Icon(Icons.close, color: tokens.textMuted),
@@ -896,8 +964,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                         int.tryParse(feat['color'] as String) ?? 0xFFFF9800;
                     final color = Color(colorVal);
                     final action = feat['action'] as String;
-                    final isAdded =
-                        _customFavorites.any((f) => f['action'] == action);
+                    final isAdded = _customFavorites.any(
+                      (f) => f['action'] == action,
+                    );
 
                     return _availableFeatureChip(
                       name,
@@ -940,15 +1009,20 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                 children: [
                   Icon(Icons.add_circle_outline, color: primary, size: 18),
                   const SizedBox(width: 10),
-                  Text('Customize Favorites' /* TODO(i18n): extract string */,
-                      style: GoogleFonts.outfit(
-                        color: primary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      )),
+                  Text(
+                    'Customize Favorites' /* TODO(i18n): extract string */,
+                    style: GoogleFonts.outfit(
+                      color: primary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const Spacer(),
-                  Icon(Icons.edit_rounded,
-                      color: primary.withValues(alpha: 0.6), size: 16),
+                  Icon(
+                    Icons.edit_rounded,
+                    color: primary.withValues(alpha: 0.6),
+                    size: 16,
+                  ),
                 ],
               ),
             ),
@@ -961,7 +1035,7 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
   Widget seeAllFeaturesButton() {
     return GestureDetector(
       onTap: () {
-      HapticGate.run(HapticFeedback.lightImpact);
+        HapticGate.run(HapticFeedback.lightImpact);
         Navigator.pop(context);
         widget.onNavChanged(2);
       },
@@ -984,15 +1058,21 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
             children: [
               Icon(Icons.explore_rounded, color: primary, size: 18),
               const SizedBox(width: 8),
-              Text('See All Features' /* TODO(i18n): extract string */,
-                  style: GoogleFonts.outfit(
-                      color: colors.onSurface,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.5)),
+              Text(
+                'See All Features' /* TODO(i18n): extract string */,
+                style: GoogleFonts.outfit(
+                  color: colors.onSurface,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
+                ),
+              ),
               const SizedBox(width: 4),
-              Icon(Icons.arrow_forward_ios_rounded,
-                  color: tokens.textMuted, size: 14),
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: tokens.textMuted,
+                size: 14,
+              ),
             ],
           ),
         ),
@@ -1019,8 +1099,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.transparent,
-                      materialTheme.scaffoldBackgroundColor
-                          .withValues(alpha: 0.92)
+                      materialTheme.scaffoldBackgroundColor.withValues(
+                        alpha: 0.92,
+                      ),
                     ],
                   ),
                 ),
@@ -1043,7 +1124,8 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                       children: [
                         // Static cover image to keep drawer motion smooth
                         Image.asset(
-                          WaifuProfiles.current.sidebarTop, cacheWidth: 300,
+                          WaifuProfiles.current.sidebarTop,
+                          cacheWidth: 300,
                           fit: BoxFit.cover,
                           filterQuality: FilterQuality.low,
                           errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -1056,12 +1138,14 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
-                                Colors.black
-                                    .withValues(alpha: 0.2), // Top edge shading
+                                Colors.black.withValues(
+                                  alpha: 0.2,
+                                ), // Top edge shading
                                 Colors.transparent,
                                 const Color(0xFF0F1014).withValues(alpha: 0.6),
                                 const Color(
-                                    0xFF0F1014), // Exactly matches drawer BG
+                                  0xFF0F1014,
+                                ), // Exactly matches drawer BG
                               ],
                               stops: const [0.0, 0.4, 0.8, 1.0],
                             ),
@@ -1078,7 +1162,6 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                
                                 children: [
                                   // Scaled down Avatar
                                   Container(
@@ -1087,25 +1170,29 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                          color: primary.withValues(alpha: 0.8),
-                                          width: 2),
+                                        color: primary.withValues(alpha: 0.8),
+                                        width: 2,
+                                      ),
                                       boxShadow: [
                                         BoxShadow(
-                                            color:
-                                                primary.withValues(alpha: 0.6),
-                                            blurRadius: 16,
-                                            spreadRadius: -2),
+                                          color: primary.withValues(alpha: 0.6),
+                                          blurRadius: 16,
+                                          spreadRadius: -2,
+                                        ),
                                         BoxShadow(
-                                            color: Colors.black
-                                                .withValues(alpha: 0.8),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 4)),
+                                          color: Colors.black.withValues(
+                                            alpha: 0.8,
+                                          ),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 4),
+                                        ),
                                       ],
                                       image: DecorationImage(
                                         image: _imageProviderFor(
-                                            assetPath: _appIconImageAsset,
-                                            customPath:
-                                                _effectiveAppIconCustomPath),
+                                          assetPath: _appIconImageAsset,
+                                          customPath:
+                                              _effectiveAppIconCustomPath,
+                                        ),
                                         fit: BoxFit.cover,
                                       ),
                                     ),
@@ -1121,19 +1208,24 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                                           ShaderMask(
                                             shaderCallback: (bounds) =>
                                                 LinearGradient(
-                                              colors: [
-                                                 Colors.white,
-                                                 tokens.glowColor.withValues(alpha: 0.7)
-                                              ],
-                                              begin: Alignment.topLeft,
-                                              end: Alignment.bottomRight,
-                                            ).createShader(bounds),
-                                            child: Text(WaifuProfiles.current.aiLabel,
-                                                style: GoogleFonts.outfit(
-                                                    color: Colors.white,
-                                                    fontSize: 22,
-                                                    fontWeight: FontWeight.w900,
-                                                    letterSpacing: 3)),
+                                                  colors: [
+                                                    Colors.white,
+                                                    tokens.glowColor.withValues(
+                                                      alpha: 0.7,
+                                                    ),
+                                                  ],
+                                                  begin: Alignment.topLeft,
+                                                  end: Alignment.bottomRight,
+                                                ).createShader(bounds),
+                                            child: Text(
+                                              WaifuProfiles.current.aiLabel,
+                                              style: GoogleFonts.outfit(
+                                                color: Colors.white,
+                                                fontSize: 22,
+                                                fontWeight: FontWeight.w900,
+                                                letterSpacing: 3,
+                                              ),
+                                            ),
                                           ),
                                           const SizedBox(height: 2),
                                           Row(
@@ -1147,14 +1239,20 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                                                 ),
                                               ),
                                               const SizedBox(width: 6),
-                                              Text('SYSTEM ONLINE' /* TODO(i18n): extract string */,
-                                                  style:
-                                                      GoogleFonts.jetBrainsMono(
-                                                          color: Colors.white.withValues(alpha: 0.7),
-                                                          fontSize: 9,
-                                                          letterSpacing: 1.5,
-                                                          fontWeight:
-                                                              FontWeight.w800)),
+                                              Text(
+                                                'SYSTEM ONLINE' /* TODO(i18n): extract string */,
+                                                style:
+                                                    GoogleFonts.jetBrainsMono(
+                                                      color: Colors.white
+                                                          .withValues(
+                                                            alpha: 0.7,
+                                                          ),
+                                                      fontSize: 9,
+                                                      letterSpacing: 1.5,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                    ),
+                                              ),
                                             ],
                                           ),
                                         ],
@@ -1212,12 +1310,15 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                           end: Alignment.bottomRight,
                         ),
                         border: Border.all(
-                            color: color.withValues(alpha: 0.2), width: 1.5),
+                          color: color.withValues(alpha: 0.2),
+                          width: 1.5,
+                        ),
                         boxShadow: [
                           BoxShadow(
-                              color: color.withValues(alpha: 0.15),
-                              blurRadius: 24,
-                              spreadRadius: -2),
+                            color: color.withValues(alpha: 0.15),
+                            blurRadius: 24,
+                            spreadRadius: -2,
+                          ),
                         ],
                       ),
                       child: Column(
@@ -1228,34 +1329,46 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                             children: [
                               Row(
                                 children: [
-                                  Icon(Icons.auto_awesome_rounded,
-                                      color: color, size: 12),
+                                  Icon(
+                                    Icons.auto_awesome_rounded,
+                                    color: color,
+                                    size: 12,
+                                  ),
                                   const SizedBox(width: 6),
-                                  Text(srv.levelName.toUpperCase(),
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.95),
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w900,
-                                          letterSpacing: 1.8)),
+                                  Text(
+                                    srv.levelName.toUpperCase(),
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.95,
+                                      ),
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 1.8,
+                                    ),
+                                  ),
                                 ],
                               ),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 2),
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
                                   color: color.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                      color: color.withValues(alpha: 0.2),
-                                      width: 0.5),
+                                    color: color.withValues(alpha: 0.2),
+                                    width: 0.5,
+                                  ),
                                 ),
                                 child: Text(
-                                    '${(srv.levelProgress * 100).toInt()}%' /* TODO(i18n): extract string */,
-                                    style: GoogleFonts.jetBrainsMono(
-                                        color: color,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w900)),
+                                  '${(srv.levelProgress * 100).toInt()}%' /* TODO(i18n): extract string */,
+                                  style: GoogleFonts.jetBrainsMono(
+                                    color: color,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -1270,9 +1383,11 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                                   color: Colors.black.withValues(alpha: 0.6),
                                   boxShadow: [
                                     BoxShadow(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.02),
-                                        offset: const Offset(0, 1)),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.02,
+                                      ),
+                                      offset: const Offset(0, 1),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -1285,22 +1400,22 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                                     gradient: LinearGradient(
                                       colors: [
                                         barColor.withValues(alpha: 0.6),
-                                        barColor
+                                        barColor,
                                       ],
                                       begin: Alignment.centerLeft,
                                       end: Alignment.centerRight,
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                          color:
-                                              barColor.withValues(alpha: 0.5),
-                                          blurRadius: 12,
-                                          spreadRadius: 1),
+                                        color: barColor.withValues(alpha: 0.5),
+                                        blurRadius: 12,
+                                        spreadRadius: 1,
+                                      ),
                                       BoxShadow(
-                                          color:
-                                              barColor.withValues(alpha: 0.3),
-                                          blurRadius: 2,
-                                          spreadRadius: -1),
+                                        color: barColor.withValues(alpha: 0.3),
+                                        blurRadius: 2,
+                                        spreadRadius: -1,
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -1308,13 +1423,16 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                             ],
                           ),
                           const SizedBox(height: 8),
-                          Text('${srv.points} / $maxPts XP TO NEXT LEVEL' /* TODO(i18n): extract string */,
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.jetBrainsMono(
-                                  color: Colors.white.withValues(alpha: 0.24),
-                                  fontSize: 8,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1)),
+                          Text(
+                            '${srv.points} / $maxPts XP TO NEXT LEVEL' /* TODO(i18n): extract string */,
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.jetBrainsMono(
+                              color: Colors.white.withValues(alpha: 0.24),
+                              fontSize: 8,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1,
+                            ),
+                          ),
                         ],
                       ),
                     );
@@ -1333,7 +1451,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                         // ═══ COOL HEADER ═══
                         Container(
                           margin: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
@@ -1414,7 +1534,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 6),
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(20),
                                       color: primary.withValues(alpha: 0.2),
@@ -1431,31 +1553,43 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                                   const SizedBox(width: 8),
                                   GestureDetector(
                                     onTap: () {
-      HapticGate.run(HapticFeedback.lightImpact);
+                                      HapticGate.run(
+                                        HapticFeedback.lightImpact,
+                                      );
                                       _sp.liteModeEnabled = !_liteModeEnabled;
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
                                         SnackBar(
-                                          content: Text(_sp.liteModeEnabled
-                                              ? 'Performance Mode: ON'
-                                              : 'Performance Mode: OFF'),
-                                          duration:
-                                              const Duration(seconds: 1),
+                                          content: Text(
+                                            _sp.liteModeEnabled
+                                                ? 'Performance Mode: ON'
+                                                : 'Performance Mode: OFF',
+                                          ),
+                                          duration: const Duration(seconds: 1),
                                         ),
                                       );
                                     },
                                     child: AnimatedContainer(
-                                      duration: const Duration(milliseconds: 300),
+                                      duration: const Duration(
+                                        milliseconds: 300,
+                                      ),
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 6),
+                                        horizontal: 8,
+                                        vertical: 6,
+                                      ),
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(20),
                                         color: _liteModeEnabled
-                                            ? Colors.amber.withValues(alpha: 0.15)
+                                            ? Colors.amber.withValues(
+                                                alpha: 0.15,
+                                              )
                                             : tokens.panelElevated,
                                         border: Border.all(
                                           color: _liteModeEnabled
-                                              ? Colors.amber.withValues(alpha: 0.3)
+                                              ? Colors.amber.withValues(
+                                                  alpha: 0.3,
+                                                )
                                               : Colors.transparent,
                                         ),
                                       ),
@@ -1480,8 +1614,8 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                                                 fontSize: 9,
                                                 fontWeight: FontWeight.bold,
                                               ),
-                                            )
-                                          ]
+                                            ),
+                                          ],
                                         ],
                                       ),
                                     ),
@@ -1497,7 +1631,9 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                         // ═══ USER STATS ═══
                         Container(
                           margin: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(16),
@@ -1512,20 +1648,23 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
                               _statItem(
-                                  Icons.favorite_rounded,
-                                  '${AffectionService.instance.affection}',
-                                  'Love',
-                                  tokens.glowColor),
+                                Icons.favorite_rounded,
+                                '${AffectionService.instance.affection}',
+                                'Love',
+                                tokens.glowColor,
+                              ),
                               _statItem(
-                                  Icons.local_fire_department_rounded,
-                                  '${AffectionService.instance.streakDays}',
-                                  'Streak',
-                                  Colors.orangeAccent),
+                                Icons.local_fire_department_rounded,
+                                '${AffectionService.instance.streakDays}',
+                                'Streak',
+                                Colors.orangeAccent,
+                              ),
                               _statItem(
-                                  Icons.emoji_events_rounded,
-                                  '${AffectionService.instance.level}',
-                                  'Level',
-                                  Colors.amberAccent),
+                                Icons.emoji_events_rounded,
+                                '${AffectionService.instance.level}',
+                                'Level',
+                                Colors.amberAccent,
+                              ),
                             ],
                           ),
                         ),
@@ -1533,40 +1672,48 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                         const SizedBox(height: 12),
 
                         _DrawerStaggerItem(
-                            index: 0,
-                            child:
-                                navItem('Chat', Icons.chat_bubble_outline, 0)),
+                          index: 0,
+                          child: navItem('Chat', Icons.chat_bubble_outline, 0),
+                        ),
                         const SizedBox(height: 4),
                         _DrawerStaggerItem(
-                            index: 1, child: seeAllFeaturesButton()),
+                          index: 1,
+                          child: seeAllFeaturesButton(),
+                        ),
 
                         const SizedBox(height: 12),
 
                         // ═══ SWITCH COMPANION ═══
                         _DrawerStaggerItem(
-                            index: 2,
-                            child: drawerTile(
-                                'Switch Companion',
-                                Icons.theater_comedy_rounded,
-                                Colors.cyanAccent,
-                                () async {
-                                  final newId = await Navigator.push<String>(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (_) => const CompanionSelectionPage(isStandalone: true)),
-                                  );
-                                  if (newId != null && mounted) {
-                                    _setPersona(newId);
-                                  }
-                                },
-                                badge: WaifuProfiles.current.name)),
+                          index: 2,
+                          child: drawerTile(
+                            'Switch Companion',
+                            Icons.theater_comedy_rounded,
+                            Colors.cyanAccent,
+                            () async {
+                              final newId = await Navigator.push<String>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const CompanionSelectionPage(
+                                    isStandalone: true,
+                                  ),
+                                ),
+                              );
+                              if (newId != null && mounted) {
+                                _setPersona(newId);
+                              }
+                            },
+                            badge: WaifuProfiles.current.name,
+                          ),
+                        ),
 
                         const SizedBox(height: 4),
                         Divider(
-                            color: Colors.white.withValues(alpha: 0.06),
-                            height: 1,
-                            indent: 20,
-                            endIndent: 20),
+                          color: Colors.white.withValues(alpha: 0.06),
+                          height: 1,
+                          indent: 20,
+                          endIndent: 20,
+                        ),
                         const SizedBox(height: 12),
 
                         // ═══ FAVORITES (Customizable) ═══
@@ -1577,74 +1724,88 @@ PrefsCache.instance.setString('selected_persona_v1', persona);
                             Icons.star_rounded,
                             Colors.amber,
                             _buildCustomFavoritesTiles() +
-                                [
-                                  _customizeFavoritesBtn(),
-                                ],
+                                [_customizeFavoritesBtn()],
                           ),
                         ),
 
                         // ── ⚙️ SETTINGS ─────────────────────────────────────────
                         _DrawerStaggerItem(
-                            index: 15,
-                            child: hubAccordion(
-                                'Settings',
+                          index: 15,
+                          child: hubAccordion(
+                            'Settings',
+                            Icons.settings_rounded,
+                            Colors.blueGrey,
+                            [
+                              drawerTile(
+                                'App Settings',
                                 Icons.settings_rounded,
-                                Colors.blueGrey,
-                                [
-                                  drawerTile(
-                                      'App Settings',
-                                      Icons.settings_rounded,
-                                      Colors.white.withValues(alpha: 0.7),
-                                      () => widget.onNavChanged(3)),
-                                  drawerTile(
-                                      'Themes',
-                                      Icons.palette_rounded,
-                                      tokens.glowColor,
-                                      () => widget.onNavChanged(4)),
-                                  drawerTile(
-                                      'Geofence Settings',
-                                      Icons.map_rounded,
-                                      Colors.tealAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/geofencing-settings'),
-                                      badge: 'GPS'),
-                                  drawerTile(
-                                      'My Profile',
-                                      Icons.person_rounded,
-                                      Colors.blueAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/profile')),
-                                  drawerTile(
-                                      'Achievements',
-                                      Icons.emoji_events_rounded,
-                                      Colors.amberAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/achievements')),
-                                  drawerTile(
-                                      'App Icons',
-                                      Icons.app_shortcut_rounded,
-                                      Colors.deepPurpleAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/app-icon-picker'),
-                                      badge: 'ART'),
-                                  drawerTile(
-                                      'Dev Config',
-                                      Icons.terminal_rounded,
-                                      Colors.greenAccent,
-                                      () => widget.onNavChanged(5)),
-                                  drawerTile(
-                                      'Debug Panel',
-                                      Icons.bug_report_rounded,
-                                      Colors.orangeAccent,
-                                      () => widget.onNavChanged(6),
-                                      badge: 'DEV'),
-                                  drawerTile(
-                                      'About App',
-                                      Icons.info_outline_rounded,
-                                      Colors.grey,
-                                      () => widget.onNavChanged(7)),
-                                ],
-                                badge: 'Config')),
+                                Colors.white.withValues(alpha: 0.7),
+                                () => widget.onNavChanged(3),
+                              ),
+                              drawerTile(
+                                'Themes',
+                                Icons.palette_rounded,
+                                tokens.glowColor,
+                                () => widget.onNavChanged(4),
+                              ),
+                              drawerTile(
+                                'Geofence Settings',
+                                Icons.map_rounded,
+                                Colors.tealAccent,
+                                () => Navigator.pushNamed(
+                                  context,
+                                  '/geofencing-settings',
+                                ),
+                                badge: 'GPS',
+                              ),
+                              drawerTile(
+                                'My Profile',
+                                Icons.person_rounded,
+                                Colors.blueAccent,
+                                () => Navigator.pushNamed(context, '/profile'),
+                              ),
+                              drawerTile(
+                                'Achievements',
+                                Icons.emoji_events_rounded,
+                                Colors.amberAccent,
+                                () => Navigator.pushNamed(
+                                  context,
+                                  '/achievements',
+                                ),
+                              ),
+                              drawerTile(
+                                'App Icons',
+                                Icons.app_shortcut_rounded,
+                                Colors.deepPurpleAccent,
+                                () => Navigator.pushNamed(
+                                  context,
+                                  '/app-icon-picker',
+                                ),
+                                badge: 'ART',
+                              ),
+                              drawerTile(
+                                'Dev Config',
+                                Icons.terminal_rounded,
+                                Colors.greenAccent,
+                                () => widget.onNavChanged(5),
+                              ),
+                              drawerTile(
+                                'Debug Panel',
+                                Icons.bug_report_rounded,
+                                Colors.orangeAccent,
+                                () => widget.onNavChanged(6),
+                                badge: 'DEV',
+                              ),
+                              drawerTile(
+                                'About App',
+                                Icons.info_outline_rounded,
+                                Colors.grey,
+                                () => widget.onNavChanged(7),
+                              ),
+                            ],
+                            badge: 'Config',
+                          ),
+                        ),
 
                         // ── SEE ALL FEATURES BUTTON ─────────────────────────────
                         const SizedBox(height: 20),
@@ -1751,8 +1912,9 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
   void initState() {
     super.initState();
     _glow = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 2000))
-      ..repeat(reverse: true);
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    )..repeat(reverse: true);
   }
 
   @override
@@ -1775,7 +1937,8 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                  color: tokens.glowColor.withValues(alpha: 0.2)),
+                color: tokens.glowColor.withValues(alpha: 0.2),
+              ),
               gradient: LinearGradient(
                 colors: [
                   tokens.glowColor.withValues(alpha: 0.06 + 0.03 * t),
@@ -1784,8 +1947,7 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
               ),
               boxShadow: [
                 BoxShadow(
-                  color: tokens.glowColor
-                      .withValues(alpha: 0.08 + 0.06 * t),
+                  color: tokens.glowColor.withValues(alpha: 0.08 + 0.06 * t),
                   blurRadius: 20,
                 ),
               ],
@@ -1801,10 +1963,11 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
                     color: Colors.greenAccent,
                     boxShadow: [
                       BoxShadow(
-                        color:
-                            Colors.greenAccent.withValues(alpha: 0.3 + 0.5 * t),
+                        color: Colors.greenAccent.withValues(
+                          alpha: 0.3 + 0.5 * t,
+                        ),
                         blurRadius: 8,
-                      )
+                      ),
                     ],
                   ),
                 ),
@@ -1813,27 +1976,35 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('CORE ONLINE' /* TODO(i18n): extract string */,
-                          style: GoogleFonts.jetBrainsMono(
-                              color: Colors.greenAccent.withValues(alpha: 0.8),
-                              fontSize: 9,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 2)),
-                      Text('${WaifuProfiles.current.aiLabel}  002' /* TODO(i18n): extract string */,
-                          style: GoogleFonts.jetBrainsMono(
-                              color: Colors.white.withValues(alpha: 0.30),
-                              fontSize: 8,
-                              letterSpacing: 1.5)),
+                      Text(
+                        'CORE ONLINE' /* TODO(i18n): extract string */,
+                        style: GoogleFonts.jetBrainsMono(
+                          color: Colors.greenAccent.withValues(alpha: 0.8),
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 2,
+                        ),
+                      ),
+                      Text(
+                        '${WaifuProfiles.current.aiLabel}  002' /* TODO(i18n): extract string */,
+                        style: GoogleFonts.jetBrainsMono(
+                          color: Colors.white.withValues(alpha: 0.30),
+                          fontSize: 8,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                Text('❤️ MY DARLING' /* TODO(i18n): extract string */,
-                    style: GoogleFonts.outfit(
-                        color: tokens.glowColor
-                            .withValues(alpha: 0.6 + 0.3 * t),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1)),
+                Text(
+                  '❤️ MY DARLING' /* TODO(i18n): extract string */,
+                  style: GoogleFonts.outfit(
+                    color: tokens.glowColor.withValues(alpha: 0.6 + 0.3 * t),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
+                  ),
+                ),
               ],
             ),
           );
@@ -1861,10 +2032,13 @@ class _BreathingPulseState extends State<BreathingPulse>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1500))
-      ..repeat(reverse: true);
-    _anim = Tween<double>(begin: 0.3, end: 1.0)
-        .animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOutSine));
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat(reverse: true);
+    _anim = Tween<double>(
+      begin: 0.3,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOutSine));
   }
 
   @override
@@ -1903,8 +2077,9 @@ class _XPShimmerOverlayState extends State<_XPShimmerOverlay>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1500))
-      ..repeat();
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat();
   }
 
   @override
@@ -1927,7 +2102,7 @@ class _XPShimmerOverlayState extends State<_XPShimmerOverlay>
                 colors: [
                   Colors.white.withValues(alpha: 0),
                   Colors.white.withValues(alpha: 0.3),
-                  Colors.white.withValues(alpha: 0)
+                  Colors.white.withValues(alpha: 0),
                 ],
                 stops: const [0.0, 0.5, 1.0],
               ),

@@ -9,7 +9,6 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 class AppIconPickerPage extends StatefulWidget {
   const AppIconPickerPage({super.key});
 
@@ -18,8 +17,9 @@ class AppIconPickerPage extends StatefulWidget {
 }
 
 class _AppIconPickerPageState extends State<AppIconPickerPage> {
-  static const MethodChannel _channel =
-      MethodChannel('anime_waifu/assistant_mode');
+  static const MethodChannel _channel = MethodChannel(
+    'anime_waifu/assistant_mode',
+  );
   static const String _queryKey = 'app_icon_picker_query_v2';
   static const String _filterKey = 'app_icon_picker_filter_v2';
 
@@ -55,15 +55,17 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
 
   Future<void> _loadCurrent() async {
     try {
-      final variant =
-          await _channel.invokeMethod<String>('getLauncherIconVariant');
+      final variant = await _channel.invokeMethod<String>(
+        'getLauncherIconVariant',
+      );
       if (!mounted) {
         return;
       }
       if (!mounted) return;
       setState(() => _currentVariant = variant ?? 'old');
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AppIconPicker] _loadCurrent failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AppIconPicker] _loadCurrent failed: $e');
     }
   }
 
@@ -112,7 +114,9 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
   }
 
   List<Color> _resolveGradient(_IconOption icon, AppDesignTokens tokens) {
-    return icon.gradient.map((c) => c == const Color(0xFFAA00FF) ? tokens.tertiary : c).toList();
+    return icon.gradient
+        .map((c) => c == const Color(0xFFAA00FF) ? tokens.tertiary : c)
+        .toList();
   }
 
   List<_IconOption> get _visibleIcons {
@@ -123,7 +127,8 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
         'Preview' => !icon.isLiveAlias,
         _ => true,
       };
-      final queryMatch = query.isEmpty ||
+      final queryMatch =
+          query.isEmpty ||
           icon.name.toLowerCase().contains(query) ||
           icon.description.toLowerCase().contains(query);
       return filterMatch && queryMatch;
@@ -186,7 +191,9 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                                   Text(
                                     'Switch launcher looks and preview alternate skins.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.54),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
                                       fontSize: 12,
                                     ),
                                   ),
@@ -216,8 +223,8 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                                 color: V2Theme.primaryColor,
                               ),
                             ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                            const SizedBox(width: 8),
+                            Expanded(
                               child: StatCard(
                                 title: 'Live Aliases',
                                 value: '$liveCount',
@@ -237,8 +244,8 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                                 color: Colors.orangeAccent,
                               ),
                             ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                            const SizedBox(width: 8),
+                            Expanded(
                               child: StatCard(
                                 title: 'Active',
                                 value: _icons
@@ -268,31 +275,34 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                           runSpacing: 8,
                           children: const <String>['All', 'Live', 'Preview']
                               .map((filter) {
-                            final selected = _filter == filter;
-                            return ChoiceChip(
-                              selected: selected,
-                              onSelected: (_) {
-                                setState(() => _filter = filter);
-                                _persistState();
-                              },
-                              selectedColor:
-                                  V2Theme.primaryColor.withValues(alpha: 0.22),
-                              backgroundColor: Colors.white10,
-                              label: Text(filter),
-                              labelStyle: GoogleFonts.outfit(
-                                color: selected ? Colors.white : Colors.white.withValues(alpha: 0.7),
-                                fontWeight: FontWeight.w600,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(999),
-                                side: BorderSide(
-                                  color: selected
-                                      ? V2Theme.primaryColor
-                                      : Colors.white12,
-                                ),
-                              ),
-                            );
-                          }).toList(),
+                                final selected = _filter == filter;
+                                return ChoiceChip(
+                                  selected: selected,
+                                  onSelected: (_) {
+                                    setState(() => _filter = filter);
+                                    _persistState();
+                                  },
+                                  selectedColor: V2Theme.primaryColor
+                                      .withValues(alpha: 0.22),
+                                  backgroundColor: Colors.white10,
+                                  label: Text(filter),
+                                  labelStyle: GoogleFonts.outfit(
+                                    color: selected
+                                        ? Colors.white
+                                        : Colors.white.withValues(alpha: 0.7),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(999),
+                                    side: BorderSide(
+                                      color: selected
+                                          ? V2Theme.primaryColor
+                                          : Colors.white12,
+                                    ),
+                                  ),
+                                );
+                              })
+                              .toList(),
                         ),
                       ],
                     ),
@@ -312,141 +322,153 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                     sliver: SliverGrid(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final icon = visible[index];
-                          final isSelected = _currentVariant == icon.id;
-                          return AnimatedEntry(
-                            index: index,
-                            child: GestureDetector(
-                              onTap: () => _switchIcon(icon.id),
-                              child: Container(
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(24),
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: <Color>[
-                                      _resolveGradient(icon, tokens).first.withValues(
-                                        alpha: isSelected ? 0.4 : 0.18,
-                                      ),
-                                      _resolveGradient(icon, tokens).last.withValues(
-                                        alpha: isSelected ? 0.22 : 0.08,
-                                      ),
-                                    ],
-                                  ),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? Colors.white
-                                        : Colors.white10,
-                                    width: isSelected ? 1.8 : 1,
-                                  ),
-                                  boxShadow: isSelected
-                                      ? <BoxShadow>[
-                                           BoxShadow(
-                                            color: _resolveGradient(icon, tokens).first
-                                                .withValues(alpha: 0.22),
-                                            blurRadius: 18,
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Row(
-                                      children: <Widget>[
-                                        Container(
-                                          width: 54,
-                                          height: 54,
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(18),
-                                             gradient: LinearGradient(
-                                              colors: _resolveGradient(icon, tokens),
-                                            ),
-                                          ),
-                                          child: Center(
-                                            child: Text(
-                                              icon.emoji,
-                                              style: const TextStyle(
-                                                fontSize: 26,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        const Spacer(),
-                                        if (icon.isLiveAlias)
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 4,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Colors.greenAccent
-                                                  .withValues(alpha: 0.16),
-                                              borderRadius:
-                                                  BorderRadius.circular(999),
-                                            ),
-                                            child: Text(
-                                              'Live',
-                                              style: GoogleFonts.outfit(
-                                                color: Colors.greenAccent,
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                            ),
-                                          ),
-                                      ],
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final icon = visible[index];
+                        final isSelected = _currentVariant == icon.id;
+                        return AnimatedEntry(
+                          index: index,
+                          child: GestureDetector(
+                            onTap: () => _switchIcon(icon.id),
+                            child: Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(24),
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: <Color>[
+                                    _resolveGradient(
+                                      icon,
+                                      tokens,
+                                    ).first.withValues(
+                                      alpha: isSelected ? 0.4 : 0.18,
                                     ),
-                                    const Spacer(),
-                                    Text(
-                                      icon.name,
-                                      style: GoogleFonts.outfit(
-                                        color: Colors.white,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      icon.description,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.outfit(
-                                        color: Colors.white.withValues(alpha: 0.7),
-                                        fontSize: 12,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    Text(
-                                      isSelected
-                                          ? 'Active now'
-                                          : 'Tap to apply',
-                                      style: GoogleFonts.outfit(
-                                        color: isSelected
-                                            ? Colors.white
-                                            : Colors.white.withValues(alpha: 0.54),
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                    _resolveGradient(
+                                      icon,
+                                      tokens,
+                                    ).last.withValues(
+                                      alpha: isSelected ? 0.22 : 0.08,
                                     ),
                                   ],
                                 ),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : Colors.white10,
+                                  width: isSelected ? 1.8 : 1,
+                                ),
+                                boxShadow: isSelected
+                                    ? <BoxShadow>[
+                                        BoxShadow(
+                                          color: _resolveGradient(
+                                            icon,
+                                            tokens,
+                                          ).first.withValues(alpha: 0.22),
+                                          blurRadius: 18,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Row(
+                                    children: <Widget>[
+                                      Container(
+                                        width: 54,
+                                        height: 54,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            18,
+                                          ),
+                                          gradient: LinearGradient(
+                                            colors: _resolveGradient(
+                                              icon,
+                                              tokens,
+                                            ),
+                                          ),
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            icon.emoji,
+                                            style: const TextStyle(
+                                              fontSize: 26,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      if (icon.isLiveAlias)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.greenAccent
+                                                .withValues(alpha: 0.16),
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'Live',
+                                            style: GoogleFonts.outfit(
+                                              color: Colors.greenAccent,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  const Spacer(),
+                                  Text(
+                                    icon.name,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    icon.description,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.7,
+                                      ),
+                                      fontSize: 12,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    isSelected ? 'Active now' : 'Tap to apply',
+                                    style: GoogleFonts.outfit(
+                                      color: isSelected
+                                          ? Colors.white
+                                          : Colors.white.withValues(
+                                              alpha: 0.54,
+                                            ),
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          );
-                        },
-                        childCount: visible.length,
-                      ),
+                          ),
+                        );
+                      }, childCount: visible.length),
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        childAspectRatio: 0.86,
-                      ),
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                            childAspectRatio: 0.86,
+                          ),
                     ),
                   ),
               ],
@@ -534,6 +556,3 @@ const List<_IconOption> _icons = <_IconOption>[
     isLiveAlias: false,
   ),
 ];
-
-
-

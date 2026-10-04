@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:geolocator/geolocator.dart';
 import 'dart:convert';
 
-
 /// ═══════════════════════════════════════════════════════════════════════════
 /// GEO INTELLIGENCE SERVICE — v15.02
 /// High-performance GIS: geo-fencing, heatmaps, smart location memory,
@@ -32,20 +31,20 @@ class GeoPoint {
   });
 
   Map<String, dynamic> toJson() => {
-        'lat': lat,
-        'lng': lng,
-        'ts': timestamp.millisecondsSinceEpoch,
-        'label': label,
-        'visits': visitCount,
-      };
+    'lat': lat,
+    'lng': lng,
+    'ts': timestamp.millisecondsSinceEpoch,
+    'label': label,
+    'visits': visitCount,
+  };
 
   factory GeoPoint.fromJson(Map<String, dynamic> j) => GeoPoint(
-        lat: (j['lat'] as num).toDouble(),
-        lng: (j['lng'] as num).toDouble(),
-        timestamp: DateTime.fromMillisecondsSinceEpoch(j['ts'] as int),
-        label: j['label'] as String?,
-        visitCount: (j['visits'] as int?) ?? 1,
-      );
+    lat: (j['lat'] as num).toDouble(),
+    lng: (j['lng'] as num).toDouble(),
+    timestamp: DateTime.fromMillisecondsSinceEpoch(j['ts'] as int),
+    label: j['label'] as String?,
+    visitCount: (j['visits'] as int?) ?? 1,
+  );
 
   /// Haversine distance in meters
   double distanceTo(GeoPoint other) =>
@@ -79,27 +78,26 @@ class GeoFence {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'lat': lat,
-        'lng': lng,
-        'radius': radiusMeters,
-        'msg': triggerMessage,
-        'active': active,
-        'created': createdAt.millisecondsSinceEpoch,
-      };
+    'id': id,
+    'name': name,
+    'lat': lat,
+    'lng': lng,
+    'radius': radiusMeters,
+    'msg': triggerMessage,
+    'active': active,
+    'created': createdAt.millisecondsSinceEpoch,
+  };
 
   factory GeoFence.fromJson(Map<String, dynamic> j) => GeoFence(
-        id: j['id'] as String,
-        name: j['name'] as String,
-        lat: (j['lat'] as num).toDouble(),
-        lng: (j['lng'] as num).toDouble(),
-        radiusMeters: (j['radius'] as num).toDouble(),
-        triggerMessage: j['msg'] as String,
-        active: (j['active'] as bool?) ?? true,
-        createdAt:
-            DateTime.fromMillisecondsSinceEpoch(j['created'] as int),
-      );
+    id: j['id'] as String,
+    name: j['name'] as String,
+    lat: (j['lat'] as num).toDouble(),
+    lng: (j['lng'] as num).toDouble(),
+    radiusMeters: (j['radius'] as num).toDouble(),
+    triggerMessage: j['msg'] as String,
+    active: (j['active'] as bool?) ?? true,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(j['created'] as int),
+  );
 }
 
 class PlaceCluster {
@@ -119,7 +117,8 @@ class PlaceCluster {
 }
 
 class LocationEvent {
-  final String type; // 'enter_fence' | 'exit_fence' | 'new_place' | 'home' | 'frequent'
+  final String
+  type; // 'enter_fence' | 'exit_fence' | 'new_place' | 'home' | 'frequent'
   final String message;
   final GeoPoint location;
   final DateTime timestamp;
@@ -194,7 +193,8 @@ class GeoIntelligenceService {
     try {
       serviceEnabled = await Geolocator.isLocationServiceEnabled();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] location service check failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[GeoInt] location service check failed: $e');
       return false;
     }
     if (!serviceEnabled) return false;
@@ -203,7 +203,8 @@ class GeoIntelligenceService {
     try {
       permission = await Geolocator.checkPermission();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] checkPermission failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[GeoInt] checkPermission failed: $e');
       return false;
     }
     // AB54: permanently denied → latch and NEVER re-request in a loop. The
@@ -211,21 +212,26 @@ class GeoIntelligenceService {
     // can neither succeed nor be dismissed.
     if (permission == LocationPermission.deniedForever) {
       _locationPermanentlyDenied = true;
-      AppLogger.warn('GeoInt',
-          'location permanently denied — will not re-request; awaiting settings change');
+      AppLogger.warn(
+        'GeoInt',
+        'location permanently denied — will not re-request; awaiting settings change',
+      );
       return false;
     }
     if (permission == LocationPermission.denied) {
       try {
         permission = await Geolocator.requestPermission();
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] requestPermission failed: $e');
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[GeoInt] requestPermission failed: $e');
         return false;
       }
       if (permission == LocationPermission.deniedForever) {
         _locationPermanentlyDenied = true;
-        AppLogger.warn('GeoInt',
-            'location permanently denied — will not re-request; awaiting settings change');
+        AppLogger.warn(
+          'GeoInt',
+          'location permanently denied — will not re-request; awaiting settings change',
+        );
         return false;
       }
     }
@@ -255,8 +261,7 @@ class GeoIntelligenceService {
     );
 
     // Deduplicate: only add if moved >30m from last recorded point
-    if (_history.isEmpty ||
-        _history.last.distanceTo(point) > 30) {
+    if (_history.isEmpty || _history.last.distanceTo(point) > 30) {
       _history.add(point);
       if (_history.length > 500) _history.removeAt(0); // cap at 500
       _saveHistory();
@@ -285,8 +290,10 @@ class GeoIntelligenceService {
 
   void _startClusterTimer() {
     if (_clusterTimer?.isActive ?? false) return;
-    _clusterTimer =
-        Timer.periodic(const Duration(minutes: 5), (_) => _recluster());
+    _clusterTimer = Timer.periodic(
+      const Duration(minutes: 5),
+      (_) => _recluster(),
+    );
   }
 
   void _checkFences(double lat, double lng) {
@@ -297,20 +304,24 @@ class GeoIntelligenceService {
 
       if (inside && !wasInside) {
         _activeFences.add(fence.id);
-        _eventStream.add(LocationEvent(
-          type: 'enter_fence',
-          message: fence.triggerMessage,
-          location: GeoPoint(lat: lat, lng: lng, timestamp: DateTime.now()),
-          timestamp: DateTime.now(),
-        ));
+        _eventStream.add(
+          LocationEvent(
+            type: 'enter_fence',
+            message: fence.triggerMessage,
+            location: GeoPoint(lat: lat, lng: lng, timestamp: DateTime.now()),
+            timestamp: DateTime.now(),
+          ),
+        );
       } else if (!inside && wasInside) {
         _activeFences.remove(fence.id);
-        _eventStream.add(LocationEvent(
-          type: 'exit_fence',
-          message: 'Left ${fence.name}',
-          location: GeoPoint(lat: lat, lng: lng, timestamp: DateTime.now()),
-          timestamp: DateTime.now(),
-        ));
+        _eventStream.add(
+          LocationEvent(
+            type: 'exit_fence',
+            message: 'Left ${fence.name}',
+            location: GeoPoint(lat: lat, lng: lng, timestamp: DateTime.now()),
+            timestamp: DateTime.now(),
+          ),
+        );
       }
     }
   }
@@ -323,10 +334,10 @@ class GeoIntelligenceService {
   }
 
   List<PlaceCluster> _dbscan(
-      List<GeoPoint> points, {
-      required double eps,
-      required int minPts,
-    }) {
+    List<GeoPoint> points, {
+    required double eps,
+    required int minPts,
+  }) {
     final visited = <int>{};
     final clusters = <List<GeoPoint>>[];
 
@@ -368,8 +379,7 @@ class GeoIntelligenceService {
         heatIntensity: c.length / maxVisits,
         inferredLabel: _inferLabel(c),
       );
-    }).toList()
-      ..sort((a, b) => b.visitCount.compareTo(a.visitCount));
+    }).toList()..sort((a, b) => b.visitCount.compareTo(a.visitCount));
   }
 
   List<int> _regionQuery(List<GeoPoint> points, int idx, double eps) {
@@ -390,10 +400,12 @@ class GeoIntelligenceService {
 
     // Daytime weekday → "Work"
     final workVisits = cluster
-        .where((p) =>
-            p.timestamp.weekday <= 5 &&
-            p.timestamp.hour >= 9 &&
-            p.timestamp.hour <= 18)
+        .where(
+          (p) =>
+              p.timestamp.weekday <= 5 &&
+              p.timestamp.hour >= 9 &&
+              p.timestamp.hour <= 18,
+        )
         .length;
     if (workVisits > cluster.length * 0.5) return 'Work 💼';
 
@@ -408,12 +420,14 @@ class GeoIntelligenceService {
       final dist = haversine(cluster.lat, cluster.lng, point.lat, point.lng);
       if (dist < 100 && cluster.visitCount >= 5) {
         final label = cluster.inferredLabel ?? 'a familiar place';
-        _eventStream.add(LocationEvent(
-          type: 'frequent',
-          message: 'You\'re at $label again, darling~ 💕',
-          location: point,
-          timestamp: DateTime.now(),
-        ));
+        _eventStream.add(
+          LocationEvent(
+            type: 'frequent',
+            message: 'You\'re at $label again, darling~ 💕',
+            location: point,
+            timestamp: DateTime.now(),
+          ),
+        );
         break;
       }
     }
@@ -427,11 +441,7 @@ class GeoIntelligenceService {
     if (_history.isEmpty) return [];
     _recluster();
     return _clusters
-        .map((c) => {
-              'lat': c.lat,
-              'lng': c.lng,
-              'intensity': c.heatIntensity,
-            })
+        .map((c) => {'lat': c.lat, 'lng': c.lng, 'intensity': c.heatIntensity})
         .toList();
   }
 
@@ -440,7 +450,7 @@ class GeoIntelligenceService {
     final step = (_history.length / maxPoints).ceil().clamp(1, 999);
     return [
       for (int i = 0; i < _history.length; i += step)
-        {'lat': _history[i].lat, 'lng': _history[i].lng}
+        {'lat': _history[i].lat, 'lng': _history[i].lng},
     ];
   }
 
@@ -462,7 +472,11 @@ class GeoIntelligenceService {
     if (_lastPosition == null) return null;
     for (final cluster in _clusters) {
       final dist = haversine(
-          cluster.lat, cluster.lng, _lastPosition!.latitude, _lastPosition!.longitude);
+        cluster.lat,
+        cluster.lng,
+        _lastPosition!.latitude,
+        _lastPosition!.longitude,
+      );
       if (dist < 150) return cluster.inferredLabel;
     }
     return null;
@@ -470,12 +484,12 @@ class GeoIntelligenceService {
 
   // ── Haversine ─────────────────────────────────────────────────────────────
 
-  static double haversine(
-      double lat1, double lng1, double lat2, double lng2) {
+  static double haversine(double lat1, double lng1, double lat2, double lng2) {
     const r = 6371000.0; // Earth radius in meters
     final dLat = _rad(lat2 - lat1);
     final dLng = _rad(lng2 - lng1);
-    final a = math.sin(dLat / 2) * math.sin(dLat / 2) +
+    final a =
+        math.sin(dLat / 2) * math.sin(dLat / 2) +
         math.cos(_rad(lat1)) *
             math.cos(_rad(lat2)) *
             math.sin(dLng / 2) *
@@ -494,9 +508,12 @@ class GeoIntelligenceService {
           ? _history.sublist(_history.length - 200)
           : _history;
       await prefs.setString(
-          'geo_history', jsonEncode(recent.map((p) => p.toJson()).toList()));
+        'geo_history',
+        jsonEncode(recent.map((p) => p.toJson()).toList()),
+      );
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] _saveHistory failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[GeoInt] _saveHistory failed: $e');
     }
   }
 
@@ -504,9 +521,12 @@ class GeoIntelligenceService {
     try {
       final prefs = PrefsCache.instance;
       await prefs.setString(
-          'geo_fences', jsonEncode(_fences.map((f) => f.toJson()).toList()));
+        'geo_fences',
+        jsonEncode(_fences.map((f) => f.toJson()).toList()),
+      );
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] _saveFences failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[GeoInt] _saveFences failed: $e');
     }
   }
 
@@ -517,18 +537,23 @@ class GeoIntelligenceService {
       final histJson = prefs.getString('geo_history');
       if (histJson != null) {
         final list = jsonDecode(histJson) as List;
-        _history.addAll(list.map((e) => GeoPoint.fromJson(e as Map<String, dynamic>)));
+        _history.addAll(
+          list.map((e) => GeoPoint.fromJson(e as Map<String, dynamic>)),
+        );
       }
 
       final fenceJson = prefs.getString('geo_fences');
       if (fenceJson != null) {
         final list = jsonDecode(fenceJson) as List;
-        _fences.addAll(list.map((e) => GeoFence.fromJson(e as Map<String, dynamic>)));
+        _fences.addAll(
+          list.map((e) => GeoFence.fromJson(e as Map<String, dynamic>)),
+        );
       }
 
       _recluster();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] _loadFromPrefs failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[GeoInt] _loadFromPrefs failed: $e');
     }
   }
 

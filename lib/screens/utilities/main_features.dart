@@ -73,21 +73,21 @@ class ChatFeatureHelpers {
       if (recent.length < 3) {
         return 'Not enough conversation to summarize yet, Darling!';
       }
-      final transcript = recent.map((m) {
-        final roleLabel =
-            m.role == 'user' ? 'User' : WaifuProfiles.current.name;
-        return '$roleLabel: ${m.content}';
-      }).join('\n');
+      final transcript = recent
+          .map((m) {
+            final roleLabel = m.role == 'user'
+                ? 'User'
+                : WaifuProfiles.current.name;
+            return '$roleLabel: ${m.content}';
+          })
+          .join('\n');
       final summaryPayload = [
         {
           'role': 'system',
           'content':
               'You are Zero Two. Summarize the following conversation in 2–3 compact sentences, speaking in first person as Zero Two.',
         },
-        {
-          'role': 'user',
-          'content': transcript,
-        }
+        {'role': 'user', 'content': transcript},
       ];
       final summary = await apiService.sendConversation(summaryPayload);
       return summary.isNotEmpty

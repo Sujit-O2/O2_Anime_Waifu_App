@@ -118,10 +118,10 @@ class ReminderService {
   static const String _hydrationReminderKey = 'reminder_hydration_enabled_v1';
   static const String _gratitudeReminderKey = 'reminder_gratitude_enabled_v1';
 
-  bool get hydrationEnabled => // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool(_hydrationReminderKey) ?? false;
-  bool get gratitudeEnabled => // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool(_gratitudeReminderKey) ?? false;
+  bool get hydrationEnabled =>
+      PrefsCache.instance.getBool(_hydrationReminderKey) ?? false;
+  bool get gratitudeEnabled =>
+      PrefsCache.instance.getBool(_gratitudeReminderKey) ?? false;
 
   Future<void> _ensureInitialized() async {
     if (_initialized) return;
@@ -144,8 +144,7 @@ PrefsCache.instance.getBool(_gratitudeReminderKey) ?? false;
   // `tz.local` at the device zone) or it will fire at UTC wall-clock time.
 
   Future<void> setHydrationReminder(bool enabled) async {
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setBool(_hydrationReminderKey, enabled);
+    await PrefsCache.instance.setBool(_hydrationReminderKey, enabled);
     _hydrationTimer?.cancel();
     if (enabled) {
       _startHydrationTimer();
@@ -167,14 +166,12 @@ PrefsCache.instance.setBool(_hydrationReminderKey, enabled);
     final now = DateTime.now();
     if (now.hour < 8 || now.hour > 22) return;
     final hourKey = 'hydr_notif_fired_${now.year}_${now.month}_${now.day}_${now.hour}';
-    if (// TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool(hourKey) == true) return;
+    if (PrefsCache.instance.getBool(hourKey) == true) return;
     _showHydrationReminder();
-    // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setBool(hourKey, true);
+    PrefsCache.instance.setBool(hourKey, true);
   }
 
-  static const _hydrationMessages = [
+  static const List<String> _hydrationMessages = [
     '💧 Time to hydrate! Your body needs water to stay sharp.',
     '💦 Water break! Stay hydrated, stay focused.',
     '🥤 Drink some water! Your future self will thank you.',
@@ -210,8 +207,7 @@ PrefsCache.instance.setBool(hourKey, true);
   }
 
   Future<void> setGratitudeReminder(bool enabled) async {
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setBool(_gratitudeReminderKey, enabled);
+    await PrefsCache.instance.setBool(_gratitudeReminderKey, enabled);
     _gratitudeTimer?.cancel();
     if (enabled) {
       _scheduleNextGratitudeCheck();
@@ -251,8 +247,7 @@ PrefsCache.instance.setBool(_gratitudeReminderKey, enabled);
     if (!_initialized) return;
     final todayKey = _todayKey();
     final lastKey = 'gratitude_reminder_shown_$todayKey';
-    if (// TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool(lastKey) == true) return;
+    if (PrefsCache.instance.getBool(lastKey) == true) return;
     final msg = _gratitudeMessages[DateTime.now().day % _gratitudeMessages.length];
     try {
       await _plugin.show(
@@ -270,8 +265,7 @@ PrefsCache.instance.getBool(lastKey) == true) return;
           ),
         ),
       );
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setBool(lastKey, true);
+      await PrefsCache.instance.setBool(lastKey, true);
     } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ReminderService] Gratitude notif failed: $e');
     }

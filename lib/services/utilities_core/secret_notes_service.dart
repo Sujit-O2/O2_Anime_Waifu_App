@@ -25,8 +25,7 @@ class SecretNotesService {
   /// connectivity, so nothing is lost by returning normally.
   static Future<void> clearPin() async {
     try {
-      final String? uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+      final String? uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) {
         AppLogger.warn(
           'SecretNotes',
@@ -34,10 +33,9 @@ FirebaseAuth.instance.currentUser?.uid;
         );
         return;
       }
-      await FirebaseFirestore.instance
-          .collection('vault')
-          .doc(uid)
-          .update(<String, Object?>{'pin': FieldValue.delete()});
+      await FirebaseFirestore.instance.collection('vault').doc(uid).update(
+        <String, Object?>{'pin': FieldValue.delete()},
+      );
     } catch (e, st) {
       AppLogger.error('SecretNotes', 'clearPin failed', e, st);
     }

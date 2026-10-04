@@ -13,7 +13,6 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 class PasswordGeneratorPage extends StatefulWidget {
   const PasswordGeneratorPage({super.key});
 
@@ -63,18 +62,17 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
       <String>['Weak', 'Fair', 'Good', 'Strong', 'Very Strong'][_strength];
 
   Color get _strengthColor => <Color>[
-        Colors.redAccent,
-        Colors.orangeAccent,
-        Colors.amberAccent,
-        Colors.greenAccent,
-        Colors.cyanAccent,
-      ][_strength];
+    Colors.redAccent,
+    Colors.orangeAccent,
+    Colors.amberAccent,
+    Colors.greenAccent,
+    Colors.cyanAccent,
+  ][_strength];
 
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('password_generator'));
+    unawaited(AppDB.instance.recordUsage('password_generator'));
     _glowCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
@@ -107,14 +105,16 @@ AppDB.instance.recordUsage('password_generator'));
     final prefs = PrefsCache.instance;
     try {
       final config =
-          jsonDecode(prefs.getString(_settingsKey) ?? '{}') as Map<String, dynamic>;
+          jsonDecode(prefs.getString(_settingsKey) ?? '{}')
+              as Map<String, dynamic>;
       _length = (config['length'] as num?)?.toDouble() ?? _length;
       _upper = config['upper'] as bool? ?? _upper;
       _lower = config['lower'] as bool? ?? _lower;
       _numbers = config['numbers'] as bool? ?? _numbers;
       _symbols = config['symbols'] as bool? ?? _symbols;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PasswordGen] _load settings failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PasswordGen] _load settings failed: $e');
     }
 
     try {
@@ -123,7 +123,8 @@ AppDB.instance.recordUsage('password_generator'));
           .map((entry) => Map<String, dynamic>.from(entry as Map))
           .toList();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PasswordGen] _load history failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PasswordGen] _load history failed: $e');
     }
 
     if (mounted) {
@@ -143,10 +144,7 @@ AppDB.instance.recordUsage('password_generator'));
         'symbols': _symbols,
       }),
     );
-    await prefs.setString(
-      _historyKey,
-      jsonEncode(_history.take(15).toList()),
-    );
+    await prefs.setString(_historyKey, jsonEncode(_history.take(15).toList()));
   }
 
   Future<void> _refresh() async {
@@ -205,8 +203,9 @@ AppDB.instance.recordUsage('password_generator'));
   }
 
   String _timeAgo(int ms) {
-    final diff = DateTime.now()
-        .difference(DateTime.fromMillisecondsSinceEpoch(ms));
+    final diff = DateTime.now().difference(
+      DateTime.fromMillisecondsSinceEpoch(ms),
+    );
     if (diff.inDays > 0) {
       return '${diff.inDays}d';
     }
@@ -362,8 +361,8 @@ AppDB.instance.recordUsage('password_generator'));
                       color: _strengthColor,
                     ),
                   ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                  const SizedBox(width: 8),
+                  Expanded(
                     child: StatCard(
                       title: 'History',
                       value: '${_history.length}',
@@ -383,8 +382,8 @@ AppDB.instance.recordUsage('password_generator'));
                       color: V2Theme.secondaryColor,
                     ),
                   ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                  const SizedBox(width: 8),
+                  Expanded(
                     child: StatCard(
                       title: 'Symbols',
                       value: _symbols ? 'On' : 'Off',
@@ -401,7 +400,9 @@ AppDB.instance.recordUsage('password_generator'));
                   margin: EdgeInsets.zero,
                   padding: const EdgeInsets.all(18),
                   glow: true,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       SelectableText(
                         _password,
@@ -420,23 +421,28 @@ AppDB.instance.recordUsage('password_generator'));
                           FilledButton.icon(
                             onPressed: _copyCurrent,
                             style: FilledButton.styleFrom(
-                              backgroundColor:
-                                  Colors.greenAccent.withValues(alpha: 0.2),
+                              backgroundColor: Colors.greenAccent.withValues(
+                                alpha: 0.2,
+                              ),
                               foregroundColor: Colors.greenAccent,
                             ),
                             icon: const Icon(Icons.copy_rounded, size: 16),
-                            label: const Text('Copy' /* TODO(i18n): extract string */),
+                            label: const Text(
+                              'Copy' /* TODO(i18n): extract string */,
+                            ),
                           ),
                           const SizedBox(width: 10),
                           FilledButton.icon(
                             onPressed: _generate,
                             style: FilledButton.styleFrom(
-                              backgroundColor:
-                                  V2Theme.secondaryColor.withValues(alpha: 0.2),
+                              backgroundColor: V2Theme.secondaryColor
+                                  .withValues(alpha: 0.2),
                               foregroundColor: V2Theme.secondaryColor,
                             ),
                             icon: const Icon(Icons.refresh_rounded, size: 16),
-                            label: const Text('Regenerate' /* TODO(i18n): extract string */),
+                            label: const Text(
+                              'Regenerate' /* TODO(i18n): extract string */,
+                            ),
                           ),
                         ],
                       ),
@@ -473,7 +479,9 @@ AppDB.instance.recordUsage('password_generator'));
                     SliderTheme(
                       data: SliderTheme.of(context).copyWith(
                         activeTrackColor: Colors.greenAccent,
-                        inactiveTrackColor: Colors.white.withValues(alpha: 0.08),
+                        inactiveTrackColor: Colors.white.withValues(
+                          alpha: 0.08,
+                        ),
                         thumbColor: Colors.greenAccent,
                         overlayColor: Colors.greenAccent.withValues(alpha: 0.1),
                       ),
@@ -489,42 +497,22 @@ AppDB.instance.recordUsage('password_generator'));
                       ),
                     ),
                     const SizedBox(height: 8),
-                    _toggleRow(
-                      'ABC',
-                      'Uppercase',
-                      _upper,
-                      (value) {
-                        setState(() => _upper = value);
-                        _generate();
-                      },
-                    ),
-                    _toggleRow(
-                      'abc',
-                      'Lowercase',
-                      _lower,
-                      (value) {
-                        setState(() => _lower = value);
-                        _generate();
-                      },
-                    ),
-                    _toggleRow(
-                      '123',
-                      'Numbers',
-                      _numbers,
-                      (value) {
-                        setState(() => _numbers = value);
-                        _generate();
-                      },
-                    ),
-                    _toggleRow(
-                      '#!@',
-                      'Symbols',
-                      _symbols,
-                      (value) {
-                        setState(() => _symbols = value);
-                        _generate();
-                      },
-                    ),
+                    _toggleRow('ABC', 'Uppercase', _upper, (value) {
+                      setState(() => _upper = value);
+                      _generate();
+                    }),
+                    _toggleRow('abc', 'Lowercase', _lower, (value) {
+                      setState(() => _lower = value);
+                      _generate();
+                    }),
+                    _toggleRow('123', 'Numbers', _numbers, (value) {
+                      setState(() => _numbers = value);
+                      _generate();
+                    }),
+                    _toggleRow('#!@', 'Symbols', _symbols, (value) {
+                      setState(() => _symbols = value);
+                      _generate();
+                    }),
                   ],
                 ),
               ),
@@ -563,7 +551,9 @@ AppDB.instance.recordUsage('password_generator'));
                   ],
                 ),
                 const SizedBox(height: 8),
-                ..._history.take(10).map(
+                ..._history
+                    .take(10)
+                    .map(
                       (entry) => GestureDetector(
                         onTap: () => _copy(entry['pw']?.toString() ?? ''),
                         child: Container(
@@ -644,7 +634,9 @@ AppDB.instance.recordUsage('password_generator'));
                 child: Text(
                   badge,
                   style: GoogleFonts.firaCode(
-                    color: value ? Colors.greenAccent : Colors.white.withValues(alpha: 0.24),
+                    color: value
+                        ? Colors.greenAccent
+                        : Colors.white.withValues(alpha: 0.24),
                     fontSize: 8,
                     fontWeight: FontWeight.w700,
                   ),
@@ -655,14 +647,18 @@ AppDB.instance.recordUsage('password_generator'));
             Text(
               label,
               style: GoogleFonts.outfit(
-                color: value ? Colors.white : Colors.white.withValues(alpha: 0.38),
+                color: value
+                    ? Colors.white
+                    : Colors.white.withValues(alpha: 0.38),
                 fontSize: 12,
               ),
             ),
             const Spacer(),
             Icon(
               value ? Icons.toggle_on : Icons.toggle_off,
-              color: value ? Colors.greenAccent : Colors.white.withValues(alpha: 0.24),
+              color: value
+                  ? Colors.greenAccent
+                  : Colors.white.withValues(alpha: 0.24),
               size: 28,
             ),
           ],
@@ -671,6 +667,3 @@ AppDB.instance.recordUsage('password_generator'));
     );
   }
 }
-
-
-

@@ -43,8 +43,10 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
               backgroundColor: Colors.transparent,
               elevation: 0,
               leading: IconButton(
-                icon: Icon(Icons.arrow_back_rounded,
-                    color: theme.colorScheme.onSurface),
+                icon: Icon(
+                  Icons.arrow_back_rounded,
+                  color: theme.colorScheme.onSurface,
+                ),
                 onPressed: () => Navigator.pop(context),
               ),
               title: Text(
@@ -69,12 +71,15 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: GlassCard(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       PremiumListTile(
                         leadingIcon: Icons.mic_rounded,
                         title: 'Wake Word',
-                        subtitle: 'Say "${WaifuProfiles.current.name}" to activate',
+                        subtitle:
+                            'Say "${WaifuProfiles.current.name}" to activate',
                         trailing: Switch(
                           value: _wakeWordEnabled,
                           onChanged: (value) {
@@ -82,7 +87,9 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
                           },
                         ),
                       ),
-                      const PremiumDivider(margin: EdgeInsets.symmetric(horizontal: 16)),
+                      const PremiumDivider(
+                        margin: EdgeInsets.symmetric(horizontal: 16),
+                      ),
                       PremiumListTile(
                         leadingIcon: Icons.hearing_rounded,
                         title: 'Auto Listen',
@@ -94,16 +101,22 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
                           },
                         ),
                       ),
-                      const PremiumDivider(margin: EdgeInsets.symmetric(horizontal: 16)),
+                      const PremiumDivider(
+                        margin: EdgeInsets.symmetric(horizontal: 16),
+                      ),
                       PremiumListTile(
                         leadingIcon: Icons.record_voice_over_rounded,
                         title: 'Voice Model',
                         subtitle: _voiceModel.toUpperCase(),
-                        trailing: Icon(Icons.chevron_right_rounded,
-                            color: tokens.textSoft),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: tokens.textSoft,
+                        ),
                         onTap: () => _showVoiceModelPicker(),
                       ),
-                      const PremiumDivider(margin: EdgeInsets.symmetric(horizontal: 16)),
+                      const PremiumDivider(
+                        margin: EdgeInsets.symmetric(horizontal: 16),
+                      ),
                       Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(
@@ -111,8 +124,11 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
                           children: [
                             Row(
                               children: [
-                                Icon(Icons.speed_rounded,
-                                    size: 20, color: theme.colorScheme.primary),
+                                Icon(
+                                  Icons.speed_rounded,
+                                  size: 20,
+                                  color: theme.colorScheme.primary,
+                                ),
                                 const SizedBox(width: 12),
                                 Text(
                                   'TTS Speed',
@@ -166,7 +182,9 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: GlassCard(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       PremiumListTile(
                         leadingIcon: Icons.schedule_rounded,
@@ -179,23 +197,31 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
                           },
                         ),
                       ),
-                      const PremiumDivider(margin: EdgeInsets.symmetric(horizontal: 16)),
+                      const PremiumDivider(
+                        margin: EdgeInsets.symmetric(horizontal: 16),
+                      ),
                       PremiumListTile(
                         leadingIcon: Icons.text_fields_rounded,
                         title: 'Response Length',
                         subtitle: _responseLength.toUpperCase(),
-                        trailing: Icon(Icons.chevron_right_rounded,
-                            color: tokens.textSoft),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: tokens.textSoft,
+                        ),
                         onTap: () => _showResponseLengthPicker(),
                       ),
-                      const PremiumDivider(margin: EdgeInsets.symmetric(horizontal: 16)),
+                      const PremiumDivider(
+                        margin: EdgeInsets.symmetric(horizontal: 16),
+                      ),
                       PremiumListTile(
                         leadingIcon: Icons.cleaning_services_rounded,
                         title: 'Clear Chat History',
                         subtitle: 'Delete all messages',
                         iconColor: theme.colorScheme.error,
-                        trailing: Icon(Icons.chevron_right_rounded,
-                            color: tokens.textSoft),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: tokens.textSoft,
+                        ),
                         onTap: () => _showClearChatDialog(),
                       ),
                     ],
@@ -218,7 +244,9 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: GlassCard(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       PremiumListTile(
                         leadingIcon: Icons.notifications_rounded,
@@ -231,7 +259,9 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
                           },
                         ),
                       ),
-                      const PremiumDivider(margin: EdgeInsets.symmetric(horizontal: 16)),
+                      const PremiumDivider(
+                        margin: EdgeInsets.symmetric(horizontal: 16),
+                      ),
                       PremiumListTile(
                         leadingIcon: Icons.vibration_rounded,
                         title: 'Haptic Feedback',
@@ -263,36 +293,48 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: GlassCard(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       PremiumListTile(
                         leadingIcon: Icons.code_rounded,
                         title: 'Developer Config',
                         subtitle: 'API keys and overrides',
-                        trailing: Icon(Icons.chevron_right_rounded,
-                            color: tokens.textSoft),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: tokens.textSoft,
+                        ),
                         onTap: () {
                           // Navigate to dev config
                         },
                       ),
-                      const PremiumDivider(margin: EdgeInsets.symmetric(horizontal: 16)),
+                      const PremiumDivider(
+                        margin: EdgeInsets.symmetric(horizontal: 16),
+                      ),
                       PremiumListTile(
                         leadingIcon: Icons.bug_report_rounded,
                         title: 'Debug Panel',
                         subtitle: 'Performance metrics',
-                        trailing: Icon(Icons.chevron_right_rounded,
-                            color: tokens.textSoft),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: tokens.textSoft,
+                        ),
                         onTap: () {
                           // Navigate to debug
                         },
                       ),
-                      const PremiumDivider(margin: EdgeInsets.symmetric(horizontal: 16)),
+                      const PremiumDivider(
+                        margin: EdgeInsets.symmetric(horizontal: 16),
+                      ),
                       PremiumListTile(
                         leadingIcon: Icons.storage_rounded,
                         title: 'Clear Cache',
                         subtitle: 'Free up storage',
-                        trailing: Icon(Icons.chevron_right_rounded,
-                            color: tokens.textSoft),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: tokens.textSoft,
+                        ),
                         onTap: () => _showClearCacheDialog(),
                       ),
                     ],
@@ -308,14 +350,18 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: GlassCard(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       PremiumListTile(
                         leadingIcon: Icons.info_outline_rounded,
                         title: 'About',
                         subtitle: 'Version 9.3 • Core 0.02',
-                        trailing: Icon(Icons.chevron_right_rounded,
-                            color: tokens.textSoft),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: tokens.textSoft,
+                        ),
                         onTap: () {
                           // Navigate to about
                         },
@@ -342,7 +388,9 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
         margin: const EdgeInsets.all(16),
         child: GlassCard(
           margin: EdgeInsets.zero,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
@@ -366,25 +414,49 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
   }
 
   List<Widget> _buildVoiceOptions() {
-    const englishVoices = ['autumn', 'diana', 'hannah', 'austin', 'daniel', 'troy'];
-    const arabicVoices  = ['aisha', 'lulwa', 'noura', 'abdullah', 'fahad', 'sultan'];
+    const englishVoices = [
+      'autumn',
+      'diana',
+      'hannah',
+      'austin',
+      'daniel',
+      'troy',
+    ];
+    const arabicVoices = [
+      'aisha',
+      'lulwa',
+      'noura',
+      'abdullah',
+      'fahad',
+      'sultan',
+    ];
 
     Widget section(String label, List<String> voices) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: Text(label, style: GoogleFonts.outfit(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
-            fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5,
-          )),
+          child: Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withValues(alpha: 0.45),
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.5,
+            ),
+          ),
         ),
         ...voices.map((voice) {
           final isSelected = _voiceModel == voice;
           return PremiumListTile(
             title: voice[0].toUpperCase() + voice.substring(1),
             trailing: isSelected
-                ? Icon(Icons.check_circle_rounded, color: Theme.of(context).colorScheme.primary)
+                ? Icon(
+                    Icons.check_circle_rounded,
+                    color: Theme.of(context).colorScheme.primary,
+                  )
                 : null,
             onTap: () {
               setState(() => _voiceModel = voice);
@@ -411,7 +483,9 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
         margin: const EdgeInsets.all(16),
         child: GlassCard(
           margin: EdgeInsets.zero,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
@@ -447,8 +521,10 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
         title: entry.key.toUpperCase(),
         subtitle: entry.value,
         trailing: isSelected
-            ? Icon(Icons.check_circle_rounded,
-                color: Theme.of(context).colorScheme.primary)
+            ? Icon(
+                Icons.check_circle_rounded,
+                color: Theme.of(context).colorScheme.primary,
+              )
             : null,
         onTap: () {
           setState(() => _responseLength = entry.key);
@@ -462,8 +538,10 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Clear Chat History?',
-            style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        title: Text(
+          'Clear Chat History?',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+        ),
         content: Text(
           'This will permanently delete all messages. This action cannot be undone.',
           style: GoogleFonts.outfit(),
@@ -494,8 +572,10 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Clear Cache?',
-            style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        title: Text(
+          'Clear Cache?',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+        ),
         content: Text(
           'This will free up storage by removing cached images and data.',
           style: GoogleFonts.outfit(),
@@ -511,9 +591,9 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
             onPressed: () {
               // Clear cache logic
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Cache cleared')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Cache cleared')));
             },
           ),
         ],

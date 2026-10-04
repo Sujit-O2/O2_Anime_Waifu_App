@@ -25,8 +25,8 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
   @override
   void initState() {
     super.initState();
-BlackBoxService.instance.ensureLive();
-BlackBoxService.instance.live.listen((s) {
+    BlackBoxService.instance.ensureLive();
+    BlackBoxService.instance.live.listen((s) {
       if (mounted) setState(() => _live = s);
     });
     _load();
@@ -84,10 +84,11 @@ BlackBoxService.instance.live.listen((s) {
       _analysis = null;
     });
     final a = await BlackBoxService.instance.analyze(targetMs);
-    if (mounted) setState(() {
-      _analyzing = false;
-      _analysis = a;
-    });
+    if (mounted)
+      setState(() {
+        _analyzing = false;
+        _analysis = a;
+      });
   }
 
   Future<void> _investigateLastAnomaly() async {
@@ -95,8 +96,10 @@ BlackBoxService.instance.live.listen((s) {
     for (final s in _recent) {
       if (s.memPct > 85 || s.cpu > 80 || s.low) target = s.t;
     }
-    _investigate(target ??
-        await BlackBoxService.instance.suggestIncidentTarget(windowHrs: 6));
+    _investigate(
+      target ??
+          await BlackBoxService.instance.suggestIncidentTarget(windowHrs: 6),
+    );
   }
 
   String _hhmm(int ms) {
@@ -133,12 +136,13 @@ BlackBoxService.instance.live.listen((s) {
           _buildInsights(accent),
           const SizedBox(height: 14),
           _buildInvestigate(accent),
-          if (_analyzing) const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (_analysis != null)
-              _buildAnalysis(_analysis!),
+          if (_analyzing)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_analysis != null)
+            _buildAnalysis(_analysis!),
         ],
       ),
     );
@@ -156,8 +160,10 @@ BlackBoxService.instance.live.listen((s) {
                 const Icon(Icons.fiber_manual_record),
                 const SizedBox(width: 10),
                 const Expanded(
-                  child: Text('Telemetry Recording',
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                  child: Text(
+                    'Telemetry Recording',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                  ),
                 ),
                 Switch(value: _running, onChanged: _busy ? null : _toggle),
               ],
@@ -172,8 +178,10 @@ BlackBoxService.instance.live.listen((s) {
             const SizedBox(height: 10),
             Row(
               children: [
-                Text('Samples cached: ${_recent.isEmpty ? '—' : _recent.length}'
-                    '${_live != null ? ' · last ${_hhmm(_live!.t)}' : ''}'),
+                Text(
+                  'Samples cached: ${_recent.isEmpty ? '—' : _recent.length}'
+                  '${_live != null ? ' · last ${_hhmm(_live!.t)}' : ''}',
+                ),
                 const Spacer(),
                 TextButton(onPressed: _clear, child: const Text('Clear log')),
               ],
@@ -191,8 +199,11 @@ BlackBoxService.instance.live.listen((s) {
       _Metric('Temp', '${s.btemp.toStringAsFixed(1)}°C', Icons.thermostat),
       _Metric('CPU', '${s.cpu.toStringAsFixed(0)}%', Icons.memory),
       _Metric('RAM', '${s.memPct.toStringAsFixed(0)}%', Icons.storage),
-      _Metric('Storage free', '${(s.stFree / 1024).toStringAsFixed(1)} GB',
-          Icons.sd_storage),
+      _Metric(
+        'Storage free',
+        '${(s.stFree / 1024).toStringAsFixed(1)} GB',
+        Icons.sd_storage,
+      ),
       _Metric('Net', s.net, Icons.wifi),
       _Metric('Screen', s.scr == 1 ? 'on' : 'off', Icons.light_mode),
       _Metric('Charging', s.charging ? 'yes' : 'no', Icons.power),
@@ -203,8 +214,10 @@ BlackBoxService.instance.live.listen((s) {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Live snapshot',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            const Text(
+              'Live snapshot',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 10),
             GridView.count(
               crossAxisCount: 4,
@@ -212,19 +225,29 @@ BlackBoxService.instance.live.listen((s) {
               physics: const NeverScrollableScrollPhysics(),
               childAspectRatio: 1.5,
               children: items
-                  .map((m) => Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(m.icon, size: 18, color: accent),
-                          const SizedBox(height: 4),
-                          Text(m.value,
-                              style: const TextStyle(
-                                  fontSize: 13, fontWeight: FontWeight.w600)),
-                          Text(m.label,
-                              style: const TextStyle(
-                                  fontSize: 10, color: Colors.grey)),
-                        ],
-                      ))
+                  .map(
+                    (m) => Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(m.icon, size: 18, color: accent),
+                        const SizedBox(height: 4),
+                        Text(
+                          m.value,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          m.label,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
                   .toList(),
             ),
             const SizedBox(height: 6),
@@ -243,8 +266,10 @@ BlackBoxService.instance.live.listen((s) {
       return const Card(
         child: Padding(
           padding: EdgeInsets.all(16),
-          child: Text('No recent samples yet. Start recording and wait a bit.',
-              style: TextStyle(color: Colors.grey)),
+          child: Text(
+            'No recent samples yet. Start recording and wait a bit.',
+            style: TextStyle(color: Colors.grey),
+          ),
         ),
       );
     }
@@ -256,8 +281,10 @@ BlackBoxService.instance.live.listen((s) {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Recent timeline (last 2h)',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            const Text(
+              'Recent timeline (last 2h)',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -265,9 +292,10 @@ BlackBoxService.instance.live.listen((s) {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('RAM %',
-                          style:
-                              TextStyle(fontSize: 10, color: Colors.orange)),
+                      const Text(
+                        'RAM %',
+                        style: TextStyle(fontSize: 10, color: Colors.orange),
+                      ),
                       MiniSparkline(ram, color: Colors.orange),
                     ],
                   ),
@@ -277,9 +305,10 @@ BlackBoxService.instance.live.listen((s) {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('CPU %',
-                          style:
-                              TextStyle(fontSize: 10, color: Colors.purple)),
+                      const Text(
+                        'CPU %',
+                        style: TextStyle(fontSize: 10, color: Colors.purple),
+                      ),
                       MiniSparkline(cpu, color: Colors.purple),
                     ],
                   ),
@@ -291,7 +320,10 @@ BlackBoxService.instance.live.listen((s) {
               final warn = s.low || s.memPct > 85 || s.cpu > 80;
               return Container(
                 margin: const EdgeInsets.symmetric(vertical: 2),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: warn
                       ? Colors.red.withValues(alpha: 0.12)
@@ -300,9 +332,13 @@ BlackBoxService.instance.live.listen((s) {
                 ),
                 child: Row(
                   children: [
-                    Text(_hhmm(s.t),
-                        style: const TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.w600)),
+                    Text(
+                      _hhmm(s.t),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -312,11 +348,18 @@ BlackBoxService.instance.live.listen((s) {
                       ),
                     ),
                     if (s.ev.isNotEmpty)
-                      Text(s.ev,
-                          style: const TextStyle(fontSize: 10, color: Colors.cyan)),
+                      Text(
+                        s.ev,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: Colors.cyan,
+                        ),
+                      ),
                     if (s.low)
-                      const Text(' LOW',
-                          style: TextStyle(fontSize: 10, color: Colors.red)),
+                      const Text(
+                        ' LOW',
+                        style: TextStyle(fontSize: 10, color: Colors.red),
+                      ),
                   ],
                 ),
               );
@@ -329,10 +372,10 @@ BlackBoxService.instance.live.listen((s) {
 
   Widget _buildInsights(Color accent) {
     Color colorOf(String k) => switch (k) {
-          'anomaly' => Colors.orange,
-          'prediction' => Colors.blue,
-          _ => Colors.green,
-        };
+      'anomaly' => Colors.orange,
+      'prediction' => Colors.blue,
+      _ => Colors.green,
+    };
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -344,9 +387,10 @@ BlackBoxService.instance.live.listen((s) {
                 const Icon(Icons.insights),
                 const SizedBox(width: 8),
                 const Expanded(
-                  child: Text('Behavior Insights',
-                      style:
-                          TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                  child: Text(
+                    'Behavior Insights',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                  ),
                 ),
                 TextButton(
                   onPressed: () async {
@@ -363,8 +407,10 @@ BlackBoxService.instance.live.listen((s) {
             ),
             const SizedBox(height: 8),
             if (_insights.isEmpty)
-              const Text('Learning your phone…',
-                  style: TextStyle(color: Colors.grey))
+              const Text(
+                'Learning your phone…',
+                style: TextStyle(color: Colors.grey),
+              )
             else
               ..._insights.map((ins) {
                 final c = colorOf(ins.kind);
@@ -382,15 +428,17 @@ BlackBoxService.instance.live.listen((s) {
                         ins.kind == 'anomaly'
                             ? Icons.warning_amber
                             : ins.kind == 'prediction'
-                                ? Icons.trending_up
-                                : Icons.check_circle,
+                            ? Icons.trending_up
+                            : Icons.check_circle,
                         color: c,
                         size: 18,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(ins.text,
-                            style: const TextStyle(fontSize: 13, height: 1.4)),
+                        child: Text(
+                          ins.text,
+                          style: const TextStyle(fontSize: 13, height: 1.4),
+                        ),
                       ),
                     ],
                   ),
@@ -409,8 +457,10 @@ BlackBoxService.instance.live.listen((s) {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Investigate backward',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            const Text(
+              'Investigate backward',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 6),
             const Text(
               'Ask "why was my phone slow / hot / draining battery?" and the '
@@ -465,9 +515,9 @@ BlackBoxService.instance.live.listen((s) {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () => _investigate(DateTime.now()
-                      .millisecondsSinceEpoch -
-                      _minutesAgo * 60000),
+                  onPressed: () => _investigate(
+                    DateTime.now().millisecondsSinceEpoch - _minutesAgo * 60000,
+                  ),
                   child: const Text('Investigate this time'),
                 ),
               ),
@@ -482,7 +532,10 @@ BlackBoxService.instance.live.listen((s) {
       return Card(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Text(a.probableCause, style: const TextStyle(color: Colors.grey)),
+          child: Text(
+            a.probableCause,
+            style: const TextStyle(color: Colors.grey),
+          ),
         ),
       );
     }
@@ -507,46 +560,66 @@ BlackBoxService.instance.live.listen((s) {
                   labelStyle: TextStyle(color: chipColor),
                 ),
                 const SizedBox(width: 8),
-                const Text('Root cause',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text(
+                  'Root cause',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ],
             ),
             const SizedBox(height: 8),
-            Text(a.probableCause,
-                style: const TextStyle(fontSize: 14, height: 1.4)),
+            Text(
+              a.probableCause,
+              style: const TextStyle(fontSize: 14, height: 1.4),
+            ),
             const SizedBox(height: 12),
-            const Text('Backward timeline',
-                style: TextStyle(fontWeight: FontWeight.w600)),
+            const Text(
+              'Backward timeline',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 6),
-            ...a.timeline.map((p) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        width: 46,
-                        child: Text(_hhmm(p.t),
-                            style: const TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w600)),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(p.title,
-                                style: const TextStyle(
-                                    fontSize: 13, fontWeight: FontWeight.w500)),
-                            if (p.detail.isNotEmpty)
-                              Text(p.detail,
-                                  style: const TextStyle(
-                                      fontSize: 11, color: Colors.grey)),
-                          ],
+            ...a.timeline.map(
+              (p) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 46,
+                      child: Text(
+                        _hhmm(p.t),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ],
-                  ),
-                )),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            p.title,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          if (p.detail.isNotEmpty)
+                            Text(
+                              p.detail,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Colors.grey,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -565,7 +638,12 @@ class MiniSparkline extends StatelessWidget {
   final List<double> values;
   final Color color;
   final double height;
-  const MiniSparkline(this.values, {super.key, required this.color, this.height = 36});
+  const MiniSparkline(
+    this.values, {
+    super.key,
+    required this.color,
+    this.height = 36,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -584,7 +662,7 @@ class _SparkPainter extends CustomPainter {
   final List<double> v;
   final Color c;
   _SparkPainter(this.v, this.c)
-      : assert(v.every((e) => e.isFinite), 'sparkline values must be finite');
+    : assert(v.every((e) => e.isFinite), 'sparkline values must be finite');
 
   @override
   void paint(Canvas canvas, Size size) {

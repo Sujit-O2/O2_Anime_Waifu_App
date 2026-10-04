@@ -5,7 +5,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 /// Monetization Core Service
 /// Manages in-app purchases, subscriptions, rewards, and battle pass
 class MonetizationService {
@@ -27,7 +26,8 @@ class MonetizationService {
     await _loadPurchaseHistory();
     await _loadSubscriptions();
     await _loadInventory();
-    if (kDebugMode) AppLogger.debug('Auto', '[Monetization] Service initialized');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[Monetization] Service initialized');
   }
 
   // ===== CURRENCY MANAGEMENT =====
@@ -51,7 +51,10 @@ class MonetizationService {
     wallet.lastUpdated = DateTime.now();
     await _saveWallet(wallet);
     if (kDebugMode)
-      AppLogger.debug('Auto', '[Monetization] Added $amount coins. Reason: $reason');
+      AppLogger.debug(
+        'Auto',
+        '[Monetization] Added $amount coins. Reason: $reason',
+      );
   }
 
   Future<void> addPremiumCurrency(int amount, String transactionId) async {
@@ -75,7 +78,10 @@ class MonetizationService {
     // ✅ UNLIMITED COINS FOR ALL USERS (Free Access Mode)
     // Skip deduction entirely in unlimited mode
     if (kDebugMode) {
-      AppLogger.debug('Auto', '[Monetization] Skipped spending $amount coins on $purpose (unlimited mode)');
+      AppLogger.debug(
+        'Auto',
+        '[Monetization] Skipped spending $amount coins on $purpose (unlimited mode)',
+      );
     }
     return true;
   }
@@ -118,7 +124,10 @@ class MonetizationService {
     await addCoins((price * 100).toInt(), 'purchase_reward_$itemId');
 
     if (kDebugMode)
-      AppLogger.debug('Auto', '[Monetization] Purchase recorded: $itemName for $price $currency');
+      AppLogger.debug(
+        'Auto',
+        '[Monetization] Purchase recorded: $itemName for $price $currency',
+      );
   }
 
   Future<List<PurchaseItem>> getPurchaseHistory() async {
@@ -154,11 +163,12 @@ class MonetizationService {
     final bonusCoins = tier == 'premium'
         ? 1000
         : tier == 'pro'
-            ? 500
-            : 100;
+        ? 500
+        : 100;
     await addCoins(bonusCoins, 'subscription_bonus_$tier');
 
-    if (kDebugMode) AppLogger.debug('Auto', '[Monetization] Subscription activated: $tier');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[Monetization] Subscription activated: $tier');
   }
 
   Future<Subscription?> getActiveSubscription(String tier) async {
@@ -209,7 +219,9 @@ class MonetizationService {
 
   Future<void> equipCosmetic(String slot, CosmeticItem item) async {
     await _prefs.setString(
-        'equipped_cosmetic_$slot', jsonEncode(item.toJson()));
+      'equipped_cosmetic_$slot',
+      jsonEncode(item.toJson()),
+    );
     if (kDebugMode)
       AppLogger.debug('Auto', '[Monetization] Equipped: ${item.name} to $slot');
   }
@@ -245,7 +257,10 @@ class MonetizationService {
 
     await _prefs.setString('battle_pass_data', jsonEncode(bpData.toJson()));
     if (kDebugMode)
-      AppLogger.debug('Auto', '[Monetization] Battle Pass XP +$xp from $activity');
+      AppLogger.debug(
+        'Auto',
+        '[Monetization] Battle Pass XP +$xp from $activity',
+      );
   }
 
   Future<List<BattlePassReward>> claimBattlePassReward(int rewardLevel) async {
@@ -254,7 +269,8 @@ class MonetizationService {
     // ✅ ALL BATTLE PASS REWARDS UNLOCKED (Free Access Mode)
     // Skip level check - allow claiming any reward without level requirement
     if (bpData.claimedRewards.contains(rewardLevel)) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Monetization] Reward already claimed');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[Monetization] Reward already claimed');
       return [];
     }
 
@@ -271,13 +287,15 @@ class MonetizationService {
 
     // Grant reward
     if (reward.itemId.startsWith('cosmetic_')) {
-      await unlockCosmetic(CosmeticItem(
-        id: reward.itemId,
-        name: reward.description,
-        type: 'seasonal',
-        rarity: 'mythic',
-        acquiredDate: DateTime.now(),
-      ));
+      await unlockCosmetic(
+        CosmeticItem(
+          id: reward.itemId,
+          name: reward.description,
+          type: 'seasonal',
+          rarity: 'mythic',
+          acquiredDate: DateTime.now(),
+        ),
+      );
     } else if (reward.itemId.startsWith('coins_')) {
       final coins = int.tryParse(reward.itemId.replaceFirst('coins_', '')) ?? 0;
       await addCoins(coins, 'bp_reward_level_$rewardLevel');
@@ -345,7 +363,8 @@ class MonetizationService {
     );
 
     if (item.stock <= 0) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Monetization] Item out of stock');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[Monetization] Item out of stock');
       return false;
     }
 
@@ -357,17 +376,22 @@ class MonetizationService {
 
     // Process reward
     if (itemId.startsWith('cosmetic_')) {
-      await unlockCosmetic(CosmeticItem(
-        id: itemId,
-        name: item.name,
-        type: 'shop',
-        rarity: item.rarity,
-        acquiredDate: DateTime.now(),
-      ));
+      await unlockCosmetic(
+        CosmeticItem(
+          id: itemId,
+          name: item.name,
+          type: 'shop',
+          rarity: item.rarity,
+          acquiredDate: DateTime.now(),
+        ),
+      );
     }
 
     if (kDebugMode)
-      AppLogger.debug('Auto', '[Monetization] Purchased from shop: ${item.name}');
+      AppLogger.debug(
+        'Auto',
+        '[Monetization] Purchased from shop: ${item.name}',
+      );
     return true;
   }
 
@@ -445,8 +469,9 @@ class MonetizationService {
         BattlePassReward(
           level: i,
           description: 'Season $season Level $i Reward',
-          itemId:
-              i % 5 == 0 ? 'cosmetic_bp_s${season}_l$i' : 'coins_${i * 100}',
+          itemId: i % 5 == 0
+              ? 'cosmetic_bp_s${season}_l$i'
+              : 'coins_${i * 100}',
         ),
     ];
   }
@@ -476,7 +501,8 @@ class MonetizationService {
         final purchase = PurchaseItem.fromJson(jsonDecode(item));
         _purchaseHistory[purchase.id] = purchase;
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[Monetization] Error loading purchase: $e');
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[Monetization] Error loading purchase: $e');
       }
     }
   }
@@ -497,14 +523,18 @@ class MonetizationService {
         _activeSubscriptions[sub.tier] = sub;
       } catch (e, st) {
         if (kDebugMode)
-          AppLogger.debug('Auto', '[Monetization] Error loading subscription: $e');
+          AppLogger.debug(
+            'Auto',
+            '[Monetization] Error loading subscription: $e',
+          );
       }
     }
   }
 
   Future<void> _saveInventory() async {
-    final data =
-        _inventory.entries.map((e) => jsonEncode(e.value.toJson())).toList();
+    final data = _inventory.entries
+        .map((e) => jsonEncode(e.value.toJson()))
+        .toList();
     await _prefs.setStringList('cosmetic_inventory', data);
   }
 
@@ -516,7 +546,8 @@ class MonetizationService {
         final cosmetic = CosmeticItem.fromJson(jsonDecode(item));
         _inventory[cosmetic.id] = cosmetic;
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[Monetization] Error loading cosmetic: $e');
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[Monetization] Error loading cosmetic: $e');
       }
     }
   }
@@ -536,10 +567,10 @@ class UserWallet {
   });
 
   Map<String, dynamic> toJson() => {
-        'coins': coins,
-        'premium': premiumCurrency,
-        'updated': lastUpdated.toIso8601String(),
-      };
+    'coins': coins,
+    'premium': premiumCurrency,
+    'updated': lastUpdated.toIso8601String(),
+  };
 
   factory UserWallet.fromJson(Map<String, dynamic> json) {
     return UserWallet(
@@ -570,14 +601,14 @@ class PurchaseItem {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'price': price,
-        'currency': currency,
-        'category': category,
-        'purchaseDate': purchaseDate.toIso8601String(),
-        'expiresAt': expiresAt?.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'price': price,
+    'currency': currency,
+    'category': category,
+    'purchaseDate': purchaseDate.toIso8601String(),
+    'expiresAt': expiresAt?.toIso8601String(),
+  };
 
   factory PurchaseItem.fromJson(Map<String, dynamic> json) {
     return PurchaseItem(
@@ -612,13 +643,13 @@ class Subscription {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'tier': tier,
-        'startDate': startDate.toIso8601String(),
-        'endDate': endDate.toIso8601String(),
-        'autoRenew': autoRenew,
-        'features': features,
-      };
+    'id': id,
+    'tier': tier,
+    'startDate': startDate.toIso8601String(),
+    'endDate': endDate.toIso8601String(),
+    'autoRenew': autoRenew,
+    'features': features,
+  };
 
   factory Subscription.fromJson(Map<String, dynamic> json) {
     return Subscription(
@@ -648,12 +679,12 @@ class CosmeticItem {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'type': type,
-        'rarity': rarity,
-        'acquiredDate': acquiredDate.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'type': type,
+    'rarity': rarity,
+    'acquiredDate': acquiredDate.toIso8601String(),
+  };
 
   factory CosmeticItem.fromJson(Map<String, dynamic> json) {
     return CosmeticItem(
@@ -688,15 +719,15 @@ class BattlePassData {
   });
 
   Map<String, dynamic> toJson() => {
-        'level': level,
-        'experience': experience,
-        'tier': tier,
-        'season': currentSeason,
-        'seasonStart': seasonStartDate.toIso8601String(),
-        'seasonEnd': seasonEndDate.toIso8601String(),
-        'rewards': rewards.map((r) => r.toJson()).toList(),
-        'claimed': claimedRewards,
-      };
+    'level': level,
+    'experience': experience,
+    'tier': tier,
+    'season': currentSeason,
+    'seasonStart': seasonStartDate.toIso8601String(),
+    'seasonEnd': seasonEndDate.toIso8601String(),
+    'rewards': rewards.map((r) => r.toJson()).toList(),
+    'claimed': claimedRewards,
+  };
 
   factory BattlePassData.fromJson(Map<String, dynamic> json) {
     return BattlePassData(
@@ -726,10 +757,10 @@ class BattlePassReward {
   });
 
   Map<String, dynamic> toJson() => {
-        'level': level,
-        'description': description,
-        'itemId': itemId,
-      };
+    'level': level,
+    'description': description,
+    'itemId': itemId,
+  };
 
   factory BattlePassReward.fromJson(Map<String, dynamic> json) {
     return BattlePassReward(
@@ -776,12 +807,12 @@ class MonetaryTransaction {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'type': type,
-        'amount': amount,
-        'timestamp': timestamp.toIso8601String(),
-        'distributor': distributor,
-      };
+    'id': id,
+    'type': type,
+    'amount': amount,
+    'timestamp': timestamp.toIso8601String(),
+    'distributor': distributor,
+  };
 }
 
 class MonetizationReport {

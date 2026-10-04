@@ -10,7 +10,6 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 class HabitStreakPage extends StatefulWidget {
   const HabitStreakPage({super.key});
   @override
@@ -25,13 +24,38 @@ class _HabitStreakPageState extends State<HabitStreakPage>
   final Map<int, AnimationController> _streakAnimCtrls = {};
   final Map<int, AnimationController> _checkAnimCtrls = {};
 
-  static const _icons = ['💪', '📚', '🧘', '💧', '🏃', '🎯', '✍️', '🎵', '🍎', '😴'];
-  static const _colors = [0xFFFF0057, 0xFF2196F3, 0xFF4CAF50, 0xFF00BCD4, 0xFFFFD700, 0xFF9C27B0, 0xFFFF6D00, 0xFFE91E63, 0xFF009688, 0xFF795548];
+  static const _icons = [
+    '💪',
+    '📚',
+    '🧘',
+    '💧',
+    '🏃',
+    '🎯',
+    '✍️',
+    '🎵',
+    '🍎',
+    '😴',
+  ];
+  static const _colors = [
+    0xFFFF0057,
+    0xFF2196F3,
+    0xFF4CAF50,
+    0xFF00BCD4,
+    0xFFFFD700,
+    0xFF9C27B0,
+    0xFFFF6D00,
+    0xFFE91E63,
+    0xFF009688,
+    0xFF795548,
+  ];
 
   @override
   void initState() {
     super.initState();
-    _shimmerCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 2000))..repeat();
+    _shimmerCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    )..repeat();
     _loadHabits();
   }
 
@@ -50,21 +74,34 @@ class _HabitStreakPageState extends State<HabitStreakPage>
 
   AnimationController _getStreakCtrl(int idx) {
     return _streakAnimCtrls.putIfAbsent(idx, () {
-      final ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat(reverse: true);
+      final ctrl = AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 1200),
+      )..repeat(reverse: true);
       return ctrl;
     });
   }
 
   AnimationController _getCheckCtrl(int idx) {
     return _checkAnimCtrls.putIfAbsent(idx, () {
-      return AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+      return AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 400),
+      );
     });
   }
 
   Future<void> _loadHabits() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('habit_streaks') ?? '[]';
-    try { _habits = (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList(); } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[HabitStreak] _loadHabits failed: $e'); }
+    try {
+      _habits = (jsonDecode(raw) as List)
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    } catch (e, st) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[HabitStreak] _loadHabits failed: $e');
+    }
     if (mounted) setState(() {});
   }
 
@@ -141,10 +178,16 @@ class _HabitStreakPageState extends State<HabitStreakPage>
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [tokens.panelMuted, tokens.panel, tokens.panelMuted]),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [tokens.panelMuted, tokens.panel, tokens.panelMuted],
+          ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               _buildSummary(tokens, theme),
@@ -164,19 +207,45 @@ class _HabitStreakPageState extends State<HabitStreakPage>
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20)),
+          IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
+          ),
           const SizedBox(width: 8),
-          Icon(Icons.local_fire_department, color: theme.colorScheme.primary, size: 24),
+          Icon(
+            Icons.local_fire_department,
+            color: theme.colorScheme.primary,
+            size: 24,
+          ),
           const SizedBox(width: 8),
-          // TODO(i18n): Wrap with AppLocalizations
-          Text('Habit Streaks', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            'Habit Streaks',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const Spacer(),
           if (_habits.isNotEmpty)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: const Color(0xFF4CAF50).withValues(alpha: 0.2)),
-              // TODO(i18n): Wrap with AppLocalizations
-              child: Text('$completed/${_habits.length} today', style: GoogleFonts.outfit(color: const Color(0xFF4CAF50), fontSize: 12, fontWeight: FontWeight.w700)),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: const Color(0xFF4CAF50).withValues(alpha: 0.2),
+              ),
+              child: Text(
+                '$completed/${_habits.length} today',
+                style: GoogleFonts.outfit(
+                  color: const Color(0xFF4CAF50),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
         ],
       ),
@@ -196,7 +265,9 @@ class _HabitStreakPageState extends State<HabitStreakPage>
               gradient: LinearGradient(
                 colors: [
                   Colors.transparent,
-                  theme.colorScheme.primary.withValues(alpha: 0.03 + sin(_shimmerCtrl.value * 2 * pi) * 0.02),
+                  theme.colorScheme.primary.withValues(
+                    alpha: 0.03 + sin(_shimmerCtrl.value * 2 * pi) * 0.02,
+                  ),
                   Colors.transparent,
                 ],
                 stops: const [0.0, 0.5, 1.0],
@@ -207,8 +278,18 @@ class _HabitStreakPageState extends State<HabitStreakPage>
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _sumItem('🔥', '$totalStreak', 'Total Streaks', tokens),
-                _sumItem('✅', '${_habits.where((h) => h['completedToday'] == true).length}', 'Done Today', tokens),
-                _sumItem('🏆', '${_habits.fold(0, (sum, h) => sum + (h['totalDone'] as int))}', 'Total Done', tokens),
+                _sumItem(
+                  '✅',
+                  '${_habits.where((h) => h['completedToday'] == true).length}',
+                  'Done Today',
+                  tokens,
+                ),
+                _sumItem(
+                  '🏆',
+                  '${_habits.fold(0, (sum, h) => sum + (h['totalDone'] as int))}',
+                  'Total Done',
+                  tokens,
+                ),
               ],
             ),
           ),
@@ -217,16 +298,30 @@ class _HabitStreakPageState extends State<HabitStreakPage>
     );
   }
 
-  Widget _sumItem(String emoji, String value, String label, AppDesignTokens tokens) {
+  Widget _sumItem(
+    String emoji,
+    String value,
+    String label,
+    AppDesignTokens tokens,
+  ) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    return Column(children: [
-      // TODO(i18n): Wrap with AppLocalizations
-      Text(emoji, style: const TextStyle(fontSize: 18)),
-      // TODO(i18n): Wrap with AppLocalizations
-      Text(value, style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 18, fontWeight: FontWeight.w800)),
-      // TODO(i18n): Wrap with AppLocalizations
-      Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10)),
-    ]);
+    return Column(
+      children: [
+        Text(emoji, style: const TextStyle(fontSize: 18)),
+        Text(
+          value,
+          style: GoogleFonts.outfit(
+            color: tokens.onSurface,
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        Text(
+          label,
+          style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
+        ),
+      ],
+    );
   }
 
   Widget _buildInput(AppDesignTokens tokens, ThemeData theme) {
@@ -239,14 +334,34 @@ class _HabitStreakPageState extends State<HabitStreakPage>
             child: TextField(
               controller: _habitCtrl,
               style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14),
-              decoration: InputDecoration(hintText: 'Add a new habit...', hintStyle: GoogleFonts.outfit(color: tokens.textMuted), border: InputBorder.none, contentPadding: const EdgeInsets.symmetric(horizontal: 12), filled: true, fillColor: tokens.panelElevated),
+              decoration: InputDecoration(
+                hintText: 'Add a new habit...',
+                hintStyle: GoogleFonts.outfit(color: tokens.textMuted),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                filled: true,
+                fillColor: tokens.panelElevated,
+              ),
               onSubmitted: (_) => _addHabit(),
             ),
           ),
           const SizedBox(width: 8),
           GestureDetector(
             onTap: _addHabit,
-            child: Container(width: 44, height: 44, decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)])), child: const Icon(Icons.add, color: Colors.white, size: 22)),
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [
+                    theme.colorScheme.primary,
+                    theme.colorScheme.primary.withValues(alpha: 0.8),
+                  ],
+                ),
+              ),
+              child: const Icon(Icons.add, color: Colors.white, size: 22),
+            ),
           ),
         ],
       ),
@@ -256,14 +371,25 @@ class _HabitStreakPageState extends State<HabitStreakPage>
   Widget _buildHabitList(AppDesignTokens tokens, ThemeData theme) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     if (_habits.isEmpty) {
-      return Center(child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.track_changes, size: 48, color: tokens.textMuted),
-        const SizedBox(height: 8),
-        // TODO(i18n): Wrap with AppLocalizations
-        Text('No habits yet', style: GoogleFonts.outfit(color: tokens.textMuted)),
-        // TODO(i18n): Wrap with AppLocalizations
-        Text('Add your first habit above!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
-      ]));
+      return Center(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.track_changes, size: 48, color: tokens.textMuted),
+            const SizedBox(height: 8),
+            Text(
+              'No habits yet',
+              style: GoogleFonts.outfit(color: tokens.textMuted),
+            ),
+            Text(
+              'Add your first habit above!',
+              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+            ),
+          ],
+        ),
+      );
     }
 
     return ListView.builder(
@@ -278,7 +404,15 @@ class _HabitStreakPageState extends State<HabitStreakPage>
         return Dismissible(
           key: Key('$i'),
           onDismissed: (_) => _deleteHabit(i),
-          background: Container(alignment: Alignment.centerRight, padding: const EdgeInsets.only(right: 20), decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: tokens.glowColor.withValues(alpha: 0.2)), child: Icon(Icons.delete, color: tokens.glowColor)),
+          background: Container(
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(right: 20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              color: tokens.glowColor.withValues(alpha: 0.2),
+            ),
+            child: Icon(Icons.delete, color: tokens.glowColor),
+          ),
           child: GlassCard(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
@@ -290,10 +424,22 @@ class _HabitStreakPageState extends State<HabitStreakPage>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // TODO(i18n): Wrap with AppLocalizations
-                      Text(h['name'] as String, style: GoogleFonts.outfit(color: done ? tokens.textMuted : tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 15, decoration: done ? TextDecoration.lineThrough : null)),
-                      // TODO(i18n): Wrap with AppLocalizations
-                      Text('Best: ${h['bestStreak']} days • Total: ${h['totalDone']}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+                      Text(
+                        h['name'] as String,
+                        style: GoogleFonts.outfit(
+                          color: done ? tokens.textMuted : tokens.onSurface,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                          decoration: done ? TextDecoration.lineThrough : null,
+                        ),
+                      ),
+                      Text(
+                        'Best: ${h['bestStreak']} days • Total: ${h['totalDone']}',
+                        style: GoogleFonts.outfit(
+                          color: tokens.textMuted,
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -306,7 +452,13 @@ class _HabitStreakPageState extends State<HabitStreakPage>
     );
   }
 
-  Widget _buildCheckButton(int idx, Map<String, dynamic> h, Color color, bool done, AppDesignTokens tokens) {
+  Widget _buildCheckButton(
+    int idx,
+    Map<String, dynamic> h,
+    Color color,
+    bool done,
+    AppDesignTokens tokens,
+  ) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final checkCtrl = _getCheckCtrl(idx);
     return GestureDetector(
@@ -319,19 +471,34 @@ class _HabitStreakPageState extends State<HabitStreakPage>
             scale: bounceScale,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              width: 50, height: 50,
+              width: 50,
+              height: 50,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
                 color: done ? color.withValues(alpha: 0.3) : tokens.panelMuted,
-                border: Border.all(color: done ? color : tokens.outline, width: done ? 2 : 1),
-                boxShadow: done ? [
-                  BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 8, spreadRadius: 1),
-                ] : null,
+                border: Border.all(
+                  color: done ? color : tokens.outline,
+                  width: done ? 2 : 1,
+                ),
+                boxShadow: done
+                    ? [
+                        BoxShadow(
+                          color: color.withValues(alpha: 0.3),
+                          blurRadius: 8,
+                          spreadRadius: 1,
+                        ),
+                      ]
+                    : null,
               ),
               child: done
                   ? Icon(Icons.check, color: color, size: 24)
                   // TODO(i18n): Wrap with AppLocalizations
-                  : Center(child: Text(h['icon'] as String, style: const TextStyle(fontSize: 24))),
+                  : Center(
+                      child: Text(
+                        h['icon'] as String,
+                        style: const TextStyle(fontSize: 24),
+                      ),
+                    ),
             ),
           );
         },
@@ -339,7 +506,12 @@ class _HabitStreakPageState extends State<HabitStreakPage>
     );
   }
 
-  Widget _buildStreakBadge(int idx, int streak, Color color, AppDesignTokens tokens) {
+  Widget _buildStreakBadge(
+    int idx,
+    int streak,
+    Color color,
+    AppDesignTokens tokens,
+  ) {
     final streakCtrl = _getStreakCtrl(idx);
     return AnimatedBuilder(
       animation: streakCtrl,
@@ -361,8 +533,14 @@ class _HabitStreakPageState extends State<HabitStreakPage>
                 ),
               ],
             ),
-            // TODO(i18n): Wrap with AppLocalizations
-            child: Text('🔥 $streak', style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w800, fontSize: 14)),
+            child: Text(
+              '🔥 $streak',
+              style: GoogleFonts.outfit(
+                color: color,
+                fontWeight: FontWeight.w800,
+                fontSize: 14,
+              ),
+            ),
           ),
         );
       },

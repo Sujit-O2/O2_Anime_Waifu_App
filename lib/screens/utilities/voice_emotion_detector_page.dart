@@ -32,28 +32,29 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
       'emoji': '😄',
       'label': 'Happy',
       'color': Colors.greenAccent,
-      'response': 'You sound happy! That makes me happy too~ 💕'
+      'response': 'You sound happy! That makes me happy too~ 💕',
     },
     'NEGATIVE': {
       'emoji': '😢',
       'label': 'Sad/Stressed',
       'color': Colors.redAccent,
-      'response': 'Hey... you okay? I\'m here for you 🥺'
+      'response': 'Hey... you okay? I\'m here for you 🥺',
     },
     'NEUTRAL': {
       'emoji': '😐',
       'label': 'Neutral',
       'color': Colors.cyanAccent,
-      'response': 'Hmm, hard to read you right now~'
+      'response': 'Hmm, hard to read you right now~',
     },
   };
 
   @override
   void initState() {
     super.initState();
-    _pulseCtrl =
-        AnimationController(vsync: this, duration: const Duration(seconds: 2))
-          ..repeat(reverse: true);
+    _pulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
     _initModels();
   }
 
@@ -66,18 +67,21 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
   Future<void> _initModels() async {
     if (!mounted) return;
     setState(() => _status = 'Initializing cloud sentiment engine...');
-    bool available = await _speech.initialize(onStatus: (s) {
-      if (s == 'notListening' && _isListening) {
+    bool available = await _speech.initialize(
+      onStatus: (s) {
+        if (s == 'notListening' && _isListening) {
+          if (!mounted) return;
+          setState(() => _isListening = false);
+        }
+      },
+      onError: (e) {
         if (!mounted) return;
-        setState(() => _isListening = false);
-      }
-    }, onError: (e) {
-      if (!mounted) return;
-      setState(() {
-        _isListening = false;
-        _status = 'Mic error: ${e.errorMsg}';
-      });
-    });
+        setState(() {
+          _isListening = false;
+          _status = 'Mic error: ${e.errorMsg}';
+        });
+      },
+    );
     if (!mounted) return;
     setState(() {
       _modelsLoaded = available;
@@ -123,22 +127,26 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
               {
                 'role': 'system',
                 'content':
-                    'You are a precise emotion detector. Analyze this text and output ONLY valid JSON without markdown: {"sentiment": "POSITIVE|NEGATIVE|NEUTRAL", "confidence": 0.0-1.0}'
+                    'You are a precise emotion detector. Analyze this text and output ONLY valid JSON without markdown: {"sentiment": "POSITIVE|NEGATIVE|NEUTRAL", "confidence": 0.0-1.0}',
               },
-              {'role': 'user', 'content': text}
+              {'role': 'user', 'content': text},
             ]);
 
             String sent = 'NEUTRAL';
             double conf = 0.5;
             try {
-              final clean =
-                  aiResult.replaceAll('```json', '').replaceAll('```', '').trim();
+              final clean = aiResult
+                  .replaceAll('```json', '')
+                  .replaceAll('```', '')
+                  .trim();
               final decoded = jsonDecode(clean);
-              sent = decoded['sentiment']?.toString().toUpperCase() ?? 'NEUTRAL';
+              sent =
+                  decoded['sentiment']?.toString().toUpperCase() ?? 'NEUTRAL';
               if (sent != 'POSITIVE' && sent != 'NEGATIVE') sent = 'NEUTRAL';
               conf = (decoded['confidence'] ?? 0.5).toDouble();
             } catch (e, st) {
-              if (kDebugMode) AppLogger.debug('Auto', 'Sentiment parse error: $e');
+              if (kDebugMode)
+                AppLogger.debug('Auto', 'Sentiment parse error: $e');
             }
 
             if (!mounted) return;
@@ -183,179 +191,254 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
-            onPressed: () => Navigator.pop(context)),
-        title: Text('EMOTION DETECTOR',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.5)),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'EMOTION DETECTOR',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.5,
+          ),
+        ),
         centerTitle: true,
       ),
-      body: Column(children: [
-        const SizedBox(height: 16),
+      body: Column(
+        children: [
+          const SizedBox(height: 16),
 
-        // Big emotion display
-        AnimatedBuilder(
-          animation: _pulseCtrl,
-          builder: (_, _) {
-            final scale = _isListening ? 1.0 + _pulseCtrl.value * 0.1 : 1.0;
-            return Transform.scale(
-              scale: scale,
-              child: GestureDetector(
-                onTap: _listen,
-                child: Container(
-                  width: 140,
-                  height: 140,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [
-                      c.withValues(alpha: _isListening ? 0.3 : 0.15),
-                      c.withValues(alpha: 0.02),
-                    ]),
-                    border: Border.all(
+          // Big emotion display
+          AnimatedBuilder(
+            animation: _pulseCtrl,
+            builder: (_, _) {
+              final scale = _isListening ? 1.0 + _pulseCtrl.value * 0.1 : 1.0;
+              return Transform.scale(
+                scale: scale,
+                child: GestureDetector(
+                  onTap: _listen,
+                  child: Container(
+                    width: 140,
+                    height: 140,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          c.withValues(alpha: _isListening ? 0.3 : 0.15),
+                          c.withValues(alpha: 0.02),
+                        ],
+                      ),
+                      border: Border.all(
                         color: c.withValues(alpha: _isListening ? 0.6 : 0.3),
-                        width: 2),
-                  ),
-                  child: Center(
-                    child: _isListening
-                        ? const Icon(Icons.mic_rounded,
-                            color: Colors.white, size: 48)
-                        : Text(
-                            _emotion.isEmpty
-                                ? '🎤'
-                                : emotionData['emoji']?.toString() ?? '',
-                            style: const TextStyle(fontSize: 48)),
+                        width: 2,
+                      ),
+                    ),
+                    child: Center(
+                      child: _isListening
+                          ? const Icon(
+                              Icons.mic_rounded,
+                              color: Colors.white,
+                              size: 48,
+                            )
+                          : Text(
+                              _emotion.isEmpty
+                                  ? '🎤'
+                                  : emotionData['emoji']?.toString() ?? '',
+                              style: const TextStyle(fontSize: 48),
+                            ),
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
-        ),
-        const SizedBox(height: 12),
-
-        // Status text
-        Text(_status,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
-        const SizedBox(height: 6),
-
-        // Emotion result
-        if (_emotion.isNotEmpty) ...[
-          Text(emotionData['label']?.toString() ?? '',
-              style: GoogleFonts.outfit(
-                  color: c, fontSize: 22, fontWeight: FontWeight.w900)),
-          Text('${(_confidence * 100).toStringAsFixed(0)}% confidence',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
-          const SizedBox(height: 8),
-
-          // Waifu response
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 24),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: c.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: c.withValues(alpha: 0.2)),
-            ),
-            child: Row(children: [
-              const Text('💕', style: TextStyle(fontSize: 20)),
-              const SizedBox(width: 8),
-              Expanded(
-                  child: Text(emotionData['response']?.toString() ?? '',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.7),
-                          fontSize: 12,
-                          fontStyle: FontStyle.italic))),
-            ]),
+              );
+            },
           ),
+          const SizedBox(height: 12),
 
-          // Transcription
-          if (_transcription.isNotEmpty) ...[
+          // Status text
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 6),
+
+          // Emotion result
+          if (_emotion.isNotEmpty) ...[
+            Text(
+              emotionData['label']?.toString() ?? '',
+              style: GoogleFonts.outfit(
+                color: c,
+                fontSize: 22,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            Text(
+              '${(_confidence * 100).toStringAsFixed(0)}% confidence',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 12,
+              ),
+            ),
             const SizedBox(height: 8),
+
+            // Waifu response
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 24),
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
+                color: c.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: c.withValues(alpha: 0.2)),
+              ),
+              child: Row(
+                children: [
+                  const Text('💕', style: TextStyle(fontSize: 20)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      emotionData['response']?.toString() ?? '',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Transcription
+            if (_transcription.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(10)),
-              child: Column(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('TRANSCRIPTION',
-                        style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.38),
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1)),
+                    Text(
+                      'TRANSCRIPTION',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text('"$_transcription"',
-                        style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.54),
-                            fontSize: 12,
-                            fontStyle: FontStyle.italic)),
-                  ]),
-            ),
+                    Text(
+                      '"$_transcription"',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.54),
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
-        ],
 
-        const SizedBox(height: 16),
-        // History
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(children: [
-            Icon(Icons.history_rounded, color: Colors.white.withValues(alpha: 0.24), size: 14),
-            const SizedBox(width: 4),
-            Text('HISTORY',
-                style: GoogleFonts.outfit(
+          const SizedBox(height: 16),
+          // History
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.history_rounded,
+                  color: Colors.white.withValues(alpha: 0.24),
+                  size: 14,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  'HISTORY',
+                  style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.24),
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 1)),
-          ]),
-        ),
-        const SizedBox(height: 4),
-        Expanded(
-          child: _history.isEmpty
-              ? Center(
-                  child: Text('Tap the mic to start',
+                    letterSpacing: 1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Expanded(
+            child: _history.isEmpty
+                ? Center(
+                    child: Text(
+                      'Tap the mic to start',
                       style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.24), fontSize: 12)))
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  itemCount: _history.length,
-                  itemBuilder: (_, i) {
-                    final h = _history[i];
-                    final eData =
-                        _emotionMap[h['emotion']] ?? _emotionMap['NEUTRAL']!;
-                    final ec = (eData['color'] as Color?) ?? Colors.cyanAccent;
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 4),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 8),
-                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.24),
+                        fontSize: 12,
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    itemCount: _history.length,
+                    itemBuilder: (_, i) {
+                      final h = _history[i];
+                      final eData =
+                          _emotionMap[h['emotion']] ?? _emotionMap['NEUTRAL']!;
+                      final ec =
+                          (eData['color'] as Color?) ?? Colors.cyanAccent;
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
                           color: ec.withValues(alpha: 0.04),
-                          borderRadius: BorderRadius.circular(8)),
-                      child: Row(children: [
-                        Text(eData['emoji']?.toString() ?? '',
-                            style: const TextStyle(fontSize: 18)),
-                        const SizedBox(width: 8),
-                        Expanded(
-                            child: Text(h['text'],
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              eData['emoji']?.toString() ?? '',
+                              style: const TextStyle(fontSize: 18),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                h['text'],
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.60), fontSize: 11),
-                                overflow: TextOverflow.ellipsis)),
-                        Text('${(h['confidence'] * 100).toStringAsFixed(0)}%',
-                            style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.60),
+                                  fontSize: 11,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Text(
+                              '${(h['confidence'] * 100).toStringAsFixed(0)}%',
+                              style: GoogleFonts.outfit(
                                 color: ec,
                                 fontSize: 10,
-                                fontWeight: FontWeight.w700)),
-                      ]),
-                    );
-                  },
-                ),
-        ),
-      ]),
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }

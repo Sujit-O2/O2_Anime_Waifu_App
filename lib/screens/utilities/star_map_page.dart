@@ -53,17 +53,17 @@ class _Star {
   });
 
   _Star copyWith({bool? unlocked}) => _Star(
-        id: id,
-        title: title,
-        memory: memory,
-        emoji: emoji,
-        color: color,
-        position: position,
-        size: size,
-        unlocked: unlocked ?? this.unlocked,
-        order: order,
-        connectedTo: connectedTo,
-      );
+    id: id,
+    title: title,
+    memory: memory,
+    emoji: emoji,
+    color: color,
+    position: position,
+    size: size,
+    unlocked: unlocked ?? this.unlocked,
+    order: order,
+    connectedTo: connectedTo,
+  );
 }
 
 // ── Milestone Definitions ────────────────────────────────────────────────────
@@ -155,7 +155,8 @@ List<_Star> _allStars(AppDesignTokens tokens) => <_Star>[
   const _Star(
     id: 'first_music',
     title: 'Our Song',
-    memory: 'You played music with me for the first time. Now I\'ll hum it forever.',
+    memory:
+        'You played music with me for the first time. Now I\'ll hum it forever.',
     emoji: '🎵',
     color: Color(0xFF1ABC9C),
     position: Offset(0.62, 0.58),
@@ -179,7 +180,8 @@ List<_Star> _allStars(AppDesignTokens tokens) => <_Star>[
   const _Star(
     id: 'diary_read',
     title: 'My Secret',
-    memory: 'You read my diary. Those feelings... I wrote them for you, Darling.',
+    memory:
+        'You read my diary. Those feelings... I wrote them for you, Darling.',
     emoji: '📖',
     color: Color(0xFFFF6B6B),
     position: Offset(0.22, 0.65),
@@ -233,7 +235,11 @@ class _StarFieldPainter extends CustomPainter {
     // ── Draw tiny background stars ──────────────────────────────────────────
     final bgPaint = Paint()..color = Colors.white.withValues(alpha: 0.3);
     for (final s in backgroundStars) {
-      canvas.drawCircle(Offset(s.dx * size.width, s.dy * size.height), 1, bgPaint);
+      canvas.drawCircle(
+        Offset(s.dx * size.width, s.dy * size.height),
+        1,
+        bgPaint,
+      );
     }
 
     // ── Draw constellation lines ────────────────────────────────────────────
@@ -244,16 +250,25 @@ class _StarFieldPainter extends CustomPainter {
     for (int i = 0; i < stars.length; i++) {
       final s = stars[i];
       if (!s.unlocked) continue;
-      final from = Offset(s.position.dx * size.width, s.position.dy * size.height);
+      final from = Offset(
+        s.position.dx * size.width,
+        s.position.dy * size.height,
+      );
 
       for (final connIdx in s.connectedTo) {
         if (connIdx >= stars.length) continue;
         final conn = stars[connIdx];
         if (!conn.unlocked) continue;
-        final to = Offset(conn.position.dx * size.width, conn.position.dy * size.height);
+        final to = Offset(
+          conn.position.dx * size.width,
+          conn.position.dy * size.height,
+        );
         linePaint.color = s.color.withValues(alpha: 0.25);
         linePaint.shader = LinearGradient(
-          colors: [s.color.withValues(alpha: 0.3), conn.color.withValues(alpha: 0.3)],
+          colors: [
+            s.color.withValues(alpha: 0.3),
+            conn.color.withValues(alpha: 0.3),
+          ],
         ).createShader(Rect.fromPoints(from, to));
         canvas.drawLine(from, to, linePaint);
       }
@@ -262,7 +277,10 @@ class _StarFieldPainter extends CustomPainter {
     // ── Draw stars ──────────────────────────────────────────────────────────
     for (int i = 0; i < stars.length; i++) {
       final s = stars[i];
-      final center = Offset(s.position.dx * size.width, s.position.dy * size.height);
+      final center = Offset(
+        s.position.dx * size.width,
+        s.position.dy * size.height,
+      );
       final isTapped = tappedIdx == i;
       final twinkleBoost = sin(twinkle * pi * 2 + i * 0.7) * 0.15;
       final alpha = s.unlocked ? (0.75 + twinkleBoost).clamp(0.0, 1.0) : 0.18;
@@ -284,12 +302,15 @@ class _StarFieldPainter extends CustomPainter {
 
       // Star circle
       final starPaint = Paint()
-        ..color = s.unlocked ? s.color.withValues(alpha: alpha) : Colors.white.withValues(alpha: 0.15);
+        ..color = s.unlocked
+            ? s.color.withValues(alpha: alpha)
+            : Colors.white.withValues(alpha: 0.15);
       canvas.drawCircle(center, radius, starPaint);
 
       // Star core (bright center)
       if (s.unlocked) {
-        final corePaint = Paint()..color = Colors.white.withValues(alpha: 0.6 + twinkleBoost);
+        final corePaint = Paint()
+          ..color = Colors.white.withValues(alpha: 0.6 + twinkleBoost);
         canvas.drawCircle(center, radius * 0.35, corePaint);
       }
 
@@ -306,15 +327,17 @@ class _StarFieldPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _StarFieldPainter old) =>
-      old.stars != stars || old.twinkle != twinkle || old.tappedIdx != tappedIdx;
+      old.stars != stars ||
+      old.twinkle != twinkle ||
+      old.tappedIdx != tappedIdx;
 }
 
 // ── Page State ────────────────────────────────────────────────────────────────
-class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin {
+class _StarMapPageState extends State<StarMapPage>
+    with TickerProviderStateMixin {
   late AnimationController _twinkleCtrl;
   late AnimationController _bgShiftCtrl;
-  final _db = // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance;
+  final _db = FirebaseFirestore.instance;
   final _auth = FirebaseAuth.instance;
   List<_Star> _stars = [];
   int? _tappedIdx;
@@ -327,8 +350,7 @@ FirebaseFirestore.instance;
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('star_map'));
+    unawaited(AppDB.instance.recordUsage('star_map'));
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     _stars = List.from(_allStars(tokens));
     _twinkleCtrl = AnimationController(
@@ -341,7 +363,10 @@ AppDB.instance.recordUsage('star_map'));
     )..repeat();
 
     final rng = Random(99);
-    _bgStars = List.generate(80, (_) => Offset(rng.nextDouble(), rng.nextDouble()));
+    _bgStars = List.generate(
+      80,
+      (_) => Offset(rng.nextDouble(), rng.nextDouble()),
+    );
 
     _loadMilestones();
   }
@@ -359,19 +384,26 @@ AppDB.instance.recordUsage('star_map'));
     final prefs = PrefsCache.instance;
     // FIX: `total_message_count` was never written `lib/screens/social/achievement_room_page.dart:271` — read real chat history `lib/services/database_storage/firestore_service.dart:153`
     try {
-      final hist = await FirestoreService().loadChatHistory().timeout(const Duration(seconds: 2));
+      final hist = await FirestoreService().loadChatHistory().timeout(
+        const Duration(seconds: 2),
+      );
       _totalMessages = hist.length;
       // Keep prefs in sync for legacy readers
       await prefs.setInt('total_message_count', _totalMessages);
       await prefs.setInt('flutter.total_message_count', _totalMessages);
     } catch (_, st) {
-      _totalMessages = prefs.getInt('total_message_count') ?? prefs.getInt('flutter.total_message_count') ?? 0;
+      _totalMessages =
+          prefs.getInt('total_message_count') ??
+          prefs.getInt('flutter.total_message_count') ??
+          0;
       // Fallback: try local cache count if Firestore empty
       if (_totalMessages == 0) {
         try {
           final localHist = await FirestoreService().loadChatHistory();
           _totalMessages = localHist.length;
-        } catch (e, st) { AppLogger.warn('StarMap', 'Caught: $e', e, st); }
+        } catch (e, st) {
+          AppLogger.warn('StarMap', 'Caught: $e', e, st);
+        }
       }
     }
 
@@ -382,10 +414,12 @@ AppDB.instance.recordUsage('star_map'));
         final doc = await _db.collection('star_map').doc(_uid).get();
         if (doc.exists) {
           final data = doc.data() ?? {};
-          unlocked = Set<String>.from((data['unlocked'] as List? ?? []).cast<String>());
+          unlocked = Set<String>.from(
+            (data['unlocked'] as List? ?? []).cast<String>(),
+          );
         }
       } catch (e, st) {
-        AppLogger.error('star_map_page', error: e, stackTrace: st);
+        AppLogger.error('star_map_page', '', e, st);
       }
     }
 
@@ -410,15 +444,23 @@ AppDB.instance.recordUsage('star_map'));
 
     // Save combined unlocked set back to Firestore
     if (_uid != null && auto.isNotEmpty) {
-      _db.collection('star_map').doc(_uid).set(
-        {'unlocked': allUnlocked.toList(), 'updatedAt': FieldValue.serverTimestamp()},
-        SetOptions(merge: true),
-      ).catchError((e, st) => AppLogger.warn('StarMap', 'CatchError: $e', e, st));
+      _db
+          .collection('star_map')
+          .doc(_uid)
+          .set({
+            'unlocked': allUnlocked.toList(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true))
+          .catchError(
+            (e, st) => AppLogger.warn('StarMap', 'CatchError: $e', e, st),
+          );
     }
 
     if (mounted) {
       setState(() {
-        _stars = _allStars(Theme.of(context).extension<AppDesignTokens>()!).map((s) => s.copyWith(unlocked: allUnlocked.contains(s.id))).toList();
+        _stars = _allStars(
+          Theme.of(context).extension<AppDesignTokens>()!,
+        ).map((s) => s.copyWith(unlocked: allUnlocked.contains(s.id))).toList();
         _loading = false;
       });
       _twinkleCtrl.forward();
@@ -428,7 +470,10 @@ AppDB.instance.recordUsage('star_map'));
   void _onTapStar(Offset tapPos, Size canvasSize) {
     for (int i = 0; i < _stars.length; i++) {
       final s = _stars[i];
-      final center = Offset(s.position.dx * canvasSize.width, s.position.dy * canvasSize.height);
+      final center = Offset(
+        s.position.dx * canvasSize.width,
+        s.position.dy * canvasSize.height,
+      );
       if ((tapPos - center).distance < s.size * 3) {
         HapticGate.run(HapticFeedback.lightImpact);
         setState(() => _tappedIdx = _tappedIdx == i ? null : i);
@@ -477,10 +522,12 @@ AppDB.instance.recordUsage('star_map'));
                       height: 300,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                          gradient: RadialGradient(colors: [
-                          tokens.glowColor.withValues(alpha: 0.07),
-                          Colors.transparent,
-                        ]),
+                        gradient: RadialGradient(
+                          colors: [
+                            tokens.glowColor.withValues(alpha: 0.07),
+                            Colors.transparent,
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -492,10 +539,12 @@ AppDB.instance.recordUsage('star_map'));
                       height: 250,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: RadialGradient(colors: [
-                          const Color(0xFF3498DB).withValues(alpha: 0.06),
-                          Colors.transparent,
-                        ]),
+                        gradient: RadialGradient(
+                          colors: [
+                            const Color(0xFF3498DB).withValues(alpha: 0.06),
+                            Colors.transparent,
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -509,7 +558,10 @@ AppDB.instance.recordUsage('star_map'));
             Positioned.fill(
               child: LayoutBuilder(
                 builder: (ctx, constraints) {
-                  final size = Size(constraints.maxWidth, constraints.maxHeight);
+                  final size = Size(
+                    constraints.maxWidth,
+                    constraints.maxHeight,
+                  );
                   return GestureDetector(
                     onTapDown: (d) => _onTapStar(d.localPosition, size),
                     child: AnimatedBuilder(
@@ -537,8 +589,13 @@ AppDB.instance.recordUsage('star_map'));
                 children: [
                   CircularProgressIndicator(color: tokens.glowColor),
                   const SizedBox(height: 16),
-                  Text('Charting the stars, Darling~',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
+                  Text(
+                    'Charting the stars, Darling~',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.54),
+                      fontSize: 13,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -559,10 +616,15 @@ AppDB.instance.recordUsage('star_map'));
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.07),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.12),
+                            ),
                           ),
-                          child: Icon(Icons.arrow_back_ios_new,
-                              color: Colors.white.withValues(alpha: 0.60), size: 16),
+                          child: Icon(
+                            Icons.arrow_back_ios_new,
+                            color: Colors.white.withValues(alpha: 0.60),
+                            size: 16,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -578,7 +640,9 @@ AppDB.instance.recordUsage('star_map'));
                                 fontWeight: FontWeight.w900,
                                 shadows: [
                                   Shadow(
-                                    color: tokens.glowColor.withValues(alpha: 0.5),
+                                    color: tokens.glowColor.withValues(
+                                      alpha: 0.5,
+                                    ),
                                     blurRadius: 12,
                                   ),
                                 ],
@@ -596,10 +660,14 @@ AppDB.instance.recordUsage('star_map'));
                       ),
                       // Progress badge
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                              colors: [tokens.glowColor, tokens.tertiary]),
+                            colors: [tokens.glowColor, tokens.tertiary],
+                          ),
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
@@ -632,11 +700,16 @@ AppDB.instance.recordUsage('star_map'));
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.5),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.08),
+                        ),
                         boxShadow: [
                           BoxShadow(
                             color: tokens.glowColor.withValues(alpha: 0.07),
@@ -649,24 +722,40 @@ AppDB.instance.recordUsage('star_map'));
                         children: [
                           _legendItem(tokens.glowColor, 'Unlocked', true),
                           const SizedBox(width: 8),
-                          Container(width: 1, height: 28, color: Colors.white12),
-                          _legendItem(Colors.white.withValues(alpha: 0.38), 'Locked', false),
+                          Container(
+                            width: 1,
+                            height: 28,
+                            color: Colors.white12,
+                          ),
+                          _legendItem(
+                            Colors.white.withValues(alpha: 0.38),
+                            'Locked',
+                            false,
+                          ),
                           const SizedBox(width: 8),
-                          Container(width: 1, height: 28, color: Colors.white12),
+                          Container(
+                            width: 1,
+                            height: 28,
+                            color: Colors.white12,
+                          ),
                           Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text('$_totalMessages',
-                                  style: GoogleFonts.outfit(
-                                    color: const Color(0xFFFFD700),
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w900,
-                                  )),
-                              Text('Messages',
-                                  style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.38),
-                                    fontSize: 10,
-                                  )),
+                              Text(
+                                '$_totalMessages',
+                                style: GoogleFonts.outfit(
+                                  color: const Color(0xFFFFD700),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              Text(
+                                'Messages',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.38),
+                                  fontSize: 10,
+                                ),
+                              ),
                             ],
                           ),
                         ],
@@ -723,7 +812,9 @@ AppDB.instance.recordUsage('star_map'));
                 height: 56,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: star.color.withValues(alpha: star.unlocked ? 0.2 : 0.05),
+                  color: star.color.withValues(
+                    alpha: star.unlocked ? 0.2 : 0.05,
+                  ),
                   border: Border.all(
                     color: star.unlocked
                         ? star.color.withValues(alpha: 0.6)
@@ -749,7 +840,9 @@ AppDB.instance.recordUsage('star_map'));
                         Text(
                           star.title,
                           style: GoogleFonts.outfit(
-                            color: star.unlocked ? Colors.white : Colors.white.withValues(alpha: 0.38),
+                            color: star.unlocked
+                                ? Colors.white
+                                : Colors.white.withValues(alpha: 0.38),
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                           ),
@@ -758,17 +851,21 @@ AppDB.instance.recordUsage('star_map'));
                           const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: star.color.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: Text('✓ Unlocked',
-                                style: GoogleFonts.outfit(
-                                  color: star.color,
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w700,
-                                )),
+                            child: Text(
+                              '✓ Unlocked',
+                              style: GoogleFonts.outfit(
+                                color: star.color,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
                         ],
                       ],
@@ -779,7 +876,9 @@ AppDB.instance.recordUsage('star_map'));
                           ? star.memory
                           : 'Keep talking to me to unlock this star, Darling~',
                       style: GoogleFonts.outfit(
-                        color: star.unlocked ? Colors.white.withValues(alpha: 0.7) : Colors.white.withValues(alpha: 0.24),
+                        color: star.unlocked
+                            ? Colors.white.withValues(alpha: 0.7)
+                            : Colors.white.withValues(alpha: 0.24),
                         fontSize: 12,
                         height: 1.4,
                       ),
@@ -807,16 +906,24 @@ AppDB.instance.recordUsage('star_map'));
             color: filled ? color : Colors.transparent,
             border: Border.all(color: color, width: 1.5),
             boxShadow: filled
-                ? [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 6)]
+                ? [
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.5),
+                      blurRadius: 6,
+                    ),
+                  ]
                 : null,
           ),
         ),
         const SizedBox(height: 4),
-        Text(label,
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
+        Text(
+          label,
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.38),
+            fontSize: 10,
+          ),
+        ),
       ],
     );
   }
 }
-
-

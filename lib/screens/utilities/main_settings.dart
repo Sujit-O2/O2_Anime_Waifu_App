@@ -10,7 +10,7 @@ import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
- import 'package:anime_waifu/screens/utilities/dashboard_page.dart';
+import 'package:anime_waifu/screens/utilities/dashboard_page.dart';
 import 'package:anime_waifu/screens/utilities/advanced_settings_page.dart';
 import 'package:anime_waifu/screens/utilities/gacha_page.dart';
 import 'package:anime_waifu/screens/utilities/quests_page.dart';
@@ -27,7 +27,8 @@ import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/memory_context/memory_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
-import 'package:anime_waifu/services/utilities_core/proactive_worker.dart' as proactive_worker;
+import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
+    as proactive_worker;
 import 'package:anime_waifu/core/di/service_locator.dart' as di;
 import 'package:anime_waifu/utils/tts.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
@@ -165,8 +166,7 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     final next = !_proactiveEnabled;
     _cp.proactiveEnabled = next;
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setBool('proactive_enabled', next);
+    await PrefsCache.instance.setBool('proactive_enabled', next);
     if (mounted) setState(() {});
   }
 
@@ -177,8 +177,7 @@ PrefsCache.instance.setBool('proactive_enabled', next);
     }
     final next = !_idleTimerEnabled;
     _cp.idleTimerEnabled = next;
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setBool('idle_timer_enabled', next);
+    await PrefsCache.instance.setBool('idle_timer_enabled', next);
     if (mounted) setState(() {});
   }
 
@@ -224,22 +223,19 @@ PrefsCache.instance.setBool('idle_timer_enabled', next);
       return;
     }
     _vp.voiceModel = v;
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString('voice_model', v);
+    await PrefsCache.instance.setString('voice_model', v);
     if (mounted) setState(() {});
   }
 
   Future<void> _setSttProvider(String v) async {
     _sp.sttProvider = v;
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString('stt_provider_v1', v);
+    await PrefsCache.instance.setString('stt_provider_v1', v);
     if (mounted) setState(() {});
   }
 
   Future<void> _setSleepMode(bool v) async {
     _cp.sleepModeEnabled = v;
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setBool('sleep_mode_enabled_v1', v);
+    await PrefsCache.instance.setBool('sleep_mode_enabled_v1', v);
     if (mounted) setState(() {});
   }
 
@@ -249,15 +245,13 @@ PrefsCache.instance.setBool('sleep_mode_enabled_v1', v);
       return;
     }
     _cp.selectedPersona = v;
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString('selected_persona_v1', v);
+    await PrefsCache.instance.setString('selected_persona_v1', v);
     if (mounted) setState(() {});
   }
 
   Future<void> _setProactiveTimingMode(bool v) async {
     _cp.proactiveRandomEnabled = v;
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setBool('proactive_random_enabled', v);
+    await PrefsCache.instance.setBool('proactive_random_enabled', v);
     if (mounted) setState(() {});
   }
 
@@ -268,15 +262,13 @@ PrefsCache.instance.setBool('proactive_random_enabled', v);
 
   Future<void> _updateIdleDuration(int v) async {
     _cp.idleDurationSeconds = v;
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setInt('idle_duration_seconds', v);
+    await PrefsCache.instance.setInt('idle_duration_seconds', v);
     if (mounted) setState(() {});
   }
 
   Future<void> _updateProactiveInterval(int v) async {
     _cp.proactiveIntervalSeconds = v;
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setInt('proactive_interval_seconds', v);
+    await PrefsCache.instance.setInt('proactive_interval_seconds', v);
     if (mounted) setState(() {});
   }
 
@@ -295,8 +287,7 @@ PrefsCache.instance.setInt('proactive_interval_seconds', v);
   Future<void> _clearNotifHistory() async {
     if (!mounted) return;
     setState(() => _notifHistory.clear());
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.remove('notif_history');
+    await PrefsCache.instance.remove('notif_history');
   }
 
   Future<void> _pickImageFromGallery({required bool forChatImage}) async {
@@ -304,9 +295,11 @@ PrefsCache.instance.remove('notif_history');
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(forChatImage
-            ? 'Chat image updated from gallery.'
-            : 'Logo image updated from gallery.'),
+        content: Text(
+          forChatImage
+              ? 'Chat image updated from gallery.'
+              : 'Logo image updated from gallery.',
+        ),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -317,9 +310,11 @@ PrefsCache.instance.remove('notif_history');
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(forChatImage
-            ? 'Chat image updated from files.'
-            : 'Logo image updated from files.'),
+        content: Text(
+          forChatImage
+              ? 'Chat image updated from files.'
+              : 'Logo image updated from files.',
+        ),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -331,7 +326,8 @@ PrefsCache.instance.remove('notif_history');
   Widget build(BuildContext context) {
     return _buildSettingsPage();
   }
-// —— Page: Settings ————————————————————————————————————————————————————————————————
+
+  // —— Page: Settings ————————————————————————————————————————————————————————————————
   Widget _buildVoiceOption(BuildContext context, String id, String label) {
     final colors = Theme.of(context).colorScheme;
     final tokens = context.appTokens;
@@ -344,13 +340,12 @@ PrefsCache.instance.remove('notif_history');
         decoration: BoxDecoration(
           gradient: sel
               ? tokens.glassGradient
-              : LinearGradient(
-                  colors: [tokens.panelElevated, tokens.panel],
-                ),
+              : LinearGradient(colors: [tokens.panelElevated, tokens.panel]),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color:
-                sel ? colors.primary.withValues(alpha: 0.45) : tokens.outline,
+            color: sel
+                ? colors.primary.withValues(alpha: 0.45)
+                : tokens.outline,
           ),
         ),
         alignment: Alignment.center,
@@ -359,9 +354,10 @@ PrefsCache.instance.remove('notif_history');
           child: Text(
             label,
             style: GoogleFonts.outfit(
-                color: sel ? colors.primary : tokens.textSoft,
-                fontSize: 12,
-                fontWeight: sel ? FontWeight.bold : FontWeight.normal),
+              color: sel ? colors.primary : tokens.textSoft,
+              fontSize: 12,
+              fontWeight: sel ? FontWeight.bold : FontWeight.normal,
+            ),
           ),
         ),
       ),
@@ -386,18 +382,37 @@ PrefsCache.instance.remove('notif_history');
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: RepaintBoundary(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [tokens.panel.withValues(alpha: 0.94), tokens.panelElevated.withValues(alpha: 0.82)],
+                    colors: [
+                      tokens.panel.withValues(alpha: 0.94),
+                      tokens.panelElevated.withValues(alpha: 0.82),
+                    ],
                   ),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: primary.withValues(alpha: 0.14), width: 0.9),
+                  border: Border.all(
+                    color: primary.withValues(alpha: 0.14),
+                    width: 0.9,
+                  ),
                   boxShadow: [
-                    BoxShadow(color: primary.withValues(alpha: 0.07), blurRadius: 18, spreadRadius: -8, offset: const Offset(0, 8)),
-                    BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 16, spreadRadius: -10, offset: const Offset(0, 6)),
+                    BoxShadow(
+                      color: primary.withValues(alpha: 0.07),
+                      blurRadius: 18,
+                      spreadRadius: -8,
+                      offset: const Offset(0, 8),
+                    ),
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.16),
+                      blurRadius: 16,
+                      spreadRadius: -10,
+                      offset: const Offset(0, 6),
+                    ),
                   ],
                 ),
                 child: Row(
@@ -406,44 +421,85 @@ PrefsCache.instance.remove('notif_history');
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [primary.withValues(alpha: 0.18), primary.withValues(alpha: 0.06)]),
+                        gradient: LinearGradient(
+                          colors: [
+                            primary.withValues(alpha: 0.18),
+                            primary.withValues(alpha: 0.06),
+                          ],
+                        ),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: primary.withValues(alpha: 0.22), width: 0.8),
+                        border: Border.all(
+                          color: primary.withValues(alpha: 0.22),
+                          width: 0.8,
+                        ),
                       ),
-                      child: Icon(Icons.settings_rounded, color: primary, size: 20),
+                      child: Icon(
+                        Icons.settings_rounded,
+                        color: primary,
+                        size: 20,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('SETTINGS' /* TODO(i18n): extract string */,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(color: colors.onSurface, fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 1.6)),
+                          Text(
+                            'SETTINGS' /* TODO(i18n): extract string */,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(
+                              color: colors.onSurface,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.6,
+                            ),
+                          ),
                           const SizedBox(height: 1),
-                          Text('Control your waifu experience' /* TODO(i18n): extract string */,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11, fontWeight: FontWeight.w500)),
+                          Text(
+                            'Control your waifu experience' /* TODO(i18n): extract string */,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(
+                              color: tokens.textMuted,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                     const SizedBox(width: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: primary.withValues(alpha: 0.10),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: primary.withValues(alpha: 0.18)),
+                        border: Border.all(
+                          color: primary.withValues(alpha: 0.18),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.auto_awesome_rounded, color: primary, size: 12),
+                          Icon(
+                            Icons.auto_awesome_rounded,
+                            color: primary,
+                            size: 12,
+                          ),
                           const SizedBox(width: 4),
-                          Text('BEAST' /* TODO(i18n): extract string */,
-                              style: GoogleFonts.outfit(color: primary, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
+                          Text(
+                            'BEAST' /* TODO(i18n): extract string */,
+                            style: GoogleFonts.outfit(
+                              color: primary,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -464,394 +520,469 @@ PrefsCache.instance.remove('notif_history');
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                  _settingsSectionCard('ACCOUNT', [
-                    _buildToolShortcut(
-                      icon: Icons.person_rounded,
-                      label: 'My Profile',
-                      subtitle: 'View and edit your personal info',
-                      color: tokens.glowColor,
-                      onTap: () => Navigator.pushNamed(context, '/editable-profile'),
-                    ),
+                    _settingsSectionCard('ACCOUNT', [
+                      _buildToolShortcut(
+                        icon: Icons.person_rounded,
+                        label: 'My Profile',
+                        subtitle: 'View and edit your personal info',
+                        color: tokens.glowColor,
+                        onTap: () =>
+                            Navigator.pushNamed(context, '/editable-profile'),
+                      ),
+                      const SizedBox(height: 16),
+                    ]),
                     const SizedBox(height: 16),
-                  ]),
-                  const SizedBox(height: 16),
-                  GestureDetector(
-                    onTap: () => Navigator.pushNamed(context, '/advanced-settings'),
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        gradient: tokens.heroGradient,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: tokens.outlineStrong),
-                        boxShadow: [
-                          BoxShadow(
-                            color: tokens.shadowColor.withValues(alpha: 0.24),
-                            blurRadius: 28,
-                            spreadRadius: -8,
-                            offset: const Offset(0, 16),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: colors.primary.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(14),
+                    GestureDetector(
+                      onTap: () =>
+                          Navigator.pushNamed(context, '/advanced-settings'),
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          gradient: tokens.heroGradient,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: tokens.outlineStrong),
+                          boxShadow: [
+                            BoxShadow(
+                              color: tokens.shadowColor.withValues(alpha: 0.24),
+                              blurRadius: 28,
+                              spreadRadius: -8,
+                              offset: const Offset(0, 16),
                             ),
-                            child: Icon(
-                              Icons.tune_rounded,
-                              color: colors.primary,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Assistant Controls' /* TODO(i18n): extract string */,
-                                  style: GoogleFonts.outfit(
-                                    color: colors.onSurface,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Voice, automation, persona, and background behavior in one place.' /* TODO(i18n): extract string */,
-                                  style: GoogleFonts.outfit(
-                                    color: tokens.textMuted,
-                                    fontSize: 11.5,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Icon(Icons.chevron_right_rounded,
-                              color: Colors.white.withValues(alpha: 0.24), size: 20),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  _settingsSectionCard('VOICE & ASSISTANT', [
-                    _settingsTile(
-                      icon: Icons.hearing,
-                      label: 'Wake Word',
-                      subtitle: _wakeWordEnabledByUser
-                          ? 'Listening for trigger words'
-                          : 'Disabled',
-                      value: _wakeWordEnabledByUser,
-                      onChanged: (_) => _toggleWakeWordEnabled(),
-                      activeColor: primary,
-                    ),
-                    _settingsTile(
-                      icon: Icons.speed_rounded,
-                      label: 'Lite Mode',
-                      subtitle: _liteModeEnabled
-                          ? 'Performance mode with reduced effects'
-                          : 'Full visual effects',
-                      value: _liteModeEnabled,
-                      onChanged: (_) => _toggleLiteMode(),
-                      activeColor: Colors.lightGreenAccent,
-                    ),
-                    _settingsTile(
-                      icon: Icons.favorite,
-                      label: 'Wife Mode',
-                      subtitle: _proactiveEnabled
-                          ? '${WaifuProfiles.current.name} will check up on you'
-                          : 'Passive mode',
-                      value: _proactiveEnabled,
-                      onChanged: (_) => _toggleProactiveMode(),
-                      activeColor: tokens.glowColor,
-                    ),
-                    _settingsTile(
-                      icon: Icons.cloud_done_outlined,
-                      label: 'True Background',
-                      subtitle: _sp.trueBackgroundProactiveEnabled
-                          ? 'Checks in even when app is killed'
-                          : 'Only when running/foreground',
-                      value: _sp.trueBackgroundProactiveEnabled,
-                      onChanged: (_) =>
-                          unawaited(_sp.toggleTrueBackgroundProactiveEnabled()),
-                      activeColor: Colors.tealAccent,
-                    ),
-                    _backgroundTelemetryCard(),
-                    _settingsTile(
-                      icon: Icons.timer_outlined,
-                      label: 'Idle Timer',
-                      subtitle: _idleTimerEnabled
-                          ? 'Check-in when you are quiet'
-                          : 'Disabled',
-                      value: _idleTimerEnabled,
-                      onChanged: (_) => _toggleIdleTimer(),
-                      activeColor: Colors.orangeAccent,
-                    ),
-                    if (_idleTimerEnabled)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          ],
+                        ),
+                        child: Row(
                           children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                      'Idle (In-app): ${_formatCheckInDuration(_idleDurationSeconds)}' /* TODO(i18n): extract string */,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.7),
-                                          fontSize: 13)),
-                                ),
-                                const SizedBox(width: 8),
-                                Text('Timer' /* TODO(i18n): extract string */,
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.white.withValues(alpha: 0.24),
-                                        fontSize: 11)),
-                              ],
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: colors.primary.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Icon(
+                                Icons.tune_rounded,
+                                color: colors.primary,
+                              ),
                             ),
-                            Slider(
-                              value: _idleDurationSeconds.toDouble(),
-                              min: 60,
-                              max: 3600,
-                              divisions: 59,
-                              onChanged: (v) =>
-                                  _updateIdleDuration(v.toInt()),
-                              activeColor: Colors.orangeAccent,
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Assistant Controls' /* TODO(i18n): extract string */,
+                                    style: GoogleFonts.outfit(
+                                      color: colors.onSurface,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Voice, automation, persona, and background behavior in one place.' /* TODO(i18n): extract string */,
+                                    style: GoogleFonts.outfit(
+                                      color: tokens.textMuted,
+                                      fontSize: 11.5,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              color: Colors.white.withValues(alpha: 0.24),
+                              size: 20,
                             ),
                           ],
                         ),
                       ),
-                    AnimatedSize(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeInOut,
-                      child: _proactiveEnabled
-                          ? Padding(
-                              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+                    const SizedBox(height: 8),
+                    _settingsSectionCard('VOICE & ASSISTANT', [
+                      _settingsTile(
+                        icon: Icons.hearing,
+                        label: 'Wake Word',
+                        subtitle: _wakeWordEnabledByUser
+                            ? 'Listening for trigger words'
+                            : 'Disabled',
+                        value: _wakeWordEnabledByUser,
+                        onChanged: (_) => _toggleWakeWordEnabled(),
+                        activeColor: primary,
+                      ),
+                      _settingsTile(
+                        icon: Icons.speed_rounded,
+                        label: 'Lite Mode',
+                        subtitle: _liteModeEnabled
+                            ? 'Performance mode with reduced effects'
+                            : 'Full visual effects',
+                        value: _liteModeEnabled,
+                        onChanged: (_) => _toggleLiteMode(),
+                        activeColor: Colors.lightGreenAccent,
+                      ),
+                      _settingsTile(
+                        icon: Icons.favorite,
+                        label: 'Wife Mode',
+                        subtitle: _proactiveEnabled
+                            ? '${WaifuProfiles.current.name} will check up on you'
+                            : 'Passive mode',
+                        value: _proactiveEnabled,
+                        onChanged: (_) => _toggleProactiveMode(),
+                        activeColor: tokens.glowColor,
+                      ),
+                      _settingsTile(
+                        icon: Icons.cloud_done_outlined,
+                        label: 'True Background',
+                        subtitle: _sp.trueBackgroundProactiveEnabled
+                            ? 'Checks in even when app is killed'
+                            : 'Only when running/foreground',
+                        value: _sp.trueBackgroundProactiveEnabled,
+                        onChanged: (_) => unawaited(
+                          _sp.toggleTrueBackgroundProactiveEnabled(),
+                        ),
+                        activeColor: Colors.tealAccent,
+                      ),
+                      _backgroundTelemetryCard(),
+                      _settingsTile(
+                        icon: Icons.timer_outlined,
+                        label: 'Idle Timer',
+                        subtitle: _idleTimerEnabled
+                            ? 'Check-in when you are quiet'
+                            : 'Disabled',
+                        value: _idleTimerEnabled,
+                        onChanged: (_) => _toggleIdleTimer(),
+                        activeColor: Colors.orangeAccent,
+                      ),
+                      if (_idleTimerEnabled)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
                                 children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text('Check-in Mode' /* TODO(i18n): extract string */,
+                                  Expanded(
+                                    child: Text(
+                                      'Idle (In-app): ${_formatCheckInDuration(_idleDurationSeconds)}' /* TODO(i18n): extract string */,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.7,
+                                        ),
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'Timer' /* TODO(i18n): extract string */,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.24,
+                                      ),
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Slider(
+                                value: _idleDurationSeconds.toDouble(),
+                                min: 60,
+                                max: 3600,
+                                divisions: 59,
+                                onChanged: (v) =>
+                                    _updateIdleDuration(v.toInt()),
+                                activeColor: Colors.orangeAccent,
+                              ),
+                            ],
+                          ),
+                        ),
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                        child: _proactiveEnabled
+                            ? Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  8,
+                                  20,
+                                  8,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            'Check-in Mode' /* TODO(i18n): extract string */,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: GoogleFonts.outfit(
-                                                color: Colors.white.withValues(alpha: 0.7),
-                                                fontSize: 13)),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Flexible(
-                                        child: Text(
+                                              color: Colors.white.withValues(
+                                                alpha: 0.7,
+                                              ),
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Flexible(
+                                          child: Text(
                                             _proactiveRandomEnabled
                                                 ? 'Randomized'
                                                 : 'Manual',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: GoogleFonts.outfit(
-                                                color: Colors.white.withValues(alpha: 0.24),
-                                                fontSize: 11)),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Wrap(
-                                    spacing: 8,
-                                    children: [
-                                      ChoiceChip(
-                                        label: Text('Manual' /* TODO(i18n): extract string */,
+                                              color: Colors.white.withValues(
+                                                alpha: 0.24,
+                                              ),
+                                              fontSize: 11,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Wrap(
+                                      spacing: 8,
+                                      children: [
+                                        ChoiceChip(
+                                          label: Text(
+                                            'Manual' /* TODO(i18n): extract string */,
                                             style: GoogleFonts.outfit(
                                               color: !_proactiveRandomEnabled
                                                   ? Colors.white
-                                                  : Colors.white.withValues(alpha: 0.7),
+                                                  : Colors.white.withValues(
+                                                      alpha: 0.7,
+                                                    ),
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
-                                            )),
-                                        selected: !_proactiveRandomEnabled,
-                                        onSelected: (selected) {
-                                          if (selected) {
-                                            _setProactiveTimingMode(false);
-                                          }
-                                        },
-                                      ),
-                                      ChoiceChip(
-                                        label: Text('Random' /* TODO(i18n): extract string */,
+                                            ),
+                                          ),
+                                          selected: !_proactiveRandomEnabled,
+                                          onSelected: (selected) {
+                                            if (selected) {
+                                              _setProactiveTimingMode(false);
+                                            }
+                                          },
+                                        ),
+                                        ChoiceChip(
+                                          label: Text(
+                                            'Random' /* TODO(i18n): extract string */,
                                             style: GoogleFonts.outfit(
                                               color: _proactiveRandomEnabled
                                                   ? Colors.white
-                                                  : Colors.white.withValues(alpha: 0.7),
+                                                  : Colors.white.withValues(
+                                                      alpha: 0.7,
+                                                    ),
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
-                                            )),
-                                        selected: _proactiveRandomEnabled,
-                                        onSelected: (selected) {
-                                          if (selected) {
-                                            _setProactiveTimingMode(true);
-                                          }
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12),
-                                  if (!_proactiveRandomEnabled) ...[
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
+                                            ),
+                                          ),
+                                          selected: _proactiveRandomEnabled,
+                                          onSelected: (selected) {
+                                            if (selected) {
+                                              _setProactiveTimingMode(true);
+                                            }
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                                    if (!_proactiveRandomEnabled) ...[
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
                                               'Check-in (Background): ${_formatCheckInDuration(_proactiveIntervalSeconds)}' /* TODO(i18n): extract string */,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: GoogleFonts.outfit(
-                                                  color: Colors.white.withValues(alpha: 0.7),
-                                                  fontSize: 13)),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text('Manual interval' /* TODO(i18n): extract string */,
+                                                color: Colors.white.withValues(
+                                                  alpha: 0.7,
+                                                ),
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            'Manual interval' /* TODO(i18n): extract string */,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: GoogleFonts.outfit(
-                                                color: Colors.white.withValues(alpha: 0.24),
-                                                fontSize: 11)),
-                                      ],
-                                    ),
-                                    Slider(
-                                      value:
-                                          _proactiveIntervalSeconds.toDouble(),
-                                      min: 60,
-                                      max: 18000,
-                                      divisions: 299,
-                                      onChanged: (v) =>
-                                          _updateProactiveInterval(v.toInt()),
-                                      activeColor: Colors.redAccent,
-                                    ),
-                                  ] else ...[
-                                    Text(
-                                      'Random pool: ${_proactiveRandomIntervalOptionsSeconds.map(_formatCheckInDuration).join(" /* TODO(i18n): extract string */, ")}',
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      '${WaifuProfiles.current.name} picks a different delay every cycle.' /* TODO(i18n): extract string */,
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
-                                    ),
+                                              color: Colors.white.withValues(
+                                                alpha: 0.24,
+                                              ),
+                                              fontSize: 11,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Slider(
+                                        value: _proactiveIntervalSeconds
+                                            .toDouble(),
+                                        min: 60,
+                                        max: 18000,
+                                        divisions: 299,
+                                        onChanged: (v) =>
+                                            _updateProactiveInterval(v.toInt()),
+                                        activeColor: Colors.redAccent,
+                                      ),
+                                    ] else ...[
+                                      Text(
+                                        'Random pool: ${_proactiveRandomIntervalOptionsSeconds.map(_formatCheckInDuration).join(" /* TODO(i18n): extract string */, ")}',
+                                        style: GoogleFonts.outfit(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.7,
+                                          ),
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '${WaifuProfiles.current.name} picks a different delay every cycle.' /* TODO(i18n): extract string */,
+                                        style: GoogleFonts.outfit(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.38,
+                                          ),
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ],
                                   ],
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                      _settingsTile(
+                        icon: Icons.hearing_outlined,
+                        label: 'Background Assistant',
+                        subtitle: _assistantModeEnabled
+                            ? 'Running in background'
+                            : 'Off',
+                        value: _assistantModeEnabled,
+                        onChanged: (_) => _toggleAssistantMode(),
+                        activeColor: Colors.redAccent,
+                      ),
+                      const SizedBox(height: 16),
+
+                      Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.lightGreenAccent.withValues(
+                            alpha: 0.03,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.verified_user_rounded,
+                              color: Colors.lightGreenAccent,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Grant Full Access' /* TODO(i18n): extract string */,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Required for reliable background wake + popup mic' /* TODO(i18n): extract string */,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
+                                      fontSize: 11,
+                                    ),
+                                  ),
                                 ],
                               ),
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                    _settingsTile(
-                      icon: Icons.hearing_outlined,
-                      label: 'Background Assistant',
-                      subtitle: _assistantModeEnabled
-                          ? 'Running in background'
-                          : 'Off',
-                      value: _assistantModeEnabled,
-                      onChanged: (_) => _toggleAssistantMode(),
-                      activeColor: Colors.redAccent,
-                    ),
-                    const SizedBox(height: 16),
-
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.lightGreenAccent.withValues(alpha: 0.03),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.verified_user_rounded,
-                            color: Colors.lightGreenAccent,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Grant Full Access' /* TODO(i18n): extract string */,
-                                  style: GoogleFonts.outfit(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                Text(
-                                  'Required for reliable background wake + popup mic' /* TODO(i18n): extract string */,
-                                  style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.54),
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ],
                             ),
-                          ),
-                          TextButton(
-                            onPressed: () =>
-                                unawaited(_grantFullAccessForBackgroundWake()),
-                            child: Text(
-                              'Grant' /* TODO(i18n): extract string */,
-                              style: GoogleFonts.outfit(
-                                color: Colors.lightGreenAccent,
-                                fontWeight: FontWeight.w700,
+                            TextButton(
+                              onPressed: () => unawaited(
+                                _grantFullAccessForBackgroundWake(),
+                              ),
+                              child: Text(
+                                'Grant' /* TODO(i18n): extract string */,
+                                style: GoogleFonts.outfit(
+                                  color: Colors.lightGreenAccent,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    _settingsTile(
-                      icon: Icons.mic,
-                      label: 'Auto Listen',
-                      subtitle: _isAutoListening
-                          ? 'Always listening after response'
-                          : 'Manual mic only',
-                      value: _isAutoListening,
-                      onChanged: (_) => _toggleAutoListen(),
-                      activeColor: primary,
-                    ),
-                    // ── STT Provider Toggle ─────────────────────────────────
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.tealAccent.withValues(alpha: 0.03),
-                        borderRadius: BorderRadius.circular(12),
+                      _settingsTile(
+                        icon: Icons.mic,
+                        label: 'Auto Listen',
+                        subtitle: _isAutoListening
+                            ? 'Always listening after response'
+                            : 'Manual mic only',
+                        value: _isAutoListening,
+                        onChanged: (_) => _toggleAutoListen(),
+                        activeColor: primary,
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.transcribe_rounded,
-                                  color: Colors.white.withValues(alpha: 0.54), size: 18),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text('STT Provider' /* TODO(i18n): extract string */,
+                      // ── STT Provider Toggle ─────────────────────────────────
+                      Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.tealAccent.withValues(alpha: 0.03),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.transcribe_rounded,
+                                  color: Colors.white.withValues(alpha: 0.54),
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'STT Provider' /* TODO(i18n): extract string */,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600)),
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
                                     _sttProvider == 'gladia'
                                         ? 'Gladia Streaming'
                                         : 'Groq Whisper',
@@ -859,1457 +990,1882 @@ PrefsCache.instance.remove('notif_history');
                                     overflow: TextOverflow.ellipsis,
                                     textAlign: TextAlign.end,
                                     style: GoogleFonts.outfit(
-                                        color: _sttProvider == 'gladia'
-                                            ? Colors.tealAccent
-                                            : Colors.cyanAccent,
-                                        fontSize: 11)),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            children: [
-                              ChoiceChip(
-                                label: Text('Groq Whisper' /* TODO(i18n): extract string */,
+                                      color: _sttProvider == 'gladia'
+                                          ? Colors.tealAccent
+                                          : Colors.cyanAccent,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              children: [
+                                ChoiceChip(
+                                  label: Text(
+                                    'Groq Whisper' /* TODO(i18n): extract string */,
                                     style: GoogleFonts.outfit(
                                       color: _sttProvider == 'groq'
                                           ? Colors.white
                                           : Colors.white.withValues(alpha: 0.7),
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
-                                    )),
-                                selected: _sttProvider == 'groq',
-                                onSelected: (sel) {
-                                  if (sel) _setSttProvider('groq');
-                                },
-                              ),
-                              ChoiceChip(
-                                label: Text('Gladia Streaming' /* TODO(i18n): extract string */,
+                                    ),
+                                  ),
+                                  selected: _sttProvider == 'groq',
+                                  onSelected: (sel) {
+                                    if (sel) _setSttProvider('groq');
+                                  },
+                                ),
+                                ChoiceChip(
+                                  label: Text(
+                                    'Gladia Streaming' /* TODO(i18n): extract string */,
                                     style: GoogleFonts.outfit(
                                       color: _sttProvider == 'gladia'
                                           ? Colors.white
                                           : Colors.white.withValues(alpha: 0.7),
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
-                                    )),
-                                selected: _sttProvider == 'gladia',
-                                onSelected: (sel) {
-                                  if (sel) _setSttProvider('gladia');
-                                },
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            _sttProvider == 'gladia'
-                                ? 'Real-time streaming \u2022 Live text as you speak'
-                                : 'Record \u2192 Transcribe \u2022 Sends audio after recording',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.38), fontSize: 10.5),
-                          ),
-                        ],
-                      ),
-                    ),
-                    // TTS Playback Speed slider
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.lightBlueAccent.withValues(alpha: 0.03),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.speed,
-                                  color: Colors.white.withValues(alpha: 0.54), size: 18),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text('TTS Playback Speed' /* TODO(i18n): extract string */,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.white,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600)),
-                              ),
-                              const SizedBox(width: 8),
-                              Text('${_ttsSpeed.toStringAsFixed(1)}x' /* TODO(i18n): extract string */,
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.lightBlueAccent,
-                                      fontSize: 11)),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Slider(
-                            value: _ttsSpeed,
-                            min: 0.5,
-                            max: 2.0,
-                            divisions: 15,
-                            onChanged: (v) {
-                              unawaited(_setTtsSpeed(v));
-                            },
-                            activeColor: Colors.lightBlueAccent,
-                            inactiveColor: Colors.white12,
-                          ),
-                          Text(
-                            _ttsSpeed < 1.0
-                                ? 'Slower and clearer'
-                                : _ttsSpeed > 1.0
-                                    ? 'Fast paced'
-                                    : 'Normal speed',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Voice Engine Model Chooser
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.cyanAccent.withValues(alpha: 0.03),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.language_rounded,
-                                  color: Colors.white.withValues(alpha: 0.54), size: 18),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text('Voice Model' /* TODO(i18n): extract string */,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.white,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600)),
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                    _voiceModel[0].toUpperCase() + _voiceModel.substring(1),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.end,
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.cyanAccent, fontSize: 11)),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Text('🎙 English' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10, letterSpacing: 1)),
-                          const SizedBox(height: 6),
-                          GridView.count(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            crossAxisCount: 3,
-                            mainAxisSpacing: 8,
-                            crossAxisSpacing: 8,
-                            childAspectRatio: 2.25,
-                            children: [
-                              for (final v in ['autumn', 'diana', 'hannah', 'austin', 'daniel', 'troy'])
-                                _buildVoiceOption(context, v, v[0].toUpperCase() + v.substring(1)),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Text('🌙 Arabic' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10, letterSpacing: 1)),
-                          const SizedBox(height: 8),
-                          GridView.count(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            crossAxisCount: 3,
-                            mainAxisSpacing: 8,
-                            crossAxisSpacing: 8,
-                            childAspectRatio: 2.25,
-                            children: [
-                              for (final v in ['aisha', 'lulwa', 'noura', 'abdullah', 'fahad', 'sultan'])
-                                _buildVoiceOption(context, v, v[0].toUpperCase() + v.substring(1)),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 8),
-                    _buildOutfitChangerCard(),
-                    const SizedBox(height: 16),
-                  ]),
-                  const SizedBox(height: 16),
-                  _buildDashboardShortcut(context),
-                  const SizedBox(height: 16),
-                  _buildCallMonitorSection(),
-                  const SizedBox(height: 16),
-                  _settingsSectionCard('ROUTINES & BEHAVIOR', [
-                    _buildToolShortcut(
-                      icon: Icons.wb_sunny_rounded,
-                      label: 'Morning Routine',
-                      subtitle:
-                          'Say "Good morning" or trigger from home screen widget',
-                      color: Colors.amberAccent,
-                      onTap: () {
-                        widget.onNavigate(0);
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                            content: Text(
-                                'Go to chat and say " /* TODO(i18n): extract string */Good morning" to start!'),
-                            duration: Duration(seconds: 3)));
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.nights_stay_rounded,
-                      label: 'Night Routine',
-                      subtitle: 'Say "Good night" to trigger nightly wind-down',
-                      color: Colors.indigoAccent,
-                      onTap: () {
-                        widget.onNavigate(0);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text(
-                                    'Go to chat and say " /* TODO(i18n): extract string */Good night" to start!'),
-                                duration: Duration(seconds: 3)));
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.alarm_rounded,
-                      label: 'Set Waifu Alarm',
-                      subtitle:
-                          'Say "Wake me up at 7 AM" to set a dynamic alarm',
-                      color: Colors.orangeAccent,
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                            content: Text(
-                                'Say " /* TODO(i18n): extract string */Wake me up at [time]" in chat to set a dynamic alarm!')));
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.task_alt_rounded,
-                      label: 'Daily Quests',
-                      subtitle:
-                          'See and complete your daily relationship challenges',
-                      color: Colors.greenAccent,
-                      onTap: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => const QuestsPage()));
-                      },
-                    ),
-                    const SizedBox(height: 24),
-                  ]),
-                  const SizedBox(height: 16),
-                  _settingsSectionCard('RELATIONSHIP & PERSONA', [
-                    GestureDetector(
-                      onTap: () async {
-                        final newId = await Navigator.push<String>(
-                          context,
-                          MaterialPageRoute(builder: (_) => const CompanionSelectionPage(isStandalone: true)),
-                        );
-                        if (newId != null && mounted) {
-                          _setPersona(newId);
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: tokens.glowColor.withValues(alpha: 0.2)),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(Icons.theater_comedy_rounded, color: tokens.glowColor, size: 24),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Manage AI Companion' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
-                                  Text('Currently: $_selectedPersona' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12)),
-                                ],
-                              ),
-                            ),
-                            const Icon(Icons.chevron_right, color: Colors.white54),
-                          ],
-                        ),
-                      ),
-                    ),
-                    _settingsTile(
-                      icon: Icons.nightlight_round,
-                      label: 'Sleep Mode',
-                      subtitle: _sleepModeEnabled
-                          ? 'Auto-mutes midnight – 7 AM'
-                          : 'Always active (no mute)',
-                      value: _sleepModeEnabled,
-                      onChanged: (v) => _setSleepMode(v),
-                      activeColor: Colors.indigoAccent,
-                    ),
-                    const SizedBox(height: 16),
-                    ListenableBuilder(
-                      listenable: AffectionService.instance,
-                      builder: (context, _) {
-                        final svc = AffectionService.instance;
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                tokens.glowColor.withValues(alpha: 0.12),
-                                Colors.deepPurple.withValues(alpha: 0.08),
+                                    ),
+                                  ),
+                                  selected: _sttProvider == 'gladia',
+                                  onSelected: (sel) {
+                                    if (sel) _setSttProvider('gladia');
+                                  },
+                                ),
                               ],
                             ),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                                color:
-                                    tokens.glowColor.withValues(alpha: 0.3)),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                   Icon(Icons.favorite_rounded,
-                                       color: tokens.glowColor, size: 20),
-                                  const SizedBox(width: 10),
-                                  Text('Affection Status' /* TODO(i18n): extract string */,
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700)),
-                                  const Spacer(),
-                                  Text('${svc.points} pts' /* TODO(i18n): extract string */,
-                                      style: GoogleFonts.outfit(
-                                          color: tokens.glowColor,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700)),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Your relationship: ${svc.levelName}' /* TODO(i18n): extract string */,
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
-                              ),
-                              const SizedBox(height: 6),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
-                                child: LinearProgressIndicator(
-                                  value: svc.levelProgress,
-                                  minHeight: 6,
-                                  backgroundColor: Colors.white12,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                      svc.levelColor),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Earn points by chatting, completing quests, and daily routines. ' /* TODO(i18n): extract string */
-                                'Inactivity for 2+ days causes decay.',
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.38), fontSize: 10.5),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 20),
-                  ]),
-                  const SizedBox(height: 16),
-                  _settingsSectionCard('WAIFU CUSTOMIZATION', [
-                    _buildWaifuCustomizationCard(),
-                  ]),
-                  const SizedBox(height: 16),
-                  _settingsSectionCard('WEATHER', [
-                    _buildWeatherSettingsCard(),
-                  ]),
-                  const SizedBox(height: 16),
-                  _settingsSectionCard('LAUNCHER WIDGETS', [
-                    _buildLauncherWidgetsCard(),
-                  ]),
-                  const SizedBox(height: 16),
-                  _settingsSectionCard('DISPLAY SCHEDULE', [
-                    _buildThemeModeToggleCard(),
-                    _buildDarkModeScheduleCard(),
-                  ]),
-                  const SizedBox(height: 16),
-                  _settingsSectionCard('MEMORY & DATA', [
-                    FutureBuilder<String>(
-                      future: MemoryService.buildMemoryPromptBlock(),
-                      builder: (ctx, snap) {
-                        final block = snap.data ?? '';
-                        final count = '\nFact:'.allMatches(block).length;
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: Colors.purpleAccent.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                                color:
-                                    Colors.purpleAccent.withValues(alpha: 0.2)),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.psychology_rounded,
-                                  color: Colors.purpleAccent, size: 20),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Saved Facts' /* TODO(i18n): extract string */,
-                                        style: GoogleFonts.outfit(
-                                            color: Colors.white,
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w600)),
-                                    Text(
-                                      count == 0
-                                          ? 'No facts saved yet — tell her something to remember!'
-                                          : '$count fact${count == 1 ? '' : 's'} stored in memory',
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () async {
-                                  final confirmed = await showDialog<bool>(
-                                    context: context,
-                                    builder: (ctx) => AlertDialog(
-                                      backgroundColor: const Color(0xFF1A0A2E),
-                                      title: const Text('Clear Memory?' /* TODO(i18n): extract string */, style: TextStyle(color: Colors.white)),
-                                      content: Text('This will erase all AI memory facts. She won\' /* TODO(i18n): extract string */t remember anything about you.',
-                                          style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
-                                      actions: [
-                                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel' /* TODO(i18n): extract string */, style: TextStyle(color: Colors.white.withValues(alpha: 0.54)))),
-                                        TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Clear' /* TODO(i18n): extract string */, style: TextStyle(color: Colors.redAccent))),
-                                      ],
-                                    ),
-                                  );
-                                  if (confirmed != true) return;
-                                  await MemoryService.clearAll();
-                                  if (mounted) updateState(() {});
-                                  if (mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                            content: Text('Memory cleared' /* TODO(i18n): extract string */),
-                                            duration: Duration(seconds: 2)));
-                                  }
-                                },
-                                child: Text('Clear' /* TODO(i18n): extract string */,
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.redAccent,
-                                        fontWeight: FontWeight.w700)),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Cloud Sync Display
-                    const _GoogleDriveBackupWidget(),
-
-                    const SizedBox(height: 12),
-
-                    // Local Backup
-                    _buildBackupRestoreRow(),
-
-                    const SizedBox(height: 12),
-
-                    GestureDetector(
-                      onTap: () => unawaited(_clearMemory()),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.red.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                              color: Colors.red.withValues(alpha: 0.25)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.delete_outline,
-                                color: Colors.redAccent),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Delete All Chat' /* TODO(i18n): extract string */,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.redAccent,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600)),
-                                  Text('Clears conversation history' /* TODO(i18n): extract string */,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-                                ],
+                            const SizedBox(height: 6),
+                            Text(
+                              _sttProvider == 'gladia'
+                                  ? 'Real-time streaming \u2022 Live text as you speak'
+                                  : 'Record \u2192 Transcribe \u2022 Sends audio after recording',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.38),
+                                fontSize: 10.5,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    GestureDetector(
-                      onTap: () => unawaited(_clearNotifHistory()),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
+                      // TTS Playback Speed slider
+                      Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
-                          color: Colors.orange.withValues(alpha: 0.06),
+                          color: Colors.lightBlueAccent.withValues(alpha: 0.03),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                              color: Colors.orange.withValues(alpha: 0.2)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.notifications_off_outlined,
-                                color: Colors.orangeAccent),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Clear Notification History' /* TODO(i18n): extract string */,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.orangeAccent,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600)),
-                                  Text(
-                                      '${_notifHistory.length} notifications stored' /* TODO(i18n): extract string */,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                  ]),
-                  const SizedBox(height: 16),
-                  _settingsSectionCard('CHAT & DISPLAY', [
-                    _settingsTile(
-                      icon: Icons.access_time_rounded,
-                      label: 'Message Timestamps',
-                      subtitle: _showMessageTimestamps
-                          ? 'Time shown on each message'
-                          : 'Timestamps hidden',
-                      value: _showMessageTimestamps,
-                      onChanged: (_) => _toggleShowTimestamps(),
-                      activeColor: Colors.tealAccent,
-                    ),
-                    _settingsTile(
-                      icon: Icons.vibration_rounded,
-                      label: 'Haptic Feedback',
-                      subtitle: _hapticFeedbackEnabled
-                          ? 'Vibrates on AI response & wake'
-                          : 'No vibration',
-                      value: _hapticFeedbackEnabled,
-                      onChanged: (_) => _toggleHapticFeedback(),
-                      activeColor: Colors.purpleAccent,
-                    ),
-                    _settingsTile(
-                      icon: Icons.picture_in_picture_alt_rounded,
-                      label: 'Wake Popup',
-                      subtitle: _wakePopupEnabled
-                          ? 'Shows popup on wake detection'
-                          : 'Popup off, notification only',
-                      value: _wakePopupEnabled,
-                      onChanged: (_) => _toggleWakePopupEnabled(),
-                      activeColor: Colors.cyanAccent,
-                    ),
-                    _settingsTile(
-                      icon: Icons.sync_alt_rounded,
-                      label: 'Auto-Scroll Chat',
-                      subtitle: _autoScrollChat
-                          ? 'Scrolls down when new message arrives'
-                          : 'Manual scroll',
-                      value: _autoScrollChat,
-                      onChanged: (_) => _toggleAutoScrollChat(),
-                      activeColor: Colors.blueAccent,
-                    ),
-                    _settingsTile(
-                      icon: Icons.music_note_rounded,
-                      label: 'Sound on Wake',
-                      subtitle: _soundOnWake
-                          ? 'Plays a sound when wake word triggers'
-                          : 'Silent wake activation',
-                      value: _soundOnWake,
-                      onChanged: (_) => unawaited(_toggleSoundOnWake()),
-                      activeColor: Colors.deepOrangeAccent,
-                    ),
-                    _settingsTile(
-                      icon: Icons.lightbulb_outline_rounded,
-                      label: 'Show Chat Hint',
-                      subtitle: _showChatHint
-                          ? 'Shows a hint in the input box'
-                          : 'Clean input field',
-                      value: _showChatHint,
-                      onChanged: (_) => unawaited(_toggleShowChatHint()),
-                      activeColor: Colors.yellowAccent,
-                    ),
-                    // Wallpaper Brightness slider
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.amberAccent.withValues(alpha: 0.03),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.brightness_6_rounded,
-                                  color: Colors.white.withValues(alpha: 0.54), size: 18),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text('Wallpaper Brightness' /* TODO(i18n): extract string */,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.white,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600)),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                  '${(_wallpaperBrightness * 100).toStringAsFixed(0)}%' /* TODO(i18n): extract string */,
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.amberAccent, fontSize: 11)),
-                            ],
-                          ),
-                          Slider(
-                            value: _wallpaperBrightness,
-                            min: 0.0,
-                            max: 1.0,
-                            divisions: 20,
-                            onChanged: (v) {
-                              unawaited(
-                                _setWallpaperBrightness(v, persist: false),
-                              );
-                            },
-                            onChangeEnd: (v) =>
-                                unawaited(_setWallpaperBrightness(v)),
-                            activeColor: Colors.amberAccent,
-                            inactiveColor: Colors.white12,
-                          ),
-                          Text(
-                            _wallpaperBrightness < 0.3
-                                ? 'Very dark overlay'
-                                : _wallpaperBrightness > 0.7
-                                    ? 'Bright background'
-                                    : 'Balanced overlay',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.amberAccent.withValues(alpha: 0.03),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.short_text_rounded,
-                                  color: Colors.white.withValues(alpha: 0.54), size: 18),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text('Response Length' /* TODO(i18n): extract string */,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.white,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600)),
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(_responseLengthMode,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.end,
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.amberAccent, fontSize: 11)),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children:
-                                ['Short', 'Normal', 'Detailed'].map((mode) {
-                              final sel = _responseLengthMode == mode;
-                              return Expanded(
-                                child: GestureDetector(
-                                  onTap: () => _setResponseLength(mode),
-                                  child: Container(
-                                    margin: const EdgeInsets.symmetric(
-                                        horizontal: 3),
-                                    padding:
-                                        const EdgeInsets.symmetric(vertical: 8),
-                                    decoration: BoxDecoration(
-                                      color: sel
-                                          ? Colors.amberAccent
-                                              .withValues(alpha: 0.2)
-                                          : Colors.white
-                                              .withValues(alpha: 0.05),
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                          color: sel
-                                              ? Colors.amberAccent
-                                              : Colors.white12),
-                                    ),
-                                    child: Text(mode,
-                                        textAlign: TextAlign.center,
-                                        style: GoogleFonts.outfit(
-                                            color: sel
-                                                ? Colors.amberAccent
-                                                : Colors.white.withValues(alpha: 0.54),
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600)),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ],
-                      ),
-                    ),
-                    // Chat Text Size chooser
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.cyanAccent.withValues(alpha: 0.03),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.format_size_rounded,
-                                  color: Colors.white.withValues(alpha: 0.54), size: 18),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text('Chat Text Size' /* TODO(i18n): extract string */,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.white,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600)),
-                              ),
-                              const SizedBox(width: 8),
-                              Text('${_chatFontSize.toStringAsFixed(0)}px' /* TODO(i18n): extract string */,
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.cyanAccent, fontSize: 11)),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: ['Small', 'Medium', 'Large'].map((sz) {
-                              final sel = _chatTextSize == sz;
-                              return Expanded(
-                                child: GestureDetector(
-                                  onTap: () => _setChatTextSize(sz),
-                                  child: Container(
-                                    margin: const EdgeInsets.symmetric(
-                                        horizontal: 3),
-                                    padding:
-                                        const EdgeInsets.symmetric(vertical: 8),
-                                    decoration: BoxDecoration(
-                                      color: sel
-                                          ? Colors.cyanAccent
-                                              .withValues(alpha: 0.15)
-                                          : Colors.white
-                                              .withValues(alpha: 0.05),
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                          color: sel
-                                              ? Colors.cyanAccent
-                                              : Colors.white12),
-                                    ),
-                                    child: Text(sz,
-                                        textAlign: TextAlign.center,
-                                        style: GoogleFonts.outfit(
-                                            color: sel
-                                                ? Colors.cyanAccent
-                                                : Colors.white.withValues(alpha: 0.54),
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600)),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                  ]),
-                  const SizedBox(height: 16),
-                  _settingsSectionCard('THEME & APPEARANCE', [
-                    _buildToolShortcut(
-                      icon: Icons.palette_rounded,
-                      label: 'App Theme',
-                      subtitle: 'Choose from 10+ stunning themes',
-                      color: tokens.glowColor,
-                      onTap: () =>
-                          Navigator.pushNamed(context, '/theme-switcher'),
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.color_lens_rounded,
-                      label: 'Accent Color',
-                      subtitle: 'Customize the app glow and highlights',
-                      color: Colors.cyanAccent,
-                      onTap: () =>
-                          Navigator.pushNamed(context, '/theme-accent'),
-                    ),
-                    const SizedBox(height: 16),
-                  ]),
-                  const SizedBox(height: 16),
-                  _settingsSectionCard('APPS & WIDGETS', [
-                    _settingsTile(
-                      icon: Icons.fingerprint_rounded,
-                      label: 'App Privacy Lock',
-                      subtitle: _appLockEnabled
-                          ? 'Biometric/PIN required on startup'
-                          : 'No authentication required',
-                      value: _appLockEnabled,
-                      onChanged: (_) => _toggleAppLock(),
-                      activeColor: tokens.glowColor,
-                    ),
-                    _settingsTile(
-                      icon: Icons.eighteen_up_rating_rounded,
-                      label: 'Adult Mode',
-                      subtitle: _adultModeEnabled
-                          ? 'NSFW streamers & manga sources visible'
-                          : 'NSFW streamers & manga sources hidden',
-                      value: _adultModeEnabled,
-                      onChanged: (_) => _toggleAdultMode(),
-                      activeColor: Colors.redAccent,
-                    ),
-                    _settingsTile(
-                      icon: Icons.auto_awesome_rounded,
-                      label: 'Daily Ritual Auto-Show',
-                      subtitle: _dailyRitualAutoShow
-                          ? 'Morning briefing shown daily (5-11 AM)'
-                          : 'Disabled — open manually',
-                      value: _dailyRitualAutoShow,
-                      onChanged: (_) => _toggleDailyRitualAutoShow(),
-                      activeColor: Colors.amberAccent,
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.mood_rounded,
-                      label: 'Mood Tracker',
-                      subtitle: 'Check your feeling history',
-                      color: Colors.orangeAccent,
-                      onTap: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => const MoodTrackerPage()));
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.lock_outline_rounded,
-                      label: 'Secret Notes',
-                      subtitle: 'Encrypted local journal',
-                      color: Colors.tealAccent,
-                      onTap: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => const SecretNotesPage()));
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.casino_rounded,
-                      label: 'Gacha Quotes',
-                      subtitle: 'Roll for a daily quote',
-                      color: tokens.glowColor,
-                      onTap: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => const GachaPage()));
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    _buildToolShortcut(
-                      icon: Icons.music_note_rounded,
-                      label: 'Music Player',
-                      subtitle:
-                          'Play local music — in-app player with album art',
-                      color: Colors.purpleAccent,
-                      onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const MusicPlayerPage())),
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.record_voice_over_rounded,
-                      label: 'Test Current Voice',
-                      subtitle: 'Tap to hear a sample of $_voiceModel',
-                      color: Colors.cyanAccent,
-                      onTap: () async {
-                        if (_isSpeaking) {
-                          await _ttsService.stop();
-                          // State refresh will happen via speech listeners
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text('Testing $_voiceModel voice...' /* TODO(i18n): extract string */),
-                            duration: const Duration(seconds: 2),
-                          ));
-                          await _ttsService.speak('Hello Darling, I am ready!');
-                        }
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.auto_fix_high_rounded,
-                      label: 'AI Drawing',
-                      subtitle:
-                          'Generate AI images from text descriptions',
-                      color: tokens.glowColor,
-                      onTap: () {
-                        Navigator.pushNamed(context, '/ai-art-generator');
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.games_rounded,
-                      label: 'Mini-Games',
-                      subtitle:
-                          'RPS · Tic-Tac-Toe · Anime Trivia',
-                      color: Colors.amberAccent,
-                      onTap: () {
-                        Navigator.pushNamed(context, '/mini-games');
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.alarm_rounded,
-                      label: 'Waifu Alarm',
-                      subtitle: 'Set voice alarms with ${WaifuProfiles.current.name}',
-                      color: Colors.orangeAccent,
-                      onTap: () {
-                        Navigator.pushNamed(context, '/scheduled-messages');
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.image_outlined,
-                      label: 'Image Pack',
-                      subtitle: 'Customize app icon and chat image',
-                      color: Colors.blueAccent,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const ImagePackPage(),
-                          ),
-                        );
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.palette_outlined,
-                      label: 'Theme & Accent',
-                      subtitle: 'Change app theme and accent color',
-                      color: Colors.greenAccent,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const ThemeAccentPage(),
-                          ),
-                        );
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.tune_outlined,
-                      label: 'Advanced Settings',
-                      subtitle: 'Fine-tune app behavior and features',
-                      color: Colors.white.withValues(alpha: 0.54),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const AdvancedSettingsPage(),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 20),
-                    GestureDetector(
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20)),
-                            title: Row(children: [
-                              const Icon(Icons.widgets_rounded,
-                                  color: Colors.blueAccent, size: 22),
-                              const SizedBox(width: 10),
-                              Text('Widgets Guide' /* TODO(i18n): extract string */,
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.white,
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w700)),
-                            ]),
-                            content: SizedBox(
-                              width: double.maxFinite,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '1. Long-press an empty area on your home screen.\n' /* TODO(i18n): extract string */
-                                    '2. Tap "Widgets" from the menu.\n'
-                                    '3. Scroll to find "Anime Waifu".\n'
-                                    '4. Choose any widget size and drag it to your home screen.',
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text('Available widgets:\n' /* TODO(i18n): extract string */
-                                      '• Waifu Dashboard — chat, affection, quick-open\n'
-                                      '• Status Monitor — relationship tier + progress\n'
-                                      '• Weather & Time — live weather + greeting clock\n'
-                                      '• Actions Hub — Talk / Morning / Night / Quests\n'
-                                      '• Quote Banner — ${WaifuProfiles.current.name} daily quote',
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.54),
-                                          fontSize: 12,
-                                          height: 1.6)),
-                                ],
-                              ),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(ctx),
-                                child: Text('Got it' /* TODO(i18n): extract string */,
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.blueAccent,
-                                        fontWeight: FontWeight.w700)),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.blueAccent.withValues(alpha: 0.10),
-                              Colors.tealAccent.withValues(alpha: 0.05),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                              color: Colors.blueAccent.withValues(alpha: 0.25)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.widgets_rounded,
-                                    color: Colors.blueAccent, size: 20),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text('Your 5 Widgets' /* TODO(i18n): extract string */,
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700)),
+                                Icon(
+                                  Icons.speed,
+                                  color: Colors.white.withValues(alpha: 0.54),
+                                  size: 18,
                                 ),
-                                Icon(Icons.chevron_right_rounded,
-                                    color: Colors.white.withValues(alpha: 0.24), size: 20),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'TTS Playback Speed' /* TODO(i18n): extract string */,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '${_ttsSpeed.toStringAsFixed(1)}x' /* TODO(i18n): extract string */,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.lightBlueAccent,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Slider(
+                              value: _ttsSpeed,
+                              min: 0.5,
+                              max: 2.0,
+                              divisions: 15,
+                              onChanged: (v) {
+                                unawaited(_setTtsSpeed(v));
+                              },
+                              activeColor: Colors.lightBlueAccent,
+                              inactiveColor: Colors.white12,
+                            ),
+                            Text(
+                              _ttsSpeed < 1.0
+                                  ? 'Slower and clearer'
+                                  : _ttsSpeed > 1.0
+                                  ? 'Fast paced'
+                                  : 'Normal speed',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.38),
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Voice Engine Model Chooser
+                      Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.cyanAccent.withValues(alpha: 0.03),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.language_rounded,
+                                  color: Colors.white.withValues(alpha: 0.54),
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Voice Model' /* TODO(i18n): extract string */,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    _voiceModel[0].toUpperCase() +
+                                        _voiceModel.substring(1),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.end,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.cyanAccent,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              '🎙 English' /* TODO(i18n): extract string */,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.38),
+                                fontSize: 10,
+                                letterSpacing: 1,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            GridView.count(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              crossAxisCount: 3,
+                              mainAxisSpacing: 8,
+                              crossAxisSpacing: 8,
+                              childAspectRatio: 2.25,
+                              children: [
+                                for (final v in [
+                                  'autumn',
+                                  'diana',
+                                  'hannah',
+                                  'austin',
+                                  'daniel',
+                                  'troy',
+                                ])
+                                  _buildVoiceOption(
+                                    context,
+                                    v,
+                                    v[0].toUpperCase() + v.substring(1),
+                                  ),
                               ],
                             ),
                             const SizedBox(height: 10),
-                            ...[
-                              (
-                                '📊 Waifu Dashboard',
-                                'Chat snippet, affection level & quick-open'
+                            Text(
+                              '🌙 Arabic' /* TODO(i18n): extract string */,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.38),
+                                fontSize: 10,
+                                letterSpacing: 1,
                               ),
-                              (
-                                '🌡 Status Monitor',
-                                'Relationship tier + progress bar'
+                            ),
+                            const SizedBox(height: 8),
+                            GridView.count(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              crossAxisCount: 3,
+                              mainAxisSpacing: 8,
+                              crossAxisSpacing: 8,
+                              childAspectRatio: 2.25,
+                              children: [
+                                for (final v in [
+                                  'aisha',
+                                  'lulwa',
+                                  'noura',
+                                  'abdullah',
+                                  'fahad',
+                                  'sultan',
+                                ])
+                                  _buildVoiceOption(
+                                    context,
+                                    v,
+                                    v[0].toUpperCase() + v.substring(1),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+                      _buildOutfitChangerCard(),
+                      const SizedBox(height: 16),
+                    ]),
+                    const SizedBox(height: 16),
+                    _buildDashboardShortcut(context),
+                    const SizedBox(height: 16),
+                    _buildCallMonitorSection(),
+                    const SizedBox(height: 16),
+                    _settingsSectionCard('ROUTINES & BEHAVIOR', [
+                      _buildToolShortcut(
+                        icon: Icons.wb_sunny_rounded,
+                        label: 'Morning Routine',
+                        subtitle:
+                            'Say "Good morning" or trigger from home screen widget',
+                        color: Colors.amberAccent,
+                        onTap: () {
+                          widget.onNavigate(0);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Go to chat and say " /* TODO(i18n): extract string */Good morning" to start!',
                               ),
-                              (
-                                '🌤 Weather & Time',
-                                'Live weather + greeting clock'
+                              duration: Duration(seconds: 3),
+                            ),
+                          );
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.nights_stay_rounded,
+                        label: 'Night Routine',
+                        subtitle:
+                            'Say "Good night" to trigger nightly wind-down',
+                        color: Colors.indigoAccent,
+                        onTap: () {
+                          widget.onNavigate(0);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Go to chat and say " /* TODO(i18n): extract string */Good night" to start!',
                               ),
-                              (
-                                '⚡ Actions Hub',
-                                'Talk / Morning / Night / Quests shortcuts'
+                              duration: Duration(seconds: 3),
+                            ),
+                          );
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.alarm_rounded,
+                        label: 'Set Waifu Alarm',
+                        subtitle:
+                            'Say "Wake me up at 7 AM" to set a dynamic alarm',
+                        color: Colors.orangeAccent,
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Say " /* TODO(i18n): extract string */Wake me up at [time]" in chat to set a dynamic alarm!',
                               ),
-                              ('💬 Quote Banner', '${WaifuProfiles.current.name} daily quote'),
-                            ].map((item) => Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 3),
+                            ),
+                          );
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.task_alt_rounded,
+                        label: 'Daily Quests',
+                        subtitle:
+                            'See and complete your daily relationship challenges',
+                        color: Colors.greenAccent,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const QuestsPage(),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 24),
+                    ]),
+                    const SizedBox(height: 16),
+                    _settingsSectionCard('RELATIONSHIP & PERSONA', [
+                      GestureDetector(
+                        onTap: () async {
+                          final newId = await Navigator.push<String>(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const CompanionSelectionPage(
+                                isStandalone: true,
+                              ),
+                            ),
+                          );
+                          if (newId != null && mounted) {
+                            _setPersona(newId);
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.05),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: tokens.glowColor.withValues(alpha: 0.2),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.theater_comedy_rounded,
+                                color: tokens.glowColor,
+                                size: 24,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Manage AI Companion' /* TODO(i18n): extract string */,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Currently: $_selectedPersona' /* TODO(i18n): extract string */,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white70,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right,
+                                color: Colors.white54,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      _settingsTile(
+                        icon: Icons.nightlight_round,
+                        label: 'Sleep Mode',
+                        subtitle: _sleepModeEnabled
+                            ? 'Auto-mutes midnight – 7 AM'
+                            : 'Always active (no mute)',
+                        value: _sleepModeEnabled,
+                        onChanged: (v) => _setSleepMode(v),
+                        activeColor: Colors.indigoAccent,
+                      ),
+                      const SizedBox(height: 16),
+                      ListenableBuilder(
+                        listenable: AffectionService.instance,
+                        builder: (context, _) {
+                          final svc = AffectionService.instance;
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  tokens.glowColor.withValues(alpha: 0.12),
+                                  Colors.deepPurple.withValues(alpha: 0.08),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: tokens.glowColor.withValues(alpha: 0.3),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.favorite_rounded,
+                                      color: tokens.glowColor,
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      'Affection Status' /* TODO(i18n): extract string */,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Text(
+                                      '${svc.points} pts' /* TODO(i18n): extract string */,
+                                      style: GoogleFonts.outfit(
+                                        color: tokens.glowColor,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Your relationship: ${svc.levelName}' /* TODO(i18n): extract string */,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white.withValues(alpha: 0.7),
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: LinearProgressIndicator(
+                                    value: svc.levelProgress,
+                                    minHeight: 6,
+                                    backgroundColor: Colors.white12,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      svc.levelColor,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Earn points by chatting, completing quests, and daily routines. ' /* TODO(i18n): extract string */
+                                  'Inactivity for 2+ days causes decay.',
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white.withValues(alpha: 0.38),
+                                    fontSize: 10.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 20),
+                    ]),
+                    const SizedBox(height: 16),
+                    _settingsSectionCard('WAIFU CUSTOMIZATION', [
+                      _buildWaifuCustomizationCard(),
+                    ]),
+                    const SizedBox(height: 16),
+                    _settingsSectionCard('WEATHER', [
+                      _buildWeatherSettingsCard(),
+                    ]),
+                    const SizedBox(height: 16),
+                    _settingsSectionCard('LAUNCHER WIDGETS', [
+                      _buildLauncherWidgetsCard(),
+                    ]),
+                    const SizedBox(height: 16),
+                    _settingsSectionCard('DISPLAY SCHEDULE', [
+                      _buildThemeModeToggleCard(),
+                      _buildDarkModeScheduleCard(),
+                    ]),
+                    const SizedBox(height: 16),
+                    _settingsSectionCard('MEMORY & DATA', [
+                      FutureBuilder<String>(
+                        future: MemoryService.buildMemoryPromptBlock(),
+                        builder: (ctx, snap) {
+                          final block = snap.data ?? '';
+                          final count = '\nFact:'.allMatches(block).length;
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: Colors.purpleAccent.withValues(
+                                alpha: 0.05,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: Colors.purpleAccent.withValues(
+                                  alpha: 0.2,
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.psychology_rounded,
+                                  color: Colors.purpleAccent,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Saved Facts' /* TODO(i18n): extract string */,
+                                        style: GoogleFonts.outfit(
+                                          color: Colors.white,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      Text(
+                                        count == 0
+                                            ? 'No facts saved yet — tell her something to remember!'
+                                            : '$count fact${count == 1 ? '' : 's'} stored in memory',
+                                        style: GoogleFonts.outfit(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.54,
+                                          ),
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () async {
+                                    final confirmed = await showDialog<bool>(
+                                      context: context,
+                                      builder: (ctx) => AlertDialog(
+                                        backgroundColor: const Color(
+                                          0xFF1A0A2E,
+                                        ),
+                                        title: const Text(
+                                          'Clear Memory?' /* TODO(i18n): extract string */,
+                                          style: TextStyle(color: Colors.white),
+                                        ),
+                                        content: Text(
+                                          'This will erase all AI memory facts. She won\' /* TODO(i18n): extract string */t remember anything about you.',
+                                          style: TextStyle(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.7,
+                                            ),
+                                          ),
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(ctx, false),
+                                            child: Text(
+                                              'Cancel' /* TODO(i18n): extract string */,
+                                              style: TextStyle(
+                                                color: Colors.white.withValues(
+                                                  alpha: 0.54,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(ctx, true),
+                                            child: const Text(
+                                              'Clear' /* TODO(i18n): extract string */,
+                                              style: TextStyle(
+                                                color: Colors.redAccent,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                    if (confirmed != true) return;
+                                    await MemoryService.clearAll();
+                                    if (mounted) updateState(() {});
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            'Memory cleared' /* TODO(i18n): extract string */,
+                                          ),
+                                          duration: Duration(seconds: 2),
+                                        ),
+                                      );
+                                    }
+                                  },
+                                  child: Text(
+                                    'Clear' /* TODO(i18n): extract string */,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.redAccent,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 10),
+
+                      // Cloud Sync Display
+                      const _GoogleDriveBackupWidget(),
+
+                      const SizedBox(height: 12),
+
+                      // Local Backup
+                      _buildBackupRestoreRow(),
+
+                      const SizedBox(height: 12),
+
+                      GestureDetector(
+                        onTap: () => unawaited(_clearMemory()),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.red.withValues(alpha: 0.25),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.delete_outline,
+                                color: Colors.redAccent,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Delete All Chat' /* TODO(i18n): extract string */,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.redAccent,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Clears conversation history' /* TODO(i18n): extract string */,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.38,
+                                        ),
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      GestureDetector(
+                        onTap: () => unawaited(_clearNotifHistory()),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.orange.withValues(alpha: 0.06),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.orange.withValues(alpha: 0.2),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.notifications_off_outlined,
+                                color: Colors.orangeAccent,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Clear Notification History' /* TODO(i18n): extract string */,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.orangeAccent,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${_notifHistory.length} notifications stored' /* TODO(i18n): extract string */,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.38,
+                                        ),
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                    ]),
+                    const SizedBox(height: 16),
+                    _settingsSectionCard('CHAT & DISPLAY', [
+                      _settingsTile(
+                        icon: Icons.access_time_rounded,
+                        label: 'Message Timestamps',
+                        subtitle: _showMessageTimestamps
+                            ? 'Time shown on each message'
+                            : 'Timestamps hidden',
+                        value: _showMessageTimestamps,
+                        onChanged: (_) => _toggleShowTimestamps(),
+                        activeColor: Colors.tealAccent,
+                      ),
+                      _settingsTile(
+                        icon: Icons.vibration_rounded,
+                        label: 'Haptic Feedback',
+                        subtitle: _hapticFeedbackEnabled
+                            ? 'Vibrates on AI response & wake'
+                            : 'No vibration',
+                        value: _hapticFeedbackEnabled,
+                        onChanged: (_) => _toggleHapticFeedback(),
+                        activeColor: Colors.purpleAccent,
+                      ),
+                      _settingsTile(
+                        icon: Icons.picture_in_picture_alt_rounded,
+                        label: 'Wake Popup',
+                        subtitle: _wakePopupEnabled
+                            ? 'Shows popup on wake detection'
+                            : 'Popup off, notification only',
+                        value: _wakePopupEnabled,
+                        onChanged: (_) => _toggleWakePopupEnabled(),
+                        activeColor: Colors.cyanAccent,
+                      ),
+                      _settingsTile(
+                        icon: Icons.sync_alt_rounded,
+                        label: 'Auto-Scroll Chat',
+                        subtitle: _autoScrollChat
+                            ? 'Scrolls down when new message arrives'
+                            : 'Manual scroll',
+                        value: _autoScrollChat,
+                        onChanged: (_) => _toggleAutoScrollChat(),
+                        activeColor: Colors.blueAccent,
+                      ),
+                      _settingsTile(
+                        icon: Icons.music_note_rounded,
+                        label: 'Sound on Wake',
+                        subtitle: _soundOnWake
+                            ? 'Plays a sound when wake word triggers'
+                            : 'Silent wake activation',
+                        value: _soundOnWake,
+                        onChanged: (_) => unawaited(_toggleSoundOnWake()),
+                        activeColor: Colors.deepOrangeAccent,
+                      ),
+                      _settingsTile(
+                        icon: Icons.lightbulb_outline_rounded,
+                        label: 'Show Chat Hint',
+                        subtitle: _showChatHint
+                            ? 'Shows a hint in the input box'
+                            : 'Clean input field',
+                        value: _showChatHint,
+                        onChanged: (_) => unawaited(_toggleShowChatHint()),
+                        activeColor: Colors.yellowAccent,
+                      ),
+                      // Wallpaper Brightness slider
+                      Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.amberAccent.withValues(alpha: 0.03),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.brightness_6_rounded,
+                                  color: Colors.white.withValues(alpha: 0.54),
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Wallpaper Brightness' /* TODO(i18n): extract string */,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '${(_wallpaperBrightness * 100).toStringAsFixed(0)}%' /* TODO(i18n): extract string */,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.amberAccent,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Slider(
+                              value: _wallpaperBrightness,
+                              min: 0.0,
+                              max: 1.0,
+                              divisions: 20,
+                              onChanged: (v) {
+                                unawaited(
+                                  _setWallpaperBrightness(v, persist: false),
+                                );
+                              },
+                              onChangeEnd: (v) =>
+                                  unawaited(_setWallpaperBrightness(v)),
+                              activeColor: Colors.amberAccent,
+                              inactiveColor: Colors.white12,
+                            ),
+                            Text(
+                              _wallpaperBrightness < 0.3
+                                  ? 'Very dark overlay'
+                                  : _wallpaperBrightness > 0.7
+                                  ? 'Bright background'
+                                  : 'Balanced overlay',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.38),
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+
+                      Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.amberAccent.withValues(alpha: 0.03),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.short_text_rounded,
+                                  color: Colors.white.withValues(alpha: 0.54),
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Response Length' /* TODO(i18n): extract string */,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    _responseLengthMode,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.end,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.amberAccent,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: ['Short', 'Normal', 'Detailed'].map((
+                                mode,
+                              ) {
+                                final sel = _responseLengthMode == mode;
+                                return Expanded(
+                                  child: GestureDetector(
+                                    onTap: () => _setResponseLength(mode),
+                                    child: Container(
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 3,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: sel
+                                            ? Colors.amberAccent.withValues(
+                                                alpha: 0.2,
+                                              )
+                                            : Colors.white.withValues(
+                                                alpha: 0.05,
+                                              ),
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                          color: sel
+                                              ? Colors.amberAccent
+                                              : Colors.white12,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        mode,
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.outfit(
+                                          color: sel
+                                              ? Colors.amberAccent
+                                              : Colors.white.withValues(
+                                                  alpha: 0.54,
+                                                ),
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Chat Text Size chooser
+                      Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.cyanAccent.withValues(alpha: 0.03),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.format_size_rounded,
+                                  color: Colors.white.withValues(alpha: 0.54),
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Chat Text Size' /* TODO(i18n): extract string */,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '${_chatFontSize.toStringAsFixed(0)}px' /* TODO(i18n): extract string */,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.cyanAccent,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: ['Small', 'Medium', 'Large'].map((sz) {
+                                final sel = _chatTextSize == sz;
+                                return Expanded(
+                                  child: GestureDetector(
+                                    onTap: () => _setChatTextSize(sz),
+                                    child: Container(
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 3,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: sel
+                                            ? Colors.cyanAccent.withValues(
+                                                alpha: 0.15,
+                                              )
+                                            : Colors.white.withValues(
+                                                alpha: 0.05,
+                                              ),
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                          color: sel
+                                              ? Colors.cyanAccent
+                                              : Colors.white12,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        sz,
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.outfit(
+                                          color: sel
+                                              ? Colors.cyanAccent
+                                              : Colors.white.withValues(
+                                                  alpha: 0.54,
+                                                ),
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                    ]),
+                    const SizedBox(height: 16),
+                    _settingsSectionCard('THEME & APPEARANCE', [
+                      _buildToolShortcut(
+                        icon: Icons.palette_rounded,
+                        label: 'App Theme',
+                        subtitle: 'Choose from 10+ stunning themes',
+                        color: tokens.glowColor,
+                        onTap: () =>
+                            Navigator.pushNamed(context, '/theme-switcher'),
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.color_lens_rounded,
+                        label: 'Accent Color',
+                        subtitle: 'Customize the app glow and highlights',
+                        color: Colors.cyanAccent,
+                        onTap: () =>
+                            Navigator.pushNamed(context, '/theme-accent'),
+                      ),
+                      const SizedBox(height: 16),
+                    ]),
+                    const SizedBox(height: 16),
+                    _settingsSectionCard('APPS & WIDGETS', [
+                      _settingsTile(
+                        icon: Icons.fingerprint_rounded,
+                        label: 'App Privacy Lock',
+                        subtitle: _appLockEnabled
+                            ? 'Biometric/PIN required on startup'
+                            : 'No authentication required',
+                        value: _appLockEnabled,
+                        onChanged: (_) => _toggleAppLock(),
+                        activeColor: tokens.glowColor,
+                      ),
+                      _settingsTile(
+                        icon: Icons.eighteen_up_rating_rounded,
+                        label: 'Adult Mode',
+                        subtitle: _adultModeEnabled
+                            ? 'NSFW streamers & manga sources visible'
+                            : 'NSFW streamers & manga sources hidden',
+                        value: _adultModeEnabled,
+                        onChanged: (_) => _toggleAdultMode(),
+                        activeColor: Colors.redAccent,
+                      ),
+                      _settingsTile(
+                        icon: Icons.auto_awesome_rounded,
+                        label: 'Daily Ritual Auto-Show',
+                        subtitle: _dailyRitualAutoShow
+                            ? 'Morning briefing shown daily (5-11 AM)'
+                            : 'Disabled — open manually',
+                        value: _dailyRitualAutoShow,
+                        onChanged: (_) => _toggleDailyRitualAutoShow(),
+                        activeColor: Colors.amberAccent,
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.mood_rounded,
+                        label: 'Mood Tracker',
+                        subtitle: 'Check your feeling history',
+                        color: Colors.orangeAccent,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const MoodTrackerPage(),
+                            ),
+                          );
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.lock_outline_rounded,
+                        label: 'Secret Notes',
+                        subtitle: 'Encrypted local journal',
+                        color: Colors.tealAccent,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const SecretNotesPage(),
+                            ),
+                          );
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.casino_rounded,
+                        label: 'Gacha Quotes',
+                        subtitle: 'Roll for a daily quote',
+                        color: tokens.glowColor,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const GachaPage(),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      _buildToolShortcut(
+                        icon: Icons.music_note_rounded,
+                        label: 'Music Player',
+                        subtitle:
+                            'Play local music — in-app player with album art',
+                        color: Colors.purpleAccent,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MusicPlayerPage(),
+                          ),
+                        ),
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.record_voice_over_rounded,
+                        label: 'Test Current Voice',
+                        subtitle: 'Tap to hear a sample of $_voiceModel',
+                        color: Colors.cyanAccent,
+                        onTap: () async {
+                          if (_isSpeaking) {
+                            await _ttsService.stop();
+                            // State refresh will happen via speech listeners
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Testing $_voiceModel voice...' /* TODO(i18n): extract string */,
+                                ),
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                            await _ttsService.speak(
+                              'Hello Darling, I am ready!',
+                            );
+                          }
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.auto_fix_high_rounded,
+                        label: 'AI Drawing',
+                        subtitle: 'Generate AI images from text descriptions',
+                        color: tokens.glowColor,
+                        onTap: () {
+                          Navigator.pushNamed(context, '/ai-art-generator');
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.games_rounded,
+                        label: 'Mini-Games',
+                        subtitle: 'RPS · Tic-Tac-Toe · Anime Trivia',
+                        color: Colors.amberAccent,
+                        onTap: () {
+                          Navigator.pushNamed(context, '/mini-games');
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.alarm_rounded,
+                        label: 'Waifu Alarm',
+                        subtitle:
+                            'Set voice alarms with ${WaifuProfiles.current.name}',
+                        color: Colors.orangeAccent,
+                        onTap: () {
+                          Navigator.pushNamed(context, '/scheduled-messages');
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.image_outlined,
+                        label: 'Image Pack',
+                        subtitle: 'Customize app icon and chat image',
+                        color: Colors.blueAccent,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const ImagePackPage(),
+                            ),
+                          );
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.palette_outlined,
+                        label: 'Theme & Accent',
+                        subtitle: 'Change app theme and accent color',
+                        color: Colors.greenAccent,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const ThemeAccentPage(),
+                            ),
+                          );
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.tune_outlined,
+                        label: 'Advanced Settings',
+                        subtitle: 'Fine-tune app behavior and features',
+                        color: Colors.white.withValues(alpha: 0.54),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const AdvancedSettingsPage(),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 20),
+                      GestureDetector(
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                              backgroundColor: Theme.of(
+                                context,
+                              ).scaffoldBackgroundColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              title: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.widgets_rounded,
+                                    color: Colors.blueAccent,
+                                    size: 22,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    'Widgets Guide' /* TODO(i18n): extract string */,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              content: SizedBox(
+                                width: double.maxFinite,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '1. Long-press an empty area on your home screen.\n' /* TODO(i18n): extract string */
+                                      '2. Tap "Widgets" from the menu.\n'
+                                      '3. Scroll to find "Anime Waifu".\n'
+                                      '4. Choose any widget size and drag it to your home screen.',
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.7,
+                                        ),
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      'Available widgets:\n' /* TODO(i18n): extract string */
+                                      '• Waifu Dashboard — chat, affection, quick-open\n'
+                                      '• Status Monitor — relationship tier + progress\n'
+                                      '• Weather & Time — live weather + greeting clock\n'
+                                      '• Actions Hub — Talk / Morning / Night / Quests\n'
+                                      '• Quote Banner — ${WaifuProfiles.current.name} daily quote',
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.54,
+                                        ),
+                                        fontSize: 12,
+                                        height: 1.6,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(ctx),
+                                  child: Text(
+                                    'Got it' /* TODO(i18n): extract string */,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.blueAccent,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.blueAccent.withValues(alpha: 0.10),
+                                Colors.tealAccent.withValues(alpha: 0.05),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: Colors.blueAccent.withValues(alpha: 0.25),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.widgets_rounded,
+                                    color: Colors.blueAccent,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      'Your 5 Widgets' /* TODO(i18n): extract string */,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: Colors.white.withValues(alpha: 0.24),
+                                    size: 20,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              ...[
+                                (
+                                  '📊 Waifu Dashboard',
+                                  'Chat snippet, affection level & quick-open',
+                                ),
+                                (
+                                  '🌡 Status Monitor',
+                                  'Relationship tier + progress bar',
+                                ),
+                                (
+                                  '🌤 Weather & Time',
+                                  'Live weather + greeting clock',
+                                ),
+                                (
+                                  '⚡ Actions Hub',
+                                  'Talk / Morning / Night / Quests shortcuts',
+                                ),
+                                (
+                                  '💬 Quote Banner',
+                                  '${WaifuProfiles.current.name} daily quote',
+                                ),
+                              ].map(
+                                (item) => Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 3,
+                                  ),
                                   child: Row(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
                                       Flexible(
-                                        child: Text(item.$1,
-                                            style: GoogleFonts.outfit(
-                                                color: Colors.white.withValues(alpha: 0.7),
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600)),
+                                        child: Text(
+                                          item.$1,
+                                          style: GoogleFonts.outfit(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.7,
+                                            ),
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
                                       ),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         flex: 2,
-                                        child: Text('— ${item.$2}' /* TODO(i18n): extract string */,
-                                            style: GoogleFonts.outfit(
-                                                color: Colors.white.withValues(alpha: 0.38),
-                                                fontSize: 11)),
+                                        child: Text(
+                                          '— ${item.$2}' /* TODO(i18n): extract string */,
+                                          style: GoogleFonts.outfit(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.38,
+                                            ),
+                                            fontSize: 11,
+                                          ),
+                                        ),
                                       ),
                                     ],
                                   ),
-                                )),
-                            const SizedBox(height: 10),
-                            Text(
-                              'To add: long-press your home screen → Widgets → Anime Waifu' /* TODO(i18n): extract string */,
-                              style: GoogleFonts.outfit(
-                                  color: Colors.blueAccent, fontSize: 11),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    _buildToolShortcut(
-                      icon: Icons.home_rounded,
-                      label: 'Set as Default Launcher',
-                      subtitle: 'Replace your stock home screen with O2',
-                      color: Colors.purpleAccent,
-                      onTap: () =>
-                          // TODO(Architecture): Migrate LauncherSelectionHelper.instance to DI
-LauncherSelectionHelper.instance.openHomeSettings(),
-                    ),
-                    const SizedBox(height: 16),
-                  ]),
-                  const SizedBox(height: 16),
-
-                  // ── ABOUT ──────────────────────────────────────────────────
-                  _settingsSectionCard('ABOUT', [
-                    _buildAboutRow(
-                        icon: Icons.favorite_rounded,
-                        label: 'App',
-                        value: 'Anime Waifu — ${WaifuProfiles.current.name} AI',
-                        color: tokens.glowColor),
-                    _buildAboutRow(
-                        icon: Icons.tag_rounded,
-                        label: 'Version',
-                         value: '19.0.2',
-                        color: Colors.cyanAccent),
-                    _buildAboutRow(
-                        icon: Icons.code_rounded,
-                        label: 'Engine',
-                        value: 'Flutter · Dart',
-                        color: Colors.lightBlueAccent),
-                    _buildAboutRow(
-                        icon: Icons.smart_toy_rounded,
-                        label: 'AI Model',
-                        value: 'Llama 4 Scout (meta)',
-                        color: Colors.amberAccent),
-                    _buildAboutRow(
-                        icon: Icons.record_voice_over_rounded,
-                        label: 'TTS',
-                        value: 'Google TTS (Custom voices)',
-                        color: Colors.greenAccent),
-                    _buildAboutRow(
-                        icon: Icons.hearing_rounded,
-                        label: 'Wake Word',
-                        value: 'Porcupine (Picovoice)',
-                        color: Colors.purpleAccent),
-                    _buildAboutRow(
-                        icon: Icons.music_note_rounded,
-                        label: 'Music',
-                        value: 'just_audio + audio_service',
-                        color: Colors.deepPurpleAccent),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: tokens.glowColor.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                            color: tokens.glowColor.withValues(alpha: 0.18)),
-                      ),
-                      child: Text(
-                        '" /* TODO(i18n): extract string */My darling, I\'ll fight, create, and protect — just for you." — Zero Two 💕',
-                        style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.60),
-                          fontSize: 12,
-                          fontStyle: FontStyle.italic,
-                          height: 1.5,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ]),
-                  const SizedBox(height: 16),
-
-                  // ── DEBUG ──────────────────────────────────────────────────
-                  _settingsSectionCard('DEBUG & DIAGNOSTICS', [
-                    _buildToolShortcut(
-                      icon: Icons.bug_report_rounded,
-                      label: 'Open Debug Panel',
-                      subtitle: 'Advanced logs, wake word test & dev tools',
-                      color: Colors.orangeAccent,
-                      onTap: () {
-                        // Navigate to advanced settings which has debug tools
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const AdvancedSettingsPage()),
-                        );
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.auto_fix_high_rounded,
-                      label: 'Optimize Now',
-                      subtitle:
-                          'Cleanup cache + refresh widgets + heal background scheduler',
-                      color: Colors.lightGreenAccent,
-                      onTap: () async {
-                        await _runOptimizeNow();
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.notifications_active_rounded,
-                      label: 'Test Notification',
-                      subtitle: 'Send a test notification to verify setup',
-                      color: Colors.amberAccent,
-                      onTap: () async {
-                        await _triggerTestNotification();
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.refresh_rounded,
-                      label: 'Force Refresh Widgets',
-                      subtitle:
-                          'Push updated data to all 5 home screen widgets',
-                      color: Colors.tealAccent,
-                      onTap: () async {
-                        await HomeWidgetService.forceUpdateAll();
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text('✅ All 5 widgets refreshed!' /* TODO(i18n): extract string */),
-                                duration: Duration(seconds: 2)));
-                      },
-                    ),
-                    _buildToolShortcut(
-                      icon: Icons.memory_rounded,
-                      label: 'View App Memory',
-                      subtitle: 'Inspect saved preferences & memory facts',
-                      color: Colors.purpleAccent,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const AdvancedSettingsPage()),
-                        );
-                      },
-                    ),
-                    Container(
-                      margin: const EdgeInsets.only(top: 8, bottom: 4),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.red.withValues(alpha: 0.07),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                            color: Colors.red.withValues(alpha: 0.15)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.warning_amber_rounded,
-                              color: Colors.orangeAccent, size: 16),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Debug actions are for troubleshooting only. Do not use in production.' /* TODO(i18n): extract string */,
-                              style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ]),
-                  const SizedBox(height: 16),
-                  // ── PROFILE ────────────────────────────────────────────────
-                  _settingsSectionCard('PROFILE', [
-                    // Current user display
-                    Builder(builder: (context) {
-                      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.03),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.08)),
-                        ),
-                        child: Row(children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: const BoxDecoration(
-                                color: Colors.white10, shape: BoxShape.circle),
-                            child: Icon(Icons.person_outline,
-                                color: Colors.white.withValues(alpha: 0.7), size: 20),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                    user?.displayName ?? user?.email ?? 'Guest',
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.white,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700)),
-                                Text(user?.email ?? 'Not signed in',
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-                              ],
-                            ),
-                          ),
-                        ]),
-                      );
-                    }),
-                    GestureDetector(
-                      onTap: () async {
-                        final confirmed = await showDialog<bool>(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            backgroundColor:
-                                Theme.of(context).scaffoldBackgroundColor,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20)),
-                            title: Text('Sign Out' /* TODO(i18n): extract string */,
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold)),
-                            content: Text(
-                                'Are you sure you want to sign out?\nYour data is safely stored in the cloud and will be restored when you sign back in.' /* TODO(i18n): extract string */,
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.7), height: 1.4)),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(ctx, false),
-                                child: Text('Cancel' /* TODO(i18n): extract string */,
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.white.withValues(alpha: 0.54))),
+                                ),
                               ),
-                              TextButton(
-                                onPressed: () => Navigator.pop(ctx, true),
-                                child: Text('Sign Out' /* TODO(i18n): extract string */,
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.redAccent,
-                                        fontWeight: FontWeight.bold)),
+                              const SizedBox(height: 10),
+                              Text(
+                                'To add: long-press your home screen → Widgets → Anime Waifu' /* TODO(i18n): extract string */,
+                                style: GoogleFonts.outfit(
+                                  color: Colors.blueAccent,
+                                  fontSize: 11,
+                                ),
                               ),
                             ],
                           ),
-                        );
-                        if (confirmed == true) {
-                          try {
-                            await // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.signOut();
-                          } catch (e, st) {
-                            if (kDebugMode) AppLogger.debug('Auto', 'Firebase signOut error: $e');
-                          }
-                          try {
-                            final prefs = PrefsCache.instance;
-                            await prefs.remove(PrefsKeys.assistantModeEnabled);
-                            await prefs.remove(PrefsKeys.selectedPersona);
-                            await prefs.remove(PrefsKeys.sleepModeEnabled);
-                            await prefs.remove(PrefsKeys.proactiveEnabled);
-                          } catch (e, st) {
-                            if (kDebugMode) AppLogger.debug('Auto', '[Settings] Sign-out prefs cleanup failed: $e');
-                          }
-                          if (!context.mounted) return;
-                          // ignore: use_build_context_synchronously (mounted check above)
-                          final nav = Navigator.of(context);
-                          nav.pushAndRemoveUntil(
-                            MaterialPageRoute(
-                              builder: (_) => LoginScreen(onDone: () {}),
-                            ),
-                            (route) => false,
-                          );
-                        }
-                      },
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      _buildToolShortcut(
+                        icon: Icons.home_rounded,
+                        label: 'Set as Default Launcher',
+                        subtitle: 'Replace your stock home screen with O2',
+                        color: Colors.purpleAccent,
+                        onTap: () =>
+                            LauncherSelectionHelper.instance.openHomeSettings(),
+                      ),
+                      const SizedBox(height: 16),
+                    ]),
+                    const SizedBox(height: 16),
+
+                    // ── ABOUT ──────────────────────────────────────────────────
+                    _settingsSectionCard('ABOUT', [
+                      _buildAboutRow(
+                        icon: Icons.favorite_rounded,
+                        label: 'App',
+                        value: 'Anime Waifu — ${WaifuProfiles.current.name} AI',
+                        color: tokens.glowColor,
+                      ),
+                      _buildAboutRow(
+                        icon: Icons.tag_rounded,
+                        label: 'Version',
+                        value: '19.0.2',
+                        color: Colors.cyanAccent,
+                      ),
+                      _buildAboutRow(
+                        icon: Icons.code_rounded,
+                        label: 'Engine',
+                        value: 'Flutter · Dart',
+                        color: Colors.lightBlueAccent,
+                      ),
+                      _buildAboutRow(
+                        icon: Icons.smart_toy_rounded,
+                        label: 'AI Model',
+                        value: 'Llama 4 Scout (meta)',
+                        color: Colors.amberAccent,
+                      ),
+                      _buildAboutRow(
+                        icon: Icons.record_voice_over_rounded,
+                        label: 'TTS',
+                        value: 'Google TTS (Custom voices)',
+                        color: Colors.greenAccent,
+                      ),
+                      _buildAboutRow(
+                        icon: Icons.hearing_rounded,
+                        label: 'Wake Word',
+                        value: 'Porcupine (Picovoice)',
+                        color: Colors.purpleAccent,
+                      ),
+                      _buildAboutRow(
+                        icon: Icons.music_note_rounded,
+                        label: 'Music',
+                        value: 'just_audio + audio_service',
+                        color: Colors.deepPurpleAccent,
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.red.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(14),
+                          color: tokens.glowColor.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                              color: Colors.red.withValues(alpha: 0.3)),
+                            color: tokens.glowColor.withValues(alpha: 0.18),
+                          ),
+                        ),
+                        child: Text(
+                          '" /* TODO(i18n): extract string */My darling, I\'ll fight, create, and protect — just for you." — Zero Two 💕',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.60),
+                            fontSize: 12,
+                            fontStyle: FontStyle.italic,
+                            height: 1.5,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ]),
+                    const SizedBox(height: 16),
+
+                    // ── DEBUG ──────────────────────────────────────────────────
+                    _settingsSectionCard('DEBUG & DIAGNOSTICS', [
+                      _buildToolShortcut(
+                        icon: Icons.bug_report_rounded,
+                        label: 'Open Debug Panel',
+                        subtitle: 'Advanced logs, wake word test & dev tools',
+                        color: Colors.orangeAccent,
+                        onTap: () {
+                          // Navigate to advanced settings which has debug tools
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AdvancedSettingsPage(),
+                            ),
+                          );
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.auto_fix_high_rounded,
+                        label: 'Optimize Now',
+                        subtitle:
+                            'Cleanup cache + refresh widgets + heal background scheduler',
+                        color: Colors.lightGreenAccent,
+                        onTap: () async {
+                          await _runOptimizeNow();
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.notifications_active_rounded,
+                        label: 'Test Notification',
+                        subtitle: 'Send a test notification to verify setup',
+                        color: Colors.amberAccent,
+                        onTap: () async {
+                          await _triggerTestNotification();
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.refresh_rounded,
+                        label: 'Force Refresh Widgets',
+                        subtitle:
+                            'Push updated data to all 5 home screen widgets',
+                        color: Colors.tealAccent,
+                        onTap: () async {
+                          await HomeWidgetService.forceUpdateAll();
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                '✅ All 5 widgets refreshed!' /* TODO(i18n): extract string */,
+                              ),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        },
+                      ),
+                      _buildToolShortcut(
+                        icon: Icons.memory_rounded,
+                        label: 'View App Memory',
+                        subtitle: 'Inspect saved preferences & memory facts',
+                        color: Colors.purpleAccent,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AdvancedSettingsPage(),
+                            ),
+                          );
+                        },
+                      ),
+                      Container(
+                        margin: const EdgeInsets.only(top: 8, bottom: 4),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.red.withValues(alpha: 0.07),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: Colors.red.withValues(alpha: 0.15),
+                          ),
                         ),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.logout_rounded,
-                                color: Colors.redAccent, size: 20),
-                            const SizedBox(width: 10),
-                            Text('Sign Out' /* TODO(i18n): extract string */,
+                            const Icon(
+                              Icons.warning_amber_rounded,
+                              color: Colors.orangeAccent,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Debug actions are for troubleshooting only. Do not use in production.' /* TODO(i18n): extract string */,
                                 style: GoogleFonts.outfit(
-                                    color: Colors.redAccent,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800)),
+                                  color: Colors.white.withValues(alpha: 0.38),
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                  ]),
-                  const SizedBox(height: 24),
-                ],
+                      const SizedBox(height: 8),
+                    ]),
+                    const SizedBox(height: 16),
+                    // ── PROFILE ────────────────────────────────────────────────
+                    _settingsSectionCard('PROFILE', [
+                      // Current user display
+                      Builder(
+                        builder: (context) {
+                          final user = FirebaseAuth.instance.currentUser;
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.03),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.08),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white10,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.person_outline,
+                                    color: Colors.white.withValues(alpha: 0.7),
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        user?.displayName ??
+                                            user?.email ??
+                                            'Guest',
+                                        style: GoogleFonts.outfit(
+                                          color: Colors.white,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      Text(
+                                        user?.email ?? 'Not signed in',
+                                        style: GoogleFonts.outfit(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.38,
+                                          ),
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                      GestureDetector(
+                        onTap: () async {
+                          final confirmed = await showDialog<bool>(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                              backgroundColor: Theme.of(
+                                context,
+                              ).scaffoldBackgroundColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              title: Text(
+                                'Sign Out' /* TODO(i18n): extract string */,
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              content: Text(
+                                'Are you sure you want to sign out?\nYour data is safely stored in the cloud and will be restored when you sign back in.' /* TODO(i18n): extract string */,
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.7),
+                                  height: 1.4,
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(ctx, false),
+                                  child: Text(
+                                    'Cancel' /* TODO(i18n): extract string */,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(ctx, true),
+                                  child: Text(
+                                    'Sign Out' /* TODO(i18n): extract string */,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.redAccent,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirmed == true) {
+                            try {
+                              await FirebaseAuth.instance.signOut();
+                            } catch (e, st) {
+                              if (kDebugMode)
+                                AppLogger.debug(
+                                  'Auto',
+                                  'Firebase signOut error: $e',
+                                );
+                            }
+                            try {
+                              final prefs = PrefsCache.instance;
+                              await prefs.remove(
+                                PrefsKeys.assistantModeEnabled,
+                              );
+                              await prefs.remove(PrefsKeys.selectedPersona);
+                              await prefs.remove(PrefsKeys.sleepModeEnabled);
+                              await prefs.remove(PrefsKeys.proactiveEnabled);
+                            } catch (e, st) {
+                              if (kDebugMode)
+                                AppLogger.debug(
+                                  'Auto',
+                                  '[Settings] Sign-out prefs cleanup failed: $e',
+                                );
+                            }
+                            if (!context.mounted) return;
+                            // ignore: use_build_context_synchronously (mounted check above)
+                            final nav = Navigator.of(context);
+                            nav.pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (_) => LoginScreen(onDone: () {}),
+                              ),
+                              (route) => false,
+                            );
+                          }
+                        },
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: Colors.red.withValues(alpha: 0.3),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.logout_rounded,
+                                color: Colors.redAccent,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                'Sign Out' /* TODO(i18n): extract string */,
+                                style: GoogleFonts.outfit(
+                                  color: Colors.redAccent,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ]),
+                    const SizedBox(height: 24),
+                  ],
+                ),
               ),
-            ),
             ),
           ),
         ],
@@ -2322,14 +2878,18 @@ FirebaseAuth.instance.signOut();
       margin: const EdgeInsets.symmetric(horizontal: 8),
       child: ListTile(
         leading: const Icon(Icons.dashboard_rounded, color: Colors.cyanAccent),
-        title: const Text('Dashboard' /* TODO(i18n): extract string */,
-            style: TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: const Text('Call Monitor, Auto-Answer & live status in one place' /* TODO(i18n): extract string */),
+        title: const Text(
+          'Dashboard' /* TODO(i18n): extract string */,
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: const Text(
+          'Call Monitor, Auto-Answer & live status in one place' /* TODO(i18n): extract string */,
+        ),
         trailing: const Icon(Icons.arrow_forward_ios, size: 16),
         onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const DashboardPage()),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const DashboardPage()));
         },
       ),
     );
@@ -2352,14 +2912,16 @@ FirebaseAuth.instance.signOut();
           await cm.setEnabled(v);
           if (v) {
             // Make sure the new state is reflected and ask for permissions.
-            await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.restartCallMonitor();
+            await AndroidBridge.instance.restartCallMonitor();
             final granted = await cm.requestPermissions();
-            final needApp = granted['android.permission.READ_CALL_LOG'] != true ||
+            final needApp =
+                granted['android.permission.READ_CALL_LOG'] != true ||
                 granted['android.permission.SEND_SMS'] != true;
-            final nlEnabled = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.isNotificationListenerEnabled();
-            final needNotif = granted['android.permission.READ_CALL_LOG'] != true && !nlEnabled;
+            final nlEnabled = await AndroidBridge.instance
+                .isNotificationListenerEnabled();
+            final needNotif =
+                granted['android.permission.READ_CALL_LOG'] != true &&
+                !nlEnabled;
             if ((needApp || needNotif) && mounted) {
               // READ_CALL_LOG / SEND_SMS can be hard-restricted (Android 11+),
               // and the notification-access fallback only matters when the call
@@ -2367,7 +2929,9 @@ AndroidBridge.instance.isNotificationListenerEnabled();
               final action = await showDialog<String>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: const Text('Permissions required' /* TODO(i18n): extract string */),
+                  title: const Text(
+                    'Permissions required' /* TODO(i18n): extract string */,
+                  ),
                   content: const Text(
                     'Call Monitor needs " /* TODO(i18n): extract string */Phone & call logs" and "SMS" for full '
                     'missed-call detection. On Android 11+ these are restricted. '
@@ -2377,26 +2941,31 @@ AndroidBridge.instance.isNotificationListenerEnabled();
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, 'later'),
-                      child: const Text('Later' /* TODO(i18n): extract string */),
+                      child: const Text(
+                        'Later' /* TODO(i18n): extract string */,
+                      ),
                     ),
                     if (needNotif)
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, 'notif'),
-                        child: const Text('Notification Access' /* TODO(i18n): extract string */),
+                        child: const Text(
+                          'Notification Access' /* TODO(i18n): extract string */,
+                        ),
                       ),
                     if (needApp)
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, 'app'),
-                        child: const Text('App Settings' /* TODO(i18n): extract string */),
+                        child: const Text(
+                          'App Settings' /* TODO(i18n): extract string */,
+                        ),
                       ),
                   ],
                 ),
               );
-              if (action == 'app') await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openAppSettings();
+              if (action == 'app')
+                await AndroidBridge.instance.openAppSettings();
               if (action == 'notif') {
-                await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openNotificationListenerSettings();
+                await AndroidBridge.instance.openNotificationListenerSettings();
               }
             }
           }
@@ -2410,11 +2979,14 @@ AndroidBridge.instance.openNotificationListenerSettings();
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 4),
-              Text('Message Style' /* TODO(i18n): extract string */,
-                  style: GoogleFonts.outfit(
-                      color: tokens.textSoft,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600)),
+              Text(
+                'Message Style' /* TODO(i18n): extract string */,
+                style: GoogleFonts.outfit(
+                  color: tokens.textSoft,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 8,
@@ -2434,11 +3006,14 @@ AndroidBridge.instance.openNotificationListenerSettings();
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 8),
-              Text('Send Delay' /* TODO(i18n): extract string */,
-                  style: GoogleFonts.outfit(
-                      color: tokens.textSoft,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600)),
+              Text(
+                'Send Delay' /* TODO(i18n): extract string */,
+                style: GoogleFonts.outfit(
+                  color: tokens.textSoft,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 8,
@@ -2476,7 +3051,12 @@ AndroidBridge.instance.openNotificationListenerSettings();
     ]);
   }
 
-  Widget _styleChip(CallMonitorService cm, String id, String label, Color accent) {
+  Widget _styleChip(
+    CallMonitorService cm,
+    String id,
+    String label,
+    Color accent,
+  ) {
     final selected = cm.style == id;
     return GestureDetector(
       onTap: () => cm.setStyle(id).then((_) => updateState(() {})),
@@ -2485,18 +3065,30 @@ AndroidBridge.instance.openNotificationListenerSettings();
         decoration: BoxDecoration(
           color: selected ? accent.withValues(alpha: 0.15) : null,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: selected ? accent.withValues(alpha: 0.4) : accent.withValues(alpha: 0.15)),
+          border: Border.all(
+            color: selected
+                ? accent.withValues(alpha: 0.4)
+                : accent.withValues(alpha: 0.15),
+          ),
         ),
-        child: Text(label,
-            style: GoogleFonts.outfit(
-                color: selected ? accent : null,
-                fontSize: 12,
-                fontWeight: FontWeight.w600)),
+        child: Text(
+          label,
+          style: GoogleFonts.outfit(
+            color: selected ? accent : null,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
     );
   }
 
-  Widget _delayChip(CallMonitorService cm, int sec, String label, Color accent) {
+  Widget _delayChip(
+    CallMonitorService cm,
+    int sec,
+    String label,
+    Color accent,
+  ) {
     final selected = cm.delaySec == sec;
     return GestureDetector(
       onTap: () => cm.setDelaySec(sec).then((_) => updateState(() {})),
@@ -2505,13 +3097,20 @@ AndroidBridge.instance.openNotificationListenerSettings();
         decoration: BoxDecoration(
           color: selected ? accent.withValues(alpha: 0.15) : null,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: selected ? accent.withValues(alpha: 0.4) : accent.withValues(alpha: 0.15)),
+          border: Border.all(
+            color: selected
+                ? accent.withValues(alpha: 0.4)
+                : accent.withValues(alpha: 0.15),
+          ),
         ),
-        child: Text(label,
-            style: GoogleFonts.outfit(
-                color: selected ? accent : null,
-                fontSize: 12,
-                fontWeight: FontWeight.w600)),
+        child: Text(
+          label,
+          style: GoogleFonts.outfit(
+            color: selected ? accent : null,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
     );
   }
@@ -2522,6 +3121,7 @@ AndroidBridge.instance.openNotificationListenerSettings();
   Widget _buildCallMonitorTestPanel(CallMonitorService cm) {
     return _CallMonitorTestPanel(cm: cm);
   }
+
   Widget _buildAboutRow({
     required IconData icon,
     required String label,
@@ -2542,22 +3142,30 @@ AndroidBridge.instance.openNotificationListenerSettings();
           ),
           const SizedBox(width: 14),
           Expanded(
-            child: Text(label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.7),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500)),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.7),
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ),
           const SizedBox(width: 8),
           Flexible(
-            child: Text(value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-                style: GoogleFonts.outfit(
-                    color: color, fontSize: 12, fontWeight: FontWeight.w700)),
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: GoogleFonts.outfit(
+                color: color,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ],
       ),
@@ -2568,22 +3176,29 @@ AndroidBridge.instance.openNotificationListenerSettings();
     try {
       await _assistantModeService.showListeningNotification(
         status: '💕 ${WaifuProfiles.current.name}',
-        transcript: 'I am always watching over you, ${WaifuProfiles.current.name}~ 💕',
+        transcript:
+            'I am always watching over you, ${WaifuProfiles.current.name}~ 💕',
         pulse: true,
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-              content: Text('✅ Test notification sent!' /* TODO(i18n): extract string */),
-              duration: Duration(seconds: 2)),
+            content: Text(
+              '✅ Test notification sent!' /* TODO(i18n): extract string */,
+            ),
+            duration: Duration(seconds: 2),
+          ),
         );
       }
     } catch (e, st) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Notification error: $e' /* TODO(i18n): extract string */),
-              duration: const Duration(seconds: 3)),
+            content: Text(
+              'Notification error: $e' /* TODO(i18n): extract string */,
+            ),
+            duration: const Duration(seconds: 3),
+          ),
         );
       }
     }
@@ -2603,8 +3218,9 @@ AndroidBridge.instance.openNotificationListenerSettings();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content:
-              Text('✅ Optimization complete: cache cleaned + scheduler healed' /* TODO(i18n): extract string */),
+          content: Text(
+            '✅ Optimization complete: cache cleaned + scheduler healed' /* TODO(i18n): extract string */,
+          ),
           duration: Duration(seconds: 3),
         ),
       );
@@ -2612,7 +3228,9 @@ AndroidBridge.instance.openNotificationListenerSettings();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Optimization failed: $e' /* TODO(i18n): extract string */),
+          content: Text(
+            'Optimization failed: $e' /* TODO(i18n): extract string */,
+          ),
           duration: const Duration(seconds: 3),
         ),
       );
@@ -2677,8 +3295,11 @@ AndroidBridge.instance.openNotificationListenerSettings();
                       ],
                     ),
                   ),
-                  Icon(Icons.chevron_right_rounded,
-                      color: Colors.white.withValues(alpha: 0.24), size: 20),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: Colors.white.withValues(alpha: 0.24),
+                    size: 20,
+                  ),
                 ],
               ),
             ),
@@ -2697,75 +3318,90 @@ AndroidBridge.instance.openNotificationListenerSettings();
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 6, right: 8, bottom: 7, top: 2),
-            child: Row(
-              children: [
-                Container(
-                  width: 3,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [theme.colorScheme.primary, LauncherColors.accentSoft]),
-                    borderRadius: BorderRadius.circular(2),
+            Padding(
+              padding: const EdgeInsets.only(
+                left: 6,
+                right: 8,
+                bottom: 7,
+                top: 2,
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 3,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          theme.colorScheme.primary,
+                          LauncherColors.accentSoft,
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(title,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
-                          color: tokens.textSoft.withValues(alpha: 0.95),
-                          fontSize: 10.5,
-                          letterSpacing: 1.3,
-                          fontWeight: FontWeight.w800)),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            decoration: BoxDecoration(
-              gradient: tokens.glassGradient,
-              color: tokens.panel.withValues(alpha: 0.96),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: tokens.outlineStrong.withValues(alpha: 0.9)),
-              boxShadow: [
-                BoxShadow(
-                  color: tokens.shadowColor.withValues(alpha: 0.9),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
-                  spreadRadius: -14,
-                ),
-                BoxShadow(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.05),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                  spreadRadius: -10,
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 5),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (int i = 0; i < children.length; i++) ...[
-                    if (i > 0)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Divider(
-                          height: 1,
-                          color: tokens.outline.withValues(alpha: 0.3),
-                        ),
+                        color: tokens.textSoft.withValues(alpha: 0.95),
+                        fontSize: 10.5,
+                        letterSpacing: 1.3,
+                        fontWeight: FontWeight.w800,
                       ),
-                    children[i],
-                  ],
+                    ),
+                  ),
                 ],
               ),
             ),
-          ),
-        ],
+            Container(
+              decoration: BoxDecoration(
+                gradient: tokens.glassGradient,
+                color: tokens.panel.withValues(alpha: 0.96),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: tokens.outlineStrong.withValues(alpha: 0.9),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: tokens.shadowColor.withValues(alpha: 0.9),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
+                    spreadRadius: -14,
+                  ),
+                  BoxShadow(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.05),
+                    blurRadius: 16,
+                    offset: const Offset(0, 4),
+                    spreadRadius: -10,
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (int i = 0; i < children.length; i++) ...[
+                      if (i > 0)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Divider(
+                            height: 1,
+                            color: tokens.outline.withValues(alpha: 0.3),
+                          ),
+                        ),
+                      children[i],
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -2784,7 +3420,8 @@ AndroidBridge.instance.openNotificationListenerSettings();
           children: [
             Positioned.fill(
               child: Image.asset(
-                WaifuProfiles.current.outfit, cacheWidth: 300,
+                WaifuProfiles.current.outfit,
+                cacheWidth: 300,
                 fit: BoxFit.cover,
                 alignment: Alignment.center,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -2826,8 +3463,10 @@ AndroidBridge.instance.openNotificationListenerSettings();
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.primary.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(999),
@@ -2892,7 +3531,14 @@ AndroidBridge.instance.openNotificationListenerSettings();
                         return Wrap(
                           spacing: 10,
                           runSpacing: 10,
-                          children: metrics.map((w) => SizedBox(width: (constraints.maxWidth - 10) / 2, child: w)).toList(),
+                          children: metrics
+                              .map(
+                                (w) => SizedBox(
+                                  width: (constraints.maxWidth - 10) / 2,
+                                  child: w,
+                                ),
+                              )
+                              .toList(),
                         );
                       }
                       return Row(
@@ -2921,40 +3567,40 @@ AndroidBridge.instance.openNotificationListenerSettings();
     required Color accent,
   }) {
     return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.28),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: accent.withValues(alpha: 0.18)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: accent, size: 15),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-              ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.28),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: accent.withValues(alpha: 0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: accent, size: 15),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
             ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.7),
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-              ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.7),
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _backgroundTelemetryCard() {
@@ -2969,8 +3615,8 @@ AndroidBridge.instance.openNotificationListenerSettings();
     final healthColor = health >= 80
         ? Colors.lightGreenAccent
         : health >= 50
-            ? Colors.amberAccent
-            : Colors.redAccent;
+        ? Colors.amberAccent
+        : Colors.redAccent;
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 10),
       padding: const EdgeInsets.all(12),
@@ -2985,8 +3631,11 @@ AndroidBridge.instance.openNotificationListenerSettings();
         children: [
           Row(
             children: [
-              const Icon(Icons.monitor_heart_outlined,
-                  size: 16, color: Colors.tealAccent),
+              const Icon(
+                Icons.monitor_heart_outlined,
+                size: 16,
+                color: Colors.tealAccent,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -3042,8 +3691,10 @@ AndroidBridge.instance.openNotificationListenerSettings();
           if (_sp.backgroundHealCount > 0)
             Text(
               'Self-heals: ${_sp.backgroundHealCount} (last: $lastHeal)' /* TODO(i18n): extract string */,
-              style:
-                  GoogleFonts.outfit(color: Colors.orangeAccent, fontSize: 11),
+              style: GoogleFonts.outfit(
+                color: Colors.orangeAccent,
+                fontSize: 11,
+              ),
             ),
           if (msg.isNotEmpty)
             Text(
@@ -3087,8 +3738,11 @@ AndroidBridge.instance.openNotificationListenerSettings();
         children: [
           Row(
             children: [
-              Icon(Icons.checkroom_outlined,
-                  color: Colors.white.withValues(alpha: 0.7), size: 18),
+              Icon(
+                Icons.checkroom_outlined,
+                color: Colors.white.withValues(alpha: 0.7),
+                size: 18,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Outfit Changer' /* TODO(i18n): extract string */,
@@ -3101,11 +3755,16 @@ AndroidBridge.instance.openNotificationListenerSettings();
               const Spacer(),
               if (_chatImageFromSystem)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.orangeAccent.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: Colors.orangeAccent.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Text(
                     'Custom Active' /* TODO(i18n): extract string */,
@@ -3134,7 +3793,10 @@ AndroidBridge.instance.openNotificationListenerSettings();
             height: 88,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: defaultOutfits.length + customOutfits.length + 1, // +1 for Add tile
+              itemCount:
+                  defaultOutfits.length +
+                  customOutfits.length +
+                  1, // +1 for Add tile
               separatorBuilder: (_, _) => const SizedBox(width: 10),
               itemBuilder: (context, index) {
                 // Add new outfit tile at the end
@@ -3147,15 +3809,35 @@ AndroidBridge.instance.openNotificationListenerSettings();
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
                         color: Colors.white.withValues(alpha: 0.06),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.10), style: BorderStyle.solid),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.10),
+                          style: BorderStyle.solid,
+                        ),
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.add_photo_alternate_rounded, color: Colors.white.withValues(alpha: 0.7), size: 22),
+                          Icon(
+                            Icons.add_photo_alternate_rounded,
+                            color: Colors.white.withValues(alpha: 0.7),
+                            size: 22,
+                          ),
                           const SizedBox(height: 4),
-                          Text('Add' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.6), fontSize: 10, fontWeight: FontWeight.w600)),
-                          Text('System' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 9)),
+                          Text(
+                            'Add' /* TODO(i18n): extract string */,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.6),
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            'System' /* TODO(i18n): extract string */,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.38),
+                              fontSize: 9,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -3165,7 +3847,8 @@ AndroidBridge.instance.openNotificationListenerSettings();
                 if (index >= defaultOutfits.length) {
                   final customIndex = index - defaultOutfits.length;
                   final path = customOutfits[customIndex];
-                  final isSelected = _chatImageFromSystem && _sp.customChatImagePath == path;
+                  final isSelected =
+                      _chatImageFromSystem && _sp.customChatImagePath == path;
                   final file = File(path);
                   return GestureDetector(
                     onTap: () async {
@@ -3181,11 +3864,15 @@ AndroidBridge.instance.openNotificationListenerSettings();
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: isSelected ? Colors.orangeAccent : Colors.white.withValues(alpha: 0.10),
+                              color: isSelected
+                                  ? Colors.orangeAccent
+                                  : Colors.white.withValues(alpha: 0.10),
                               width: isSelected ? 2.2 : 1,
                             ),
                             image: DecorationImage(
-                              image: file.existsSync() ? FileImage(file) as ImageProvider : AssetImage(WaifuProfiles.current.avatar),
+                              image: file.existsSync()
+                                  ? FileImage(file) as ImageProvider
+                                  : AssetImage(WaifuProfiles.current.avatar),
                               fit: BoxFit.cover,
                             ),
                           ),
@@ -3195,9 +3882,23 @@ AndroidBridge.instance.openNotificationListenerSettings();
                           top: 4,
                           left: 4,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(6)),
-                            child: Text('FILE' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white, fontSize: 7, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.55),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              'FILE' /* TODO(i18n): extract string */,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontSize: 7,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
                           ),
                         ),
                         if (isSelected)
@@ -3206,8 +3907,15 @@ AndroidBridge.instance.openNotificationListenerSettings();
                             right: 4,
                             child: Container(
                               padding: const EdgeInsets.all(2),
-                              decoration: const BoxDecoration(color: Colors.orangeAccent, shape: BoxShape.circle),
-                              child: const Icon(Icons.check_rounded, color: Colors.white, size: 10),
+                              decoration: const BoxDecoration(
+                                color: Colors.orangeAccent,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.check_rounded,
+                                color: Colors.white,
+                                size: 10,
+                              ),
                             ),
                           ),
                         Positioned(
@@ -3217,8 +3925,15 @@ AndroidBridge.instance.openNotificationListenerSettings();
                             onTap: () => _showCustomOutfitOptions(path),
                             child: Container(
                               padding: const EdgeInsets.all(3),
-                              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), shape: BoxShape.circle),
-                              child: const Icon(Icons.more_horiz_rounded, color: Colors.white, size: 10),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.55),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.more_horiz_rounded,
+                                color: Colors.white,
+                                size: 10,
+                              ),
                             ),
                           ),
                         ),
@@ -3228,7 +3943,8 @@ AndroidBridge.instance.openNotificationListenerSettings();
                 }
                 // Default asset outfit
                 final outfit = defaultOutfits[index];
-                final isSelected = !_chatImageFromSystem && _selectedOutfit == outfit;
+                final isSelected =
+                    !_chatImageFromSystem && _selectedOutfit == outfit;
                 return GestureDetector(
                   onTap: () {
                     if (_chatImageFromSystem) {
@@ -3242,7 +3958,9 @@ AndroidBridge.instance.openNotificationListenerSettings();
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isSelected ? Colors.redAccent : Colors.transparent,
+                        color: isSelected
+                            ? Colors.redAccent
+                            : Colors.transparent,
                         width: 2,
                       ),
                       image: DecorationImage(
@@ -3256,8 +3974,15 @@ AndroidBridge.instance.openNotificationListenerSettings();
                             child: Container(
                               margin: const EdgeInsets.all(4),
                               padding: const EdgeInsets.all(2),
-                              decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
-                              child: const Icon(Icons.check_rounded, color: Colors.white, size: 10),
+                              decoration: const BoxDecoration(
+                                color: Colors.redAccent,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.check_rounded,
+                                color: Colors.white,
+                                size: 10,
+                              ),
                             ),
                           )
                         : null,
@@ -3273,7 +3998,10 @@ AndroidBridge.instance.openNotificationListenerSettings();
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 'Long-press a FILE outfit to remove it. ${customOutfits.length} custom outfit(s) saved on device.' /* TODO(i18n): extract string */,
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10),
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.30),
+                  fontSize: 10,
+                ),
               ),
             ),
           Wrap(
@@ -3295,7 +4023,9 @@ AndroidBridge.instance.openNotificationListenerSettings();
                 icon: Icons.add_photo_alternate_outlined,
                 onTap: () => _pickImageFromGallery(forChatImage: false),
               ),
-              if (_chatImageFromSystem || _appIconFromCustom || customOutfits.isNotEmpty)
+              if (_chatImageFromSystem ||
+                  _appIconFromCustom ||
+                  customOutfits.isNotEmpty)
                 _imageActionBtn(
                   label: 'Reset',
                   icon: Icons.layers_clear_outlined,
@@ -3307,11 +4037,41 @@ AndroidBridge.instance.openNotificationListenerSettings();
                         context: context,
                         builder: (ctx) => AlertDialog(
                           backgroundColor: const Color(0xFF1A0A2E),
-                          title: Text('Clear custom outfits?' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
-                          content: Text('Remove all ${customOutfits.length} saved FILE outfits from this chooser? (files stay on device)' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+                          title: Text(
+                            'Clear custom outfits?' /* TODO(i18n): extract string */,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
+                          ),
+                          content: Text(
+                            'Remove all ${customOutfits.length} saved FILE outfits from this chooser? (files stay on device)' /* TODO(i18n): extract string */,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              fontSize: 12,
+                            ),
+                          ),
                           actions: [
-                            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Keep' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.6)))),
-                            FilledButton(onPressed: () => Navigator.pop(ctx, true), style: FilledButton.styleFrom(backgroundColor: Colors.redAccent), child: Text('Clear All' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white))),
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              child: Text(
+                                'Keep' /* TODO(i18n): extract string */,
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.6),
+                                ),
+                              ),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.pop(ctx, true),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: Colors.redAccent,
+                              ),
+                              child: Text(
+                                'Clear All' /* TODO(i18n): extract string */,
+                                style: GoogleFonts.outfit(color: Colors.white),
+                              ),
+                            ),
                           ],
                         ),
                       );
@@ -3349,40 +4109,112 @@ AndroidBridge.instance.openNotificationListenerSettings();
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(width: 36, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(2))),
+            Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
             const SizedBox(height: 14),
-            Text('Add Outfit from System' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
+            Text(
+              'Add Outfit from System' /* TODO(i18n): extract string */,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 6),
-            Text('Choose an image from your phone storage. It will appear as a FILE outfit you can tap anytime.' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.45), fontSize: 11), textAlign: TextAlign.center),
+            Text(
+              'Choose an image from your phone storage. It will appear as a FILE outfit you can tap anytime.' /* TODO(i18n): extract string */,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.45),
+                fontSize: 11,
+              ),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 14),
             Row(
               children: [
-                Expanded(child: _sheetActionBtn(icon: Icons.photo_library_rounded, label: 'Gallery', subtitle: 'Photos app', color: tokens.glowColor, onTap: () { Navigator.pop(ctx); _pickImageFromGallery(forChatImage: true); })),
+                Expanded(
+                  child: _sheetActionBtn(
+                    icon: Icons.photo_library_rounded,
+                    label: 'Gallery',
+                    subtitle: 'Photos app',
+                    color: tokens.glowColor,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _pickImageFromGallery(forChatImage: true);
+                    },
+                  ),
+                ),
                 const SizedBox(width: 12),
-                Expanded(child: _sheetActionBtn(icon: Icons.folder_open_rounded, label: 'Files', subtitle: 'Any folder', color: Colors.orangeAccent, onTap: () { Navigator.pop(ctx); _pickImageFromFiles(forChatImage: true); })),
+                Expanded(
+                  child: _sheetActionBtn(
+                    icon: Icons.folder_open_rounded,
+                    label: 'Files',
+                    subtitle: 'Any folder',
+                    color: Colors.orangeAccent,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _pickImageFromFiles(forChatImage: true);
+                    },
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 10),
-            Text('Tip: Use Files to pick from Downloads, Telegram, WhatsApp, etc.' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
+            Text(
+              'Tip: Use Files to pick from Downloads, Telegram, WhatsApp, etc.' /* TODO(i18n): extract string */,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.30),
+                fontSize: 10,
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _sheetActionBtn({required IconData icon, required String label, required String subtitle, required Color color, required VoidCallback onTap}) {
+  Widget _sheetActionBtn({
+    required IconData icon,
+    required String label,
+    required String subtitle,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(14), border: Border.all(color: color.withValues(alpha: 0.22))),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: color.withValues(alpha: 0.22)),
+        ),
         child: Column(
           children: [
             Icon(icon, color: color, size: 22),
             const SizedBox(height: 6),
-            Text(label, style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-            Text(subtitle, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.45), fontSize: 10)),
+            Text(
+              label,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Text(
+              subtitle,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.45),
+                fontSize: 10,
+              ),
+            ),
           ],
         ),
       ),
@@ -3396,11 +4228,22 @@ AndroidBridge.instance.openNotificationListenerSettings();
       builder: (ctx) => Container(
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: const Color(0xFF1A0A2E), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withValues(alpha: 0.08))),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1A0A2E),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(width: 36, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(2))),
+            Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -3410,10 +4253,14 @@ AndroidBridge.instance.openNotificationListenerSettings();
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     image: DecorationImage(
-                      image: File(path).existsSync() ? FileImage(File(path)) as ImageProvider : AssetImage(WaifuProfiles.current.avatar),
+                      image: File(path).existsSync()
+                          ? FileImage(File(path)) as ImageProvider
+                          : AssetImage(WaifuProfiles.current.avatar),
                       fit: BoxFit.cover,
                     ),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.10),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -3421,10 +4268,34 @@ AndroidBridge.instance.openNotificationListenerSettings();
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(path.split('/').last, style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
-                      Text(path, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.35), fontSize: 10), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(
+                        path.split('/').last,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        path,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.35),
+                          fontSize: 10,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       const SizedBox(height: 4),
-                      Text('FILE outfit • Tap Use to apply' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.orangeAccent, fontSize: 10, fontWeight: FontWeight.w600)),
+                      Text(
+                        'FILE outfit • Tap Use to apply' /* TODO(i18n): extract string */,
+                        style: GoogleFonts.outfit(
+                          color: Colors.orangeAccent,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -3433,9 +4304,52 @@ AndroidBridge.instance.openNotificationListenerSettings();
             const SizedBox(height: 14),
             Row(
               children: [
-                Expanded(child: OutlinedButton.icon(onPressed: () { Navigator.pop(ctx); _sp.removeCustomOutfit(path).then((_) => updateState(() {})); }, icon: const Icon(Icons.delete_outline_rounded, size: 16, color: Colors.redAccent), label: Text('Remove' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.redAccent, fontSize: 12)), style: OutlinedButton.styleFrom(side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.3))))),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _sp
+                          .removeCustomOutfit(path)
+                          .then((_) => updateState(() {}));
+                    },
+                    icon: const Icon(
+                      Icons.delete_outline_rounded,
+                      size: 16,
+                      color: Colors.redAccent,
+                    ),
+                    label: Text(
+                      'Remove' /* TODO(i18n): extract string */,
+                      style: GoogleFonts.outfit(
+                        color: Colors.redAccent,
+                        fontSize: 12,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(
+                        color: Colors.redAccent.withValues(alpha: 0.3),
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(width: 12),
-                Expanded(child: FilledButton.icon(onPressed: () { Navigator.pop(ctx); _sp.selectCustomOutfit(path).then((_) => updateState(() {})); }, icon: const Icon(Icons.check_rounded, size: 16), label: Text('Use' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(fontSize: 12)), style: FilledButton.styleFrom(backgroundColor: Colors.orangeAccent))),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _sp
+                          .selectCustomOutfit(path)
+                          .then((_) => updateState(() {}));
+                    },
+                    icon: const Icon(Icons.check_rounded, size: 16),
+                    label: Text(
+                      'Use' /* TODO(i18n): extract string */,
+                      style: GoogleFonts.outfit(fontSize: 12),
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.orangeAccent,
+                    ),
+                  ),
+                ),
               ],
             ),
           ],
@@ -3493,49 +4407,64 @@ AndroidBridge.instance.openNotificationListenerSettings();
             color: Colors.deepPurpleAccent.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-                color: Colors.deepPurpleAccent.withValues(alpha: 0.25)),
+              color: Colors.deepPurpleAccent.withValues(alpha: 0.25),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [
-                const Icon(Icons.rule_rounded,
-                    color: Colors.deepPurpleAccent, size: 18),
-                const SizedBox(width: 10),
-                Expanded(
-                    child: Text('Custom Rules' /* TODO(i18n): extract string */,
-                        style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700))),
-                TextButton(
-                  onPressed: () => _showEditDialog(
-                    title: 'Custom Rules',
-                    hint: 'e.g. Always reply in Hindi. Never use emojis.',
-                    initial: _customRules,
-                    maxLines: 5,
-                    onSave: (val) async {
-                      await FirestoreService().saveCustomRules(val);
-                      updateState(() => _customRules = val);
-                    },
+              Row(
+                children: [
+                  const Icon(
+                    Icons.rule_rounded,
+                    color: Colors.deepPurpleAccent,
+                    size: 18,
                   ),
-                  child: Text('Edit' /* TODO(i18n): extract string */,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Custom Rules' /* TODO(i18n): extract string */,
                       style: GoogleFonts.outfit(
-                          color: Colors.deepPurpleAccent,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12)),
-                ),
-              ]),
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _showEditDialog(
+                      title: 'Custom Rules',
+                      hint: 'e.g. Always reply in Hindi. Never use emojis.',
+                      initial: _customRules,
+                      maxLines: 5,
+                      onSave: (val) async {
+                        await FirestoreService().saveCustomRules(val);
+                        updateState(() => _customRules = val);
+                      },
+                    ),
+                    child: Text(
+                      'Edit' /* TODO(i18n): extract string */,
+                      style: GoogleFonts.outfit(
+                        color: Colors.deepPurpleAccent,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 6),
               Text(
                 _customRules.trim().isEmpty
                     ? 'No custom rules. Tap Edit to add rules applied to every message.'
                     : _customRules.trim(),
                 style: GoogleFonts.outfit(
-                    color:
-                        _customRules.isEmpty ? Colors.white.withValues(alpha: 0.38) : Colors.white.withValues(alpha: 0.7),
-                    fontSize: 11,
-                    height: 1.4),
+                  color: _customRules.isEmpty
+                      ? Colors.white.withValues(alpha: 0.38)
+                      : Colors.white.withValues(alpha: 0.7),
+                  fontSize: 11,
+                  height: 1.4,
+                ),
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -3553,54 +4482,70 @@ AndroidBridge.instance.openNotificationListenerSettings();
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [
-                Icon(Icons.auto_awesome_rounded,
-                    color: tokens.glowColor, size: 18),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Full Prompt Override' /* TODO(i18n): extract string */,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700)),
-                      Text('Replaces the entire waifu system prompt' /* TODO(i18n): extract string */,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
-                    ],
+              Row(
+                children: [
+                  Icon(
+                    Icons.auto_awesome_rounded,
+                    color: tokens.glowColor,
+                    size: 18,
                   ),
-                ),
-                TextButton(
-                  onPressed: () => _showEditDialog(
-                    title: 'Waifu Prompt Override',
-                    hint:
-                        'Write your own full system prompt. Leave empty for default ${WaifuProfiles.current.name}.',
-                    initial: _waifuPromptOverride,
-                    maxLines: 10,
-                    onSave: (val) async {
-                      await FirestoreService().saveWaifuPromptOverride(val);
-                      updateState(() => _waifuPromptOverride = val);
-                    },
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Full Prompt Override' /* TODO(i18n): extract string */,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          'Replaces the entire waifu system prompt' /* TODO(i18n): extract string */,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.38),
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Text('Edit' /* TODO(i18n): extract string */,
+                  TextButton(
+                    onPressed: () => _showEditDialog(
+                      title: 'Waifu Prompt Override',
+                      hint:
+                          'Write your own full system prompt. Leave empty for default ${WaifuProfiles.current.name}.',
+                      initial: _waifuPromptOverride,
+                      maxLines: 10,
+                      onSave: (val) async {
+                        await FirestoreService().saveWaifuPromptOverride(val);
+                        updateState(() => _waifuPromptOverride = val);
+                      },
+                    ),
+                    child: Text(
+                      'Edit' /* TODO(i18n): extract string */,
                       style: GoogleFonts.outfit(
-                          color: tokens.glowColor,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12)),
-                ),
-              ]),
+                        color: tokens.glowColor,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 6),
               Text(
                 _waifuPromptOverride.trim().isEmpty
                     ? 'Using default ${WaifuProfiles.current.name} persona. Tap Edit to fully customize.'
                     : '✅ Custom prompt active: "${_waifuPromptOverride.trim().substring(0, _waifuPromptOverride.trim().length.clamp(0, 60))}..."',
                 style: GoogleFonts.outfit(
-                    color: _waifuPromptOverride.isEmpty
-                        ? Colors.white.withValues(alpha: 0.38)
-                        : Colors.greenAccent,
-                    fontSize: 11),
+                  color: _waifuPromptOverride.isEmpty
+                      ? Colors.white.withValues(alpha: 0.38)
+                      : Colors.greenAccent,
+                  fontSize: 11,
+                ),
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -3611,16 +4556,19 @@ AndroidBridge.instance.openNotificationListenerSettings();
                     await FirestoreService().saveWaifuPromptOverride('');
                     updateState(() => _waifuPromptOverride = '');
                   },
-                  child: Text('Clear & Use Default' /* TODO(i18n): extract string */,
-                      style: GoogleFonts.outfit(
-                          color: Colors.redAccent,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600)),
+                  child: Text(
+                    'Clear & Use Default' /* TODO(i18n): extract string */,
+                    style: GoogleFonts.outfit(
+                      color: Colors.redAccent,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
-              ],
-            ),
+            ],
           ),
+        ),
         const SizedBox(height: 12),
 
         // ── Custom Background Images ──────────────────────────────────────
@@ -3634,26 +4582,38 @@ AndroidBridge.instance.openNotificationListenerSettings();
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [
-                const Icon(Icons.wallpaper_rounded,
-                    color: Colors.tealAccent, size: 18),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Custom Backgrounds' /* TODO(i18n): extract string */,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700)),
-                      Text('Add your own images for WaifuBackground' /* TODO(i18n): extract string */,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
-                    ],
+              Row(
+                children: [
+                  const Icon(
+                    Icons.wallpaper_rounded,
+                    color: Colors.tealAccent,
+                    size: 18,
                   ),
-                ),
-              ]),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Custom Backgrounds' /* TODO(i18n): extract string */,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          'Add your own images for WaifuBackground' /* TODO(i18n): extract string */,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.38),
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 12),
               // Custom background assets list
               ..._buildCustomBackgroundAssetsList(),
@@ -3675,8 +4635,13 @@ AndroidBridge.instance.openNotificationListenerSettings();
       return [
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
-          child: Text('No custom backgrounds yet. Add paths to your own images.' /* TODO(i18n): extract string */,
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
+          child: Text(
+            'No custom backgrounds yet. Add paths to your own images.' /* TODO(i18n): extract string */,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.38),
+              fontSize: 11,
+            ),
+          ),
         ),
       ];
     }
@@ -3685,14 +4650,30 @@ AndroidBridge.instance.openNotificationListenerSettings();
       Container(
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
         decoration: BoxDecoration(
-          color: _sp.useCustomBackgrounds ? Colors.tealAccent.withValues(alpha: 0.06) : Colors.transparent,
+          color: _sp.useCustomBackgrounds
+              ? Colors.tealAccent.withValues(alpha: 0.06)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: _sp.useCustomBackgrounds ? Colors.tealAccent.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.06)),
+          border: Border.all(
+            color: _sp.useCustomBackgrounds
+                ? Colors.tealAccent.withValues(alpha: 0.12)
+                : Colors.white.withValues(alpha: 0.06),
+          ),
         ),
         child: Row(
           children: [
-            Text('Use Custom' /* TODO(i18n): extract string */,
-                style: TextStyle(color: _sp.useCustomBackgrounds ? Colors.white : Colors.white.withValues(alpha: 0.6), fontSize: 12, fontWeight: _sp.useCustomBackgrounds ? FontWeight.w600 : FontWeight.w400)),
+            Text(
+              'Use Custom' /* TODO(i18n): extract string */,
+              style: TextStyle(
+                color: _sp.useCustomBackgrounds
+                    ? Colors.white
+                    : Colors.white.withValues(alpha: 0.6),
+                fontSize: 12,
+                fontWeight: _sp.useCustomBackgrounds
+                    ? FontWeight.w600
+                    : FontWeight.w400,
+              ),
+            ),
             const Spacer(),
             SizedBox(
               width: 48,
@@ -3722,13 +4703,20 @@ AndroidBridge.instance.openNotificationListenerSettings();
           child: Row(
             children: [
               Expanded(
-                child: Text(asset.split('/').last,
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.7), fontSize: 11)),
+                child: Text(
+                  asset.split('/').last,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 11,
+                  ),
+                ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline, size: 16,
-                    color: Colors.redAccent),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  size: 16,
+                  color: Colors.redAccent,
+                ),
                 onPressed: () {
                   _sp.removeCustomBackgroundAsset(i);
                   updateState(() {});
@@ -3755,26 +4743,38 @@ AndroidBridge.instance.openNotificationListenerSettings();
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            const Icon(Icons.thunderstorm_rounded,
-                color: LauncherColors.cyan, size: 18),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Weather Settings' /* TODO(i18n): extract string */,
-                      style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700)),
-                  Text('Powered by wttr.in (free, no key needed) & OpenWeatherMap' /* TODO(i18n): extract string */,
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
-                ],
+          Row(
+            children: [
+              const Icon(
+                Icons.thunderstorm_rounded,
+                color: LauncherColors.cyan,
+                size: 18,
               ),
-            ),
-          ]),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Weather Settings' /* TODO(i18n): extract string */,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      'Powered by wttr.in (free, no key needed) & OpenWeatherMap' /* TODO(i18n): extract string */,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 14),
 
           // GPS Toggle
@@ -3793,9 +4793,13 @@ AndroidBridge.instance.openNotificationListenerSettings();
           if (!_sp.weatherUseGps) ...[
             const SizedBox(height: 10),
             // City input
-            Text('Default City' /* TODO(i18n): extract string */,
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+            Text(
+              'Default City' /* TODO(i18n): extract string */,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+                fontSize: 11,
+              ),
+            ),
             const SizedBox(height: 6),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -3807,8 +4811,7 @@ AndroidBridge.instance.openNotificationListenerSettings();
               child: TextFormField(
                 key: ValueKey('weather_city_${_sp.weatherCity}'),
                 initialValue: _sp.weatherCity,
-                style: GoogleFonts.outfit(
-                    color: Colors.white, fontSize: 13),
+                style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: 'e.g. Tokyo, New York, London',
                   hintStyle: TextStyle(color: tokens.textMuted),
@@ -3833,17 +4836,27 @@ AndroidBridge.instance.openNotificationListenerSettings();
           Row(
             children: [
               Expanded(
-                child: Text('Unit' /* TODO(i18n): extract string */,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+                child: Text(
+                  'Unit' /* TODO(i18n): extract string */,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 12,
+                  ),
+                ),
               ),
               const SizedBox(width: 8),
               SegmentedButton<String>(
                 segments: const [
-                  ButtonSegment(value: 'C', label: Text('°C' /* TODO(i18n): extract string */)),
-                  ButtonSegment(value: 'F', label: Text('°F' /* TODO(i18n): extract string */)),
+                  ButtonSegment(
+                    value: 'C',
+                    label: Text('°C' /* TODO(i18n): extract string */),
+                  ),
+                  ButtonSegment(
+                    value: 'F',
+                    label: Text('°F' /* TODO(i18n): extract string */),
+                  ),
                 ],
                 selected: {_sp.weatherUnit},
                 onSelectionChanged: (v) {
@@ -3860,10 +4873,14 @@ AndroidBridge.instance.openNotificationListenerSettings();
           ),
 
           const SizedBox(height: 12),
-          Text('City in settings is used when GPS is OFF. ' /* TODO(i18n): extract string */
-              'wttr.in works worldwide with no API key.',
-              style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
+          Text(
+            'City in settings is used when GPS is OFF. ' /* TODO(i18n): extract string */
+            'wttr.in works worldwide with no API key.',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.30),
+              fontSize: 10,
+            ),
+          ),
         ],
       ),
     );
@@ -3902,26 +4919,38 @@ AndroidBridge.instance.openNotificationListenerSettings();
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            const Icon(Icons.widgets_rounded,
-                color: Colors.amberAccent, size: 18),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Toggle Widgets' /* TODO(i18n): extract string */,
-                      style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700)),
-                  Text('Show/hide launcher widgets' /* TODO(i18n): extract string */,
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
-                ],
+          Row(
+            children: [
+              const Icon(
+                Icons.widgets_rounded,
+                color: Colors.amberAccent,
+                size: 18,
               ),
-            ),
-          ]),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Toggle Widgets' /* TODO(i18n): extract string */,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      'Show/hide launcher widgets' /* TODO(i18n): extract string */,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 10),
           ...allWidgets.map((w) {
             final key = w.$1;
@@ -3934,11 +4963,20 @@ AndroidBridge.instance.openNotificationListenerSettings();
                 onTap: () => _sp.toggleLauncherWidget(key),
                 borderRadius: BorderRadius.circular(10),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 10,
+                    horizontal: 10,
+                  ),
                   decoration: BoxDecoration(
-                    color: enabled ? Colors.amberAccent.withValues(alpha: 0.06) : Colors.transparent,
+                    color: enabled
+                        ? Colors.amberAccent.withValues(alpha: 0.06)
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: enabled ? Colors.amberAccent.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.06)),
+                    border: Border.all(
+                      color: enabled
+                          ? Colors.amberAccent.withValues(alpha: 0.12)
+                          : Colors.white.withValues(alpha: 0.06),
+                    ),
                   ),
                   child: Row(
                     children: [
@@ -3946,22 +4984,35 @@ AndroidBridge.instance.openNotificationListenerSettings();
                         width: 28,
                         height: 28,
                         decoration: BoxDecoration(
-                          color: enabled ? Colors.amberAccent.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.06),
+                          color: enabled
+                              ? Colors.amberAccent.withValues(alpha: 0.14)
+                              : Colors.white.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Icon(icon,
-                            color: enabled ? Colors.amberAccent : Colors.white.withValues(alpha: 0.32),
-                            size: 16),
+                        child: Icon(
+                          icon,
+                          color: enabled
+                              ? Colors.amberAccent
+                              : Colors.white.withValues(alpha: 0.32),
+                          size: 16,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                                color: enabled ? Colors.white : Colors.white.withValues(alpha: 0.45),
-                                fontSize: 12.5,
-                                fontWeight: enabled ? FontWeight.w600 : FontWeight.w400)),
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.outfit(
+                            color: enabled
+                                ? Colors.white
+                                : Colors.white.withValues(alpha: 0.45),
+                            fontSize: 12.5,
+                            fontWeight: enabled
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       SizedBox(
@@ -3973,7 +5024,8 @@ AndroidBridge.instance.openNotificationListenerSettings();
                             value: enabled,
                             onChanged: (_) => _sp.toggleLauncherWidget(key),
                             activeColor: Colors.amberAccent,
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
                           ),
                         ),
                       ),
@@ -4001,9 +5053,15 @@ AndroidBridge.instance.openNotificationListenerSettings();
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
         decoration: BoxDecoration(
-          color: value ? LauncherColors.cyan.withValues(alpha: 0.06) : Colors.transparent,
+          color: value
+              ? LauncherColors.cyan.withValues(alpha: 0.06)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: value ? LauncherColors.cyan.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.06)),
+          border: Border.all(
+            color: value
+                ? LauncherColors.cyan.withValues(alpha: 0.12)
+                : Colors.white.withValues(alpha: 0.06),
+          ),
         ),
         child: Row(
           children: [
@@ -4011,32 +5069,45 @@ AndroidBridge.instance.openNotificationListenerSettings();
               width: 28,
               height: 28,
               decoration: BoxDecoration(
-                color: value ? LauncherColors.cyan.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.06),
+                color: value
+                    ? LauncherColors.cyan.withValues(alpha: 0.14)
+                    : Colors.white.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(icon,
-                  color: value
-                      ? LauncherColors.cyan
-                      : Colors.white.withValues(alpha: 0.32),
-                  size: 16),
+              child: Icon(
+                icon,
+                color: value
+                    ? LauncherColors.cyan
+                    : Colors.white.withValues(alpha: 0.32),
+                size: 16,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
-                          color: value ? Colors.white : Colors.white.withValues(alpha: 0.7),
-                          fontSize: 12.5,
-                          fontWeight: value ? FontWeight.w600 : FontWeight.w400)),
-                  Text(subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.outfit(
+                      color: value
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.7),
+                      fontSize: 12.5,
+                      fontWeight: value ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.38),
+                      fontSize: 10,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -4071,19 +5142,30 @@ AndroidBridge.instance.openNotificationListenerSettings();
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            const Icon(Icons.backup_rounded, color: Colors.teal, size: 20),
-            const SizedBox(width: 12),
-            Expanded(
-                child: Text('Local Backup' /* TODO(i18n): extract string */,
-                    style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600))),
-          ]),
+          Row(
+            children: [
+              const Icon(Icons.backup_rounded, color: Colors.teal, size: 20),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Local Backup' /* TODO(i18n): extract string */,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 8),
-          Text('Export/import all settings as a JSON file.' /* TODO(i18n): extract string */,
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+          Text(
+            'Export/import all settings as a JSON file.' /* TODO(i18n): extract string */,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontSize: 11,
+            ),
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -4128,11 +5210,14 @@ AndroidBridge.instance.openNotificationListenerSettings();
           children: [
             Icon(icon, size: 16, color: Colors.tealAccent),
             const SizedBox(width: 6),
-            Text(label,
-                style: GoogleFonts.outfit(
-                    color: Colors.tealAccent,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              label,
+              style: GoogleFonts.outfit(
+                color: Colors.tealAccent,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
       ),
@@ -4147,8 +5232,10 @@ AndroidBridge.instance.openNotificationListenerSettings();
     } catch (e, st) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export failed: $e' /* TODO(i18n): extract string */),
-              backgroundColor: Colors.redAccent),
+          SnackBar(
+            content: Text('Export failed: $e' /* TODO(i18n): extract string */),
+            backgroundColor: Colors.redAccent,
+          ),
         );
       }
     }
@@ -4156,9 +5243,7 @@ AndroidBridge.instance.openNotificationListenerSettings();
 
   void _importBackup() async {
     try {
-      final picked = await FilePicker.pickFile(
-        type: FileType.any,
-      );
+      final picked = await FilePicker.pickFile(type: FileType.any);
       if (picked == null || picked.path == null) return;
       final file = File(picked.path!);
       if (!file.existsSync()) return;
@@ -4168,15 +5253,21 @@ AndroidBridge.instance.openNotificationListenerSettings();
       if (mounted) {
         updateState(() {});
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Settings restored successfully' /* TODO(i18n): extract string */),
-              backgroundColor: Colors.teal),
+          const SnackBar(
+            content: Text(
+              'Settings restored successfully' /* TODO(i18n): extract string */,
+            ),
+            backgroundColor: Colors.teal,
+          ),
         );
       }
     } catch (e, st) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Import failed: $e' /* TODO(i18n): extract string */),
-              backgroundColor: Colors.redAccent),
+          SnackBar(
+            content: Text('Import failed: $e' /* TODO(i18n): extract string */),
+            backgroundColor: Colors.redAccent,
+          ),
         );
       }
     }
@@ -4191,8 +5282,10 @@ AndroidBridge.instance.openNotificationListenerSettings();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Saved to ${file.path}' /* TODO(i18n): extract string */,
-                style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
+            content: Text(
+              'Saved to ${file.path}' /* TODO(i18n): extract string */,
+              style: GoogleFonts.outfit(color: Colors.white, fontSize: 12),
+            ),
             backgroundColor: Colors.teal,
             duration: const Duration(seconds: 4),
           ),
@@ -4201,13 +5294,14 @@ AndroidBridge.instance.openNotificationListenerSettings();
     } catch (e, st) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Save failed: $e' /* TODO(i18n): extract string */),
-              backgroundColor: Colors.redAccent),
+          SnackBar(
+            content: Text('Save failed: $e' /* TODO(i18n): extract string */),
+            backgroundColor: Colors.redAccent,
+          ),
         );
       }
     }
   }
-
 
   Widget _buildThemeModeToggleCard() {
     return Consumer<ThemeProvider>(
@@ -4218,16 +5312,21 @@ AndroidBridge.instance.openNotificationListenerSettings();
           decoration: BoxDecoration(
             color: LauncherColors.secondary.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.2)),
+            border: Border.all(
+              color: LauncherColors.secondary.withValues(alpha: 0.2),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('App Appearance' /* TODO(i18n): extract string */,
-                  style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700)),
+              Text(
+                'App Appearance' /* TODO(i18n): extract string */,
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -4267,9 +5366,15 @@ AndroidBridge.instance.openNotificationListenerSettings();
   }
 
   Widget _buildModeSegment(
-      ThemeProvider prov, ThemeVisualMode mode, IconData icon, String label) {
+    ThemeProvider prov,
+    ThemeVisualMode mode,
+    IconData icon,
+    String label,
+  ) {
     final isSelected = prov.visualMode == mode;
-    final color = isSelected ? LauncherColors.secondary : Colors.white.withValues(alpha: 0.38);
+    final color = isSelected
+        ? LauncherColors.secondary
+        : Colors.white.withValues(alpha: 0.38);
     return InkWell(
       onTap: () {
         HapticGate.run(HapticFeedback.selectionClick);
@@ -4279,22 +5384,28 @@ AndroidBridge.instance.openNotificationListenerSettings();
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? LauncherColors.secondary.withValues(alpha: 0.14) : Colors.transparent,
+          color: isSelected
+              ? LauncherColors.secondary.withValues(alpha: 0.14)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? LauncherColors.secondary.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.1),
+            color: isSelected
+                ? LauncherColors.secondary.withValues(alpha: 0.5)
+                : Colors.white.withValues(alpha: 0.1),
           ),
         ),
         child: Column(
           children: [
             Icon(icon, color: color, size: 20),
             const SizedBox(height: 6),
-            Text(label,
-                style: GoogleFonts.outfit(
-                  color: color,
-                  fontSize: 11,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                )),
+            Text(
+              label,
+              style: GoogleFonts.outfit(
+                color: color,
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
           ],
         ),
       ),
@@ -4307,61 +5418,81 @@ AndroidBridge.instance.openNotificationListenerSettings();
       decoration: BoxDecoration(
         color: LauncherColors.secondary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.2)),
+        border: Border.all(
+          color: LauncherColors.secondary.withValues(alpha: 0.2),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: _sp.darkModeScheduleEnabled ? LauncherColors.secondary.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(Icons.dark_mode_rounded,
-                  color: LauncherColors.secondary, size: 18),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Auto Dark Mode' /* TODO(i18n): extract string */,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
-                          color: _sp.darkModeScheduleEnabled ? Colors.white : Colors.white.withValues(alpha: 0.7),
-                          fontSize: 12.5,
-                          fontWeight: _sp.darkModeScheduleEnabled ? FontWeight.w600 : FontWeight.w400)),
-                  Text('Schedule dark theme at night' /* TODO(i18n): extract string */,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10.5)),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            SizedBox(
-              width: 48,
-              height: 28,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Switch.adaptive(
-                  value: _sp.darkModeScheduleEnabled,
-                  onChanged: (v) {
-                    _sp.darkModeScheduleEnabled = v;
-                    _sp.saveDarkModeSchedule();
-                    updateState(() {});
-                  },
-                  activeColor: LauncherColors.secondary,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: _sp.darkModeScheduleEnabled
+                      ? LauncherColors.secondary.withValues(alpha: 0.14)
+                      : Colors.white.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.dark_mode_rounded,
+                  color: LauncherColors.secondary,
+                  size: 18,
                 ),
               ),
-            ),
-          ]),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Auto Dark Mode' /* TODO(i18n): extract string */,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.outfit(
+                        color: _sp.darkModeScheduleEnabled
+                            ? Colors.white
+                            : Colors.white.withValues(alpha: 0.7),
+                        fontSize: 12.5,
+                        fontWeight: _sp.darkModeScheduleEnabled
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
+                    ),
+                    Text(
+                      'Schedule dark theme at night' /* TODO(i18n): extract string */,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 10.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 48,
+                height: 28,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Switch.adaptive(
+                    value: _sp.darkModeScheduleEnabled,
+                    onChanged: (v) {
+                      _sp.darkModeScheduleEnabled = v;
+                      _sp.saveDarkModeSchedule();
+                      updateState(() {});
+                    },
+                    activeColor: LauncherColors.secondary,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+              ),
+            ],
+          ),
           if (_sp.darkModeScheduleEnabled) ...[
             const SizedBox(height: 14),
             _scheduleTimeRow('Start at', _sp.darkModeStartHour, (v) {
@@ -4381,14 +5512,22 @@ AndroidBridge.instance.openNotificationListenerSettings();
     );
   }
 
-  Widget _scheduleTimeRow(String label, int currentHour, ValueChanged<int> onChanged) {
+  Widget _scheduleTimeRow(
+    String label,
+    int currentHour,
+    ValueChanged<int> onChanged,
+  ) {
     return Row(
       children: [
-        Text(label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.7),
+            fontSize: 12,
+          ),
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Slider(
@@ -4407,7 +5546,10 @@ AndroidBridge.instance.openNotificationListenerSettings();
             '${currentHour.toString().padLeft(2, ' /* TODO(i18n): extract string */0')}:00',
             textAlign: TextAlign.end,
             style: GoogleFonts.outfit(
-                color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],
@@ -4422,18 +5564,23 @@ AndroidBridge.instance.openNotificationListenerSettings();
         final theme = Theme.of(ctx);
         final tokens = ctx.appTokens;
         return AlertDialog(
-          title: Text('Add Background Image' /* TODO(i18n): extract string */,
-              style: GoogleFonts.outfit(
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15)),
+          title: Text(
+            'Add Background Image' /* TODO(i18n): extract string */,
+            style: GoogleFonts.outfit(
+              color: theme.colorScheme.onSurface,
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+            ),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 'Enter asset path (e.g. assets/img/my_image.jpg)\nor pick from gallery' /* TODO(i18n): extract string */,
                 style: GoogleFonts.outfit(
-                    color: tokens.textMuted, fontSize: 11),
+                  color: tokens.textMuted,
+                  fontSize: 11,
+                ),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -4445,8 +5592,10 @@ AndroidBridge.instance.openNotificationListenerSettings();
                 decoration: InputDecoration(
                   hintText: 'assets/img/your_image.png',
                   hintStyle: TextStyle(color: tokens.textMuted),
-                  prefixIcon: Icon(Icons.image_outlined,
-                      color: theme.colorScheme.primary),
+                  prefixIcon: Icon(
+                    Icons.image_outlined,
+                    color: theme.colorScheme.primary,
+                  ),
                 ),
               ),
             ],
@@ -4454,8 +5603,10 @@ AndroidBridge.instance.openNotificationListenerSettings();
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Cancel' /* TODO(i18n): extract string */,
-                  style: GoogleFonts.outfit(color: tokens.textMuted)),
+              child: Text(
+                'Cancel' /* TODO(i18n): extract string */,
+                style: GoogleFonts.outfit(color: tokens.textMuted),
+              ),
             ),
             FilledButton.icon(
               onPressed: () async {
@@ -4490,11 +5641,14 @@ AndroidBridge.instance.openNotificationListenerSettings();
         final theme = Theme.of(ctx);
         final tokens = ctx.appTokens;
         return AlertDialog(
-          title: Text(title,
-              style: GoogleFonts.outfit(
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15)),
+          title: Text(
+            title,
+            style: GoogleFonts.outfit(
+              color: theme.colorScheme.onSurface,
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+            ),
+          ),
           content: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
             child: TextField(
@@ -4519,8 +5673,10 @@ AndroidBridge.instance.openNotificationListenerSettings();
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Cancel' /* TODO(i18n): extract string */,
-                  style: GoogleFonts.outfit(color: tokens.textMuted)),
+              child: Text(
+                'Cancel' /* TODO(i18n): extract string */,
+                style: GoogleFonts.outfit(color: tokens.textMuted),
+              ),
             ),
             FilledButton.icon(
               onPressed: () async {
@@ -4528,8 +5684,10 @@ AndroidBridge.instance.openNotificationListenerSettings();
                 if (ctx.mounted) Navigator.pop(ctx);
               },
               icon: const Icon(Icons.cloud_upload_rounded),
-              label: Text('Save to Cloud' /* TODO(i18n): extract string */,
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+              label: Text(
+                'Save to Cloud' /* TODO(i18n): extract string */,
+                style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+              ),
             ),
           ],
         );
@@ -4580,10 +5738,7 @@ AndroidBridge.instance.openNotificationListenerSettings();
                               ],
                             )
                           : LinearGradient(
-                              colors: [
-                                tokens.panelElevated,
-                                tokens.panelMuted,
-                              ],
+                              colors: [tokens.panelElevated, tokens.panelMuted],
                             ),
                       border: Border.all(
                         color: value
@@ -4603,21 +5758,27 @@ AndroidBridge.instance.openNotificationListenerSettings();
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                                color: theme.colorScheme.onSurface,
-                                fontSize: 13.2,
-                                fontWeight: FontWeight.w800)),
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.outfit(
+                            color: theme.colorScheme.onSurface,
+                            fontSize: 13.2,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                         const SizedBox(height: 2),
-                        Text(subtitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                                color: tokens.textMuted,
-                                fontSize: 11.5,
-                                height: 1.25)),
+                        Text(
+                          subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.outfit(
+                            color: tokens.textMuted,
+                            fontSize: 11.5,
+                            height: 1.25,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -4632,7 +5793,8 @@ AndroidBridge.instance.openNotificationListenerSettings();
                           value: value,
                           onChanged: null,
                           activeColor: activeColor,
-                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
                         ),
                       ),
                     ),
@@ -4665,15 +5827,17 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
       final granted = await widget.cm.requestPermissions();
       final callLogOk = granted['android.permission.READ_CALL_LOG'] == true;
       final smsOk = granted['android.permission.SEND_SMS'] == true;
-      final nlEnabled = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.isNotificationListenerEnabled();
+      final nlEnabled = await AndroidBridge.instance
+          .isNotificationListenerEnabled();
       final needNotif = !callLogOk && !nlEnabled;
       if ((!callLogOk || !smsOk || needNotif)) {
         if (!mounted) return;
         final action = await showDialog<String>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Permissions required' /* TODO(i18n): extract string */),
+            title: const Text(
+              'Permissions required' /* TODO(i18n): extract string */,
+            ),
             content: const Text(
               'Call Monitor needs " /* TODO(i18n): extract string */Phone & call logs" and "SMS" access. '
               'On Android 11+ these are restricted. Enabling Notification Access '
@@ -4687,31 +5851,37 @@ AndroidBridge.instance.isNotificationListenerEnabled();
               if (needNotif)
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, 'notif'),
-                  child: const Text('Notification Access' /* TODO(i18n): extract string */),
+                  child: const Text(
+                    'Notification Access' /* TODO(i18n): extract string */,
+                  ),
                 ),
               if (!callLogOk || !smsOk)
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, 'app'),
-                  child: const Text('App Settings' /* TODO(i18n): extract string */),
+                  child: const Text(
+                    'App Settings' /* TODO(i18n): extract string */,
+                  ),
                 ),
             ],
           ),
         );
-        if (action == 'app') await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openAppSettings();
+        if (action == 'app') await AndroidBridge.instance.openAppSettings();
         if (action == 'notif') {
-          await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openNotificationListenerSettings();
+          await AndroidBridge.instance.openNotificationListenerSettings();
         }
       }
       if (!mounted) return;
       final allOk = callLogOk && smsOk;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(allOk
-            ? '✅ All call-monitor permissions granted'
-            : 'Restricted permission — open Settings / Notification Access, enable it, then retry'),
-        backgroundColor: allOk ? Colors.green : Colors.orange,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            allOk
+                ? '✅ All call-monitor permissions granted'
+                : 'Restricted permission — open Settings / Notification Access, enable it, then retry',
+          ),
+          backgroundColor: allOk ? Colors.green : Colors.orange,
+        ),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -4721,7 +5891,11 @@ AndroidBridge.instance.openNotificationListenerSettings();
     final number = _numberCtrl.text.trim();
     if (number.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a phone number first' /* TODO(i18n): extract string */)),
+        const SnackBar(
+          content: Text(
+            'Enter a phone number first' /* TODO(i18n): extract string */,
+          ),
+        ),
       );
       return;
     }
@@ -4732,12 +5906,16 @@ AndroidBridge.instance.openNotificationListenerSettings();
         "📞 Hey! This is a test auto-reply from your ${WaifuProfiles.current.name} ${WaifuProfiles.currentPetName}~ I'll catch your call soon! 💕",
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(ok
-            ? '✅ Test SMS sent to $number'
-            : '❌ SMS failed — check SEND_SMS permission / number'),
-        backgroundColor: ok ? Colors.green : Colors.red,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ok
+                ? '✅ Test SMS sent to $number'
+                : '❌ SMS failed — check SEND_SMS permission / number',
+          ),
+          backgroundColor: ok ? Colors.green : Colors.red,
+        ),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -4747,7 +5925,11 @@ AndroidBridge.instance.openNotificationListenerSettings();
     final number = _numberCtrl.text.trim();
     if (number.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a phone number first' /* TODO(i18n): extract string */)),
+        const SnackBar(
+          content: Text(
+            'Enter a phone number first' /* TODO(i18n): extract string */,
+          ),
+        ),
       );
       return;
     }
@@ -4755,12 +5937,16 @@ AndroidBridge.instance.openNotificationListenerSettings();
     try {
       final ok = await widget.cm.sendTestReply(number);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(ok
-            ? '✅ Simulated missed-call reply sent to $number'
-            : '❌ Reply failed — check SEND_SMS permission / number'),
-        backgroundColor: ok ? Colors.green : Colors.red,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ok
+                ? '✅ Simulated missed-call reply sent to $number'
+                : '❌ Reply failed — check SEND_SMS permission / number',
+          ),
+          backgroundColor: ok ? Colors.green : Colors.red,
+        ),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -4781,11 +5967,16 @@ AndroidBridge.instance.openNotificationListenerSettings();
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('TEST & PERMISSIONS' /* TODO(i18n): extract string */,
-              style: GoogleFonts.outfit(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            'TEST & PERMISSIONS' /* TODO(i18n): extract string */,
+            style: GoogleFonts.outfit(
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withValues(alpha: 0.6),
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 8),
           TextField(
             controller: _numberCtrl,
@@ -4795,12 +5986,17 @@ AndroidBridge.instance.openNotificationListenerSettings();
               hintText: 'Phone number (e.g. 9348720753)',
               prefixIcon: const Icon(Icons.phone_android_outlined, size: 18),
               filled: true,
-              fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.6),
+              fillColor: Theme.of(
+                context,
+              ).colorScheme.surface.withValues(alpha: 0.6),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(color: accent.withValues(alpha: 0.3)),
               ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -4867,16 +6063,20 @@ AndroidBridge.instance.openNotificationListenerSettings();
             else
               Icon(icon, size: 16, color: color),
             const SizedBox(width: 8),
-            Text(label,
-                style: GoogleFonts.outfit(
-                    color: color, fontSize: 12, fontWeight: FontWeight.w700)),
+            Text(
+              label,
+              style: GoogleFonts.outfit(
+                color: color,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 }
-
 
 class _GoogleDriveBackupWidget extends StatelessWidget {
   const _GoogleDriveBackupWidget();
@@ -4894,25 +6094,37 @@ class _GoogleDriveBackupWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            const Icon(Icons.cloud_sync_rounded,
-                color: Colors.blueAccent, size: 20),
-            const SizedBox(width: 12),
-            Expanded(
-                child: Text('Cloud Sync (Active)' /* TODO(i18n): extract string */,
-                    style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600))),
-          ]),
+          Row(
+            children: [
+              const Icon(
+                Icons.cloud_sync_rounded,
+                color: Colors.blueAccent,
+                size: 20,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Cloud Sync (Active)' /* TODO(i18n): extract string */,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 8),
           Text(
-              'Your chats and memories are automatically synced to Firebase Cloud Firestore.' /* TODO(i18n): extract string */,
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+            'Your chats and memories are automatically synced to Firebase Cloud Firestore.' /* TODO(i18n): extract string */,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontSize: 11,
+            ),
+          ),
           const SizedBox(height: 12),
         ],
       ),
     );
   }
-
 }

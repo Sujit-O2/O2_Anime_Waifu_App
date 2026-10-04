@@ -114,7 +114,9 @@ class _OnboardingFlowState extends State<OnboardingFlow>
     if (_page < _pages.length - 1) {
       setState(() => _page++);
       _controller.nextPage(
-          duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+      );
       _animCtrl
         ..reset()
         ..forward();
@@ -193,7 +195,9 @@ class _OnboardingFlowState extends State<OnboardingFlow>
                         builder: (_, val, child) => Transform.scale(
                           scale: 0.5 + val * 0.5,
                           child: Opacity(
-                              opacity: val.clamp(0.0, 1.0), child: child),
+                            opacity: val.clamp(0.0, 1.0),
+                            child: child,
+                          ),
                         ),
                         child: Container(
                           width: 110,
@@ -216,8 +220,7 @@ class _OnboardingFlowState extends State<OnboardingFlow>
                               ),
                             ],
                           ),
-                          child:
-                              Icon(page.icon, color: Colors.white, size: 50),
+                          child: Icon(page.icon, color: Colors.white, size: 50),
                         ),
                       ),
                     ),
@@ -231,7 +234,9 @@ class _OnboardingFlowState extends State<OnboardingFlow>
                       builder: (_, val, child) => Opacity(
                         opacity: val.clamp(0.0, 1.0),
                         child: Transform.translate(
-                            offset: Offset(0, 16 * (1 - val)), child: child),
+                          offset: Offset(0, 16 * (1 - val)),
+                          child: child,
+                        ),
                       ),
                       child: Text(
                         page.title,
@@ -250,10 +255,8 @@ class _OnboardingFlowState extends State<OnboardingFlow>
                       tween: Tween(begin: 0.0, end: 1.0),
                       duration: const Duration(milliseconds: 500),
                       curve: Curves.easeOut,
-                      builder: (_, val, child) => Opacity(
-                        opacity: val.clamp(0.0, 1.0),
-                        child: child,
-                      ),
+                      builder: (_, val, child) =>
+                          Opacity(opacity: val.clamp(0.0, 1.0), child: child),
                       child: Text(
                         page.subtitle,
                         style: GoogleFonts.outfit(
@@ -275,8 +278,9 @@ class _OnboardingFlowState extends State<OnboardingFlow>
                         builder: (_, val, child) => Opacity(
                           opacity: val.clamp(0.0, 1.0),
                           child: Transform.translate(
-                              offset: Offset(20 * (1 - val), 0),
-                              child: child),
+                            offset: Offset(20 * (1 - val), 0),
+                            child: child,
+                          ),
                         ),
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 12),
@@ -295,8 +299,7 @@ class _OnboardingFlowState extends State<OnboardingFlow>
                                 child: Text(
                                   entry.value,
                                   style: GoogleFonts.outfit(
-                                    color:
-                                        Colors.white.withValues(alpha: 0.80),
+                                    color: Colors.white.withValues(alpha: 0.80),
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w500,
                                     height: 1.3,

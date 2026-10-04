@@ -4,7 +4,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'dart:math' as math;
 
-
 /// Offline Mode Service
 /// Provides fallback responses when API is unavailable
 class OfflineModeService {
@@ -18,18 +17,18 @@ class OfflineModeService {
   Future<void> cacheResponse(String userMessage, String aiResponse) async {
     final prefs = PrefsCache.instance;
     final cached = prefs.getStringList(_cacheKey) ?? [];
-    
+
     final entry = jsonEncode({
       'user': userMessage.toLowerCase().trim(),
       'ai': aiResponse,
       'timestamp': DateTime.now().millisecondsSinceEpoch,
     });
-    
+
     cached.insert(0, entry);
     if (cached.length > _maxCacheSize) {
       cached.removeRange(_maxCacheSize, cached.length);
     }
-    
+
     await prefs.setStringList(_cacheKey, cached);
   }
 
@@ -37,45 +36,46 @@ class OfflineModeService {
   Future<String?> getCachedResponse(String userMessage) async {
     final prefs = PrefsCache.instance;
     final cached = prefs.getStringList(_cacheKey) ?? [];
-    
+
     final query = userMessage.toLowerCase().trim();
-    
+
     for (final entry in cached) {
       try {
         final map = jsonDecode(entry) as Map<String, dynamic>;
         final cachedQuery = map['user'] as String;
-        
+
         // Simple similarity check
         if (_similarity(query, cachedQuery) > 0.7) {
           return map['ai'] as String;
         }
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[OfflineMode] Cache lookup failed: $e');
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[OfflineMode] Cache lookup failed: $e');
       }
     }
-    
+
     return null;
   }
 
   /// Get fallback response when offline
   String getFallbackResponse(String userMessage) {
     final lower = userMessage.toLowerCase();
-    
+
     // Greeting responses
     if (_contains(lower, ['hi', 'hello', 'hey', 'morning', 'evening'])) {
       return _random(_greetingResponses);
     }
-    
+
     // Love/affection responses
     if (_contains(lower, ['love', 'miss', 'cute', 'beautiful'])) {
       return _random(_affectionResponses);
     }
-    
+
     // Question responses
     if (_contains(lower, ['how', 'what', 'why', 'when', 'where', '?'])) {
       return _random(_questionResponses);
     }
-    
+
     // Default response
     return _random(_defaultResponses);
   }
@@ -91,12 +91,12 @@ class OfflineModeService {
   double _similarity(String a, String b) {
     if (a == b) return 1.0;
     if (a.length < 2 || b.length < 2) return 0.0;
-    
+
     final aWords = a.split(' ').toSet();
     final bWords = b.split(' ').toSet();
     final intersection = aWords.intersection(bWords).length;
     final union = aWords.union(bWords).length;
-    
+
     return intersection / union;
   }
 

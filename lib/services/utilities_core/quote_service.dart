@@ -44,8 +44,9 @@ class QuoteService {
   ];
 
   static String getDailyQuote() {
-    final dayOfYear =
-        DateTime.now().difference(DateTime(DateTime.now().year)).inDays;
+    final dayOfYear = DateTime.now()
+        .difference(DateTime(DateTime.now().year))
+        .inDays;
     return dailyQuotes[dayOfYear % dailyQuotes.length];
   }
 
@@ -53,5 +54,3 @@ class QuoteService {
     return zeroTwoQuotes[_rng.nextInt(zeroTwoQuotes.length)];
   }
 }
-
-

@@ -23,8 +23,9 @@ class _DayRecapPageState extends State<DayRecapPage>
   void initState() {
     super.initState();
     _animController = AnimationController(
-        duration: const Duration(milliseconds: 1000), vsync: this)
-      ..forward();
+      duration: const Duration(milliseconds: 1000),
+      vsync: this,
+    )..forward();
     _loadData();
   }
 
@@ -37,13 +38,20 @@ class _DayRecapPageState extends State<DayRecapPage>
   Future<void> _loadData() async {
     await V2Storage.init();
     final saved = V2Storage.getMap(
-        'day_recap_${_selectedDate.toIso8601String().split('T')[0]}');
+      'day_recap_${_selectedDate.toIso8601String().split('T')[0]}',
+    );
     if (!mounted) return;
     setState(() {
       if (saved != null) {
-        _stats = Map<String, dynamic>.from(saved['stats'] ?? {});
-        _achievements = List<String>.from(saved['achievements'] ?? []);
-        _mood = saved['mood'] ?? '😊';
+        final rawStats = saved['stats'];
+        final rawAchievements = saved['achievements'];
+        final rawMood = saved['mood'];
+
+        _stats = rawStats is Map ? Map<String, dynamic>.from(rawStats) : _generateSampleStats();
+        _achievements = rawAchievements is Iterable
+            ? List<String>.from(rawAchievements.whereType<String>())
+            : _generateSampleAchievements();
+        _mood = rawMood is String ? rawMood : '😊';
       } else {
         _stats = _generateSampleStats();
         _achievements = _generateSampleAchievements();
@@ -133,22 +141,29 @@ class _DayRecapPageState extends State<DayRecapPage>
       backgroundColor: V2Theme.surfaceDark,
       flexibleSpace: FlexibleSpaceBar(
         title: FadeTransition(
-            opacity: _animController,
-            child: const Text('Day Recap',
-                style: TextStyle(fontWeight: FontWeight.bold))),
+          opacity: _animController,
+          child: const Text(
+            'Day Recap',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
         background: Container(
-            decoration: BoxDecoration(
-                gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-              Colors.indigo.withValues(alpha: 0.4),
-              Colors.transparent
-            ]))),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.indigo.withValues(alpha: 0.4),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
       ),
       leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context)),
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () => Navigator.pop(context),
+      ),
       actions: [IconButton(icon: const Icon(Icons.share), onPressed: () {})],
     );
   }
@@ -157,52 +172,65 @@ class _DayRecapPageState extends State<DayRecapPage>
     final today = DateTime.now();
     return SliverToBoxAdapter(
       child: AnimatedEntry(
-          index: 0,
-          child: Container(
-            height: 80,
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: 7,
-              itemBuilder: (context, index) {
-                final date = today.subtract(Duration(days: 6 - index));
-                final isSelected = date.day == _selectedDate.day &&
-                    date.month == _selectedDate.month;
-                return GestureDetector(
-                  onTap: () => _selectDate(date),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 50,
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      gradient: isSelected ? V2Theme.primaryGradient : null,
-                      color: isSelected ? Colors.transparent : V2Theme.darkGlass,
-                      borderRadius: BorderRadius.circular(16),
-                      border:
-                          isSelected ? null : Border.all(color: Colors.white12),
-                    ),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-                          Text(_getDayAbbr(date.weekday),
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  color: isSelected
-                                      ? Colors.white.withValues(alpha: 0.7)
-                                      : Colors.white.withValues(alpha: 0.54))),
-                          const SizedBox(height: 4),
-                          Text('${date.day}',
-                              style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: isSelected
-                                      ? Colors.white
-                                      : Colors.white.withValues(alpha: 0.7))),
-                        ]),
+        index: 0,
+        child: Container(
+          height: 80,
+          margin: const EdgeInsets.symmetric(vertical: 8),
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: 7,
+            itemBuilder: (context, index) {
+              final date = today.subtract(Duration(days: 6 - index));
+              final isSelected =
+                  date.day == _selectedDate.day &&
+                  date.month == _selectedDate.month;
+              return GestureDetector(
+                onTap: () => _selectDate(date),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 50,
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                    gradient: isSelected ? V2Theme.primaryGradient : null,
+                    color: isSelected ? Colors.transparent : V2Theme.darkGlass,
+                    borderRadius: BorderRadius.circular(16),
+                    border: isSelected
+                        ? null
+                        : Border.all(color: Colors.white12),
                   ),
-                );
-              },
-            ),
-          )),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _getDayAbbr(date.weekday),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isSelected
+                              ? Colors.white.withValues(alpha: 0.7)
+                              : Colors.white.withValues(alpha: 0.54),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${date.day}',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: isSelected
+                              ? Colors.white
+                              : Colors.white.withValues(alpha: 0.7),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
     );
   }
 
@@ -214,44 +242,51 @@ class _DayRecapPageState extends State<DayRecapPage>
     final moods = ['😊', '😄', '😐', '😔', '😤'];
     return SliverToBoxAdapter(
       child: AnimatedEntry(
-          index: 1,
-          child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('How was your day?',
-                        style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white)),
-                    const SizedBox(height: 12),
-                    Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: moods.map((m) {
-                          final isSelected = _mood == m;
-                          return GestureDetector(
-                            onTap: () => _updateMood(m),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                gradient: isSelected
-                                    ? V2Theme.primaryGradient.scale(0.3)
-                                    : null,
-                                color: isSelected ? Colors.transparent : V2Theme.darkGlass,
-                                shape: BoxShape.circle,
-                                border: isSelected
-                                    ? Border.all(
-                                        color: V2Theme.primaryColor, width: 2)
-                                    : null,
-                              ),
-                              child:
-                                  Text(m, style: const TextStyle(fontSize: 28)),
-                            ),
-                          );
-                        }).toList()),
-                  ]))),
+        index: 1,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'How was your day?',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: moods.map((m) {
+                  final isSelected = _mood == m;
+                  return GestureDetector(
+                    onTap: () => _updateMood(m),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        gradient: isSelected
+                            ? V2Theme.primaryGradient.scale(0.3)
+                            : null,
+                        color: isSelected
+                            ? Colors.transparent
+                            : V2Theme.darkGlass,
+                        shape: BoxShape.circle,
+                        border: isSelected
+                            ? Border.all(color: V2Theme.primaryColor, width: 2)
+                            : null,
+                      ),
+                      child: Text(m, style: const TextStyle(fontSize: 28)),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -261,77 +296,80 @@ class _DayRecapPageState extends State<DayRecapPage>
     final progress = (total > 0 ? completed / total : 0.0).clamp(0.0, 1.0);
     return SliverToBoxAdapter(
       child: AnimatedEntry(
-          index: 2,
-          child: GlassCard(
-            glow: true,
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: 84,
-                  height: 84,
-                  child: ProgressRing(
-                    progress: progress,
-                    size: 84,
-                    strokeWidth: 7,
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          '${(progress * 100).round()}%',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
+        index: 2,
+        child: GlassCard(
+          glow: true,
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 84,
+                height: 84,
+                child: ProgressRing(
+                  progress: progress,
+                  size: 84,
+                  strokeWidth: 7,
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${(progress * 100).round()}%',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
                         ),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'Tasks Completed',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Tasks Completed',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '$completed of $total tasks done',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.65),
-                          fontSize: 12,
-                        ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '$completed of $total tasks done',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.65),
+                        fontSize: 12,
                       ),
-                      const SizedBox(height: 10),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          backgroundColor: V2Theme.darkGlass,
-                          valueColor: const AlwaysStoppedAnimation(V2Theme.primaryColor),
-                          minHeight: 6,
+                    ),
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        backgroundColor: V2Theme.darkGlass,
+                        valueColor: const AlwaysStoppedAnimation(
+                          V2Theme.primaryColor,
                         ),
+                        minHeight: 6,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          )),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -339,65 +377,100 @@ class _DayRecapPageState extends State<DayRecapPage>
     return SliverPadding(
       padding: const EdgeInsets.all(8),
       sliver: SliverGrid(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 1.3,
-              crossAxisSpacing: 8,
-              mainAxisSpacing: 8),
-          delegate: SliverChildListDelegate([
-            _buildStatTile('⏱️ Focus', '${_stats['focus_minutes'] ?? 0}',
-                'minutes', Icons.timer, Colors.purple),
-            _buildStatTile('👟 Steps', '${_stats['steps'] ?? 0}', 'steps',
-                Icons.directions_walk, Colors.green),
-            _buildStatTile('💧 Water', '${_stats['water_ml'] ?? 0}', 'ml',
-                Icons.water_drop, Colors.blue),
-            _buildStatTile('😴 Sleep', '${_stats['sleep_hours'] ?? 0}', 'hours',
-                Icons.bedtime, Colors.indigo),
-          ])),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          childAspectRatio: 1.3,
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 8,
+        ),
+        delegate: SliverChildListDelegate([
+          _buildStatTile(
+            '⏱️ Focus',
+            '${_stats['focus_minutes'] ?? 0}',
+            'minutes',
+            Icons.timer,
+            Colors.purple,
+          ),
+          _buildStatTile(
+            '👟 Steps',
+            '${_stats['steps'] ?? 0}',
+            'steps',
+            Icons.directions_walk,
+            Colors.green,
+          ),
+          _buildStatTile(
+            '💧 Water',
+            '${_stats['water_ml'] ?? 0}',
+            'ml',
+            Icons.water_drop,
+            Colors.blue,
+          ),
+          _buildStatTile(
+            '😴 Sleep',
+            '${_stats['sleep_hours'] ?? 0}',
+            'hours',
+            Icons.bedtime,
+            Colors.indigo,
+          ),
+        ]),
+      ),
     );
   }
 
   Widget _buildStatTile(
-      String title, String value, String unit, IconData icon, Color color) {
+    String title,
+    String value,
+    String unit,
+    IconData icon,
+    Color color,
+  ) {
     return AnimatedEntry(
-        index: 3,
-        child: GlassCard(
-          margin: EdgeInsets.zero,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Icon(icon, color: color, size: 22),
-              const SizedBox(height: 6),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
+      index: 3,
+      child: GlassCard(
+        margin: EdgeInsets.zero,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(height: 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                color: color,
+                fontWeight: FontWeight.w600,
               ),
-              Text(
-                unit,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 10, color: Colors.white.withValues(alpha: 0.55)),
+            ),
+            Text(
+              unit,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10,
+                color: Colors.white.withValues(alpha: 0.55),
               ),
-            ],
-          ),
-        ));
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildAchievements() {
@@ -406,51 +479,65 @@ class _DayRecapPageState extends State<DayRecapPage>
     }
     return SliverToBoxAdapter(
       child: AnimatedEntry(
-          index: 4,
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        index: 4,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             const SectionHeader(title: 'Achievements'),
             Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: _achievements
-                        .map((a) => Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 10),
-                              decoration: BoxDecoration(
-                                  gradient: V2Theme.primaryGradient.scale(0.2),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                      color: V2Theme.primaryColor
-                                          .withValues(alpha: 0.3))),
-                              child: Text(a,
-                                  style: const TextStyle(
-                                      color: Colors.white, fontSize: 13)),
-                            ))
-                        .toList())),
-          ])),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _achievements
+                    .map(
+                      (a) => Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: V2Theme.primaryGradient.scale(0.2),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: V2Theme.primaryColor.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Text(
+                          a,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _buildWaifuCommentary() {
-    final progress = (_stats['tasks_completed'] ?? 0) /
+    final progress =
+        (_stats['tasks_completed'] ?? 0) /
         ((_stats['tasks_total'] ?? 1).clamp(1, 100));
     String mood = progress > 0.7
         ? 'achievement'
         : progress > 0.4
-            ? 'neutral'
-            : 'relaxed';
+        ? 'neutral'
+        : 'relaxed';
     return SliverToBoxAdapter(
       child: AnimatedEntry(
-          index: 5,
-          child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: WaifuCommentary(mood: mood))),
+        index: 5,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: WaifuCommentary(mood: mood),
+        ),
+      ),
     );
   }
 }
-
-
-

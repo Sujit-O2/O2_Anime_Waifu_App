@@ -2,7 +2,6 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// 📈 Investment Companion Service
 ///
 /// Explain financial concepts, track portfolio performance (educational).
@@ -24,7 +23,10 @@ class InvestmentCompanionService {
 
   Future<void> initialize() async {
     await _loadData();
-    AppLogger.debug('InvestmentCompanion', 'Initialized with $_totalPortfolios portfolios');
+    AppLogger.debug(
+      'InvestmentCompanion',
+      'Initialized with $_totalPortfolios portfolios',
+    );
 
     // Initialize default concepts if empty
     if (_concepts.isEmpty) {
@@ -43,11 +45,11 @@ class InvestmentCompanionService {
         keyPoints: [
           'Start early to maximize compounding',
           'Reinvest dividends for compound growth',
-          'Time is more important than timing'
+          'Time is more important than timing',
         ],
         examples: [
           r'$1000 invested at 7% for 30 years = $7612',
-          r'$1000 invested at 7% for 40 years = $14974'
+          r'$1000 invested at 7% for 40 years = $14974',
         ],
       ),
       FinancialConcept(
@@ -59,11 +61,11 @@ class InvestmentCompanionService {
         keyPoints: [
           'Don\'t put all eggs in one basket',
           'Mix stocks, bonds, and other assets',
-          'Consider international diversification'
+          'Consider international diversification',
         ],
         examples: [
           '60% stocks, 40% bonds',
-          'Include small-cap, mid-cap, and large-cap stocks'
+          'Include small-cap, mid-cap, and large-cap stocks',
         ],
       ),
       FinancialConcept(
@@ -75,11 +77,11 @@ class InvestmentCompanionService {
         keyPoints: [
           'Reduces impact of volatility',
           'No need to time the market',
-          'Builds discipline'
+          'Builds discipline',
         ],
         examples: [
           r'Invest $500 monthly regardless of price',
-          'Automate contributions to 401(k)'
+          'Automate contributions to 401(k)',
         ],
       ),
       FinancialConcept(
@@ -91,11 +93,11 @@ class InvestmentCompanionService {
         keyPoints: [
           'Understand your risk tolerance',
           'Young investors can take more risk',
-          'Bonds are generally less risky than stocks'
+          'Bonds are generally less risky than stocks',
         ],
         examples: [
           'Stocks: 7-10% average return, high volatility',
-          'Bonds: 3-5% average return, lower volatility'
+          'Bonds: 3-5% average return, lower volatility',
         ],
       ),
       FinancialConcept(
@@ -106,11 +108,11 @@ class InvestmentCompanionService {
         keyPoints: [
           'Based on age and risk tolerance',
           'Rebalance periodically',
-          'Changes as you approach goals'
+          'Changes as you approach goals',
         ],
         examples: [
           'Age 30: 80% stocks, 20% bonds',
-          'Age 50: 60% stocks, 40% bonds'
+          'Age 50: 60% stocks, 40% bonds',
         ],
       ),
     ];
@@ -192,23 +194,27 @@ class InvestmentCompanionService {
   }
 
   Future<void> updateInvestmentPrice(
-      String investmentId, double newPrice) async {
-    final investmentIndex =
-        _investments.indexWhere((i) => i.id == investmentId);
+    String investmentId,
+    double newPrice,
+  ) async {
+    final investmentIndex = _investments.indexWhere(
+      (i) => i.id == investmentId,
+    );
     if (investmentIndex == -1) return;
 
     final investment = _investments[investmentIndex];
-    _investments[investmentIndex] = investment.copyWith(
-      currentPrice: newPrice,
-    );
+    _investments[investmentIndex] = investment.copyWith(currentPrice: newPrice);
 
     // Recalculate portfolio value from scratch to avoid drift
-    final portfolioIndex =
-        _portfolios.indexWhere((p) => p.id == investment.portfolioId);
+    final portfolioIndex = _portfolios.indexWhere(
+      (p) => p.id == investment.portfolioId,
+    );
     if (portfolioIndex != -1) {
       final portfolio = _portfolios[portfolioIndex];
       double total = 0;
-      for (final inv in _investments.where((i) => i.portfolioId == portfolio.id)) {
+      for (final inv in _investments.where(
+        (i) => i.portfolioId == portfolio.id,
+      )) {
         total += inv.quantity * inv.currentPrice;
       }
       _portfolios[portfolioIndex] = portfolio.copyWith(
@@ -273,11 +279,14 @@ class InvestmentCompanionService {
     buffer.writeln('📊 Portfolio Performance: ${portfolio.name}');
     buffer.writeln('');
     buffer.writeln(
-        'Initial Investment: \$${portfolio.initialInvestment.toStringAsFixed(2)}');
+      'Initial Investment: \$${portfolio.initialInvestment.toStringAsFixed(2)}',
+    );
     buffer.writeln(
-        'Current Value: \$${portfolio.currentValue.toStringAsFixed(2)}');
+      'Current Value: \$${portfolio.currentValue.toStringAsFixed(2)}',
+    );
     buffer.writeln(
-        'Gain/Loss: \$${gainLoss.toStringAsFixed(2)} (${gainLossPercent.toStringAsFixed(2)}%)');
+      'Gain/Loss: \$${gainLoss.toStringAsFixed(2)} (${gainLossPercent.toStringAsFixed(2)}%)',
+    );
     buffer.writeln('');
     buffer.writeln('Holdings:');
     for (final holding in portfolio.holdings) {
@@ -306,30 +315,37 @@ class InvestmentCompanionService {
       ),
     );
     if (investment.id.isEmpty) return 'Investment not found.';
-    final gainLoss = (investment.currentPrice - investment.purchasePrice) *
+    final gainLoss =
+        (investment.currentPrice - investment.purchasePrice) *
         investment.quantity;
     final gainLossPercent = investment.purchasePrice > 0
         ? ((investment.currentPrice - investment.purchasePrice) /
-            investment.purchasePrice *
-            100)
+              investment.purchasePrice *
+              100)
         : 0;
 
     final buffer = StringBuffer();
     buffer.writeln(
-        '📈 Investment Analysis: ${investment.name} (${investment.symbol})');
+      '📈 Investment Analysis: ${investment.name} (${investment.symbol})',
+    );
     buffer.writeln('');
     buffer.writeln('Type: ${investment.type}');
     buffer.writeln('Quantity: ${investment.quantity} shares');
     buffer.writeln(
-        'Purchase Price: \$${investment.purchasePrice.toStringAsFixed(2)}');
+      'Purchase Price: \$${investment.purchasePrice.toStringAsFixed(2)}',
+    );
     buffer.writeln(
-        'Current Price: \$${investment.currentPrice.toStringAsFixed(2)}');
+      'Current Price: \$${investment.currentPrice.toStringAsFixed(2)}',
+    );
     buffer.writeln(
-        'Total Investment: \$${(investment.quantity * investment.purchasePrice).toStringAsFixed(2)}');
+      'Total Investment: \$${(investment.quantity * investment.purchasePrice).toStringAsFixed(2)}',
+    );
     buffer.writeln(
-        'Current Value: \$${(investment.quantity * investment.currentPrice).toStringAsFixed(2)}');
+      'Current Value: \$${(investment.quantity * investment.currentPrice).toStringAsFixed(2)}',
+    );
     buffer.writeln(
-        'Gain/Loss: \$${gainLoss.toStringAsFixed(2)} (${gainLossPercent.toStringAsFixed(2)}%)');
+      'Gain/Loss: \$${gainLoss.toStringAsFixed(2)} (${gainLossPercent.toStringAsFixed(2)}%)',
+    );
     buffer.writeln('');
 
     if (gainLossPercent > 0) {
@@ -401,20 +417,26 @@ class InvestmentCompanionService {
   String getInvestmentRecommendations() {
     final recommendations = <String>[];
 
-    recommendations
-        .add('Start with low-cost index funds for broad market exposure');
-    recommendations
-        .add('Consider your time horizon - longer time allows more risk');
-    recommendations
-        .add('Rebalance your portfolio annually to maintain target allocation');
-    recommendations
-        .add('Keep emergency fund separate from investment portfolio');
-    recommendations
-        .add('Avoid trying to time the market - stay invested long-term');
+    recommendations.add(
+      'Start with low-cost index funds for broad market exposure',
+    );
+    recommendations.add(
+      'Consider your time horizon - longer time allows more risk',
+    );
+    recommendations.add(
+      'Rebalance your portfolio annually to maintain target allocation',
+    );
+    recommendations.add(
+      'Keep emergency fund separate from investment portfolio',
+    );
+    recommendations.add(
+      'Avoid trying to time the market - stay invested long-term',
+    );
     recommendations.add('Consider tax-advantaged accounts (401k, IRA) first');
     recommendations.add('Keep investment costs low - choose low-fee options');
-    recommendations
-        .add('Don\'t chase past performance - focus on fundamentals');
+    recommendations.add(
+      'Don\'t chase past performance - focus on fundamentals',
+    );
 
     return '💡 Investment Recommendations:\n${recommendations.map((r) => '• $r').join('\n')}';
   }
@@ -433,8 +455,9 @@ class InvestmentCompanionService {
     }
 
     final totalGainLoss = totalCurrent - totalInitial;
-    final totalGainLossPercent =
-        totalInitial > 0 ? (totalGainLoss / totalInitial * 100) : 0;
+    final totalGainLossPercent = totalInitial > 0
+        ? (totalGainLoss / totalInitial * 100)
+        : 0;
 
     final buffer = StringBuffer();
     buffer.writeln('📊 Investment Portfolio Summary');
@@ -446,7 +469,8 @@ class InvestmentCompanionService {
     buffer.writeln('Initial Investment: \$${totalInitial.toStringAsFixed(2)}');
     buffer.writeln('Current Value: \$${totalCurrent.toStringAsFixed(2)}');
     buffer.writeln(
-        'Total Gain/Loss: \$${totalGainLoss.toStringAsFixed(2)} (${totalGainLossPercent.toStringAsFixed(2)}%)');
+      'Total Gain/Loss: \$${totalGainLoss.toStringAsFixed(2)} (${totalGainLossPercent.toStringAsFixed(2)}%)',
+    );
     buffer.writeln('');
     buffer.writeln('Individual Portfolios:');
 
@@ -457,7 +481,8 @@ class InvestmentCompanionService {
           : 0;
 
       buffer.writeln(
-          '• ${portfolio.name}: \$${portfolio.currentValue.toStringAsFixed(2)} (${gainLossPercent.toStringAsFixed(1)}%)');
+        '• ${portfolio.name}: \$${portfolio.currentValue.toStringAsFixed(2)} (${gainLossPercent.toStringAsFixed(1)}%)',
+      );
     }
 
     return buffer.toString();
@@ -479,7 +504,8 @@ class InvestmentCompanionService {
       buffer.writeln('$changeColor ${watch.symbol} - ${watch.name}');
       buffer.writeln('   Price: \$${watch.currentPrice.toStringAsFixed(2)}');
       buffer.writeln(
-          '   Change: $changeSign${watch.change.toStringAsFixed(2)} ($changeSign${watch.changePercent.toStringAsFixed(2)}%)');
+        '   Change: $changeSign${watch.change.toStringAsFixed(2)} ($changeSign${watch.changePercent.toStringAsFixed(2)}%)',
+      );
       buffer.writeln('   Exchange: ${watch.exchange}');
       buffer.writeln('');
     }
@@ -491,12 +517,16 @@ class InvestmentCompanionService {
     try {
       final prefs = PrefsCache.instance;
       final data = {
-        'portfolios':
-            _portfolios.take(_maxPortfolios).map((p) => p.toJson()).toList(),
+        'portfolios': _portfolios
+            .take(_maxPortfolios)
+            .map((p) => p.toJson())
+            .toList(),
         'investments': _investments.take(100).map((i) => i.toJson()).toList(),
         'concepts': _concepts.map((c) => c.toJson()).toList(),
-        'marketWatches':
-            _marketWatches.take(50).map((m) => m.toJson()).toList(),
+        'marketWatches': _marketWatches
+            .take(50)
+            .map((m) => m.toJson())
+            .toList(),
         'totalPortfolios': _totalPortfolios,
         'totalInvestments': _totalInvestments,
       };
@@ -515,20 +545,32 @@ class InvestmentCompanionService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _portfolios.clear();
-        _portfolios.addAll((data['portfolios'] as List<dynamic>? ?? [])
-            .map((p) => Portfolio.fromJson(p as Map<String, dynamic>)));
+        _portfolios.addAll(
+          (data['portfolios'] as List<dynamic>? ?? []).map(
+            (p) => Portfolio.fromJson(p as Map<String, dynamic>),
+          ),
+        );
 
         _investments.clear();
-        _investments.addAll((data['investments'] as List<dynamic>? ?? [])
-            .map((i) => Investment.fromJson(i as Map<String, dynamic>)));
+        _investments.addAll(
+          (data['investments'] as List<dynamic>? ?? []).map(
+            (i) => Investment.fromJson(i as Map<String, dynamic>),
+          ),
+        );
 
         _concepts.clear();
-        _concepts.addAll((data['concepts'] as List<dynamic>? ?? [])
-            .map((c) => FinancialConcept.fromJson(c as Map<String, dynamic>)));
+        _concepts.addAll(
+          (data['concepts'] as List<dynamic>? ?? []).map(
+            (c) => FinancialConcept.fromJson(c as Map<String, dynamic>),
+          ),
+        );
 
         _marketWatches.clear();
-        _marketWatches.addAll((data['marketWatches'] as List<dynamic>? ?? [])
-            .map((m) => MarketWatch.fromJson(m as Map<String, dynamic>)));
+        _marketWatches.addAll(
+          (data['marketWatches'] as List<dynamic>? ?? []).map(
+            (m) => MarketWatch.fromJson(m as Map<String, dynamic>),
+          ),
+        );
 
         _totalPortfolios = data['totalPortfolios'] as int? ?? 0;
         _totalInvestments = data['totalInvestments'] as int? ?? 0;
@@ -581,31 +623,31 @@ class Portfolio {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'description': description,
-        'type': type.name,
-        'initialInvestment': initialInvestment,
-        'currentValue': currentValue,
-        'holdings': holdings,
-        'createdAt': createdAt.toIso8601String(),
-        'lastUpdated': lastUpdated.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'description': description,
+    'type': type.name,
+    'initialInvestment': initialInvestment,
+    'currentValue': currentValue,
+    'holdings': holdings,
+    'createdAt': createdAt.toIso8601String(),
+    'lastUpdated': lastUpdated.toIso8601String(),
+  };
 
   factory Portfolio.fromJson(Map<String, dynamic> json) => Portfolio(
-        id: json['id'],
-        name: json['name'],
-        description: json['description'],
-        type: PortfolioType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => PortfolioType.stocks,
-        ),
-        initialInvestment: (json['initialInvestment'] as num).toDouble(),
-        currentValue: (json['currentValue'] as num).toDouble(),
-        holdings: List<String>.from(json['holdings'] ?? []),
-        createdAt: DateTime.parse(json['createdAt']),
-        lastUpdated: DateTime.parse(json['lastUpdated']),
-      );
+    id: json['id'],
+    name: json['name'],
+    description: json['description'],
+    type: PortfolioType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => PortfolioType.stocks,
+    ),
+    initialInvestment: (json['initialInvestment'] as num).toDouble(),
+    currentValue: (json['currentValue'] as num).toDouble(),
+    holdings: List<String>.from(json['holdings'] ?? []),
+    createdAt: DateTime.parse(json['createdAt']),
+    lastUpdated: DateTime.parse(json['lastUpdated']),
+  );
 }
 
 class Investment {
@@ -635,9 +677,7 @@ class Investment {
     required this.createdAt,
   });
 
-  Investment copyWith({
-    double? currentPrice,
-  }) {
+  Investment copyWith({double? currentPrice}) {
     return Investment(
       id: id,
       portfolioId: portfolioId,
@@ -654,32 +694,32 @@ class Investment {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'portfolioId': portfolioId,
-        'symbol': symbol,
-        'name': name,
-        'type': type,
-        'quantity': quantity,
-        'purchasePrice': purchasePrice,
-        'currentPrice': currentPrice,
-        'purchaseDate': purchaseDate.toIso8601String(),
-        'notes': notes,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'portfolioId': portfolioId,
+    'symbol': symbol,
+    'name': name,
+    'type': type,
+    'quantity': quantity,
+    'purchasePrice': purchasePrice,
+    'currentPrice': currentPrice,
+    'purchaseDate': purchaseDate.toIso8601String(),
+    'notes': notes,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory Investment.fromJson(Map<String, dynamic> json) => Investment(
-        id: json['id'],
-        portfolioId: json['portfolioId'],
-        symbol: json['symbol'],
-        name: json['name'],
-        type: json['type'],
-        quantity: json['quantity'],
-        purchasePrice: (json['purchasePrice'] as num).toDouble(),
-        currentPrice: (json['currentPrice'] as num).toDouble(),
-        purchaseDate: DateTime.parse(json['purchaseDate']),
-        notes: json['notes'],
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    portfolioId: json['portfolioId'],
+    symbol: json['symbol'],
+    name: json['name'],
+    type: json['type'],
+    quantity: json['quantity'],
+    purchasePrice: (json['purchasePrice'] as num).toDouble(),
+    currentPrice: (json['currentPrice'] as num).toDouble(),
+    purchaseDate: DateTime.parse(json['purchaseDate']),
+    notes: json['notes'],
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class FinancialConcept {
@@ -700,13 +740,13 @@ class FinancialConcept {
   });
 
   Map<String, dynamic> toJson() => {
-        'title': title,
-        'description': description,
-        'category': category.name,
-        'difficulty': difficulty.name,
-        'keyPoints': keyPoints,
-        'examples': examples,
-      };
+    'title': title,
+    'description': description,
+    'category': category.name,
+    'difficulty': difficulty.name,
+    'keyPoints': keyPoints,
+    'examples': examples,
+  };
 
   factory FinancialConcept.fromJson(Map<String, dynamic> json) =>
       FinancialConcept(
@@ -767,28 +807,28 @@ class MarketWatch {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'symbol': symbol,
-        'name': name,
-        'type': type,
-        'exchange': exchange,
-        'currentPrice': currentPrice,
-        'change': change,
-        'changePercent': changePercent,
-        'addedAt': addedAt.toIso8601String(),
-      };
+    'id': id,
+    'symbol': symbol,
+    'name': name,
+    'type': type,
+    'exchange': exchange,
+    'currentPrice': currentPrice,
+    'change': change,
+    'changePercent': changePercent,
+    'addedAt': addedAt.toIso8601String(),
+  };
 
   factory MarketWatch.fromJson(Map<String, dynamic> json) => MarketWatch(
-        id: json['id'],
-        symbol: json['symbol'],
-        name: json['name'],
-        type: json['type'],
-        exchange: json['exchange'],
-        currentPrice: (json['currentPrice'] as num).toDouble(),
-        change: (json['change'] as num).toDouble(),
-        changePercent: (json['changePercent'] as num).toDouble(),
-        addedAt: DateTime.parse(json['addedAt']),
-      );
+    id: json['id'],
+    symbol: json['symbol'],
+    name: json['name'],
+    type: json['type'],
+    exchange: json['exchange'],
+    currentPrice: (json['currentPrice'] as num).toDouble(),
+    change: (json['change'] as num).toDouble(),
+    changePercent: (json['changePercent'] as num).toDouble(),
+    addedAt: DateTime.parse(json['addedAt']),
+  );
 }
 
 enum PortfolioType { stocks, bonds, mutualFunds, etf, crypto, mixed }

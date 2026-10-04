@@ -87,7 +87,11 @@ class _DailyRitualPageState extends State<DailyRitualPage>
       ).animate(
         CurvedAnimation(
           parent: _staggerCtrl,
-          curve: Interval(i * 0.12, (i * 0.12) + 0.3, curve: Curves.easeOutCubic),
+          curve: Interval(
+            i * 0.12,
+            (i * 0.12) + 0.3,
+            curve: Curves.easeOutCubic,
+          ),
         ),
       );
     });
@@ -109,8 +113,8 @@ class _DailyRitualPageState extends State<DailyRitualPage>
     final accentColor = isMorning
         ? const Color(0xFFFFB74D)
         : isEvening
-            ? const Color(0xFF7C4DFF)
-            : const Color(0xFF00BCD4);
+        ? const Color(0xFF7C4DFF)
+        : const Color(0xFF00BCD4);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -118,8 +122,8 @@ class _DailyRitualPageState extends State<DailyRitualPage>
         preset: isMorning
             ? ParticlePreset.sakura
             : isEvening
-                ? ParticlePreset.starfield
-                : ParticlePreset.fireflies,
+            ? ParticlePreset.starfield
+            : ParticlePreset.fireflies,
         child: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -206,7 +210,6 @@ class _DailyRitualPageState extends State<DailyRitualPage>
         ),
         const SizedBox(height: 6),
         Text(
-          // TODO(i18n): extract string
           "Here's your daily briefing ✨",
           style: GoogleFonts.outfit(
             color: accent.withValues(alpha: 0.6),
@@ -251,7 +254,10 @@ class _DailyRitualPageState extends State<DailyRitualPage>
               const Spacer(),
               // Streak badge
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -271,7 +277,6 @@ class _DailyRitualPageState extends State<DailyRitualPage>
                     const Text('🔥', style: TextStyle(fontSize: 16)),
                     const SizedBox(width: 6),
                     Text(
-                      // TODO(i18n): extract string
                       'Day ${_getStreak()}',
                       style: GoogleFonts.outfit(
                         color: accent,
@@ -300,11 +305,13 @@ class _DailyRitualPageState extends State<DailyRitualPage>
             children: [
               Row(
                 children: [
-                  Icon(Icons.format_quote_rounded,
-                      color: accent.withValues(alpha: 0.5), size: 18),
+                  Icon(
+                    Icons.format_quote_rounded,
+                    color: accent.withValues(alpha: 0.5),
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   Text(
-                    // TODO(i18n): extract string
                     'DAILY QUOTE',
                     style: GoogleFonts.outfit(
                       color: accent.withValues(alpha: 0.5),
@@ -384,11 +391,13 @@ class _DailyRitualPageState extends State<DailyRitualPage>
             children: [
               Row(
                 children: [
-                  Icon(Icons.flag_rounded,
-                      color: accent.withValues(alpha: 0.6), size: 16),
+                  Icon(
+                    Icons.flag_rounded,
+                    color: accent.withValues(alpha: 0.6),
+                    size: 16,
+                  ),
                   const SizedBox(width: 8),
                   Text(
-                    // TODO(i18n): extract string
                     'TODAY\'S GOALS',
                     style: GoogleFonts.outfit(
                       color: accent.withValues(alpha: 0.5),
@@ -400,37 +409,42 @@ class _DailyRitualPageState extends State<DailyRitualPage>
                 ],
               ),
               const SizedBox(height: 14),
-              ...goals.map((goal) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 20,
-                      height: 20,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
+              ...goals.map(
+                (goal) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: accent.withValues(alpha: 0.3),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.check_rounded,
                           color: accent.withValues(alpha: 0.3),
-                          width: 1.5,
+                          size: 12,
                         ),
                       ),
-                      child: Icon(Icons.check_rounded,
-                          color: accent.withValues(alpha: 0.3), size: 12),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        goal,
-                        style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.65),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          goal,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.65),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              )),
+              ),
             ],
           ),
         ),
@@ -468,7 +482,6 @@ class _DailyRitualPageState extends State<DailyRitualPage>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  // TODO(i18n): extract string
                   'START YOUR DAY',
                   style: GoogleFonts.outfit(
                     color: Colors.white,
@@ -478,8 +491,11 @@ class _DailyRitualPageState extends State<DailyRitualPage>
                   ),
                 ),
                 const SizedBox(width: 10),
-                Icon(Icons.arrow_forward_rounded,
-                    color: Colors.white.withValues(alpha: 0.8), size: 18),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Colors.white.withValues(alpha: 0.8),
+                  size: 18,
+                ),
               ],
             ),
           ),
@@ -496,7 +512,6 @@ class _DailyRitualPageState extends State<DailyRitualPage>
           Navigator.pop(context);
         },
         child: Text(
-          // TODO(i18n): extract string
           'Skip for now',
           style: GoogleFonts.outfit(
             color: Colors.white.withValues(alpha: 0.25),
@@ -510,12 +525,33 @@ class _DailyRitualPageState extends State<DailyRitualPage>
 
   String _formatDate() {
     final now = DateTime.now();
-    final months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    final months = [
+      'JAN',
+      'FEB',
+      'MAR',
+      'APR',
+      'MAY',
+      'JUN',
+      'JUL',
+      'AUG',
+      'SEP',
+      'OCT',
+      'NOV',
+      'DEC',
+    ];
     return '${months[now.month - 1]} ${now.day}, ${now.year}';
   }
 
   String _dayOfWeek() {
-    const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+    const days = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
     return days[DateTime.now().weekday - 1];
   }
 
@@ -527,7 +563,11 @@ class _DailyRitualPageState extends State<DailyRitualPage>
   }
 
   String _energyBar() {
-    final level = (DateTime.now().hour < 12) ? 'High' : (DateTime.now().hour < 18) ? 'Med' : 'Low';
+    final level = (DateTime.now().hour < 12)
+        ? 'High'
+        : (DateTime.now().hour < 18)
+        ? 'Med'
+        : 'Low';
     return level;
   }
 
@@ -605,12 +645,11 @@ class _StatMini extends StatelessWidget {
           ],
         ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: accent.withValues(alpha: 0.1),
-          width: 0.5,
-        ),
+        border: Border.all(color: accent.withValues(alpha: 0.1), width: 0.5),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(icon, color: accent.withValues(alpha: 0.7), size: 20),
           const SizedBox(height: 8),

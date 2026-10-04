@@ -5,11 +5,11 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 /// Crash Reporting Service
 /// Error tracking, bug reporting, analytics, session replay
 class CrashReportingService {
-  static final CrashReportingService _instance = CrashReportingService._internal();
+  static final CrashReportingService _instance =
+      CrashReportingService._internal();
 
   factory CrashReportingService() {
     return _instance;
@@ -29,7 +29,8 @@ class CrashReportingService {
     _prefs = PrefsCache.instance;
     await _loadCrashHistory();
     _isEnabled = true;
-    if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Service initialized');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[CrashReporting] Service initialized');
   }
 
   // ===== CRASH REPORTING =====
@@ -60,7 +61,8 @@ class CrashReportingService {
     }
 
     await _saveCrashReports();
-    if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Crash reported: $exception');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[CrashReporting] Crash reported: $exception');
 
     // Send to backend (simulated)
     await _sendToBackend(report);
@@ -87,7 +89,8 @@ class CrashReportingService {
       crash.isIgnored = true;
       await _saveCrashReports();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Error ignoring crash: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[CrashReporting] Error ignoring crash: $e');
     }
   }
 
@@ -125,7 +128,8 @@ class CrashReportingService {
     }
 
     await _saveErrorLogs();
-    if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Error logged: $message');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[CrashReporting] Error logged: $message');
   }
 
   /// Log warning
@@ -142,14 +146,13 @@ class CrashReportingService {
     );
 
     _errorLogs.add(error);
-    if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Warning: $message');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[CrashReporting] Warning: $message');
   }
 
   /// Get error logs by category
   Future<List<ErrorLog>> getErrorLogsByCategory(String category) async {
-    return _errorLogs
-        .where((e) => e.category == category)
-        .toList()
+    return _errorLogs.where((e) => e.category == category).toList()
       ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
   }
 
@@ -162,9 +165,12 @@ class CrashReportingService {
 
   // ===== SESSION TRACKING =====
   /// Record session event
-  Future<void> recordSessionEvent(String event, {Map<String, dynamic>? data}) async {
+  Future<void> recordSessionEvent(
+    String event, {
+    Map<String, dynamic>? data,
+  }) async {
     _sessionEvents.add('[${DateTime.now()}] $event');
-    
+
     if (data != null) {
       _sessionEvents.add('  Data: ${jsonEncode(data)}');
     }
@@ -174,11 +180,15 @@ class CrashReportingService {
       _sessionEvents.removeAt(0);
     }
 
-    if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Session event: $event');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[CrashReporting] Session event: $event');
   }
 
   /// Start session
-  Future<void> startSession(String sessionId, Map<String, dynamic> deviceInfo) async {
+  Future<void> startSession(
+    String sessionId,
+    Map<String, dynamic> deviceInfo,
+  ) async {
     await recordSessionEvent('SESSION_START', data: deviceInfo);
   }
 
@@ -199,11 +209,10 @@ class CrashReportingService {
     required double value,
     String? unit,
   }) async {
-    await recordSessionEvent('PERFORMANCE', data: {
-      'metric': metricName,
-      'value': value,
-      'unit': unit,
-    });
+    await recordSessionEvent(
+      'PERFORMANCE',
+      data: {'metric': metricName, 'value': value, 'unit': unit},
+    );
   }
 
   /// Track method execution time
@@ -245,16 +254,20 @@ class CrashReportingService {
       );
     }
 
-    final critical = _crashReports.where((c) => c.severity == 'critical').length;
+    final critical = _crashReports
+        .where((c) => c.severity == 'critical')
+        .length;
     final exceptionFrequency = <String, int>{};
-    
+
     for (final crash in _crashReports) {
       final firstLine = crash.exception.split('\n').first;
       exceptionFrequency[firstLine] = (exceptionFrequency[firstLine] ?? 0) + 1;
     }
 
     final topException = exceptionFrequency.entries.isNotEmpty
-        ? exceptionFrequency.entries.reduce((a, b) => a.value > b.value ? a : b).key
+        ? exceptionFrequency.entries
+              .reduce((a, b) => a.value > b.value ? a : b)
+              .key
         : 'none';
 
     final recommendations = _generateRecommendations(critical, topException);
@@ -320,14 +333,17 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
     _sessionEvents.clear();
     await _prefs.remove('crash_reports');
     await _prefs.remove('error_logs');
-    if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] All data cleared');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[CrashReporting] All data cleared');
   }
 
   // ===== INTERNAL HELPERS =====
   String _calculateSeverity(String exception) {
-    if (exception.contains('OutOfMemory') || exception.contains('StackOverflow')) {
+    if (exception.contains('OutOfMemory') ||
+        exception.contains('StackOverflow')) {
       return 'critical';
-    } else if (exception.contains('DatabaseException') || exception.contains('NetworkError')) {
+    } else if (exception.contains('DatabaseException') ||
+        exception.contains('NetworkError')) {
       return 'high';
     } else if (exception.contains('Assertion')) {
       return 'medium';
@@ -343,15 +359,21 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
     final recommendations = <String>[];
 
     if (critical > 5) {
-      recommendations.add('Address critical crashes immediately - $critical found');
+      recommendations.add(
+        'Address critical crashes immediately - $critical found',
+      );
     }
 
     if (topException.contains('Null')) {
-      recommendations.add('Review null safety - many null pointer exceptions detected');
+      recommendations.add(
+        'Review null safety - many null pointer exceptions detected',
+      );
     }
 
     if (topException.contains('Memory')) {
-      recommendations.add('Optimize memory usage - memory-related errors detected');
+      recommendations.add(
+        'Optimize memory usage - memory-related errors detected',
+      );
     }
 
     recommendations.add('Implement unit tests for error-prone code');
@@ -363,14 +385,25 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
   String _calculateTrend() {
     if (_crashReports.length < 2) return 'insufficient_data';
 
-    final recent = _crashReports.where(
-      (c) => c.timestamp.isAfter(DateTime.now().subtract(const Duration(days: 1)))
-    ).length;
+    final recent = _crashReports
+        .where(
+          (c) => c.timestamp.isAfter(
+            DateTime.now().subtract(const Duration(days: 1)),
+          ),
+        )
+        .length;
 
-    final older = _crashReports.where(
-      (c) => c.timestamp.isBefore(DateTime.now().subtract(const Duration(days: 1))) &&
-          c.timestamp.isAfter(DateTime.now().subtract(const Duration(days: 2)))
-    ).length;
+    final older = _crashReports
+        .where(
+          (c) =>
+              c.timestamp.isBefore(
+                DateTime.now().subtract(const Duration(days: 1)),
+              ) &&
+              c.timestamp.isAfter(
+                DateTime.now().subtract(const Duration(days: 2)),
+              ),
+        )
+        .length;
 
     if (recent > older) return 'increasing';
     if (recent < older) return 'decreasing';
@@ -380,7 +413,11 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
   Future<void> _sendToBackend(CrashReport report) async {
     // Simulate sending to backend
     await Future.delayed(const Duration(milliseconds: 100));
-    if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Crash sent to backend: ${report.id}');
+    if (kDebugMode)
+      AppLogger.debug(
+        'Auto',
+        '[CrashReporting] Crash sent to backend: ${report.id}',
+      );
   }
 
   Future<void> _saveCrashReports() async {
@@ -394,7 +431,8 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
       try {
         _crashReports.add(CrashReport.fromJson(jsonDecode(item)));
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Error loading crash: $e');
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[CrashReporting] Error loading crash: $e');
       }
     }
   }
@@ -526,5 +564,3 @@ class CrashAnalysis {
     required this.recommendations,
   });
 }
-
-

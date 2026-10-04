@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// SmartOnboarding — 4-step flow that shows the killer features in 60 seconds.
 ///
@@ -94,10 +93,13 @@ class _SmartOnboardingState extends State<SmartOnboarding>
   void initState() {
     super.initState();
     _glowCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 2000))
-      ..repeat(reverse: true);
-    _glowAnim = Tween<double>(begin: 0.6, end: 1.0).animate(
-        CurvedAnimation(parent: _glowCtrl, curve: Curves.easeInOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    )..repeat(reverse: true);
+    _glowAnim = Tween<double>(
+      begin: 0.6,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _glowCtrl, curve: Curves.easeInOut));
   }
 
   @override
@@ -112,8 +114,9 @@ class _SmartOnboardingState extends State<SmartOnboarding>
     HapticGate.run(HapticFeedback.lightImpact);
     if (_page < _steps.length - 1) {
       _pageCtrl.nextPage(
-          duration: const Duration(milliseconds: 400),
-          curve: Curves.easeOutCubic);
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeOutCubic,
+      );
     } else {
       _finish();
     }
@@ -134,60 +137,69 @@ class _SmartOnboardingState extends State<SmartOnboarding>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _bg,
-      body: Stack(children: [
-        // Background glow
-        AnimatedBuilder(
-          animation: _glowAnim,
-          builder: (_, _) {
-            final color = Color(_steps[_page]['color'] as int);
-            return Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, -0.3),
-                    radius: 0.8,
-                    colors: [
-                      color.withAlpha((25 * _glowAnim.value).toInt()),
-                      _bg,
-                    ],
+      body: Stack(
+        children: [
+          // Background glow
+          AnimatedBuilder(
+            animation: _glowAnim,
+            builder: (_, _) {
+              final color = Color(_steps[_page]['color'] as int);
+              return Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.3),
+                      radius: 0.8,
+                      colors: [
+                        color.withAlpha((25 * _glowAnim.value).toInt()),
+                        _bg,
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
-        ),
-        // Content
-        SafeArea(
-          child: Column(children: [
-            // Skip button
-            Align(
-              alignment: Alignment.topRight,
-              child: TextButton(
-                onPressed: _finish,
-                child: Text('Skip',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
-              ),
+              );
+            },
+          ),
+          // Content
+          SafeArea(
+            child: Column(
+              children: [
+                // Skip button
+                Align(
+                  alignment: Alignment.topRight,
+                  child: TextButton(
+                    onPressed: _finish,
+                    child: Text(
+                      'Skip',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ),
+                // Page view
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageCtrl,
+                    onPageChanged: (i) => setState(() => _page = i),
+                    itemCount: _steps.length,
+                    itemBuilder: (_, i) => _buildStep(i),
+                  ),
+                ),
+                // Bottom controls
+                _buildBottomBar(),
+                const SizedBox(height: 24),
+              ],
             ),
-            // Page view
-            Expanded(
-              child: PageView.builder(
-                controller: _pageCtrl,
-                onPageChanged: (i) => setState(() => _page = i),
-                itemCount: _steps.length,
-                itemBuilder: (_, i) => _buildStep(i),
-              ),
-            ),
-            // Bottom controls
-            _buildBottomBar(),
-            const SizedBox(height: 24),
-          ]),
-        ),
-      ]),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildStep(int i) {
-    final step  = _steps[i];
+    final step = _steps[i];
     final color = Color(step['color'] as int);
     final isLast = i == _steps.length - 1;
 
@@ -200,25 +212,32 @@ class _SmartOnboardingState extends State<SmartOnboarding>
           AnimatedBuilder(
             animation: _glowAnim,
             builder: (_, _) => Container(
-              width: 120, height: 120,
+              width: 120,
+              height: 120,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: color.withAlpha(20),
                 border: Border.all(
-                    color: color.withAlpha(
-                        (120 * (_page == i ? _glowAnim.value : 0.5)).toInt()),
-                    width: 2),
+                  color: color.withAlpha(
+                    (120 * (_page == i ? _glowAnim.value : 0.5)).toInt(),
+                  ),
+                  width: 2,
+                ),
                 boxShadow: [
                   BoxShadow(
-                      color: color.withAlpha(
-                          (60 * (_page == i ? _glowAnim.value : 0.3)).toInt()),
-                      blurRadius: 30,
-                      spreadRadius: 4),
+                    color: color.withAlpha(
+                      (60 * (_page == i ? _glowAnim.value : 0.3)).toInt(),
+                    ),
+                    blurRadius: 30,
+                    spreadRadius: 4,
+                  ),
                 ],
               ),
               child: Center(
-                child: Text(step['emoji'] as String,
-                    style: const TextStyle(fontSize: 52)),
+                child: Text(
+                  step['emoji'] as String,
+                  style: const TextStyle(fontSize: 52),
+                ),
               ),
             ),
           ),
@@ -231,25 +250,33 @@ class _SmartOnboardingState extends State<SmartOnboarding>
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: color.withAlpha(80)),
             ),
-            child: Text(step['feature'] as String,
-                style: TextStyle(
-                    color: color,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1)),
+            child: Text(
+              step['feature'] as String,
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1,
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           // Title
-          Text(step['title'] as String,
-              style: GoogleFonts.orbitron(
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center),
+          Text(
+            step['title'] as String,
+            style: GoogleFonts.orbitron(
+              color: Colors.white,
+              fontSize: 26,
+              fontWeight: FontWeight.bold,
+            ),
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 6),
-          Text(step['subtitle'] as String,
-              style: TextStyle(color: color, fontSize: 14),
-              textAlign: TextAlign.center),
+          Text(
+            step['subtitle'] as String,
+            style: TextStyle(color: color, fontSize: 14),
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 20),
           // Body
           ClipRRect(
@@ -263,12 +290,15 @@ class _SmartOnboardingState extends State<SmartOnboarding>
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: Colors.white.withAlpha(15)),
                 ),
-                child: Text(step['body'] as String,
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        fontSize: 14,
-                        height: 1.6),
-                    textAlign: TextAlign.center),
+                child: Text(
+                  step['body'] as String,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 14,
+                    height: 1.6,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
           ),
@@ -281,17 +311,24 @@ class _SmartOnboardingState extends State<SmartOnboarding>
               textAlign: TextAlign.center,
               decoration: InputDecoration(
                 hintText: 'What should Zero Two call you?',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
+                hintStyle: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.38),
+                  fontSize: 13,
+                ),
                 filled: true,
                 fillColor: Colors.white.withAlpha(8),
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none),
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
                 focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: color, width: 1.5)),
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: color, width: 1.5),
+                ),
                 contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 12),
+                  horizontal: 16,
+                  vertical: 12,
+                ),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -307,46 +344,51 @@ class _SmartOnboardingState extends State<SmartOnboarding>
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 28),
-      child: Column(children: [
-        // Dot indicators
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(_steps.length, (i) {
-            final active = i == _page;
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: active ? 24 : 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: active ? color : Colors.white.withValues(alpha: 0.24),
-                borderRadius: BorderRadius.circular(4),
+      child: Column(
+        children: [
+          // Dot indicators
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(_steps.length, (i) {
+              final active = i == _page;
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                width: active ? 24 : 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: active ? color : Colors.white.withValues(alpha: 0.24),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 20),
+          // CTA button
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: _next,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: color,
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                elevation: 0,
               ),
-            );
-          }),
-        ),
-        const SizedBox(height: 20),
-        // CTA button
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: _next,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: color,
-              foregroundColor: Colors.black,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
-              elevation: 0,
-            ),
-            child: Text(
-              isLast ? '🚀 Enter Life OS' : 'Next →',
-              style: GoogleFonts.orbitron(
-                  fontWeight: FontWeight.bold, fontSize: 14),
+              child: Text(
+                isLast ? '🚀 Enter Life OS' : 'Next →',
+                style: GoogleFonts.orbitron(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
