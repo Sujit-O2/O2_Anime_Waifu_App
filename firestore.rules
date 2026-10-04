@@ -20,7 +20,16 @@ service cloud.firestore {
     // (chats, chats_Rem, affection, custom_personas, etc.) as long as the document
     // they are writing to exactly matches their own User ID.
     match /{collectionName}/{userId} {
-      allow read, write: if isOwner(userId);
+      allow read, write: if isOwner(userId) && (collectionName == 'chats' || collectionName.matches('^chats_.*') || collectionName in [
+        'chats', 'bucket', 'checkins', 'dreams', 'gratitude', 'habits',
+        'pinned_messages', 'scheduled_messages', 'user_data_sync',
+        'affection', 'custom_personas', 'user_settings_sync',
+        'user_settings_backup', 'notification_settings', 'game_scores',
+        'mood', 'hydration', 'vault', 'voiceNotes', 'star_map',
+        'coachSessions', 'studySessions', 'trivia', 'wordGame',
+        'tttStats', 'twentyQStats', 'couples', 'achievements',
+        'user_devices', 'user_sessions', '__health_probe__'
+      ]);
     }
     
     match /user_data_sync/{userId} {
