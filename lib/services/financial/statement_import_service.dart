@@ -35,7 +35,7 @@ class StatementImportService {
         final lines = await file.readAsLines();
         return _parseCsv(lines);
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Auto', 'Error importing statement: $e');
       return [];
     }
@@ -56,7 +56,7 @@ class StatementImportService {
         final tx = _parseLine(line);
         if (tx != null) transactions.add(tx);
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Auto', 'PDF Parse Error: $e');
     }
     return transactions;
@@ -78,7 +78,7 @@ class StatementImportService {
           if (tx != null) transactions.add(tx);
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Auto', 'Excel Parse Error: $e');
     }
     return transactions;

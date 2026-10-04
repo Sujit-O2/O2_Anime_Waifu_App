@@ -83,7 +83,7 @@ abstract final class ClipboardGuard {
           if (current?.text == secret) {
             await Clipboard.setData(const ClipboardData(text: ''));
           }
-        } catch (e, st) {
+        } catch (e) {
           if (kDebugMode) AppLogger.debug('ClipboardGuard', 'clear failed: $e');
         }
       }),
@@ -111,10 +111,10 @@ abstract final class SecureDelete {
       }
       await raf.close();
       await file.delete();
-    } catch (e, st) {
+    } catch (e) {
       try {
         await file.delete();
-      } catch (_, st) {
+      } catch (_) {
         /* best effort */
       }
       if (kDebugMode)

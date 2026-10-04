@@ -74,7 +74,7 @@ abstract final class NetworkSecurity {
         AppLogger.warn('NetSec', 'auth rejected by ${safe.host} (no retry)');
       }
       return res;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error(
         'NetSec',
         'fail-closed fetch aborted for ${safe.host}',
@@ -145,7 +145,7 @@ abstract final class SignedCache {
       final expect = Hmac(sha256, key).convert(utf8.encode(payload)).bytes;
       if (!_constantTimeEq(sig, expect)) return null;
       return payload;
-    } catch (_, st) {
+    } catch (_) {
       return null;
     }
   }

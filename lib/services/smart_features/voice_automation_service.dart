@@ -145,7 +145,7 @@ class VoiceAutomationService {
           final decoded = jsonDecode(item) as Map<String, dynamic>;
           _localHistory.add(VoiceCommandEntry.fromJson(decoded));
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug(
             'Auto',
@@ -163,7 +163,7 @@ class VoiceAutomationService {
           .map((e) => jsonEncode(e.toJson()))
           .toList();
       await prefs.setStringList(_historyKey, raw);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -223,7 +223,7 @@ class VoiceAutomationService {
         default:
           return false;
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', 'VoiceAutomationService execute error: $e');
       return false;
@@ -434,7 +434,7 @@ class VoiceAutomationService {
         if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
           return true;
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug(
             'Auto',

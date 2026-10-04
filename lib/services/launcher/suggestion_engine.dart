@@ -63,7 +63,7 @@ class SuggestionEngine {
           (recents.length - i) * 0.8,
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(
         'Auto',
         'SuggestionEngine.loadSmartSuggestions failed: $e',

@@ -441,7 +441,7 @@ class SocialEventPlannerService {
         'eventsAttended': _eventsAttended,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[SocialEventPlanner] Save error: $e');
     }
@@ -481,7 +481,7 @@ class SocialEventPlannerService {
         _totalEvents = data['totalEvents'] as int;
         _eventsAttended = data['eventsAttended'] as int;
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[SocialEventPlanner] Load error: $e');
     }

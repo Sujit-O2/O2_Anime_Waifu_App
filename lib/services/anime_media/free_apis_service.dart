@@ -55,7 +55,7 @@ List<Map<String, dynamic>> _parseOpenLibraryJson(String body) {
         'readLabel': readLabel,
       };
     }).toList();
-  } catch (_, st) {
+  } catch (_) {
     return <Map<String, dynamic>>[];
   }
 }
@@ -196,7 +196,7 @@ class FreeApisService {
       if (body.length > 200000) {
         await prefs.remove('freeapi_last_$key');
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('FreeAPIs', 'disk fallback save failed for $key: $e');
     }
   }
@@ -205,7 +205,7 @@ class FreeApisService {
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getString('freeapi_last_$key');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('FreeAPIs', 'disk fallback load failed for $key: $e');
       return null;
     }
@@ -272,13 +272,13 @@ class FreeApisService {
           continue;
         }
         return res;
-      } on TimeoutException catch (e, st) {
+      } on TimeoutException catch (e) {
         lastError = e;
         AppLogger.warn(
           'FreeAPIs',
           'GET $uri timeout (attempt ${attempt + 1}/$maxAttempts)',
         );
-      } catch (e, st) {
+      } catch (e) {
         lastError = e;
         AppLogger.warn('FreeAPIs', 'GET $uri failed: $e');
       }
@@ -826,7 +826,7 @@ class FreeApisService {
         List<Map<String, dynamic>> parsed;
         try {
           parsed = await compute(_parseOpenLibraryJson, res.body);
-        } catch (e, st) {
+        } catch (e) {
           AppLogger.debug(
             'FreeAPIs',
             '[$method] compute unavailable, parsing inline: $e',

@@ -57,7 +57,7 @@ class ObscuredToken {
     if (kDebugMode) {
       AppLogger.debug(
         'Console',
-        'ObscuredToken materialized for ${len} chars',
+        'ObscuredToken materialized for $len chars',
       );
     }
   }

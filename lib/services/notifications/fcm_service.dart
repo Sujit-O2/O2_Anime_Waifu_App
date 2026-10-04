@@ -3,6 +3,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:anime_waifu/core/router/app_router.dart';
+import 'package:anime_waifu/services/notifications/notification_policy.dart';
+import 'package:anime_waifu/services/notifications/notification_time_zone.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -10,9 +12,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:timezone/data/latest_all.dart' as tzdata;
-import 'package:timezone/timezone.dart' as tz;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Background handler — must be a top-level function (FCM requirement).
@@ -103,7 +102,7 @@ class NotifPayload {
     Object? decoded;
     try {
       decoded = jsonDecode(text);
-    } catch (_, st) {
+    } catch (_) {
       // Legacy: the payload *is* the message id.
       return NotifPayload(messageId: text);
     }
@@ -241,8 +240,6 @@ class NotificationService {
     _navigationContext = context;
   }
 
-  // K7: single-flight time-zone initialisation, shared by every scheduler.
-  Future<bool>? _timeZoneInit;
 
   // ── Public API ─────────────────────────────────────────────────────────────
 
@@ -276,72 +273,11 @@ class NotificationService {
   }
 
   /// K7: loads the IANA time-zone database and points `tz.local` at the device
-  /// zone. Without this `tz.local` stays UTC and every `zonedSchedule` fires at
-  /// the wrong wall-clock time.
-  ///
-  /// Resolution order: `flutter_timezone` IANA id → fixed UTC offset derived
-  /// from `DateTime.now().timeZoneOffset` → UTC (last resort, still valid for
-  /// immediate `show()` calls). Idempotent and safe to call concurrently — the
-  /// first caller runs the work, everyone else awaits the same future.
-  ///
-  /// Returns `true` when `tz.local` is the real device zone (IANA or fixed
-  /// offset), `false` when it fell back to UTC.
-  Future<bool> ensureTimeZoneInitialized() => _timeZoneInit ??= _initTimeZone();
-
-  Future<bool> _initTimeZone() async {
-    // Must happen *before* `setLocalLocation` — re-initialising the database
-    // resets `tz.local` back to UTC.
-    try {
-      tzdata.initializeTimeZones();
-    } catch (e, st) {
-      AppLogger.warn('FCM', 'tz database init failed: $e', e, st);
-      return false;
-    }
-
-    var resolved = false;
-    try {
-      final deviceZone = await FlutterTimezone.getLocalTimezone();
-      final identifier = notifPayloadString(deviceZone.identifier);
-      if (identifier == null) {
-        AppLogger.warn('FCM', 'Device time-zone id unavailable, using offset');
-      } else {
-        tz.setLocalLocation(tz.getLocation(identifier));
-        resolved = true;
-      }
-    } catch (e, st) {
-      AppLogger.warn('FCM', 'flutter_timezone lookup failed: $e', e, st);
-    }
-
-    if (!resolved) resolved = _applyOffsetFallback();
-
-    AppLogger.info('FCM', 'Notification time zone: ${tz.local.name}');
-    return resolved;
-  }
-
-  /// Last-resort zone: a fixed offset taken from the device clock. No DST
-  /// awareness, but far better than scheduling everything in UTC.
-  bool _applyOffsetFallback() {
-    final now = DateTime.now();
-    final offset = now.timeZoneOffset;
-    if (offset == Duration.zero) return false; // Already UTC — nothing to gain.
-    try {
-      final abbreviation = notifPayloadString(now.timeZoneName) ?? 'LOCAL';
-      tz.setLocalLocation(
-        tz.Location(
-          'Fixed$offset',
-          const <int>[tz.minTime],
-          const <int>[0],
-          <tz.TimeZone>[
-            tz.TimeZone(offset, isDst: false, abbreviation: abbreviation),
-          ],
-        ),
-      );
-      return true;
-    } catch (e, st) {
-      AppLogger.warn('FCM', 'Fixed-offset zone rejected: $e', e, st);
-      return false;
-    }
-  }
+  /// zone. Shared with the quiet-hours policy via [NotificationTimeZone], so a
+  /// scheduled notification and a "is it quiet now?" check can never disagree
+  /// about the user's wall clock.
+  Future<bool> ensureTimeZoneInitialized() =>
+      NotificationTimeZone.ensureInitialized();
 
   Future<String?> getToken() => FirebaseMessaging.instance.getToken();
 
@@ -361,13 +297,13 @@ class NotificationService {
       await PrefsCache.instance.setString('fcm_token_uploaded', token);
       await PrefsCache.instance.remove('fcm_token_pending');
       AppLogger.info('FCM', 'Successfully uploaded and cached token');
-    } catch (e, st) {
+    } catch (e) {
       // K2: persist the pending token so the next launch retries the upload.
       AppLogger.warn('FCM', 'Failed to upload token: $e (queued for retry)');
       try {
         await PrefsCache.instance.setString('fcm_token_pending', token);
       } catch (e, st) {
-        AppLogger.error("Error", '', e, st);
+        AppLogger.error('Error', '', e, st);
       }
     }
   }
@@ -511,7 +447,7 @@ class NotificationService {
     for (final id in _legacyChannelIds) {
       try {
         await androidPlugin.deleteNotificationChannel(channelId: id);
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn('FCM', 'Legacy channel delete failed ($id): $e');
       }
     }
@@ -647,6 +583,26 @@ class NotificationService {
   ) async {
     try {
       final channel = _channelForType(type);
+
+      // SAFETY-013 / NOTIF-020: a server-pushed companion nudge is still an
+      // emotional interruption, so it obeys the same boundaries as the local
+      // proactive engine (consent, quiet hours, sleep mode). Chat messages are
+      // replies to the user and stay exempt.
+      final companionKind = _companionKindFor(type);
+      if (companionKind != null) {
+        final decision = await NotificationPolicy.resolve(
+          companionKind,
+          appInForeground: true,
+        );
+        if (decision.isBlocked) {
+          AppLogger.info(
+            'FCM',
+            'Suppressed "$type" push: ${decision.reason.name}',
+          );
+          return;
+        }
+      }
+
       // K6: AI image-generation pushes carry the rendered image; resolve it to
       // a local file first (BigPictureStyleInformation needs an AndroidBitmap).
       final imagePath = await _resolveImagePath(
@@ -671,6 +627,16 @@ class NotificationService {
       AppLogger.warn('FCM', 'Foreground notification failed: $e', e, st);
     }
   }
+
+  /// Maps a push `type` onto a [NotificationKind] when it is a companion nudge
+  /// that must respect the user's notification boundaries. `null` for every
+  /// other type.
+  NotificationKind? _companionKindFor(String type) => switch (type) {
+    'proactive' || 'companion' => NotificationKind.proactive,
+    'daily_checkin' => NotificationKind.winBackCheckIn,
+    'streak_reminder' => NotificationKind.winBackStreak,
+    _ => null,
+  };
 
   /// Map the FCM `data.type` field to a local notification channel.
   NotifChannelConfig _channelForType(String type) {

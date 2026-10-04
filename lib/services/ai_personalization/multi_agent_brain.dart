@@ -108,7 +108,7 @@ class MultiAgentBrainService {
 
       final prefs = PrefsCache.instance;
       await prefs.setString(_planKey, plan);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('MultiAgent', '_runPlanner save failed: $e');
     }
   }
@@ -197,7 +197,7 @@ class MultiAgentBrainService {
           );
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('MultiAgent', '_runMemoryCurator failed: $e');
     }
   }
@@ -237,7 +237,7 @@ class MultiAgentBrainService {
         final prefs = PrefsCache.instance;
         await prefs.setString('mab_critic_note', note);
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('MultiAgent', '_runCriticAgent failed: $e');
     }
   }
@@ -273,7 +273,7 @@ class MultiAgentBrainService {
       } else {
         await pe.onUserInteracted();
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('MultiAgent', '_runMoodManager failed: $e');
     }
   }

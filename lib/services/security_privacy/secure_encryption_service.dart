@@ -72,7 +72,7 @@ class SecureEncryption {
         ...encrypted.bytes,
       ]);
       return '$_v2Prefix${base64Encode(result)}';
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[SecureEncryption] Encrypt error: $e');
       rethrow; // Fail securely — never return plaintext
@@ -189,7 +189,7 @@ class SecureEncryption {
         iv: iv,
       );
       return utf8.decode(decrypted);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[SecureEncryption] AES decrypt error: $e');
       return null;
@@ -219,7 +219,7 @@ class SecureEncryption {
       if (kDebugMode)
         AppLogger.debug('Auto', '[SecureEncryption] Legacy decrypt succeeded');
       return plainText;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[SecureEncryption] Legacy decrypt error: $e');
       return null;

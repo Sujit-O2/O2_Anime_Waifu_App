@@ -1,11 +1,17 @@
+import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import 'package:anime_waifu/services/notifications/notification_policy.dart';
+
+/// Replacement for the platform `show()` call, used by tests.
+typedef ReminderOsNotificationSink =
+    Future<void> Function(String title, String body);
 
 class ReminderItem {
   final String id;
@@ -60,7 +66,7 @@ class ReminderService {
         'text': text,
         'delayMs': delayMinutes * 60 * 1000,
       });
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[Reminder] scheduleReminder native failed: $e');
     }
 
@@ -112,6 +118,15 @@ class ReminderService {
   Timer? _gratitudeTimer;
   Timer? _hydrationTimer;
 
+  /// Counters that make the gate observable (tests + diagnostics).
+  int notificationsPosted = 0;
+  int notificationsSuppressed = 0;
+  NotificationBlockReason? lastBlockReason;
+
+  /// Test seam: when set it replaces the platform `show()` call.
+  @visibleForTesting
+  ReminderOsNotificationSink? osNotificationSink;
+
   static const int _hydrationId = 9000;
   static const int _gratitudeId = 9100;
 
@@ -131,44 +146,61 @@ class ReminderService {
         settings: const InitializationSettings(android: androidSettings),
       );
       _initialized = true;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[ReminderService] Init failed: $e');
     }
   }
 
   // K7/timezone: hydration + gratitude reminders are immediate `show()` calls
-  // driven by in-process `Timer`s and `DateTime.now()`, so they never touch
-  // `tz.local` and need no time-zone initialisation. The moment one of these
-  // becomes a `zonedSchedule`, it must first await
+  // driven by in-process `Timer`s, so they never touch `tz.local` and need no
+  // time-zone initialisation. The moment one of these becomes a
+  // `zonedSchedule`, it must first await
   // `NotificationService().ensureTimeZoneInitialized()` (which points
   // `tz.local` at the device zone) or it will fire at UTC wall-clock time.
+  //
+  // NOTIF-002/NOTIF-010: these reminders only exist while the process is
+  // alive. There is no `zonedSchedule` in the app, so a hydration nudge the
+  // user would have received at 15:00 with the app killed is simply lost.
 
   Future<void> setHydrationReminder(bool enabled) async {
     await PrefsCache.instance.setBool(_hydrationReminderKey, enabled);
     _hydrationTimer?.cancel();
     if (enabled) {
-      _startHydrationTimer();
+      await _startHydrationTimer();
     }
     if (kDebugMode) {
       AppLogger.debug('Auto', '[ReminderService] Hydration ${enabled ? 'enabled' : 'disabled'}');
     }
   }
 
-  void _startHydrationTimer() {
+  Future<void> _startHydrationTimer() async {
     _hydrationTimer?.cancel();
-    _tickHydration();
+    await _tickHydration();
     _hydrationTimer = Timer.periodic(const Duration(minutes: 30), (_) {
-      _tickHydration();
+      safeUnawaited(
+        _tickHydration,
+        context: 'ReminderService.hydrationTick',
+      );
     });
   }
 
-  void _tickHydration() {
-    final now = DateTime.now();
+  Future<void> _tickHydration() async {
+    final now = await NotificationPolicy.currentTime();
     if (now.hour < 8 || now.hour > 22) return;
     final hourKey = 'hydr_notif_fired_${now.year}_${now.month}_${now.day}_${now.hour}';
-    if (PrefsCache.instance.getBool(hourKey) == true) return;
-    _showHydrationReminder();
-    PrefsCache.instance.setBool(hourKey, true);
+    // Claim before posting so two overlapping ticks cannot both notify.
+    if (!await NotificationPolicy.claimOnce(hourKey)) return;
+    if (!await _showReminder(
+      kind: NotificationKind.hydration,
+      title: 'Hydration Reminder',
+      body: _hydrationMessages[now.hour % _hydrationMessages.length],
+      id: _hydrationId,
+      channelId: 'hydration_reminders_v2',
+      channelName: 'Hydration Reminders',
+      channelDescription: 'Reminders to drink water throughout the day',
+    )) {
+      await NotificationPolicy.releaseClaim(hourKey);
+    }
   }
 
   static const List<String> _hydrationMessages = [
@@ -179,32 +211,6 @@ class ReminderService {
     '💦 Water time! Keep your energy levels up.',
     '💧 Don\'t forget to drink water! Stay refreshed.',
   ];
-
-  Future<void> _showHydrationReminder() async {
-    await _ensureInitialized();
-    if (!_initialized) return;
-    final hour = DateTime.now().hour;
-    final msg = _hydrationMessages[hour % _hydrationMessages.length];
-    try {
-      await _plugin.show(
-        id: _hydrationId,
-        title: 'Hydration Reminder',
-        body: msg,
-        notificationDetails: const NotificationDetails(
-          android: AndroidNotificationDetails(
-            'hydration_reminders_v2',
-            'Hydration Reminders',
-            channelDescription: 'Reminders to drink water throughout the day',
-            playSound: true,
-            sound: RawResourceAndroidNotificationSound('dar'),
-            icon: '@drawable/ic_stat_waifu',
-          ),
-        ),
-      );
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[ReminderService] Hydration notif failed: $e');
-    }
-  }
 
   Future<void> setGratitudeReminder(bool enabled) async {
     await PrefsCache.instance.setBool(_gratitudeReminderKey, enabled);
@@ -243,43 +249,103 @@ class ReminderService {
   ];
 
   Future<void> _showGratitudeReminder() async {
+    final now = await NotificationPolicy.currentTime();
+    final claimKey = 'gratitude_reminder_claim_${NotificationPolicy.dayKey(now)}';
+    if (!await NotificationPolicy.claimOnce(claimKey)) return;
+    if (!await _showReminder(
+      kind: NotificationKind.gratitude,
+      title: 'Gratitude Journal',
+      body: _gratitudeMessages[now.day % _gratitudeMessages.length],
+      id: _gratitudeId,
+      channelId: 'gratitude_reminders_v2',
+      channelName: 'Gratitude Reminders',
+      channelDescription: 'Evening reminder to log gratitude entries',
+    )) {
+      await NotificationPolicy.releaseClaim(claimKey);
+    }
+  }
+
+  /// Single funnel for every reminder notification: honours quiet hours, sleep
+  /// mode, the master switch and the OS permission, and only reports success
+  /// once the notification actually reached the user.
+  Future<bool> _showReminder({
+    required NotificationKind kind,
+    required String title,
+    required String body,
+    required int id,
+    required String channelId,
+    required String channelName,
+    required String channelDescription,
+  }) async {
+    final decision = await NotificationPolicy.resolve(kind);
+    lastBlockReason = decision.reason;
+    if (decision.isBlocked) {
+      notificationsSuppressed++;
+      if (kDebugMode) {
+        AppLogger.debug(
+          'Auto',
+          '[ReminderService] ${kind.name} notification suppressed: '
+          '${decision.reason.name}',
+        );
+      }
+      return false;
+    }
+
+    final sink = osNotificationSink;
+    if (sink != null) {
+      await sink(title, body);
+      notificationsPosted++;
+      return true;
+    }
+
     await _ensureInitialized();
-    if (!_initialized) return;
-    final todayKey = _todayKey();
-    final lastKey = 'gratitude_reminder_shown_$todayKey';
-    if (PrefsCache.instance.getBool(lastKey) == true) return;
-    final msg = _gratitudeMessages[DateTime.now().day % _gratitudeMessages.length];
+    if (!_initialized) return false;
+    if (!await NotificationPolicy.osNotificationsAllowed(_plugin)) {
+      notificationsSuppressed++;
+      return false;
+    }
     try {
       await _plugin.show(
-        id: _gratitudeId,
-        title: 'Gratitude Journal',
-        body: msg,
-        notificationDetails: const NotificationDetails(
+        id: id,
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
-            'gratitude_reminders_v2',
-            'Gratitude Reminders',
-            channelDescription: 'Evening reminder to log gratitude entries',
+            channelId,
+            channelName,
+            channelDescription: channelDescription,
             playSound: true,
-            sound: RawResourceAndroidNotificationSound('dar'),
+            sound: const RawResourceAndroidNotificationSound('dar'),
             icon: '@drawable/ic_stat_waifu',
           ),
         ),
       );
-      await PrefsCache.instance.setBool(lastKey, true);
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[ReminderService] Gratitude notif failed: $e');
+      notificationsPosted++;
+      return true;
+    } catch (e) {
+      if (kDebugMode) AppLogger.debug('Auto', '[ReminderService] $kind notif failed: $e');
+      return false;
     }
   }
 
-  String _todayKey() {
-    final now = DateTime.now();
-    return '${now.year}_${now.month}_${now.day}';
-  }
-
   void restoreActiveReminders() {
-    if (hydrationEnabled) _startHydrationTimer();
+    if (hydrationEnabled) {
+      safeUnawaited(
+        _startHydrationTimer,
+        context: 'ReminderService.restoreHydration',
+      );
+    }
     if (gratitudeEnabled) _scheduleNextGratitudeCheck();
   }
+
+  /// Test seam: fires the gratitude reminder without waiting for the 21:00
+  /// in-process timer.
+  @visibleForTesting
+  Future<void> debugTickGratitude() => _showGratitudeReminder();
+
+  /// Test seam: fires a hydration tick without waiting for the 30-minute timer.
+  @visibleForTesting
+  Future<void> debugTickHydration() => _tickHydration();
 
   void dispose() {
     _hydrationTimer?.cancel();

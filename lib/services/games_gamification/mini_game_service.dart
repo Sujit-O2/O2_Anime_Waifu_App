@@ -29,7 +29,7 @@ class MiniGameService {
       _triviaTotal = prefs.getInt('game_trivia_total') ?? 0;
       _tttWins = prefs.getInt('game_ttt_wins') ?? 0;
       _tttLosses = prefs.getInt('game_ttt_losses') ?? 0;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('MiniGameService', 'Failed to init stats: $e');
     }
   }
@@ -44,7 +44,7 @@ class MiniGameService {
       await prefs.setInt('game_trivia_total', _triviaTotal);
       await prefs.setInt('game_ttt_wins', _tttWins);
       await prefs.setInt('game_ttt_losses', _tttLosses);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('MiniGameService', 'Failed to save stats: $e');
     }
   }

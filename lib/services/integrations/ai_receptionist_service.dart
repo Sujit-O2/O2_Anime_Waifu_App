@@ -4,12 +4,12 @@ import 'dart:convert';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/utils/api_call.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 /// On-device "AI Receptionist" — robust half-duplex loop.
 ///
@@ -107,7 +107,10 @@ Never mention you are a text AI.''';
     final state = (e.data['state'] ?? '').toString();
     if (state == 'answered') {
       _callsToday++;
-      _saveStats();
+      safeUnawaited(
+        () => _saveStats(),
+        context: 'ai_receptionist_service.saveStats',
+      );
       if (_enabled) _start();
     } else if (state == 'ended') {
       _stop();
@@ -154,7 +157,10 @@ Never mention you are a text AI.''';
     _active = true;
     _history.clear();
     _setStatus('active');
-    _session();
+    safeUnawaited(
+      () => _session(),
+      context: 'ai_receptionist_service.session',
+    );
   }
 
   void _stop() {
@@ -200,7 +206,10 @@ Never mention you are a text AI.''';
       final reply = await _askAi(text, actionNote);
       if (!_active) break;
       _handled++;
-      _saveStats();
+      safeUnawaited(
+        () => _saveStats(),
+        context: 'ai_receptionist_service.saveStatsAfterTurn',
+      );
 
       _setStatus('speaking');
       await _speak(reply);
@@ -267,7 +276,10 @@ Never mention you are a text AI.''';
         t.contains('talk to someone') ||
         t.contains('speak to')) {
       _transferred++;
-      _saveStats();
+      safeUnawaited(
+        () => _saveStats(),
+        context: 'ai_receptionist_service.saveStats',
+      );
       return 'Transferring you to a person now.';
     }
     const reminderKw = [
@@ -330,11 +342,11 @@ Never mention you are a text AI.''';
   /// Calls Claude Opus via the Anthropic Messages API. Falls back to the app's
   /// default LLM if no Anthropic key is configured or the call fails.
   Future<String> _askClaude(String userText) async {
-    final key = dotenv.env['ANTHROPIC_API_KEY']?.trim() ?? '';
+    final key = (const bool.hasEnvironment('ANTHROPIC_API_KEY') ? const String.fromEnvironment('ANTHROPIC_API_KEY') : null)?.trim() ?? '';
     if (key.isEmpty) return _askFallback();
 
-    final model = (dotenv.env['ANTHROPIC_MODEL']?.trim().isNotEmpty ?? false)
-        ? dotenv.env['ANTHROPIC_MODEL']!
+    final model = ((const bool.hasEnvironment('ANTHROPIC_MODEL') ? const String.fromEnvironment('ANTHROPIC_MODEL') : null)?.trim().isNotEmpty ?? false)
+        ? String.fromEnvironment('ANTHROPIC_MODEL')
         : 'claude-opus-4-20250514';
 
     final messages = _history

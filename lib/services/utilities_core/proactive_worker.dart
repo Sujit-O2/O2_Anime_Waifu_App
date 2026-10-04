@@ -4,7 +4,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -79,7 +78,7 @@ void callbackDispatcher() {
       await prefs.setInt(_lastBgRunEpochMsKey, nowEpochMs);
 
       String apiKey = prefs.getString('dev_api_key_override') ?? '';
-      if (apiKey.isEmpty) apiKey = dotenv.env['GROQ_API_KEY'] ?? '';
+      if (apiKey.isEmpty) apiKey = (const bool.hasEnvironment('GROQ_API_KEY') ? const String.fromEnvironment('GROQ_API_KEY') : null) ?? '';
       if (apiKey.isEmpty) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[ProactiveWorker] No API key found.');
@@ -88,7 +87,7 @@ void callbackDispatcher() {
 
       String apiUrl = prefs.getString('dev_api_url_override') ?? '';
       if (apiUrl.isEmpty) {
-        apiUrl = dotenv.env['API_URL'] ?? ApiConfig.groqChatUrl;
+        apiUrl = (const bool.hasEnvironment('API_URL') ? const String.fromEnvironment('API_URL') : null) ?? ApiConfig.groqChatUrl;
       }
 
       String systemOverride = prefs.getString('dev_system_query') ?? '';
@@ -123,7 +122,7 @@ void callbackDispatcher() {
               .timeout(_apiTimeout);
           if (resp.statusCode == 200) break;
           await Future.delayed(Duration(seconds: 1 << attempt));
-        } on TimeoutException catch (e, st) {
+        } on TimeoutException catch (e) {
           if (kDebugMode)
             AppLogger.debug(
               'Auto',
@@ -165,7 +164,7 @@ void callbackDispatcher() {
       }
 
       return true;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[ProactiveWorker] Background task error: $e');
       return false;
@@ -328,31 +327,35 @@ Future<void> _showNotification(String message) async {
   ];
   final title = titles[DateTime.now().millisecondsSinceEpoch % titles.length];
 
+  // Resolve assets through the profile (single source of truth) rather than
+  // rebuilding paths from $waifuId: not every waifu ships every file, and a
+  // hardcoded path fails for some of them.
+  final profile = WaifuProfiles.getById(waifuId);
+
   // Load the large icon image (safe fallback if rootBundle unavailable in isolate)
   Uint8List? largeIconBytes;
   try {
     ByteData? largeIconAsset;
     try {
-      largeIconAsset = await rootBundle.load('assets/img/$waifuId/avatar.jpg');
-    } catch (_, st) {
+      largeIconAsset = await rootBundle.load(profile.avatar);
+    } catch (_) {
       try {
         largeIconAsset = await rootBundle.load(WaifuProfiles.current.avatar);
-      } catch (_, st) {
+      } catch (_) {
         largeIconAsset = null;
       }
     }
     if (largeIconAsset != null)
       largeIconBytes = largeIconAsset.buffer.asUint8List();
-  } catch (_, st) {
+  } catch (_) {
     largeIconBytes = null;
   }
 
-  // Load notification.gif for expanded BigPicture style
+  // Expanded BigPicture style uses the profile's notification image, which
+  // falls back to another bundled animation for waifus without a dedicated one.
   Uint8List? bigPictureBytes;
   try {
-    final notifAsset = await rootBundle.load(
-      'assets/img/$waifuId/notification.gif',
-    );
+    final notifAsset = await rootBundle.load(profile.notificationGif);
     bigPictureBytes = notifAsset.buffer.asUint8List();
   } catch (e, st) {
     AppLogger.warn('ProactiveWorker', 'Caught: $e', e, st);
@@ -436,7 +439,7 @@ Future<void> _saveToNotifHistory(String title, String message) async {
       'pending_proactive_messages',
       jsonEncode(pendingList),
     );
-  } catch (e, st) {
+  } catch (e) {
     if (kDebugMode)
       AppLogger.debug(
         'Auto',

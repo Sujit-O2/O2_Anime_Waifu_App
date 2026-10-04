@@ -70,7 +70,7 @@ class UserDataCleanupService {
               'Auto',
               '[UserDataCleanup] Deleted $collection/$uid',
             );
-        } catch (e, st) {
+        } catch (e) {
           if (kDebugMode)
             AppLogger.debug(
               'Auto',
@@ -93,7 +93,7 @@ class UserDataCleanupService {
                   '[UserDataCleanup] Deleted users/$uid/$nestedCol/${doc.id}',
                 );
             }
-          } catch (e, st) {
+          } catch (e) {
             if (kDebugMode)
               AppLogger.debug(
                 'Auto',
@@ -115,14 +115,14 @@ class UserDataCleanupService {
           });
           if (kDebugMode)
             AppLogger.debug('Auto', '[UserDataCleanup] Anonymized users/$uid');
-        } catch (e, st) {
+        } catch (e) {
           if (kDebugMode)
             AppLogger.debug(
               'Auto',
               '[UserDataCleanup] Error anonymizing user profile: $e',
             );
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug(
             'Auto',
@@ -137,7 +137,7 @@ class UserDataCleanupService {
           'Auto',
           '[UserDataCleanup] Completed deletion for uid: $uid (deleted $deletedCount collections)',
         );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[UserDataCleanup] Fatal error: $e');
       rethrow;
@@ -153,7 +153,7 @@ class UserDataCleanupService {
           'Auto',
           '[UserDataCleanup] Deleted $collectionName/$uid',
         );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -170,7 +170,7 @@ class UserDataCleanupService {
       try {
         final doc = await _db.collection(collection).doc(uid).get();
         status[collection] = doc.exists;
-      } catch (e, st) {
+      } catch (e) {
         status[collection] = false;
       }
     }
@@ -179,7 +179,7 @@ class UserDataCleanupService {
       final userRef = _db.collection('users').doc(uid);
       final userDoc = await userRef.get();
       status['users/$uid'] = userDoc.exists;
-    } catch (e, st) {
+    } catch (e) {
       status['users/$uid'] = false;
     }
 
@@ -195,7 +195,7 @@ class UserDataCleanupService {
         'timestamp': FieldValue.serverTimestamp(),
         'ip': 'mobile_app',
       });
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[UserDataCleanup] Error logging deletion: $e');
     }

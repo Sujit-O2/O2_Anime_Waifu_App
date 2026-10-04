@@ -78,7 +78,7 @@ void timeMachineCallbackDispatcher() {
           '[PhoneTimeMachine bg] snapshot $fileName hash=$hash changed=$changed',
         );
       return true;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PhoneTimeMachine bg] failed: $e');
       return false;
@@ -350,7 +350,7 @@ Future<Map<String, dynamic>> _fetchStorageInfo() async {
       'source': 'dart:io-fallback',
       'statType': stat.type.toString(),
     };
-  } catch (_, st) {
+  } catch (_) {
     return <String, dynamic>{
       'totalBytes': 0,
       'availableBytes': 0,
@@ -523,10 +523,10 @@ class PhoneTimeMachine {
       // PrefsCache — mirrors pattern in utilities_core/* (e.g. CrashReportingService).
       try {
         _prefs = PrefsCache.instance;
-      } catch (_, st) {
+      } catch (_) {
         _prefs = await PrefsCache.ensureInitialized();
       }
-    } catch (_, st) {
+    } catch (_) {
       // Fallback for background / tests where PrefsCache binding is absent.
       try {
         _prefs = await SharedPreferences.getInstance();
@@ -543,7 +543,7 @@ class PhoneTimeMachine {
         timeMachineCallbackDispatcher,
         isInDebugMode: kDebugMode,
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -589,7 +589,7 @@ class PhoneTimeMachine {
           await Permission.storage.request();
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PhoneTimeMachine] ensurePermissions: $e');
     }
@@ -670,7 +670,7 @@ class PhoneTimeMachine {
       }
 
       return PhoneSnapshot.fromJson(envelope);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PhoneTimeMachine] takeSnapshot failed: $e');
       return null;
@@ -703,7 +703,7 @@ class PhoneTimeMachine {
             () => jsonDecode(raw) as Map<String, dynamic>,
           );
           return PhoneSnapshot.fromJson(json);
-        } catch (e, st) {
+        } catch (e) {
           if (kDebugMode)
             AppLogger.debug(
               'Auto',
@@ -718,7 +718,7 @@ class PhoneTimeMachine {
         if (res != null) out.add(res);
       }
       return out;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PhoneTimeMachine] getSnapshots failed: $e');
       return <PhoneSnapshot>[];
@@ -740,7 +740,7 @@ class PhoneTimeMachine {
         () => jsonDecode(raw) as Map<String, dynamic>,
       );
       return PhoneSnapshot.fromJson(json);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -837,7 +837,7 @@ class PhoneTimeMachine {
         _deepDiffIsolate,
         <String, dynamic>{'prev': prev, 'curr': curr},
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -943,7 +943,7 @@ class PhoneTimeMachine {
     try {
       await f.delete();
       return true;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PhoneTimeMachine] delete $id failed: $e');
       return false;
@@ -967,7 +967,7 @@ class PhoneTimeMachine {
       await _prefs?.remove(_kPrefsLastHash);
       await _prefs?.remove(_kPrefsLastSnapshotId);
       await _prefs?.remove(_kPrefsLastSnapshotMs);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PhoneTimeMachine] clearAll failed: $e');
     }
@@ -990,7 +990,7 @@ class PhoneTimeMachine {
       await Workmanager().cancelByUniqueName(_kTimeMachineUniqueName);
       if (kDebugMode)
         AppLogger.debug('Auto', '[PhoneTimeMachine] schedule cancelled');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PhoneTimeMachine] cancelSchedule: $e');
     }
@@ -1021,7 +1021,7 @@ class PhoneTimeMachine {
           '[PhoneTimeMachine] scheduled daily 02:00 (initialDelay=$initialDelay)',
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',

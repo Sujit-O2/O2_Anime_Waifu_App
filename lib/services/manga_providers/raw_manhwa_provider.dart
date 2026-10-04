@@ -29,7 +29,7 @@ class RawManhwaProvider implements MangaProvider {
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return await _parseMadaraList(resp.body);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e');
       return [];
     }
@@ -44,7 +44,7 @@ class RawManhwaProvider implements MangaProvider {
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return await _parseMadaraList(resp.body);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e');
       return [];
     }
@@ -64,7 +64,7 @@ class RawManhwaProvider implements MangaProvider {
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return await _parseMadaraList(resp.body);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e');
       return [];
     }
@@ -117,7 +117,7 @@ class RawManhwaProvider implements MangaProvider {
         );
       }
       return chapters;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e');
       return [];
     }
@@ -149,7 +149,7 @@ class RawManhwaProvider implements MangaProvider {
         }
       }
       return ChapterPages(chapterId: chapterId, pageUrls: pageUrls);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[RawManhwa] getChapterPages failed: $e');
       return null;
@@ -196,8 +196,8 @@ class RawManhwaProvider implements MangaProvider {
           description: '',
           status: 'unknown',
           contentRating: 'pornographic',
-          tags: ['Adult', 'Manhwa'],
-          availableLanguages: ['en'],
+          tags: const ['Adult', 'Manhwa'],
+          availableLanguages: const ['en'],
           externalCoverUrl: coverUrl,
         ),
       );

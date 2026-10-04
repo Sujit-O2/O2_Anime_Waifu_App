@@ -10,7 +10,7 @@ class AssistantModeService {
   Future<T?> _invoke<T>(String method, [Object? arguments]) async {
     try {
       return await _channel.invokeMethod<T>(method, arguments);
-    } on PlatformException catch (e, st) {
+    } on PlatformException catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',

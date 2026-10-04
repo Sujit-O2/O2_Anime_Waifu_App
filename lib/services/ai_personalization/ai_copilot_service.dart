@@ -489,7 +489,7 @@ $summary
     for (final item in data) {
       try {
         _conversationMemory.add(ConversationContext.fromJson(jsonDecode(item)));
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug('AICopilot', 'Error loading history: $e');
       }
     }

@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
@@ -11,7 +10,7 @@ class WeatherService {
       'https://api.openweathermap.org/data/2.5/weather';
   static const String _wttrBaseUrl = 'https://wttr.in';
 
-  static String get _apiKey => dotenv.env['OPENWEATHER_API_KEY'] ?? '';
+  static String get _apiKey => (const bool.hasEnvironment('OPENWEATHER_API_KEY') ? const String.fromEnvironment('OPENWEATHER_API_KEY') : null) ?? '';
 
   static bool get isConfigured => true; // wttr.in works without any key
 
@@ -48,7 +47,7 @@ class WeatherService {
     Position? position;
     try {
       position = await _getCurrentPosition();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', 'WeatherService GPS error: $e');
     }
 
@@ -145,7 +144,7 @@ class WeatherService {
       if (res.statusCode == 200) {
         return _parseOpenWeather(jsonDecode(res.body) as Map<String, dynamic>);
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', 'WeatherService coord fetch error: $e');
     }
@@ -164,7 +163,7 @@ class WeatherService {
       if (res.statusCode == 200) {
         return _parseOpenWeather(jsonDecode(res.body) as Map<String, dynamic>);
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', 'WeatherService city fetch error: $e');
     }
@@ -183,7 +182,7 @@ class WeatherService {
       if (res.statusCode == 200) {
         return _parseWttr(jsonDecode(res.body) as Map<String, dynamic>);
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', 'WeatherService wttr fetch error: $e');
     }
@@ -268,7 +267,7 @@ class WeatherService {
           };
         }).toList();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', 'WeatherService forecast error: $e');
     }

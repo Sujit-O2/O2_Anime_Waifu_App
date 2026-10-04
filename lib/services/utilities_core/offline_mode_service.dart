@@ -48,7 +48,7 @@ class OfflineModeService {
         if (_similarity(query, cachedQuery) > 0.7) {
           return map['ai'] as String;
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[OfflineMode] Cache lookup failed: $e');
       }

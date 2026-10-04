@@ -478,7 +478,7 @@ class RelationshipHeatmapService {
         'sessions': _sessions.map((s) => s.toJson()).toList(),
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Heatmap', 'Save error: $e');
     }
   }
@@ -503,7 +503,7 @@ class RelationshipHeatmapService {
           ),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Heatmap', 'Load error: $e');
     }
   }

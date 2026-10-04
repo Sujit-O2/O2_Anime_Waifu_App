@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 
@@ -32,7 +31,7 @@ class DialogService {
     return completer.future;
   }
 
-  void _processQueue() async {
+  Future<void> _processQueue() async {
     if (_isShowing || _queue.isEmpty) return;
 
     _isShowing = true;
@@ -45,11 +44,11 @@ class DialogService {
         builder: next.builder,
       );
       next.completer.complete(result);
-    } catch (e, st) {
+    } catch (e) {
       next.completer.completeError(e);
     } finally {
       _isShowing = false;
-      _processQueue();
+      unawaited(_processQueue());
     }
   }
 }

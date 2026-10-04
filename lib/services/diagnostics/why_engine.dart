@@ -430,7 +430,7 @@ class WhyEngine {
       final v = PrefsCache.instance.getBool(_kLiteModeKey) ?? false;
       _liteModeCache = v;
       return v;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -501,18 +501,18 @@ class WhyEngine {
         await db.execute(
           'CREATE INDEX IF NOT EXISTS $_kIdxTs ON $_kTable(timestampMs)',
         );
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug(_kTag, 'ensure timestamp index skipped: $e');
       }
       return db;
-    } on DatabaseException catch (e, st) {
+    } on DatabaseException catch (e) {
       // AB42: SQLite corruption recovery — a corrupt page (failed OTA, killed
       // write) must not brick diagnostics forever. Delete + rebuild once.
       if (!retriedCorruption && _looksCorrupt(e)) {
         AppLogger.error(_kTag, 'why_snapshots.db corrupt — rebuilding', e);
         try {
           await deleteDatabase(path);
-        } catch (delErr, st) {
+        } catch (delErr) {
           AppLogger.warn(_kTag, 'corrupt db delete failed: $delErr');
         }
         // Reset the completer so the retry opens fresh.
@@ -681,7 +681,7 @@ class WhyEngine {
             const Duration(seconds: 2),
           );
         } catch (e, st) {
-          AppLogger.error("Error", '', e, st);
+          AppLogger.error('Error', '', e, st);
         }
         if (level < 0) {
           AppLogger.warn(
@@ -695,13 +695,13 @@ class WhyEngine {
           isCharging:
               state == BatteryState.charging || state == BatteryState.full,
         );
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn(_kTag, 'iOS battery read failed: $e');
       }
     }
     try {
       return await AndroidBridge.instance.getBatteryInfo();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'battery unavailable: $e');
       return const BatteryInfo(level: -1, isCharging: false);
     }
@@ -722,7 +722,7 @@ class WhyEngine {
         return (used / total * 100).clamp(0.0, 100.0);
       }
       return 0.0;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'cpu/ram unavailable: $e');
       return 0.0;
     }
@@ -734,7 +734,7 @@ class WhyEngine {
       // Bridge returns isConnected/type in different shapes across builds
       // Normalize to {connected: bool, type: String}
       return <String, dynamic>{'connected': c.isConnected, 'type': c.type};
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'network unavailable: $e');
       return <String, dynamic>{'connected': false, 'type': 'unknown'};
     }
@@ -748,7 +748,7 @@ class WhyEngine {
         return 0;
       }
       return data.todayMs;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'screen time unavailable: $e');
       return 0;
     }
@@ -758,7 +758,7 @@ class WhyEngine {
     try {
       final apps = await AndroidBridge.instance.getRecentApps(limit: 20);
       return apps.length;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'bg processes unavailable: $e');
       return 0;
     }
@@ -767,7 +767,7 @@ class WhyEngine {
   Future<bool> _safeBluetooth() async {
     try {
       return await AndroidBridge.instance.isBluetoothEnabled();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'bluetooth check failed: $e');
       return false;
     }
@@ -778,7 +778,7 @@ class WhyEngine {
       const ch = MethodChannel('com.o2launcher/bridge');
       final r = await ch.invokeMethod<bool>('isGpsEnabled');
       if (r != null) return r;
-    } catch (_, st) {
+    } catch (_) {
       // Method not implemented on older Bridge.kt — not an error.
     }
     // Fallback: treat gpsEnabled as false when permission or method missing.
@@ -799,7 +799,7 @@ class WhyEngine {
         final v = double.tryParse(r) ?? 0.0;
         return v > 100 ? v / 10.0 : v;
       }
-    } catch (_, st) {
+    } catch (_) {
       // Not implemented — graceful.
     }
     return 0.0;
@@ -863,7 +863,7 @@ class WhyEngine {
       final db = await _database;
       final r = await db.rawQuery('SELECT COUNT(*) as c FROM $_kTable');
       return (r.first['c'] as num?)?.toInt() ?? 0;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'count failed: $e');
       return 0;
     }
@@ -950,7 +950,7 @@ class WhyEngine {
       if (now - last < _kPruneKeep.inMilliseconds) return;
       await pruneOldSnapshots();
       await prefs.setInt(_kLastPruneKey, now);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'maybePrune check failed: $e');
       // Fallback: still try prune once if check fails.
       try {
@@ -1016,7 +1016,7 @@ class WhyEngine {
             _liteModeCache ??
             false;
       } catch (e, st) {
-        AppLogger.error("Error", '', e, st);
+        AppLogger.error('Error', '', e, st);
       }
     }
     if (_isLiteMode) {
@@ -1043,7 +1043,7 @@ class WhyEngine {
         _db = null;
         _dbCompleter = null;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'dispose db close failed: $e');
     }
     AppLogger.debug(_kTag, 'disposed');

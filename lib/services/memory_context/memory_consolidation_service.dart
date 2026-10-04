@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 
@@ -62,7 +61,7 @@ class MemoryConsolidationService {
       return decoded
           .map((e) => MemorySummary.fromJson(e as Map<String, dynamic>))
           .toList();
-    } catch (e, st) {
+    } catch (e) {
       return [];
     }
   }

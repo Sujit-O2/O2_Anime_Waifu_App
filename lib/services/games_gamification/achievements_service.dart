@@ -22,7 +22,12 @@ class AchievementDef {
 }
 
 /// Service for loading and displaying earned achievement badges.
-/// Unlocking is done via FirestoreService.unlockAchievement().
+///
+/// This is the ONE source of truth for badges: the catalogue below plus the
+/// `badges` field on `achievements/{uid}`. Every unlock in the app funnels
+/// through [unlock], which is the only place [AchievementGuard] is consulted,
+/// and [FirestoreService.unlockAchievement] delegates here so no call site can
+/// sidestep the allow-list or the burst throttle.
 class AchievementsService extends ChangeNotifier {
   static final AchievementsService instance = AchievementsService._internal();
 
@@ -41,23 +46,66 @@ class AchievementsService extends ChangeNotifier {
   Future<void> load() async {
     _unlocked = await FirestoreService().loadAchievements();
     notifyListeners();
+    await _grantDerivedBadges();
   }
 
   bool isUnlocked(String id) => _unlocked.contains(id);
 
   /// Unlock an achievement and notify listeners.
   ///
-  /// AL10: client requests pass through [AchievementGuard] (unknown ids and
+  /// AL10: the request passes through [AchievementGuard] (unknown ids and
   /// unlock bursts are rejected locally). Authoritative scoring must move to
   /// Cloud Functions — see the rules snippet in `achievement_guard.dart`.
+  ///
+  /// When the guard rejects the request the unlock is DROPPED, not queued or
+  /// retried. Every badge in the catalogue is a monotonic threshold that the
+  /// owning service re-evaluates on its next natural event (the next
+  /// `addPoints`, the next chat save, the next `load()`), so a dropped unlock is
+  /// granted by the following evaluation. Queueing instead would let a
+  /// scripted unlock-all burst grow an unbounded backlog of writes and would
+  /// also risk the same drop for a genuinely new badge.
   Future<bool> unlock(String id) async {
+    // A redundant request must not spend burst budget: it would let a caller
+    // that re-asserts 5 already-owned badges starve a real unlock for a minute.
+    if (_unlocked.contains(id)) return false;
+    if (_unlocked.isEmpty) {
+      try {
+        await _ready;
+      } catch (e, st) {
+        AppLogger.warn('Achievements', 'await ready failed: $e', e, st);
+      }
+      if (_unlocked.contains(id)) return false;
+    }
+    return _unlockNow(id);
+  }
+
+  /// Guard + write, assuming the in-memory list is already up to date.
+  Future<bool> _unlockNow(String id) async {
     if (!AchievementGuard.check(id)) return false;
-    final wasNew = await FirestoreService().unlockAchievement(id);
+    final wasNew = await FirestoreService().writeAchievementUnlock(id);
     if (wasNew) {
-      _unlocked.add(id);
+      _unlocked = List<String>.of(_unlocked)..add(id);
       notifyListeners();
     }
     return wasNew;
+  }
+
+  /// Badges whose only possible signal is data already persisted elsewhere.
+  ///
+  /// Re-evaluated on every [load] so a threshold that was crossed while
+  /// offline — or whose unlock was dropped by the rate limiter — is granted on
+  /// the next read rather than being lost forever.
+  Future<void> _grantDerivedBadges() async {
+    try {
+      final profile = await FirestoreService().loadProfile();
+      final raw = profile['anniversaryDate']?.toString() ?? '';
+      final start = DateTime.tryParse(raw);
+      if (start != null && DateTime.now().difference(start).inDays >= 30) {
+        await _unlockNow('anniversary_1');
+      }
+    } catch (e, st) {
+      AppLogger.warn('Achievements', 'anniversary badge check failed: $e', e, st);
+    }
   }
 
   // ── All defined achievements ───────────────────────────────────────────────
@@ -146,7 +194,7 @@ class AchievementsService extends ChangeNotifier {
   static AchievementDef? getById(String id) {
     try {
       return all.firstWhere((a) => a.id == id);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[Achievements] getById failed: $e');
       return null;

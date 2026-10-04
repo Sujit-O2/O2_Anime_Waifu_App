@@ -413,7 +413,7 @@ as soon as you know there might be a change."
         'resolvedConflicts': _resolvedConflicts,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[ConflictResolution] Save error: $e');
     }
@@ -446,7 +446,7 @@ as soon as you know there might be a change."
         _totalSessions = data['totalSessions'] as int;
         _resolvedConflicts = data['resolvedConflicts'] as int;
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[ConflictResolution] Load error: $e');
     }

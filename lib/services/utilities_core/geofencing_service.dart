@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
@@ -71,7 +70,7 @@ class GeofencingService {
         desiredAccuracy: LocationAccuracy.low,
         timeLimit: const Duration(seconds: 15),
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -142,8 +141,8 @@ class GeofencingService {
 
   static Future<void> _fireProactiveGreeting(String zone) async {
     try {
-      await dotenv.load();
-      final apiKey = dotenv.env['GROQ_API_KEY'] ?? '';
+      
+      final apiKey = (const bool.hasEnvironment('GROQ_API_KEY') ? const String.fromEnvironment('GROQ_API_KEY') : null) ?? '';
       if (apiKey.isEmpty) return;
 
       String prompt = '';
@@ -204,7 +203,7 @@ $_zeroTwoSystemExtra''';
         if (kDebugMode)
           AppLogger.debug('Auto', '[Geofencing] Gen Greeting: $aiMessage');
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[Geofencing] AI trigger error: $e');
     }

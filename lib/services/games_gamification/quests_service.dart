@@ -125,7 +125,7 @@ class QuestsService extends ChangeNotifier {
           .take(5)
           .toList();
       await _saveDailyQuests(todayStr);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', 'AI quest generation failed: $e');
       _dailyQuests = _fallbackQuests();
       await _saveDailyQuests(DateTime.now().toIso8601String().split('T')[0]);

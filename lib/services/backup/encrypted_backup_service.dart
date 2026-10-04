@@ -75,7 +75,7 @@ class EncryptedBackupService {
 
       await file.writeAsString(encrypted);
       return file;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.info('EncryptedBackup', 'Failed to create backup: $e');
       rethrow;
     }
@@ -100,7 +100,7 @@ class EncryptedBackupService {
       return jsonData
           .map((m) => ChatMessage.fromJson(m as Map<String, dynamic>))
           .toList();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.info('EncryptedBackup', 'Failed to restore backup: $e');
       return [];
     }

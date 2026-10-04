@@ -82,7 +82,7 @@ class AppDB {
     final v = await get(key, defaultValue: '[]');
     try {
       return jsonDecode(v!) as List;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AppDB] getList decode failed: $e');
       return [];
@@ -93,7 +93,7 @@ class AppDB {
     final v = await get(key, defaultValue: '{}');
     try {
       return jsonDecode(v!) as Map<String, dynamic>;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AppDB] getMap decode failed: $e');
       return {};
@@ -149,7 +149,7 @@ class AppDB {
     final row = Map<String, dynamic>.from(rows.first);
     try {
       row['extraJson'] = jsonDecode(row['extraJson'] as String? ?? '{}');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -229,7 +229,7 @@ class AppDB {
       final m = Map<String, dynamic>.from(r);
       try {
         m['extraJson'] = jsonDecode(m['extraJson'] as String? ?? '{}');
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug(
             'Auto',

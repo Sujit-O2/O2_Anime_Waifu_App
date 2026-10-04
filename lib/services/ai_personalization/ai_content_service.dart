@@ -57,7 +57,7 @@ class AiContentService {
             return items;
           }
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', 'AIContent cache miss/timeout: $e');
       }
@@ -71,7 +71,7 @@ class AiContentService {
             {'role': 'user', 'content': prompt},
           ])
           .timeout(const Duration(milliseconds: 1800), onTimeout: () => '[]');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', 'AIContent AI timeout/error: $e');
       return [];
     }
@@ -91,7 +91,7 @@ class AiContentService {
       } else if (decoded is Map && decoded.containsKey('items')) {
         items = decoded['items'] as List<dynamic>;
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -209,7 +209,7 @@ class AiContentService {
           if (truths.isNotEmpty && dares.isNotEmpty)
             return {'truths': truths, 'dares': dares};
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) AppLogger.debug('Auto', 'AIContent: $e');
       }
     }
@@ -227,7 +227,7 @@ class AiContentService {
       final decoded = jsonDecode(cleaned) as Map<String, dynamic>;
       truths = (decoded['truths'] as List).map((e) => e.toString()).toList();
       dares = (decoded['dares'] as List).map((e) => e.toString()).toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -245,7 +245,7 @@ class AiContentService {
           'generatedDate': _today,
           'createdAt': FieldValue.serverTimestamp(),
         });
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) AppLogger.debug('Auto', 'AIContent: $e');
       }
     }
@@ -353,7 +353,7 @@ class AiContentService {
     if (ref != null) {
       try {
         await ref.delete();
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) AppLogger.debug('Auto', 'AIContent: $e');
       }
     }

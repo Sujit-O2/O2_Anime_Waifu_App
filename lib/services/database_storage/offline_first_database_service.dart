@@ -908,7 +908,7 @@ class OfflineFirstDatabaseService {
       if (legacySingle != null && legacySingle.isNotEmpty) {
         try {
           items = jsonDecode(legacySingle) as List<dynamic>;
-        } catch (_, st) {
+        } catch (_) {
           items = null;
         }
       }
@@ -984,7 +984,7 @@ class OfflineFirstDatabaseService {
         try {
           final decoded = jsonDecode(raw) as List<dynamic>;
           backups = decoded.map((e) => '$e').toList();
-        } catch (_, st) {
+        } catch (_) {
           backups = <String>[];
         }
       }
@@ -1090,7 +1090,7 @@ class OfflineFirstDatabaseService {
                         'key': line.substring(0, sep),
                         'value': map,
                       };
-                    } catch (_, st) {
+                    } catch (_) {
                       return null;
                     }
                   })

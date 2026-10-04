@@ -22,7 +22,7 @@ class RelationshipProgressionService {
       unawaited(
         _enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser)),
       );
-    } catch (_, st) {
+    } catch (_) {
       // Firebase not available (e.g. in tests) — run without auth sync
     }
   }
@@ -229,7 +229,7 @@ class RelationshipProgressionService {
       return RelationshipState.fromJson(
         jsonDecode(raw) as Map<String, dynamic>,
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[Relationship] _readLocalState failed: $e');
       return RelationshipState.initial();

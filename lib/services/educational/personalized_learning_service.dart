@@ -631,7 +631,7 @@ class PersonalizedLearningService {
         'totalSessions': _totalSessions,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('PersonalizedLearning', 'Save error: $e');
     }
   }
@@ -669,7 +669,7 @@ class PersonalizedLearningService {
         _totalRecommendations = data['totalRecommendations'] as int? ?? 0;
         _totalSessions = data['totalSessions'] as int? ?? 0;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('PersonalizedLearning', 'Load error: $e');
     }
   }

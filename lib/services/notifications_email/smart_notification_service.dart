@@ -2,26 +2,34 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:math' as math;
 
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/notifications/notification_policy.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Smart Notification Scheduler.
 /// Uses SharedPreferences to track when notifications should fire.
 /// This is a lightweight local scheduler — integrates with the existing
 /// android_alarm_manager_plus + flutter_local_notifications infrastructure.
+///
+/// Every decision here funnels through [NotificationPolicy], so quiet hours,
+/// sleep mode and the user's proactive opt-in apply to the win-back nudges
+/// exactly like they do to the rest of the app's notifications.
 class SmartNotificationService {
   static final SmartNotificationService instance = SmartNotificationService._();
   SmartNotificationService._();
 
   static const String _lastCheckinKey = 'smart_notif_last_checkin_v1';
   static const String _streakReminderKey = 'smart_notif_streak_reminder_v1';
-  static const String _notificationsEnabledKey = 'smart_notif_enabled_v1';
-  static const String _quietHoursStartKey = 'smart_notif_quiet_start';
-  static const String _quietHoursEndKey = 'smart_notif_quiet_end';
+  static const String _lastAppOpenKey = 'smart_notif_last_app_open_v1';
+  static const String _lastStreakSentKey = 'smart_notif_last_streak_sent_v1';
+  static const String _notificationsEnabledKey =
+      NotificationPolicy.notificationsEnabledKey;
+
+  /// The user is considered gone after this long without opening the app.
+  static const int winBackAfterHours = 20;
 
   /// Check if notifications are globally enabled by the user.
-  Future<bool> isNotificationsEnabled() async {
-    final prefs = PrefsCache.instance;
-    return prefs.getBool(_notificationsEnabledKey) ?? true;
-  }
+  Future<bool> isNotificationsEnabled() async =>
+      NotificationPolicy.notificationsEnabled;
 
   /// Enable or disable all smart notifications.
   Future<void> setNotificationsEnabled(bool enabled) async {
@@ -30,27 +38,17 @@ class SmartNotificationService {
   }
 
   /// Check if current time is within quiet hours (default 22:00–07:00).
-  Future<bool> isQuietHours() async {
-    final prefs = PrefsCache.instance;
-    final startHour = prefs.getInt(_quietHoursStartKey) ?? 22;
-    final endHour = prefs.getInt(_quietHoursEndKey) ?? 7;
-    final hour = DateTime.now().hour;
-    if (startHour > endHour) {
-      // Wraps past midnight (e.g. 22–7)
-      return hour >= startHour || hour < endHour;
-    }
-    return hour >= startHour && hour < endHour;
-  }
+  ///
+  /// Evaluated in the user's own time zone (see
+  /// [NotificationPolicy.currentTime]) rather than UTC.
+  Future<bool> isQuietHours() async =>
+      isWithinQuietHours(await NotificationPolicy.currentTime());
 
   /// Master filter: returns true only if the notification should be sent.
-  /// Checks: enabled flag, quiet hours, and sleep mode.
-  Future<bool> shouldSendNotification() async {
-    if (!await isNotificationsEnabled()) return false;
-    if (await isQuietHours()) return false;
-    final prefs = PrefsCache.instance;
-    if (prefs.getBool('sleep_mode_enabled') ?? false) return false;
-    return true;
-  }
+  /// Checks: enabled flag, consent, quiet hours, and sleep mode.
+  Future<bool> shouldSendNotification() async =>
+      (await NotificationPolicy.resolve(NotificationKind.winBackCheckIn))
+          .isAllowed;
 
   // Waifu check-in messages by persona
   static const Map<String, List<String>> _checkInMessages = {
@@ -112,40 +110,137 @@ class SmartNotificationService {
   /// Records that a check-in notification was sent today.
   Future<void> markCheckInSent() async {
     final prefs = PrefsCache.instance;
-    await prefs.setString(_lastCheckinKey, _todayStr());
+    await prefs.setString(_lastCheckinKey, await _todayStr());
+  }
+
+  /// Records that a streak reminder was sent today, so a repeated trigger
+  /// cannot wake the user a second time (NOTIF-012).
+  Future<void> markStreakReminderSent() async {
+    final prefs = PrefsCache.instance;
+    await prefs.setString(_lastStreakSentKey, await _todayStr());
   }
 
   /// Returns true if a check-in notification should be sent today.
-  Future<bool> shouldSendCheckIn() async {
-    if (!await shouldSendNotification()) return false;
-    final prefs = PrefsCache.instance;
-    final last = prefs.getString(_lastCheckinKey) ?? '';
-    return last != _todayStr();
-  }
+  Future<bool> shouldSendCheckIn() async => shouldSendCheckInFor(
+    await NotificationPolicy.currentTime(),
+    appInForeground: false,
+  );
 
-  /// Returns true if a streak reminder should fire (user hasn't opened app in 20+ hours).
-  Future<bool> shouldSendStreakReminder() async {
-    if (!await shouldSendNotification()) return false;
-    final prefs = PrefsCache.instance;
-    final lastMs = prefs.getInt(_streakReminderKey) ?? 0;
-    // First time user — send streak reminder to re-engage them
-    if (lastMs == 0) return true;
-    final lastDt = DateTime.fromMillisecondsSinceEpoch(lastMs);
-    return DateTime.now().difference(lastDt).inHours >= 20;
-  }
+  /// Returns true if a streak reminder should fire (user hasn't opened the app
+  /// in [winBackAfterHours]+ hours) and has not already been nudged today.
+  Future<bool> shouldSendStreakReminder() async =>
+      shouldSendStreakReminderFor(
+        await NotificationPolicy.currentTime(),
+        appInForeground: false,
+      );
 
   /// Records the current time as the last app open time for streak tracking.
-  Future<void> recordAppOpen() async {
+  Future<void> recordAppOpen() => recordUserForeground();
+
+  /// Records that the user actually had the app in front of them.
+  ///
+  /// [recordAppOpen] alone only fires once per cold start, which made the
+  /// 20h win-back clock unreachable; the engine now also calls this on every
+  /// resume so "the user has been away" is measurable.
+  Future<void> recordUserForeground() async {
+    final now = await NotificationPolicy.currentTime();
     final prefs = PrefsCache.instance;
-    await prefs.setInt(
-      _streakReminderKey,
-      DateTime.now().millisecondsSinceEpoch,
-    );
+    final ms = now.millisecondsSinceEpoch;
+    await prefs.setInt(_lastAppOpenKey, ms);
+    // Keep the legacy key fresh so an older build reading it stays correct.
+    await prefs.setInt(_streakReminderKey, ms);
   }
 
-  String _todayStr() {
-    final n = DateTime.now();
-    return '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
+  int _hoursSinceLastOpen(DateTime now) {
+    final prefs = PrefsCache.instance;
+    final lastMs =
+        prefs.getInt(_lastAppOpenKey) ?? prefs.getInt(_streakReminderKey) ?? 0;
+    // Never nag a user we know nothing about: an unknown install has not been
+    // away for 20 hours, it has simply never run.
+    if (lastMs == 0) return 0;
+    return now.difference(DateTime.fromMillisecondsSinceEpoch(lastMs)).inHours;
+  }
+
+  Future<String> _todayStr() async =>
+      _dayKey(await NotificationPolicy.currentTime());
+
+  static String _dayKey(DateTime n) => NotificationPolicy.dayKey(n);
+
+  // ── Win-back delivery plan (P2/P9) ─────────────────────────────────────────
+
+  /// Decides whether a win-back nudge is due right now.
+  ///
+  /// Returns `null` when nothing should be sent: the user is looking at the
+  /// app, notifications are off, the nudge kind is switched off, the user never
+  /// consented, we are inside quiet hours / sleep mode, or today already had
+  /// this nudge. Pure with respect to notification *delivery* — it only reads
+  /// and returns, it never posts.
+  Future<WinBackPlan?> planWinBackNudge({
+    required bool appInForeground,
+    String? persona,
+    DateTime? now,
+  }) async {
+    final at = now ?? await NotificationPolicy.currentTime();
+    if (winBackSentToday(at)) return null;
+
+    if (await shouldSendStreakReminderFor(
+      at,
+      appInForeground: appInForeground,
+    )) {
+      final payload = buildStreakReminderPayload();
+      return WinBackPlan(
+        kind: NotificationKind.winBackStreak,
+        title: payload['title'] as String,
+        body: payload['body'] as String,
+      );
+    }
+    if (await shouldSendCheckInFor(
+      at,
+      appInForeground: appInForeground,
+    )) {
+      final payload = buildDailyCheckInPayload(persona ?? personaKey);
+      return WinBackPlan(
+        kind: NotificationKind.winBackCheckIn,
+        title: payload['title'] as String,
+        body: payload['body'] as String,
+      );
+    }
+    return null;
+  }
+
+  Future<bool> shouldSendCheckInFor(
+    DateTime now, {
+    required bool appInForeground,
+  }) async {
+    final decision = await NotificationPolicy.resolve(
+      NotificationKind.winBackCheckIn,
+      now: now,
+      appInForeground: appInForeground,
+    );
+    if (!decision.isAllowed) return false;
+    final prefs = PrefsCache.instance;
+    return (prefs.getString(_lastCheckinKey) ?? '') != _dayKey(now);
+  }
+
+  Future<bool> shouldSendStreakReminderFor(
+    DateTime now, {
+    required bool appInForeground,
+  }) async {
+    final decision = await NotificationPolicy.resolve(
+      NotificationKind.winBackStreak,
+      now: now,
+      appInForeground: appInForeground,
+    );
+    if (!decision.isAllowed) return false;
+    return _hoursSinceLastOpen(now) >= winBackAfterHours;
+  }
+
+  /// At most one win-back nudge per day, whichever arm produced it.
+  bool winBackSentToday(DateTime now) {
+    final prefs = PrefsCache.instance;
+    final day = _dayKey(now);
+    return (prefs.getString(_lastCheckinKey) ?? '') == day ||
+        (prefs.getString(_lastStreakSentKey) ?? '') == day;
   }
 
   /// Returns a map of notification payloads to schedule.
@@ -165,4 +260,37 @@ class SmartNotificationService {
       'type': 'streak_reminder',
     };
   }
+
+  /// Maps the active waifu onto one of the persona keys above so the copy
+  /// matches the character actually being used.
+  String get personaKey {
+    final id = WaifuProfiles.current.id.toLowerCase();
+    if (_checkInMessages.containsKey(id)) return id;
+    final name = WaifuProfiles.current.name.toLowerCase();
+    if (_checkInMessages.containsKey(name)) return name;
+    for (final key in _checkInMessages.keys) {
+      if (name.contains(key.toLowerCase())) return key;
+    }
+    AppLogger.debug('SmartNotif', 'No persona copy for "$id" — using default');
+    return 'Default';
+  }
+}
+
+/// A notification the win-back engine wants to deliver. The caller posts it and
+/// then calls the matching `mark…Sent`, so the day slot is only consumed when
+/// the notification really went out.
+class WinBackPlan {
+  const WinBackPlan({
+    required this.kind,
+    required this.title,
+    required this.body,
+  });
+
+  final NotificationKind kind;
+  final String title;
+  final String body;
+
+  @override
+  String toString() =>
+      'WinBackPlan(${kind.name}, "$title", "$body")';
 }

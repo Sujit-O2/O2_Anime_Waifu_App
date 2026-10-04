@@ -66,7 +66,7 @@ class LifeEventsService {
           }
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[LifeEvents] initializeIfNeeded failed: $e');
     }
@@ -85,7 +85,7 @@ class LifeEventsService {
           'You said "I love you" for the first time 💕',
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[LifeEvents] recordFirstLoveYou failed: $e');
     }
@@ -99,7 +99,7 @@ class LifeEventsService {
         'description': description,
         'date': FieldValue.serverTimestamp(),
       });
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[LifeEvents] _saveEvent failed: $e');
     }
@@ -113,7 +113,7 @@ class LifeEventsService {
       final data = snap.data();
       if (data == null) return null;
       return LifeEventData.fromMap(data);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[LifeEvents] loadData failed: $e');
       return null;
@@ -128,7 +128,7 @@ class LifeEventsService {
           .limit(50)
           .get();
       return snap?.docs.map((d) => LifeEvent.fromDoc(d)).toList() ?? [];
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[LifeEvents] loadAllEvents failed: $e');
       return [];
@@ -171,7 +171,7 @@ class LifeEventsService {
         }
       }
       return null;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',

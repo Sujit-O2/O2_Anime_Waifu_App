@@ -43,7 +43,7 @@ class DiscordIntegrationManager {
       await _prefs.setString('discord_webhook_user', userId);
       AppLogger.debug('General', '✅ Discord webhook configured');
       return true;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Discord', 'Webhook setup error: $e');
       return false;
     }
@@ -259,7 +259,7 @@ class DiscordIntegrationManager {
         'General',
         '✅ Message sent via webhook: ${message.messageType}',
       );
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Discord', 'Webhook send error: $e');
       _addEventLog('webhook_error', e.toString());
     }
@@ -275,7 +275,7 @@ class DiscordIntegrationManager {
       }
 
       AppLogger.debug('General', '✅ Batch sent: ${messages.length} events');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Discord', 'Batch send error: $e');
     }
   }
@@ -345,7 +345,7 @@ class DiscordIntegrationManager {
       _addEventLog(eventType, userId);
 
       AppLogger.debug('General', '📤 Event streamed: $eventType');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Discord', 'Event stream error: $e');
     }
   }
@@ -548,7 +548,7 @@ class DiscordIntegrationManager {
         try {
           final user = DiscordUser.fromJson(jsonDecode(stored));
           _linkedUsers[user.appUserId] = user;
-        } catch (e, st) {
+        } catch (e) {
           AppLogger.debug('Discord', 'Failed to load linked user: $e');
         }
       }

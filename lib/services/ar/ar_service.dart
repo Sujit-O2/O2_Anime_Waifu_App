@@ -249,7 +249,7 @@ class ArModelCache {
           removed++;
         }
       }
-    } on FileSystemException catch (e, st) {
+    } on FileSystemException catch (e) {
       AppLogger.warn(_tag, 'model cache clear failed: ${e.message}');
     }
     return removed;

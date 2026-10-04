@@ -178,7 +178,7 @@ class SleepTrackingService {
         'lastAnalysis': _lastAnalysis?.toIso8601String(),
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[SleepTracking] Save error: $e');
     }
   }
@@ -209,7 +209,7 @@ class SleepTrackingService {
           _lastAnalysis = DateTime.parse(data['lastAnalysis'] as String);
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[SleepTracking] Load error: $e');
     }
   }

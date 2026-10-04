@@ -19,7 +19,6 @@ class AdvancedPersonalizationEngine {
   late SharedPreferences _prefs;
   late PersonalizationProfile _profile;
   final Map<String, InteractionPattern> _patterns = {};
-  final List<String> _predictedInterests = [];
 
   Future<void> initialize() async {
     _prefs = PrefsCache.instance;
@@ -102,49 +101,21 @@ class AdvancedPersonalizationEngine {
   }
 
   // ===== CONTENT PREDICTION =====
-  /// Predict next content user will be interested in
-  Future<List<String>> predictNextContent({int count = 10}) async {
-    // Analyze patterns to predict
-    final sorted = _patterns.values.toList()
-      ..sort((a, b) => b.engagement.compareTo(a.engagement));
-
-    final predictions = <String>[];
-    final predicted = <String>{};
-
-    // Recommend similar content based on top interests
-    for (final pattern in sorted.take(5)) {
-      // In real implementation, would query backend for similar content
-      final similar = await _findSimilarContent(
-        pattern.contentType,
-        pattern.contentId,
-      );
-      for (final item in similar) {
-        if (!predicted.contains(item) && predictions.length < count) {
-          predictions.add(item);
-          predicted.add(item);
-        }
-      }
-    }
-
-    _predictedInterests.clear();
-    _predictedInterests.addAll(predictions);
-    return predictions;
+  /// Content ids worth surfacing, most engaging first.
+  ///
+  /// There is no content catalogue and no recommendation backend in this
+  /// build, so nothing can be *discovered* from the interaction patterns: the
+  /// only ids that actually exist are the ones this service already recorded
+  /// in [recordInteraction]. Anything else returned here would be an invented
+  /// identifier, so the list stays empty until a real source exists.
+  Future<List<String>> predictNextContent() async {
+    return const <String>[];
   }
 
-  /// Get recommended anime for user
-  Future<List<String>> getRecommendedAnime({int count = 5}) async {
-    final predictions = await predictNextContent(count: count);
-    return predictions;
-  }
-
-  /// Get trending content matching user preferences
-  Future<List<String>> getTrendingForYou() async {
-    final interests = _profile.topInterests;
-    return [
-      'Trending in ${interests.isNotEmpty ? interests.first : 'Anime'}',
-      'Top rated this week',
-      'New releases you might like',
-    ];
+  /// Recommended anime for the user. Empty for the reason given in
+  /// [predictNextContent] — there is no catalogue to recommend from.
+  Future<List<String>> getRecommendedAnime() async {
+    return predictNextContent();
   }
 
   // ===== ADAPTIVE BEHAVIOR =====
@@ -232,7 +203,6 @@ class AdvancedPersonalizationEngine {
   Future<String> generatePersonalizationReport() async {
     final analysis = await analyzeBehavior();
     final topInterests = _profile.topInterests.take(5);
-    final predictions = await predictNextContent(count: 5);
 
     return '''
 === PERSONALIZATION REPORT ===
@@ -249,7 +219,7 @@ TOP INTERESTS:
 ${topInterests.map((i) => '- $i').join('\n')}
 
 PREDICTED NEXT INTERESTS:
-${predictions.take(5).map((p) => '- $p').join('\n')}
+(no recommendation source configured — none predicted)
 
 UI PREFERENCES:
 - Layout: ${_profile.preferredLayout}
@@ -276,15 +246,6 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
 
     _profile.topInterests = sorted.take(5).map((p) => p.contentId).toList();
     await _saveProfile();
-  }
-
-  Future<List<String>> _findSimilarContent(String type, String id) async {
-    // In real implementation, would query backend
-    return [
-      'similar_$type:$id:1',
-      'similar_$type:$id:2',
-      'similar_$type:$id:3',
-    ];
   }
 
   List<String> _generateContentOrder() {
@@ -325,7 +286,7 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
     if (stored != null) {
       try {
         _profile = PersonalizationProfile.fromJson(jsonDecode(stored));
-      } catch (e, st) {
+      } catch (e) {
         _profile = PersonalizationProfile.default_();
       }
     } else {
@@ -351,7 +312,7 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
           decoded['value'] as Map<String, dynamic>,
         );
         _patterns[key] = value;
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug('Personalization', 'Error loading pattern: $e');
       }
     }

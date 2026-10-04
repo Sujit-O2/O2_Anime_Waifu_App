@@ -4,6 +4,7 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'dart:async';
 
 /// 💰 Budget Coach Service
 ///
@@ -617,8 +618,8 @@ class BudgetCoachService {
         },
       );
       // Sync to Firestore in background
-      _syncToFirestore(data);
-    } catch (e, st) {
+      unawaited(_syncToFirestore(data));
+    } catch (e) {
       AppLogger.debug('BudgetCoach', 'Save error: $e');
     }
   }
@@ -636,7 +637,7 @@ class BudgetCoachService {
             ...data,
             'lastSynced': FieldValue.serverTimestamp(),
           }, SetOptions(merge: true));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('BudgetCoach', 'Firestore sync error: $e');
     }
   }
@@ -692,7 +693,7 @@ class BudgetCoachService {
       _totalSpent = (data['totalSpent'] as num?)?.toDouble() ?? 0;
       _totalSaved = (data['totalSaved'] as num?)?.toDouble() ?? 0;
       _recalculateTotals();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('BudgetCoach', 'Firestore load error: $e');
     }
   }
@@ -742,7 +743,7 @@ class BudgetCoachService {
         _totalSaved = (data['totalSaved'] as num?)?.toDouble() ?? 0;
         _recalculateTotals();
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('BudgetCoach', 'Load error: $e');
     }
   }
@@ -788,7 +789,7 @@ class BudgetCoachService {
 
       await importTransactions(migrated);
       await prefs.setBool(_legacyMigratedKey, true);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('BudgetCoach', 'Legacy migration error: $e');
     }
   }

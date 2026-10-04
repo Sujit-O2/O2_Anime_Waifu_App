@@ -460,7 +460,7 @@ class MeetingIntelligenceService {
         'completedActionItems': _completedActionItems,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[MeetingIntelligence] Save error: $e');
     }
@@ -492,7 +492,7 @@ class MeetingIntelligenceService {
         _totalActionItems = data['totalActionItems'] as int;
         _completedActionItems = data['completedActionItems'] as int;
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[MeetingIntelligence] Load error: $e');
     }

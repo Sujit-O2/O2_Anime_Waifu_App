@@ -3,7 +3,6 @@ import 'package:anime_waifu/core/db_clock.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:path/path.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -42,7 +41,7 @@ class LongTermMemoryDb {
           ''');
         },
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -74,7 +73,7 @@ class LongTermMemoryDb {
     String aiResponse,
   ) async {
     try {
-      final apiKey = dotenv.env['API_KEY'] ?? dotenv.env['GROQ_API_KEY'] ?? '';
+      final apiKey = (const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? (const bool.hasEnvironment('GROQ_API_KEY') ? const String.fromEnvironment('GROQ_API_KEY') : null) ?? '';
       if (apiKey.isEmpty) return;
 
       final prompt =
@@ -129,7 +128,7 @@ AI: $aiResponse
             );
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[MemoryVault] Failed to extract facts: $e');
     }
@@ -163,7 +162,7 @@ AI: $aiResponse
         );
 
         return results.map((e) => e['fact'] as String).toList();
-      } catch (e, st) {
+      } catch (e) {
         // FTS5 MATCH not available — fall back to LIKE queries
         if (kDebugMode)
           AppLogger.debug(
@@ -184,7 +183,7 @@ AI: $aiResponse
 
         return results.map((e) => e['fact'] as String).toList();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] Query error: $e');
       return [];
     }
@@ -212,7 +211,7 @@ AI: $aiResponse
     try {
       final db = await database;
       await db.delete('memories');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[MemoryVault] clearAll failed: $e');
     }
@@ -222,7 +221,7 @@ AI: $aiResponse
   static Future<void> closeForWipe() async {
     try {
       await _database?.close();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[MemoryVault] closeForWipe failed: $e');
     } finally {

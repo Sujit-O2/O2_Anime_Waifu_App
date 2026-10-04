@@ -61,7 +61,7 @@ class AuditLoggingService {
       await _db.collection('audit_logs').add(log);
       if (kDebugMode)
         AppLogger.debug('Auto', '[AuditLog] $event (severity: $severity)');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AuditLog] Error logging event: $e');
     }
@@ -128,7 +128,7 @@ class AuditLoggingService {
       return snapshot.docs
           .map((doc) => doc.data() as Map<String, dynamic>)
           .toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AuditLog] Error querying logs: $e');
       return [];
@@ -170,7 +170,7 @@ class AuditLoggingService {
       }
 
       return summary;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AuditLog] Error generating summary: $e');
       return {};
@@ -198,7 +198,7 @@ class AuditLoggingService {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AuditLog] Purged $deleted old logs');
       return deleted;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AuditLog] Error purging logs: $e');
       return 0;
@@ -218,7 +218,7 @@ class AuditLoggingService {
       };
 
       return export.toString(); // In production, use jsonEncode
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AuditLog] Error exporting logs: $e');
       return '{}';
@@ -245,7 +245,7 @@ class AuditLoggingService {
           'Auto',
           '[Security] Flagged suspicious activity: $reason',
         );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AuditLog] Error flagging activity: $e');
     }
