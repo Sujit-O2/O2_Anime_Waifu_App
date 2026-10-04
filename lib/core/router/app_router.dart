@@ -3,6 +3,7 @@ import 'package:anime_waifu/debug/wakeword_debug.dart';
 import 'package:anime_waifu/screens/chat/chat_home_page.dart';
 
 import 'package:anime_waifu/screens/ai_tools/ai_art_generator_page.dart';
+import 'package:anime_waifu/screens/ai_advanced/personalization_controls_page.dart';
 import 'package:anime_waifu/screens/ai_tools/ai_debug_panel_page.dart';
 import 'package:anime_waifu/screens/utilities/ai_image_journal_page.dart';
 import 'package:anime_waifu/screens/ai_tools/ai_personality_modes_page.dart';
@@ -15,6 +16,8 @@ import 'package:anime_waifu/screens/ai_tools/recipe_recommender_page.dart';
 import 'package:anime_waifu/screens/ai_tools/relationship_advice_page.dart';
 import 'package:anime_waifu/screens/ai_tools/relationship_coach_page.dart';
 import 'package:anime_waifu/screens/ai_tools/writing_helper_page.dart';
+import 'package:anime_waifu/screens/games/global_quest_board_page.dart';
+import 'package:anime_waifu/screens/games/daily_couple_challenge_page.dart';
 import 'package:anime_waifu/screens/games/ai_story_game_page.dart';
 import 'package:anime_waifu/screens/games/draw_lots_page.dart';
 import 'package:anime_waifu/screens/games/gacha_collector_page.dart';
@@ -94,6 +97,7 @@ import 'package:anime_waifu/screens/media/manga_section_page.dart';
 import 'package:anime_waifu/screens/media/watch_history_page.dart';
 import 'package:anime_waifu/screens/media/web_streamers_hub_page.dart';
 import 'package:anime_waifu/screens/rituals/checkin_streak_page.dart';
+import 'package:anime_waifu/screens/rituals/daily_challenge_page.dart';
 import 'package:anime_waifu/screens/rituals/daily_affirmations_page.dart';
 import 'package:anime_waifu/screens/rituals/daily_horoscope_page.dart';
 import 'package:anime_waifu/screens/rituals/daily_love_letter_page.dart';
@@ -291,6 +295,8 @@ class AppRouter {
   static const String commands = '/commands';
   static const String comprehensiveFeaturesHub = '/comprehensive-features-hub';
   static const String dailyAffirmations = '/daily-affirmations';
+  static const String dailyChallenge = '/daily-challenge';
+  static const String dailyCoupleChallenge = '/daily-couple-challenge';
   static const String dailyHoroscope = '/daily-horoscope';
   static const String dailyLoveLetter = '/daily-love-letter';
   static const String dailyTrivia = '/daily-trivia';
@@ -303,6 +309,7 @@ class AppRouter {
   static const String friends = '/friends';
   static const String gachaCollector = '/gacha-collector';
   static const String goalTracker = '/goal-tracker';
+  static const String globalQuestBoard = '/global-quest-board';
   static const String gratitudeJournal = '/gratitude-journal';
   static const String habitTracker = '/habit-tracker';
 
@@ -389,6 +396,7 @@ class AppRouter {
   // ── Previously Missing Routes ────────────────────────────────────────────
   static const String aiDebugPanel = '/ai-debug-panel';
   static const String aiPersonalityModes = '/ai-personality-modes';
+  static const String personalizationControls = '/personalization-controls';
   static const String aiStoryGame = '/ai-story-game';
   static const String autoLearning = '/auto-learning';
   static const String autoLifeLog = '/auto-life-log';
@@ -541,6 +549,8 @@ class AppRouter {
     commands: (_) => const CommandsPage(),
     comprehensiveFeaturesHub: (_) => const ComprehensiveFeaturesHub(),
     dailyAffirmations: (_) => const DailyAffirmationsPage(),
+    dailyChallenge: (_) => const DailyChallengePage(),
+    dailyCoupleChallenge: (_) => const DailyCoupleChallengePage(),
     dailyHoroscope: (_) => const DailyHoroscopePage(),
     dailyLoveLetter: (_) => const DailyLoveLetterPage(),
     dailyTrivia: (_) => const DailyTriviaPage(),
@@ -553,6 +563,7 @@ class AppRouter {
     friends: (_) => const FriendsPage(),
     gachaCollector: (_) => const GachaCollectorPage(),
     goalTracker: (_) => const GoalTrackerPage(),
+    globalQuestBoard: (_) => const GlobalQuestBoardPage(),
     gratitudeJournal: (_) => const GratitudeJournalPage(),
     habitTracker: (_) => const HabitTrackerPage(),
     kaomojiPicker: (_) => const KaomojiPickerPage(),
@@ -634,6 +645,7 @@ class AppRouter {
     // ── Previously Missing Feature Routes ──────────────────────────────
     aiDebugPanel: (_) => const AiDebugPanelPage(),
     aiPersonalityModes: (_) => const AiPersonalityModesPage(),
+    personalizationControls: (_) => const PersonalizationControlsPage(),
     aiStoryGame: (_) => const AiStoryGamePage(),
     autoLearning: (_) => const AutoLearningPage(),
     autoLifeLog: (_) => const AutoLifeLogPage(),

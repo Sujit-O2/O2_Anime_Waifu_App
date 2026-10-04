@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 /// AC3 — Optimized Float32 PCM → WAV encoder using a single [ByteData]
@@ -29,7 +28,7 @@ Uint8List pcmToWav(Float32List pcmData, int sampleRate) {
   const int bitsPerSample = 16;
   const int bytesPerSample = bitsPerSample ~/ 8; // 2
   final int byteRate = sampleRate * channels * bytesPerSample;
-  final int blockAlign = channels * bytesPerSample;
+  const int blockAlign = channels * bytesPerSample;
   final int dataSize = pcmData.length * bytesPerSample;
 
   // "RIFF" chunk size = 4 (WAVE) + 24 (fmt  chunk) + 8 (data header) + dataSize
@@ -107,7 +106,7 @@ Uint8List int16ToWav(Int16List pcmData, int sampleRate) {
   const int bitsPerSample = 16;
   const int bytesPerSample = 2;
   final int byteRate = sampleRate * channels * bytesPerSample;
-  final int blockAlign = channels * bytesPerSample;
+  const int blockAlign = channels * bytesPerSample;
   final int dataSize = pcmData.length * bytesPerSample;
   final int riffChunkSize = 36 + dataSize;
   final int totalBytes = 44 + dataSize;

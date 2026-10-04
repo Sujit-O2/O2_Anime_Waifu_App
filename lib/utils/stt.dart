@@ -10,7 +10,6 @@ import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart' show PlatformException;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -158,7 +157,7 @@ class SpeechService {
   List<String> get _allKeys {
     final combined = [
       ...(_apiKeyOverride.trim().split(',').map((k) => k.trim())),
-      ...(dotenv.env['API_KEY'] ?? '').split(',').map((k) => k.trim()),
+      ...((const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? '').split(',').map((k) => k.trim()),
     ].where((k) => k.isNotEmpty).toList();
     return combined;
   }
@@ -319,7 +318,7 @@ class SpeechService {
         _sensitivityIsManual =
             prefs.getBool(_kAutoCalibrationPrefsKey) == false;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(
         'STT',
         'Sensitivity prefs unavailable, using defaults: $e',
@@ -331,7 +330,7 @@ class SpeechService {
   void _persistDouble(String key, double value) {
     try {
       PrefsCache.instance.setDouble(key, value);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('STT', 'Could not persist $key: $e');
     }
   }
@@ -339,7 +338,7 @@ class SpeechService {
   void _persistBool(String key, bool value) {
     try {
       PrefsCache.instance.setBool(key, value);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('STT', 'Could not persist $key: $e');
     }
   }
@@ -439,11 +438,11 @@ class SpeechService {
           if (now.difference(modified) < safetyWindow) continue;
           await entity.delete();
           deleted++;
-        } catch (e, st) {
+        } catch (e) {
           AppLogger.debug('STT', 'Could not delete temp file $name: $e');
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn('STT', 'Temp audio cleanup failed: $e');
     }
     if (deleted > 0) {
@@ -553,7 +552,7 @@ class SpeechService {
       final results = await Connectivity().checkConnectivity().timeout(timeout);
       if (results.isEmpty) return false;
       return !results.contains(ConnectivityResult.none);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(
         'STT',
         'connectivity_plus check failed (assuming online): $e',
@@ -658,7 +657,7 @@ class SpeechService {
               },
             );
         _activeBitRate = _aacBitRate;
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn('STT', 'AAC encoder failed, trying WAV: $e');
         activePath = wavPath;
         await _recorder
@@ -693,7 +692,7 @@ class SpeechService {
       if (onStatus != null) onStatus!('listening');
 
       // Amplitude-based voice-activity detection.
-      _amplitudeSub?.cancel();
+      await _amplitudeSub?.cancel();
       _amplitudeSub = _recorder
           .onAmplitudeChanged(const Duration(milliseconds: 120))
           .listen(_onAmplitude);
@@ -792,7 +791,7 @@ class SpeechService {
         onTimeout: () => null,
       );
       return _finishStop(path);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error('STT', 'Record stop error', e);
       if (onError != null) onError!('record_stop_failed: $e');
       return _finishStop(null);
@@ -844,7 +843,7 @@ class SpeechService {
     try {
       final f = File(clip.path);
       if (await f.exists()) fileLength = await f.length();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error('STT', 'file size check failed', e);
     }
 
@@ -913,7 +912,7 @@ class SpeechService {
           onTimeout: () => null,
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error('STT', 'cancelGroq recorder stop failed', e);
     }
 
@@ -991,7 +990,7 @@ class SpeechService {
     try {
       abort.complete();
       AppLogger.debug('STT', 'Aborted in-flight STT upload ($reason)');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn('STT', 'Failed to abort in-flight STT upload: $e');
     }
   }
@@ -1097,7 +1096,7 @@ class SpeechService {
           'Key ${attempt + 1}/${keys.length} timed out after ${timeout.inSeconds}s, trying next...',
         );
         continue;
-      } catch (e, st) {
+      } catch (e) {
         _abortActiveUpload('exception_key_${attempt + 1}');
         final error = 'exception_key_${attempt + 1}';
         keyFailures.add(error);
@@ -1132,7 +1131,7 @@ class SpeechService {
     try {
       final f = File(path);
       if (await f.exists()) await f.delete();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error('STT', '_deleteFile failed', e);
     }
   }
@@ -1156,7 +1155,7 @@ class SpeechService {
           onTimeout: () => null,
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error('STT', 'dispose recorder stop failed', e);
     }
     _abortActiveUpload('dispose');

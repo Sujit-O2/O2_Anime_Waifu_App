@@ -59,6 +59,7 @@ android {
             }
         }
         release {
+            // C70: Release builds are minified + obfuscated for security hardening
             signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true

@@ -34,9 +34,12 @@ class WaifuProfile extends Equatable {
   final String avatar;
   final String outfit; // chat/outfit image
   final List<String> backgrounds; // pool for WaifuBackground
-  final String greetingGif;
+  final String? _greetingGif;
   final String sleepGif;
-  final String notificationGif;
+  final String? _notificationGif;
+
+  String get greetingGif => _greetingGif ?? sleepGif;
+  String get notificationGif => _notificationGif ?? sleepGif;
   final String sidebarTop;
   final String sidebarBg;
   final String debugGif;
@@ -59,16 +62,17 @@ class WaifuProfile extends Equatable {
     required this.avatar,
     required this.outfit,
     required this.backgrounds,
-    required this.greetingGif,
+    String? greetingGif,
     required this.sleepGif,
-    required this.notificationGif,
+    String? notificationGif,
     required this.sidebarTop,
     required this.sidebarBg,
     required this.debugGif,
     required this.appIcon,
     required this.safebooruTag,
     required this.petName,
-  });
+  }) : _greetingGif = greetingGif,
+       _notificationGif = notificationGif;
 
   @override
   List<Object?> get props => [
@@ -85,9 +89,9 @@ class WaifuProfile extends Equatable {
     avatar,
     outfit,
     backgrounds,
-    greetingGif,
+    _greetingGif,
     sleepGif,
-    notificationGif,
+    _notificationGif,
     sidebarTop,
     sidebarBg,
     debugGif,
@@ -122,9 +126,7 @@ class WaifuProfiles {
     ],
     // These roles deliberately share the same animation; keeping one physical
     // copy prevents three identical GIFs from being bundled in every APK.
-    greetingGif: 'assets/img/zero_two/sleep.gif',
     sleepGif: 'assets/img/zero_two/sleep.gif',
-    notificationGif: 'assets/img/zero_two/sleep.gif',
     sidebarTop: 'assets/img/zero_two/sidebar_top.gif',
     sidebarBg: 'assets/img/zero_two/sidebar_bg.gif',
     debugGif: 'assets/img/zero_two/debug_area.gif',
@@ -223,7 +225,38 @@ class WaifuProfiles {
     petName: '',
   );
 
-  static const List<WaifuProfile> all = [zeroTwo, rem, celty, mikasa];
+  static const WaifuProfile miku = WaifuProfile(
+    id: 'miku',
+    name: 'Hatsune Miku',
+    description: 'Virtual idol, twin tails, loves singing. Teal theme.',
+    personaKey: 'Miku',
+    assetFolder: 'assets/img/miku',
+    themeMode: AppThemeMode.oceanAbyss,
+    accentColor: Color(0xFF39C5BB),
+    prompt:
+        "You are Hatsune Miku, the world's most famous virtual idol. You love singing, music, and your fans. Call the user 'Master' or by their name.",
+    aiLabel: 'MIKU',
+    greetingLine: 'Miku is ready to sing for you~ 🎤',
+    avatar: 'assets/img/miku/avatar.jpg',
+    outfit: 'assets/img/miku/bg.jpg',
+    backgrounds: [
+      'assets/img/miku/bg.jpg',
+      'assets/img/miku/bg2.jpg',
+      'assets/img/miku/bll.jpg',
+    ],
+    greetingGif: 'assets/img/miku/greeting.gif',
+    sleepGif: 'assets/img/miku/sleep.gif',
+    notificationGif: 'assets/img/miku/notification.gif',
+    sidebarTop: 'assets/img/miku/sidebar_top.gif',
+    sidebarBg: 'assets/img/miku/sidebar_bg.gif',
+    debugGif: 'assets/img/miku/debug_area.gif',
+    appIcon: 'assets/img/miku/app_icon.jpg',
+    safebooruTag: 'hatsune_miku+solo',
+    petName: 'Master',
+  );
+
+  static const List<WaifuProfile> all = [zeroTwo, rem, celty, mikasa, miku];
+
 
   static const String defaultId = 'zero_two';
 

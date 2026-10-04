@@ -6,12 +6,12 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/services/app_log.dart';
 import 'package:anime_waifu/services/ai_personalization/offline_ai_service.dart';
 import 'package:anime_waifu/services/database_storage/long_term_memory_db.dart';
 import 'package:anime_waifu/services/email/email_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
@@ -127,7 +127,7 @@ class ApiService {
 
   String get _effectiveApiKey {
     if (_apiKeyOverride.trim().isNotEmpty) return _apiKeyOverride.trim();
-    return dotenv.env['API_KEY'] ?? '';
+    return (const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? '';
   }
 
   String get _effectiveModel {
@@ -162,6 +162,13 @@ class ApiService {
   }
 
   Future<String> sendConversation(
+    List<Map<String, dynamic>> messages, {
+    String? modelOverride,
+  }) => AppLog.withCorrelationId<String>(
+    () => _sendConversation(messages, modelOverride: modelOverride),
+  );
+
+  Future<String> _sendConversation(
     List<Map<String, dynamic>> messages, {
     String? modelOverride,
   }) async {
@@ -207,7 +214,7 @@ class ApiService {
 
     final apiKeySource = _apiKeyOverride.trim().isNotEmpty
         ? _apiKeyOverride.trim()
-        : (dotenv.env['API_KEY'] ?? '');
+        : ((const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? '');
 
     final keys = apiKeySource
         .split(',')
@@ -273,7 +280,7 @@ class ApiService {
           if (kDebugMode)
             AppLogger.debug('MemoryVault', 'Injected context: $factStr');
         }
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.error('MemoryVault', 'Override error', e);
       }
     }
@@ -302,16 +309,26 @@ class ApiService {
       }
       try {
         final reqSw = Stopwatch()..start();
-        final res = await _clientManager.client
-            .post(
-              Uri.parse(_effectiveUrl),
-              headers: {
-                'Authorization': 'Bearer $apiKey',
-                'Content-Type': 'application/json',
-              },
-              body: jsonEncode(payload),
-            )
-            .timeout(_getDynamicTimeout(payload['model'].toString()));
+        final timeout = _getDynamicTimeout(payload['model'].toString());
+        final res = await AppLogger.measure<http.Response>(
+          category: 'network',
+          operation: 'ai_provider.request',
+          budget: timeout,
+          isCancellation: (error) {
+            final type = error.runtimeType.toString().toLowerCase();
+            return type.contains('cancel') || type.contains('abort');
+          },
+          action: () => _clientManager.client
+              .post(
+                Uri.parse(_effectiveUrl),
+                headers: {
+                  'Authorization': 'Bearer $apiKey',
+                  'Content-Type': 'application/json',
+                },
+                body: jsonEncode(payload),
+              )
+              .timeout(timeout),
+        );
         reqSw.stop();
         _recordLatency(reqSw.elapsedMilliseconds);
 
@@ -382,7 +399,7 @@ class ApiService {
           }
         }
         return content; // Return success immediately
-      } on TimeoutException catch (e, st) {
+      } on TimeoutException catch (e) {
         if (kDebugMode)
           AppLogger.warn('API', 'Key ${idx + 1}/${keys.length} timeout: $e');
         AppLogger.error('API', 'Key ${idx + 1}/${keys.length} timeout', e);

@@ -40,6 +40,11 @@ abstract final class AchievementGuard {
   static final List<DateTime> _recentUnlocks = <DateTime>[];
   static int _sequence = 0;
 
+  /// Number of unlocks the guard has approved since the last reset. Doubles as
+  /// the monotonic sequence number written into the reconciliation log and as
+  /// the observable proof that an unlock request went through this choke point.
+  static int get approvedUnlocks => _sequence;
+
   /// Registers the known badge catalog (call once at boot from
   /// `AchievementsService.all`).
   static void registerCatalog(Iterable<String> ids) {
@@ -47,6 +52,12 @@ abstract final class AchievementGuard {
   }
 
   /// Validates an unlock request. Returns true when the request may proceed.
+  ///
+  /// A `false` result is terminal for that call: the caller drops the unlock
+  /// rather than queueing it (see `AchievementsService.unlock`). Every badge
+  /// is a monotonic threshold re-evaluated by its owning service on the next
+  /// natural event, so dropping is self-healing, whereas queueing would let a
+  /// scripted burst build an unbounded backlog of writes.
   static bool check(String badgeId, {DateTime? now}) {
     if (_allowedIds.isNotEmpty && !_allowedIds.contains(badgeId)) {
       AppLogger.warn('AchievementGuard', 'Rejected unknown badge id: $badgeId');

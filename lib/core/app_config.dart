@@ -1,6 +1,4 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/constants.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// Centralized runtime configuration.
@@ -54,7 +52,7 @@ class AppConfig {
       if (raw.isNotEmpty) {
         appVersion = raw.startsWith('v') ? raw : 'v$raw';
       }
-    } catch (_, st) {
+    } catch (_) {
       appVersion = fallbackAppVersion;
     }
     _versionInitialized = true;

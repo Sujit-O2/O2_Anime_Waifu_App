@@ -1,7 +1,6 @@
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/repositories/user_settings_repository.dart';
 import 'dart:convert';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/services/security/network_security.dart';
 import 'package:anime_waifu/services/security/secure_log.dart';
@@ -28,7 +27,7 @@ class WeatherRepository implements IWeatherRepository {
   Future<WeatherData?> fetchCurrentWeather() async {
     final apiKey =
         _apiKeyOverride ??
-        dotenv.env['OPENWEATHER_API_KEY']?.replaceAll('"', '').trim() ??
+        (const bool.hasEnvironment('OPENWEATHER_API_KEY') ? const String.fromEnvironment('OPENWEATHER_API_KEY') : null)?.replaceAll('"', '').trim() ??
         '';
     // AO10: presence-only logging — never print the key itself.
     if (apiKey.isEmpty) {
@@ -69,7 +68,7 @@ class WeatherRepository implements IWeatherRepository {
 
         return WeatherData(temperature: temp, description: descCap);
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('WeatherRepository', 'Failed to fetch weather: $e');
     }
     return null;

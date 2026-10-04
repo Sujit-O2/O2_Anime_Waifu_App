@@ -5,12 +5,11 @@ import 'dart:io';
 // ignore: file_names
 import 'dart:typed_data';
 
-import 'package:audioplayers/audioplayers.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:anime_waifu/services/audio_voice/tts_audio_cache.dart';
@@ -56,7 +55,7 @@ class TtsService with WidgetsBindingObserver {
 
   String get _effectiveApiKey {
     if (_apiKeyOverride.trim().isNotEmpty) return _apiKeyOverride.trim();
-    return dotenv.env['API_KEY'] ?? '';
+    return const String.fromEnvironment('API_KEY', defaultValue: '');
   }
 
   String get _effectiveVoice {
@@ -125,8 +124,10 @@ class TtsService with WidgetsBindingObserver {
   }
 
   TtsService() {
-    _playerCompleteSub = _player.onPlayerComplete.listen((_) {
-      _notifyComplete(_playerSessionId);
+    _playerCompleteSub = _player.playerStateStream.listen((state) {
+      if (state.processingState == ProcessingState.completed) {
+        _notifyComplete(_playerSessionId);
+      }
     });
 
     // G2: stop playback when the app backgrounds to prevent audio leaks.
@@ -139,31 +140,6 @@ class TtsService with WidgetsBindingObserver {
     _flutterTts.setErrorHandler((_) {
       _notifyComplete(_fallbackSessionId);
     });
-
-    // G5: request audio focus that ducks competing media (e.g. Spotify)
-    // rather than talking over it.
-    unawaited(() async {
-      try {
-        await _player.setAudioContext(
-          AudioContext(
-            android: const AudioContextAndroid(
-              usageType: AndroidUsageType.media,
-              contentType: AndroidContentType.speech,
-              audioFocus: AndroidAudioFocus.gainTransientMayDuck,
-            ),
-            iOS: AudioContextIOS(
-              category: AVAudioSessionCategory.playback,
-              options: const <AVAudioSessionOptions>{
-                AVAudioSessionOptions.mixWithOthers,
-                AVAudioSessionOptions.duckOthers,
-              },
-            ),
-          ),
-        );
-      } catch (e, st) {
-        AppLogger.error('TTS', 'Failed to set audio context', e, st);
-      }
-    }());
   }
 
   @override
@@ -385,9 +361,10 @@ class TtsService with WidgetsBindingObserver {
       // (audioplayers on Android) drop the new BytesSource or glitch.
       await Future.delayed(const Duration(milliseconds: 100));
       if (_speedMultiplier != 1.0) {
-        await _player.setPlaybackRate(_speedMultiplier);
+        await _player.setSpeed(_speedMultiplier);
       }
-      await _player.play(DeviceFileSource(staged.path));
+      await _player.setFilePath(staged.path);
+      await _player.play();
       if (cache == null || cacheKey == null) {
         // Best-effort cleanup of stale temp WAV files (cached files are pruned
         // by the cache's own LRU instead).
@@ -415,9 +392,10 @@ class TtsService with WidgetsBindingObserver {
       await _player.stop();
       await Future.delayed(const Duration(milliseconds: 60));
       if (_speedMultiplier != 1.0) {
-        await _player.setPlaybackRate(_speedMultiplier);
+        await _player.setSpeed(_speedMultiplier);
       }
-      await _player.play(DeviceFileSource(file.path));
+      await _player.setFilePath(file.path);
+      await _player.play();
     } on PlatformException catch (e, st) {
       AppLogger.error('TTS', 'Cached playback PlatformException', e, st);
       await _dropCachedWav(file);
@@ -625,7 +603,7 @@ class TtsService with WidgetsBindingObserver {
         }
       }
     } catch (e, st) {
-      AppLogger.error("Error", '', e, st);
+      AppLogger.error('Error', '', e, st);
     }
   }
 

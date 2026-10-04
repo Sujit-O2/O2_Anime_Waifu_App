@@ -1,4 +1,3 @@
-import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -27,13 +26,16 @@ class ChatProvider extends ChangeNotifier {
   }) : _storageRepo = storageRepo ?? ChatStorageRepository(),
        _personaRepo = personaRepo ?? PersonaRepository();
   // ── Message lists ──────────────────────────────────────────────────────────
+  // These expose the live backing lists on purpose: callers legitimately mutate
+  // them in place (chat_home_page pin/unpin + edit, reaction_picker_sheet
+  // reaction edits). Returning an unmodifiable copy broke those flows with
+  // "Unsupported operation: Cannot add to an unmodifiable list".
   final List<ChatMessage> _messages = [];
-  List<ChatMessage> get messages => List.unmodifiable(_messages);
+  List<ChatMessage> get messages => _messages;
   final List<ChatMessage> _pastMessages = [];
-  List<ChatMessage> get pastMessages =>
-      List.unmodifiable(_pastMessages); // older messages from prev session
+  List<ChatMessage> get pastMessages => _pastMessages; // older messages from prev session
   final List<ChatMessage> _pinnedMessages = [];
-  List<ChatMessage> get pinnedMessages => List.unmodifiable(_pinnedMessages);
+  List<ChatMessage> get pinnedMessages => _pinnedMessages;
 
   // ── Busy / speaking state ──────────────────────────────────────────────────
   bool _isBusy = false;

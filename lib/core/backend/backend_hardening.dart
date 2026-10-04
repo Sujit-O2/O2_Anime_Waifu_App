@@ -155,7 +155,7 @@ abstract final class ComputeService {
             return Map<String, dynamic>.from(decoded);
           }
           return null;
-        } catch (_, st) {
+        } catch (_) {
           return null;
         }
       }).toList(),
@@ -236,7 +236,7 @@ abstract final class StrictJson {
     if (value is Map) {
       try {
         return Map<String, dynamic>.from(value);
-      } catch (_, st) {
+      } catch (_) {
         return null;
       }
     }
@@ -249,7 +249,7 @@ abstract final class StrictJson {
     if (value is int) {
       try {
         return DateTime.fromMillisecondsSinceEpoch(value);
-      } catch (_, st) {
+      } catch (_) {
         return null;
       }
     }
@@ -285,7 +285,7 @@ abstract final class StrictJson {
     try {
       final decoded = jsonDecode(raw);
       return asStringMap(decoded);
-    } catch (_, st) {
+    } catch (_) {
       return null;
     }
   }
@@ -301,7 +301,7 @@ String sanitizeDocId(String docId) => Uri.encodeComponent(docId);
 String unsanitizeDocId(String encoded) {
   try {
     return Uri.decodeComponent(encoded);
-  } catch (_, st) {
+  } catch (_) {
     return encoded;
   }
 }

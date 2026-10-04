@@ -33,7 +33,7 @@ abstract final class AssetPrecacheService {
         final asset = queue.removeLast();
         try {
           await precacheImage(AssetImage(asset), context);
-        } catch (e, st) {
+        } catch (e) {
           AppLogger.warn('AssetPrecache', 'precache failed for $asset: $e');
         }
       }
@@ -50,7 +50,7 @@ abstract final class AssetPrecacheService {
     for (final asset in assets) {
       try {
         await precacheImage(AssetImage(asset), context);
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn('AssetPrecache', 'precache failed for $asset: $e');
       }
     }

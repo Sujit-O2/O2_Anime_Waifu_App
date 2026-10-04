@@ -30,7 +30,7 @@ class StorageMaintenanceService {
       try {
         final prefs = PrefsCache.instance;
         await prefs.setString(lastResultKey, 'error: $e');
-      } catch (e2, st) {
+      } catch (e2) {
         if (kDebugMode) {
           AppLogger.debug('StorageMaintenance', 'Failed to record error: $e2');
         }
@@ -54,7 +54,7 @@ class StorageMaintenanceService {
         if (age > maxAge) {
           await entity.delete();
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) {
           AppLogger.debug('StorageMaintenance', 'Temp file delete failed: $e');
         }

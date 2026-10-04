@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/core/di/service_locator.dart' as di;
 import 'package:anime_waifu/services/ai/voice_response_service.dart';
 import 'package:anime_waifu/services/ui/haptic_feedback_service.dart';
@@ -9,6 +8,7 @@ import 'package:anime_waifu/services/memory_context/memory_consolidation_service
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
 import 'package:anime_waifu/services/ui/mood_theme_service.dart';
 import 'package:anime_waifu/services/social/gift_system_service.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 class FeatureInitializer {
   static Future<void> initAll() async {
@@ -30,7 +30,7 @@ class FeatureInitializer {
     // Full init (model load + audio capture) requires the detection callback
     // (_onWakeWordDetected) which only exists there, so we do not call init()
     // here to avoid creating a headless engine with no callback.
-    final apiKey = dotenv.env['OPENAI_API_KEY'];
+    final apiKey = (const bool.hasEnvironment('OPENAI_API_KEY') ? const String.fromEnvironment('OPENAI_API_KEY') : null);
     if (apiKey != null && apiKey.isNotEmpty) {
       // Use explicit singleton accessor
       await di.sl<ImageUnderstandingService>().init(apiKey);
@@ -38,7 +38,15 @@ class FeatureInitializer {
   }
 
   static Future<void> _initUIServices() async {
-    await Live2DService.instance.init('assets/live2d/zero_two.model');
+    // No Live2D model is bundled, so this reports false rather than claiming a
+    // model loaded. Set Live2DService.bundledModelPath once one ships.
+    final live2dReady = await Live2DService.instance.init();
+    if (!live2dReady) {
+      AppLogger.debug(
+        'FeatureInitializer',
+        'No Live2D model bundled — skipping Live2D init.',
+      );
+    }
     await HapticFeedbackService.instance.success();
   }
 

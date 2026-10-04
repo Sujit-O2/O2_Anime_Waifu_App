@@ -94,7 +94,7 @@ class _AppBootstrapState extends State<_AppBootstrap> {
           }
           await prefs.setBool(migratedKey, true);
         }
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn('AppBootstrap', 'Waifu reskin migration skipped: $e');
       }
     } on TimeoutException catch (e, st) {

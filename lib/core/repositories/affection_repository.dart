@@ -19,7 +19,7 @@ class AffectionRepository implements WaifuRepository<int> {
 
   @override
   Future<void> save(int item) async {
-    _affectionService.addPoints(item);
+    await _affectionService.addPoints(item);
   }
 
   @override

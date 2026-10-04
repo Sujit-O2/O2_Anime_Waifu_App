@@ -8,12 +8,15 @@ import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
     show themeNotifier;
 import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/core/widgets/global_safe_area.dart';
+import 'package:anime_waifu/core/observability/observability_navigator_observer.dart';
 import 'package:anime_waifu/screens/chat/chat_home_page.dart';
 import 'package:anime_waifu/screens/home/launcher_shell.dart';
 import 'package:anime_waifu/screens/utilities/animated_splash_screen.dart';
 import 'package:anime_waifu/screens/auth/auth_guard_screen.dart';
 import 'package:anime_waifu/widgets/app_lock_wrapper.dart';
 import 'package:anime_waifu/widgets/error_boundary.dart';
+
+final _observabilityNavigatorObserver = ObservabilityNavigatorObserver();
 
 /// B8: InheritedWidget wrapper that owns the [AppLockWrapper] GlobalKey.
 class AppLockScope extends StatefulWidget {
@@ -97,6 +100,9 @@ class _VoiceAiAppState extends State<VoiceAiApp> {
         darkTheme: AppThemes.getDarkTheme(themeProv.mode),
         routes: AppRouter.routes,
         onGenerateRoute: AppRouter.onGenerateRoute,
+        navigatorObservers: <NavigatorObserver>[
+          _observabilityNavigatorObserver,
+        ],
         home: AnimatedSplashScreen(
           nextScreen: AppLockScope(
             child: Builder(

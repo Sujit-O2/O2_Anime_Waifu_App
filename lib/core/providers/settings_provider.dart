@@ -17,7 +17,6 @@ import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
@@ -346,7 +345,7 @@ class SettingsProvider extends ChangeNotifier {
     if (devTtsApiKeyOverride.trim().isNotEmpty) {
       return devTtsApiKeyOverride.trim();
     }
-    return dotenv.env['API_KEY'] ?? '';
+    return (const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? '';
   }
 
   String get effectiveTtsModel {
@@ -481,13 +480,13 @@ class SettingsProvider extends ChangeNotifier {
     if (outfitJson != null) {
       try {
         customOutfitPaths = List<String>.from(jsonDecode(outfitJson) as List);
-      } on FormatException catch (e, st) {
+      } on FormatException catch (e) {
         AppLogger.warn(
           'Settings',
           'Failed to parse custom outfit paths (bad format): $e',
         );
         customOutfitPaths = [];
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn('Settings', 'Failed to load custom outfit paths: $e');
         customOutfitPaths = [];
       }
@@ -535,12 +534,12 @@ class SettingsProvider extends ChangeNotifier {
             launcherWidgetsEnabled[key] = saved[key] as bool;
           }
         }
-      } on FormatException catch (e, st) {
+      } on FormatException catch (e) {
         AppLogger.warn(
           'Settings',
           'Failed to parse saved widget states (bad format): $e',
         );
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn('Settings', 'Failed to parse saved widget states: $e');
       }
     }
@@ -552,12 +551,12 @@ class SettingsProvider extends ChangeNotifier {
         if (savedOrder.length == launcherWidgetOrder.length) {
           launcherWidgetOrder = savedOrder;
         }
-      } on FormatException catch (e, st) {
+      } on FormatException catch (e) {
         AppLogger.warn(
           'Settings',
           'Failed to parse saved widget order (bad format): $e',
         );
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn('Settings', 'Failed to parse saved widget order: $e');
       }
     }
@@ -573,12 +572,12 @@ class SettingsProvider extends ChangeNotifier {
             launcherWidgetSizes[key] = savedSizes[key] as String;
           }
         }
-      } on FormatException catch (e, st) {
+      } on FormatException catch (e) {
         AppLogger.warn(
           'Settings',
           'Failed to parse saved widget sizes (bad format): $e',
         );
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn('Settings', 'Failed to parse saved widget sizes: $e');
       }
     }
@@ -667,13 +666,13 @@ class SettingsProvider extends ChangeNotifier {
     if (json != null) {
       try {
         customBackgroundAssets = List<String>.from(jsonDecode(json) as List);
-      } on FormatException catch (e, st) {
+      } on FormatException catch (e) {
         AppLogger.warn(
           'Settings',
           'Failed to parse custom background assets (bad format): $e',
         );
         customBackgroundAssets = [];
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn(
           'Settings',
           'Failed to load custom background assets: $e',
@@ -736,7 +735,7 @@ class SettingsProvider extends ChangeNotifier {
         customFavorites = List<Map<String, dynamic>>.from(
           (jsonDecode(json) as List).map((e) => Map<String, dynamic>.from(e)),
         );
-      } on FormatException catch (e, st) {
+      } on FormatException catch (e) {
         AppLogger.warn(
           'Settings',
           'loadCustomFavorites parse failed (bad format): $e',
@@ -747,7 +746,7 @@ class SettingsProvider extends ChangeNotifier {
             '[Settings] loadCustomFavorites parse failed: $e',
           );
         customFavorites = [];
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn('Settings', 'loadCustomFavorites failed: $e');
         if (kDebugMode)
           AppLogger.debug(
@@ -834,13 +833,13 @@ class SettingsProvider extends ChangeNotifier {
         customQuickContacts = List<Map<String, dynamic>>.from(
           (jsonDecode(json) as List).map((e) => Map<String, dynamic>.from(e)),
         );
-      } on FormatException catch (e, st) {
+      } on FormatException catch (e) {
         AppLogger.warn(
           'Settings',
           'Failed to parse custom contacts (bad format): $e',
         );
         customQuickContacts = [];
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn('Settings', 'Failed to load custom contacts: $e');
         customQuickContacts = [];
       }
@@ -1049,12 +1048,12 @@ class SettingsProvider extends ChangeNotifier {
     try {
       BatterySimulatorService.instance.notifyLiteModeChanged(liteModeEnabled);
     } catch (e, st) {
-      AppLogger.error("Error", '', e, st);
+      AppLogger.error('Error', '', e, st);
     }
     try {
       await WhyEngine.instance.notifyLiteModeChanged(liteModeEnabled);
     } catch (e, st) {
-      AppLogger.error("Error", '', e, st);
+      AppLogger.error('Error', '', e, st);
     }
   }
 
@@ -1160,16 +1159,16 @@ class SettingsProvider extends ChangeNotifier {
       }
       evictImageCaches();
       notifyListeners();
-    } on PlatformException catch (e, st) {
+    } on PlatformException catch (e) {
       AppLogger.warn(
         'Settings',
         'Gallery image pick cancelled/denied: ${e.code} $e',
       );
       if (kDebugMode) AppLogger.debug('Auto', 'Gallery image pick failed: $e');
-    } on FormatException catch (e, st) {
+    } on FormatException catch (e) {
       AppLogger.warn('Settings', 'Gallery image pick failed (bad format): $e');
       if (kDebugMode) AppLogger.debug('Auto', 'Gallery image pick failed: $e');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn('Settings', 'Gallery image pick failed: $e');
       if (kDebugMode) AppLogger.debug('Auto', 'Gallery image pick failed: $e');
     }
@@ -1210,18 +1209,18 @@ class SettingsProvider extends ChangeNotifier {
       }
       evictImageCaches();
       notifyListeners();
-    } on PlatformException catch (e, st) {
+    } on PlatformException catch (e) {
       AppLogger.warn('Settings', 'File picker cancelled/denied: ${e.code} $e');
       if (kDebugMode)
         AppLogger.debug('Auto', 'File picker image pick failed: $e');
-    } on FormatException catch (e, st) {
+    } on FormatException catch (e) {
       AppLogger.warn(
         'Settings',
         'File picker image pick failed (bad format): $e',
       );
       if (kDebugMode)
         AppLogger.debug('Auto', 'File picker image pick failed: $e');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn('Settings', 'File picker image pick failed: $e');
       if (kDebugMode)
         AppLogger.debug('Auto', 'File picker image pick failed: $e');
@@ -1484,11 +1483,11 @@ class SettingsProvider extends ChangeNotifier {
       }
 
       notifyListeners();
-    } on FormatException catch (e, st) {
+    } on FormatException catch (e) {
       AppLogger.error('SettingsProvider', 'Import failed (bad format)', e);
       AppLogger.debug('Auto', '[SettingsProvider] Import error: $e');
       rethrow;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error('SettingsProvider', 'Import failed', e);
       AppLogger.debug('Auto', '[SettingsProvider] Import error: $e');
       rethrow;
