@@ -87,9 +87,11 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
 
   Future<void> _loadAnalytics() async {
     try {
-      final summary = await LauncherMemoryService.instance.getWidgetTapSummary();
-      final recent =
-          await LauncherMemoryService.instance.getWidgetAnalytics(limit: 10);
+      final summary = await LauncherMemoryService.instance
+          .getWidgetTapSummary();
+      final recent = await LauncherMemoryService.instance.getWidgetAnalytics(
+        limit: 10,
+      );
       if (mounted) {
         setState(() {
           _tapSummary = summary;
@@ -205,12 +207,15 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
             builder: (context, _) {
               final delay = (idx * 0.15).clamp(0.0, 0.6);
               final progress = Curves.easeOutCubic.transform(
-                ((_animController.value - delay) / (1.0 - delay))
-                    .clamp(0.0, 1.0),
+                ((_animController.value - delay) / (1.0 - delay)).clamp(
+                  0.0,
+                  1.0,
+                ),
               );
               return Padding(
-                padding:
-                    const EdgeInsets.only(bottom: LauncherWidgetSpacing.small),
+                padding: const EdgeInsets.only(
+                  bottom: LauncherWidgetSpacing.small,
+                ),
                 child: Row(
                   children: [
                     // Widget name label
@@ -238,17 +243,18 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
                               Container(
                                 height: 14,
                                 decoration: BoxDecoration(
-                                  color:
-                                      Colors.white.withValues(alpha: 0.04),
+                                  color: Colors.white.withValues(alpha: 0.04),
                                   borderRadius: BorderRadius.circular(
-                                      LauncherWidgetSpacing.radiusTiny),
+                                    LauncherWidgetSpacing.radiusTiny,
+                                  ),
                                 ),
                               ),
                               // Filled bar
                               AnimatedContainer(
                                 duration: const Duration(milliseconds: 300),
                                 height: 14,
-                                width: constraints.maxWidth * fraction * progress,
+                                width:
+                                    constraints.maxWidth * fraction * progress,
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
                                     colors: [
@@ -257,7 +263,8 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(
-                                      LauncherWidgetSpacing.radiusTiny),
+                                    LauncherWidgetSpacing.radiusTiny,
+                                  ),
                                   boxShadow: [
                                     BoxShadow(
                                       color: color.withValues(alpha: 0.2),
@@ -276,8 +283,9 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
                                   child: Text(
                                     '${item.value}',
                                     style: GoogleFonts.orbitron(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.6),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.6,
+                                      ),
                                       fontSize: LauncherWidgetSpacing.fontTiny,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -334,13 +342,14 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
         vertical: LauncherWidgetSpacing.tiny + 2,
       ),
       decoration: BoxDecoration(
-        color: (isUp ? LauncherColors.green : LauncherColors.red)
-            .withValues(alpha: 0.08),
-        borderRadius:
-            BorderRadius.circular(LauncherWidgetSpacing.radiusSmall),
+        color: (isUp ? LauncherColors.green : LauncherColors.red).withValues(
+          alpha: 0.08,
+        ),
+        borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusSmall),
         border: Border.all(
-          color: (isUp ? LauncherColors.green : LauncherColors.red)
-              .withValues(alpha: 0.15),
+          color: (isUp ? LauncherColors.green : LauncherColors.red).withValues(
+            alpha: 0.15,
+          ),
           width: 0.5,
         ),
       ),

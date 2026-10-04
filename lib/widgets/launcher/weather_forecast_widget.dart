@@ -54,17 +54,19 @@ class _WeatherForecastWidgetState extends State<WeatherForecastWidget>
         }
         setState(() {
           _forecast = data
-              .map((d) => WeatherDay(
-                    date: DateTime.tryParse(d['date'] as String? ?? '') ??
-                        DateTime.now(),
-                    highTemp: d['highTemp'] as int? ?? 25,
-                    lowTemp: d['lowTemp'] as int? ?? 15,
-                    condition: d['condition'] as String? ?? 'Clear',
-                    iconCode: d['iconCode'] as String? ?? '☀️',
-                  ))
+              .map(
+                (d) => WeatherDay(
+                  date:
+                      DateTime.tryParse(d['date'] as String? ?? '') ??
+                      DateTime.now(),
+                  highTemp: d['highTemp'] as int? ?? 25,
+                  lowTemp: d['lowTemp'] as int? ?? 15,
+                  condition: d['condition'] as String? ?? 'Clear',
+                  iconCode: d['iconCode'] as String? ?? '☀️',
+                ),
+              )
               .toList();
-          _city =
-              data.isNotEmpty ? (data.first['city'] as String? ?? '') : '';
+          _city = data.isNotEmpty ? (data.first['city'] as String? ?? '') : '';
           _isLoading = false;
         });
         _slideController.forward();
@@ -171,7 +173,16 @@ class _WeatherForecastWidgetState extends State<WeatherForecastWidget>
     );
   }
 
-  static const _weekdays = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  static const _weekdays = [
+    '',
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ];
 
   Widget _buildDayCard(WeatherDay day, int index) {
     final isToday = index == 0;
@@ -181,8 +192,7 @@ class _WeatherForecastWidgetState extends State<WeatherForecastWidget>
       padding: const EdgeInsets.all(LauncherWidgetSpacing.small),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: isToday ? 0.20 : 0.07),
-        borderRadius:
-            BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
+        borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
         border: Border.all(
           color: Colors.white.withValues(alpha: isToday ? 0.35 : 0.12),
           width: 0.5,

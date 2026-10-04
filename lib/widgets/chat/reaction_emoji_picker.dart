@@ -49,16 +49,15 @@ class ReactionEmojiPicker extends StatelessWidget {
 
     // Width actually available for the grid, divided by the *text-scaled* cell
     // extent, so a 2x text scale produces fewer columns instead of overflow.
-    final available = media.size.width -
+    final available =
+        media.size.width -
         sheetInset -
         (horizontalPadding * 2) -
         closeButtonExtent -
         closeButtonGap;
-    final columns =
-        (available / (cellExtent * media.textScaler.scale(1.0))).floor().clamp(
-              2,
-              emojis.length,
-            );
+    final columns = (available / (cellExtent * media.textScaler.scale(1.0)))
+        .floor()
+        .clamp(2, emojis.length);
 
     return Container(
       padding: const EdgeInsets.symmetric(

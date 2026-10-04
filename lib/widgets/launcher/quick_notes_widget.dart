@@ -36,22 +36,26 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
 
   Future<void> _loadNote() async {
     try {
-      final note = await LauncherMemoryService.instance
-          .getPreference('launcher_quick_note');
+      final note = await LauncherMemoryService.instance.getPreference(
+        'launcher_quick_note',
+      );
       if (note != null && mounted) {
         setState(() {
           _savedNote = note;
           _hasNote = true;
         });
       }
-    } catch (e, st) { AppLogger.warn('QuickNotesWidget', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('QuickNotesWidget', 'Caught: $e', e, st);
+    }
   }
 
   Future<void> _saveNote() async {
     final text = _controller.text.trim();
     if (text.isEmpty) {
-      await LauncherMemoryService.instance
-          .removePreference('launcher_quick_note');
+      await LauncherMemoryService.instance.removePreference(
+        'launcher_quick_note',
+      );
       setState(() {
         _savedNote = '';
         _hasNote = false;
@@ -59,8 +63,10 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
       });
       return;
     }
-    await LauncherMemoryService.instance
-        .setPreference('launcher_quick_note', text);
+    await LauncherMemoryService.instance.setPreference(
+      'launcher_quick_note',
+      text,
+    );
     setState(() {
       _savedNote = text;
       _hasNote = true;

@@ -27,25 +27,30 @@ class MainBottomNav extends StatelessWidget {
   /// The stock Zero Two OS destinations.
   static const List<NavBarItem> defaultItems = [
     NavBarItem(
-        icon: Icons.chat_bubble_outline_rounded,
-        activeIcon: Icons.chat_bubble_rounded,
-        label: 'Chat'),
+      icon: Icons.chat_bubble_outline_rounded,
+      activeIcon: Icons.chat_bubble_rounded,
+      label: 'Chat',
+    ),
     NavBarItem(
-        icon: Icons.notifications_outlined,
-        activeIcon: Icons.notifications_rounded,
-        label: 'Alerts'),
+      icon: Icons.notifications_outlined,
+      activeIcon: Icons.notifications_rounded,
+      label: 'Alerts',
+    ),
     NavBarItem(
-        icon: Icons.explore_outlined,
-        activeIcon: Icons.explore_rounded,
-        label: 'Explore'),
+      icon: Icons.explore_outlined,
+      activeIcon: Icons.explore_rounded,
+      label: 'Explore',
+    ),
     NavBarItem(
-        icon: Icons.settings_outlined,
-        activeIcon: Icons.settings_rounded,
-        label: 'Settings'),
+      icon: Icons.settings_outlined,
+      activeIcon: Icons.settings_rounded,
+      label: 'Settings',
+    ),
     NavBarItem(
-        icon: Icons.palette_outlined,
-        activeIcon: Icons.palette_rounded,
-        label: 'Themes'),
+      icon: Icons.palette_outlined,
+      activeIcon: Icons.palette_rounded,
+      label: 'Themes',
+    ),
   ];
 
   @override
@@ -59,7 +64,11 @@ class MainBottomNav extends StatelessWidget {
     return RepaintBoundary(
       child: Container(
         margin: EdgeInsets.fromLTRB(
-            12, 0, 12, bottomPadding > 0 ? bottomPadding + 8 : 14),
+          12,
+          0,
+          12,
+          bottomPadding > 0 ? bottomPadding + 8 : 14,
+        ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20),
           child: BackdropFilter(
@@ -97,21 +106,22 @@ class MainBottomNav extends StatelessWidget {
               ),
               child: Row(
                 children: List.generate(
-                    navItems.length,
-                    (i) => Expanded(
-                          child: _NavButton(
-                            item: navItems[i],
-                            isSelected: selectedIndex == i,
-                            accentColor: accentColor,
-                            disableAnimations: disableAnimations,
-                            onTap: () {
-                              if (selectedIndex != i) {
-                                HapticGate.run(HapticFeedback.mediumImpact);
-                              }
-                              onTap(i);
-                            },
-                          ),
-                        )),
+                  navItems.length,
+                  (i) => Expanded(
+                    child: _NavButton(
+                      item: navItems[i],
+                      isSelected: selectedIndex == i,
+                      accentColor: accentColor,
+                      disableAnimations: disableAnimations,
+                      onTap: () {
+                        if (selectedIndex != i) {
+                          HapticGate.run(HapticFeedback.mediumImpact);
+                        }
+                        onTap(i);
+                      },
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -126,8 +136,11 @@ class NavBarItem {
   final IconData icon;
   final IconData activeIcon;
   final String label;
-  const NavBarItem(
-      {required this.icon, required this.activeIcon, required this.label});
+  const NavBarItem({
+    required this.icon,
+    required this.activeIcon,
+    required this.label,
+  });
 }
 
 class _NavButton extends StatefulWidget {
@@ -165,12 +178,14 @@ class _NavButtonState extends State<_NavButton>
           ? Duration.zero
           : const Duration(milliseconds: 300),
     );
-    _scale = Tween<double>(begin: 1.0, end: 1.22).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack),
-    );
-    _glow = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic),
-    );
+    _scale = Tween<double>(
+      begin: 1.0,
+      end: 1.22,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack));
+    _glow = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic));
     if (widget.isSelected) _ctrl.value = 1;
   }
 
@@ -246,8 +261,9 @@ class _NavButtonState extends State<_NavButton>
                         boxShadow: widget.isSelected
                             ? [
                                 BoxShadow(
-                                  color: widget.accentColor
-                                      .withValues(alpha: 0.5 * _glow.value),
+                                  color: widget.accentColor.withValues(
+                                    alpha: 0.5 * _glow.value,
+                                  ),
                                   blurRadius: 14,
                                   spreadRadius: -4,
                                 ),
@@ -259,10 +275,8 @@ class _NavButtonState extends State<_NavButton>
                       scale: _scale.value,
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 300),
-                        transitionBuilder: (child, anim) => ScaleTransition(
-                          scale: anim,
-                          child: child,
-                        ),
+                        transitionBuilder: (child, anim) =>
+                            ScaleTransition(scale: anim, child: child),
                         child: Icon(
                           widget.isSelected
                               ? widget.item.activeIcon
@@ -287,8 +301,9 @@ class _NavButtonState extends State<_NavButton>
                         ? widget.accentColor
                         : tokens.textMuted,
                     fontSize: widget.isSelected ? 11 : 10,
-                    fontWeight:
-                        widget.isSelected ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: widget.isSelected
+                        ? FontWeight.w700
+                        : FontWeight.w500,
                     letterSpacing: widget.isSelected ? 0.5 : 0.2,
                   ),
                   child: Text(

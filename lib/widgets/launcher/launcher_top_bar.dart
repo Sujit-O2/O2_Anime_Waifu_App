@@ -75,8 +75,9 @@ class LauncherTopBar extends StatelessWidget {
                       TextSpan(
                         text: minStr,
                         style: GoogleFonts.orbitron(
-                          color: Colors.white
-                              .withValues(alpha: colonOpacity * 0.9),
+                          color: Colors.white.withValues(
+                            alpha: colonOpacity * 0.9,
+                          ),
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.5,
@@ -137,7 +138,10 @@ class LauncherTopBar extends StatelessWidget {
                   height: 28,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [LauncherColors.accent, LauncherColors.accentSoft],
+                      colors: [
+                        LauncherColors.accent,
+                        LauncherColors.accentSoft,
+                      ],
                     ),
                     shape: BoxShape.circle,
                     boxShadow: [

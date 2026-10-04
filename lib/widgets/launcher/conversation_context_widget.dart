@@ -17,8 +17,7 @@ class ConversationContextWidget extends StatefulWidget {
       _ConversationContextWidgetState();
 }
 
-class _ConversationContextWidgetState
-    extends State<ConversationContextWidget> {
+class _ConversationContextWidgetState extends State<ConversationContextWidget> {
   String _affectionLabel = 'Level 1 - Acquaintance';
   String _moodLabel = '☀️ Energetic';
   bool _loaded = false;
@@ -35,11 +34,12 @@ class _ConversationContextWidgetState
   void _loadContext() {
     try {
       final affectionService = AffectionService.instance;
-      final stage =RelationshipProgressionService.instance.currentStage;
+      final stage = RelationshipProgressionService.instance.currentStage;
       const stages = RelationshipProgressionService.stages;
       final level = stages.indexOf(stage) + 1;
       final affectionLevel = (affectionService.points / 1000.0).clamp(0.0, 1.0);
-      _affectionLabel = 'Level $level - ${stage.name} (${(affectionLevel * 100).round()}%)';
+      _affectionLabel =
+          'Level $level - ${stage.name} (${(affectionLevel * 100).round()}%)';
     } catch (_, st) {
       _affectionLabel = 'Level 1 - Acquaintance';
     }
@@ -76,11 +76,7 @@ class _ConversationContextWidgetState
             _affectionLabel,
           ),
           const SizedBox(height: LauncherWidgetSpacing.itemSpacing),
-          _contextRow(
-            Icons.mood_outlined,
-            'Mood',
-            _moodLabel,
-          ),
+          _contextRow(Icons.mood_outlined, 'Mood', _moodLabel),
         ],
       ),
     );
@@ -89,7 +85,11 @@ class _ConversationContextWidgetState
   Widget _contextRow(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: LauncherWidgetSpacing.iconMedium, color: LauncherColors.cyan),
+        Icon(
+          icon,
+          size: LauncherWidgetSpacing.iconMedium,
+          color: LauncherColors.cyan,
+        ),
         const SizedBox(width: LauncherWidgetSpacing.small),
         Text(
           label,

@@ -166,7 +166,11 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
                     border: Border.all(color: accent.withValues(alpha: 0.7)),
                   ),
                   child: ClipOval(
-                    child: Image.asset(profile.avatar, cacheWidth: 96, fit: BoxFit.cover),
+                    child: Image.asset(
+                      profile.avatar,
+                      cacheWidth: 96,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
               ),
@@ -253,17 +257,18 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
     String? semanticLabel,
     Key? key,
   }) {
-    final label = semanticLabel ??
+    final label =
+        semanticLabel ??
         (icon == Icons.arrow_upward_rounded
             ? 'Send message'
             : icon == Icons.mic_rounded
-                ? 'Start voice input'
-                : icon == Icons.stop_rounded
-                    ? 'Stop listening'
-                    : icon == Icons.add_photo_alternate_outlined ||
-                            icon == Icons.image_rounded
-                        ? 'Attach image'
-                        : 'Action button');
+            ? 'Start voice input'
+            : icon == Icons.stop_rounded
+            ? 'Stop listening'
+            : icon == Icons.add_photo_alternate_outlined ||
+                  icon == Icons.image_rounded
+            ? 'Attach image'
+            : 'Action button');
     return Padding(
       key: key,
       padding: const EdgeInsets.only(left: 4),
@@ -282,7 +287,8 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: filled
-                  ? (widget.accentColor ?? Theme.of(context).colorScheme.primary)
+                  ? (widget.accentColor ??
+                        Theme.of(context).colorScheme.primary)
                   : Colors.white.withValues(alpha: 0.07),
               border: Border.all(
                 color: filled

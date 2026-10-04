@@ -24,7 +24,9 @@ class _MagicEightBallState extends State<MagicEightBall>
   final _random = math.Random();
 
   static List<(String, Color)> get _responses {
-    final pcc = WaifuProfiles.currentPetName[0].toUpperCase() + WaifuProfiles.currentPetName.substring(1);
+    final pcc =
+        WaifuProfiles.currentPetName[0].toUpperCase() +
+        WaifuProfiles.currentPetName.substring(1);
     return [
       ('It is certain~! ✨', LauncherColors.cyan),
       ('Without a doubt! 💕', LauncherColors.accent),
@@ -34,7 +36,10 @@ class _MagicEightBallState extends State<MagicEightBall>
       ('Don\'t count on it 😤', LauncherColors.red),
       ('My sources say yes! 🌟', const Color(0xFF10B981)),
       ('Very doubtful... 😒', LauncherColors.chipGray),
-      ('${WaifuProfiles.current.name} says GO FOR IT! 🔥', LauncherColors.accent),
+      (
+        '${WaifuProfiles.current.name} says GO FOR IT! 🔥',
+        LauncherColors.accent,
+      ),
       ('I think not, $pcc~ 💅', const Color(0xFFA855F7)),
       ('Signs point to yes! ✨', LauncherColors.cyan),
       ('Better not tell you now 🤫', LauncherColors.gold),
@@ -83,10 +88,7 @@ class _MagicEightBallState extends State<MagicEightBall>
         animation: _shakeController,
         builder: (context, child) {
           final shake = math.sin(_shakeController.value * 6 * math.pi) * 4;
-          return Transform.translate(
-            offset: Offset(shake, 0),
-            child: child,
-          );
+          return Transform.translate(offset: Offset(shake, 0), child: child);
         },
         child: PremiumGlassCard(
           accentColor: _responseColor,

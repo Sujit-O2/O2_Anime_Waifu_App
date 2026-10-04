@@ -84,12 +84,14 @@ class _HolographicCardState extends State<HolographicCard>
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>();
-    final colors = widget.holoColors ?? [
-      tokens?.glowColor ?? const Color(0xFFFF0080),
-      tokens?.tertiary ?? const Color(0xFF00FFFF),
-      const Color(0xFF8000FF),
-      tokens?.glowColor ?? const Color(0xFFFF0080),
-    ];
+    final colors =
+        widget.holoColors ??
+        [
+          tokens?.glowColor ?? const Color(0xFFFF0080),
+          tokens?.tertiary ?? const Color(0xFF00FFFF),
+          const Color(0xFF8000FF),
+          tokens?.glowColor ?? const Color(0xFFFF0080),
+        ];
     return GestureDetector(
       onPanUpdate: _onPanUpdate,
       onPanEnd: _onPanEnd,
@@ -122,7 +124,9 @@ class _HolographicCardState extends State<HolographicCard>
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: colors.first.withValues(alpha: 0.15 + _holoCtrl.value * 0.1),
+                    color: colors.first.withValues(
+                      alpha: 0.15 + _holoCtrl.value * 0.1,
+                    ),
                     blurRadius: 24,
                     spreadRadius: -6,
                   ),
@@ -131,7 +135,9 @@ class _HolographicCardState extends State<HolographicCard>
               child: Container(
                 margin: const EdgeInsets.all(1.5),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(widget.borderRadius - 1.5),
+                  borderRadius: BorderRadius.circular(
+                    widget.borderRadius - 1.5,
+                  ),
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -142,7 +148,9 @@ class _HolographicCardState extends State<HolographicCard>
                   ),
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(widget.borderRadius - 1.5),
+                  borderRadius: BorderRadius.circular(
+                    widget.borderRadius - 1.5,
+                  ),
                   child: Stack(
                     children: [
                       // Holographic shimmer overlay
@@ -160,10 +168,7 @@ class _HolographicCardState extends State<HolographicCard>
                         ),
                       ),
                       // Content
-                      Padding(
-                        padding: widget.padding,
-                        child: widget.child,
-                      ),
+                      Padding(padding: widget.padding, child: widget.child),
                     ],
                   ),
                 ),
@@ -188,7 +193,12 @@ class _HoloShimmerPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final dx = progress * size.width * 2 - size.width * 0.5;
 
-    final rect = Rect.fromLTWH(dx - size.width * 0.3, -size.height * 0.2, size.width * 0.6, size.height * 1.4);
+    final rect = Rect.fromLTWH(
+      dx - size.width * 0.3,
+      -size.height * 0.2,
+      size.width * 0.6,
+      size.height * 1.4,
+    );
     final gradient = ui.Gradient.linear(
       Offset(rect.left, 0),
       Offset(rect.right, 0),

@@ -62,7 +62,8 @@ class _ProductivityHubWidgetState extends State<ProductivityHubWidget> {
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(
-                        LauncherWidgetSpacing.radiusSmall),
+                      LauncherWidgetSpacing.radiusSmall,
+                    ),
                     border: Border.all(
                       color: LauncherColors.secondary.withValues(alpha: 0.18),
                       width: 0.6,
@@ -100,7 +101,8 @@ class _ProductivityHubWidgetState extends State<ProductivityHubWidget> {
                   decoration: BoxDecoration(
                     color: LauncherColors.secondary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(
-                        LauncherWidgetSpacing.radiusSmall),
+                      LauncherWidgetSpacing.radiusSmall,
+                    ),
                     border: Border.all(
                       color: LauncherColors.secondary.withValues(alpha: 0.25),
                       width: 0.6,
@@ -121,7 +123,8 @@ class _ProductivityHubWidgetState extends State<ProductivityHubWidget> {
           if (_tasks.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(
-                  vertical: LauncherWidgetSpacing.medium),
+                vertical: LauncherWidgetSpacing.medium,
+              ),
               child: Center(
                 child: Text(
                   'No tasks yet',
@@ -146,11 +149,13 @@ class _ProductivityHubWidgetState extends State<ProductivityHubWidget> {
                   decoration: BoxDecoration(
                     color: Colors.red.withValues(alpha: 0.25),
                     borderRadius: BorderRadius.circular(
-                        LauncherWidgetSpacing.radiusSmall),
+                      LauncherWidgetSpacing.radiusSmall,
+                    ),
                   ),
                   alignment: Alignment.centerRight,
                   padding: const EdgeInsets.only(
-                      right: LauncherWidgetSpacing.medium),
+                    right: LauncherWidgetSpacing.medium,
+                  ),
                   child: const Icon(
                     Icons.check_circle_outline_rounded,
                     color: Colors.white54,
@@ -165,15 +170,15 @@ class _ProductivityHubWidgetState extends State<ProductivityHubWidget> {
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.04),
                     borderRadius: BorderRadius.circular(
-                        LauncherWidgetSpacing.radiusSmall),
+                      LauncherWidgetSpacing.radiusSmall,
+                    ),
                   ),
                   child: Row(
                     children: [
                       Icon(
                         Icons.radio_button_unchecked_rounded,
                         size: LauncherWidgetSpacing.iconSmall,
-                        color: LauncherColors.secondary
-                            .withValues(alpha: 0.55),
+                        color: LauncherColors.secondary.withValues(alpha: 0.55),
                       ),
                       const SizedBox(width: LauncherWidgetSpacing.small),
                       Expanded(

@@ -23,8 +23,7 @@ class _WhyEngineWidgetState extends State<WhyEngineWidget> {
   }
 
   Future<void> _refresh() async {
-    final exp = await // TODO(Architecture): Migrate WhyEngine.instance to DI
-WhyEngine.instance.explainBatteryDrop();
+    final exp = await WhyEngine.instance.explainBatteryDrop();
     if (!mounted) return;
     setState(() {
       _explanation = exp;
@@ -39,9 +38,9 @@ WhyEngine.instance.explainBatteryDrop();
         : null;
     return PremiumGlassCard(
       accentColor: LauncherColors.accent,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const WhyDetailsPage()),
-      ),
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const WhyDetailsPage())),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -49,11 +48,12 @@ WhyEngine.instance.explainBatteryDrop();
             children: [
               const Icon(Icons.insights_rounded, color: LauncherColors.accent),
               const SizedBox(width: 8),
-              Text('WHY ENGINE',
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelSmall
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+              Text(
+                'WHY ENGINE',
+                style: Theme.of(
+                  context,
+                ).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
             ],
           ),
           const SizedBox(height: 12),

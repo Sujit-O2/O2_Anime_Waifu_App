@@ -7,7 +7,6 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-
 enum WaifuBgType { sfw, action, waifuGif }
 
 final _rng = Random();
@@ -48,10 +47,7 @@ class _WaifuBackgroundState extends State<WaifuBackground>
     ...p.backgrounds,
   ];
 
-  static List<String> _gifAssets(WaifuProfile p) => [
-    p.sidebarBg,
-    p.sidebarTop,
-  ];
+  static List<String> _gifAssets(WaifuProfile p) => [p.sidebarBg, p.sidebarTop];
 
   @override
   void initState() {
@@ -72,8 +68,11 @@ class _WaifuBackgroundState extends State<WaifuBackground>
 
   String _pickAsset(BuildContext context) {
     // 1. Check for explicit customAssetPaths from caller
-    if (widget.customAssetPaths != null && widget.customAssetPaths!.isNotEmpty) {
-      return widget.customAssetPaths![_rng.nextInt(widget.customAssetPaths!.length)];
+    if (widget.customAssetPaths != null &&
+        widget.customAssetPaths!.isNotEmpty) {
+      return widget.customAssetPaths![_rng.nextInt(
+        widget.customAssetPaths!.length,
+      )];
     }
 
     // 2. Check SettingsProvider for user-configured backgrounds
@@ -81,12 +80,16 @@ class _WaifuBackgroundState extends State<WaifuBackground>
       final sp = context.read<SettingsProvider>();
       if (sp.effectiveBackgroundAssets.isNotEmpty) {
         final pool = sp.effectiveBackgroundAssets;
-        if (sp.backgroundPickMode == 'single' && sp.backgroundSingleAsset.isNotEmpty) {
-          if (pool.contains(sp.backgroundSingleAsset)) return sp.backgroundSingleAsset;
+        if (sp.backgroundPickMode == 'single' &&
+            sp.backgroundSingleAsset.isNotEmpty) {
+          if (pool.contains(sp.backgroundSingleAsset))
+            return sp.backgroundSingleAsset;
         }
         return pool[_rng.nextInt(pool.length)];
       }
-    } catch (e, st) { AppLogger.warn('WaifuBackground', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('WaifuBackground', 'Caught: $e', e, st);
+    }
 
     // 3. Active waifu's background pool — selecting Rem shows Rem pics,
     //    selecting Zero Two shows Zero Two pics, etc.
@@ -100,7 +103,9 @@ class _WaifuBackgroundState extends State<WaifuBackground>
         }
         return pool[_rng.nextInt(pool.length)];
       }
-    } catch (e, st) { AppLogger.warn('WaifuBackground', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('WaifuBackground', 'Caught: $e', e, st);
+    }
 
     // 4. Fall back to zero_two defaults
     const p = WaifuProfiles.zeroTwo;
@@ -120,7 +125,8 @@ class _WaifuBackgroundState extends State<WaifuBackground>
     }
     return AnimatedBuilder(
       animation: _pulseCtrl!,
-      builder: (context, _) => _buildScene(context, _pulseCtrl!.value, assetPath),
+      builder: (context, _) =>
+          _buildScene(context, _pulseCtrl!.value, assetPath),
     );
   }
 
@@ -131,9 +137,7 @@ class _WaifuBackgroundState extends State<WaifuBackground>
     return Stack(
       fit: StackFit.expand,
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(gradient: tokens.heroGradient),
-        ),
+        DecoratedBox(decoration: BoxDecoration(gradient: tokens.heroGradient)),
         Positioned(
           top: -80 + wave * 28,
           right: -50 + wave * 18,
@@ -151,8 +155,9 @@ class _WaifuBackgroundState extends State<WaifuBackground>
           child: _Orb(
             size: 240,
             colors: [
-              theme.colorScheme.tertiary
-                  .withValues(alpha: isDark ? 0.16 : 0.08),
+              theme.colorScheme.tertiary.withValues(
+                alpha: isDark ? 0.16 : 0.08,
+              ),
               Colors.transparent,
             ],
           ),
@@ -163,8 +168,9 @@ class _WaifuBackgroundState extends State<WaifuBackground>
           child: _Orb(
             size: 180,
             colors: [
-              theme.colorScheme.secondary
-                  .withValues(alpha: isDark ? 0.10 : 0.06),
+              theme.colorScheme.secondary.withValues(
+                alpha: isDark ? 0.10 : 0.06,
+              ),
               Colors.transparent,
             ],
           ),
@@ -174,7 +180,8 @@ class _WaifuBackgroundState extends State<WaifuBackground>
             child: Opacity(
               opacity: widget.opacity,
               child: Image.asset(
-                assetPath, cacheWidth: 300,
+                assetPath,
+                cacheWidth: 300,
                 fit: BoxFit.cover,
                 alignment: const Alignment(0, -0.05),
                 filterQuality: FilterQuality.low,
@@ -206,11 +213,13 @@ class _WaifuBackgroundState extends State<WaifuBackground>
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    theme.colorScheme.onSurface
-                        .withValues(alpha: isDark ? 0.03 : 0.02),
+                    theme.colorScheme.onSurface.withValues(
+                      alpha: isDark ? 0.03 : 0.02,
+                    ),
                     Colors.transparent,
-                    theme.colorScheme.shadow
-                        .withValues(alpha: isDark ? 0.12 : 0.04),
+                    theme.colorScheme.shadow.withValues(
+                      alpha: isDark ? 0.12 : 0.04,
+                    ),
                   ],
                 ),
               ),
@@ -224,10 +233,7 @@ class _WaifuBackgroundState extends State<WaifuBackground>
 }
 
 class _Orb extends StatelessWidget {
-  const _Orb({
-    required this.size,
-    required this.colors,
-  });
+  const _Orb({required this.size, required this.colors});
 
   final double size;
   final List<Color> colors;

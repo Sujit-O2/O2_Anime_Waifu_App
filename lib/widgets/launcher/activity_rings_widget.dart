@@ -47,8 +47,7 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this);
     _controller = AnimationController(
       duration: const Duration(milliseconds: 1200),
       vsync: this,
@@ -58,8 +57,7 @@ WidgetsBinding.instance.addObserver(this);
 
   @override
   void dispose() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
     super.dispose();
   }
@@ -83,8 +81,7 @@ WidgetsBinding.instance.removeObserver(this);
         return;
       }
 
-      final raw = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getStepCount();
+      final raw = await AndroidBridge.instance.getStepCount();
       if (raw < 0) {
         if (mounted) {
           setState(() {
@@ -100,7 +97,7 @@ AndroidBridge.instance.getStepCount();
       final now = DateTime.now();
       final today =
           DateTime(now.year, now.month, now.day).millisecondsSinceEpoch ~/
-              86400000;
+          86400000;
       final storedDay = prefs.getInt(_baselineDayKey) ?? -1;
       int baseline = prefs.getInt(_baselineKey) ?? raw;
       if (storedDay != today || baseline > raw) {
@@ -267,14 +264,23 @@ AndroidBridge.instance.getStepCount();
           ),
         ),
         const SizedBox(height: LauncherWidgetSpacing.itemSpacing),
-        _ringLegend('Steps',
-            '${_fmtInt(_steps)} / ${_fmtInt(_stepGoal)}', LauncherColors.accent),
+        _ringLegend(
+          'Steps',
+          '${_fmtInt(_steps)} / ${_fmtInt(_stepGoal)}',
+          LauncherColors.accent,
+        ),
         const SizedBox(height: LauncherWidgetSpacing.small - 2),
         _ringLegend(
-            'Distance', '${_distanceKm.toStringAsFixed(1)} km', LauncherColors.green),
+          'Distance',
+          '${_distanceKm.toStringAsFixed(1)} km',
+          LauncherColors.green,
+        ),
         const SizedBox(height: LauncherWidgetSpacing.small - 2),
         _ringLegend(
-            'Calories', '${_calories.toInt()} kcal', LauncherColors.cyan),
+          'Calories',
+          '${_calories.toInt()} kcal',
+          LauncherColors.cyan,
+        ),
       ],
     );
   }
@@ -289,10 +295,7 @@ AndroidBridge.instance.getStepCount();
             shape: BoxShape.circle,
             color: color,
             boxShadow: [
-              BoxShadow(
-                color: color.withValues(alpha: 0.40),
-                blurRadius: 4,
-              ),
+              BoxShadow(color: color.withValues(alpha: 0.40), blurRadius: 4),
             ],
           ),
         ),
@@ -334,9 +337,30 @@ class _ActivityRingsPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     const strokeWidth = 8.0;
 
-    _drawRing(canvas, center, 42, strokeWidth, moveProgress, LauncherColors.accent);
-    _drawRing(canvas, center, 32, strokeWidth, exerciseProgress, LauncherColors.green);
-    _drawRing(canvas, center, 22, strokeWidth, standProgress, LauncherColors.cyan);
+    _drawRing(
+      canvas,
+      center,
+      42,
+      strokeWidth,
+      moveProgress,
+      LauncherColors.accent,
+    );
+    _drawRing(
+      canvas,
+      center,
+      32,
+      strokeWidth,
+      exerciseProgress,
+      LauncherColors.green,
+    );
+    _drawRing(
+      canvas,
+      center,
+      22,
+      strokeWidth,
+      standProgress,
+      LauncherColors.cyan,
+    );
   }
 
   void _drawRing(
@@ -377,13 +401,8 @@ class _ActivityRingsPainter extends CustomPainter {
 
       final glowPaint = Paint()
         ..shader = RadialGradient(
-          colors: [
-            color.withValues(alpha: 0.60),
-            Colors.transparent,
-          ],
-        ).createShader(
-          Rect.fromCircle(center: Offset(tipX, tipY), radius: 8),
-        );
+          colors: [color.withValues(alpha: 0.60), Colors.transparent],
+        ).createShader(Rect.fromCircle(center: Offset(tipX, tipY), radius: 8));
 
       canvas.drawCircle(Offset(tipX, tipY), 8, glowPaint);
     }

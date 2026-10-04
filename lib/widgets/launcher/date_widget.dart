@@ -41,8 +41,9 @@ class DateWidget extends StatelessWidget {
                       LauncherColors.secondaryDeep.withValues(alpha: 0.1),
                     ],
                   ),
-                  borderRadius:
-                      BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
+                  borderRadius: BorderRadius.circular(
+                    LauncherWidgetSpacing.radiusLarge,
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -51,8 +52,7 @@ class DateWidget extends StatelessWidget {
                     Text(
                       dayName.substring(0, 3).toUpperCase(),
                       style: GoogleFonts.outfit(
-                        color:
-                            LauncherColors.secondary.withValues(alpha: 0.7),
+                        color: LauncherColors.secondary.withValues(alpha: 0.7),
                         fontSize: LauncherWidgetSpacing.fontTiny,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1,

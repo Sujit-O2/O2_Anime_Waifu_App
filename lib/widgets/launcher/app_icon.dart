@@ -30,8 +30,7 @@ class AppIcon extends StatefulWidget {
   static Future<Uint8List?> _load(String pkg) {
     if (_cache.containsKey(pkg)) return Future.value(_cache[pkg]);
     return _inflight.putIfAbsent(pkg, () async {
-      final bytes = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getAppIcon(pkg);
+      final bytes = await AndroidBridge.instance.getAppIcon(pkg);
       _cache[pkg] = bytes;
       _inflight.remove(pkg);
       return bytes;
@@ -79,8 +78,12 @@ class _AppIconState extends State<AppIcon> {
   Color get _fallbackColor {
     final hash = widget.name.hashCode;
     const colors = [
-      LauncherColors.accent, LauncherColors.secondary, LauncherColors.cyan,
-      LauncherColors.gold, LauncherColors.green, Color(0xFFE11D48),
+      LauncherColors.accent,
+      LauncherColors.secondary,
+      LauncherColors.cyan,
+      LauncherColors.gold,
+      LauncherColors.green,
+      Color(0xFFE11D48),
     ];
     return colors[hash.abs() % colors.length];
   }
@@ -126,8 +129,9 @@ class _AppIconState extends State<AppIcon> {
                 height: widget.size * 0.3,
                 child: CircularProgressIndicator(
                   strokeWidth: 1.5,
-                  valueColor:
-                      AlwaysStoppedAnimation(color.withValues(alpha: 0.5)),
+                  valueColor: AlwaysStoppedAnimation(
+                    color.withValues(alpha: 0.5),
+                  ),
                 ),
               )
             : Text(

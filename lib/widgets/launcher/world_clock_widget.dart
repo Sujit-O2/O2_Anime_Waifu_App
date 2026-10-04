@@ -78,7 +78,9 @@ class _WorldClockWidgetState extends State<WorldClockWidget> {
                 : const Color(0xFF3B82F6);
 
             return Padding(
-              padding: const EdgeInsets.only(bottom: LauncherWidgetSpacing.tiny + 2),
+              padding: const EdgeInsets.only(
+                bottom: LauncherWidgetSpacing.tiny + 2,
+              ),
               child: Row(
                 children: [
                   Container(
