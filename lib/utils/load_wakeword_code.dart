@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart'
-    show debugPrint, kDebugMode, visibleForTesting;
+    show kDebugMode, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
@@ -266,7 +266,7 @@ class WakeWordService {
     await stop();
     for (final s in [_melSession, _embedSession, _clsSession]) {
       try { await s?.close(); } catch (e, st) {
-        if (kDebugMode) debugPrint('[WakeWord] session close failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[WakeWord] session close failed: $e');
         AppLogger.error('WakeWord', 'session close failed', e, st);
       }
     }
@@ -567,7 +567,7 @@ class WakeWordService {
     try {
       _onDetected!(0);
     } catch (e, st) {
-      if (kDebugMode) debugPrint('[WakeWord] onDetected callback failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[WakeWord] onDetected callback failed: $e');
       AppLogger.error('WakeWord', 'onDetected callback failed', e, st);
     }
   }
@@ -591,8 +591,8 @@ class WakeWordService {
   }
 
   // ── Logging ────────────────────────────────────────────────────────────────
-  void _log(String msg)  => debugPrint('[WakeWord] $msg');
-  void _logV(String msg) { if (enableDebugLogging) debugPrint('[WakeWord] $msg'); }
+  void _log(String msg)  => AppLogger.debug('Auto', '[WakeWord] $msg');
+  void _logV(String msg) { if (enableDebugLogging) AppLogger.debug('Auto', '[WakeWord] $msg'); }
 
   // ── Test-only facades ──────────────────────────────────────────────────────
 
