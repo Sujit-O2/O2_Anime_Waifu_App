@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// LIFE DASHBOARD — RPG-Style Stat Screen

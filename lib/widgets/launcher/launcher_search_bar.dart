@@ -6,7 +6,7 @@ import 'dart:ui';
 import 'package:flutter_device_apps/flutter_device_apps.dart';
 import 'package:anime_waifu/services/launcher/launcher_search_service.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 /// LauncherSearchBar — Full-screen search overlay with real-time results.
 ///

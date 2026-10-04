@@ -1,5 +1,5 @@
 import 'package:anime_waifu/widgets/o2_error_screen.dart';
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/widgets/best_records_display_widget.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';

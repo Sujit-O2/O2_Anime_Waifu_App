@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:http/http.dart' as http;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// NHentai Unofficial API — the most comprehensive adult doujinshi library.
 /// API: https://nhentai.net/api/gallery/{id} and /galleries/search
@@ -28,7 +28,7 @@ class NhentaiProvider implements MangaProvider {
         'per_page': limit.toString(),
         'page': '1',
       });
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final results = (json['result'] as List?) ?? [];
@@ -46,7 +46,7 @@ class NhentaiProvider implements MangaProvider {
         'per_page': limit.toString(),
         'page': ((offset ~/ limit) + 1).toString(),
       });
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return await _fallbackPopular();
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final results = (json['result'] as List?) ?? [];
@@ -63,7 +63,7 @@ class NhentaiProvider implements MangaProvider {
         'per_page': '24',
         'page': '1',
       });
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final results = (json['result'] as List?) ?? [];
@@ -79,7 +79,7 @@ class NhentaiProvider implements MangaProvider {
         'per_page': limit.toString(),
         'page': ((offset ~/ limit) + 1).toString(),
       });
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final results = (json['result'] as List?) ?? [];
@@ -107,7 +107,7 @@ class NhentaiProvider implements MangaProvider {
     // chapterId is the gallery id (NOT media_id)
     try {
       final uri = Uri.parse('$_base/gallery/$chapterId');
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return null;
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final mediaId = json['media_id']?.toString() ?? chapterId;

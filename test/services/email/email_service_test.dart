@@ -261,7 +261,7 @@ void main() {
       final req = mockClient.capturedRequests.first;
       final body = jsonDecode(req.body) as Map<String, dynamic>;
 
-      expect(body['to'], isA<List>());
+      expect(body['to'], isA<List<dynamic>>());
       expect(body['to'][0]['email'], 'test@example.com');
       expect(body['subject'], 'Hello World');
       expect(body['htmlContent'],

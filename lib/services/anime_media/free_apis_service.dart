@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'package:http/http.dart' as http;
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// Free APIs Service — provides real data from multiple free APIs
 /// All APIs used are completely free with no API key required.
@@ -13,7 +13,7 @@ class FreeApisService {
   /// Returns a random quote {quote, author}
   Future<Map<String, String>> getRandomQuote() async {
     try {
-      final res = await http
+      final res = await secureHttpClient
           .get(Uri.parse('https://zenquotes.io/api/random'))
           .timeout(const Duration(seconds: 6));
       if (res.statusCode == 200) {
@@ -56,7 +56,7 @@ class FreeApisService {
   /// Returns list of top anime {title, score, synopsis, image}
   Future<List<Map<String, dynamic>>> getTopAnime({int limit = 10}) async {
     try {
-      final res = await http
+      final res = await secureHttpClient
           .get(Uri.parse('https://api.jikan.moe/v4/top/anime?limit=$limit'))
           .timeout(const Duration(seconds: 8));
       if (res.statusCode == 200) {
@@ -92,7 +92,7 @@ class FreeApisService {
       {int limit = 8}) async {
     try {
       final encoded = Uri.encodeComponent(query);
-      final res = await http
+      final res = await secureHttpClient
           .get(Uri.parse(
               'https://api.jikan.moe/v4/anime?q=$encoded&limit=$limit&sfw=true'))
           .timeout(const Duration(seconds: 8));
@@ -192,7 +192,7 @@ class FreeApisService {
       {int limit = 12}) async {
     try {
       final encoded = Uri.encodeComponent(query);
-      final res = await http
+      final res = await secureHttpClient
           .get(Uri.parse(
               'https://api.jikan.moe/v4/anime?q=$encoded&type=movie&limit=$limit&sfw=true'))
           .timeout(const Duration(seconds: 8));
@@ -310,7 +310,7 @@ class FreeApisService {
       {int limit = 8}) async {
     try {
       final encoded = Uri.encodeComponent(query);
-      final res = await http
+      final res = await secureHttpClient
           .get(Uri.parse(
               'https://openlibrary.org/search.json?q=$encoded&limit=$limit&fields=title,author_name,first_publish_year,cover_i,subject,key,ia,ebook_access,ia_collection'))
           .timeout(const Duration(seconds: 8));
@@ -360,7 +360,7 @@ class FreeApisService {
       {int limit = 8}) async {
     try {
       final encoded = Uri.encodeComponent(query);
-      final res = await http
+      final res = await secureHttpClient
           .get(Uri.parse('https://gutendex.com/books?search=$encoded&page_size=$limit'))
           .timeout(const Duration(seconds: 8));
       if (res.statusCode == 200) {
@@ -395,7 +395,7 @@ class FreeApisService {
       {int limit = 8}) async {
     try {
       final encoded = Uri.encodeComponent(query);
-      final res = await http
+      final res = await secureHttpClient
           .get(Uri.parse('https://www.googleapis.com/books/v1/volumes?q=$encoded&maxResults=$limit&printType=books'))
           .timeout(const Duration(seconds: 8));
       if (res.statusCode == 200) {
@@ -432,7 +432,7 @@ class FreeApisService {
   /// Get random meal/recipe
   Future<Map<String, dynamic>?> getRandomMeal() async {
     try {
-      final res = await http
+      final res = await secureHttpClient
           .get(Uri.parse('https://www.themealdb.com/api/json/v1/1/random.php'))
           .timeout(const Duration(seconds: 8));
       if (res.statusCode == 200) {
@@ -469,7 +469,7 @@ class FreeApisService {
   Future<List<Map<String, dynamic>>> searchMeals(String query) async {
     try {
       final encoded = Uri.encodeComponent(query);
-      final res = await http
+      final res = await secureHttpClient
           .get(Uri.parse(
               'https://www.themealdb.com/api/json/v1/1/search.php?s=$encoded'))
           .timeout(const Duration(seconds: 8));
@@ -586,7 +586,7 @@ class FreeApisService {
           ? ['dance', 'happy', 'wave', 'smile', 'wink']
           : ['waifu', 'neko', 'shinobu', 'megumin'];
       final cat = categories[Random().nextInt(categories.length)];
-      final res = await http
+      final res = await secureHttpClient
           .get(Uri.parse('https://api.waifu.pics/sfw/$cat'))
           .timeout(const Duration(seconds: 5));
       if (res.statusCode == 200) {

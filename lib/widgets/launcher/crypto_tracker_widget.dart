@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 import 'premium_glass_card.dart';
 import 'launcher_widget_spacing.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class CryptoTrackerWidget extends StatefulWidget {
   const CryptoTrackerWidget({super.key});
@@ -55,7 +55,7 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
     try {
       final uri = Uri.parse(
           'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true');
-      final res = await http.get(uri).timeout(const Duration(seconds: 10));
+      final res = await secureHttpClient.get(uri).timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         final coins = <CryptoCoin>[];

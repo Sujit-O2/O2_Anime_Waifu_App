@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// A robust HTTP client wrapper that automatically handles:
 /// - Maximum of 3 automatic retries with exponential backoff for 5xx errors and socket limits
@@ -28,7 +29,7 @@ class RobustHttpClient {
     
     while (attempts < _maxRetries) {
       try {
-        final resp = await http.get(url, headers: mergedHeaders).timeout(timeout);
+        final resp = await secureHttpClient.get(url, headers: mergedHeaders).timeout(timeout);
         // If 5xx server error or rate limited (429), retry
         if (resp.statusCode >= 500 || resp.statusCode == 429) {
           attempts++;
@@ -60,7 +61,7 @@ class RobustHttpClient {
     
     while (attempts < _maxRetries) {
       try {
-        final resp = await http.post(url, headers: mergedHeaders, body: body).timeout(timeout);
+        final resp = await secureHttpClient.post(url, headers: mergedHeaders, body: body).timeout(timeout);
         if (resp.statusCode >= 500 || resp.statusCode == 429) {
           attempts++;
           if (attempts >= _maxRetries) return resp;

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
 import 'package:anime_waifu/services/wake/wake_confirmation_engine.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 // ══════════════════════════════════════════════════════════════════════════════
 // WakeWordService — zerotwo.onnx  (LiveKit 3-stage pipeline)
@@ -187,9 +188,20 @@ class WakeWordService {
       _clsSession   = await _ort.createSessionFromAsset(_clsAsset);
       _log('zerotwo.onnx loaded OK  (threshold=$_detectionThreshold)');
       _initialized = true;
-    } catch (e) {
+    } on PlatformException catch (e, st) {
+      _initialized = false;
+      _log('init FAILED PlatformException: $e');
+      AppLogger.error('WakeWord', 'init FAILED PlatformException', e, st);
+      rethrow;
+    } on FormatException catch (e, st) {
+      _initialized = false;
+      _log('init FAILED FormatException: $e');
+      AppLogger.error('WakeWord', 'init FAILED FormatException', e, st);
+      rethrow;
+    } catch (e, st) {
       _initialized = false;
       _log('init FAILED: $e');
+      AppLogger.error('WakeWord', 'init FAILED', e, st);
       rethrow;
     } finally {
       _initializing = false;
@@ -253,8 +265,9 @@ class WakeWordService {
   Future<void> dispose() async {
     await stop();
     for (final s in [_melSession, _embedSession, _clsSession]) {
-      try { await s?.close(); } catch (e) {
+      try { await s?.close(); } catch (e, st) {
         if (kDebugMode) debugPrint('[WakeWord] session close failed: $e');
+        AppLogger.error('WakeWord', 'session close failed', e, st);
       }
     }
     _melSession   = null;
@@ -263,7 +276,9 @@ class WakeWordService {
     _initialized  = false;
     _onDetected   = null;
     _instance     = null;
-    try { await _detectionController.close(); } catch (_) {}
+    try { await _detectionController.close(); } catch (e, st) {
+      AppLogger.error('WakeWord', 'detection controller close failed', e, st);
+    }
   }
 
   // ── Private: audio ingestion ───────────────────────────────────────────────
@@ -273,7 +288,10 @@ class WakeWordService {
     _restartTimer = Timer(const Duration(seconds: 2), () {
       if (!_running && _initialized && _onDetected != null) {
         _log('Auto-restarting...');
-        unawaited(start().catchError((Object e) => _log('Restart failed: $e')));
+        unawaited(start().catchError((Object e, StackTrace st) {
+          _log('Restart failed: $e');
+          AppLogger.error('WakeWord', 'Restart failed', e, st);
+        }));
       }
     });
   }
@@ -331,10 +349,20 @@ class WakeWordService {
       // fire-and-forget future would otherwise pass silently.
       unawaited(
         _processAsync(copy, rms)
-            .catchError((Object e) => _log('processAsync error: $e')),
+            .catchError((Object e, StackTrace st) {
+          _log('processAsync error: $e');
+          AppLogger.error('WakeWord', 'processAsync error', e, st);
+        }),
       );
-    } catch (e) {
+    } on FormatException catch (e, st) {
+      _log('onAudioChunk FormatException: $e');
+      AppLogger.error('WakeWord', 'onAudioChunk FormatException', e, st);
+    } on PlatformException catch (e, st) {
+      _log('onAudioChunk PlatformException: $e');
+      AppLogger.error('WakeWord', 'onAudioChunk PlatformException', e, st);
+    } catch (e, st) {
       _log('onAudioChunk error: $e');
+      AppLogger.error('WakeWord', 'onAudioChunk error', e, st);
     }
   }
 
@@ -397,6 +425,7 @@ class WakeWordService {
       _processConfirmation(score);
     } catch (e, st) {
       _log('Process error: $e\n$st');
+      AppLogger.error('WakeWord', 'Process error', e, st);
     } finally {
       _inferenceInFlight = false;
     }
@@ -413,13 +442,18 @@ class WakeWordService {
       final out = outputs['output'] ?? outputs.values.first;
       final raw = await out.asList();
       final flat = _flattenToFloat32(raw);
-      for (final v in outputs.values) { try { await v.dispose(); } catch (_) {} }
+      for (final v in outputs.values) { try { await v.dispose(); } catch (e, st) { AppLogger.error('WakeWord', 'OrtValue dispose failed', e, st); } }
       return flat;
-    } catch (e) {
+    } on PlatformException catch (e, st) {
+      _log('Mel stage PlatformException: $e');
+      AppLogger.error('WakeWord', 'Mel stage PlatformException', e, st);
+      return null;
+    } catch (e, st) {
       _log('Mel stage error: $e');
+      AppLogger.error('WakeWord', 'Mel stage error', e, st);
       return null;
     } finally {
-      try { await input?.dispose(); } catch (_) {}
+      try { await input?.dispose(); } catch (e, st) { AppLogger.error('WakeWord', 'OrtValue input dispose failed', e, st); }
     }
   }
 
@@ -448,18 +482,23 @@ class WakeWordService {
       final out = outputs['conv2d_19'] ?? outputs.values.first;
       final raw = await out.asList();
       final flat = _flattenToFloat32(raw);
-      for (final v in outputs.values) { try { await v.dispose(); } catch (_) {} }
+      for (final v in outputs.values) { try { await v.dispose(); } catch (e, st) { AppLogger.error('WakeWord', 'OrtValue dispose failed', e, st); } }
       if (flat.length < _embeddingDim) {
         _log('Embed output too short: ${flat.length}');
         return null;
       }
       // Return only the last 96 values (the actual embedding).
       return Float32List.sublistView(flat, flat.length - _embeddingDim);
-    } catch (e) {
+    } on PlatformException catch (e, st) {
+      _log('Embed stage PlatformException: $e');
+      AppLogger.error('WakeWord', 'Embed stage PlatformException', e, st);
+      return null;
+    } catch (e, st) {
       _log('Embed stage error: $e');
+      AppLogger.error('WakeWord', 'Embed stage error', e, st);
       return null;
     } finally {
-      try { await input?.dispose(); } catch (_) {}
+      try { await input?.dispose(); } catch (e, st) { AppLogger.error('WakeWord', 'OrtValue input dispose failed', e, st); }
     }
   }
 
@@ -496,14 +535,19 @@ class WakeWordService {
       final out = outputs['score'] ?? outputs.values.first;
       final raw = await out.asList();
       final flat = _flattenToFloat32(raw);
-      for (final v in outputs.values) { try { await v.dispose(); } catch (_) {} }
+      for (final v in outputs.values) { try { await v.dispose(); } catch (e, st) { AppLogger.error('WakeWord', 'OrtValue dispose failed', e, st); } }
       if (flat.isEmpty) return null;
       return flat[0].toDouble().clamp(0.0, 1.0);
-    } catch (e) {
+    } on PlatformException catch (e, st) {
+      _log('Classifier stage PlatformException: $e');
+      AppLogger.error('WakeWord', 'Classifier stage PlatformException', e, st);
+      return null;
+    } catch (e, st) {
       _log('Classifier stage error: $e');
+      AppLogger.error('WakeWord', 'Classifier stage error', e, st);
       return null;
     } finally {
-      try { await input?.dispose(); } catch (_) {}
+      try { await input?.dispose(); } catch (e, st) { AppLogger.error('WakeWord', 'OrtValue input dispose failed', e, st); }
     }
   }
 
@@ -522,8 +566,9 @@ class WakeWordService {
     if (!_detectionController.isClosed) _detectionController.add(label);
     try {
       _onDetected!(0);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) debugPrint('[WakeWord] onDetected callback failed: $e');
+      AppLogger.error('WakeWord', 'onDetected callback failed', e, st);
     }
   }
 

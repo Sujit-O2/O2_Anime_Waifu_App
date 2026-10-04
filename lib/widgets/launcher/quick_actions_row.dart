@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/widgets/launcher/pressable_action.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 class QuickActionsRow extends StatelessWidget {
   final VoidCallback? onSpeak;

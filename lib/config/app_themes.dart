@@ -41,8 +41,12 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
       textSoft: Color(0xCCFFFFFF),
       onSurface: Color(0xFFFFFFFF),
       tertiary: Color(0xFFAA00FF),
-      heroGradient: LinearGradient(colors: [Color(0xFFFF0057), Color(0xFFAA00FF)]),
-      glassGradient: LinearGradient(colors: [Color(0x22FF0057), Color(0x11AA00FF)]),
+      heroGradient: LinearGradient(
+        colors: [Color(0xFFFF0057), Color(0xFFAA00FF)],
+      ),
+      glassGradient: LinearGradient(
+        colors: [Color(0x22FF0057), Color(0x11AA00FF)],
+      ),
       shadowColor: Color(0x66000000),
       glowColor: Color(0xFFFF0057),
     );
@@ -126,7 +130,9 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
 
   @override
   AppDesignTokens lerp(
-      covariant ThemeExtension<AppDesignTokens>? other, double t) {
+    covariant ThemeExtension<AppDesignTokens>? other,
+    double t,
+  ) {
     if (other is! AppDesignTokens) {
       return this;
     }
@@ -135,10 +141,12 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
     // to avoid runtime exception from `!`.
     return AppDesignTokens(
       panel: Color.lerp(panel, other.panel, t) ?? panel,
-      panelElevated: Color.lerp(panelElevated, other.panelElevated, t) ?? panelElevated,
+      panelElevated:
+          Color.lerp(panelElevated, other.panelElevated, t) ?? panelElevated,
       panelMuted: Color.lerp(panelMuted, other.panelMuted, t) ?? panelMuted,
       outline: Color.lerp(outline, other.outline, t) ?? outline,
-      outlineStrong: Color.lerp(outlineStrong, other.outlineStrong, t) ?? outlineStrong,
+      outlineStrong:
+          Color.lerp(outlineStrong, other.outlineStrong, t) ?? outlineStrong,
       textMuted: Color.lerp(textMuted, other.textMuted, t) ?? textMuted,
       textSoft: Color.lerp(textSoft, other.textSoft, t) ?? textSoft,
       onSurface: Color.lerp(onSurface, other.onSurface, t) ?? onSurface,
@@ -148,13 +156,16 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
         end: heroGradient.end,
         colors: List<Color>.generate(
           heroGradient.colors.length,
-          (index) => Color.lerp(
-            heroGradient.colors[index],
-            other.heroGradient.colors[index < other.heroGradient.colors.length
-                ? index
-                : other.heroGradient.colors.length - 1],
-            t,
-          ) ?? heroGradient.colors[index],
+          (index) =>
+              Color.lerp(
+                heroGradient.colors[index],
+                other.heroGradient.colors[index <
+                        other.heroGradient.colors.length
+                    ? index
+                    : other.heroGradient.colors.length - 1],
+                t,
+              ) ??
+              heroGradient.colors[index],
         ),
       ),
       glassGradient: LinearGradient(
@@ -162,13 +173,16 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
         end: glassGradient.end,
         colors: List<Color>.generate(
           glassGradient.colors.length,
-          (index) => Color.lerp(
-            glassGradient.colors[index],
-            other.glassGradient.colors[index < other.glassGradient.colors.length
-                ? index
-                : other.glassGradient.colors.length - 1],
-            t,
-          ) ?? glassGradient.colors[index],
+          (index) =>
+              Color.lerp(
+                glassGradient.colors[index],
+                other.glassGradient.colors[index <
+                        other.glassGradient.colors.length
+                    ? index
+                    : other.glassGradient.colors.length - 1],
+                t,
+              ) ??
+              glassGradient.colors[index],
         ),
       ),
       shadowColor: Color.lerp(shadowColor, other.shadowColor, t) ?? shadowColor,
@@ -227,7 +241,8 @@ class MoodColors {
   static const Color sleepy = Color(0xFF455A64);
 }
 
-class _ThemeSeed {  const _ThemeSeed({
+class _ThemeSeed {
+  const _ThemeSeed({
     required this.primary,
     required this.secondary,
     required this.background,
@@ -298,14 +313,12 @@ enum AppThemeMode {
   goldenEmperor, // 8. 24K gold + bronze — royal opulent
   phantomViolet, // 9. Deep purple + magenta — mysterious
   oceanAbyss, // 10. Deep teal + bioluminescent — deep sea
-
   // ─────── NEW THEMES (11-15) ──────────────────────────────────────────────
   neonPulse, // 11. Electric neon with pulsing animations
   moonlitMagic, // 12. Ethereal moonlight with smooth flows
   solsticeBlaze, // 13. Fiery summer solstice with dynamics
   auroraBorealis, // 14. Northern lights with gradient flows
   midnightEclipse, // 15. Dark luxury with sophisticated layers
-
   // Legacy aliases — kept so old SharedPreferences indices don't crash.
   bloodMoon,
   voidMatrix,
@@ -354,7 +367,7 @@ enum ParticleType {
   leaves,
   snow,
   stars,
-  rain
+  rain,
 }
 
 class AppThemes {
@@ -479,8 +492,10 @@ class AppThemes {
 
   static ThemeData getLightTheme(AppThemeMode mode) {
     final resolved = _resolve(mode);
-    return _lightThemeCache[resolved] ??=
-        _buildTheme(resolved, Brightness.light);
+    return _lightThemeCache[resolved] ??= _buildTheme(
+      resolved,
+      Brightness.light,
+    );
   }
 
   static ThemeData getDarkTheme(AppThemeMode mode) {
@@ -503,112 +518,129 @@ class AppThemes {
     switch (mode) {
       case AppThemeMode.zeroTwo:
         return const _ThemeSeed(
-            primary: Color(0xFFFF1744),
-            secondary: Color(0xFF880E4F),
-            background: Color(0xFF0A0003),
-            accent: Color(0xFFFF4081));
+          primary: Color(0xFFFF1744),
+          secondary: Color(0xFF880E4F),
+          background: Color(0xFF0A0003),
+          accent: Color(0xFFFF4081),
+        );
       case AppThemeMode.cyberPhantom:
         return const _ThemeSeed(
-            primary: Color(0xFF00E5FF),
-            secondary: Color(0xFF7C4DFF),
-            background: Color(0xFF020810),
-            accent: Color(0xFF18FFFF));
+          primary: Color(0xFF00E5FF),
+          secondary: Color(0xFF7C4DFF),
+          background: Color(0xFF020810),
+          accent: Color(0xFF18FFFF),
+        );
       case AppThemeMode.velvetNoir:
         return const _ThemeSeed(
-            primary: Color(0xFFB76E79),
-            secondary: Color(0xFF3E2723),
-            background: Color(0xFF0C0808),
-            accent: Color(0xFFF7E7CE));
+          primary: Color(0xFFB76E79),
+          secondary: Color(0xFF3E2723),
+          background: Color(0xFF0C0808),
+          accent: Color(0xFFF7E7CE),
+        );
       case AppThemeMode.toxicVenom:
         return const _ThemeSeed(
-            primary: Color(0xFF39FF14),
-            secondary: Color(0xFF00C853),
-            background: Color(0xFF010D02),
-            accent: Color(0xFFADFF2F));
+          primary: Color(0xFF39FF14),
+          secondary: Color(0xFF00C853),
+          background: Color(0xFF010D02),
+          accent: Color(0xFFADFF2F),
+        );
       case AppThemeMode.astralDream:
         return const _ThemeSeed(
-            primary: Color(0xFFB388FF),
-            secondary: Color(0xFFCE93D8),
-            background: Color(0xFF080010),
-            accent: Color(0xFFFF80AB));
+          primary: Color(0xFFB388FF),
+          secondary: Color(0xFFCE93D8),
+          background: Color(0xFF080010),
+          accent: Color(0xFFFF80AB),
+        );
       case AppThemeMode.infernoCore:
         return const _ThemeSeed(
-            primary: Color(0xFFFF6D00),
-            secondary: Color(0xFFD50000),
-            background: Color(0xFF0C0200),
-            accent: Color(0xFFFFAB00));
+          primary: Color(0xFFFF6D00),
+          secondary: Color(0xFFD50000),
+          background: Color(0xFF0C0200),
+          accent: Color(0xFFFFAB00),
+        );
       case AppThemeMode.arcticBlade:
         return const _ThemeSeed(
-            primary: Color(0xFF80D8FF),
-            secondary: Color(0xFF4FC3F7),
-            background: Color(0xFF020A10),
-            accent: Color(0xFFE0F7FA));
+          primary: Color(0xFF80D8FF),
+          secondary: Color(0xFF4FC3F7),
+          background: Color(0xFF020A10),
+          accent: Color(0xFFE0F7FA),
+        );
       case AppThemeMode.goldenEmperor:
         return const _ThemeSeed(
-            primary: Color(0xFFFFD700),
-            secondary: Color(0xFFCD7F32),
-            background: Color(0xFF0A0600),
-            accent: Color(0xFFFFF8E1));
+          primary: Color(0xFFFFD700),
+          secondary: Color(0xFFCD7F32),
+          background: Color(0xFF0A0600),
+          accent: Color(0xFFFFF8E1),
+        );
       case AppThemeMode.phantomViolet:
         return const _ThemeSeed(
-            primary: Color(0xFFD500F9),
-            secondary: Color(0xFF6200EA),
-            background: Color(0xFF0A0010),
-            accent: Color(0xFFEA80FC));
+          primary: Color(0xFFD500F9),
+          secondary: Color(0xFF6200EA),
+          background: Color(0xFF0A0010),
+          accent: Color(0xFFEA80FC),
+        );
       case AppThemeMode.oceanAbyss:
         return const _ThemeSeed(
-            primary: Color(0xFF1DE9B6),
-            secondary: Color(0xFF006064),
-            background: Color(0xFF00080A),
-            accent: Color(0xFF84FFFF));
+          primary: Color(0xFF1DE9B6),
+          secondary: Color(0xFF006064),
+          background: Color(0xFF00080A),
+          accent: Color(0xFF84FFFF),
+        );
 
       // ─ NEW THEMES (11-15) ─────────────────────────────────────────────
       case AppThemeMode.neonPulse:
         return const _ThemeSeed(
-            primary: Color(0xFF00FF88),
-            secondary: Color(0xFFFF00FF),
-            background: Color(0xFF0A0E27),
-            accent: Color(0xFF00FFFF));
+          primary: Color(0xFF00FF88),
+          secondary: Color(0xFFFF00FF),
+          background: Color(0xFF0A0E27),
+          accent: Color(0xFF00FFFF),
+        );
       case AppThemeMode.moonlitMagic:
         return const _ThemeSeed(
-            primary: Color(0xFFE0E3FF),
-            secondary: Color(0xFF9D8FD1),
-            background: Color(0xFF0F0B1E),
-            accent: Color(0xFFC8B6FF));
+          primary: Color(0xFFE0E3FF),
+          secondary: Color(0xFF9D8FD1),
+          background: Color(0xFF0F0B1E),
+          accent: Color(0xFFC8B6FF),
+        );
       case AppThemeMode.solsticeBlaze:
         return const _ThemeSeed(
-            primary: Color(0xFFFF4500),
-            secondary: Color(0xFFFF1744),
-            background: Color(0xFF1A0A00),
-            accent: Color(0xFFFFB74D));
+          primary: Color(0xFFFF4500),
+          secondary: Color(0xFFFF1744),
+          background: Color(0xFF1A0A00),
+          accent: Color(0xFFFFB74D),
+        );
       case AppThemeMode.auroraBorealis:
         return const _ThemeSeed(
-            primary: Color(0xFF00D9A3),
-            secondary: Color(0xFF00E5B3),
-            background: Color(0xFF0A1F1F),
-            accent: Color(0xFF7FFF00));
+          primary: Color(0xFF00D9A3),
+          secondary: Color(0xFF00E5B3),
+          background: Color(0xFF0A1F1F),
+          accent: Color(0xFF7FFF00),
+        );
       case AppThemeMode.midnightEclipse:
         return const _ThemeSeed(
-            primary: Color(0xFFC9A961),
-            secondary: Color(0xFF2D2D44),
-            background: Color(0xFF0D0D0D),
-            accent: Color(0xFFE5D4B1));
+          primary: Color(0xFFC9A961),
+          secondary: Color(0xFF2D2D44),
+          background: Color(0xFF0D0D0D),
+          accent: Color(0xFFE5D4B1),
+        );
 
       default:
         return const _ThemeSeed(
-            primary: Color(0xFFFF1744),
-            secondary: Color(0xFF880E4F),
-            background: Color(0xFF0A0003),
-            accent: Color(0xFFFF4081));
+          primary: Color(0xFFFF1744),
+          secondary: Color(0xFF880E4F),
+          background: Color(0xFF0A0003),
+          accent: Color(0xFFFF4081),
+        );
     }
   }
 
-  static ThemeData _build(
-      {required Color primary,
-      required Color secondary,
-      required Color bg,
-      required Color accent,
-      required Brightness brightness}) {
+  static ThemeData _build({
+    required Color primary,
+    required Color secondary,
+    required Color bg,
+    required Color accent,
+    required Brightness brightness,
+  }) {
     final effectivePrimary = _customAccentColor ?? primary;
     final effectiveAccent = _customAccentColor ?? accent;
     final isDark = brightness == Brightness.dark;
@@ -628,102 +660,111 @@ class AppThemes {
             Colors.white,
           );
     final panel = isDark
-        ? Color.alphaBlend(
-            Colors.white.withValues(alpha: 0.02),
-            surface,
-          )
+        ? Color.alphaBlend(Colors.white.withValues(alpha: 0.02), surface)
         : Color.alphaBlend(
             effectivePrimary.withValues(alpha: 0.06),
             Colors.white,
           );
     final panelElevated = isDark
-        ? Color.alphaBlend(
-            effectiveAccent.withValues(alpha: 0.10),
-            surface,
-          )
+        ? Color.alphaBlend(effectiveAccent.withValues(alpha: 0.10), surface)
         : Color.alphaBlend(
             effectiveAccent.withValues(alpha: 0.12),
             const Color(0xFFFFFFFF),
           );
     final panelMuted = isDark
-        ? Color.alphaBlend(
-            Colors.white.withValues(alpha: 0.03),
-            bg,
-          )
+        ? Color.alphaBlend(Colors.white.withValues(alpha: 0.03), bg)
         : const Color(0xFFF5F7FB);
-    final outline =
-        isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0x140F172A);
+    final outline = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : const Color(0x140F172A);
     final outlineStrong = isDark
         ? Colors.white.withValues(alpha: 0.14)
         : effectivePrimary.withValues(alpha: 0.18);
     final onSurface = isDark ? Colors.white : const Color(0xFF101828);
-    final onSurfaceMuted =
-        isDark ? Colors.white.withValues(alpha: 0.72) : const Color(0xFF475467);
-    final onSurfaceSoft =
-        isDark ? Colors.white.withValues(alpha: 0.54) : const Color(0xFF667085);
+    final onSurfaceMuted = isDark
+        ? Colors.white.withValues(alpha: 0.72)
+        : const Color(0xFF475467);
+    final onSurfaceSoft = isDark
+        ? Colors.white.withValues(alpha: 0.54)
+        : const Color(0xFF667085);
     final shadowColor = isDark
         ? Colors.black.withValues(alpha: 0.34)
         : const Color(0xFF0F172A).withValues(alpha: 0.10);
     final glowColor = effectivePrimary.withValues(alpha: isDark ? 0.16 : 0.10);
-    final textTheme = GoogleFonts.outfitTextTheme(
-      (isDark ? ThemeData.dark() : ThemeData.light()).textTheme,
-    ).copyWith(
-      displayLarge: GoogleFonts.outfit(
-        fontWeight: FontWeight.w800,
-        color: onSurface,
-      ),
-      displayMedium: GoogleFonts.outfit(
-        fontWeight: FontWeight.w800,
-        color: onSurface,
-      ),
-      headlineLarge: GoogleFonts.outfit(
-        fontWeight: FontWeight.w800,
-        color: onSurface,
-      ),
-      headlineMedium: GoogleFonts.outfit(
-        fontWeight: FontWeight.w700,
-        color: onSurface,
-      ),
-      titleLarge: GoogleFonts.outfit(
-        fontWeight: FontWeight.w700,
-        color: onSurface,
-      ),
-      titleMedium: GoogleFonts.outfit(
-        fontWeight: FontWeight.w700,
-        color: onSurface,
-      ),
-      bodyLarge: GoogleFonts.outfit(
-        color: onSurface,
-        height: 1.45,
-      ),
-      bodyMedium: GoogleFonts.outfit(
-        color: onSurfaceMuted,
-        height: 1.45,
-      ),
-      labelLarge: GoogleFonts.outfit(
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.2,
-        color: onSurface,
-      ),
-    );
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: effectivePrimary,
-      brightness: brightness,
-    ).copyWith(
-      primary: effectivePrimary,
-      secondary: secondary,
-      tertiary: effectiveAccent,
-      surface: surface,
-      surfaceContainerHighest: panelElevated,
-      onPrimary: Colors.white,
-      onSecondary: Colors.white,
-      onTertiary: isDark ? Colors.black : Colors.white,
-      onSurface: onSurface,
-      onSurfaceVariant: onSurfaceMuted,
-      outline: outlineStrong,
-      shadow: shadowColor,
-      scrim: Colors.black.withValues(alpha: isDark ? 0.55 : 0.38),
-    );
+    final textTheme =
+        GoogleFonts.outfitTextTheme(
+          (isDark ? ThemeData.dark() : ThemeData.light()).textTheme,
+        ).copyWith(
+          displayLarge: GoogleFonts.outfit(
+            fontWeight: FontWeight.w800,
+            color: onSurface,
+          ),
+          displayMedium: GoogleFonts.outfit(
+            fontWeight: FontWeight.w800,
+            color: onSurface,
+          ),
+          headlineLarge: GoogleFonts.outfit(
+            fontWeight: FontWeight.w800,
+            color: onSurface,
+          ),
+          headlineMedium: GoogleFonts.outfit(
+            fontWeight: FontWeight.w700,
+            color: onSurface,
+          ),
+          headlineSmall: GoogleFonts.outfit(
+            fontWeight: FontWeight.w700,
+            color: onSurface,
+          ),
+          titleLarge: GoogleFonts.outfit(
+            fontWeight: FontWeight.w700,
+            color: onSurface,
+          ),
+          titleMedium: GoogleFonts.outfit(
+            fontWeight: FontWeight.w700,
+            color: onSurface,
+          ),
+          titleSmall: GoogleFonts.outfit(
+            fontWeight: FontWeight.w700,
+            color: onSurface,
+          ),
+          bodyLarge: GoogleFonts.outfit(color: onSurface, height: 1.45),
+          bodyMedium: GoogleFonts.outfit(color: onSurfaceMuted, height: 1.45),
+          bodySmall: GoogleFonts.outfit(color: onSurfaceSoft, height: 1.35),
+          labelLarge: GoogleFonts.outfit(
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.2,
+            color: onSurface,
+          ),
+          labelMedium: GoogleFonts.outfit(
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.25,
+            color: onSurface,
+          ),
+          labelSmall: GoogleFonts.outfit(
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.4,
+            color: onSurfaceMuted,
+          ),
+        );
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: effectivePrimary,
+          brightness: brightness,
+        ).copyWith(
+          primary: effectivePrimary,
+          secondary: secondary,
+          tertiary: effectiveAccent,
+          surface: surface,
+          surfaceContainerHighest: panelElevated,
+          onPrimary: Colors.white,
+          onSecondary: Colors.white,
+          onTertiary: isDark ? Colors.black : Colors.white,
+          onSurface: onSurface,
+          onSurfaceVariant: onSurfaceMuted,
+          outline: outlineStrong,
+          shadow: shadowColor,
+          scrim: Colors.black.withValues(alpha: isDark ? 0.55 : 0.38),
+        );
     final tokens = AppDesignTokens(
       panel: panel,
       panelElevated: panelElevated,
@@ -756,12 +797,15 @@ class AppThemes {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: <Color>[
-          (isDark ? Colors.white : Colors.white)
-              .withValues(alpha: isDark ? 0.14 : 0.84),
-          (isDark ? Colors.white : Colors.white)
-              .withValues(alpha: isDark ? 0.06 : 0.58),
-          (isDark ? Colors.white : Colors.white)
-              .withValues(alpha: isDark ? 0.03 : 0.42),
+          (isDark ? Colors.white : Colors.white).withValues(
+            alpha: isDark ? 0.14 : 0.84,
+          ),
+          (isDark ? Colors.white : Colors.white).withValues(
+            alpha: isDark ? 0.06 : 0.58,
+          ),
+          (isDark ? Colors.white : Colors.white).withValues(
+            alpha: isDark ? 0.03 : 0.42,
+          ),
         ],
       ),
       shadowColor: shadowColor,
@@ -802,26 +846,21 @@ class AppThemes {
       cardTheme: CardThemeData(
         color: panel,
         elevation: 0,
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: outlineStrong),
         ),
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
       dividerColor: outline,
-      dividerTheme: DividerThemeData(
-        color: outline,
-        thickness: 1,
-        space: 1,
-      ),
+      dividerTheme: DividerThemeData(color: outline, thickness: 1, space: 1),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: colorScheme.surfaceContainerHighest,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: colorScheme.primary.withValues(alpha: 0.35),
-          ),
+          side: BorderSide(color: colorScheme.primary.withValues(alpha: 0.35)),
         ),
         contentTextStyle: textTheme.bodyMedium?.copyWith(
           color: colorScheme.onSurface,
@@ -849,9 +888,7 @@ class AppThemes {
           fontWeight: FontWeight.w800,
           fontSize: 18,
         ),
-        contentTextStyle: textTheme.bodyMedium?.copyWith(
-          color: onSurfaceMuted,
-        ),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(color: onSurfaceMuted),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -867,12 +904,8 @@ class AppThemes {
           color: effectivePrimary,
           fontWeight: FontWeight.w700,
         ),
-        hintStyle: textTheme.bodyMedium?.copyWith(
-          color: onSurfaceSoft,
-        ),
-        helperStyle: textTheme.bodySmall?.copyWith(
-          color: onSurfaceSoft,
-        ),
+        hintStyle: textTheme.bodyMedium?.copyWith(color: onSurfaceSoft),
+        helperStyle: textTheme.bodySmall?.copyWith(color: onSurfaceSoft),
         errorStyle: textTheme.bodySmall?.copyWith(
           color: colorScheme.error,
           fontWeight: FontWeight.w600,
@@ -906,10 +939,7 @@ class AppThemes {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(
-            color: colorScheme.error,
-            width: 1.6,
-          ),
+          borderSide: BorderSide(color: colorScheme.error, width: 1.6),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -919,7 +949,7 @@ class AppThemes {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           textStyle: textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w700,
@@ -932,9 +962,7 @@ class AppThemes {
         disabledColor: onSurface.withValues(alpha: 0.04),
         side: BorderSide(color: outline.withValues(alpha: 0.25)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         labelStyle: textTheme.bodySmall?.copyWith(
           color: onSurfaceMuted,
           fontWeight: FontWeight.w600,
@@ -951,10 +979,12 @@ class AppThemes {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: textTheme.labelLarge
-              ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.5),
+          textStyle: textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.5,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -963,10 +993,11 @@ class AppThemes {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           side: BorderSide(color: outlineStrong),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
-          textStyle:
-              textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+          textStyle: textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -974,10 +1005,11 @@ class AppThemes {
           foregroundColor: effectivePrimary,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
-          textStyle:
-              textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+          textStyle: textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       switchTheme: SwitchThemeData(
@@ -1026,9 +1058,7 @@ class AppThemes {
         dividerColor: Colors.transparent,
         labelColor: onSurface,
         unselectedLabelColor: onSurfaceSoft,
-        labelStyle: textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
+        labelStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
         unselectedLabelStyle: textTheme.labelMedium?.copyWith(
           fontWeight: FontWeight.w600,
         ),
@@ -1084,22 +1114,77 @@ class AppThemes {
       ),
       listTileTheme: ListTileThemeData(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         iconColor: onSurfaceSoft,
         titleTextStyle: textTheme.bodyMedium?.copyWith(
           color: onSurface,
           fontWeight: FontWeight.w600,
         ),
-        subtitleTextStyle: textTheme.bodySmall?.copyWith(
-          color: onSurfaceSoft,
-        ),
+        subtitleTextStyle: textTheme.bodySmall?.copyWith(color: onSurfaceSoft),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: panel,
         indicatorColor: effectivePrimary.withValues(alpha: 0.2),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: panel,
+        selectedItemColor: effectivePrimary,
+        unselectedItemColor: onSurfaceSoft,
+        selectedLabelStyle: textTheme.labelSmall?.copyWith(
+          color: effectivePrimary,
+          fontWeight: FontWeight.w800,
+        ),
+        unselectedLabelStyle: textTheme.labelSmall?.copyWith(
+          color: onSurfaceSoft,
+          fontWeight: FontWeight.w600,
+        ),
+        type: BottomNavigationBarType.fixed,
+        elevation: 0,
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: effectivePrimary,
+        foregroundColor: colorScheme.onPrimary,
+        elevation: 4,
+        focusElevation: 6,
+        hoverElevation: 6,
+        highlightElevation: 8,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      ),
+      expansionTileTheme: ExpansionTileThemeData(
+        backgroundColor: panelElevated.withValues(alpha: 0.55),
+        collapsedBackgroundColor: panel.withValues(alpha: 0.42),
+        iconColor: effectivePrimary,
+        collapsedIconColor: onSurfaceSoft,
+        textColor: onSurface,
+        collapsedTextColor: onSurface,
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: outlineStrong),
+        ),
+        collapsedShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: outline),
+        ),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? effectivePrimary
+              : Colors.transparent,
+        ),
+        checkColor: WidgetStatePropertyAll(colorScheme.onPrimary),
+        side: BorderSide(color: outlineStrong, width: 1.3),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? effectivePrimary
+              : onSurfaceSoft,
+        ),
       ),
     );
   }
@@ -1117,7 +1202,7 @@ class AppThemes {
           Color(0xFF3D0014),
           Color(0xFF6B0020),
           Color(0xFF1A0030),
-          Color(0xFF000006)
+          Color(0xFF000006),
         ];
       case AppThemeMode.cyberPhantom:
         // Deep space → electric blue → violet pulse → cyan haze → void
@@ -1126,7 +1211,7 @@ class AppThemes {
           Color(0xFF001A3D),
           Color(0xFF1A004A),
           Color(0xFF003040),
-          Color(0xFF000408)
+          Color(0xFF000408),
         ];
       case AppThemeMode.velvetNoir:
         // Ink velvet → rose shadow → champagne glow → mahogany → noir
@@ -1135,7 +1220,7 @@ class AppThemes {
           Color(0xFF2A1018),
           Color(0xFF3D2420),
           Color(0xFF1A0C08),
-          Color(0xFF040202)
+          Color(0xFF040202),
         ];
       case AppThemeMode.toxicVenom:
         // Void → toxic jade → serpent green → acid glow → shadow
@@ -1144,7 +1229,7 @@ class AppThemes {
           Color(0xFF003810),
           Color(0xFF005020),
           Color(0xFF0A4000),
-          Color(0xFF000800)
+          Color(0xFF000800),
         ];
       case AppThemeMode.astralDream:
         // Cosmic void → lavender mist → aurora pink → violet haze → deep
@@ -1153,7 +1238,7 @@ class AppThemes {
           Color(0xFF1A0040),
           Color(0xFF3A1060),
           Color(0xFF200030),
-          Color(0xFF040008)
+          Color(0xFF040008),
         ];
       case AppThemeMode.infernoCore:
         // Obsidian → volcanic red → molten orange → lava glow → ash
@@ -1162,7 +1247,7 @@ class AppThemes {
           Color(0xFF3D0000),
           Color(0xFF5E1400),
           Color(0xFF3D0A00),
-          Color(0xFF0A0000)
+          Color(0xFF0A0000),
         ];
       case AppThemeMode.arcticBlade:
         // Polar dark → deep arctic → ice blue → aurora teal → frost
@@ -1171,7 +1256,7 @@ class AppThemes {
           Color(0xFF001830),
           Color(0xFF003050),
           Color(0xFF001A38),
-          Color(0xFF000308)
+          Color(0xFF000308),
         ];
       case AppThemeMode.goldenEmperor:
         // Ancient ink → 24k shimmer → burnished amber → cognac → shadow
@@ -1180,7 +1265,7 @@ class AppThemes {
           Color(0xFF3D2600),
           Color(0xFF604000),
           Color(0xFF3D1800),
-          Color(0xFF0A0500)
+          Color(0xFF0A0500),
         ];
       case AppThemeMode.phantomViolet:
         // Void → violet surge → magenta crystal → deep purple → black
@@ -1189,7 +1274,7 @@ class AppThemes {
           Color(0xFF180028),
           Color(0xFF380058),
           Color(0xFF200038),
-          Color(0xFF040006)
+          Color(0xFF040006),
         ];
       case AppThemeMode.oceanAbyss:
         // Abyss → deep teal → biolume green → midnight navy → void
@@ -1198,7 +1283,7 @@ class AppThemes {
           Color(0xFF002818),
           Color(0xFF004028),
           Color(0xFF001828),
-          Color(0xFF000402)
+          Color(0xFF000402),
         ];
 
       // ─ NEW THEME GRADIENTS ────────────────────────────────────────────
@@ -1209,7 +1294,7 @@ class AppThemes {
           Color(0xFF0F1A3A),
           Color(0xFF1A0F2E),
           Color(0xFF0F1A2E),
-          Color(0xFF050709)
+          Color(0xFF050709),
         ];
       case AppThemeMode.moonlitMagic:
         // Ethereal moonlit purple gradient
@@ -1218,7 +1303,7 @@ class AppThemes {
           Color(0xFF1A0F3A),
           Color(0xFF2D1B4E),
           Color(0xFF14082F),
-          Color(0xFF060409)
+          Color(0xFF060409),
         ];
       case AppThemeMode.solsticeBlaze:
         // Fiery orange-red gradient
@@ -1227,7 +1312,7 @@ class AppThemes {
           Color(0xFF3D1000),
           Color(0xFF5E1400),
           Color(0xFF3D0A00),
-          Color(0xFF0A0000)
+          Color(0xFF0A0000),
         ];
       case AppThemeMode.auroraBorealis:
         // Northern lights teal-green gradient
@@ -1236,7 +1321,7 @@ class AppThemes {
           Color(0xFF001A2E),
           Color(0xFF0F2E3A),
           Color(0xFF0A1F28),
-          Color(0xFF040808)
+          Color(0xFF040808),
         ];
       case AppThemeMode.midnightEclipse:
         // Sophisticated dark gold gradient
@@ -1245,7 +1330,7 @@ class AppThemes {
           Color(0xFF1A1A2E),
           Color(0xFF2D2D44),
           Color(0xFF161625),
-          Color(0xFF000000)
+          Color(0xFF000000),
         ];
 
       default:
@@ -1254,7 +1339,7 @@ class AppThemes {
           Color(0xFF3D0014),
           Color(0xFF6B0020),
           Color(0xFF1A0030),
-          Color(0xFF000006)
+          Color(0xFF000006),
         ];
     }
   }
@@ -1500,10 +1585,11 @@ class AppThemes {
       case AppThemeMode.zeroTwo:
         return ThemeStyle(
           font: (s, c) => GoogleFonts.exo2(
-              fontSize: s,
-              color: c,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0),
+            fontSize: s,
+            color: c,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.0,
+          ),
           bubbleStyle: BubbleStyle.solid,
           inputStyle: InputStyle.squareNeon,
           animStyle: AnimStyle.press,
@@ -1522,10 +1608,11 @@ class AppThemes {
       case AppThemeMode.cyberPhantom:
         return ThemeStyle(
           font: (s, c) => GoogleFonts.orbitron(
-              fontSize: s * 0.88,
-              color: c,
-              letterSpacing: 2.0,
-              fontWeight: FontWeight.w500),
+            fontSize: s * 0.88,
+            color: c,
+            letterSpacing: 2.0,
+            fontWeight: FontWeight.w500,
+          ),
           bubbleStyle: BubbleStyle.terminal,
           inputStyle: InputStyle.terminal,
           animStyle: AnimStyle.glitch,
@@ -1544,7 +1631,11 @@ class AppThemes {
       case AppThemeMode.velvetNoir:
         return ThemeStyle(
           font: (s, c) => GoogleFonts.playfairDisplay(
-              fontSize: s, color: c, fontStyle: FontStyle.italic, height: 1.6),
+            fontSize: s,
+            color: c,
+            fontStyle: FontStyle.italic,
+            height: 1.6,
+          ),
           bubbleStyle: BubbleStyle.luxury,
           inputStyle: InputStyle.luxury,
           animStyle: AnimStyle.fadeZoom,
@@ -1563,11 +1654,12 @@ class AppThemes {
       case AppThemeMode.toxicVenom:
         return ThemeStyle(
           font: (s, c) => GoogleFonts.sourceCodePro(
-              fontSize: s * 0.92,
-              color: c,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.5,
-              height: 1.6),
+            fontSize: s * 0.92,
+            color: c,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.5,
+            height: 1.6,
+          ),
           bubbleStyle: BubbleStyle.terminal,
           inputStyle: InputStyle.terminal,
           animStyle: AnimStyle.slideSide,
@@ -1586,10 +1678,11 @@ class AppThemes {
       case AppThemeMode.astralDream:
         return ThemeStyle(
           font: (s, c) => GoogleFonts.quicksand(
-              fontSize: s,
-              color: c,
-              fontWeight: FontWeight.w300,
-              letterSpacing: 1.5),
+            fontSize: s,
+            color: c,
+            fontWeight: FontWeight.w300,
+            letterSpacing: 1.5,
+          ),
           bubbleStyle: BubbleStyle.glassmorphic,
           inputStyle: InputStyle.pill,
           animStyle: AnimStyle.fadeZoom,
@@ -1608,10 +1701,11 @@ class AppThemes {
       case AppThemeMode.infernoCore:
         return ThemeStyle(
           font: (s, c) => GoogleFonts.rajdhani(
-              fontSize: s * 1.05,
-              color: c,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.8),
+            fontSize: s * 1.05,
+            color: c,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.8,
+          ),
           bubbleStyle: BubbleStyle.solid,
           inputStyle: InputStyle.squareNeon,
           animStyle: AnimStyle.press,
@@ -1630,10 +1724,11 @@ class AppThemes {
       case AppThemeMode.arcticBlade:
         return ThemeStyle(
           font: (s, c) => GoogleFonts.inter(
-              fontSize: s,
-              color: c,
-              fontWeight: FontWeight.w400,
-              letterSpacing: 0.3),
+            fontSize: s,
+            color: c,
+            fontWeight: FontWeight.w400,
+            letterSpacing: 0.3,
+          ),
           bubbleStyle: BubbleStyle.glassmorphic,
           inputStyle: InputStyle.pill,
           animStyle: AnimStyle.fadeZoom,
@@ -1652,10 +1747,11 @@ class AppThemes {
       case AppThemeMode.goldenEmperor:
         return ThemeStyle(
           font: (s, c) => GoogleFonts.cinzel(
-              fontSize: s * 0.95,
-              color: c,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.5),
+            fontSize: s * 0.95,
+            color: c,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.5,
+          ),
           bubbleStyle: BubbleStyle.luxury,
           inputStyle: InputStyle.luxury,
           animStyle: AnimStyle.elastic,
@@ -1674,10 +1770,11 @@ class AppThemes {
       case AppThemeMode.phantomViolet:
         return ThemeStyle(
           font: (s, c) => GoogleFonts.josefinSans(
-              fontSize: s,
-              color: c,
-              letterSpacing: 2.0,
-              fontWeight: FontWeight.w600),
+            fontSize: s,
+            color: c,
+            letterSpacing: 2.0,
+            fontWeight: FontWeight.w600,
+          ),
           bubbleStyle: BubbleStyle.outlined,
           inputStyle: InputStyle.underline,
           animStyle: AnimStyle.glitch,
@@ -1696,10 +1793,11 @@ class AppThemes {
       case AppThemeMode.oceanAbyss:
         return ThemeStyle(
           font: (s, c) => GoogleFonts.nunito(
-              fontSize: s,
-              color: c,
-              fontWeight: FontWeight.w500,
-              letterSpacing: 0.5),
+            fontSize: s,
+            color: c,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.5,
+          ),
           bubbleStyle: BubbleStyle.glassmorphic,
           inputStyle: InputStyle.pill,
           animStyle: AnimStyle.elastic,

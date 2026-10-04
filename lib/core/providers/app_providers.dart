@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'dart:async';
+import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'chat_provider.dart';
 import 'voice_provider.dart';
 import 'theme_provider.dart';
@@ -91,8 +93,16 @@ class _AppBootstrapState extends State<_AppBootstrap> {
           }
           await prefs.setBool(migratedKey, true);
         }
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.warn('AppBootstrap', 'Waifu reskin migration skipped: $e');
+      }
+    } on TimeoutException catch (e, st) {
+      AppLogger.error('AppBootstrap', 'Provider init timed out', e, st);
+      if (kDebugMode) {
+        debugPrint('Provider init error: $e\n$st');
+      }
     } catch (e, st) {
+      AppLogger.error('AppBootstrap', 'Provider init failed', e, st);
       if (kDebugMode) {
         debugPrint('Provider init error: $e\n$st');
       }

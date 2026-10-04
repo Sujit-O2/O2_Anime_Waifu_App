@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:anime_waifu/core/error_handler.dart';
@@ -140,6 +141,12 @@ class ImageCacheManager {
       final file = await _cacheManager!.getSingleFile(url);
       final data = await file.readAsBytes();
       return Result.success(data);
+    } on SocketException catch (e, stackTrace) {
+      AppLogger.error('ImageCache', 'Network error downloading image $url', e);
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
+    } on TimeoutException catch (e, stackTrace) {
+      AppLogger.error('ImageCache', 'Download timed out for $url', e);
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     } catch (e, stackTrace) {
       AppLogger.error('ImageCache', 'Error downloading image', e);
       return Result.failure(ErrorHandler.handleException(e, stackTrace));

@@ -2,14 +2,14 @@ import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// Boss Battles — Anime trivia boss fights with HP bars and power-ups.
 class BossBattlePage extends StatefulWidget {
@@ -65,7 +65,7 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
   Future<void> _loadQuestion() async {
     setState(() { _loading = true; _selectedAnswer = null; });
     try {
-      final resp = await http.get(Uri.parse('https://api.jikan.moe/v4/random/anime')).timeout(const Duration(seconds: 8));
+      final resp = await secureHttpClient.get(Uri.parse('https://api.jikan.moe/v4/random/anime')).timeout(const Duration(seconds: 8));
       if (resp.statusCode == 200) {
         final anime = jsonDecode(resp.body)['data'];
         final title = anime['title']?.toString() ?? 'Unknown';

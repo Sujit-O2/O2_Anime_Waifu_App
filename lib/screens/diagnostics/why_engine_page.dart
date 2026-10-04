@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/diagnostics/why_engine.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 class WhyEnginePage extends StatefulWidget {
   const WhyEnginePage({super.key});

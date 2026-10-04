@@ -1,7 +1,7 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// O2 BACKGROUND ENGINE — v15.02

@@ -1,5 +1,5 @@
 import 'package:anime_waifu/core/providers/chat_provider.dart';
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/material.dart';

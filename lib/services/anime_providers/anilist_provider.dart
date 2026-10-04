@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:http/http.dart' as http;
 
 import 'package:anime_waifu/models/anime_models.dart';
 import 'package:anime_waifu/services/anime_providers/anime_provider.dart';
 import 'package:anime_waifu/services/anime_providers/hianime_provider.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class AniListProvider implements AnimeProvider {
   static const String _base = 'https://graphql.anilist.co';
@@ -24,7 +24,7 @@ class AniListProvider implements AnimeProvider {
     Map<String, dynamic> variables,
   ) async {
     try {
-      final resp = await http
+      final resp = await secureHttpClient
           .post(
             Uri.parse(_base),
             headers: _headers,
@@ -218,7 +218,7 @@ class AniListProvider implements AnimeProvider {
       }
     ''';
 
-    final resp = await http
+    final resp = await secureHttpClient
         .post(
           Uri.parse(_base),
           headers: _headers,

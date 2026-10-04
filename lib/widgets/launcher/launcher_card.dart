@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 class LauncherCard extends StatefulWidget {
   final Widget child;
@@ -68,17 +68,22 @@ class _LauncherCardState extends State<LauncherCard>
   @override
   Widget build(BuildContext context) {
     final accent = widget.accentColor ?? LauncherColors.accent;
-    final card = Container(
+    final card = AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      curve: Curves.easeOutCubic,
       margin: widget.margin,
       constraints: const BoxConstraints(minHeight: 72),
       decoration: BoxDecoration(
         gradient: LauncherColors.glassGradient,
         borderRadius: BorderRadius.circular(widget.borderRadius),
         border: Border.all(
-          color: LauncherColors.glassStrong(accent),
-          width: 0.8,
+          color: accent.withValues(alpha: _pressed ? 0.42 : 0.20),
+          width: _pressed ? 1.1 : 0.8,
         ),
-        boxShadow: LauncherColors.glassShadow(accent),
+        boxShadow: LauncherColors.glassShadow(
+          accent,
+          opacity: _pressed ? 0.18 : 0.07,
+        ),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(widget.borderRadius),
@@ -105,10 +110,8 @@ class _LauncherCardState extends State<LauncherCard>
 
     return AnimatedBuilder(
       animation: _scaleAnim,
-      builder: (context, _) => Transform.scale(
-        scale: _scaleAnim.value,
-        child: card,
-      ),
+      builder: (context, _) =>
+          Transform.scale(scale: _scaleAnim.value, child: card),
     );
   }
 }

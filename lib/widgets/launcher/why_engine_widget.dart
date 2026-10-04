@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/diagnostics/why_engine.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/screens/diagnostics/why_details_page.dart';
 
 /// Launcher widget summarizing the top battery-drain cause.

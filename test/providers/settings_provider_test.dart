@@ -45,7 +45,7 @@ void main() {
 
       expect(decoded['version'], 1);
       expect(decoded['weather']['city'], 'Tokyo');
-      expect(decoded['launcher_widgets']['order'], isA<List>());
+      expect(decoded['launcher_widgets']['order'], isA<List<dynamic>>());
       expect(decoded['background']['pick_mode'], 'random');
       expect(decoded['chat']['chat_text_size'], 'Medium');
     });

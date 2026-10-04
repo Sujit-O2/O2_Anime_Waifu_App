@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -596,14 +597,22 @@ class PhoneTimeMachine {
       final List<File> files = entities.whereType<File>().where((f) => f.path.endsWith('.json')).toList()
         ..sort((File a, File b) => b.path.compareTo(a.path));
       final List<PhoneSnapshot> out = <PhoneSnapshot>[];
-      for (final File f in files) {
+      // Use Future.wait to parallelize file reading and isolate decoding
+      final futures = files.map((f) async {
         try {
           final String raw = await f.readAsString();
-          final Map<String, dynamic> json = jsonDecode(raw) as Map<String, dynamic>;
-          out.add(PhoneSnapshot.fromJson(json));
+          // AQ27: Offload heavy JSON parsing to isolate to prevent UI freezing
+          final Map<String, dynamic> json = await Isolate.run(() => jsonDecode(raw) as Map<String, dynamic>);
+          return PhoneSnapshot.fromJson(json);
         } catch (e) {
           if (kDebugMode) debugPrint('[PhoneTimeMachine] skip corrupt ${f.path}: $e');
+          return null;
         }
+      });
+      
+      final results = await Future.wait(futures);
+      for (var res in results) {
+        if (res != null) out.add(res);
       }
       return out;
     } catch (e) {
@@ -621,7 +630,9 @@ class PhoneTimeMachine {
     final File file = File(p.join(dir.path, '$id.json'));
     if (!await file.exists()) return null;
     try {
-      final Map<String, dynamic> json = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+      final String raw = await file.readAsString();
+      // AQ28: Offload heavy JSON parsing to isolate to prevent UI freezing
+      final Map<String, dynamic> json = await Isolate.run(() => jsonDecode(raw) as Map<String, dynamic>);
       return PhoneSnapshot.fromJson(json);
     } catch (e) {
       if (kDebugMode) debugPrint('[PhoneTimeMachine] getSnapshot $id failed: $e');

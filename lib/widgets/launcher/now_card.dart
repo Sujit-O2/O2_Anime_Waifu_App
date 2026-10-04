@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_card.dart';
@@ -22,14 +22,25 @@ class _NowCardState extends State<NowCard> {
   bool _isCharging = false;
   String _greeting = '';
   bool _loaded = false;
+  bool _refreshing = false;
+  DateTime? _updatedAt;
+  Timer? _refreshTimer;
 
   @override
   void initState() {
     super.initState();
     _load();
+    // Keep the at-a-glance information useful without polling aggressively.
+    _refreshTimer = Timer.periodic(const Duration(minutes: 10), (_) => _load());
   }
 
   Future<void> _load() async {
+    if (_refreshing) return;
+    if (mounted) {
+      setState(() => _refreshing = true);
+    } else {
+      _refreshing = true;
+    }
     try {
       final bridge = AndroidBridge.instance;
       final results = await Future.wait([
@@ -45,17 +56,19 @@ class _NowCardState extends State<NowCard> {
       final events = results[2] as List<CalendarEvent>;
 
       String temp = '--';
-      if (weatherStr.isNotEmpty && !weatherStr.startsWith('Weather unavailable')) {
+      if (weatherStr.isNotEmpty &&
+          !weatherStr.startsWith('Weather unavailable')) {
         final regex = RegExp(r'(-?[\d.]+)\s*°?\s*([CF])');
         final match = regex.firstMatch(weatherStr);
         if (match != null) temp = '${match.group(1)}°';
         _weatherIcon = weatherStr.toLowerCase().contains('rain')
             ? '🌧'
             : weatherStr.toLowerCase().contains('cloud')
-                ? '☁️'
-                : weatherStr.toLowerCase().contains('sun') || weatherStr.toLowerCase().contains('clear')
-                    ? '☀️'
-                    : '🌤';
+            ? '☁️'
+            : weatherStr.toLowerCase().contains('sun') ||
+                  weatherStr.toLowerCase().contains('clear')
+            ? '☀️'
+            : '🌤';
       }
 
       final nextEvent = events.isNotEmpty
@@ -66,8 +79,8 @@ class _NowCardState extends State<NowCard> {
       final greeting = hour < 12
           ? 'Good morning'
           : hour < 17
-              ? 'Good afternoon'
-              : 'Good evening';
+          ? 'Good afternoon'
+          : 'Good evening';
 
       setState(() {
         _temp = temp;
@@ -76,10 +89,23 @@ class _NowCardState extends State<NowCard> {
         _isCharging = battery.isCharging;
         _greeting = greeting;
         _loaded = true;
+        _updatedAt = DateTime.now();
       });
     } catch (_) {
       if (mounted) setState(() => _loaded = true);
+    } finally {
+      if (mounted) {
+        setState(() => _refreshing = false);
+      } else {
+        _refreshing = false;
+      }
     }
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -99,22 +125,51 @@ class _NowCardState extends State<NowCard> {
 
     return LauncherCard(
       accentColor: LauncherColors.cyan,
+      onTap: _load,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(
-                _greeting,
-                style: GoogleFonts.outfit(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
+              Expanded(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _greeting,
+                      style: GoogleFonts.outfit(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 7),
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: LauncherColors.green,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      _refreshing ? 'SYNCING' : 'LIVE',
+                      style: GoogleFonts.orbitron(
+                        fontSize: 8,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.7,
+                        color: LauncherColors.green,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: _isCharging
                       ? LauncherColors.green.withValues(alpha: 0.15)
@@ -125,9 +180,13 @@ class _NowCardState extends State<NowCard> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      _isCharging ? Icons.bolt_rounded : Icons.battery_std_rounded,
+                      _isCharging
+                          ? Icons.bolt_rounded
+                          : Icons.battery_std_rounded,
                       size: 14,
-                      color: _isCharging ? LauncherColors.green : Colors.white70,
+                      color: _isCharging
+                          ? LauncherColors.green
+                          : Colors.white70,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -135,7 +194,9 @@ class _NowCardState extends State<NowCard> {
                       style: GoogleFonts.outfit(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: _isCharging ? LauncherColors.green : Colors.white70,
+                        color: _isCharging
+                            ? LauncherColors.green
+                            : Colors.white70,
                       ),
                     ),
                   ],
@@ -145,6 +206,7 @@ class _NowCardState extends State<NowCard> {
           ),
           const SizedBox(height: 12),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
                 width: 44,
@@ -166,32 +228,38 @@ class _NowCardState extends State<NowCard> {
                 ),
               ),
               const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _temp,
-                    style: GoogleFonts.outfit(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w300,
-                      color: Colors.white,
-                    ),
-                  ),
-                  if (_nextEvent.isNotEmpty)
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      _nextEvent,
+                      _temp,
                       style: GoogleFonts.outfit(
-                        fontSize: 11,
-                        color: Colors.white54,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w300,
+                        color: Colors.white,
                       ),
-                      overflow: TextOverflow.ellipsis,
                     ),
-                ],
+                    if (_nextEvent.isNotEmpty)
+                      Text(
+                        _nextEvent,
+                        style: GoogleFonts.outfit(
+                          fontSize: 11,
+                          color: Colors.white54,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
               ),
               if (_nextEvent.isEmpty) ...[
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
@@ -203,10 +271,11 @@ class _NowCardState extends State<NowCard> {
                     ),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: (widget.suggestion != null
-                              ? LauncherColors.secondary
-                              : LauncherColors.accent)
-                          .withValues(alpha: 0.15),
+                      color:
+                          (widget.suggestion != null
+                                  ? LauncherColors.secondary
+                                  : LauncherColors.accent)
+                              .withValues(alpha: 0.15),
                       width: 0.5,
                     ),
                   ),
@@ -236,6 +305,36 @@ class _NowCardState extends State<NowCard> {
                   ),
                 ),
               ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(
+                Icons.sync_rounded,
+                size: 11,
+                color: Colors.white.withValues(alpha: 0.35),
+              ),
+              const SizedBox(width: 5),
+              Text(
+                _updatedAt == null
+                    ? 'Tap to refresh your day'
+                    : 'Updated ${_updatedAt!.hour.toString().padLeft(2, '0')}:${_updatedAt!.minute.toString().padLeft(2, '0')} · tap to refresh',
+                style: GoogleFonts.outfit(
+                  fontSize: 10,
+                  color: Colors.white.withValues(alpha: 0.38),
+                ),
+              ),
+              const Spacer(),
+              if (_refreshing)
+                const SizedBox(
+                  height: 12,
+                  width: 12,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 1.5,
+                    color: LauncherColors.cyan,
+                  ),
+                ),
             ],
           ),
         ],

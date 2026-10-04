@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 import 'dart:math';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// Dynamic color extraction — extracts dominant colors from anime cover URLs.
 /// Uses pixel sampling from the image to build a color palette.
@@ -14,7 +14,7 @@ class DynamicThemeService {
     if (_cache.containsKey(imageUrl)) return _cache[imageUrl]!;
 
     try {
-      final resp = await http.get(Uri.parse(imageUrl), headers: {
+      final resp = await secureHttpClient.get(Uri.parse(imageUrl), headers: {
         'User-Agent': 'Mozilla/5.0',
       }).timeout(const Duration(seconds: 8));
 

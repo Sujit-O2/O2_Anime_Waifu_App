@@ -798,8 +798,8 @@ void main() {
       };
 
       expect(payload['model'], isNotEmpty);
-      expect(payload['messages'], isA<List>());
-      expect((payload['messages'] as List).length, greaterThanOrEqualTo(2));
+      expect(payload['messages'], isA<List<dynamic>>());
+      expect((payload['messages'] as List<dynamic>).length, greaterThanOrEqualTo(2));
       expect(payload['temperature'], isA<num>());
       expect(payload['max_completion_tokens'], isA<int>());
     });

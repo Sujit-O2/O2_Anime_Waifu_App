@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/network/internet_doctor_service.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 class InternetDoctorPage extends StatefulWidget {
   const InternetDoctorPage({super.key});

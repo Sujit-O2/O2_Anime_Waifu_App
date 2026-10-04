@@ -5,7 +5,7 @@ import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/user_profile/relationship_progression_service.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 
 class ConversationContextWidget extends StatefulWidget {

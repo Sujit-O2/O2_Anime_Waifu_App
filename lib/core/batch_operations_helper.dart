@@ -197,7 +197,13 @@ class BatchOperationsHelper {
       
       AppLogger.debug('BatchOps', 'Batch updated ${updates.length} documents');
       return Result.success(null);
+    } on FirebaseException catch (e, stackTrace) {
+      AppLogger.warn('BatchOps', 'Batch update failed for $collection: ${e.code} ${e.message}');
+      return Result.failure(
+        ErrorHandler.handleException(e, stackTrace),
+      );
     } catch (e, stackTrace) {
+      AppLogger.warn('BatchOps', 'Batch update failed for $collection: $e');
       return Result.failure(
         ErrorHandler.handleException(e, stackTrace),
       );

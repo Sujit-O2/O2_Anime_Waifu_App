@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// Anime Calendar v2 — Weekly airing schedule with dark glass cards,
 /// today indicator, score badges, staggered animations, and haptics.
@@ -54,7 +54,7 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
         final day = entry.value;
         await Future.delayed(Duration(milliseconds: i * 350));
         try {
-          final resp = await http.get(
+          final resp = await secureHttpClient.get(
             Uri.parse('https://api.jikan.moe/v4/schedules?filter=$day&limit=20'),
             headers: {'User-Agent': 'AnimeWaifuApp/3.0'},
           ).timeout(const Duration(seconds: 10));

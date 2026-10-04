@@ -19,7 +19,7 @@ class _GestureControlOverlayState extends State<GestureControlOverlay> with Widg
   static const double _shakeThresholdGravity = 2.7;
   static const int _shakeTimeMs = 500;
   
-  StreamSubscription? _accelSub;
+  StreamSubscription<dynamic>? _accelSub;
   int _lastShakeTime = 0;
   bool _showingFortune = false;
 

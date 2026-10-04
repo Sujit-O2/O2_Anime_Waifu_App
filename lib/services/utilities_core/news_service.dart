@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'package:http/http.dart' as http;
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class NewsService {
   static const List<String> _fallbackHeadlines = [
@@ -20,7 +20,7 @@ class NewsService {
     try {
       final uri = Uri.parse(
           'https://saurav.tech/NewsAPI/top-headlines/category/general/us.json');
-      final response = await http.get(uri).timeout(const Duration(seconds: 10));
+      final response = await secureHttpClient.get(uri).timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -47,7 +47,7 @@ class NewsService {
     try {
       final uri = Uri.parse(
           'https://saurav.tech/NewsAPI/top-headlines/category/general/us.json');
-      final response = await http.get(uri).timeout(const Duration(seconds: 10));
+      final response = await secureHttpClient.get(uri).timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);

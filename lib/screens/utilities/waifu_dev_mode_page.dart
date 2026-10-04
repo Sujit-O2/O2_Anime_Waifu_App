@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// Waifu Dev Assistant — Code editor with AI code execution,
 /// waifu-style code explanations, and debugging help.
@@ -61,7 +61,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
 
       final compiler = wandboxCompilers[_selectedLang] ?? 'cpython-3.14.0';
 
-      final submitResp = await http.post(
+      final submitResp = await secureHttpClient.post(
         Uri.parse('https://wandbox.org/api/compile.json'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({

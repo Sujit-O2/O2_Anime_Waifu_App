@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 // ignore: unnecessary_import — RenderBox needed for visibility check
@@ -29,7 +30,8 @@ class V2Storage {
     final prefs = _prefs;
     if (prefs == null) {
       throw StateError(
-          'V2Storage.init() must be awaited before accessing prefs.');
+        'V2Storage.init() must be awaited before accessing prefs.',
+      );
     }
     return prefs;
   }
@@ -50,7 +52,12 @@ class V2Storage {
           (mapKey, value) => MapEntry(mapKey.toString(), value),
         );
       }
+    } on FormatException catch (e) {
+      AppLogger.warn('V2Storage', 'getMap parse failed (bad format) for $key: $e');
+      if (kDebugMode) debugPrint('[V2Storage] getMap parse failed: $e');
+      return null;
     } catch (e) {
+      AppLogger.warn('V2Storage', 'getMap failed for $key: $e');
       if (kDebugMode) debugPrint('[V2Storage] getMap parse failed: $e');
       return null;
     }
@@ -88,40 +95,36 @@ class V2Theme {
 
   /// Themed accessors — prefer over hardcoded consts when BuildContext is available.
   /// These delegate to [AppDesignTokens] (via context.appTokens) or Theme.
-  static Color primaryColorOf(BuildContext context) => context.appTokens.tertiary;
-  static Color secondaryColorOf(BuildContext context) => context.appTokens.tertiary.withValues(alpha: 0.85);
-  static Color accentColorOf(BuildContext context) => Theme.of(context).colorScheme.tertiary;
-  static Color surfaceDarkOf(BuildContext context) => Theme.of(context).scaffoldBackgroundColor;
-  static Color surfaceLightOf(BuildContext context) => context.appTokens.panelElevated;
-  static Color darkGlassOf(BuildContext context) => context.appTokens.panel.withValues(alpha: 0.40);
+  static Color primaryColorOf(BuildContext context) =>
+      context.appTokens.tertiary;
+  static Color secondaryColorOf(BuildContext context) =>
+      context.appTokens.tertiary.withValues(alpha: 0.85);
+  static Color accentColorOf(BuildContext context) =>
+      Theme.of(context).colorScheme.tertiary;
+  static Color surfaceDarkOf(BuildContext context) =>
+      Theme.of(context).scaffoldBackgroundColor;
+  static Color surfaceLightOf(BuildContext context) =>
+      context.appTokens.panelElevated;
+  static Color darkGlassOf(BuildContext context) =>
+      context.appTokens.panel.withValues(alpha: 0.40);
   static Color borderGlowOf(BuildContext context) => context.appTokens.outline;
 
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[
-      Color(0xFFFF5B7F),
-      Color(0xFFFF8E53),
-    ],
+    colors: <Color>[Color(0xFFFF5B7F), Color(0xFFFF8E53)],
   );
 
   static const LinearGradient accentGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[
-      Color(0xFF5FE2FF),
-      Color(0xFF83F7B6),
-    ],
+    colors: <Color>[Color(0xFF5FE2FF), Color(0xFF83F7B6)],
   );
 
   static const LinearGradient glassGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[
-      Color(0x38FFFFFF),
-      Color(0x0DFFFFFF),
-      Color(0x05FFFFFF),
-    ],
+    colors: <Color>[Color(0x38FFFFFF), Color(0x0DFFFFFF), Color(0x05FFFFFF)],
   );
 
   static final BoxDecoration glassDecoration = BoxDecoration(
@@ -188,13 +191,10 @@ class _AnimatedEntryState extends State<AnimatedEntry> {
   void initState() {
     super.initState();
     // #56: Guard timer callback with mounted check to avoid setState after disposal.
-    _timer = Timer(
-      Duration(milliseconds: 70 * widget.index),
-      () {
-        if (!mounted) return;
-        setState(() => _visible = true);
-      },
-    );
+    _timer = Timer(Duration(milliseconds: 70 * widget.index), () {
+      if (!mounted) return;
+      setState(() => _visible = true);
+    });
   }
 
   @override
@@ -220,7 +220,7 @@ class _AnimatedEntryState extends State<AnimatedEntry> {
   }
 }
 
-class GlassCard extends StatelessWidget {
+class GlassCard extends StatefulWidget {
   const GlassCard({
     super.key,
     required this.child,
@@ -235,6 +235,18 @@ class GlassCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
   final bool glow;
+
+  @override
+  State<GlassCard> createState() => _GlassCardState();
+}
+
+class _GlassCardState extends State<GlassCard> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (widget.onTap == null || _pressed == value) return;
+    setState(() => _pressed = value);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -255,11 +267,13 @@ class GlassCard extends StatelessWidget {
           offset: const Offset(0, 14),
           spreadRadius: -12,
         ),
-        if (glow)
+        if (widget.glow || _pressed)
           BoxShadow(
-            color: tokens.glowColor,
-            blurRadius: ultraCompact ? 24 : 36,
-            spreadRadius: -2,
+            color: tokens.glowColor.withValues(alpha: _pressed ? 0.38 : 0.22),
+            blurRadius: _pressed
+                ? (ultraCompact ? 30 : 42)
+                : (ultraCompact ? 24 : 36),
+            spreadRadius: _pressed ? 0 : -2,
           ),
       ],
     );
@@ -277,70 +291,74 @@ class GlassCard extends StatelessWidget {
           child: Container(
             decoration: decoration,
             child: Stack(
-            children: <Widget>[
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: Container(
-                  height: 1,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: <Color>[
-                        theme.colorScheme.onSurface.withValues(alpha: 0.16),
-                        Colors.transparent,
-                      ],
+              children: <Widget>[
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    height: 1,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: <Color>[
+                          theme.colorScheme.onSurface.withValues(alpha: 0.16),
+                          Colors.transparent,
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Positioned(
-                top: -30,
-                right: -20,
-                child: Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: <Color>[
-                        theme.colorScheme.tertiary.withValues(alpha: 0.08),
-                        Colors.transparent,
-                      ],
+                Positioned(
+                  top: -30,
+                  right: -20,
+                  child: Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: <Color>[
+                          theme.colorScheme.tertiary.withValues(alpha: 0.08),
+                          Colors.transparent,
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Padding(
-                padding: padding,
-                child: child,
-              ),
-            ],
+                Padding(padding: widget.padding, child: widget.child),
+              ],
+            ),
           ),
         ),
       ),
-    ),
     );
 
     final content = AnimatedContainer(
       duration: const Duration(milliseconds: 220),
-      margin: onTap != null ? EdgeInsets.zero : margin,
+      margin: widget.onTap != null ? EdgeInsets.zero : widget.margin,
       child: cardBody,
     );
 
-    if (onTap == null) {
+    if (widget.onTap == null) {
       return content;
     }
 
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: onTap,
+    return AnimatedScale(
+      duration: const Duration(milliseconds: 150),
+      curve: Curves.easeOutCubic,
+      scale: _pressed ? 0.985 : 1,
       child: Padding(
-        padding: margin,
+        padding: widget.margin,
         child: Material(
           color: Colors.transparent,
+          borderRadius: BorderRadius.circular(radius),
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
+            onTap: widget.onTap,
+            onHighlightChanged: _setPressed,
             borderRadius: BorderRadius.circular(radius),
+            splashColor: theme.colorScheme.primary.withValues(alpha: 0.10),
+            highlightColor: theme.colorScheme.primary.withValues(alpha: 0.04),
             child: cardBody,
           ),
         ),
@@ -356,12 +374,14 @@ const double _ultraCompactLayoutMaxWidth = 390;
 
 bool _useCompactTopSectionLayout(BuildContext context) {
   final size = MediaQuery.sizeOf(context);
-  return size.height < _compactLayoutMaxHeight || size.width < _compactLayoutMaxWidth;
+  return size.height < _compactLayoutMaxHeight ||
+      size.width < _compactLayoutMaxWidth;
 }
 
 bool _useUltraCompactTopSectionLayout(BuildContext context) {
   final size = MediaQuery.sizeOf(context);
-  return size.height < _ultraCompactLayoutMaxHeight || size.width < _ultraCompactLayoutMaxWidth;
+  return size.height < _ultraCompactLayoutMaxHeight ||
+      size.width < _ultraCompactLayoutMaxWidth;
 }
 
 class ProgressRing extends StatelessWidget {
@@ -498,10 +518,7 @@ class SectionHeader extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     subtitle!,
-                    style: TextStyle(
-                      color: tokens.textMuted,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: tokens.textMuted, fontSize: 13),
                   ),
                 ],
               ],
@@ -535,10 +552,12 @@ class WaifuCommentary extends StatelessWidget {
         title: config.title,
         message: text!,
         gradient: themeColor != null
-            ? LinearGradient(colors: <Color>[
-                themeColor!,
-                themeColor!.withValues(alpha: 0.7)
-              ])
+            ? LinearGradient(
+                colors: <Color>[
+                  themeColor!,
+                  themeColor!.withValues(alpha: 0.7),
+                ],
+              )
             : config.gradient,
       );
     }
@@ -559,7 +578,8 @@ class WaifuCommentary extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: config.gradient,
               borderRadius: BorderRadius.circular(
-                  ultraCompact ? 12 : (compact ? 14 : 18)),
+                ultraCompact ? 12 : (compact ? 14 : 18),
+              ),
             ),
             child: Icon(
               config.icon,
@@ -584,8 +604,9 @@ class WaifuCommentary extends StatelessWidget {
                 Text(
                   config.message,
                   maxLines: ultraCompact ? 1 : (compact ? 2 : null),
-                  overflow:
-                      compact ? TextOverflow.ellipsis : TextOverflow.visible,
+                  overflow: compact
+                      ? TextOverflow.ellipsis
+                      : TextOverflow.visible,
                   style: TextStyle(
                     color: tokens.textMuted,
                     height: 1.35,
@@ -600,8 +621,8 @@ class WaifuCommentary extends StatelessWidget {
     );
   }
 
-  static final Map<String, _CommentaryConfig> _commentary =
-      <String, _CommentaryConfig>{
+  static final Map<String, _CommentaryConfig>
+  _commentary = <String, _CommentaryConfig>{
     'achievement': _CommentaryConfig(
       icon: Icons.workspace_premium,
       title: '${WaifuProfiles.current.name} Is Impressed',
@@ -708,10 +729,7 @@ class EmptyState extends StatelessWidget {
               child: Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: tokens.textMuted,
-                  height: 1.4,
-                ),
+                style: TextStyle(color: tokens.textMuted, height: 1.4),
               ),
             ),
             if (buttonText != null && onButtonPressed != null) ...<Widget>[
@@ -760,7 +778,9 @@ class PremiumLoadingState extends StatelessWidget {
         margin: const EdgeInsets.all(24),
         padding: const EdgeInsets.all(22),
         glow: true,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Stack(
@@ -772,7 +792,8 @@ class PremiumLoadingState extends StatelessWidget {
                   child: CircularProgressIndicator(
                     strokeWidth: 3,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                        theme.colorScheme.primary),
+                      theme.colorScheme.primary,
+                    ),
                   ),
                 ),
                 Container(
@@ -807,10 +828,7 @@ class PremiumLoadingState extends StatelessWidget {
                 child: Text(
                   subtitle!,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: tokens.textMuted,
-                    height: 1.45,
-                  ),
+                  style: TextStyle(color: tokens.textMuted, height: 1.45),
                 ),
               ),
             ],
@@ -845,7 +863,9 @@ class PremiumErrorState extends StatelessWidget {
       child: GlassCard(
         margin: const EdgeInsets.all(24),
         padding: const EdgeInsets.all(22),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Container(
@@ -858,11 +878,7 @@ class PremiumErrorState extends StatelessWidget {
                   color: theme.colorScheme.error.withValues(alpha: 0.22),
                 ),
               ),
-              child: Icon(
-                icon,
-                color: theme.colorScheme.error,
-                size: 28,
-              ),
+              child: Icon(icon, color: theme.colorScheme.error, size: 28),
             ),
             const SizedBox(height: 18),
             Text(
@@ -880,10 +896,7 @@ class PremiumErrorState extends StatelessWidget {
               child: Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: tokens.textMuted,
-                  height: 1.45,
-                ),
+                style: TextStyle(color: tokens.textMuted, height: 1.45),
               ),
             ),
             if (buttonText != null && onRetry != null) ...<Widget>[
@@ -919,7 +932,8 @@ class StatCard extends StatefulWidget {
   State<StatCard> createState() => _StatCardState();
 }
 
-class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin {
+class _StatCardState extends State<StatCard>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   bool _hasAnimated = false;
 
@@ -939,7 +953,9 @@ class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_hasAnimated) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _maybeStartAnimation());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _maybeStartAnimation(),
+      );
     }
   }
 
@@ -967,10 +983,10 @@ class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin
     final theme = Theme.of(context);
     final tokens = context.appTokens;
     return SlideTransition(
-      position: Tween<Offset>(
-        begin: const Offset(0, 0.15),
-        end: Offset.zero,
-      ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic)),
+      position: Tween<Offset>(begin: const Offset(0, 0.15), end: Offset.zero)
+          .animate(
+            CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+          ),
       child: FadeTransition(
         opacity: CurvedAnimation(parent: _controller, curve: Curves.easeOut),
         child: GlassCard(
@@ -1100,13 +1116,15 @@ class V2SearchBar extends StatelessWidget {
         filled: true,
         fillColor: tokens.panelMuted,
         border: OutlineInputBorder(
-          borderRadius:
-              BorderRadius.circular(ultraCompact ? 14 : (compact ? 16 : 18)),
+          borderRadius: BorderRadius.circular(
+            ultraCompact ? 14 : (compact ? 16 : 18),
+          ),
           borderSide: BorderSide(color: tokens.outline),
         ),
         isDense: compact,
         contentPadding: EdgeInsets.symmetric(
-            vertical: ultraCompact ? 11 : (compact ? 13 : 16)),
+          vertical: ultraCompact ? 11 : (compact ? 13 : 16),
+        ),
       ),
     );
   }
@@ -1131,7 +1149,9 @@ class SwipeToDismissItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dismissible(
-      key: ValueKey<String>(itemKey ?? 'dismiss_${dismissText}_${child.hashCode}'),
+      key: ValueKey<String>(
+        itemKey ?? 'dismiss_${dismissText}_${child.hashCode}',
+      ),
       direction: DismissDirection.endToStart,
       confirmDismiss: (_) => showDialog<bool>(
         context: context,
@@ -1155,9 +1175,7 @@ class SwipeToDismissItem extends StatelessWidget {
                 child: const Text('Cancel'),
               ),
               FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: dismissColor,
-                ),
+                style: FilledButton.styleFrom(backgroundColor: dismissColor),
                 onPressed: () => Navigator.of(dialogContext).pop(true),
                 child: Text(dismissText),
               ),
@@ -1223,93 +1241,183 @@ class FeaturePageV2 extends StatelessWidget {
       body: WaifuBackground(
         opacity: 0.10,
         tint: theme.scaffoldBackgroundColor,
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              // BEAST Header — glass pill, never compressed
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [tokens.panel.withValues(alpha: 0.92), tokens.panelElevated.withValues(alpha: 0.78)],
-                    ),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.14), width: 0.9),
-                    boxShadow: [
-                      BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.08), blurRadius: 18, spreadRadius: -8, offset: const Offset(0, 8)),
-                      BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 14, spreadRadius: -10),
-                    ],
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      GestureDetector(
-                        onTap: onBack,
-                        child: Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [theme.colorScheme.primary.withValues(alpha: 0.14), theme.colorScheme.primary.withValues(alpha: 0.06)],
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.18), width: 0.8),
-                          ),
-                          child: Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white.withValues(alpha: 0.85),
-                            size: 18,
-                          ),
-                        ),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: IgnorePointer(child: _FeaturePageAura()),
+            ),
+            SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  // BEAST Header — glass pill, never compressed
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                color: theme.colorScheme.onSurface,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.4,
-                              ),
-                            ),
-                            if (subtitle != null)
-                              Text(
-                                subtitle!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.outfit(
-                                  color: tokens.textMuted,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            tokens.panel.withValues(alpha: 0.92),
+                            tokens.panelElevated.withValues(alpha: 0.78),
                           ],
                         ),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.14,
+                          ),
+                          width: 0.9,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.08,
+                            ),
+                            blurRadius: 18,
+                            spreadRadius: -8,
+                            offset: const Offset(0, 8),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.12),
+                            blurRadius: 14,
+                            spreadRadius: -10,
+                          ),
+                        ],
                       ),
-                      if (actions != null) ...[
-                        const SizedBox(width: 8),
-                        ...actions!,
-                      ],
-                    ],
+                      child: Row(
+                        children: <Widget>[
+                          GestureDetector(
+                            onTap: onBack,
+                            child: Container(
+                              width: 42,
+                              height: 42,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    theme.colorScheme.primary.withValues(
+                                      alpha: 0.14,
+                                    ),
+                                    theme.colorScheme.primary.withValues(
+                                      alpha: 0.06,
+                                    ),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: theme.colorScheme.primary.withValues(
+                                    alpha: 0.18,
+                                  ),
+                                  width: 0.8,
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                color: Colors.white.withValues(alpha: 0.85),
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.outfit(
+                                    color: theme.colorScheme.onSurface,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 1.4,
+                                  ),
+                                ),
+                                if (subtitle != null)
+                                  Text(
+                                    subtitle!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      color: tokens.textMuted,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (actions != null) ...[
+                            const SizedBox(width: 8),
+                            ...actions!,
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+                  // Content
+                  Expanded(child: content),
+                ],
               ),
-              // Content
-              Expanded(child: content),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+/// Shared depth layer for every FeaturePageV2. It adds visual atmosphere
+/// without competing with the page's real content or consuming touch events.
+class _FeaturePageAura extends StatelessWidget {
+  const _FeaturePageAura();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Stack(
+      children: [
+        Positioned(
+          top: -130,
+          right: -90,
+          child: Container(
+            width: 300,
+            height: 300,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  scheme.primary.withValues(alpha: 0.14),
+                  scheme.primary.withValues(alpha: 0.0),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: -170,
+          left: -120,
+          child: Container(
+            width: 360,
+            height: 360,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  scheme.tertiary.withValues(alpha: 0.10),
+                  scheme.tertiary.withValues(alpha: 0.0),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

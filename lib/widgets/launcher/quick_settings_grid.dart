@@ -7,7 +7,7 @@ import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 /// Quick settings grid — WiFi, Bluetooth, Flashlight, Airplane, DND, Auto-rotate.
 ///

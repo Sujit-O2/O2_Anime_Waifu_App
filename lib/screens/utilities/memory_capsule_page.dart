@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// MEMORY CAPSULE — Time-Locked Messages to Your Future Self

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// PersonaProvider
@@ -80,7 +81,11 @@ class PersonaProvider extends ChangeNotifier {
             _personaBlend[key] = (decoded[key] as num).toDouble().clamp(0.0, 1.0);
           }
         }
-      } catch (_) {}
+      } on FormatException catch (e) {
+        AppLogger.warn('PersonaProvider', 'Failed to parse persona blend (bad format): $e');
+      } catch (e) {
+        AppLogger.warn('PersonaProvider', 'Failed to load persona blend: $e');
+      }
     }
   }
 

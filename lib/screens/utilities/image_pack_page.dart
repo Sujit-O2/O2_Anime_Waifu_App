@@ -8,7 +8,7 @@ import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';

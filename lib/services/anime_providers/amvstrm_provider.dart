@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'package:http/http.dart' as http;
 
 import 'package:anime_waifu/models/anime_models.dart';
 import 'package:anime_waifu/services/anime_providers/anime_provider.dart';
 import 'package:anime_waifu/services/anime_providers/hianime_provider.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class AmvstrmProvider implements AnimeProvider {
   static const String _baseUrl = 'https://api.amvstr.me/api/v2';
@@ -23,7 +23,7 @@ class AmvstrmProvider implements AnimeProvider {
   Future<List<AnimeItem>> searchAnime(String title, {int limit = 24}) async {
     try {
       final q = Uri.encodeQueryComponent(title);
-      final resp = await http
+      final resp = await secureHttpClient
           .get(Uri.parse('$_baseUrl/search?q=$q'), headers: _headers)
           .timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
@@ -47,7 +47,7 @@ class AmvstrmProvider implements AnimeProvider {
   @override
   Future<List<AnimeItem>> getTrending({int limit = 24}) async {
     try {
-      final resp = await http
+      final resp = await secureHttpClient
           .get(Uri.parse('$_baseUrl/trending'), headers: _headers)
           .timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
@@ -71,7 +71,7 @@ class AmvstrmProvider implements AnimeProvider {
   @override
   Future<List<AnimeItem>> getPopular({int limit = 24}) async {
     try {
-      final resp = await http
+      final resp = await secureHttpClient
           .get(Uri.parse('$_baseUrl/popular'), headers: _headers)
           .timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
@@ -95,13 +95,13 @@ class AmvstrmProvider implements AnimeProvider {
   @override
   Future<List<AnimeEpisode>> getEpisodes(String animeId) async {
     try {
-      final resp = await http
+      final resp = await secureHttpClient
           .get(Uri.parse('$_baseUrl/info/$animeId'), headers: _headers)
           .timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
         final json = jsonDecode(resp.body) as Map<String, dynamic>;
         final episodes = json['episodes'] as List? ?? [];
-        final parsed = episodes.whereType<Map>().map((episode) {
+        final parsed = episodes.whereType<Map<dynamic, dynamic>>().map((episode) {
           return AnimeEpisode(
             id: episode['id']?.toString() ?? '',
             number: int.tryParse(episode['number']?.toString() ?? '') ?? 0,
@@ -122,7 +122,7 @@ class AmvstrmProvider implements AnimeProvider {
   @override
   Future<List<AnimeVideoSource>> getVideoSources(String episodeId) async {
     try {
-      final resp = await http
+      final resp = await secureHttpClient
           .get(Uri.parse('$_baseUrl/stream/$episodeId'), headers: _headers)
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode == 200) {

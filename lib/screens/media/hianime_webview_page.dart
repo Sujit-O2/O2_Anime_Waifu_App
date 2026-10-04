@@ -6,7 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/constants.dart';
 
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 enum AnimeWebSource {

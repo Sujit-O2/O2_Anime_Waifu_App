@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:network_info_plus/network_info_plus.dart';
 
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// ---------------------------------------------------------------------------
 /// Internet Doctor — Full-path network diagnosis service
@@ -389,7 +390,7 @@ class InternetDoctorService {
     http.Client? httpClient,
   })  : _connectivity = connectivity ?? Connectivity(),
         _networkInfo = networkInfo ?? NetworkInfo(),
-        _httpClient = httpClient ?? http.Client();
+        _httpClient = httpClient ?? CertificatePinningClient();
 
   static final InternetDoctorService _instance =
       InternetDoctorService._();
@@ -436,7 +437,7 @@ class InternetDoctorService {
   }) async {
     if (_disposed) {
       AppLogger.warn(_kTag, 'diagnose() called after dispose — recreating client');
-      _httpClient = http.Client();
+      _httpClient = CertificatePinningClient();
       _disposed = false;
     }
 

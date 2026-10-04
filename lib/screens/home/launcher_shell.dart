@@ -4,7 +4,7 @@ import 'package:anime_waifu/screens/launcher/app_drawer_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 /// LauncherShell wraps the O2 Launcher home, existing chat, and settings
 /// into a bottom-tab navigation shell with animated transitions.

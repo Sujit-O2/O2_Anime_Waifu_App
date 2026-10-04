@@ -75,8 +75,14 @@ class PersistentTimerState {
           'extra': extra,
         }),
       );
-    } catch (e) {
+    } on FormatException catch (e, st) {
+      AppLogger.debug(
+          'PersistentTimerState', 'save($id) FormatException: $e');
+      AppLogger.error(
+          'PersistentTimerState', 'save($id) encode failed', e, st);
+    } catch (e, st) {
       AppLogger.debug('PersistentTimerState', 'save($id) failed: $e');
+      AppLogger.error('PersistentTimerState', 'save($id) failed', e, st);
     }
   }
 
@@ -115,8 +121,15 @@ class PersistentTimerState {
           (map['extra'] as Map?)?.cast<String, dynamic>() ?? const {},
         ),
       );
-    } catch (e) {
+    } on FormatException catch (e, st) {
+      AppLogger.debug(
+          'PersistentTimerState', 'restore($id) FormatException: $e');
+      AppLogger.error(
+          'PersistentTimerState', 'restore($id) decode failed', e, st);
+      return null;
+    } catch (e, st) {
       AppLogger.debug('PersistentTimerState', 'restore($id) failed: $e');
+      AppLogger.error('PersistentTimerState', 'restore($id) failed', e, st);
       return null;
     }
   }
@@ -125,8 +138,9 @@ class PersistentTimerState {
   Future<void> clear() async {
     try {
       await PrefsCache.instance.remove(_key);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('PersistentTimerState', 'clear($id) failed: $e');
+      AppLogger.error('PersistentTimerState', 'clear($id) failed', e, st);
     }
   }
 }

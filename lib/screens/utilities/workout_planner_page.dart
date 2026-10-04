@@ -1,7 +1,7 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
 
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
@@ -56,8 +56,8 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
     try {
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
       _exercises = decoded
-          .whereType<Map>()
-          .map((Map entry) => entry.map(
+          .whereType<Map<dynamic, dynamic>>()
+          .map((Map<dynamic, dynamic> entry) => entry.map(
                 (dynamic key, dynamic value) =>
                     MapEntry(key.toString(), value),
               ))

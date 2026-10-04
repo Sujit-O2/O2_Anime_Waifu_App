@@ -14,6 +14,7 @@ import 'package:anime_waifu/services/games_gamification/streak_service.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:anime_waifu/widgets/premium_animations.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class AnimeQuizGamePage extends StatefulWidget {
   const AnimeQuizGamePage({super.key});
@@ -91,7 +92,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
   // #84: Helper for parallel fetch with per-request timeout
   Future<Map<String, dynamic>?> _fetchSingleAnime() async {
     try {
-      final http.Response resp = await http
+      final http.Response resp = await secureHttpClient
           .get(
             Uri.parse('https://api.jikan.moe/v4/random/anime'),
             headers: <String, String>{'User-Agent': 'AnimeWaifuApp/3.0'},

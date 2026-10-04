@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/core/image_cache_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

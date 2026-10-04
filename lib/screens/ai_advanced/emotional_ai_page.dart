@@ -1,4 +1,4 @@
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_ai_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';

@@ -1,4 +1,3 @@
-import 'package:http/http.dart' as http;
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -10,9 +9,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class WordAssociationPage extends StatefulWidget {
   const WordAssociationPage({super.key});
@@ -100,7 +100,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
 
     try {
       // Validate word
-      final resp = await http.get(Uri.parse('https://api.dictionaryapi.dev/api/v2/entries/en/$word'));
+      final resp = await secureHttpClient.get(Uri.parse('https://api.dictionaryapi.dev/api/v2/entries/en/$word'));
       if (resp.statusCode == 404) {
         if (mounted) setState(() => _waitingAI = false);
         if (!mounted) return;

@@ -3,7 +3,7 @@ import 'dart:math';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 // ── Recommendations ──
 import 'package:anime_waifu/screens/ai_tools/ai_art_generator_page.dart';
 import 'package:anime_waifu/screens/ai_tools/ai_debug_panel_page.dart';
@@ -86,7 +86,7 @@ import 'package:anime_waifu/screens/utilities/digital_clone_page.dart';
 import 'package:anime_waifu/screens/utilities/dream_journal_page.dart';
 import 'package:anime_waifu/screens/utilities/ai_writing_coach_page.dart';
 import 'package:anime_waifu/screens/utilities/hydration_tracker_page.dart';
-import 'package:anime_waifu/screens/utilities/gratitude_journal_page.dart';
+import 'package:anime_waifu/screens/social/gratitude_journal_page.dart';
 import 'package:anime_waifu/screens/utilities/dream_mode_page.dart';
 import 'package:anime_waifu/screens/utilities/emergency_sos_page.dart';
 import 'package:anime_waifu/screens/utilities/error_memory_page.dart';
@@ -132,7 +132,6 @@ import 'package:anime_waifu/screens/utilities/workout_planner_page.dart';
 import 'package:anime_waifu/screens/utilities/year_in_review_page.dart';
 import 'package:anime_waifu/screens/utilities/zero_two_calendar_page.dart';
 import 'package:anime_waifu/screens/utilities/zero_two_facts_page.dart';
-import 'package:anime_waifu/screens/wellness/mood_tracking_page.dart';
 import 'package:anime_waifu/screens/wellness/breathing_page.dart';
 import 'package:anime_waifu/screens/wellness/habit_tracker_page.dart';
 import 'package:anime_waifu/screens/wellness/medication_reminder_page.dart';
@@ -204,7 +203,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 // ─── Hub category model ──────────────────────────────────────────────────────
 class _HubCategory {
@@ -611,7 +610,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
             _HubItem(
                 label: 'Mood Tracking',
                 icon: Icons.insights_rounded,
-                builder: (_) => const MoodTrackingPage()),
+                builder: (_) => const MoodTrackerPage()),
             _HubItem(
                 label: 'Sleep Mode',
                 icon: Icons.bedtime_rounded,

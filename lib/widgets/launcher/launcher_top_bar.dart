@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/launcher/frosted_pill.dart';
 import 'package:anime_waifu/widgets/launcher/battery_painter.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 class LauncherTopBar extends StatelessWidget {
   final DateTime now;

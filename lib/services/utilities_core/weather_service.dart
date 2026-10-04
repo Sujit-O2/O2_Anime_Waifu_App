@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class WeatherService {
   static const String _baseUrl =
@@ -103,7 +103,7 @@ class WeatherService {
       final uri = Uri.parse(
         '$_baseUrl?lat=$lat&lon=$lon&appid=$_apiKey&units=$units&lang=en',
       );
-      final res = await http.get(uri).timeout(const Duration(seconds: 10));
+      final res = await secureHttpClient.get(uri).timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         return _parseOpenWeather(jsonDecode(res.body) as Map<String, dynamic>);
       }
@@ -119,7 +119,7 @@ class WeatherService {
       final uri = Uri.parse(
         '$_baseUrl?q=${Uri.encodeQueryComponent(city)}&appid=$_apiKey&units=$units&lang=en',
       );
-      final res = await http.get(uri).timeout(const Duration(seconds: 10));
+      final res = await secureHttpClient.get(uri).timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         return _parseOpenWeather(jsonDecode(res.body) as Map<String, dynamic>);
       }
@@ -135,7 +135,7 @@ class WeatherService {
       final encodedLoc = location.isEmpty ? '' : Uri.encodeFull(location);
       final loc = location.isEmpty ? '/' : '/$encodedLoc';
       final uri = Uri.parse('$_wttrBaseUrl$loc$unitParam');
-      final res = await http.get(
+      final res = await secureHttpClient.get(
         uri,
         headers: const {'User-Agent': 'O2Waifu/1.0'},
       ).timeout(const Duration(seconds: 10));
@@ -187,7 +187,7 @@ class WeatherService {
       final encodedLoc = location.isEmpty ? '' : Uri.encodeFull(location);
       final loc = location.isEmpty ? '/' : '/$encodedLoc';
       final uri = Uri.parse('$_wttrBaseUrl$loc?format=j1');
-      final res = await http.get(
+      final res = await secureHttpClient.get(
         uri,
         headers: const {'User-Agent': 'O2Waifu/1.0'},
       ).timeout(const Duration(seconds: 10));

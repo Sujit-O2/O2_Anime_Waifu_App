@@ -1,5 +1,6 @@
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 
 /// ─────────────────────────────────────────────────────────────
@@ -225,7 +226,8 @@ class WaifuProfiles {
     try {
       final raw = PrefsCache.instance.getString(PrefsKeys.selectedPersona);
       return getById(raw);
-    } catch (_) {
+    } catch (e) {
+      AppLogger.warn('WaifuProfiles', 'Failed to read current waifu, using default: $e');
       return zeroTwo;
     }
   }

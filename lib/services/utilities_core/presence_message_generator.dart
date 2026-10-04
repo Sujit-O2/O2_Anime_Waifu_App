@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:http/http.dart' as http;
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// PresenceMessageGenerator
@@ -218,7 +218,7 @@ Reply now with ONLY the message:''';
       },
     });
 
-    final resp = await http.post(
+    final resp = await secureHttpClient.post(
       Uri.parse(url),
       headers: {'Content-Type': 'application/json'},
       body: body,
@@ -244,7 +244,7 @@ Reply now with ONLY the message:''';
       'temperature': 0.92,
     });
 
-    final resp = await http.post(
+    final resp = await secureHttpClient.post(
       Uri.parse(url),
       headers: {
         'Content-Type': 'application/json',

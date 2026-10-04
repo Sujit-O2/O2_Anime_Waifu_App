@@ -6,7 +6,7 @@ import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 /// QuickContactsWidget — User-managed favorite contacts with add/remove.
 ///

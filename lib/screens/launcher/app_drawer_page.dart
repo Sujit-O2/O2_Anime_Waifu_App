@@ -3,7 +3,7 @@ import 'package:flutter_device_apps/flutter_device_apps.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 /// App Drawer — displays all installed applications in a searchable grid.
 /// Uses flutter_device_apps package directly for reliable app listing.

@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// MyAnimeList Sync using Jikan API.
 /// Requires NO API Key or OAuth login — just a username!
@@ -41,7 +41,7 @@ class MalSyncService {
     if (username == null || username.isEmpty) return [];
 
     try {
-      final resp = await http.get(
+      final resp = await secureHttpClient.get(
         Uri.parse('https://api.jikan.moe/v4/users/$username/animelist'),
       ).timeout(const Duration(seconds: 12));
 

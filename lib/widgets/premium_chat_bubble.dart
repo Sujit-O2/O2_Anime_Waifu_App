@@ -11,7 +11,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:video_player/video_player.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:http/http.dart' as http;
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// PREMIUM CHAT BUBBLE — Smooth animations, perfect alignment, polished look
@@ -682,7 +682,7 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
     try {
       final bytes = widget.url.startsWith('/')
           ? await File(widget.url).readAsBytes()
-          : (await http.get(Uri.parse(widget.url)).timeout(const Duration(seconds: 15))).bodyBytes;
+          : (await secureHttpClient.get(Uri.parse(widget.url)).timeout(const Duration(seconds: 15))).bodyBytes;
       final dir = await getExternalStorageDirectory() ?? await getTemporaryDirectory();
       final file = File('${dir.path}/o2_music_${DateTime.now().millisecondsSinceEpoch}.mp3');
       if (!mounted) return;
@@ -848,7 +848,7 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
     try {
       final bytes = widget.url.startsWith('/')
           ? await File(widget.url).readAsBytes()
-          : (await http.get(Uri.parse(widget.url)).timeout(const Duration(seconds: 15))).bodyBytes;
+          : (await secureHttpClient.get(Uri.parse(widget.url)).timeout(const Duration(seconds: 15))).bodyBytes;
       final dir = Platform.isAndroid
           ? (await getExternalStorageDirectory() ?? await getTemporaryDirectory())
           : await getTemporaryDirectory();
