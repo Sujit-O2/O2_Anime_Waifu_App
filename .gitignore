@@ -51,6 +51,9 @@ app.*.map.json
 # Misc
 .metadata
 
+# dart-define secrets file — never commit (AJ7)
+dart_defines.json
+
 # Node/NPM
 node_modules/
 npm-debug.log*

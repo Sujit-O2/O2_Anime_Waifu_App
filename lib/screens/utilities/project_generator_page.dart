@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Project Generator v2 — Auto-generate project structure with
 /// animated cards, file tree preview, and copy-to-clipboard.
@@ -37,7 +38,7 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
   void dispose() { _fadeCtrl.dispose(); super.dispose(); }
 
   void _generate(Map<String, dynamic> template) async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() { _generating = true; _selectedTemplate = template['name']?.toString() ?? ''; });
     await Future.delayed(const Duration(seconds: 2));
     if (!mounted) return;
@@ -290,7 +291,7 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
           GestureDetector(
             onTap: () {
               Clipboard.setData(ClipboardData(text: _generated!['cmd']?.toString() ?? ''));
-              HapticFeedback.lightImpact();
+              HapticGate.run(HapticFeedback.lightImpact);
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: Text('Copied to clipboard!', style: GoogleFonts.outfit()),
                 backgroundColor: Colors.greenAccent.withValues(alpha: 0.9),

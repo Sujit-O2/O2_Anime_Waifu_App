@@ -1,5 +1,6 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'dart:isolate';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class GoalProgressBoardPage extends StatefulWidget {
@@ -40,10 +42,12 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('goal_board') ?? '[]';
     try {
-      final decoded = jsonDecode(raw) as List;
-      _goals = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[GoalBoard] loadGoals failed: $e');
+      _goals = await Isolate.run(() {
+        final decoded = jsonDecode(raw) as List;
+        return decoded.map((e) => Map<String, dynamic>.from(e)).toList();
+      });
+    } catch (e, st) {
+      AppLogger.error('GoalProgressBoardPage._loadGoals', error: e, stackTrace: st);
     }
     if (mounted) setState(() {});
   }
@@ -55,7 +59,7 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
 
   void _addGoal() {
     if (_goalCtrl.text.trim().isEmpty || _targetCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final target = int.tryParse(_targetCtrl.text.trim()) ?? 1;
     setState(() {
       _goals.add({
@@ -73,7 +77,7 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
   }
 
   void _incrementGoal(int idx) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() {
       final g = _goals[idx];
       g['current'] = ((g['current'] as int) + 1).clamp(0, g['target'] as int);

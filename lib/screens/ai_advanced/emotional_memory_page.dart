@@ -3,6 +3,7 @@ import 'package:anime_waifu/services/ai_personalization/emotional_memory_service
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class EmotionalMemoryPage extends StatefulWidget {
   const EmotionalMemoryPage({super.key});
@@ -41,7 +42,7 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
   Future<void> _save() async {
     final text = _textCtrl.text.trim();
     if (text.isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _saving = true);
     await _service.saveMemory(
       text: text,
@@ -54,13 +55,13 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
   }
 
   Future<void> _pin(EmotionalMemory m) async {
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     await _service.pinMemory(m.id);
     await _load();
   }
 
   Future<void> _forget(EmotionalMemory m) async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _service.forgetMemory(m.id);
     await _load();
   }
@@ -142,6 +143,7 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // TODO(i18n): extract string
                 Text('Add Memory',
                     style: GoogleFonts.outfit(
                         color: Colors.white,
@@ -242,9 +244,11 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
                           children: [
                           const Text('🧠', style: TextStyle(fontSize: 48)),
                           const SizedBox(height: 12),
+                          // TODO(i18n): extract string
                           Text('No memories yet',
                               style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.38), fontSize: 16)),
+                          // TODO(i18n): extract string
                           Text('Add your first emotional memory above',
                               style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.24), fontSize: 13)),

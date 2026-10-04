@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -263,7 +264,8 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addObserver(this);
     _episodes = List<_EpisodeVideoItem>.from(widget.episodes);
     _sourceLabel = widget.usingExplicitIds
         ? 'CLOUDINARY_VIDEO_PUBLIC_IDS'
@@ -273,7 +275,8 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.removeObserver(this);
     _detachController(disposeController: true);
     super.dispose();
   }
@@ -444,7 +447,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
           sourceError =
               'Cloudinary folder is empty: ${widget.cloudinaryFolder}';
         }
-      } catch (e) {
+      } catch (e, st) {
         sourceError = 'Cloudinary API error: $e';
       }
     }
@@ -641,7 +644,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
         workingController = c;
         workingUrl = url;
         break;
-      } catch (_) {
+      } catch (_, st) {
         await c.dispose();
       }
     }
@@ -1241,7 +1244,7 @@ class _LandscapeEpisodePlayerPageState
         _loading = false;
       });
       _showControlsTemporarily();
-    } catch (_) {
+    } catch (_, st) {
       await controller.dispose();
       if (!mounted) return;
       setState(() {

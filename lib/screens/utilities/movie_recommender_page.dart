@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/anime_media/free_apis_service.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class MovieRecommenderPage extends StatefulWidget {
   const MovieRecommenderPage({super.key});
@@ -72,7 +73,7 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
     });
     _fadeCtrl.reset();
     try {
-      final results = await FreeApisService.instance.searchAnimeMovies(query);
+      final results = awaitFreeApisService.instance.searchAnimeMovies(query);
       if (mounted) {
         // Cache full results, show first page
         _cache[query] = results;
@@ -365,7 +366,7 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
   }
 
   void _showDetail(Map<String, dynamic> movie) {
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,

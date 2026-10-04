@@ -205,6 +205,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 // ─── Hub category model ──────────────────────────────────────────────────────
 class _HubCategory {
@@ -1213,7 +1214,8 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
     final willOpen = _expandedIdx != idx;
     setState(() => _expandedIdx = willOpen ? idx : null);
     if (willOpen) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
         final key = _categoryKeys[idx];
         if (key?.currentContext != null) {
           Scrollable.ensureVisible(
@@ -1686,7 +1688,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
             child: InkWell(
               borderRadius: BorderRadius.circular(24),
               onTap: () {
-                HapticFeedback.lightImpact();
+                HapticGate.run(HapticFeedback.lightImpact);
                 _toggle(idx);
               },
               splashColor: cat.color.withValues(alpha: 0.1),
@@ -1862,7 +1864,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
-          HapticFeedback.lightImpact();
+          HapticGate.run(HapticFeedback.lightImpact);
           if (item.onTap != null) {
             item.onTap!();
           } else if (item.builder != null) {

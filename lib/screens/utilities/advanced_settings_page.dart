@@ -14,6 +14,7 @@ import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:provider/provider.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class AdvancedSettingsPage extends StatefulWidget {
   const AdvancedSettingsPage({super.key});
@@ -51,7 +52,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
   }
 
   Future<void> _saveMemoryLimit(double value) async {
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     final prefs = PrefsCache.instance;
     if (!mounted) return;
     setState(() => _memoryLimit = value.toInt());
@@ -59,7 +60,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
   }
 
   Future<void> _saveDebugLogs(bool value) async {
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     final prefs = PrefsCache.instance;
     if (!mounted) return;
     setState(() => _debugLogs = value);
@@ -68,7 +69,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
   }
 
   Future<void> _saveStrictWake(bool value) async {
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     final prefs = PrefsCache.instance;
     if (!mounted) return;
     setState(() => _strictWake = value);
@@ -91,7 +92,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
         _cacheStats = stats;
         _tempStorageBytes = totalBytes;
       });
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Storage metrics refresh failed: $e');
     }
   }
@@ -105,7 +106,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
           total += entity.lengthSync();
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Settings] _calculateDirectoryBytes failed: $e');
     }
     return total;
@@ -113,7 +114,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
 
   Future<void> _quickCleanup() async {
     if (_storageBusy) return;
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _storageBusy = true);
     try {
       ImageCacheManager().clearMemoryCache();
@@ -129,7 +130,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
 
   Future<void> _deepCleanup() async {
     if (_storageBusy) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _storageBusy = true);
     try {
       await ImageCacheManager().clearAllCaches();
@@ -138,7 +139,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
       for (final entity in entities) {
         try {
           entity.deleteSync(recursive: true);
-        } catch (e) {
+        } catch (e, st) {
           if (kDebugMode) AppLogger.debug('Auto', '[Settings] deep cleanup entity delete failed: $e');
         }
       }

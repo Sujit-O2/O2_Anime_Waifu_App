@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Global overlay widget to detect "Shake" gestures for Fortune/Love mode.
 /// Wrap your MaterialApp's `builder` with this widget to enable app-wide shake detection.
@@ -42,13 +43,15 @@ class _GestureControlOverlayState extends State<GestureControlOverlay> with Widg
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addObserver(this);
     _initShakeDetection();
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.removeObserver(this);
     _accelSub?.cancel();
     super.dispose();
   }
@@ -83,7 +86,7 @@ class _GestureControlOverlayState extends State<GestureControlOverlay> with Widg
     }, onError: (_) {
       // Sensor unavailable on this device — silently degrade
     });
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GestureOverlay] shake detection init failed: $e');
     }
   }
@@ -91,7 +94,7 @@ class _GestureControlOverlayState extends State<GestureControlOverlay> with Widg
   void _onShake() {
     if (_showingFortune) return;
     _showingFortune = true;
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
 
     final rng = Random();
     final fortune = _fortunes[rng.nextInt(_fortunes.length)];

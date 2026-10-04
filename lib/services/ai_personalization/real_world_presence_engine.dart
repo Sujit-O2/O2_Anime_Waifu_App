@@ -68,7 +68,8 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
     _poll(); // immediate first poll
     // Register for app lifecycle so dispose is eventually triggered (#145)
     if (!_isObserving) {
-      WidgetsBinding.instance.addObserver(this);
+      // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addObserver(this);
       _isObserving = true;
     }
   }
@@ -78,7 +79,8 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
     _pollTimer = null;
     if (_isObserving) {
       try {
-        WidgetsBinding.instance.removeObserver(this);
+        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.removeObserver(this);
       } catch (e, st) { AppLogger.warn('RealWorldPresence', 'Caught: $e', e, st); }
       _isObserving = false;
     }
@@ -144,7 +146,7 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
       final pkg  = result?['package'] ?? '';
       final name = result?['appName'] ?? '';
       return (pkg, name);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('PresenceEngine', '_getForegroundApp failed: $e');
       return ('', '');
     }
@@ -157,7 +159,7 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
       final title  = result?['title'] ?? '';
       final artist = result?['artist'] ?? '';
       return (title, artist);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('PresenceEngine', '_getMusicInfo failed: $e');
       return ('', '');
     }
@@ -173,7 +175,7 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
         case 'IN_VEHICLE': return MotionState.inVehicle;
         default:          return MotionState.stationary;
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('PresenceEngine', '_getMotionState failed: $e');
       return MotionState.stationary;
     }
@@ -183,7 +185,7 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
     try {
       return await const MethodChannel('com.animewaifu/battery')
           .invokeMethod<int>('getBatteryLevel');
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('PresenceEngine', '_getBattery failed: $e');
       return null;
     }
@@ -193,7 +195,7 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
     try {
       return await const MethodChannel('com.animewaifu/battery')
           .invokeMethod<bool>('isCharging') ?? false;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('PresenceEngine', '_isCharging failed: $e');
       return false;
     }
@@ -297,8 +299,10 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
     Duration silenceSince = Duration.zero,
   }) async {
     final ctx = _context;
-    final jealousy = PersonalityEngine.instance.jealousy;
-    final affection = PersonalityEngine.instance.affection;
+    final jealousy = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.jealousy;
+    final affection = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.affection;
     final rand = math.Random();
 
     // ── Distraction app reaction ──────────────────────────────────────────

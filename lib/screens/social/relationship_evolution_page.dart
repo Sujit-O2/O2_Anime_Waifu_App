@@ -38,7 +38,8 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('relationship_evolution'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('relationship_evolution'));
     _starCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat();
     _bonusCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
     _checkDailyBonus();
@@ -63,8 +64,8 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
     if (!_bonusAvailable || _bonusClaimed) return;
     final prefs = PrefsCache.instance;
     await prefs.setString('last_daily_bonus_date_v1', _todayStr());
-    final xp = 15 + AffectionService.instance.streakDays * 5;
-    await AffectionService.instance.addPoints(xp.clamp(15, 50));
+    final xp = 15 +AffectionService.instance.streakDays * 5;
+    awaitAffectionService.instance.addPoints(xp.clamp(15, 50));
     if (!mounted) return;
     setState(() { _bonusAvailable = false; _bonusClaimed = true; _bonusXp = xp.clamp(15, 50); });
     _bonusCtrl.forward(from: 0);
@@ -225,7 +226,7 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.24), borderRadius: BorderRadius.circular(10)),
-              child: Text('+${(15 + AffectionService.instance.streakDays * 5).clamp(15, 50)} XP',
+              child: Text('+${(15 +AffectionService.instance.streakDays * 5).clamp(15, 50)} XP',
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
             ),
           ]),
@@ -235,7 +236,7 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
   }
 
   Widget _buildTierMap() {
-    final pts = AffectionService.instance.points;
+    final pts =AffectionService.instance.points;
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final tiers = _buildTiers(tokens);
     return ListView.builder(

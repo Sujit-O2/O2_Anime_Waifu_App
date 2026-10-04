@@ -6,6 +6,7 @@ import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// QuickNotesWidget — Sticky-note style widget with premium glass UI.
 class QuickNotesWidget extends StatefulWidget {
@@ -65,7 +66,7 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
       _hasNote = true;
       _isEditing = false;
     });
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
   }
 
   @override
@@ -96,7 +97,7 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
                 if (_isEditing || _hasNote)
                   GestureDetector(
                     onTap: () {
-                      HapticFeedback.lightImpact();
+                      HapticGate.run(HapticFeedback.lightImpact);
                       if (_isEditing) {
                         _saveNote();
                       } else {

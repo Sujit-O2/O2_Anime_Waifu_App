@@ -18,7 +18,7 @@ class MusicService {
       );
       await intent.launch();
       return '🎵 Opening Spotify to search: **$query**';
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Spotify intent failed: $e');
       // Fallback: open generic music player
       try {
@@ -27,7 +27,7 @@ class MusicService {
         );
         await fallback.launch();
         return '🎵 Opened your music player! (Spotify not found, try installing it)';
-      } catch (e2) {
+      } catch (e2, st) {
         if (kDebugMode) AppLogger.debug('Auto', 'Music fallback failed: $e2');
         return "❌ Couldn't open a music player. Do you have Spotify or a music app installed?";
       }

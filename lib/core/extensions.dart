@@ -121,9 +121,9 @@ extension DateTimeExtensions on DateTime {
 
   /// Get friendly date string
   String get friendlyDate {
-    if (isToday) return 'Today';
-    if (isYesterday) return 'Yesterday';
-    if (isTomorrow) return 'Tomorrow';
+    if (isToday) return 'Today'; // TODO(i18n): localize string
+    if (isYesterday) return 'Yesterday'; // TODO(i18n): localize string
+    if (isTomorrow) return 'Tomorrow'; // TODO(i18n): localize string
     return DateFormat('MMM d, y').format(this);
   }
 

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
@@ -26,7 +27,8 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('digital_clone'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('digital_clone'));
     _load();
   }
 
@@ -95,7 +97,7 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
         _cloneChat.removeLast(); // remove thinking message
         _cloneChat.add({'role': 'clone', 'text': response});
       });
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() {
         _cloneChat.removeLast();

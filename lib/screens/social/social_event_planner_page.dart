@@ -52,7 +52,8 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage> with Si
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Event created! 🎉')),
+        const SnackBar(content: // TODO(i18n):
+ Text('Event created! 🎉')),
       );
       _titleController.clear();
       _descController.clear();
@@ -66,7 +67,8 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage> with Si
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('🎉 Event Planner'),
+        title: const // TODO(i18n):
+ Text('🎉 Event Planner'),
         backgroundColor: Colors.orange.shade700,
         bottom: TabBar(
           controller: _tabController,
@@ -154,7 +156,8 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage> with Si
                     const SizedBox(height: 16),
                     ListTile(
                       leading: const Icon(Icons.calendar_today),
-                      title: const Text('Event Date'),
+                      title: const // TODO(i18n):
+ Text('Event Date'),
                       subtitle: Text(_selectedDate.toString().substring(0, 10)),
                       trailing: const Icon(Icons.edit),
                       onTap: () async {
@@ -173,7 +176,8 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage> with Si
                     ElevatedButton.icon(
                       onPressed: _createEvent,
                       icon: const Icon(Icons.add),
-                      label: const Text('Create Event'),
+                      label: const // TODO(i18n):
+ Text('Create Event'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.orange.shade700,
                         foregroundColor: Colors.white,
@@ -226,8 +230,14 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage> with Si
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // TODO(i18n):
+
                       Text('📍 ${event.location}'),
+                      // TODO(i18n):
+
                       Text('💰 Budget: \$${event.budget.toStringAsFixed(2)}'),
+                      // TODO(i18n):
+
                       Text('👥 Attendees: ${event.attendees.length}'),
                       const SizedBox(height: 8),
                       Text(event.description),
@@ -239,7 +249,8 @@ class _SocialEventPlannerPageState extends State<SocialEventPlannerPage> with Si
                         ),
                         ...event.checklist.take(5).map((task) => Padding(
                           padding: const EdgeInsets.only(left: 8, top: 4),
-                          child: Text('□ $task'),
+                          child: // TODO(i18n):
+ Text('□ $task'),
                         )),
                       ],
                     ],

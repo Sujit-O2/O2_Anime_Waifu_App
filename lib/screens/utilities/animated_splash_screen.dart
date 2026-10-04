@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class AnimatedSplashScreen extends StatefulWidget {
@@ -75,12 +76,12 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
     );
 
     _logoCtrl.forward();
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     Future<void>.delayed(const Duration(milliseconds: 600), () {
       if (mounted) {
         _particleCtrl.forward();
       }
-      HapticFeedback.mediumImpact();
+      HapticGate.run(HapticFeedback.mediumImpact);
       SystemSound.play(SystemSoundType.click);
     });
 

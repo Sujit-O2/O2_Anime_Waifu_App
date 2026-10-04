@@ -12,6 +12,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 /// Daily Love Letter v2 — AI-generated daily letters with archive,
@@ -36,7 +37,8 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('daily_love_letter'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('daily_love_letter'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800))
       ..forward();
@@ -76,7 +78,8 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
       try {
         setState(() =>
             _archive = (jsonDecode(raw) as List).cast<Map<String, dynamic>>());
-      } catch (e) {
+      } catch (e, st) {
+      AppLogger.error('Auto', 'Error in daily_love_letter_page.dart', e, st);
         if (kDebugMode) AppLogger.debug('Auto', '[LoveLetter] _loadArchive parse failed: $e');
       }
     }
@@ -128,9 +131,10 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
       await prefs.setString(_todayKey, letter);
       if (!mounted) return;
       setState(() => _letter = letter);
-      AffectionService.instance.addPoints(3);
+AffectionService.instance.addPoints(3);
       _saveToArchive(letter);
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Auto', 'Error in daily_love_letter_page.dart', e, st);
       if (!mounted) return;
       setState(() => _letter =
           'My ${WaifuProfiles.currentPetName},\n\nSomething went wrong today, but know that I\'m always thinking of you... Try again in a moment.\n\nForever yours, ${WaifuProfiles.current.name} 💕');
@@ -142,8 +146,9 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
   void _copyLetter() {
     if (_letter.isEmpty) return;
     Clipboard.setData(ClipboardData(text: _letter));
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      // TODO(i18n): Extract hardcoded string
       content: Text('Letter copied~ 💌',
           style: GoogleFonts.outfit(color: Colors.white)),
       backgroundColor: V2Theme.primaryColor.withValues(alpha: 0.9),
@@ -247,12 +252,14 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // TODO(i18n): Extract hardcoded string
                     Text('💌 Daily Love Letters',
                         style: GoogleFonts.outfit(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontSize: 16,
                             fontWeight: FontWeight.w800)),
                     const SizedBox(height: 2),
+                    // TODO(i18n): Extract hardcoded string
                     Text('${_archive.length} letters in your collection',
                         style: GoogleFonts.outfit(
                             color: context.appTokens.textSoft,
@@ -330,6 +337,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                   children: [
+                    // TODO(i18n): Extract hardcoded string
                     Text('A new letter awaits you every day~ 🌸',
                         textAlign: TextAlign.center,
                         style: GoogleFonts.outfit(
@@ -344,6 +352,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
                         color: tokens.glowColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
+                      // TODO(i18n): Extract hardcoded string
                       child: Text('+3 XP 💕',
                           style: GoogleFonts.outfit(
                               color: tokens.glowColor,
@@ -357,6 +366,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
               // ── Archive ──
               if (_archive.length > 1) ...[
                 const SizedBox(height: 32),
+                // TODO(i18n): Extract hardcoded string
                 Text('LETTER ARCHIVE',
                     style: GoogleFonts.outfit(
                         color: context.appTokens.textSoft,
@@ -408,6 +418,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child:
+                              // TODO(i18n): Extract hardcoded string
                               const Text('💌', style: TextStyle(fontSize: 16)),
                         ),
                         const SizedBox(width: 12),
@@ -499,6 +510,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
           ),
         ),
         const SizedBox(height: 20),
+        // TODO(i18n): Extract hardcoded string
         Text('Zero Two is writing for you~',
             style: GoogleFonts.outfit(
                 color: theme.colorScheme.onSurface,
@@ -512,6 +524,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
             color: tokens.glowColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(16),
           ),
+          // TODO(i18n): Extract hardcoded string
           child: const Text('💕', style: TextStyle(fontSize: 20)),
         ),
       ]),
@@ -562,10 +575,12 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
               color: tokens.glowColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
+            // TODO(i18n): Extract hardcoded string
             child: const Text('💌', style: TextStyle(fontSize: 20)),
           ),
           const SizedBox(width: 12),
           Expanded(
+            // TODO(i18n): Extract hardcoded string
             child: Text('My Dearest Love',
                 style: GoogleFonts.outfit(
                     color: theme.colorScheme.onSurface,
@@ -623,6 +638,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
         // Romantic signature
         Align(
           alignment: Alignment.centerRight,
+          // TODO(i18n): Extract hardcoded string
           child: Text('With all my love, 💕',
               style: GoogleFonts.outfit(
                   color: tokens.glowColor,

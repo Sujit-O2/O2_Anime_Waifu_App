@@ -10,6 +10,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 /// Dream Journal — Firestore: dreams/{uid} → { entries: "[...]" }
@@ -21,7 +22,8 @@ class DreamJournalPage extends StatefulWidget {
 
 class _DreamJournalPageState extends State<DreamJournalPage>
     with SingleTickerProviderStateMixin {
-  final _db = FirebaseFirestore.instance;
+  final _db = // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance;
   final _auth = FirebaseAuth.instance;
   List<Map<String, dynamic>> _entries = [];
   bool _loading = true;
@@ -31,7 +33,8 @@ class _DreamJournalPageState extends State<DreamJournalPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('dream_journal'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('dream_journal'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
     _load();
@@ -61,7 +64,7 @@ class _DreamJournalPageState extends State<DreamJournalPage>
             }
           }
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[DreamJournal] Firestore load failed: $e');
       }
     }
@@ -70,7 +73,7 @@ class _DreamJournalPageState extends State<DreamJournalPage>
       _entries = (jsonDecode(p.getString('dreams') ?? '[]') as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DreamJournal] SharedPreferences load failed: $e');
     }
     if (mounted) {
@@ -87,7 +90,7 @@ class _DreamJournalPageState extends State<DreamJournalPage>
       try {
         await _db.collection('dreams').doc(_uid).set(
             {'entries': encoded, 'updatedAt': FieldValue.serverTimestamp()});
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[DreamJournal] Firestore sync failed: $e');
       }
     }
@@ -129,7 +132,7 @@ class _DreamJournalPageState extends State<DreamJournalPage>
                             bodyCtrl.text.trim().isEmpty) {
                           return;
                         }
-                        HapticFeedback.mediumImpact();
+                        HapticGate.run(HapticFeedback.mediumImpact);
                         setState(() => _entries.insert(0, {
                               'title': titleCtrl.text.trim().isEmpty
                                   ? 'Untitled Dream'

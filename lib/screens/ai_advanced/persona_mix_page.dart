@@ -33,7 +33,8 @@ class _PersonaMixPageState extends State<PersonaMixPage> {
           icon: Icon(Icons.arrow_back_rounded, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
+        title: // TODO(i18n): extract string
+ Text(
           'Persona Mix',
           style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w600),
         ),
@@ -42,7 +43,8 @@ class _PersonaMixPageState extends State<PersonaMixPage> {
             builder: (context, pp, _) => TextButton.icon(
               onPressed: () => pp.resetBlend(),
               icon: Icon(Icons.restart_alt_rounded, color: Colors.white.withValues(alpha: 0.54), size: 18),
-              label: Text(
+              label: // TODO(i18n): extract string
+ Text(
                 'Reset',
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
               ),
@@ -105,6 +107,7 @@ class _PersonaMixPageState extends State<PersonaMixPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // TODO(i18n): extract string
           Text(
             'Active Blend',
             style: GoogleFonts.outfit(

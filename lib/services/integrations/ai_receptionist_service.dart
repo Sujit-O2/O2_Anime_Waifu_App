@@ -87,7 +87,8 @@ Never mention you are a text AI.''';
     }
     if (_initialized) return;
     _initialized = true;
-    AndroidBridge.instance.events.listen(_onEvent);
+    // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.events.listen(_onEvent);
     try {
       await _tts.setLanguage('en-US');
       await _tts.setSpeechRate(0.95);
@@ -141,7 +142,7 @@ Never mention you are a text AI.''';
         _setStatus('idle');
         return;
       }
-    } catch (_) {
+    } catch (_, st) {
       _setStatus('idle');
       return;
     }
@@ -213,7 +214,7 @@ Never mention you are a text AI.''';
         cancelOnError: true,
         listenMode: stt.ListenMode.confirmation,
       );
-    } catch (_) {
+    } catch (_, st) {
       return null;
     }
     final t = (finalText ?? '').trim();
@@ -226,7 +227,7 @@ Never mention you are a text AI.''';
       await _tts.speak(text);
       await _speakDone!.future.timeout(const Duration(seconds: 25),
           onTimeout: () {});
-    } catch (_) {
+    } catch (_, st) {
       // If TTS fails, still move on.
     }
   }
@@ -269,7 +270,8 @@ Never mention you are a text AI.''';
       if (t.contains(kw)) {
         final detail = _stripPrefix(text, kw);
         final when = DateTime.now().add(const Duration(hours: 1));
-        final ok = await AndroidBridge.instance.addCalendarEvent(
+        final ok = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.addCalendarEvent(
           title: detail.isNotEmpty ? detail : 'Reminder from call',
           start: when,
           end: when.add(const Duration(hours: 1)),
@@ -359,7 +361,7 @@ Never mention you are a text AI.''';
           if (out.isNotEmpty) return out;
         }
       }
-    } catch (_) {
+    } catch (_, st) {
       // fall through to fallback
     }
     return _askFallback();
@@ -373,7 +375,7 @@ Never mention you are a text AI.''';
       ];
       final reply = await ApiService().sendConversation(messages);
       return reply.trim().isEmpty ? 'Sorry, can you repeat that?' : reply.trim();
-    } catch (_) {
+    } catch (_, st) {
       return "Sorry, I didn't catch that. Could you repeat?";
     }
   }

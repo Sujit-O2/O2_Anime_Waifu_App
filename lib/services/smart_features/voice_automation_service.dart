@@ -146,7 +146,7 @@ class VoiceAutomationService {
           final decoded = jsonDecode(item) as Map<String, dynamic>;
           _localHistory.add(VoiceCommandEntry.fromJson(decoded));
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', 'VoiceAutomationService history load error: $e');
       }
     }
@@ -160,7 +160,7 @@ class VoiceAutomationService {
           .map((e) => jsonEncode(e.toJson()))
           .toList();
       await prefs.setStringList(_historyKey, raw);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'VoiceAutomationService history save error: $e');
     }
   }
@@ -214,7 +214,7 @@ class VoiceAutomationService {
         default:
           return false;
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'VoiceAutomationService execute error: $e');
       return false;
     }
@@ -414,7 +414,7 @@ class VoiceAutomationService {
         if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
             return true;
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[VoiceAutomation] WhatsApp launch failed: $e');
       }
       

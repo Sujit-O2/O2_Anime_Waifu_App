@@ -41,6 +41,7 @@ import 'package:anime_waifu/widgets/launcher/system_monitor_widget.dart';
 import 'package:anime_waifu/widgets/launcher/notes_widget.dart';
 import 'package:anime_waifu/widgets/launcher/smart_search_widget.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class WidgetGrid extends StatelessWidget {
   final bool isCustomizing;
@@ -146,7 +147,7 @@ class WidgetGrid extends StatelessWidget {
           height != null ? SizedBox(height: height, child: builder()) : builder();
       return GestureDetector(
         onLongPressStart: (_) {
-          HapticFeedback.mediumImpact();
+          HapticGate.run(HapticFeedback.mediumImpact);
           onShowSizeMenu?.call(key, context);
         },
         child: content,

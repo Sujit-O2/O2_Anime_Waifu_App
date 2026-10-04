@@ -46,12 +46,14 @@ class CertificatePinningClient extends http.BaseClient {
 
   /// Create a certificate-pinning HTTP client.
   ///
-  /// [enforcePinning] — if true, connections to pinned domains will fail
-  /// if the certificate doesn't match. If false, a warning is logged
-  /// but the connection proceeds (useful during development/testing).
+  /// AO27 fail-closed: [enforcePinning] defaults to true in ALL builds. A pin
+  /// mismatch or pinning exception REJECTS the connection — the client never
+  /// falls back to trusting it. Pass `enforcePinning: false` only in local
+  /// tests with a self-signed fixture, never in shipped code.
+  /// AO26: fingerprints use package:crypto SHA-256 ([_computeSha256Fingerprint]).
   CertificatePinningClient({
     http.Client? inner,
-    bool enforcePinning = kDebugMode ? false : true,
+    bool enforcePinning = true,
   })  : _inner = inner ?? http.Client(),
         _enforcePinning = enforcePinning;
 
@@ -86,17 +88,21 @@ class CertificatePinningClient extends http.BaseClient {
           );
         }
 
-        if (_enforcePinning) {
-          return false; // Reject the connection
+        // AO27 fail-closed: non-enforce bypass removed — mismatch always rejects.
+        // Log (debug only, no secret material) and reject.
+        assert(() {
+          if (!_enforcePinning) {
+            AppLogger.warn('CertPin', 'non-enforce mode requested but ignored (AO27 fail-closed)');
+          }
+          return true;
+        }());
+        if (kDebugMode) {
+          AppLogger.warn(
+            'CertPin',
+            'Certificate pinning REJECTED $host:$port (fail-closed, AO27)',
+          );
         }
-
-        // In non-enforce mode, log warning but allow
-        AppLogger.warn(
-          'CertPin',
-          'Certificate pinning BYPASSED for $host (non-enforce mode). '
-              'This is insecure in production!',
-        );
-        return true;
+        return false;
       };
 
     return _convertToStreamedResponse(httpClient, request);

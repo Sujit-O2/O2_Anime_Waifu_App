@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -61,7 +62,7 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
         final data = jsonDecode(resp.body);
         setState(() => _generatedScript = data['choices']?[0]?['message']?['content'] ?? 'No script generated.');
       }
-    } catch (e) {
+    } catch (e, st) {
       setState(() => _generatedScript = 'Error: $e');
     } finally {
       setState(() => _loading = false);

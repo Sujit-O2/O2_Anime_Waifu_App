@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class GoalTrackerPage extends StatefulWidget {
   const GoalTrackerPage({super.key});
@@ -221,7 +222,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                     child: ElevatedButton(
                         onPressed: () {
                           if (titleController.text.isEmpty) return;
-                          HapticFeedback.mediumImpact();
+                          HapticGate.run(HapticFeedback.mediumImpact);
                           final goal = Goal(
                               id: DateTime.now()
                                   .millisecondsSinceEpoch
@@ -273,7 +274,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
     });
     _saveGoals();
     if (newProgress >= 1) {
-      HapticFeedback.heavyImpact();
+      HapticGate.run(HapticFeedback.heavyImpact);
       showSuccessSnackbar(context, 'Goal completed! 🏆');
     }
   }
@@ -514,7 +515,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
   }
 
   void _showGoalDetails(Goal goal) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     showModalBottomSheet(
         context: context,
         backgroundColor: Colors.transparent,

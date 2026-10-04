@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/security/network_security.dart';
 
 class AnimeOstPage extends StatefulWidget {
   const AnimeOstPage({super.key});
@@ -36,7 +37,8 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('anime_ost'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('anime_ost'));
     _animCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..forward();
     _restoreState();
   }
@@ -107,7 +109,8 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
         await _saveState();
         return;
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error in anime_ost_page.dart', error: e, stackTrace: st);
       if (kDebugMode) AppLogger.debug('Auto', '[AnimeOst] _search failed: $e');
     }
     if (mounted) {
@@ -143,7 +146,8 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
         await _saveState();
         return;
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error in anime_ost_page.dart', error: e, stackTrace: st);
       if (kDebugMode) AppLogger.debug('Auto', '[AnimeOst] _loadThemes failed: $e');
     }
     if (mounted) {
@@ -166,10 +170,10 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
     final q = Uri.encodeQueryComponent('$songTitle anime opening full');
     setState(() => _lastPlayedSong = songTitle);
     await _saveState();
-    await launchUrl(
-      Uri.parse('https://www.youtube.com/results?search_query=$q'),
-      mode: LaunchMode.externalApplication,
-    );
+    // AO24/AO25: sanitize deep-link target — https-only allowlist.
+    final target = UrlAllowlist.sanitize('https://www.youtube.com/results?search_query=$q');
+    if (target == null || !UrlAllowlist.canLaunch(target)) return;
+    await launchUrl(target, mode: LaunchMode.externalApplication);
   }
 
   @override
@@ -205,7 +209,8 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            'ANIME OST',
+                            // TODO(i18n):
+'ANIME OST',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
@@ -235,7 +240,8 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
                   style: GoogleFonts.outfit(color: Colors.white),
                   onSubmitted: _search,
                   decoration: InputDecoration(
-                    hintText: 'Search anime for OST...',
+                    hintText: // TODO(i18n):
+'Search anime for OST...',
                     hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
                     prefixIcon: const Icon(Icons.music_note_rounded,
                         color: Colors.teal),
@@ -292,7 +298,8 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Last launched: $_lastPlayedSong',
+                      // TODO(i18n):
+'Last launched: $_lastPlayedSong',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
@@ -359,7 +366,8 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
               style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
             ),
             subtitle: Text(
-              '${anime['episodes'] ?? '?'} episodes',
+              // TODO(i18n):
+'${anime['episodes'] ?? '?'} episodes',
               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
             ),
             trailing:
@@ -392,7 +400,8 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
               ),
             ),
             subtitle: Text(
-              'Return to search results',
+              // TODO(i18n):
+'Return to search results',
               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
             ),
             onTap: () => setState(() => _selectedAnimeId = null),

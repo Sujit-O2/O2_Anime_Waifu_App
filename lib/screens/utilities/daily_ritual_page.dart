@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// DAILY RITUAL ENGINE — Morning Ceremony Screen
@@ -205,6 +206,7 @@ class _DailyRitualPageState extends State<DailyRitualPage>
         ),
         const SizedBox(height: 6),
         Text(
+          // TODO(i18n): extract string
           "Here's your daily briefing ✨",
           style: GoogleFonts.outfit(
             color: accent.withValues(alpha: 0.6),
@@ -269,6 +271,7 @@ class _DailyRitualPageState extends State<DailyRitualPage>
                     const Text('🔥', style: TextStyle(fontSize: 16)),
                     const SizedBox(width: 6),
                     Text(
+                      // TODO(i18n): extract string
                       'Day ${_getStreak()}',
                       style: GoogleFonts.outfit(
                         color: accent,
@@ -301,6 +304,7 @@ class _DailyRitualPageState extends State<DailyRitualPage>
                       color: accent.withValues(alpha: 0.5), size: 18),
                   const SizedBox(width: 8),
                   Text(
+                    // TODO(i18n): extract string
                     'DAILY QUOTE',
                     style: GoogleFonts.outfit(
                       color: accent.withValues(alpha: 0.5),
@@ -384,6 +388,7 @@ class _DailyRitualPageState extends State<DailyRitualPage>
                       color: accent.withValues(alpha: 0.6), size: 16),
                   const SizedBox(width: 8),
                   Text(
+                    // TODO(i18n): extract string
                     'TODAY\'S GOALS',
                     style: GoogleFonts.outfit(
                       color: accent.withValues(alpha: 0.5),
@@ -440,7 +445,7 @@ class _DailyRitualPageState extends State<DailyRitualPage>
         opacity: _cardOpacities[index],
         child: GestureDetector(
           onTap: () {
-            HapticFeedback.mediumImpact();
+            HapticGate.run(HapticFeedback.mediumImpact);
             Navigator.pop(context);
           },
           child: Container(
@@ -463,6 +468,7 @@ class _DailyRitualPageState extends State<DailyRitualPage>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
+                  // TODO(i18n): extract string
                   'START YOUR DAY',
                   style: GoogleFonts.outfit(
                     color: Colors.white,
@@ -486,10 +492,11 @@ class _DailyRitualPageState extends State<DailyRitualPage>
     return Center(
       child: GestureDetector(
         onTap: () {
-          HapticFeedback.lightImpact();
+          HapticGate.run(HapticFeedback.lightImpact);
           Navigator.pop(context);
         },
         child: Text(
+          // TODO(i18n): extract string
           'Skip for now',
           style: GoogleFonts.outfit(
             color: Colors.white.withValues(alpha: 0.25),

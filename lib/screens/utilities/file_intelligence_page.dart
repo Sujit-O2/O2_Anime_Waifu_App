@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
@@ -26,7 +27,8 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('file_intelligence'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('file_intelligence'));
     _load();
   }
 
@@ -110,7 +112,7 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
         _history.insert(0, {...res, 'time': DateTime.now().toIso8601String()});
       });
       _save();
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) setState(() {
         _analyzing = false;
         _analysis = {

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -206,7 +207,7 @@ class FocusModeService {
         {'role': 'user', 'content': 'Give me a short, powerful motivational quote (max 2 sentences) to help someone stay focused on their work or study. Make it energetic and anime-inspired.'},
       ]);
       return response;
-    } catch (e) {
+    } catch (e, st) {
       return 'You have the power to achieve anything you set your mind to!';
     }
   }

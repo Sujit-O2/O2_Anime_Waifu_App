@@ -28,12 +28,12 @@ class HomeWidgetService {
   static Future<void> initialize() async {
     try {
       await HomeWidget.setAppGroupId(appGroupId);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[HomeWidget] setAppGroupId failed: $e');
     }
     try {
       await HomeWidget.registerInteractivityCallback(interactiveCallback);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[HomeWidget] registerInteractivityCallback failed: $e');
     }
   }
@@ -42,7 +42,7 @@ class HomeWidgetService {
   static Future<void> _save<T>(String key, T value) async {
     try {
       await HomeWidget.saveWidgetData<T>(key, value);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'HomeWidget save error for $key: $e');
     }
   }
@@ -52,7 +52,7 @@ class HomeWidgetService {
     for (final provider in _allProviders) {
       try {
         await HomeWidget.updateWidget(androidName: provider);
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', 'HomeWidget update error for $provider: $e');
       }
     }
@@ -66,7 +66,7 @@ class HomeWidgetService {
       await _save<int>('affection_points', svc.points);
       await _save<int>('affection_progress', (svc.levelProgress * 100).toInt());
       await _triggerAll();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error updating Affection Widget: $e');
     }
   }
@@ -76,7 +76,7 @@ class HomeWidgetService {
     try {
       await _save<String>('daily_quote', quote);
       await _triggerAll();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error updating Quote Widget: $e');
     }
   }
@@ -86,7 +86,7 @@ class HomeWidgetService {
     try {
       await _save<String>('latest_chat', message);
       await HomeWidget.updateWidget(androidName: 'WaifuDashboardWidgetProvider');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error updating latest message: $e');
     }
   }
@@ -97,7 +97,7 @@ class HomeWidgetService {
       await _save<String>('weather_temp', temp);
       await _save<String>('weather_desc', description);
       await HomeWidget.updateWidget(androidName: 'WaifuWeatherTimeWidgetProvider');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error updating Weather Widget: $e');
     }
   }
@@ -113,7 +113,7 @@ class HomeWidgetService {
       await _save<String>('music_artist', artist);
       await _save<bool>('music_playing', isPlaying);
       await HomeWidget.updateWidget(androidName: 'WaifuDashboardWidgetProvider');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error updating Music Widget: $e');
     }
   }
@@ -124,7 +124,7 @@ class HomeWidgetService {
       await _save<String>('anime_of_day_title', title);
       await _save<String>('anime_of_day_image', imageUrl);
       await HomeWidget.updateWidget(androidName: 'WaifuDashboardWidgetProvider');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error updating Anime of Day Widget: $e');
     }
   }
@@ -136,7 +136,7 @@ class HomeWidgetService {
       await _save<String>('waifu_mood_name', moodName);
       await _save<String>('waifu_mood_emoji', moodEmoji);
       await HomeWidget.updateWidget(androidName: 'WaifuStatusMonitorWidgetProvider');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error updating Streak/Mood Widget: $e');
     }
   }
@@ -154,7 +154,7 @@ class HomeWidgetService {
       await HomeWidget.updateWidget(
         iOSName: 'WaifuWatchProgressActivity'
       );
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error updating Lock Screen Watch Progress: $e');
     }
   }

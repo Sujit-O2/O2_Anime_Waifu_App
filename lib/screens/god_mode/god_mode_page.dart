@@ -8,6 +8,7 @@ import 'package:anime_waifu/services/god_mode/god_engine.dart';
 import 'package:anime_waifu/services/network/internet_doctor_service.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class GodModePage extends StatefulWidget {
   const GodModePage({super.key});
@@ -27,25 +28,32 @@ class _GodModePageState extends State<GodModePage> with TickerProviderStateMixin
     super.initState();
     _pulseCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat(reverse: true);
     _rotateCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 20))..repeat();
-    GodEngine.instance.init();
+    // TODO(Architecture): Migrate GodEngine.instance to DI
+GodEngine.instance.init();
     _refresh();
-    GodEngine.instance.onReport.listen((r) { if (mounted) setState(() => _report = r); });
+    // TODO(Architecture): Migrate GodEngine.instance to DI
+GodEngine.instance.onReport.listen((r) { if (mounted) setState(() => _report = r); });
   }
 
   Future<void> _refresh() async {
     setState(() => _loading = true);
-    final r = await GodEngine.instance.diagnoseAll(silent: true);
-    if (mounted) setState(() { _report = r; _loading = false; _godOn = GodEngine.instance.isGodActive; });
+    final r = await // TODO(Architecture): Migrate GodEngine.instance to DI
+GodEngine.instance.diagnoseAll(silent: true);
+    if (mounted) setState(() { _report = r; _loading = false; _godOn = // TODO(Architecture): Migrate GodEngine.instance to DI
+GodEngine.instance.isGodActive; });
   }
 
   Future<void> _toggleGod() async {
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     if (_godOn) {
-      await GodEngine.instance.deactivateGodMode();
+      await // TODO(Architecture): Migrate GodEngine.instance to DI
+GodEngine.instance.deactivateGodMode();
     } else {
-      await GodEngine.instance.activateGodMode();
+      await // TODO(Architecture): Migrate GodEngine.instance to DI
+GodEngine.instance.activateGodMode();
     }
-    if (mounted) setState(() => _godOn = GodEngine.instance.isGodActive);
+    if (mounted) setState(() => _godOn = // TODO(Architecture): Migrate GodEngine.instance to DI
+GodEngine.instance.isGodActive);
     await _refresh();
   }
 
@@ -183,11 +191,13 @@ class _GodModePageState extends State<GodModePage> with TickerProviderStateMixin
                             children: [
                               Text('GOD ACTIONS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 2)),
                               const SizedBox(height: 10),
-                              _godAction('Prepare My Day', '${WaifuProfiles.current.name} prepares all files/notes/calendar', Icons.rocket_launch_rounded, accent, () async { final r = await GodEngine.instance.handleGodCommand('prepare my day'); if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r, style: GoogleFonts.outfit(color: Colors.white)), backgroundColor: LauncherColors.surface)); }),
+                              _godAction('Prepare My Day', '${WaifuProfiles.current.name} prepares all files/notes/calendar', Icons.rocket_launch_rounded, accent, () async { final r = await // TODO(Architecture): Migrate GodEngine.instance to DI
+GodEngine.instance.handleGodCommand('prepare my day'); if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r, style: GoogleFonts.outfit(color: Colors.white)), backgroundColor: LauncherColors.surface)); }),
                               const SizedBox(height: 8),
                               _godAction('Diagnose All', 'Run 6 engines in parallel', Icons.healing_rounded, accent, _refresh),
                               const SizedBox(height: 8),
-                              _godAction('Scan Leaks Now', 'DLP deep scan', Icons.shield_rounded, Colors.redAccent, () async { await GodEngine.instance.handleGodCommand('leak'); _refresh(); }),
+                              _godAction('Scan Leaks Now', 'DLP deep scan', Icons.shield_rounded, Colors.redAccent, () async { await // TODO(Architecture): Migrate GodEngine.instance to DI
+GodEngine.instance.handleGodCommand('leak'); _refresh(); }),
                             ],
                           ),
                         ),
@@ -219,7 +229,7 @@ class _GodModePageState extends State<GodModePage> with TickerProviderStateMixin
       );
 
   Widget _godAction(String t, String s, IconData i, Color c, VoidCallback onTap) => GestureDetector(
-        onTap: () { HapticFeedback.mediumImpact(); onTap(); },
+        onTap: () { HapticGate.run(HapticFeedback.mediumImpact); onTap(); },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(gradient: LinearGradient(colors: [c.withValues(alpha: 0.12), c.withValues(alpha: 0.04)]), borderRadius: BorderRadius.circular(14), border: Border.all(color: c.withValues(alpha: 0.18))),

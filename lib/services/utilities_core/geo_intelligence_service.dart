@@ -153,6 +153,11 @@ class GeoIntelligenceService {
   final _locationStream = StreamController<Position>.broadcast();
   final _eventStream = StreamController<LocationEvent>.broadcast();
 
+  // AB54: once the OS reports permanently-denied, never call
+  // requestPermission() again (it can never succeed and loops/polls would
+  // spam a dead dialog). Reset only via [resetPermissionCache].
+  bool _locationPermanentlyDenied = false;
+
   Stream<Position> get locationStream => _locationStream.stream;
   Stream<LocationEvent> get eventStream => _eventStream.stream;
   Position? get lastPosition => _lastPosition;
@@ -183,16 +188,59 @@ class GeoIntelligenceService {
   }
 
   Future<bool> _requestPermission() async {
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    // AB54: fast-path out when we already know it's permanently denied.
+    if (_locationPermanentlyDenied) return false;
+    bool serviceEnabled = false;
+    try {
+      serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] location service check failed: $e');
+      return false;
+    }
     if (!serviceEnabled) return false;
 
-    LocationPermission permission = await Geolocator.checkPermission();
+    LocationPermission permission;
+    try {
+      permission = await Geolocator.checkPermission();
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] checkPermission failed: $e');
+      return false;
+    }
+    // AB54: permanently denied → latch and NEVER re-request in a loop. The
+    // user must flip it in system settings; polling requestPermission() here
+    // can neither succeed nor be dismissed.
+    if (permission == LocationPermission.deniedForever) {
+      _locationPermanentlyDenied = true;
+      AppLogger.warn('GeoInt',
+          'location permanently denied — will not re-request; awaiting settings change');
+      return false;
+    }
     if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
+      try {
+        permission = await Geolocator.requestPermission();
+      } catch (e, st) {
+        if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] requestPermission failed: $e');
+        return false;
+      }
+      if (permission == LocationPermission.deniedForever) {
+        _locationPermanentlyDenied = true;
+        AppLogger.warn('GeoInt',
+            'location permanently denied — will not re-request; awaiting settings change');
+        return false;
+      }
     }
     return permission == LocationPermission.whileInUse ||
         permission == LocationPermission.always;
   }
+
+  /// AB54: clears the permanently-denied latch (e.g. after returning from
+  /// system settings) so the next [initialize] may request again.
+  void resetPermissionCache() {
+    _locationPermanentlyDenied = false;
+  }
+
+  /// AB54: whether location is latched as permanently denied.
+  bool get isLocationPermanentlyDenied => _locationPermanentlyDenied;
 
   // ── Position Handler ──────────────────────────────────────────────────────
 
@@ -447,7 +495,7 @@ class GeoIntelligenceService {
           : _history;
       await prefs.setString(
           'geo_history', jsonEncode(recent.map((p) => p.toJson()).toList()));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] _saveHistory failed: $e');
     }
   }
@@ -457,7 +505,7 @@ class GeoIntelligenceService {
       final prefs = PrefsCache.instance;
       await prefs.setString(
           'geo_fences', jsonEncode(_fences.map((f) => f.toJson()).toList()));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] _saveFences failed: $e');
     }
   }
@@ -479,7 +527,7 @@ class GeoIntelligenceService {
       }
 
       _recluster();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GeoInt] _loadFromPrefs failed: $e');
     }
   }

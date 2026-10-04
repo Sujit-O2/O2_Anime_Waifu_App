@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -61,7 +62,7 @@ class MemoryTimelineService {
       _events = decoded
           .map((e) => TimelineEvent.fromJson(e as Map<String, dynamic>))
           .toList();
-    } catch (_) {
+    } catch (_, st) {
       _events = [];
     }
   }
@@ -110,7 +111,7 @@ class MemoryTimelineService {
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
       return decoded.map((e) => RelationshipMilestone.fromJson(e as Map<String, dynamic>)).toList()
           ..sort((a, b) => a.date.compareTo(b.date));
-    } catch (e) {
+    } catch (e, st) {
       return [];
     }
   }

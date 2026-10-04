@@ -57,7 +57,8 @@ class _LoveLetterPageState extends State<LoveLetterPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('love_letter'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('love_letter'));
     _loadLetters();
   }
 

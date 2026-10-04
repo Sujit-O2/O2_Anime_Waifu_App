@@ -11,6 +11,7 @@ import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class AiFashionStylistPage extends StatefulWidget {
   const AiFashionStylistPage({super.key});
@@ -78,7 +79,7 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
         if (mounted) setState(() => _result = data['choices']?[0]?['message']?['content'] ?? 'No suggestion.');
         if (mounted) _resultRevealCtrl.forward();
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[FashionStylist] _getStyleAdvice failed: $e');
       if (mounted) setState(() => _result = 'Let me think about the perfect look for you... 💜');
       if (mounted) _resultRevealCtrl.forward();
@@ -135,7 +136,8 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
           const SizedBox(width: 8),
           Icon(Icons.checkroom, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          Text('AI Fashion Stylist', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          // TODO(i18n): AI Fashion Stylist
+Text('AI Fashion Stylist', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
         ],
       ),
     );
@@ -162,7 +164,8 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Occasion', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
+        // TODO(i18n): Occasion
+Text('Occasion', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         SizedBox(
           height: 36,
@@ -173,7 +176,7 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
               final s = _selectedOccasion == _occasions[i];
               return GestureDetector(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  HapticGate.run(HapticFeedback.lightImpact);
                   setState(() => _selectedOccasion = _occasions[i]);
                 },
                 child: AnimatedContainer(
@@ -202,7 +205,8 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
           ),
         ),
         const SizedBox(height: 10),
-        Text('Season', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
+        // TODO(i18n): Season
+Text('Season', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         Row(
           children: _seasons.map((s) {
@@ -211,7 +215,7 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
             return Expanded(
               child: GestureDetector(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  HapticGate.run(HapticFeedback.lightImpact);
                   setState(() => _selectedSeason = s);
                 },
                 child: AnimatedContainer(
@@ -277,9 +281,11 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
                   ],
                 ),
                 const SizedBox(height: 20),
-                Text('Your personal stylist', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
+                // TODO(i18n): Your personal stylist
+Text('Your personal stylist', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
-                Text('Describe yourself and get curated outfit suggestions', style: GoogleFonts.outfit(color: tokens.textMuted.withValues(alpha: 0.7), fontSize: 12)),
+                // TODO(i18n): Describe yourself and get curated outfit suggestions
+Text('Describe yourself and get curated outfit suggestions', style: GoogleFonts.outfit(color: tokens.textMuted.withValues(alpha: 0.7), fontSize: 12)),
               ],
             ),
           ),
@@ -305,11 +311,13 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('👗 Style Advice', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 16)),
+                  // TODO(i18n): 👗 Style Advice
+Text('👗 Style Advice', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 16)),
                   GestureDetector(
                     onTap: () {
                       Clipboard.setData(ClipboardData(text: _result));
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Copied!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)));
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: // TODO(i18n): Copied!
+Text('Copied!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)));
                     },
                     child: Icon(Icons.copy, color: tokens.textMuted, size: 18),
                   ),

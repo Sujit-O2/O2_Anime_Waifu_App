@@ -142,7 +142,8 @@ class BlackBoxService {
   void _ensureSubscription() {
     if (_subscribed) return;
     _subscribed = true;
-    AndroidBridge.instance.events.listen((e) {
+    // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.events.listen((e) {
       if (e.type == 'black_box') {
         _live.add(BlackBoxSnapshot.fromMap(e.data));
       }
@@ -151,11 +152,15 @@ class BlackBoxService {
 
   Future<void> ensureLive() async => _ensureSubscription();
 
-  Future<bool> start() => AndroidBridge.instance.startBlackBox();
-  Future<bool> stop() => AndroidBridge.instance.stopBlackBox();
-  Future<bool> isRunning() => AndroidBridge.instance.isBlackBoxRunning();
+  Future<bool> start() => // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.startBlackBox();
+  Future<bool> stop() => // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.stopBlackBox();
+  Future<bool> isRunning() => // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.isBlackBoxRunning();
   Future<BlackBoxSnapshot?> last() async {
-    final m = await AndroidBridge.instance.getBlackBoxLast();
+    final m = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getBlackBoxLast();
     if (m.isEmpty) return null;
     return BlackBoxSnapshot.fromMap(m);
   }
@@ -165,7 +170,8 @@ class BlackBoxService {
     required int toMs,
     int maxPoints = 600,
   }) async {
-    final raw = await AndroidBridge.instance.queryBlackBox(
+    final raw = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.queryBlackBox(
       fromMs: fromMs,
       toMs: toMs,
       maxPoints: maxPoints,
@@ -174,7 +180,8 @@ class BlackBoxService {
       ..sort((a, b) => a.t.compareTo(b.t));
   }
 
-  Future<bool> clear() => AndroidBridge.instance.clearBlackBox();
+  Future<bool> clear() => // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.clearBlackBox();
 
   /// Learns the phone's normal behavior from recent telemetry and reports
   /// anomalies (vs the learned baseline) plus simple predictions

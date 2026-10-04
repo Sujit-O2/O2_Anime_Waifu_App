@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'hianime_webview_page.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class WebStreamersHubPage extends StatefulWidget {
@@ -47,7 +48,8 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
   }
 
   bool get _adultVisible =>
-      PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
+      // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
 
   List<_StreamerSite> _visibleSites(AppDesignTokens tokens) {
     final query = _query.trim().toLowerCase();
@@ -63,7 +65,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
     final visible = _visibleSites(tokens);
 
     return Scaffold(
@@ -111,7 +113,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
                                   Text(
-                                    'Web Streamers Hub',
+                                    /* TODO(i18n) */ 'Web Streamers Hub',
                                     style: GoogleFonts.outfit(
                                       color: Colors.white,
                                       fontSize: 22,
@@ -119,7 +121,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                                     ),
                                   ),
                                   Text(
-                                    'Launch a site inside the app browser with the clean ad-block shell.',
+                                    /* TODO(i18n) */ 'Launch a site inside the app browser with the clean ad-block shell.',
                                     style: GoogleFonts.outfit(
                                       color: Colors.white.withValues(alpha: 0.54),
                                       fontSize: 12,
@@ -156,7 +158,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
-                                      'Streaming shortcuts',
+                                      /* TODO(i18n) */ 'Streaming shortcuts',
                                       style: GoogleFonts.outfit(
                                         color: Colors.white,
                                         fontSize: 18,
@@ -165,7 +167,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
-                                      'Pick a source, browse inside the in-app shell, and keep the navigation consistent.',
+                                      /* TODO(i18n) */ 'Pick a source, browse inside the in-app shell, and keep the navigation consistent.',
                                       style: GoogleFonts.outfit(
                                         color: Colors.white.withValues(alpha: 0.7),
                                         height: 1.4,
@@ -291,7 +293,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                             child: GlassCard(
                               margin: EdgeInsets.zero,
                               onTap: () {
-                                HapticFeedback.lightImpact();
+                                HapticGate.run(HapticFeedback.lightImpact);
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => HiAnimeWebviewPage(

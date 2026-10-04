@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class MemoryVaultPage extends StatefulWidget {
   const MemoryVaultPage({super.key});
@@ -216,7 +217,7 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
                 child: ElevatedButton(
                   onPressed: () {
                     if (titleController.text.isEmpty) return;
-                    HapticFeedback.mediumImpact();
+                    HapticGate.run(HapticFeedback.mediumImpact);
                     final newMemory = MemoryEntry(
                       id: DateTime.now().millisecondsSinceEpoch.toString(),
                       title: titleController.text,
@@ -252,7 +253,7 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
     final memory = _memories.firstWhere((m) => m.id == id);
     setState(() => _memories.removeWhere((m) => m.id == id));
     _saveMemories();
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     showUndoSnackbar(context, 'Memory "${memory.title}" deleted', () {
       setState(() => _memories.insert(0, memory));
       _saveMemories();
@@ -441,7 +442,7 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
   Widget _buildMemoryCard(MemoryEntry memory) {
     return GlassCard(
       onTap: () {
-        HapticFeedback.lightImpact();
+        HapticGate.run(HapticFeedback.lightImpact);
         showModalBottomSheet(
           context: context,
           backgroundColor: Colors.transparent,

@@ -1,3 +1,5 @@
+import 'package:anime_waifu/core/config/error_logging_config.dart';
+import 'package:anime_waifu/app.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/app_bootstrapper.dart';
@@ -11,6 +13,7 @@ import 'package:anime_waifu/core/providers/auth_gate_provider.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
+import 'package:anime_waifu/core/router/app_info_cache.dart';
 import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/services/app_log.dart';
 import 'package:anime_waifu/services/integrations/ai_receptionist_service.dart';
@@ -29,9 +32,12 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
-import 'package:package_info_plus/package_info_plus.dart';
+import 'package:anime_waifu/core/analytics/crashlytics_keys.dart';
 import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:anime_waifu/core/error_handler.dart';
+import 'package:anime_waifu/core/widgets/app_state_factory.dart';
+import 'package:anime_waifu/core/widgets/global_safe_area.dart';
 import 'package:flutter/services.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:provider/provider.dart';
@@ -49,7 +55,8 @@ bool _firebaseInitFailed = false;
 bool get firebaseInitFailed => _firebaseInitFailed;
 
 /// B1: Single-flight guard so the same fatal crash is never reported twice
-/// when both `runZonedGuarded` and `PlatformDispatcher.instance.onError`
+/// when both `runZonedGuarded` and `// TODO(Architecture): Migrate PlatformDispatcher.instance to DI
+PlatformDispatcher.instance.onError`
 /// observe it. The first handler to see a fingerprint reports it via the
 /// centralized logger; the second is a no-op.
 final Set<String> _reportedFatalFingerprints = {};
@@ -96,7 +103,13 @@ void _recordFatalToCrashlytics(
   unawaited(
     FirebaseCrashlytics.instance
         .recordError(error, stack, reason: '[$source] $error', fatal: true)
-        .then<void>((_) {}, onError: (Object e, StackTrace s) {}),
+        .then<void>(
+          (_) {},
+          // A Crashlytics outage must not silently swallow the report: the
+          // failure is still recorded in the in-app log viewer.
+          onError: (Object e, StackTrace s) =>
+              AppLogger.warn('Crashlytics', 'recordError failed: $e', e, s),
+        ),
   );
 }
 
@@ -109,7 +122,8 @@ void _recordFatalToCrashlytics(
 /// additionally routed through the centralized [ErrorHandler] (non-fatal,
 /// PII-sanitized) instead of being logged only in-process.
 void _installDedupedPlatformErrorHandler() {
-  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+  // TODO(Architecture): Migrate PlatformDispatcher.instance to DI
+PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
     final bool firstReport = _markFatalReportedOnce(error, stack);
     if (firstReport) {
       ErrorHandler.report(error, stack);
@@ -130,12 +144,10 @@ void _scheduleStartupServices() {
   unawaited(() async {
     try {
       await Future.wait(<Future<void>>[
-        AiReceptionistService.instance.initialize(),
+AiReceptionistService.instance.initialize(),
       ], eagerError: false);
     } catch (e, st) {
-      if (kDebugMode) {
-        AppLogger.debug('Bootstrap', 'Critical startup group failed: $e\n$st');
-      }
+      AppLogger.error('Bootstrap.preRun', error: e, stackTrace: st);
     }
   }());
   // Group 1 (deferred, staggered): currently no extra pre-run tasks. Future
@@ -180,22 +192,30 @@ void _installCentralizedLayoutErrorHandler() {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  AppLog.instance.init();
+  // TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.init();
   _scheduleStartupServices();
   if (kDebugMode) {
-    _installCentralizedLayoutErrorHandler();
+    ErrorLoggingConfig.installCentralizedLayoutErrorHandler();
     AppLogger.debug('Auto', 'O2TRACE: main start');
   }
   try {
     await Firebase.initializeApp();
     if (kDebugMode) AppLogger.debug('Auto', 'O2TRACE: firebase ok');
-  } catch (e) {
+  } catch (e, st) {
+    // Offline-first: the app keeps booting on the locally cached data; the
+    // failure is recorded instead of being hidden behind a debug-only log.
     _firebaseInitFailed = true;
+    AppLogger.warn('Firebase', 'Firebase init failed: $e', e, st);
     if (kDebugMode) AppLogger.debug('Auto', 'O2TRACE: firebase failed: $e');
-    if (kDebugMode) AppLogger.debug('Firebase', 'Firebase init failed: $e');
   }
-  AppBootstrapper.disableRuntimeLogs();
-  _installDedupedPlatformErrorHandler();
+  ErrorLoggingConfig.configure();
+  
+  // AL37: production-ready error screens (release keeps the branded screen
+  // instead of Flutter's grey box; debug keeps red screens for diagnostics).
+  // The factory reports through ErrorHandler with StackTrace (AL41).
+  ErrorHandlerLog.bind(ErrorHandler.report);
+  if (!kDebugMode) installProductionErrorWidget();
   if (kDebugMode) AppLogger.debug('Auto', 'O2TRACE: logs disabled');
 
   // ⚡ PERFORMANCE: Load env + theme FIRST (fast, needed for UI)
@@ -208,8 +228,12 @@ Future<void> main() async {
   await PrefsCache.ensureInitialized();
   if (kDebugMode) AppLogger.debug('Auto', 'O2TRACE: prefs cached');
 
+  // N1: single app-lifetime PackageInfo lookup. Warmed here (and awaited below
+  // for AppConfig) so UI that needs the version never pays for the platform
+  // channel round-trip itself.
+  warmAppInfo();
   try {
-    final packageInfo = await PackageInfo.fromPlatform();
+    final packageInfo = await appPackageInfo();
     sl<AppConfig>().appVersion = 'v${packageInfo.version}';
   } catch (e, st) {
     AppLogger.error('Main', 'Caught: $e', e, st);
@@ -236,248 +260,25 @@ Future<void> main() async {
       // 🔄 DEFERRED: Bootstrap everything else after first frame renders.
       // B10: FCM (`NotificationService.initialize`) moved in here too — it is
       // not needed for the auth gate, so it no longer blocks first paint.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        AppBootstrapper.bootstrapAllServices().catchError((e, st) {
-          if (kDebugMode)
-            AppLogger.debug('Bootstrap', 'Service bootstrap failed: $e\n$st');
+      // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
+        AppBootstrapper.bootstrapAllServices().catchError((Object e, StackTrace st) {
+          AppLogger.warn('Bootstrap', 'Service bootstrap failed: $e', e, st);
         });
+        // AL39: attach persona/offline context to every crash report.
+        safeUnawaited(
+          () => CrashlyticsKeys.setAppContext(
+            personaId: WaifuProfiles.currentId(),
+            offlineMode: _firebaseInitFailed,
+            themeModeName: themeNotifier.value.name,
+          ),
+          context: 'Main.crashlyticsKeys',
+        );
       });
     },
     (Object error, StackTrace stack) {
-      _reportFatalOnce(error, stack, 'Zone');
+      ErrorLoggingConfig.reportFatalOnce(error, stack, 'Zone');
     },
   );
 }
 
-/// B8: InheritedWidget wrapper that owns the [AppLockWrapper] GlobalKey.
-///
-/// The key used to live in a top-level global, which made the lock widget
-/// impossible to swap in tests and forced every consumer to import
-/// `main.dart`. It is now created and owned here, so the only way to reach
-/// [AppLockWrapperState] is through [AppLockScope.keyOf] — which also allows a
-/// different key to be injected by wrapping a subtree in another
-/// [AppLockScope].
-///
-/// Must be placed ABOVE [AppLockWrapper] in the tree (see [_VoiceAiAppState]).
-class AppLockScope extends StatefulWidget {
-  const AppLockScope({super.key, required this.child});
-
-  final Widget child;
-
-  static AppLockScopeData? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AppLockScopeData>();
-
-  /// The GlobalKey owned by the nearest [AppLockScope] ancestor. Throws when
-  /// no scope is above [context] — previously this silently fell back to the
-  /// removed top-level global key.
-  static GlobalKey<AppLockWrapperState> keyOf(BuildContext context) {
-    final AppLockScopeData? data = maybeOf(context);
-    if (data == null) {
-      throw FlutterError(
-        'AppLockScope.keyOf() called with a context that does not have an '
-        'AppLockScope ancestor.\n'
-        'Wrap the subtree that uses the app lock in an AppLockScope.',
-      );
-    }
-    return data.lockKey;
-  }
-
-  @override
-  State<AppLockScope> createState() => _AppLockScopeState();
-}
-
-class _AppLockScopeState extends State<AppLockScope> {
-  /// `late final` so the key instance is created once and never changes across
-  /// rebuilds (which would move the [AppLockWrapper] state).
-  late final GlobalKey<AppLockWrapperState> _lockKey =
-      GlobalKey<AppLockWrapperState>(debugLabel: 'AppLockWrapper');
-
-  @override
-  Widget build(BuildContext context) =>
-      AppLockScopeData(lockKey: _lockKey, child: widget.child);
-}
-
-/// B8: payload published by [AppLockScope] to its subtree. This is the
-/// [InheritedWidget] that carries the GlobalKey.
-class AppLockScopeData extends InheritedWidget {
-  const AppLockScopeData({
-    super.key,
-    required this.lockKey,
-    required super.child,
-  });
-
-  final GlobalKey<AppLockWrapperState> lockKey;
-
-  @override
-  bool updateShouldNotify(covariant AppLockScopeData oldWidget) =>
-      oldWidget.lockKey != lockKey;
-}
-
-class VoiceAiApp extends StatefulWidget {
-  const VoiceAiApp({super.key});
-
-  @override
-  State<VoiceAiApp> createState() => _VoiceAiAppState();
-}
-
-class _VoiceAiAppState extends State<VoiceAiApp> {
-  @override
-  Widget build(BuildContext context) {
-    final themeProv = context.watch<ThemeProvider>();
-    
-    if (themeNotifier.value != themeProv.mode) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        themeNotifier.value = themeProv.mode;
-      });
-    }
-
-    return ErrorBoundary(
-          child: MaterialApp(
-            onGenerateTitle: (context) => AppLocalizations.of(context).zeroTwo,
-            debugShowCheckedModeBanner: false,
-            showPerformanceOverlay: false,
-            showSemanticsDebugger: false,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            themeMode: themeProv.materialThemeMode,
-            theme: AppThemes.getLightTheme(themeProv.mode),
-            darkTheme: AppThemes.getDarkTheme(themeProv.mode),
-            routes: AppRouter.routes,
-            onGenerateRoute: AppRouter.onGenerateRoute,
-            home: AnimatedSplashScreen(
-              // B8: the scope owns the AppLockWrapper GlobalKey and sits above
-              // the wrapper and every consumer of it (e.g. ChatHomePage). The
-              // Builder gives a context *below* the scope so the key can be
-              // resolved while building; AnimatedSplashScreen still swaps its
-              // own direct child as before.
-              nextScreen: AppLockScope(
-                child: Builder(
-                  builder: (BuildContext scopeContext) => _FirstLaunchGate(
-                    child: AppLockWrapper(
-                      key: AppLockScope.keyOf(scopeContext),
-                      child: Consumer<VoiceProvider>(
-                        builder: (context, voiceProv, _) {
-                          return LauncherShell(
-                            isListening:
-                                voiceProv.isManualMicSession ||
-                                voiceProv.isAutoListening,
-                            chatWidget: const ChatHomePage(),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-  }
-}
-
-/// B6: shows LoginScreen if user is not authenticated.
-/// After login, [AuthGateProvider] flips to [AuthGateState.ready] so subsequent
-/// launches go straight to the app. This widget only owns the notifier
-/// instance (exposed to its subtree via `ChangeNotifierProvider.value`); every
-/// gate decision lives in the provider, so this is a pure renderer for
-/// [AuthGateState].
-class _FirstLaunchGate extends StatefulWidget {
-  final Widget child;
-  const _FirstLaunchGate({required this.child});
-  @override
-  State<_FirstLaunchGate> createState() => _FirstLaunchGateState();
-}
-
-class _FirstLaunchGateState extends State<_FirstLaunchGate> {
-  late final AuthGateProvider _authGate;
-
-  @override
-  void initState() {
-    super.initState();
-    // `context.read` does not register a dependency, so it is safe in
-    // `initState`: SettingsProvider is provided above MaterialApp by
-    // AppProviders.
-    _authGate = AuthGateProvider(
-      settingsProvider: context.read<SettingsProvider>(),
-    )..start();
-  }
-
-  @override
-  void dispose() {
-    _authGate.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider<AuthGateProvider>.value(
-      value: _authGate,
-      child: Consumer<AuthGateProvider>(
-        builder: (context, gate, _) => _buildForState(context, gate.state),
-      ),
-    );
-  }
-
-  Widget _buildForState(BuildContext context, AuthGateState state) {
-    switch (state) {
-      // #23: Use theme scaffoldBackgroundColor (context available) instead of hardcoded Color(0xFF08000F)/LauncherColors.surfaceDark.
-      // LauncherColors.surfaceDark is kept as fallback for non-BuildContext usage (see launcher_colors.dart:29).
-      case AuthGateState.loading:
-        return Scaffold(
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          body: Center(
-            child: CircularProgressIndicator(
-              color: WaifuProfiles.current.accentColor,
-            ),
-          ),
-        );
-      case AuthGateState.unauthenticated:
-        return LoginScreen(onDone: _authGate.onLoginComplete);
-      case AuthGateState.onboarding:
-        return OnboardingFlow(onComplete: _authGate.onOnboardingComplete);
-      case AuthGateState.profileSetup:
-        return ProfileSetupPage(onComplete: _authGate.onProfileSetupComplete);
-      case AuthGateState.personaSelection:
-        return CompanionSelectionPage(
-          isStandalone: false,
-          onComplete: _authGate.onPersonaComplete,
-        );
-      case AuthGateState.ready:
-        return _buildChild(context);
-    }
-  }
-
-  Widget _buildChild(BuildContext context) {
-    try {
-      return widget.child;
-    } catch (e, st) {
-      AppLogger.info('General', 'FirstLaunchGate child error: $e\n$st');
-      return Scaffold(
-        // #23: Use Theme instead of hardcoded surfaceDark
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.error_outline,
-                color: WaifuProfiles.current.accentColor,
-                size: 48,
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Something went wrong',
-                style: TextStyle(color: Colors.white),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                e.toString(),
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-  }
-}

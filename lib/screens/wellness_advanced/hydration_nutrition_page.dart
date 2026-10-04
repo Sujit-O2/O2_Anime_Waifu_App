@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class HydrationNutritionPage extends StatefulWidget {
   const HydrationNutritionPage({super.key});
@@ -41,7 +42,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
   }
 
   Future<void> _logWater(int ml) async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _service.logWaterIntake(ml);
     if (mounted) {
       setState(() {});
@@ -54,7 +55,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
     final cal = int.tryParse(_calCtrl.text.trim()) ?? 0;
     final protein = double.tryParse(_proteinCtrl.text.trim()) ?? 0;
     if (desc.isEmpty || cal <= 0) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _savingMeal = true);
     await _service.logMeal(description: desc, calories: cal, protein: protein, carbs: 0, fat: 0, fiber: 0, sugar: 0);
     _mealCtrl.clear(); _calCtrl.clear(); _proteinCtrl.clear();
@@ -360,7 +361,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
   Widget _tabBtn(String label, int idx, Color color) {
     final tokens = context.appTokens;
     final sel = _tab == idx;    return GestureDetector(
-      onTap: () { HapticFeedback.selectionClick(); setState(() => _tab = idx); },
+      onTap: () { HapticGate.run(HapticFeedback.selectionClick); setState(() => _tab = idx); },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(vertical: 10),

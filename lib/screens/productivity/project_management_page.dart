@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/productivity/project_management_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class ProjectManagementPage extends StatefulWidget {
   const ProjectManagementPage({super.key});
@@ -47,7 +48,8 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('project_mgmt'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('project_mgmt'));
     _tabs = TabController(length: 3, vsync: this);
     _load();
   }
@@ -69,7 +71,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
 
   Future<void> _createProject() async {
     if (_titleCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _creating = true);
     await _service.createProject(
       title: _titleCtrl.text.trim(),
@@ -86,7 +88,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
       setState(() => _creating = false);
       _tabs.animateTo(1);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Project created! 📋',
+        content: Text(/* TODO(i18n) */ 'Project created! 📋',
             style: GoogleFonts.outfit(color: Colors.white)),
         backgroundColor: _accent,
         behavior: SnackBarBehavior.floating,
@@ -99,7 +101,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
     if (_taskTitleCtrl.text.trim().isEmpty || _selectedProjectId == null) {
       return;
     }
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _service.createTask(
       projectId: _selectedProjectId!,
       title: _taskTitleCtrl.text.trim(),
@@ -188,7 +190,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
               color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('📋 Project Management',
+        title: Text(/* TODO(i18n) */ '📋 Project Management',
             style: GoogleFonts.outfit(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -273,7 +275,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
           ),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Create Project',
+            Text(/* TODO(i18n) */ 'Create Project',
                 style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
@@ -287,7 +289,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
             const SizedBox(height: 16),
 
             // Priority
-            Text('Priority',
+            Text(/* TODO(i18n) */ 'Priority',
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
             const SizedBox(height: 8),
             Row(
@@ -297,7 +299,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                 return Expanded(
                   child: GestureDetector(
                     onTap: () {
-                      HapticFeedback.selectionClick();
+                      HapticGate.run(HapticFeedback.selectionClick);
                       setState(() => _priority = p);
                     },
                     child: AnimatedContainer(
@@ -348,11 +350,11 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Target Deadline',
+                          Text(/* TODO(i18n) */ 'Target Deadline',
                               style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                           Text(
-                            '${_deadline.day}/${_deadline.month}/${_deadline.year}  •  ${_daysUntil(_deadline)}',
+                            /* TODO(i18n) */ '${_deadline.day}/${_deadline.month}/${_deadline.year}  •  ${_daysUntil(_deadline)}',
                             style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,
@@ -415,15 +417,15 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('📋', style: TextStyle(fontSize: 48)),
+            const Text(/* TODO(i18n) */ '📋', style: TextStyle(fontSize: 48)),
             const SizedBox(height: 16),
-            Text('No projects yet',
+            Text(/* TODO(i18n) */ 'No projects yet',
                 style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.7),
                     fontWeight: FontWeight.w600,
                     fontSize: 16)),
             const SizedBox(height: 8),
-            Text('Create your first project in the New tab',
+            Text(/* TODO(i18n) */ 'Create your first project in the New tab',
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
           ],
         ),
@@ -494,7 +496,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                           ),
                         ),
                         const SizedBox(width: 10),
-                        Text('${(p.progress * 100).toStringAsFixed(0)}%',
+                        Text(/* TODO(i18n) */ '${(p.progress * 100).toStringAsFixed(0)}%',
                             style: GoogleFonts.outfit(
                                 color: c,
                                 fontWeight: FontWeight.w700,
@@ -512,7 +514,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                         Icon(Icons.task_alt_rounded,
                             color: Colors.white.withValues(alpha: 0.38), size: 12),
                         const SizedBox(width: 4),
-                        Text('${tasks.length} tasks',
+                        Text(/* TODO(i18n) */ '${tasks.length} tasks',
                             style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                       ]),
@@ -545,7 +547,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
             ),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Add Task',
+              Text(/* TODO(i18n) */ 'Add Task',
                   style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
@@ -564,7 +566,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _selectedProjectId,
-                    hint: Text('Select Project',
+                    hint: Text(/* TODO(i18n) */ 'Select Project',
                         style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.30), fontSize: 13)),
                     dropdownColor: const Color(0xFF1A1B2E),
@@ -605,7 +607,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                   return Expanded(
                     child: GestureDetector(
                       onTap: () {
-                        HapticFeedback.selectionClick();
+                        HapticGate.run(HapticFeedback.selectionClick);
                         setState(() => _taskPriority = p);
                       },
                       child: AnimatedContainer(
@@ -652,7 +654,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                     const Icon(Icons.event_rounded, color: _accent, size: 16),
                     const SizedBox(width: 8),
                     Text(
-                      'Due: ${_taskDue.day}/${_taskDue.month}/${_taskDue.year}  •  ${_daysUntil(_taskDue)}',
+                      /* TODO(i18n) */ 'Due: ${_taskDue.day}/${_taskDue.month}/${_taskDue.year}  •  ${_daysUntil(_taskDue)}',
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                     ),
@@ -666,7 +668,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                 child: ElevatedButton.icon(
                   onPressed: _createTask,
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: Text('Add Task',
+                  label: Text(/* TODO(i18n) */ 'Add Task',
                       style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _accent,
@@ -707,13 +709,13 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
               border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Text('✅', style: TextStyle(fontSize: 36)),
+              const Text(/* TODO(i18n) */ '✅', style: TextStyle(fontSize: 36)),
               const SizedBox(height: 12),
-              Text('All caught up!',
+              Text(/* TODO(i18n) */ 'All caught up!',
                   style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7), fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
-              Text('No overdue or upcoming tasks',
+              Text(/* TODO(i18n) */ 'No overdue or upcoming tasks',
                   style:
                       GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
             ]),

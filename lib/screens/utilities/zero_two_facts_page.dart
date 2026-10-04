@@ -8,6 +8,7 @@ import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart'
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class ZeroTwoFactsPage extends StatefulWidget {
   const ZeroTwoFactsPage({super.key});
@@ -56,9 +57,9 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
 
   Future<void> _loadAffection() async {
     try {
-      setState(() => _affectionLevel = AffectionService.instance.points);
+      setState(() => _affectionLevel =AffectionService.instance.points);
       _initializeUnlocks();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ZeroTwoFacts] Affection load failed: $e');
     }
   }
@@ -81,7 +82,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
         });
         _slideCtrl.forward();
       }
-    } catch (_) {
+    } catch (_, st) {
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -92,7 +93,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
 
   void _next() {
     if (_facts.isEmpty) return;
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     _slideCtrl.reset();
     setState(() => _currentIdx = (_currentIdx + 1) % _facts.length);
     _slideCtrl.forward();
@@ -100,14 +101,14 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
 
   void _prev() {
     if (_facts.isEmpty) return;
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     _slideCtrl.reset();
     setState(() => _currentIdx = (_currentIdx - 1 + _facts.length) % _facts.length);
     _slideCtrl.forward();
   }
 
   void _toggleFavorite() {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() {
       if (_favorites.contains(_currentIdx)) {
         _favorites.remove(_currentIdx);
@@ -347,7 +348,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                                   if (!isLocked)
                                     GestureDetector(
                                       onTap: () {
-                                        HapticFeedback.lightImpact();
+                                        HapticGate.run(HapticFeedback.lightImpact);
                                         if (fact != null) {
                                           Clipboard.setData(ClipboardData(text: fact));
                                           ScaffoldMessenger.of(context).showSnackBar(

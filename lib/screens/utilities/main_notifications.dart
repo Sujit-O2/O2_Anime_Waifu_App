@@ -1,6 +1,7 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/core/widgets/optimized_image.dart';
 import 'dart:convert';
 
 import 'package:anime_waifu/config/app_themes.dart';
@@ -27,7 +28,34 @@ class NotificationsPage extends StatefulWidget {
   State<NotificationsPage> createState() => _NotificationsPageState();
 }
 
-class _NotificationsPageState extends State<NotificationsPage> {
+class _NotificationsPageState extends State<NotificationsPage>
+    with SingleTickerProviderStateMixin {
+  /// AQ68: drives the header's [FadeTransition]. A one-shot 0 -> 1 reveal on
+  /// first build replaces a permanently-animated `Opacity` widget, which forced
+  /// a repaint of the full-bleed header image on every scroll frame.
+  late final AnimationController _headerFadeCtrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+  );
+  late final Animation<double> _headerFade =
+      CurvedAnimation(parent: _headerFadeCtrl, curve: Curves.easeOut);
+
+  @override
+  void initState() {
+    super.initState();
+    // Deferred so the first frame shows the list immediately.
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _headerFadeCtrl.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _headerFadeCtrl.dispose();
+    super.dispose();
+  }
+
   List<Map<String, String>> get _notifHistory =>
       context.read<ChatProvider>().notifHistory;
 
@@ -37,18 +65,18 @@ class _NotificationsPageState extends State<NotificationsPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1A0A2E),
-        title: Text('Clear Notifications?',
+        title: Text('Clear Notifications?' /* TODO(i18n): extract string */,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
-        content: const Text('This will clear all notification history.',
+        content: const Text('This will clear all notification history.' /* TODO(i18n): extract string */,
             style: TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel',
+              child: const Text('Cancel' /* TODO(i18n): extract string */,
                   style: TextStyle(color: Colors.white54))),
           TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Clear',
+              child: const Text('Clear' /* TODO(i18n): extract string */,
                   style: TextStyle(color: Colors.redAccent))),
         ],
       ),
@@ -78,12 +106,19 @@ class _NotificationsPageState extends State<NotificationsPage> {
     return Stack(
       children: [
         Positioned.fill(
-          child: Opacity(
-            opacity: 0.12,
+          // AQ68: FadeTransition composites on the GPU during scroll, whereas
+          // Opacity re-rasterises the layer on every frame it changes.
+          child: FadeTransition(
+            opacity: _headerFade,
             child: Image.asset(
               WaifuProfiles.current.notificationGif,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.low,
+              // AQ64: full-bleed header — cap the decode at one screen width.
+              cacheWidth: ImageDecodeBudget.widthFor(
+                MediaQuery.sizeOf(context).width,
+                devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+              ),
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
           ),
@@ -97,7 +132,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
             child: Row(
               children: [
-                Text('NOTIFICATIONS',
+                Text('NOTIFICATIONS' /* TODO(i18n): extract string */,
                     style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 16,
@@ -112,7 +147,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       backgroundColor: Colors.black,
                       appBar: AppBar(
                         backgroundColor: Colors.black,
-                        title: Text('${WaifuProfiles.current.name} Episodes', style: const TextStyle(color: Colors.white)),
+                        title: Text('${WaifuProfiles.current.name} Episodes' /* TODO(i18n): extract string */, style: const TextStyle(color: Colors.white)),
                         iconTheme: const IconThemeData(color: Colors.white),
                       ),
                       body: _buildComingSoonPage(),
@@ -123,7 +158,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   TextButton.icon(
                     icon: const Icon(Icons.delete_sweep_outlined,
                         color: Colors.redAccent, size: 18),
-                    label: const Text('Clear All',
+                    label: const Text('Clear All' /* TODO(i18n): extract string */,
                         style:
                             TextStyle(color: Colors.redAccent, fontSize: 12)),
                     onPressed: () => unawaited(_clearNotifHistory()),
@@ -157,7 +192,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       return d.year == now.year &&
                           d.month == now.month &&
                           d.day == now.day;
-                    } catch (e) {
+                    } catch (e, st) {
                       if (kDebugMode) AppLogger.debug('Auto', '[Notifications] Date parse failed: $e');
                       return false;
                     }
@@ -189,6 +224,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
                             width: 72,
                             height: 72,
                             fit: BoxFit.cover,
+                            // AQ64: avatar renders at 72pt.
+                            cacheWidth: ImageDecodeBudget.tile(
+                                72, MediaQuery.devicePixelRatioOf(context)),
+                            cacheHeight: ImageDecodeBudget.tile(
+                                72, MediaQuery.devicePixelRatioOf(context)),
                             errorBuilder: (_, _, _) =>
                                 const SizedBox.shrink(),
                           ),
@@ -197,7 +237,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         Icon(Icons.notifications_off_outlined,
                             color: Colors.white.withValues(alpha: 0.24), size: 48),
                         const SizedBox(height: 12),
-                        Text('No notifications yet',
+                        Text('No notifications yet' /* TODO(i18n): extract string */,
                             style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.38), fontSize: 14)),
                       ],
@@ -216,7 +256,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       DateTime? time;
                       try {
                         time = ts.isNotEmpty ? DateTime.parse(ts) : null;
-                      } catch (e) {
+                      } catch (e, st) {
                         if (kDebugMode) AppLogger.debug('Auto', '[Notifications] Date parse failed: $e');
                       }
                       return Dismissible(
@@ -257,7 +297,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                                   const Spacer(),
                                   if (time != null)
                                     Text(
-                                      '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+                                      '${time.hour.toString().padLeft(2, ' /* TODO(i18n): extract string */0')}:${time.minute.toString().padLeft(2, '0')}',
                                       style: GoogleFonts.outfit(
                                           color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
                                     ),
@@ -342,7 +382,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    'Check-ins',
+                    'Check-ins' /* TODO(i18n): extract string */,
                     style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontSize: 15,
@@ -350,7 +390,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     ),
                   ),
                   Text(
-                    'Saved proactive and idle notifications',
+                    'Saved proactive and idle notifications' /* TODO(i18n): extract string */,
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 11,
@@ -599,7 +639,8 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addObserver(this);
     _episodes = List<_EpisodeVideoItem>.from(widget.episodes);
     _sourceLabel = widget.usingExplicitIds
         ? 'CLOUDINARY_VIDEO_PUBLIC_IDS'
@@ -609,7 +650,8 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.removeObserver(this);
     _detachController(disposeController: true);
     super.dispose();
   }
@@ -780,7 +822,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
           sourceError =
               'Cloudinary folder is empty: ${widget.cloudinaryFolder}';
         }
-      } catch (e) {
+      } catch (e, st) {
         sourceError = 'Cloudinary API error: $e';
       }
     }
@@ -977,7 +1019,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
         workingController = c;
         workingUrl = url;
         break;
-      } catch (_) {
+      } catch (_, st) {
         await c.dispose();
       }
     }
@@ -1141,7 +1183,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
             child: Row(
               children: [
                 Text(
-                   '${WaifuProfiles.current.aiLabel} EPISODES',
+                   '${WaifuProfiles.current.aiLabel} EPISODES' /* TODO(i18n): extract string */,
                   style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 16,
@@ -1151,7 +1193,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                 ),
                 const Spacer(),
                 Text(
-                  '${_episodes.length} videos',
+                  '${_episodes.length} videos' /* TODO(i18n): extract string */,
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.54),
                     fontSize: 11,
@@ -1333,7 +1375,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                         ),
                       ),
                       Text(
-                        '-${_fmtTime(duration - position)}  / ${_fmtTime(duration)}',
+                        '-${_fmtTime(duration - position)}  / ${_fmtTime(duration)}' /* TODO(i18n): extract string */,
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.38),
                           fontSize: 10,
@@ -1398,7 +1440,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Text(
-              'Cloud: ${widget.cloudName} | Source: $_sourceLabel',
+              'Cloud: ${widget.cloudName} | Source: $_sourceLabel' /* TODO(i18n): extract string */,
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.38),
                 fontSize: 10,
@@ -1577,7 +1619,7 @@ class _LandscapeEpisodePlayerPageState
         _loading = false;
       });
       _showControlsTemporarily();
-    } catch (_) {
+    } catch (_, st) {
       await controller.dispose();
       if (!mounted) return;
       setState(() {
@@ -2130,7 +2172,7 @@ class _LandscapeEpisodePlayerPageState
                                               horizontal: 8, vertical: 4),
                                         ),
                                         child: Text(
-                                          '${_playbackSpeed}x',
+                                          '${_playbackSpeed}x' /* TODO(i18n): extract string */,
                                           style: GoogleFonts.outfit(
                                               color: Colors.white,
                                               fontSize: 13,
@@ -2139,7 +2181,7 @@ class _LandscapeEpisodePlayerPageState
                                       ),
                                       const SizedBox(width: 8),
                                       Text(
-                                        '${_fmtTime(position)} / ${_fmtTime(duration)}',
+                                        '${_fmtTime(position)} / ${_fmtTime(duration)}' /* TODO(i18n): extract string */,
                                         style: GoogleFonts.outfit(
                                           color: Colors.white.withValues(alpha: 0.7),
                                           fontSize: 11,

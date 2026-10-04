@@ -4,6 +4,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class AnimeEmbedPlayerPage extends StatefulWidget {
   const AnimeEmbedPlayerPage({
@@ -83,7 +84,7 @@ class _AnimeEmbedPlayerPageState extends State<AnimeEmbedPlayerPage> {
   }
 
   void _toggleSubDub() {
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     setState(() {
       _subOrDub = _subOrDub == 'sub' ? 'dub' : 'sub';
       _loading = true;
@@ -92,7 +93,7 @@ class _AnimeEmbedPlayerPageState extends State<AnimeEmbedPlayerPage> {
   }
 
   void _reload() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _loading = true);
     _wvc?.reload();
   }

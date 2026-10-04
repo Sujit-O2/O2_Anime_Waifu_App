@@ -61,7 +61,7 @@ class MangaParkProvider implements MangaProvider {
       });
       final items = (data?['searchComic']?['items'] as List?) ?? [];
       return items.map((e) => _fromMP(e as Map<String, dynamic>)).toList();
-    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
+    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
   }
 
   @override
@@ -79,7 +79,7 @@ class MangaParkProvider implements MangaProvider {
       });
       final items = (data?['searchComic']?['items'] as List?) ?? [];
       return items.map((e) => _fromMP(e as Map<String, dynamic>)).toList();
-    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
+    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
   }
 
   @override
@@ -97,7 +97,7 @@ class MangaParkProvider implements MangaProvider {
       });
       final items = (data?['searchComic']?['items'] as List?) ?? [];
       return items.map((e) => _fromMP(e as Map<String, dynamic>)).toList();
-    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
+    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
   }
 
   @override
@@ -131,7 +131,7 @@ class MangaParkProvider implements MangaProvider {
           pageCount: 0,
         );
       }).toList();
-    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
+    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
   }
 
   @override
@@ -154,7 +154,7 @@ class MangaParkProvider implements MangaProvider {
           .map((u) => u.toString())
           .toList();
       return ChapterPages(chapterId: chapterId, pageUrls: urls);
-    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] getChapterPages failed: $e'); return null; }
+    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] getChapterPages failed: $e'); return null; }
   }
 
   @override

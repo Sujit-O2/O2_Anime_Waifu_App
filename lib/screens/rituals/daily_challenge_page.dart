@@ -42,7 +42,8 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('daily_challenge'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('daily_challenge'));
     _animCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..forward();
     _loadChallenge();
   }
@@ -83,12 +84,15 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
+            // TODO(i18n): Extract hardcoded string
             const Text('🎉', style: TextStyle(fontSize: 60)),
             const SizedBox(height: 12),
+            // TODO(i18n): Extract hardcoded string
             Text('Challenge Complete!',
                 style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
                 textAlign: TextAlign.center),
             const SizedBox(height: 8),
+            // TODO(i18n): Extract hardcoded string
             Text('Zero Two is cheering for you~\n+${_todayChallenge!.xpReward} affection earned! 💕',
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 13),
                 textAlign: TextAlign.center),
@@ -97,6 +101,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: tokens.glowColor),
               onPressed: () => Navigator.pop(context),
+              // TODO(i18n): Extract hardcoded string
               child: Text('Yay! 💕', style: GoogleFonts.outfit(color: Colors.white)),
             ),
           ],
@@ -118,6 +123,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.54)),
           onPressed: () => Navigator.pop(context),
         ),
+        // TODO(i18n): Extract hardcoded string
         title: Text('Daily Challenge',
             style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 18)),
       ),
@@ -137,6 +143,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
                       border: Border.all(color: tokens.glowColor.withValues(alpha: 0.3)),
                     ),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      // TODO(i18n): Extract hardcoded string
                       const Text('💕', style: TextStyle(fontSize: 28)),
                       const SizedBox(width: 12),
                       Expanded(
@@ -176,6 +183,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
                                 style: GoogleFonts.outfit(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
                           ),
                           const Spacer(),
+                          // TODO(i18n): Extract hardcoded string
                           Text('+${challenge.xpReward} XP 💖',
                               style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 12, fontWeight: FontWeight.w700)),
                         ]),
@@ -190,6 +198,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
                           Row(children: [
                             const Icon(Icons.check_circle_rounded, color: Colors.greenAccent, size: 20),
                             const SizedBox(width: 8),
+                            // TODO(i18n): Extract hardcoded string
                             Text('Completed! Zero Two is so happy~ 💕',
                                 style: GoogleFonts.outfit(color: Colors.greenAccent, fontSize: 13, fontWeight: FontWeight.w600)),
                           ])
@@ -203,6 +212,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                               ),
                               onPressed: _completeChallenge,
+                              // TODO(i18n): Extract hardcoded string
                               child: Text('Mark as Complete ✓',
                                   style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
                             ),
@@ -211,6 +221,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
                     ),
                   ),
                   const Spacer(),
+                  // TODO(i18n): Extract hardcoded string
                   Text('New challenge every day at midnight~ ✨',
                       style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 11),
                       textAlign: TextAlign.center),

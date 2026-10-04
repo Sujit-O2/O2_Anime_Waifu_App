@@ -16,7 +16,7 @@ enum ThemeVisualMode { system, light, dark }
 /// ─────────────────────────────────────────────────────────────────────────────
 class ThemeProvider extends ChangeNotifier {
   static const AppThemeMode defaultThemeMode = AppThemeMode.zeroTwo;
-  static const String _themeIndexPrefKey = 'app_theme_index';
+  static const String _themeIndexPrefKey = PrefsKeys.appThemeIndex;
   static const String _themeAccentPrefKey = 'flutter.theme_accent_color';
   static const String _customBgUrlPrefKey = 'flutter.custom_bg_url';
   static const String _themeVisualModePrefKey = 'app_theme_visual_mode';
@@ -104,9 +104,8 @@ class ThemeProvider extends ChangeNotifier {
           AppThemeMode.values.indexOf(defaultThemeMode),
         );
       }
-    } catch (e) {
-      AppLogger.warn('ThemeProvider', 'Failed to restore theme preferences: $e');
-      if (kDebugMode) AppLogger.debug('Auto', 'Failed to restore theme preferences: $e');
+    } catch (e, st) {
+      AppLogger.error('ThemeProvider.restore: Failed to restore theme preferences', error: e, stackTrace: st);
     }
     notifyListeners();
   }

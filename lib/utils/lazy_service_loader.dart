@@ -29,7 +29,7 @@ class LazyServiceLoader {
       try {
         await loader();
         _initialized.add(name);
-      } catch (e) {
+      } catch (e, st) {
         AppLogger.error('LazyLoader', 'Failed to load service $name', e);
         rethrow;
       }

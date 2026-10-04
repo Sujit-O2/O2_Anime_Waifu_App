@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Anime Sticker Sheet Page
 ///
@@ -120,7 +121,7 @@ class _AnimeStickerSheetState extends State<AnimeStickerSheet>
   }
 
   void _onStickerTap(String sticker) {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _pressedStates[sticker] = true);
     Future.delayed(const Duration(milliseconds: 150), () {
       if (mounted) setState(() => _pressedStates[sticker] = false);

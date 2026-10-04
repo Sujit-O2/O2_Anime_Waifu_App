@@ -37,7 +37,7 @@ class V2Storage {
     return prefs;
   }
 
-  static Map<String, dynamic>? getMap(String key) {
+  static Map<String, Object?>? getMap(String key) {
     final raw = prefs.getString(key);
     if (raw == null || raw.isEmpty) {
       return null;
@@ -45,7 +45,7 @@ class V2Storage {
 
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is Map<String, dynamic>) {
+      if (decoded is Map<String, Object?>) {
         return decoded;
       }
       if (decoded is Map) {
@@ -53,11 +53,11 @@ class V2Storage {
           (mapKey, value) => MapEntry(mapKey.toString(), value),
         );
       }
-    } on FormatException catch (e) {
+    } on FormatException catch (e, st) {
       AppLogger.warn('V2Storage', 'getMap parse failed (bad format) for $key: $e');
       if (kDebugMode) AppLogger.debug('Auto', '[V2Storage] getMap parse failed: $e');
       return null;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn('V2Storage', 'getMap failed for $key: $e');
       if (kDebugMode) AppLogger.debug('Auto', '[V2Storage] getMap parse failed: $e');
       return null;
@@ -66,7 +66,7 @@ class V2Storage {
     return null;
   }
 
-  static Future<void> setMap(String key, Map<String, dynamic> value) {
+  static Future<void> setMap(String key, Map<String, Object?> value) {
     return prefs.setString(key, jsonEncode(value));
   }
 
@@ -947,14 +947,16 @@ class _StatCardState extends State<StatCard>
     );
     // #47: Defer animation until widget is actually visible (post-frame + route check).
     // Previously animation started unconditionally in initState even when off-screen.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeStartAnimation());
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) => _maybeStartAnimation());
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_hasAnimated) {
-      WidgetsBinding.instance.addPostFrameCallback(
+      // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback(
         (_) => _maybeStartAnimation(),
       );
     }
@@ -1162,18 +1164,16 @@ class SwipeToDismissItem extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
-            title: const Text(
-              'Confirm action',
+            title: const Text(/* TODO(i18n): */ 'Confirm action',
               style: TextStyle(color: Colors.white),
             ),
-            content: Text(
-              'This will remove the item from the list.',
+            content: Text(/* TODO(i18n): */ 'This will remove the item from the list.',
               style: TextStyle(color: Colors.white.withValues(alpha: 0.72)),
             ),
             actions: <Widget>[
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: const Text('Cancel'),
+                child: const Text(/* TODO(i18n): */ 'Cancel'),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: dismissColor),

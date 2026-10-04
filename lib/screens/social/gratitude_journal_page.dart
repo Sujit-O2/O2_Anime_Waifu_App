@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 
@@ -23,7 +24,8 @@ class GratitudeJournalPage extends StatefulWidget {
 
 class _GratitudeJournalPageState extends State<GratitudeJournalPage>
     with SingleTickerProviderStateMixin {
-  final _db = FirebaseFirestore.instance;
+  final _db = // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance;
   final _auth = FirebaseAuth.instance;
   final _ctrl = TextEditingController();
   List<Map<String, dynamic>> _entries = [];
@@ -54,7 +56,8 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('gratitude_journal'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('gratitude_journal'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
     _load();
@@ -86,7 +89,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
             }
           }
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[Gratitude] _load Firestore failed: $e');
       }
     }
@@ -95,7 +98,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
       _entries = (jsonDecode(p.getString('gratitude') ?? '[]') as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Gratitude] _load local decode failed: $e');
     }
     if (mounted) {
@@ -111,7 +114,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
       try {
         await _db.collection('gratitude').doc(_uid).set(
             {'entries': encoded, 'updatedAt': FieldValue.serverTimestamp()});
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[Gratitude] _sync Firestore failed: $e');
       }
     }
@@ -119,7 +122,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
 
   void _add() {
     if (_ctrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() {
       _entries.insert(0, {
         'text': _ctrl.text.trim(),

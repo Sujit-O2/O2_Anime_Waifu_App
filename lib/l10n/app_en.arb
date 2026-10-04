@@ -94,5 +94,77 @@
   "waifuSubtitleEvening": "Welcome home, Darling ♡",
   "waifuSubtitleNight": "Still awake, Darling?",
   "offlineModeBanner": "No internet connection — using offline mode",
-  "backOnline": "Back online ✨"
+  "backOnline": "Back online ✨",
+  "aiFeedbackThinking": "Thinking…",
+  "aiFeedbackListening": "Listening…",
+  "aiFeedbackGenerating": "Generating…",
+  "aiFeedbackNoResults": "No results — try a different search",
+  "aiFeedbackSearchHint": "Try \"restaurant last Sunday\"",
+  "aiFeedbackShared": "Shared",
+  "aiFeedbackDraftRestored": "Draft restored",
+  "aiFeedbackLoadFailed": "Something went wrong — pull to retry",
+  "gamesTitle": "GAME ZONE",
+  "gamesArcadeMood": "ARCADE MOOD",
+  "gamesHubTitle": "Game Hub",
+  "gamesHubDesc": "Jump between reflex, puzzle, and quiz modes without losing the arcade vibe.",
+  "gamesCategories": "GAME CATEGORIES",
+  "gamesSearchHint": "Search games...",
+  "gamesSortLabel": "Sort",
+  "gamesSortLevel": "Highest level",
+  "gamesSortPlayed": "Most played",
+  "gamesSortName": "Name",
+  "gamesQuickPlay": "Quick Play",
+  "gamesNew": "NEW",
+  "gamesUpdated": "UPDATED",
+  "gamesOffline": "Offline",
+  "gamesLoadFailed": "Couldn't load your stats",
+  "gamesCatAll": "All",
+  "gamesCatPuzzle": "Puzzle",
+  "gamesCatAction": "Action",
+  "gamesCatQuiz": "Quiz",
+  "gamesCatArcade": "Arcade",
+  "adminHubTitle": "Admin Hub",
+  "adminHubSubtitle": "System control, monitoring, and integrations",
+  "adminHeaderBlurb": "Focused tools for operations, integrations, and system visibility.",
+  "adminToolsCount": "{count} tools",
+  "@adminToolsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSearchHint": "Search admin tools...",
+  "adminEmptyTitle": "No tools found",
+  "adminEmptySubtitle": "Try a different search or pick another category.",
+  "adminClearSearch": "Clear search",
+  "adminEmptyCategoryTitle": "Nothing here yet",
+  "adminEmptyCategorySubtitle": "This category has no tools configured.",
+  "adminConfirmTitle": "Run \"{label}\"?",
+  "@adminConfirmTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "adminConfirmBody": "This is a sensitive admin action. Do you want to continue?",
+  "adminSystemOk": "System is running optimally",
+  "adminBackupInfo": "Last backup: Today at 10:30 AM",
+  "adminCategoryUserManagement": "👤 User Management",
+  "adminCategoryUsersShort": "Users",
+  "adminCategoryIntegrations": "🎮 Integrations",
+  "adminCategoryIntegrationsShort": "Integrations",
+  "adminCategorySystem": "📊 System",
+  "adminCategorySystemShort": "System",
+  "adminToolDashboardTitle": "Admin Dashboard",
+  "adminToolDashboardSubtitle": "Moderation, analytics, feature flags",
+  "adminToolDiscordTitle": "Discord Webhooks",
+  "adminToolDiscordSubtitle": "Event streaming & achievement sharing",
+  "adminToolSystemHealthTitle": "System Health",
+  "adminToolSystemHealthSubtitle": "Monitor app performance & health",
+  "adminToolBackupTitle": "Backup & Restore",
+  "adminToolBackupSubtitle": "Cloud settings sync & backup",
+  "adminToolSystemLogsTitle": "Live System Logs",
+  "adminToolSystemLogsSubtitle": "Real-time logs & diagnostic stream"
 }

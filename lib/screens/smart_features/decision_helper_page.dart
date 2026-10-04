@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/smart_features/decision_helper_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class DecisionHelperPage extends StatefulWidget {
   const DecisionHelperPage({super.key});
@@ -35,7 +37,8 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('decision_helper'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('decision_helper'));
     _animCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800));
     _fadeAnim = CurvedAnimation(parent: _animCtrl, curve: Curves.easeInOut);
@@ -79,7 +82,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
       _prosCtrl.clear();
       _consCtrl.clear();
     });
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
   }
 
   void _removeOption(String id) {
@@ -89,7 +92,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
   Future<void> _analyzeDecision() async {
     if (_questionCtrl.text.isEmpty || _options.length < 2) return;
 
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _analyzing = true);
 
     try {
@@ -113,11 +116,13 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
         _animCtrl.reset();
         _animCtrl.forward();
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Auto', 'Error in decision_helper_page.dart', e, st);
       if (mounted) {
         setState(() => _analyzing = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            // TODO(i18n): Extract hardcoded string
             content: Text('Analysis failed', style: GoogleFonts.outfit()),
             backgroundColor: Colors.redAccent,
             behavior: SnackBarBehavior.floating,
@@ -140,6 +145,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
+        // TODO(i18n): Extract hardcoded string
         title: Text('AI Decision Helper',
             style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -198,6 +204,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
             children: [
               const Icon(Icons.help_outline, color: _accent, size: 20),
               const SizedBox(width: 8),
+              // TODO(i18n): Extract hardcoded string
               Text('Your Decision Question',
                   style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13)),
             ],
@@ -232,6 +239,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
             children: [
               const Icon(Icons.add_circle_outline, color: _accent, size: 20),
               const SizedBox(width: 8),
+              // TODO(i18n): Extract hardcoded string
               Text('Add Options (min 2)',
                   style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13)),
             ],
@@ -295,6 +303,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
             child: ElevatedButton.icon(
               onPressed: _addOption,
               icon: const Icon(Icons.add, size: 16),
+              // TODO(i18n): Extract hardcoded string
               label: Text('Add Option', style: GoogleFonts.outfit(fontSize: 13)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _accent.withValues(alpha: 0.2),
@@ -317,6 +326,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // TODO(i18n): Extract hardcoded string
         Text('Options (${_options.length})',
             style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13)),
         const SizedBox(height: 8),
@@ -339,6 +349,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Center(
+                    // TODO(i18n): Extract hardcoded string
                     child: Text('${i + 1}',
                         style: GoogleFonts.outfit(
                             color: _accent, fontWeight: FontWeight.bold, fontSize: 13)),
@@ -354,11 +365,13 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
                               color: Colors.white, fontWeight: FontWeight.w600)),
                       if (opt.pros.isNotEmpty) ...[
                         const SizedBox(height: 4),
+                        // TODO(i18n): Extract hardcoded string
                         Text('✅ ${opt.pros.join(", ")}',
                             style: GoogleFonts.outfit(color: Colors.green[400], fontSize: 11)),
                       ],
                       if (opt.cons.isNotEmpty) ...[
                         const SizedBox(height: 2),
+                        // TODO(i18n): Extract hardcoded string
                         Text('⚠️ ${opt.cons.join(", ")}',
                             style: GoogleFonts.outfit(color: Colors.orange[400], fontSize: 11)),
                       ],
@@ -411,6 +424,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
           valueColor: AlwaysStoppedAnimation<Color>(_accent),
         ),
         const SizedBox(height: 12),
+        // TODO(i18n): Extract hardcoded string
         Text('AI is analyzing your options...',
             style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13)),
       ],
@@ -436,6 +450,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
             children: [
               const Icon(Icons.emoji_events, color: Color(0xFFFFD700), size: 24),
               const SizedBox(width: 8),
+              // TODO(i18n): Extract hardcoded string
               Text('Recommendation',
                   style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13)),
               const Spacer(),
@@ -463,6 +478,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
           Text(r.reasoning,
               style: GoogleFonts.outfit(color: Colors.grey[300], fontSize: 13)),
           const SizedBox(height: 16),
+          // TODO(i18n): Extract hardcoded string
           Text('Score Breakdown',
               style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 12)),
           const SizedBox(height: 8),
@@ -476,6 +492,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
                     child: Text(opt.text,
                         style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
                   ),
+                  // TODO(i18n): Extract hardcoded string
                   Text('${e.value.toStringAsFixed(0)}/100',
                       style: GoogleFonts.outfit(
                           color: _accent, fontWeight: FontWeight.w600, fontSize: 12)),
@@ -492,6 +509,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // TODO(i18n): Extract hardcoded string
         Text('Recent Decisions',
             style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13)),
         const SizedBox(height: 8),
@@ -515,6 +533,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
                       Text(rec.question,
                           style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
                           maxLines: 1, overflow: TextOverflow.ellipsis),
+                      // TODO(i18n): Extract hardcoded string
                       Text('${rec.options.length} options • ${rec.createdAt.day}/${rec.createdAt.month}',
                           style: GoogleFonts.outfit(color: Colors.grey[500], fontSize: 11)),
                     ],

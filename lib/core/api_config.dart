@@ -12,6 +12,8 @@ class ApiConfig {
   static const Duration mailTimeout = Duration(seconds: 20);
   static const Duration sttTimeout = Duration(seconds: 10);
   static const Duration wakeVerificationTimeout = Duration(seconds: 6);
+  // U9: app-wide timeout for AI Chef recipe generation (was hardcoded 30s in UI).
+  static const Duration chefTimeout = Duration(seconds: 30);
 
   static String get defaultApiUrl => groqChatUrl;
 

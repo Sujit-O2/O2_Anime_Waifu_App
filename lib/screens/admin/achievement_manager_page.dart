@@ -43,7 +43,8 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Text('Achievement Manager', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        title: // TODO(i18n): Achievement Manager
+Text('Achievement Manager', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
       ),
       body: _loading
           ? const ListSkeleton()
@@ -116,7 +117,8 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
           children: [
             Icon(Icons.emoji_events_outlined, size: 48, color: Colors.white.withValues(alpha: 0.24)),
             const SizedBox(height: 8),
-            Text('No achievements configured', style: GoogleFonts.outfit(fontSize: 14, color: Colors.white.withValues(alpha: 0.38))),
+            // TODO(i18n): No achievements configured
+Text('No achievements configured', style: GoogleFonts.outfit(fontSize: 14, color: Colors.white.withValues(alpha: 0.38))),
           ],
         ),
       ),

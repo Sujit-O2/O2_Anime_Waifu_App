@@ -3,6 +3,7 @@ import 'package:anime_waifu/services/games_gamification/achievements_service.dar
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class AchievementsScreen extends StatefulWidget {
   const AchievementsScreen({super.key});
@@ -33,7 +34,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   }
 
   void _showAchievementDetails(AchievementDef def, bool isUnlocked) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -119,7 +120,9 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
             style: TextButton.styleFrom(
               foregroundColor: V2Theme.primaryColor,
             ),
-            child: const Text('Close'),
+            child: const // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
+ Text('Close'),
           ),
         ],
       ),
@@ -201,7 +204,8 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                                     children: <Widget>[
                                       const DefaultTextStyle(
                                         style: TextStyle(fontSize: 32),
-                                        child: Text('🏆'),
+                                        child: // TODO(i18n): wrap with AppLocalizations
+ Text('🏆'),
                                       ),
                                       const SizedBox(width: 16),
                                       Expanded(

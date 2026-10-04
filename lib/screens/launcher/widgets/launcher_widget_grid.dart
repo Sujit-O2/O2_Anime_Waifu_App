@@ -39,6 +39,7 @@ import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/system_monitor_widget.dart';
 import 'package:anime_waifu/widgets/launcher/notes_widget.dart';
 import 'package:anime_waifu/widgets/launcher/smart_search_widget.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Widget grid extracted verbatim from `O2LauncherHome._buildWidgetGrid` +
 /// `_buildPackedWidgetRows`.
@@ -321,7 +322,7 @@ class LauncherWidgetGrid extends StatelessWidget {
           accent,
         ),
         childWhenDragging: Opacity(opacity: 0.3, child: content),
-        onDragStarted: () => HapticFeedback.mediumImpact(),
+        onDragStarted: () => HapticGate.run(HapticFeedback.mediumImpact),
         child: DragTarget<String>(
           onWillAcceptWithDetails: (d) =>
               d.data.startsWith('wid:') && d.data != _widgetDragId(key),
@@ -426,7 +427,7 @@ void _swapWidgetDrag(
   if (!dragId.startsWith('wid:')) return;
   final fromKey = dragId.substring(4);
   if (fromKey == targetKey) return;
-  HapticFeedback.lightImpact();
+  HapticGate.run(HapticFeedback.lightImpact);
   final order = sp.launcherWidgetOrder;
   final a = order.indexOf(fromKey);
   final b = order.indexOf(targetKey);

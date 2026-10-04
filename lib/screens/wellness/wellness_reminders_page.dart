@@ -1,12 +1,15 @@
-import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
+
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/config/app_themes.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class WellnessRemindersPage extends StatefulWidget {
   const WellnessRemindersPage({super.key});
@@ -45,34 +48,58 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('wellness_reminders'));
-    _load();
+    unawaited(_recordUsage());
+    unawaited(_load());
+  }
+
+  /// Usage analytics are best-effort: a failure here must never surface to the
+  /// user, but it still has to be visible in Crashlytics.
+  Future<void> _recordUsage() async {
+    try {
+      await // TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('wellness_reminders');
+    } catch (e, st) {
+      AppLogger.warn(
+        'WellnessReminders',
+        'usage tracking failed',
+        e,
+        st,
+      );
+    }
   }
 
   Future<void> _load() async {
-    final prefs = PrefsCache.instance;
-    if (!mounted) return;
-    setState(() {
-      _hydration = prefs.getBool('reminders_hydration') ?? false;
-      _eyeCare = prefs.getBool('reminders_eyecare') ?? false;
-      _posture = prefs.getBool('reminders_posture') ?? false;
-      _morningBriefing = prefs.getBool('reminders_morning') ?? false;
-      _hydrationIntervalMins = prefs.getInt('reminders_hydration_mins') ?? 60;
-      final int h = prefs.getInt('morning_time_hour') ?? 7;
-      final int m = prefs.getInt('morning_time_min') ?? 30;
-      _morningTime = TimeOfDay(hour: h, minute: m);
-    });
+    try {
+      final SharedPreferences prefs = PrefsCache.instance;
+      if (!mounted) return;
+      setState(() {
+        _hydration = prefs.getBool('reminders_hydration') ?? false;
+        _eyeCare = prefs.getBool('reminders_eyecare') ?? false;
+        _posture = prefs.getBool('reminders_posture') ?? false;
+        _morningBriefing = prefs.getBool('reminders_morning') ?? false;
+        _hydrationIntervalMins = prefs.getInt('reminders_hydration_mins') ?? 60;
+        final int h = prefs.getInt('morning_time_hour') ?? 7;
+        final int m = prefs.getInt('morning_time_min') ?? 30;
+        _morningTime = TimeOfDay(hour: h, minute: m);
+      });
+    } catch (e, st) {
+      AppLogger.error('WellnessReminders', 'failed to load reminders', e, st);
+    }
   }
 
   Future<void> _save() async {
-    final prefs = PrefsCache.instance;
-    await prefs.setBool('reminders_hydration', _hydration);
-    await prefs.setBool('reminders_eyecare', _eyeCare);
-    await prefs.setBool('reminders_posture', _posture);
-    await prefs.setBool('reminders_morning', _morningBriefing);
-    await prefs.setInt('reminders_hydration_mins', _hydrationIntervalMins);
-    await prefs.setInt('morning_time_hour', _morningTime.hour);
-    await prefs.setInt('morning_time_min', _morningTime.minute);
+    try {
+      final SharedPreferences prefs = PrefsCache.instance;
+      await prefs.setBool('reminders_hydration', _hydration);
+      await prefs.setBool('reminders_eyecare', _eyeCare);
+      await prefs.setBool('reminders_posture', _posture);
+      await prefs.setBool('reminders_morning', _morningBriefing);
+      await prefs.setInt('reminders_hydration_mins', _hydrationIntervalMins);
+      await prefs.setInt('morning_time_hour', _morningTime.hour);
+      await prefs.setInt('morning_time_min', _morningTime.minute);
+    } catch (e, st) {
+      AppLogger.error('WellnessReminders', 'failed to persist reminders', e, st);
+    }
   }
 
   Future<void> _refresh() async {
@@ -80,28 +107,17 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
   }
 
   Future<void> _pickMorningTime() async {
+    // No `builder` override: the picker inherits the app theme, so it follows
+    // the ambient light/dark mode instead of a hard-coded dark/amber scheme.
     final TimeOfDay? selected = await showTimePicker(
       context: context,
       initialTime: _morningTime,
-      builder: (BuildContext context, Widget? child) {
-        return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Colors.amberAccent,
-              onPrimary: Colors.black,
-            ),
-          ),
-          child: child ?? const SizedBox.shrink(),
-        );
-      },
     );
-    if (selected != null) {
-      if (!mounted) return;
-      setState(() => _morningTime = selected);
-      await _save();
-      if (mounted) {
-        showSuccessSnackbar(context, 'Morning briefing time updated.');
-      }
+    if (selected == null || !mounted) return;
+    setState(() => _morningTime = selected);
+    await _save();
+    if (mounted) {
+      showSuccessSnackbar(context, 'Morning briefing time updated.');
     }
   }
 
@@ -116,6 +132,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
     Widget? extra,
   }) {
     color ??= tokens.glowColor;
+    final ColorScheme scheme = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -123,55 +140,63 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
         borderRadius: BorderRadius.circular(18),
         color: value
             ? color.withValues(alpha: 0.1)
-            : Colors.white.withValues(alpha: 0.03),
+            : scheme.onSurface.withValues(alpha: 0.03),
         border: Border.all(
           color: value
               ? color.withValues(alpha: 0.35)
-              : Colors.white.withValues(alpha: 0.08),
+              : scheme.onSurface.withValues(alpha: 0.12),
         ),
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              Text(emoji, style: const TextStyle(fontSize: 24)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      subtitle,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.54),
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
+          // MergeSemantics binds the title/subtitle to the switch so the whole
+          // row is announced once ("<title>, <subtitle>, on/off") instead of
+          // three separate nodes.
+          MergeSemantics(
+            child: Row(
+              children: [
+                ExcludeSemantics(
+                  child: Text(emoji, style: const TextStyle(fontSize: 24)),
                 ),
-              ),
-              Switch(
-                value: value,
-                onChanged: (bool next) async {
-                  HapticFeedback.selectionClick();
-                  if (!mounted) return;
-                  setState(() => onChanged(next));
-                  await _save();
-                },
-                activeColor: color,
-                inactiveThumbColor: Colors.white.withValues(alpha: 0.38),
-                inactiveTrackColor: Colors.white12,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: GoogleFonts.outfit(
+                          color: scheme.onSurface,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        style: GoogleFonts.outfit(
+                          color: scheme.onSurface.withValues(alpha: 0.54),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: value,
+                  onChanged: (bool next) async {
+                    HapticGate.run(HapticFeedback.selectionClick);
+                    if (!mounted) return;
+                    setState(() => onChanged(next));
+                    await _save();
+                  },
+                  activeColor: color,
+                  inactiveThumbColor:
+                      scheme.onSurface.withValues(alpha: 0.38),
+                  inactiveTrackColor:
+                      scheme.onSurface.withValues(alpha: 0.12),
+                ),
+              ],
+            ),
           ),
           if (extra != null && value) ...[
             const SizedBox(height: 12),
@@ -185,33 +210,42 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.appTokens;
+    final ColorScheme scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: V2Theme.surfaceDark,
+      backgroundColor: scheme.surface,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _refresh,
-          color: V2Theme.primaryColor,
-          backgroundColor: V2Theme.surfaceLight,
+          color: scheme.primary,
+          backgroundColor: scheme.surfaceContainerHighest,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
             children: [
               Row(
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.white12),
-                      ),
-                      child: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white.withValues(alpha: 0.60),
-                        size: 18,
+                  // 48x48 keeps the back control at the minimum tap target.
+                  Semantics(
+                    button: true,
+                    label: 'Back',
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: scheme.onSurface.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: scheme.onSurface.withValues(alpha: 0.12),
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: scheme.onSurface.withValues(alpha: 0.60),
+                          size: 18,
+                        ),
                       ),
                     ),
                   ),
@@ -223,7 +257,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                         Text(
                           '👍 WELLNESS REMINDERS',
                           style: GoogleFonts.outfit(
-                            color: Colors.white,
+                            color: scheme.onSurface,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.5,
                             fontSize: 16,
@@ -233,7 +267,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                         Text(
                           'Build gentle daily support',
                           style: GoogleFonts.outfit(
-                            color: V2Theme.secondaryColor,
+                            color: scheme.secondary,
                             fontSize: 11,
                           ),
                         ),
@@ -257,7 +291,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                             Text(
                               'Reminder cockpit',
                               style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.7),
+                                color: scheme.onSurface.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -266,7 +300,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                             Text(
                               '$_enabledCount of 4 wellness nudges active',
                               style: GoogleFonts.outfit(
-                                color: Colors.white,
+                                color: scheme.onSurface,
                                 fontSize: 20,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -275,7 +309,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                             Text(
                               'Keep hydration, posture, eye care, and mornings aligned without overloading your day.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.60),
+                                color: scheme.onSurface.withValues(alpha: 0.60),
                                 fontSize: 12,
                                 height: 1.35,
                               ),
@@ -286,20 +320,20 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                       const SizedBox(width: 16),
                       ProgressRing(
                         progress: _enabledCount / 4,
-                        foreground: V2Theme.primaryColor,
+                        foreground: scheme.primary,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.favorite_rounded,
-                              color: V2Theme.primaryColor,
+                              color: scheme.primary,
                               size: 28,
                             ),
                             const SizedBox(height: 6),
                             Text(
                               '$_enabledCount',
                               style: GoogleFonts.outfit(
-                                color: Colors.white,
+                                color: scheme.onSurface,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -307,7 +341,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                             Text(
                               'On',
                               style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.54),
+                                color: scheme.onSurface.withValues(alpha: 0.54),
                                 fontSize: 11,
                               ),
                             ),
@@ -380,7 +414,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                     Text(
                       'Remind every $_hydrationIntervalMins minutes',
                       style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.60),
+                        color: scheme.onSurface.withValues(alpha: 0.60),
                         fontSize: 12,
                       ),
                     ),
@@ -390,7 +424,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                       max: 120,
                       divisions: 7,
                       activeColor: Colors.cyanAccent,
-                      inactiveColor: Colors.white12,
+                      inactiveColor: scheme.onSurface.withValues(alpha: 0.12),
                       label: '${_hydrationIntervalMins}m',
                       onChanged: (double value) async {
                         if (!mounted) return;
@@ -432,22 +466,22 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                     Text(
                       'Time: ${_morningTime.format(context)}',
                       style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.60),
+                        color: scheme.onSurface.withValues(alpha: 0.60),
                         fontSize: 12,
                       ),
                     ),
                     const Spacer(),
                     TextButton.icon(
                       onPressed: _pickMorningTime,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.access_time_outlined,
-                        color: Colors.amberAccent,
+                        color: scheme.primary,
                         size: 16,
                       ),
                       label: Text(
                         'Change',
                         style: GoogleFonts.outfit(
-                          color: Colors.amberAccent,
+                          color: scheme.primary,
                           fontSize: 12,
                         ),
                       ),
@@ -460,7 +494,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                 child: Text(
                   'Reminder delivery still depends on the app being active or allowed to run in the background by your device.',
                   style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.54),
+                    color: scheme.onSurface.withValues(alpha: 0.54),
                     fontSize: 11,
                     height: 1.45,
                   ),
@@ -473,6 +507,3 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
     );
   }
 }
-
-
-

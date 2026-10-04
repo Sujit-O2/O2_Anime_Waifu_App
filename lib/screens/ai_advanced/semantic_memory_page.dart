@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class SemanticMemoryPage extends StatefulWidget {
   const SemanticMemoryPage({super.key});
@@ -39,21 +40,21 @@ class _SemanticMemoryPageState extends State<SemanticMemoryPage> {
     setState(() => _loading = true);
     final freq = await _service.getMemoryTopicFrequency();
     final summary = await _service.getPersonalitySummary();
-    final mems = await EmotionalMemoryService.instance.getAllMemories();
+    final mems = awaitEmotionalMemoryService.instance.getAllMemories();
     if (mounted) setState(() { _topicFreq = freq; _summary = summary; _memoryCount = mems.length; _loading = false; });
   }
 
   Future<void> _search() async {
     final q = _ctrl.text.trim();
     if (q.isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _searching = true);
     final block = await _service.buildSemanticContextBlock(currentMessage: q);
     if (mounted) setState(() { _contextBlock = block; _searching = false; });
   }
 
   Future<void> _consolidate() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _consolidating = true);
     await _service.consolidateMemories();
     await _loadData();
@@ -97,6 +98,7 @@ class _SemanticMemoryPageState extends State<SemanticMemoryPage> {
                     glow: true,
                     child: Row(children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        // TODO(i18n): extract string
                         Text('Semantic search', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 6),
                         Text('$_memoryCount memories indexed', style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
@@ -111,6 +113,7 @@ class _SemanticMemoryPageState extends State<SemanticMemoryPage> {
                           const Text('🔍', style: TextStyle(fontSize: 24)),
                           const SizedBox(height: 4),
                           Text('$_memoryCount', style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 16, fontWeight: FontWeight.w800)),
+                          // TODO(i18n): extract string
                           Text('Indexed', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10)),
                         ]),
                       ),
@@ -136,6 +139,7 @@ class _SemanticMemoryPageState extends State<SemanticMemoryPage> {
                 AnimatedEntry(
                   index: 2,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    // TODO(i18n): extract string
                     Text('SEMANTIC SEARCH', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                     const SizedBox(height: 10),
                     GlassCard(
@@ -180,6 +184,7 @@ class _SemanticMemoryPageState extends State<SemanticMemoryPage> {
                   AnimatedEntry(
                     index: 3,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      // TODO(i18n): extract string
                       Text('MEMORY TOPICS', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                       const SizedBox(height: 10),
                       GlassCard(

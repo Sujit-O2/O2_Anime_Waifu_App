@@ -1,8 +1,10 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/integrations/discord_integration_manager.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class DiscordIntegrationPage extends StatefulWidget {
   const DiscordIntegrationPage({super.key});
@@ -41,7 +43,7 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
         _webhookCtrl.text = _discord.webhookUrl ?? '';
         _loading = false;
       });
-    } catch (_) {
+    } catch (_, st) {
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -53,7 +55,8 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Text('Discord Integration', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        title: // TODO(i18n): Discord Integration
+Text('Discord Integration', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
       ),
       body: _loading
           ? const ListSkeleton()
@@ -98,7 +101,8 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Discord', style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)),
+                // TODO(i18n): Discord
+Text('Discord', style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)),
                 Text(
                   _webhookEnabled ? 'Webhook connected' : 'Not connected',
                   style: GoogleFonts.outfit(fontSize: 11, color: _webhookEnabled ? const Color(0xFF22C55E) : Colors.white.withValues(alpha: 0.38)),
@@ -123,7 +127,8 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Webhook URL', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+          // TODO(i18n): Webhook URL
+Text('Webhook URL', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
           const SizedBox(height: 8),
           TextField(
             controller: _webhookCtrl,
@@ -145,7 +150,7 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
                   onTap: () async {
                     await _discord.setWebhookUrl('admin', _webhookCtrl.text);
                     setState(() => _webhookEnabled = true);
-                    HapticFeedback.lightImpact();
+                    HapticGate.run(HapticFeedback.lightImpact);
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -153,7 +158,8 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
                       gradient: const LinearGradient(colors: [Color(0xFF5865F2), Color(0xFF7983F5)]),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Center(child: Text('Connect', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white))),
+                    child: Center(child: // TODO(i18n): Connect
+Text('Connect', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white))),
                   ),
                 ),
               ),
@@ -163,7 +169,7 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
                   onTap: () async {
                     await _discord.disableWebhook();
                     setState(() => _webhookEnabled = false);
-                    HapticFeedback.lightImpact();
+                    HapticGate.run(HapticFeedback.lightImpact);
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -171,7 +177,8 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
                       border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Center(child: Text('Disconnect', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.54)))),
+                    child: Center(child: // TODO(i18n): Disconnect
+Text('Disconnect', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.54)))),
                   ),
                 ),
               ),
@@ -193,7 +200,8 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Stream Events', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+          // TODO(i18n): Stream Events
+Text('Stream Events', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
           const SizedBox(height: 12),
           _toggleTile('Achievements', Icons.emoji_events_rounded, _streamAchievements, (v) => setState(() => _streamAchievements = v)),
           _toggleTile('Game Victories', Icons.sports_esports_rounded, _streamGameVictories, (v) => setState(() => _streamGameVictories = v)),

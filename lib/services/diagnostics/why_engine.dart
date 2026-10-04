@@ -1,7 +1,9 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:battery_plus/battery_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
@@ -26,6 +28,11 @@ import 'package:anime_waifu/utils/app_logger.dart';
 const String _kTag = 'WhyEngine';
 const String _kDbName = 'why_snapshots.db';
 const String _kTable = 'why_snapshots';
+// AB55: index on timestampMs for fast range filtering (hot path for
+// getRecentSnapshots + 7-day training windows).
+const String _kIdxTs = 'idx_why_snapshots_ts';
+// AB55: v2 backfills the timestamp index on pre-existing v1 databases.
+const int _kDbVersion = 2;
 const String _kLiteModeKey = 'lite_mode_enabled_v1';
 const String _kLastPruneKey = 'why_engine_last_prune_ms';
 const Duration _kCollectInterval = Duration(minutes: 5);
@@ -396,16 +403,34 @@ class WhyEngine {
   bool _initialized = false;
   bool _disposed = false;
   bool _collecting = false;
+  // AB31: shared init future (lock) — concurrent init() calls await one open.
+  Future<void>? _initFuture;
+  // AB45: cached liteMode value — ticks read this instead of PrefsCache.
+  bool? _liteModeCache;
 
   bool get isInitialized => _initialized;
   bool get isDisposed => _disposed;
 
   bool get _isLiteMode {
+    // AB45: prefer the listener-pushed value; read PrefsCache at most once
+    // per process until notifyLiteModeChanged() pushes a fresh value.
+    final cached = _liteModeCache;
+    if (cached != null) return cached;
     try {
-      return PrefsCache.instance.getBool(_kLiteModeKey) ?? false;
-    } catch (_) {
+      final v = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getBool(_kLiteModeKey) ?? false;
+      _liteModeCache = v;
+      return v;
+    } catch (_, st) {
       return false;
     }
+  }
+
+  /// AB45: value-listener entry point — call when liteMode toggles (see
+  /// SettingsProvider.toggleLiteMode) so poll ticks never re-read PrefsCache.
+  Future<void> notifyLiteModeChanged(bool enabled) async {
+    _liteModeCache = enabled;
+    await onLiteModeChanged(refreshCache: false);
   }
 
   Future<Database> get _database async {
@@ -425,14 +450,15 @@ class WhyEngine {
     return _dbCompleter!.future;
   }
 
-  Future<Database> _initDb() async {
+  Future<Database> _initDb({bool retriedCorruption = false}) async {
     final dir = await getDatabasesPath();
     final path = p.join(dir, _kDbName);
-    return openDatabase(
-      path,
-      version: 1,
-      onCreate: (Database db, int version) async {
-        await db.execute('''
+    try {
+      final db = await openDatabase(
+        path,
+        version: _kDbVersion,
+        onCreate: (Database db, int version) async {
+          await db.execute('''
           CREATE TABLE $_kTable (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             timestampMs INTEGER NOT NULL,
@@ -448,14 +474,73 @@ class WhyEngine {
             temperatureC REAL NOT NULL
           )
         ''');
-        await db.execute('CREATE INDEX idx_${_kTable}_ts ON $_kTable(timestampMs)');
-      },
-    );
+          await db.execute(
+              'CREATE INDEX IF NOT EXISTS $_kIdxTs ON $_kTable(timestampMs)');
+        },
+        onUpgrade: (Database db, int oldVersion, int newVersion) async {
+          // AB55: v1 databases predate the timestamp index — backfill it.
+          if (oldVersion < 2) {
+            await db.execute(
+                'CREATE INDEX IF NOT EXISTS $_kIdxTs ON $_kTable(timestampMs)');
+          }
+        },
+      );
+      // AB55: belt-and-braces for any DB that missed both callbacks.
+      try {
+        await db.execute(
+            'CREATE INDEX IF NOT EXISTS $_kIdxTs ON $_kTable(timestampMs)');
+      } catch (e, st) {
+        AppLogger.debug(_kTag, 'ensure timestamp index skipped: $e');
+      }
+      return db;
+    } on DatabaseException catch (e, st) {
+      // AB42: SQLite corruption recovery — a corrupt page (failed OTA, killed
+      // write) must not brick diagnostics forever. Delete + rebuild once.
+      if (!retriedCorruption && _looksCorrupt(e)) {
+        AppLogger.error(_kTag, 'why_snapshots.db corrupt — rebuilding', e);
+        try {
+          await deleteDatabase(path);
+        } catch (delErr, st) {
+          AppLogger.warn(_kTag, 'corrupt db delete failed: $delErr');
+        }
+        // Reset the completer so the retry opens fresh.
+        _db = null;
+        _dbCompleter = null;
+        return _initDb(retriedCorruption: true);
+      }
+      rethrow;
+    }
+  }
+
+  /// AB42: matches sqflite corruption signatures. Note "database is locked"
+  /// is contention, NOT corruption — never rebuild on that.
+  static bool _looksCorrupt(DatabaseException e) {
+    final msg = e.toString().toLowerCase();
+    return msg.contains('corrupt') ||
+        msg.contains('malformed') ||
+        msg.contains('not a database');
   }
 
   /// Initialize DB, prune if needed, and start periodic collection.
+  /// AB31: concurrent init() calls share one future (lock) — no double
+  /// polling timers or double DB opens.
   Future<void> init() async {
     if (_initialized || _disposed) return;
+    final pending = _initFuture;
+    if (pending != null) {
+      await pending;
+      return;
+    }
+    final fut = _initInner();
+    _initFuture = fut;
+    try {
+      await fut;
+    } finally {
+      _initFuture = null;
+    }
+  }
+
+  Future<void> _initInner() async {
     try {
       await _database;
       _initialized = true;
@@ -569,9 +654,37 @@ class WhyEngine {
   // ── Safe collectors (permission graceful) ──────────────────────────────────
 
   Future<BatteryInfo> _safeBattery() async {
+    // AB53: on iOS, UIDevice.batteryMonitoringEnabled must be ON or every
+    // read returns -1/unknown. battery_plus enables monitoring for us; if it
+    // still yields nothing we log explicitly instead of silently storing 0%.
+    if (Platform.isIOS) {
+      try {
+        final plus = Battery();
+        final level = await plus.batteryLevel
+            .timeout(const Duration(seconds: 3));
+        BatteryState state = BatteryState.unknown;
+        try {
+          state = await plus.onBatteryStateChanged.first
+              .timeout(const Duration(seconds: 2));
+        } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+        if (level < 0) {
+          AppLogger.warn(_kTag,
+              'iOS battery monitoring disabled (UIDevice.batteryMonitoringEnabled=NO) — level unknown');
+          return const BatteryInfo(level: -1, isCharging: false);
+        }
+        return BatteryInfo(
+          level: level.clamp(0, 100),
+          isCharging: state == BatteryState.charging ||
+              state == BatteryState.full,
+        );
+      } catch (e, st) {
+        AppLogger.warn(_kTag, 'iOS battery read failed: $e');
+      }
+    }
     try {
-      return await AndroidBridge.instance.getBatteryInfo();
-    } catch (e) {
+      return await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getBatteryInfo();
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'battery unavailable: $e');
       return const BatteryInfo(level: -1, isCharging: false);
     }
@@ -579,7 +692,8 @@ class WhyEngine {
 
   Future<double> _safeCpu() async {
     try {
-      final info = await AndroidBridge.instance.getRamInfo();
+      final info = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getRamInfo();
       final v = info['usedPercent'];
       if (v is num) return v.toDouble();
       final avail = info['availableMb'];
@@ -592,7 +706,7 @@ class WhyEngine {
         return (used / total * 100).clamp(0.0, 100.0);
       }
       return 0.0;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'cpu/ram unavailable: $e');
       return 0.0;
     }
@@ -600,14 +714,15 @@ class WhyEngine {
 
   Future<Map<String, dynamic>> _safeNetwork() async {
     try {
-      final c = await AndroidBridge.instance.getConnectivityInfo();
+      final c = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getConnectivityInfo();
       // Bridge returns isConnected/type in different shapes across builds
       // Normalize to {connected: bool, type: String}
       return <String, dynamic>{
         'connected': c.isConnected,
         'type': c.type,
       };
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'network unavailable: $e');
       return <String, dynamic>{'connected': false, 'type': 'unknown'};
     }
@@ -615,13 +730,14 @@ class WhyEngine {
 
   Future<int> _safeScreenTime() async {
     try {
-      final data = await AndroidBridge.instance.getUsageStats();
+      final data = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getUsageStats();
       if (!data.hasPermission) {
         AppLogger.debug(_kTag, 'usage stats permission not granted');
         return 0;
       }
       return data.todayMs;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'screen time unavailable: $e');
       return 0;
     }
@@ -629,9 +745,10 @@ class WhyEngine {
 
   Future<int> _safeBgProcesses() async {
     try {
-      final apps = await AndroidBridge.instance.getRecentApps(limit: 20);
+      final apps = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getRecentApps(limit: 20);
       return apps.length;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'bg processes unavailable: $e');
       return 0;
     }
@@ -639,8 +756,9 @@ class WhyEngine {
 
   Future<bool> _safeBluetooth() async {
     try {
-      return await AndroidBridge.instance.isBluetoothEnabled();
-    } catch (e) {
+      return await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.isBluetoothEnabled();
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'bluetooth check failed: $e');
       return false;
     }
@@ -651,7 +769,7 @@ class WhyEngine {
       const ch = MethodChannel('com.o2launcher/bridge');
       final r = await ch.invokeMethod<bool>('isGpsEnabled');
       if (r != null) return r;
-    } catch (_) {
+    } catch (_, st) {
       // Method not implemented on older Bridge.kt — not an error.
     }
     // Fallback: treat gpsEnabled as false when permission or method missing.
@@ -672,7 +790,7 @@ class WhyEngine {
         final v = double.tryParse(r) ?? 0.0;
         return v > 100 ? v / 10.0 : v;
       }
-    } catch (_) {
+    } catch (_, st) {
       // Not implemented — graceful.
     }
     return 0.0;
@@ -735,7 +853,7 @@ class WhyEngine {
       final db = await _database;
       final r = await db.rawQuery('SELECT COUNT(*) as c FROM $_kTable');
       return (r.first['c'] as num?)?.toInt() ?? 0;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'count failed: $e');
       return 0;
     }
@@ -817,7 +935,7 @@ class WhyEngine {
       if (now - last < _kPruneKeep.inMilliseconds) return;
       await pruneOldSnapshots();
       await prefs.setInt(_kLastPruneKey, now);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'maybePrune check failed: $e');
       // Fallback: still try prune once if check fails.
       try {
@@ -869,7 +987,16 @@ class WhyEngine {
   }
 
   /// Called when liteMode toggles — pause/resume polling without restart.
-  Future<void> onLiteModeChanged() async {
+  /// Prefer [notifyLiteModeChanged] (pushes the value); the legacy no-arg
+  /// call re-reads prefs once (not per tick) when [refreshCache] is true.
+  Future<void> onLiteModeChanged({bool refreshCache = true}) async {
+    if (refreshCache) {
+      try {
+        _liteModeCache =
+            // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getBool(_kLiteModeKey) ?? _liteModeCache ?? false;
+      } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+    }
     if (_isLiteMode) {
       _pollTimer?.cancel();
       _pollTimer = null;
@@ -894,7 +1021,7 @@ class WhyEngine {
         _db = null;
         _dbCompleter = null;
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'dispose db close failed: $e');
     }
     AppLogger.debug(_kTag, 'disposed');

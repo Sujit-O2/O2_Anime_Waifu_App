@@ -99,4 +99,13 @@ class PrefsKeys {
   static const String stepsGoal = 'health_steps_goal_v1';
   static const String hydrationGoalMl = 'health_hydration_goal_v1';
   static const String calorieGoalKcal = 'health_calorie_goal_v1';
+
+  // Wake word audio pipeline (AE3)
+  /// VAD sensitivity multiplier for the on-device wake-word gate.
+  static const String wakeVadSensitivity = 'wake_vad_sensitivity_v1';
+
+  /// Whether the VAD silence gate is enabled (AE2).
+  static const String wakeVadEnabled = 'wake_vad_enabled_v1';
+  static const String outfitV1 = 'flutter.outfit_v1';
+  static const String appThemeIndex = 'app_theme_index';
 }

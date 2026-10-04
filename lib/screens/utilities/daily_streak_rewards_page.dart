@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class DailyStreakRewardsPage extends StatefulWidget {
@@ -81,7 +82,7 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
       return;
     }
 
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     setState(() {
       _currentStreak++;
       _totalCheckins++;

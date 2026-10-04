@@ -239,6 +239,9 @@ import 'package:anime_waifu/screens/admin/ab_testing_page.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:anime_waifu/services/security/dev_mode_guard.dart';
+
+/// AO33: placeholder served for dev-only routes in release builds.
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// AppRouter
@@ -247,6 +250,8 @@ import 'package:provider/provider.dart';
 /// MaterialPageRoute constructors scattered through the drawer and screens
 /// with clean Navigator.pushNamed() calls.
 /// ─────────────────────────────────────────────────────────────────────────────
+// TODO: Migrate to go_router
+// TODO: Organize into sub-sections with barrel files
 class AppRouter {
   AppRouter._();
 
@@ -657,7 +662,10 @@ class AppRouter {
         thoughtCapture: (_) => const ThoughtCapturePage(),
         timeMachine: (_) => const TimeMachinePage(),
         voiceEmotionDetector: (_) => const VoiceEmotionDetectorPage(),
-        waifuDevMode: (_) => const WaifuDevModePage(),
+        // AO33: dev mode stripped in release — kReleaseMode guard.
+        waifuDevMode: (_) => DevModeGuard.isDevEnabled
+            ? const WaifuDevModePage()
+            : const _DevDisabledPage(),
         waifuXpLevel: (_) => const WaifuXpLevelPage(),
         workflowEngine: (_) => const WorkflowEnginePage(),
         gacha: (_) => const GachaPage(),
@@ -741,64 +749,107 @@ class AppRouter {
         AppRouter.abTesting: (_) => const ABTestingPage(),
       };
 
-  /// Premium page transition that makes navigation feel smooth and modern.
-  /// Uses a slide + fade combo with a spring curve for buttery page switches.
+  /// N9: routes whose screen cannot be built from the route name alone.
+  ///
+  /// These screens take required constructor arguments and are therefore
+  /// pushed with an explicit `MaterialPageRoute` (or a static factory) instead
+  /// of `Navigator.pushNamed`. They are the inventory a future declarative
+  /// router has to cover with typed parameters — see
+  /// `docs/go_router_migration_plan.md`.
+  ///
+  /// Named routes currently registered in [routes]: **none**. Every builder in
+  /// [routes] ignores `RouteSettings.arguments`, so [routeSpecs] reports
+  /// `requiresArgs: false` for all of them today.
+  static const List<ArgTakingScreen> argTakingScreens = <ArgTakingScreen>[
+    ArgTakingScreen(
+      routeName: null,
+      screen: 'AnimatedSplashScreen',
+      file: 'lib/screens/utilities/animated_splash_screen.dart',
+      args: 'takes an explicit `nextScreen`; entered from `main()`',
+    ),
+    ArgTakingScreen(
+      routeName: null,
+      screen: 'HubPage',
+      file: 'lib/screens/utilities/hub_page.dart',
+      args: 'takes the section list it should render',
+    ),
+    ArgTakingScreen(
+      routeName: null,
+      screen: 'MorningGreetingCard',
+      file: 'lib/screens/rituals/morning_greeting_card.dart',
+      args: '`onDismiss` is passed positionally by the route map',
+    ),
+  ];
+
+  /// N9: machine-readable metadata for every named route.
+  ///
+  /// Built from [routes] so it can never drift from the actual registry, with
+  /// [requiresArgs] filled in from [argTakingScreens]. Purely additive: [routes]
+  /// and [onGenerateRoute] keep their current shape until the migration
+  /// described in `docs/go_router_migration_plan.md` actually happens.
+  static Map<String, AppRouteSpec> get routeSpecs => <String, AppRouteSpec>{
+        for (final MapEntry<String, WidgetBuilder> entry in routes.entries)
+          entry.key: AppRouteSpec(
+            name: entry.key,
+            builder: entry.value,
+            requiresArgs: requiresRouteArgs(entry.key),
+          ),
+      };
+
+  /// Whether [routeName] needs `RouteSettings.arguments` to build its screen.
+  static bool requiresRouteArgs(String routeName) =>
+      argTakingScreens.any((ArgTakingScreen s) => s.routeName == routeName);
+
+  /// N9: legacy route name → canonical replacement.
+  ///
+  /// Empty on purpose: no route has been renamed yet. During the migration this
+  /// is the single source of truth for keeping deep links (notification
+  /// payloads send a route *name*, see `FcmService`) working after a route is
+  /// renamed to a path-style URL.
+  static const Map<String, String> legacyRouteRedirects = <String, String>{};
+
+  /// Resolves [routeName] through [legacyRouteRedirects]. Renamed routes can be
+  /// kept reachable from old notification payloads and bookmarks.
+  static String resolveRouteName(String? routeName) {
+    if (routeName == null) return '';
+    return legacyRouteRedirects[routeName] ?? routeName;
+  }
+
+  /// Page transition for named routes.
+  ///
+  /// N8: the animation now comes from the app's `PageTransitionsTheme`
+  /// (see `AppThemes._build`) instead of a bespoke slide + fade + scale
+  /// composition, so every platform gets its Material 3 transition — including
+  /// the Android predictive-back gesture — from a single place.
+  ///
+  /// The public shape is unchanged on purpose: notification taps
+  /// (`FcmService`) call this with a bare `RouteSettings(name: route)`, so it
+  /// must keep returning a pushable `Route<dynamic>` for any known name and
+  /// falling back to [onUnknownRoute] for unknown ones.
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
-    final builder = routes[settings.name];
+    // N9: `legacyRouteRedirects` is empty today, so this is an identity lookup —
+    // it exists so a renamed route can keep resolving old notification payloads.
+    final builder = routes[resolveRouteName(settings.name)];
     if (builder == null) {
       return onUnknownRoute(settings);
     }
 
-    return PageRouteBuilder<dynamic>(
+    late final PageRouteBuilder<dynamic> route;
+    route = PageRouteBuilder<dynamic>(
       settings: settings,
       transitionDuration: const Duration(milliseconds: 350),
       reverseTransitionDuration: const Duration(milliseconds: 280),
       pageBuilder: (context, _, _) => builder(context),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        // Primary: slide up + fade in
-        final curvedAnimation = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        );
-        final slideAnimation = Tween<Offset>(
-          begin: const Offset(0.0, 0.04),
-          end: Offset.zero,
-        ).animate(curvedAnimation);
-        final fadeAnimation = Tween<double>(
-          begin: 0.0,
-          end: 1.0,
-        ).animate(curvedAnimation);
-
-        // Secondary: subtle scale-down when this page is being replaced
-        final secondaryCurve = CurvedAnimation(
-          parent: secondaryAnimation,
-          curve: Curves.easeInOut,
-        );
-        final scaleAnimation = Tween<double>(
-          begin: 1.0,
-          end: 0.96,
-        ).animate(secondaryCurve);
-        final secondaryFade = Tween<double>(
-          begin: 1.0,
-          end: 0.6,
-        ).animate(secondaryCurve);
-
-        return FadeTransition(
-          opacity: secondaryFade,
-          child: ScaleTransition(
-            scale: scaleAnimation,
-            child: SlideTransition(
-              position: slideAnimation,
-              child: FadeTransition(
-                opacity: fadeAnimation,
-                child: child,
-              ),
-            ),
-          ),
-        );
-      },
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          Theme.of(context).pageTransitionsTheme.buildTransitions<dynamic>(
+        route,
+        context,
+        animation,
+        secondaryAnimation,
+        child,
+      ),
     );
+    return route;
   }
 
   static Route<dynamic> onUnknownRoute(RouteSettings settings) {
@@ -818,4 +869,69 @@ class AppRouter {
       ),
     );
   }
+}
+
+/// Metadata for one entry of the named-route registry (N9).
+///
+/// Deliberately additive and decoupled from any particular router package: the
+/// declarative-router migration described in `docs/go_router_migration_plan.md`
+/// consumes these specs, while the app keeps running on Navigator 1.0.
+@immutable
+class AppRouteSpec {
+  const AppRouteSpec({
+    required this.name,
+    required this.builder,
+    this.requiresArgs = false,
+  });
+
+  /// Route name as registered in [AppRouter.routes] (a `'/kebab-case'` string).
+  final String name;
+
+  /// The widget builder currently used for [name].
+  final WidgetBuilder builder;
+
+  /// True when the target screen needs data passed alongside the route name.
+  /// All current entries are `false` — see [AppRouter.argTakingScreens] for the
+  /// screens that are pushed directly because they take arguments.
+  final bool requiresArgs;
+
+  @override
+  String toString() => 'AppRouteSpec($name, requiresArgs: $requiresArgs)';
+}
+
+/// A screen that cannot be reached through a bare `Navigator.pushNamed` because
+/// it takes required constructor arguments (N9 inventory).
+@immutable
+class ArgTakingScreen {
+  const ArgTakingScreen({
+    required this.routeName,
+    required this.screen,
+    required this.file,
+    required this.args,
+  });
+
+  /// The registered route name when one exists, otherwise `null` for screens
+  /// that are not part of [AppRouter.routes] at all.
+  final String? routeName;
+
+  /// Class name of the screen.
+  final String screen;
+
+  /// Source file, so the inventory can be audited without guessing.
+  final String file;
+
+  /// What the screen needs in order to be built.
+  final String args;
+
+  @override
+  String toString() => 'ArgTakingScreen(${routeName ?? screen})';
+}
+
+/// AO33: release placeholder for stripped dev routes.
+class _DevDisabledPage extends StatelessWidget {
+  const _DevDisabledPage();
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+        body: Center(child: Text('Not available in release builds')),
+      );
 }

@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/screens/chat/chat_home_page.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class CommandsPage extends StatefulWidget {
@@ -57,7 +58,7 @@ class _CommandsPageState extends State<CommandsPage> {
   }
 
   void _copyCommand(String example) {
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     Clipboard.setData(ClipboardData(text: example));
     showSuccessSnackbar(context, 'Copied command example.');
   }
@@ -157,6 +158,7 @@ class _CommandsPageState extends State<CommandsPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
+                                      // TODO(i18n): extract string
                                       'Command Reference',
                                       style: GoogleFonts.outfit(
                                         color: Colors.white,
@@ -165,6 +167,7 @@ class _CommandsPageState extends State<CommandsPage> {
                                       ),
                                     ),
                                     Text(
+                                      // TODO(i18n): extract string
                                       'Search everything your assistant can trigger.',
                                       style: GoogleFonts.outfit(
                                         color: Colors.white.withValues(alpha: 0.54),
@@ -405,6 +408,7 @@ class _CommandsPageState extends State<CommandsPage> {
                                                                 const SizedBox(
                                                                     height: 10),
                                                                 Text(
+                                                                  // TODO(i18n): extract string
                                                                   'Tap to copy',
                                                                   style:
                                                                       GoogleFonts

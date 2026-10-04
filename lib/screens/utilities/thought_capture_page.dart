@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class ThoughtCapturePage extends StatefulWidget {
   const ThoughtCapturePage({super.key});
@@ -184,7 +185,7 @@ class _ThoughtCapturePageState extends State<ThoughtCapturePage>
                     child: ElevatedButton(
                         onPressed: () {
                           if (contentController.text.isEmpty) return;
-                          HapticFeedback.mediumImpact();
+                          HapticGate.run(HapticFeedback.mediumImpact);
                           final thought = CapturedThought(
                               id: DateTime.now()
                                   .millisecondsSinceEpoch
@@ -342,7 +343,7 @@ class _ThoughtCapturePageState extends State<ThoughtCapturePage>
                 onDismissed: () => _deleteThought(thought),
                 child: GlassCard(
                   onTap: () {
-                    HapticFeedback.lightImpact();
+                    HapticGate.run(HapticFeedback.lightImpact);
                     showModalBottomSheet(
                         context: context,
                         backgroundColor: Colors.transparent,

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -82,7 +83,7 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
           return;
         }
       }
-    } catch (_) {
+    } catch (_, st) {
       // Network/API failure — keep last good data, just stop the spinner.
     }
     if (mounted) setState(() => _isLoading = false);

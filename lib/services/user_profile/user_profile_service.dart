@@ -1,5 +1,6 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -17,6 +18,9 @@ class UserProfileService {
   String _email = '';
   String _bio = '';
   String _avatarUrl = '';
+
+  Timer? _syncTimer;
+  bool _isDirty = false;
 
   // Getters
   String get name => _name;
@@ -47,7 +51,8 @@ class UserProfileService {
     await _loadLocal();
 
     try {
-      final user = FirebaseAuth.instance.currentUser;
+      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
       if (user == null) return;
 
       // Try Firestore — if it has data, overwrite local and re-cache
@@ -75,18 +80,28 @@ class UserProfileService {
           }
           await _saveLocal();
         }
-      } catch (e) {
+      } catch (e, st) {
         AppLogger.debug('Auto', 'UserProfileService.load Firestore error: $e');
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Auto', 'UserProfileService.load error: $e');
     }
   }
 
-  /// Save profile to Firestore and locally.
+  /// Save profile to Firestore (Batched/Debounced) and locally.
   Future<void> save() async {
+    await _saveLocal(); // Always save locally immediately
+    _isDirty = true;
+    
+    _syncTimer?.cancel();
+    _syncTimer = Timer(const Duration(seconds: 5), () => _syncToFirestore());
+  }
+
+  Future<void> _syncToFirestore() async {
+    if (!_isDirty) return;
     try {
-      final user = FirebaseAuth.instance.currentUser;
+      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
       if (user != null) {
         await FirebaseFirestore.instance
             .collection('users')
@@ -104,10 +119,9 @@ class UserProfileService {
           'updatedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
       }
-      await _saveLocal();
-    } catch (e) {
+      _isDirty = false;
+    } catch (e, st) {
       AppLogger.debug('Auto', 'UserProfileService.save error: $e');
-      await _saveLocal();
     }
   }
 
@@ -166,7 +180,8 @@ class UserProfileService {
     }
     // Check Firestore with a SHORT timeout — if it hangs, assume existing user
     try {
-      final user = FirebaseAuth.instance.currentUser;
+      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
       if (user != null) {
         var docExists = false;
         Map<String, dynamic>? docData;
@@ -178,7 +193,7 @@ class UserProfileService {
               .timeout(const Duration(seconds: 5));
           docExists = doc.exists;
           docData = doc.data();
-        } catch (_) {
+        } catch (_, st) {
           // Timeout or permission error — assume existing user
           await markSetupComplete();
           return true;
@@ -201,7 +216,7 @@ class UserProfileService {
           return true;
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Auto', 'UserProfileService.isSetupComplete error: $e');
       await markSetupComplete();
       return true;

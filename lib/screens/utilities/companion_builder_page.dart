@@ -49,7 +49,7 @@ class _CompanionBuilderPageState extends State<CompanionBuilderPage> {
         final ext = _avatarImage!.path.split('.').last;
         final newFile = await _avatarImage!.copy('$path/$id.$ext');
         finalAvatarPath = newFile.path;
-      } catch (e) {
+      } catch (e, st) {
         AppLogger.debug('Auto', 'Image save error: $e');
       }
     }

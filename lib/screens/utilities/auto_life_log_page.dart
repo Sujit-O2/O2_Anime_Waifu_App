@@ -9,6 +9,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Auto Life Log v2 — Automatic activity tracking with animated cards,
 /// timeline visualization, stats overview, and Zero Two context.
@@ -27,7 +28,8 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('auto_life_log'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('auto_life_log'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 600))
       ..forward();
@@ -218,7 +220,7 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
         const SizedBox(width: 8),
         GestureDetector(
           onTap: () {
-            HapticFeedback.lightImpact();
+            HapticGate.run(HapticFeedback.lightImpact);
             if (!mounted) return;
             setState(() {
               _autoTrack = !_autoTrack;

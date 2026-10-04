@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/screens/launcher/widgets/app_list_view.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// App Drawer — displays all installed applications in a searchable grid.
 /// Uses flutter_device_apps package directly for reliable app listing.
@@ -63,7 +65,8 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
           _error = null;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('AppDrawerPage._loadApps', error: e, stackTrace: st);
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -128,6 +131,7 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
+                      // TODO(i18n):
                       'All Apps',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -141,7 +145,8 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.18)),
                     ),
-                    child: Text('${_allApps.length}', style: GoogleFonts.orbitron(color: LauncherColors.secondary.withValues(alpha: 0.9), fontSize: 11, fontWeight: FontWeight.w700)),
+                    child: Text(// TODO(i18n):
+'${_allApps.length}', style: GoogleFonts.orbitron(color: LauncherColors.secondary.withValues(alpha: 0.9), fontSize: 11, fontWeight: FontWeight.w700)),
                   ),
                 ],
               ),
@@ -179,7 +184,9 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
                         fontSize: 14,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Search apps...',
+                        // TODO(i18n):
+                        hintText: // TODO(i18n):
+'Search apps...',
                         hintStyle: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.3),
                           fontSize: 14,
@@ -225,7 +232,7 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
   }
 
   void _launchApp(AppInfo app) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     final pkg = app.packageName;
     if (pkg != null) FlutterDeviceApps.openApp(pkg);
   }

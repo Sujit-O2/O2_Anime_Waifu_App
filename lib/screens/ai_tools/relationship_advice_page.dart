@@ -14,6 +14,8 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 
 class RelationshipAdvicePage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const RelationshipAdvicePage({super.key});
 
   @override
@@ -21,6 +23,8 @@ class RelationshipAdvicePage extends StatefulWidget {
 }
 
 class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with SingleTickerProviderStateMixin {
+  // TODO: Ensure TextEditingController is disposed
+
   static const String _historyKey = 'relationship_advice_history_v2';
 
   final TextEditingController _ctrl = TextEditingController();
@@ -56,7 +60,8 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('relationship_advice'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('relationship_advice'));
     _animCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..forward();
     _loadHistory();
   }
@@ -85,7 +90,8 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
       if (mounted) {
         setState(() {});
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[RelationshipAdvice] _loadHistory failed: $e');
     }
   }
@@ -125,8 +131,9 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
         );
       });
       await _saveHistory();
-      AffectionService.instance.addPoints(2);
-    } catch (_) {
+AffectionService.instance.addPoints(2);
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (mounted) {
         setState(
           () => _result = 'Hearts can be complicated. Try again, darling.',
@@ -175,8 +182,8 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
-                        'RELATIONSHIP ADVICE',
+                      // TODO(i18n): RELATIONSHIP ADVICE
+      Text('RELATIONSHIP ADVICE',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -184,8 +191,8 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                           letterSpacing: 0.8,
                         ),
                       ),
-                      Text(
-                        'Ask for warm, practical guidance',
+                      // TODO(i18n): Ask for warm, practical guidance
+      Text('Ask for warm, practical guidance',
                         style: GoogleFonts.outfit(
                           color: V2Theme.primaryColor,
                           fontSize: 11,
@@ -201,7 +208,8 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                       Icons.delete_outline_rounded,
                       size: 16,
                     ),
-                    label: const Text('Clear'),
+                    label: const // TODO(i18n): Clear
+      Text('Clear'),
                     style: TextButton.styleFrom(
                       foregroundColor: Colors.white.withValues(alpha: 0.54),
                     ),
@@ -220,8 +228,8 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(
-                            'Heart check-in',
+                          // TODO(i18n): Heart check-in
+      Text('Heart check-in',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
@@ -240,8 +248,8 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Text(
-                            'Pick a topic for a quick prompt or describe your exact situation for more personal advice.',
+                          // TODO(i18n): Pick a topic for a quick prompt or describe your exact situation for more personal advice.
+      Text('Pick a topic for a quick prompt or describe your exact situation for more personal advice.',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 12,
@@ -264,16 +272,16 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                             size: 28,
                           ),
                           const SizedBox(height: 6),
-                          Text(
-                            '${_history.length}',
+                          // TODO(i18n): ${_history.length}
+      Text('${_history.length}',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          Text(
-                            'Logs',
+                          // TODO(i18n): Logs
+      Text('Logs',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.54),
                               fontSize: 11,
@@ -334,8 +342,8 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
               ],
             ),
             const SizedBox(height: 12),
-            Text(
-              'QUICK TOPICS',
+            // TODO(i18n): QUICK TOPICS
+      Text('QUICK TOPICS',
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.60),
                 fontSize: 11,
@@ -433,8 +441,8 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                             color: Colors.white,
                           ),
                         )
-                      : Text(
-                          'Ask Zero Two',
+                      : // TODO(i18n): Ask Zero Two
+      Text('Ask Zero Two',
                           style: GoogleFonts.outfit(
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
@@ -469,8 +477,8 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                 ),
               )
             else ...<Widget>[
-              Text(
-                'RECENT SESSIONS',
+              // TODO(i18n): RECENT SESSIONS
+      Text('RECENT SESSIONS',
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.38),
                   fontSize: 11,

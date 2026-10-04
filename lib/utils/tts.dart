@@ -12,9 +12,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:anime_waifu/services/audio_voice/tts_audio_cache.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
-class TtsService {
+class TtsService with WidgetsBindingObserver {
   // Pre-compiled RegExp to strip markdown asterisk emphasis on every speak() call (C10/G7).
   static final _reMarkdownAsterisks = RegExp(r'\*.*?\*');
 
@@ -23,8 +25,9 @@ class TtsService {
   StreamSubscription<dynamic>? _playerCompleteSub;
   double _speedMultiplier = 1.0;
 
-  /// Set playback speed multiplier (0.5 - 2.0)
-  set speed(double v) => _speedMultiplier = v.clamp(0.5, 2.0).toDouble();
+  /// Set playback speed multiplier (0.5 - 3.0). Raised beyond 2.0 for
+  /// screen-reader users who want faster narration (G4).
+  set speed(double v) => _speedMultiplier = v.clamp(0.5, 3.0).toDouble();
 
   VoidCallback? onStart;
   VoidCallback? onComplete;
@@ -40,7 +43,16 @@ class TtsService {
   bool _fallbackVoiceConfigured = false;
   String _fallbackVoiceSignature = '';
 
-  static const Duration _ttsRequestTimeout = Duration(seconds: 25);
+  static const Duration _ttsRequestTimeout = Duration(seconds: 10);
+  static const Duration _groqFallbackThreshold = Duration(seconds: 5);
+
+  /// L16 — resolved lazily on first speak (needs path_provider) and reused for
+  /// the session. `null` means "no cache available" — every code path then
+  /// behaves exactly as it did before the cache existed.
+  Future<TtsAudioCache?>? _cacheFuture;
+
+  Future<TtsAudioCache?> _audioCache() =>
+      _cacheFuture ??= TtsAudioCache.openDefault();
 
   String get _effectiveApiKey {
     if (_apiKeyOverride.trim().isNotEmpty) return _apiKeyOverride.trim();
@@ -101,6 +113,10 @@ class TtsService {
       _notifyComplete(_playerSessionId);
     });
 
+    // G2: stop playback when the app backgrounds to prevent audio leaks.
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addObserver(this);
+
     _flutterTts.awaitSpeakCompletion(true);
     _flutterTts.setCompletionHandler(() {
       _notifyComplete(_fallbackSessionId);
@@ -108,6 +124,40 @@ class TtsService {
     _flutterTts.setErrorHandler((_) {
       _notifyComplete(_fallbackSessionId);
     });
+
+    // G5: request audio focus that ducks competing media (e.g. Spotify)
+    // rather than talking over it.
+    unawaited(() async {
+      try {
+        await _player.setAudioContext(
+          AudioContext(
+            android: const AudioContextAndroid(
+              usageType: AndroidUsageType.media,
+              contentType: AndroidContentType.speech,
+              audioFocus: AndroidAudioFocus.gainTransientMayDuck,
+            ),
+            iOS: AudioContextIOS(
+              category: AVAudioSessionCategory.playback,
+              options: const <AVAudioSessionOptions>{
+                AVAudioSessionOptions.mixWithOthers,
+                AVAudioSessionOptions.duckOthers,
+              },
+            ),
+          ),
+        );
+      } catch (e, st) {
+        AppLogger.error('TTS', 'Failed to set audio context', e, st);
+      }
+    }());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached ||
+        state == AppLifecycleState.inactive) {
+      unawaited(stop());
+    }
   }
 
   void _notifyComplete(int sessionId) {
@@ -222,7 +272,34 @@ class TtsService {
     onStart?.call();
 
     try {
-      final audioBytes = await _fetchAudioFromApi(cleanText);
+      // L16: a repeat of a line we have already synthesised is a file read, not
+      // a round trip to Groq. The key includes voice + model so switching voice
+      // never plays the wrong timbre.
+      final cache = await _audioCache();
+      final cacheKey = cache == null
+          ? null
+          : TtsAudioCache.keyFor(
+            text: cleanText,
+            voice: _effectiveVoice,
+            model: _effectiveModel,
+          );
+      if (cache != null && cacheKey != null) {
+        final hit = await cache.read(cacheKey);
+        if (hit != null) {
+          AppLogger.debug('TTS', 'TTS cache hit for ${hit.path}');
+          await _playCachedWav(hit, cleanText, sessionId);
+          return;
+        }
+      }
+
+      // G6: prefer local TTS if Groq is slow — do not make the user wait.
+      final audioBytes = await _fetchAudioFromApi(cleanText).timeout(
+        _groqFallbackThreshold,
+        onTimeout: () {
+          AppLogger.warn('TTS', 'Groq TTS exceeded ${_groqFallbackThreshold.inSeconds}s, falling back to device TTS');
+          return null;
+        },
+      );
 
       if (audioBytes == null || audioBytes.isEmpty) {
         AppLogger.warn('TTS', 'No audio from Groq TTS, falling back to device TTS');
@@ -232,6 +309,15 @@ class TtsService {
 
       AppLogger.debug('TTS', 'Got ${audioBytes.length} bytes from Groq API');
 
+      // L16: persist the freshly synthesised WAV so the next identical line is
+      // served from disk. If the write fails we simply keep the temp file.
+      File? staged;
+      if (cache != null && cacheKey != null) {
+        staged = await cache.store(cacheKey, audioBytes);
+      }
+      // G1: stage the WAV on disk and play via DeviceFileSource so we do not
+      // hold the entire decoded payload in memory as BytesSource.
+      staged ??= await _writeTempWav(audioBytes);
       _playerSessionId = sessionId;
       _fallbackSessionId = 0;
       await _player.stop();
@@ -242,13 +328,54 @@ class TtsService {
       if (_speedMultiplier != 1.0) {
         await _player.setPlaybackRate(_speedMultiplier);
       }
-      await _player.play(BytesSource(audioBytes));
+      await _player.play(DeviceFileSource(staged.path));
+      if (cache == null || cacheKey == null) {
+        // Best-effort cleanup of stale temp WAV files (cached files are pruned
+        // by the cache's own LRU instead).
+        unawaited(_sweepTempWavs());
+      }
     } on PlatformException catch (e, st) {
       AppLogger.error('TTS', 'speak PlatformException', e, st);
       await _speakWithFallbackTts(cleanText, sessionId);
     } catch (e, st) {
       AppLogger.error('TTS', 'speak error', e, st);
       await _speakWithFallbackTts(cleanText, sessionId);
+    }
+  }
+
+  /// L16 — play a WAV served straight from the on-disk TTS cache.
+  ///
+  /// A cached entry that the player rejects (truncated file, decoder change) is
+  /// deleted so the next attempt re-synthesises, and the current attempt degrades
+  /// to the device-TTS path with [text] — never an unhandled exception in the
+  /// chat page.
+  Future<void> _playCachedWav(File file, String text, int sessionId) async {
+    try {
+      _playerSessionId = sessionId;
+      _fallbackSessionId = 0;
+      await _player.stop();
+      await Future.delayed(const Duration(milliseconds: 60));
+      if (_speedMultiplier != 1.0) {
+        await _player.setPlaybackRate(_speedMultiplier);
+      }
+      await _player.play(DeviceFileSource(file.path));
+    } on PlatformException catch (e, st) {
+      AppLogger.error('TTS', 'Cached playback PlatformException', e, st);
+      await _dropCachedWav(file);
+      await _speakWithFallbackTts(text, sessionId);
+    } catch (e, st) {
+      AppLogger.error('TTS', 'Cached playback error', e, st);
+      await _dropCachedWav(file);
+      await _speakWithFallbackTts(text, sessionId);
+    }
+  }
+
+  /// Best-effort eviction of an entry the player could not use.
+  Future<void> _dropCachedWav(File file) async {
+    try {
+      if (await file.exists()) await file.delete();
+    } catch (e, st) {
+      AppLogger.debug('TTS', 'Could not evict bad cache entry: $e', e, st);
     }
   }
 
@@ -374,7 +501,13 @@ class TtsService {
       final networkRequired = voice['network_required'] == true;
 
       var score = 0;
-      if (request == 'aisha') {
+      // G3: prefer voices matching the user's localized request instead of
+      // the hardcoded aisha/en-us default. Arabic voices win for Arabic
+      // requests; everything else falls back to en-*.
+      final _isArabicRequest = _arabicVoices.contains(request) ||
+          _effectiveVoice.toLowerCase() == 'aisha' ||
+          _effectiveVoice.toLowerCase().contains('arab');
+      if (_isArabicRequest) {
         if (locale.startsWith('ar-sa')) score += 60;
         if (locale.startsWith('ar-')) score += 25;
       } else {
@@ -410,11 +543,37 @@ class TtsService {
     return null;
   }
 
+  /// G1: write the WAV bytes to a temp file for DeviceFileSource playback.
+  Future<File> _writeTempWav(Uint8List bytes) async {
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/tts_${DateTime.now().millisecondsSinceEpoch}.wav');
+    await file.writeAsBytes(bytes, flush: true);
+    return file;
+  }
+
+  /// Remove temp WAVs older than 10 minutes so we do not leak files.
+  Future<void> _sweepTempWavs() async {
+    try {
+      final dir = await getTemporaryDirectory();
+      final cutoff = DateTime.now().subtract(const Duration(minutes: 10));
+      for (final entity in dir.listSync()) {
+        if (entity is File &&
+            entity.path.endsWith('.wav') &&
+            entity.path.split('/').last.startsWith('tts_') &&
+            entity.statSync().modified.isBefore(cutoff)) {
+          await entity.delete();
+        }
+      }
+    } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+  }
+
   /// Dispose of all resources — call when TTS is no longer needed
   Future<void> dispose() async {
     _completionGuard?.cancel();
     _completionGuard = null;
     _activeSessionId = 0;
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.removeObserver(this);
     await _playerCompleteSub?.cancel();
     _playerCompleteSub = null;
     try {

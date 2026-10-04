@@ -33,7 +33,7 @@ class SelfReflectionService {
       try {
         _model = UserBehaviourModel.fromJson(
             jsonDecode(raw) as Map<String, dynamic>);
-      } catch (e) {
+      } catch (e, st) {
         AppLogger.debug('SelfReflection', 'loadModel failed: $e');
       }
     }

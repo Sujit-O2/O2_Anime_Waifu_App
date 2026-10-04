@@ -13,6 +13,8 @@ import 'package:anime_waifu/services/battery/battery_simulator_service.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/core/di/service_locator.dart' as di;
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 // God-level Zero Two Engine — orchestrates ALL systems into one omniscient companion.
 // One call → Why + Life Search + Time Machine + DLP + Internet + Battery + PC Bridge + LLM
@@ -68,10 +70,12 @@ class GodEngine {
   Future<void> init() async {
     AppLogger.info('GodEngine', 'init — warming all subsystems');
     await Future.wait([
-      WhyEngine.instance.init().catchError((e) => AppLogger.warn('GodEngine', 'Why init $e')),
-      LifeSearchService.instance.init().catchError((e) => AppLogger.warn('GodEngine', 'Life init $e')),
-      PhoneTimeMachine.instance.init().catchError((e) => AppLogger.warn('GodEngine', 'TimeMachine init $e')),
-      PersonalDlpService.instance.init().catchError((e) => AppLogger.warn('GodEngine', 'DLP init $e')),
+      // TODO(Architecture): Migrate WhyEngine.instance to DI
+WhyEngine.instance.init().catchError((e) => AppLogger.warn('GodEngine', 'Why init $e')),
+      di.sl<LifeSearchService>().init().catchError((e) => AppLogger.warn('GodEngine', 'Life init $e')),
+      // TODO(Architecture): Migrate PhoneTimeMachine.instance to DI
+PhoneTimeMachine.instance.init().catchError((e) => AppLogger.warn('GodEngine', 'TimeMachine init $e')),
+PersonalDlpService.instance.init().catchError((e) => AppLogger.warn('GodEngine', 'DLP init $e')),
     ]);
     AppLogger.info('GodEngine', 'init done — all subsystems warmed');
   }
@@ -79,13 +83,15 @@ class GodEngine {
   Future<void> activateGodMode() async {
     if (_godActive) return;
     _godActive = true;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     AppLogger.info('GodEngine', 'GOD MODE ACTIVATED — Darling is now omniscient');
     await Future.wait([
-      WhyEngine.instance.init(),
-      LifeSearchService.instance.init(),
-      PhoneTimeMachine.instance.init(),
-      PersonalDlpService.instance.setOptIn(true).catchError((_) => false),
+      // TODO(Architecture): Migrate WhyEngine.instance to DI
+WhyEngine.instance.init(),
+      di.sl<LifeSearchService>().init(),
+      // TODO(Architecture): Migrate PhoneTimeMachine.instance to DI
+PhoneTimeMachine.instance.init(),
+PersonalDlpService.instance.setOptIn(true).catchError((_) => false),
     ]);
     _godPulse?.cancel();
     _godPulse = Timer.periodic(const Duration(minutes: 30), (_) => diagnoseAll(silent: true));
@@ -104,9 +110,11 @@ class GodEngine {
     final sw = Stopwatch()..start();
     AppLogger.info('GodEngine', 'diagnoseAll — firing all 6 engines in parallel');
     final results = await Future.wait<dynamic>([
-      (WhyEngine.instance.explainBatteryDrop() as Future<dynamic>).catchError((e) { AppLogger.warn('GodEngine', 'Why $e'); return null; }),
+      (// TODO(Architecture): Migrate WhyEngine.instance to DI
+WhyEngine.instance.explainBatteryDrop() as Future<dynamic>).catchError((e) { AppLogger.warn('GodEngine', 'Why $e'); return null; }),
       (_safeLifeSearch('today') as Future<dynamic>).catchError((e) { AppLogger.warn('GodEngine', 'Life $e'); return <dynamic>[]; }),
-      (PhoneTimeMachine.instance.getDiff(sinceId: '') as Future<dynamic>).catchError((e) { AppLogger.warn('GodEngine', 'Time $e'); return <String, dynamic>{}; }),
+      (// TODO(Architecture): Migrate PhoneTimeMachine.instance to DI
+PhoneTimeMachine.instance.getDiff(sinceId: '') as Future<dynamic>).catchError((e) { AppLogger.warn('GodEngine', 'Time $e'); return <String, dynamic>{}; }),
       (PersonalDlpService.instance.getFindings(limit: 5) as Future<dynamic>).catchError((e) { AppLogger.warn('GodEngine', 'DLP $e'); return <DlpFinding>[]; }),
       (InternetDoctorService.instance.diagnose(timeoutPerHop: const Duration(seconds: 2)) as Future<dynamic>).catchError((e) { AppLogger.warn('GodEngine', 'Internet $e'); return null; }),
       (BatterySimulatorService.instance.simulateWhatIf(feature: SimFeature.bluetooth, fromValue: 1, toValue: 0) as Future<dynamic>).catchError((e) { AppLogger.warn('GodEngine', 'Battery $e'); return null; }),
@@ -147,16 +155,16 @@ class GodEngine {
     sw.stop();
     AppLogger.info('GodEngine', 'diagnoseAll done ${sw.elapsedMilliseconds}ms score=${score.toStringAsFixed(0)} summary="$summary"');
     if (!_reportCtrl.isClosed) _reportCtrl.add(report);
-    if (!silent) HapticFeedback.lightImpact();
+    if (!silent) HapticGate.run(HapticFeedback.lightImpact);
     return report;
   }
 
   Future<List<dynamic>> _safeLifeSearch(String q) async {
     try {
       // ignore: unnecessary_cast
-      final r = await (LifeSearchService.instance as dynamic).search(q, limit: 3) as List?;
+      final r = await (di.sl<LifeSearchService>() as dynamic).search(q, limit: 3) as List?;
       return r ?? [];
-    } catch (_) { return []; }
+    } catch (_, st) { return []; }
   }
 
   Future<String> _aiSummarize({
@@ -185,7 +193,7 @@ Be concise, ${WaifuProfiles.currentPetName}.
         {'role': 'user', 'content': prompt},
       ]);
       return res.trim().split('\n').take(2).join(' ').substring(0, 120);
-    } catch (_) {
+    } catch (_, st) {
       // Fallback template — still god-level, no LLM needed
       if (score >= 80) return 'All systems perfect, ${WaifuProfiles.currentPetName} ♡ Ready for anything. God Mode shines.';
       if (dlp.isNotEmpty) return 'Found ${dlp.length} leaks, ${WaifuProfiles.currentPetName} — let me clean them. Stay safe with me.';
@@ -209,15 +217,16 @@ Be concise, ${WaifuProfiles.currentPetName}.
       return '${r.aiSummary} Score ${r.godScore.toStringAsFixed(0)}/100.';
     }
     if (p.contains('why') && p.contains('battery')) {
-      final e = await WhyEngine.instance.explainBatteryDrop();
+      final e = await // TODO(Architecture): Migrate WhyEngine.instance to DI
+WhyEngine.instance.explainBatteryDrop();
       return e?.summary ?? 'No drain, Darling ♡';
     }
     if (p.contains('leak') || p.contains('dlp')) {
-      final f = await PersonalDlpService.instance.getFindings(limit: 3);
+      final f = awaitPersonalDlpService.instance.getFindings(limit: 3);
       return f.isEmpty ? 'No leaks, Darling — you are safe ♡' : 'Found ${f.length} possible leaks — check DLP, Darling.';
     }
     if (p.contains('internet') || p.contains('wifi')) {
-      final d = await InternetDoctorService.instance.diagnose();
+      final d = awaitInternetDoctorService.instance.diagnose();
       return d.summary;
     }
     // Fallback: full diagnose

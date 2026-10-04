@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// ChatUiHelpers — UI helpers extracted from `lib/main.dart`
 /// as part of the God Object split (ALL_ISSUES.md:307 / #5).
@@ -240,7 +241,7 @@ class ChatUiHelpers {
               heroTag: 'scroll_to_bottom',
               backgroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.15),
               onPressed: () {
-                HapticFeedback.selectionClick();
+                HapticGate.run(HapticFeedback.selectionClick);
                 onPressed();
               },
               child: Icon(

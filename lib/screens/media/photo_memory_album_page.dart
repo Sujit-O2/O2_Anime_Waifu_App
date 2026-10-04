@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/memory_context/smart_photo_memory_service.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/widgets/optimized_image.dart';
 
 /// 💕 Photo Memory Album Screen
 /// 
@@ -30,7 +31,8 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('photo_memory'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('photo_memory'));
     _tabController = TabController(length: 4, vsync: this);
     _initializeService();
   }
@@ -73,7 +75,8 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          'Photo Memories',
+          // TODO(i18n):
+'Photo Memories',
           style: GoogleFonts.outfit(
             fontWeight: FontWeight.w700,
             letterSpacing: 0.5,
@@ -108,7 +111,8 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
                   children: [
                     Icon(Icons.analytics_outlined),
                     SizedBox(width: 8),
-                    Text('Emotional Insights'),
+                    Text(// TODO(i18n):
+'Emotional Insights'),
                   ],
                 ),
               ),
@@ -118,7 +122,8 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
                   children: [
                     Icon(Icons.slideshow),
                     SizedBox(width: 8),
-                    Text('Anniversary Slideshow'),
+                    Text(// TODO(i18n):
+'Anniversary Slideshow'),
                   ],
                 ),
               ),
@@ -128,7 +133,8 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
                   children: [
                     Icon(Icons.delete_outline, color: Colors.redAccent),
                     SizedBox(width: 8),
-                    Text('Clear All', style: TextStyle(color: Colors.redAccent)),
+                    Text(// TODO(i18n):
+'Clear All', style: TextStyle(color: Colors.redAccent)),
                   ],
                 ),
               ),
@@ -239,7 +245,8 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
             ),
             const SizedBox(height: 16),
             Text(
-              'No memories yet',
+              // TODO(i18n):
+'No memories yet',
               style: GoogleFonts.outfit(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -248,7 +255,8 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
             ),
             const SizedBox(height: 8),
             Text(
-              'Share photos with Zero Two to create memories!',
+              // TODO(i18n):
+'Share photos with Zero Two to create memories!',
               style: GoogleFonts.outfit(
                 fontSize: 14,
                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
@@ -302,6 +310,12 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
                 Image.file(
                   File(memory.imagePath),
                   fit: BoxFit.cover,
+                  // Cap the decode: album thumbs render ~150pt, source photos
+                  // are frequently 12MP.
+                  cacheWidth: ImageDecodeBudget.tile(
+                      150, MediaQuery.devicePixelRatioOf(context)),
+                  cacheHeight: ImageDecodeBudget.tile(
+                      150, MediaQuery.devicePixelRatioOf(context)),
                   errorBuilder: (_, _, _) => Container(
                     color: theme.colorScheme.surfaceContainerHighest,
                     child: const Icon(Icons.broken_image, size: 48),
@@ -428,14 +442,16 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Emotional Insights'),
+        title: const Text(// TODO(i18n):
+'Emotional Insights'),
         content: SingleChildScrollView(
           child: Text(insights),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: const Text(// TODO(i18n):
+'Close'),
           ),
         ],
       ),
@@ -449,7 +465,8 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Not enough memories to create a slideshow yet!'),
+          content: Text(// TODO(i18n):
+'Not enough memories to create a slideshow yet!'),
         ),
       );
       return;
@@ -468,14 +485,17 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Clear All Memories?'),
+        title: const Text(// TODO(i18n):
+'Clear All Memories?'),
         content: const Text(
-          'This will permanently delete all photo memories. This action cannot be undone.',
+          // TODO(i18n):
+'This will permanently delete all photo memories. This action cannot be undone.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text(// TODO(i18n):
+'Cancel'),
           ),
           TextButton(
             onPressed: () async {
@@ -484,11 +504,13 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
               Navigator.pop(context);
               setState(() {});
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('All memories cleared')),
+                const SnackBar(content: Text(// TODO(i18n):
+'All memories cleared')),
               );
             },
             style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
-            child: const Text('Clear All'),
+            child: const Text(// TODO(i18n):
+'Clear All'),
           ),
         ],
       ),

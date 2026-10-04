@@ -147,7 +147,7 @@ class SemanticMemoryService {
     WaifuMood currentMood = WaifuMood.happy,
   }) async {
     try {
-      final allMemories = await EmotionalMemoryService.instance.getAllMemories();
+      final allMemories = awaitEmotionalMemoryService.instance.getAllMemories();
       if (allMemories.isEmpty) return '';
 
       // Build context string for scoring
@@ -208,7 +208,7 @@ class SemanticMemoryService {
       unawaited(_reinforceRecalledMemories(selected));
 
       return _formatMemoryBlock(selected.map((s) => s.memory).toList(), scored: selected);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SemanticMemory] buildContextBlock failed: $e');
       return '';
     }
@@ -340,7 +340,7 @@ class SemanticMemoryService {
         // Very small nudge so recalled memories slowly drift personality
         await pe.onUserInteracted(wasFlirty: wasFlirty, wasNice: wasNice && !wasFlirty);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SemanticMemory] _personalityFeedbackLoop failed: $e');
     }
   }
@@ -353,14 +353,14 @@ class SemanticMemoryService {
         if (sm.score >= 20 && !sm.memory.pinned) {
           final newImportance = (sm.memory.importance + 0.03).clamp(0.0, 1.0);
           if (newImportance > sm.memory.importance) {
-            await EmotionalMemoryService.instance.setImportance(
+            awaitEmotionalMemoryService.instance.setImportance(
               sm.memory.id,
               newImportance,
             );
           }
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SemanticMemory] _personalityFeedbackLoop failed: $e');
     }
   }
@@ -370,7 +370,7 @@ class SemanticMemoryService {
   /// Call this periodically (e.g., once per day) — not every message.
   Future<void> consolidateMemories() async {
     try {
-      final memories = await EmotionalMemoryService.instance.getAllMemories();
+      final memories = awaitEmotionalMemoryService.instance.getAllMemories();
       if (memories.length < 5) return;
 
       final seen = <String>[];
@@ -403,9 +403,9 @@ class SemanticMemoryService {
 
       // Delete duplicates (max 10 per run to avoid Firestore rate limits)
       for (final id in toDelete.take(10)) {
-        await EmotionalMemoryService.instance.forgetMemory(id);
+        awaitEmotionalMemoryService.instance.forgetMemory(id);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SemanticMemory] _reinforceRecalledMemories failed: $e');
     }
   }
@@ -414,7 +414,7 @@ class SemanticMemoryService {
   /// Returns topic frequency map from all memories — what does she remember most?
   Future<Map<String, int>> getMemoryTopicFrequency() async {
     try {
-      final memories = await EmotionalMemoryService.instance.getAllMemories();
+      final memories = awaitEmotionalMemoryService.instance.getAllMemories();
       final freq = <String, int>{};
       for (final m in memories) {
         for (final t in extractTopics(m.text)) {
@@ -423,7 +423,7 @@ class SemanticMemoryService {
       }
       return Map.fromEntries(
         freq.entries.toList()..sort((a, b) => b.value.compareTo(a.value)));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SemanticMemory] getTopicFrequency failed: $e');
       return {};
     }
@@ -441,7 +441,7 @@ class SemanticMemoryService {
       buf.write('Right now I feel ${pe.mood.label}. ');
       buf.write(pe.personalitySummary);
       return buf.toString();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SemanticMemory] getPersonalitySummary failed: $e');
       return '';
     }

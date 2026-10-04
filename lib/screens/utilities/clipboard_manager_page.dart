@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class ClipboardManagerPage extends StatefulWidget {
@@ -24,7 +25,8 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('clipboard_manager'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('clipboard_manager'));
     _load();
   }
 
@@ -40,7 +42,7 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
       _clips =
           (jsonDecode(p.getString('clipboard_history_data') ?? '[]') as List)
               .cast<Map<String, dynamic>>();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Clipboard] _load failed: $e');
     }
     if (!mounted) return;
@@ -106,7 +108,7 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
       _snack('Already saved', Colors.white.withValues(alpha: 0.38));
       return;
     }
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _clips.insert(0, {
           'text': text,
           'type': _detectType(text),
@@ -119,18 +121,18 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
 
   void _copyClip(String text) {
     Clipboard.setData(ClipboardData(text: text));
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     _snack('📋 Copied!', Colors.tealAccent);
   }
 
   void _togglePin(int i) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _clips[i]['pinned'] = !(_clips[i]['pinned'] as bool));
     _save();
   }
 
   void _deleteClip(int i) {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _clips.removeAt(i));
     _save();
   }

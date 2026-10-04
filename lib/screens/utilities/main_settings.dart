@@ -42,6 +42,7 @@ import 'package:provider/provider.dart';
 import 'package:anime_waifu/screens/utilities/login_screen.dart';
 import 'package:anime_waifu/services/launcher/launcher_selection_helper.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Settings page extracted from `part of` anti-pattern (#306).
 ///
@@ -164,7 +165,8 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     final next = !_proactiveEnabled;
     _cp.proactiveEnabled = next;
-    await PrefsCache.instance.setBool('proactive_enabled', next);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setBool('proactive_enabled', next);
     if (mounted) setState(() {});
   }
 
@@ -175,7 +177,8 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     final next = !_idleTimerEnabled;
     _cp.idleTimerEnabled = next;
-    await PrefsCache.instance.setBool('idle_timer_enabled', next);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setBool('idle_timer_enabled', next);
     if (mounted) setState(() {});
   }
 
@@ -221,19 +224,22 @@ class _SettingsPageState extends State<SettingsPage> {
       return;
     }
     _vp.voiceModel = v;
-    await PrefsCache.instance.setString('voice_model', v);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString('voice_model', v);
     if (mounted) setState(() {});
   }
 
   Future<void> _setSttProvider(String v) async {
     _sp.sttProvider = v;
-    await PrefsCache.instance.setString('stt_provider_v1', v);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString('stt_provider_v1', v);
     if (mounted) setState(() {});
   }
 
   Future<void> _setSleepMode(bool v) async {
     _cp.sleepModeEnabled = v;
-    await PrefsCache.instance.setBool('sleep_mode_enabled_v1', v);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setBool('sleep_mode_enabled_v1', v);
     if (mounted) setState(() {});
   }
 
@@ -243,13 +249,15 @@ class _SettingsPageState extends State<SettingsPage> {
       return;
     }
     _cp.selectedPersona = v;
-    await PrefsCache.instance.setString('selected_persona_v1', v);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString('selected_persona_v1', v);
     if (mounted) setState(() {});
   }
 
   Future<void> _setProactiveTimingMode(bool v) async {
     _cp.proactiveRandomEnabled = v;
-    await PrefsCache.instance.setBool('proactive_random_enabled', v);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setBool('proactive_random_enabled', v);
     if (mounted) setState(() {});
   }
 
@@ -260,13 +268,15 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _updateIdleDuration(int v) async {
     _cp.idleDurationSeconds = v;
-    await PrefsCache.instance.setInt('idle_duration_seconds', v);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setInt('idle_duration_seconds', v);
     if (mounted) setState(() {});
   }
 
   Future<void> _updateProactiveInterval(int v) async {
     _cp.proactiveIntervalSeconds = v;
-    await PrefsCache.instance.setInt('proactive_interval_seconds', v);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setInt('proactive_interval_seconds', v);
     if (mounted) setState(() {});
   }
 
@@ -285,7 +295,8 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _clearNotifHistory() async {
     if (!mounted) return;
     setState(() => _notifHistory.clear());
-    await PrefsCache.instance.remove('notif_history');
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.remove('notif_history');
   }
 
   Future<void> _pickImageFromGallery({required bool forChatImage}) async {
@@ -406,12 +417,12 @@ class _SettingsPageState extends State<SettingsPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('SETTINGS',
+                          Text('SETTINGS' /* TODO(i18n): extract string */,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.outfit(color: colors.onSurface, fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 1.6)),
                           const SizedBox(height: 1),
-                          Text('Control your waifu experience',
+                          Text('Control your waifu experience' /* TODO(i18n): extract string */,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11, fontWeight: FontWeight.w500)),
@@ -431,7 +442,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         children: [
                           Icon(Icons.auto_awesome_rounded, color: primary, size: 12),
                           const SizedBox(width: 4),
-                          Text('BEAST',
+                          Text('BEAST' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(color: primary, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
                         ],
                       ),
@@ -502,7 +513,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Assistant Controls',
+                                  'Assistant Controls' /* TODO(i18n): extract string */,
                                   style: GoogleFonts.outfit(
                                     color: colors.onSurface,
                                     fontSize: 15,
@@ -511,7 +522,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Voice, automation, persona, and background behavior in one place.',
+                                  'Voice, automation, persona, and background behavior in one place.' /* TODO(i18n): extract string */,
                                   style: GoogleFonts.outfit(
                                     color: tokens.textMuted,
                                     fontSize: 11.5,
@@ -591,7 +602,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                      'Idle (In-app): ${_formatCheckInDuration(_idleDurationSeconds)}',
+                                      'Idle (In-app): ${_formatCheckInDuration(_idleDurationSeconds)}' /* TODO(i18n): extract string */,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.outfit(
@@ -599,7 +610,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                           fontSize: 13)),
                                 ),
                                 const SizedBox(width: 8),
-                                Text('Timer',
+                                Text('Timer' /* TODO(i18n): extract string */,
                                     style: GoogleFonts.outfit(
                                         color: Colors.white.withValues(alpha: 0.24),
                                         fontSize: 11)),
@@ -629,7 +640,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: Text('Check-in Mode',
+                                        child: Text('Check-in Mode' /* TODO(i18n): extract string */,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: GoogleFonts.outfit(
@@ -655,7 +666,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                     spacing: 8,
                                     children: [
                                       ChoiceChip(
-                                        label: Text('Manual',
+                                        label: Text('Manual' /* TODO(i18n): extract string */,
                                             style: GoogleFonts.outfit(
                                               color: !_proactiveRandomEnabled
                                                   ? Colors.white
@@ -671,7 +682,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                         },
                                       ),
                                       ChoiceChip(
-                                        label: Text('Random',
+                                        label: Text('Random' /* TODO(i18n): extract string */,
                                             style: GoogleFonts.outfit(
                                               color: _proactiveRandomEnabled
                                                   ? Colors.white
@@ -694,7 +705,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                              'Check-in (Background): ${_formatCheckInDuration(_proactiveIntervalSeconds)}',
+                                              'Check-in (Background): ${_formatCheckInDuration(_proactiveIntervalSeconds)}' /* TODO(i18n): extract string */,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: GoogleFonts.outfit(
@@ -702,7 +713,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                                   fontSize: 13)),
                                         ),
                                         const SizedBox(width: 8),
-                                        Text('Manual interval',
+                                        Text('Manual interval' /* TODO(i18n): extract string */,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: GoogleFonts.outfit(
@@ -722,13 +733,13 @@ class _SettingsPageState extends State<SettingsPage> {
                                     ),
                                   ] else ...[
                                     Text(
-                                      'Random pool: ${_proactiveRandomIntervalOptionsSeconds.map(_formatCheckInDuration).join(", ")}',
+                                      'Random pool: ${_proactiveRandomIntervalOptionsSeconds.map(_formatCheckInDuration).join(" /* TODO(i18n): extract string */, ")}',
                                       style: GoogleFonts.outfit(
                                           color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      '${WaifuProfiles.current.name} picks a different delay every cycle.',
+                                      '${WaifuProfiles.current.name} picks a different delay every cycle.' /* TODO(i18n): extract string */,
                                       style: GoogleFonts.outfit(
                                           color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
                                     ),
@@ -771,7 +782,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Grant Full Access',
+                                  'Grant Full Access' /* TODO(i18n): extract string */,
                                   style: GoogleFonts.outfit(
                                     color: Colors.white,
                                     fontSize: 13,
@@ -779,7 +790,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   ),
                                 ),
                                 Text(
-                                  'Required for reliable background wake + popup mic',
+                                  'Required for reliable background wake + popup mic' /* TODO(i18n): extract string */,
                                   style: GoogleFonts.outfit(
                                     color: Colors.white.withValues(alpha: 0.54),
                                     fontSize: 11,
@@ -792,7 +803,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             onPressed: () =>
                                 unawaited(_grantFullAccessForBackgroundWake()),
                             child: Text(
-                              'Grant',
+                              'Grant' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(
                                 color: Colors.lightGreenAccent,
                                 fontWeight: FontWeight.w700,
@@ -830,7 +841,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   color: Colors.white.withValues(alpha: 0.54), size: 18),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text('STT Provider',
+                                child: Text('STT Provider' /* TODO(i18n): extract string */,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
@@ -860,7 +871,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             spacing: 8,
                             children: [
                               ChoiceChip(
-                                label: Text('Groq Whisper',
+                                label: Text('Groq Whisper' /* TODO(i18n): extract string */,
                                     style: GoogleFonts.outfit(
                                       color: _sttProvider == 'groq'
                                           ? Colors.white
@@ -874,7 +885,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 },
                               ),
                               ChoiceChip(
-                                label: Text('Gladia Streaming',
+                                label: Text('Gladia Streaming' /* TODO(i18n): extract string */,
                                     style: GoogleFonts.outfit(
                                       color: _sttProvider == 'gladia'
                                           ? Colors.white
@@ -918,7 +929,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   color: Colors.white.withValues(alpha: 0.54), size: 18),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text('TTS Playback Speed',
+                                child: Text('TTS Playback Speed' /* TODO(i18n): extract string */,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
@@ -927,7 +938,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                         fontWeight: FontWeight.w600)),
                               ),
                               const SizedBox(width: 8),
-                              Text('${_ttsSpeed.toStringAsFixed(1)}x',
+                              Text('${_ttsSpeed.toStringAsFixed(1)}x' /* TODO(i18n): extract string */,
                                   style: GoogleFonts.outfit(
                                       color: Colors.lightBlueAccent,
                                       fontSize: 11)),
@@ -976,7 +987,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   color: Colors.white.withValues(alpha: 0.54), size: 18),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text('Voice Model',
+                                child: Text('Voice Model' /* TODO(i18n): extract string */,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
@@ -997,7 +1008,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             ],
                           ),
                           const SizedBox(height: 6),
-                          Text('🎙 English', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10, letterSpacing: 1)),
+                          Text('🎙 English' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10, letterSpacing: 1)),
                           const SizedBox(height: 6),
                           GridView.count(
                             shrinkWrap: true,
@@ -1012,7 +1023,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             ],
                           ),
                           const SizedBox(height: 10),
-                          Text('🌙 Arabic', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10, letterSpacing: 1)),
+                          Text('🌙 Arabic' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10, letterSpacing: 1)),
                           const SizedBox(height: 8),
                           GridView.count(
                             shrinkWrap: true,
@@ -1050,7 +1061,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         widget.onNavigate(0);
                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                             content: Text(
-                                'Go to chat and say "Good morning" to start!'),
+                                'Go to chat and say " /* TODO(i18n): extract string */Good morning" to start!'),
                             duration: Duration(seconds: 3)));
                       },
                     ),
@@ -1064,7 +1075,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                                 content: Text(
-                                    'Go to chat and say "Good night" to start!'),
+                                    'Go to chat and say " /* TODO(i18n): extract string */Good night" to start!'),
                                 duration: Duration(seconds: 3)));
                       },
                     ),
@@ -1077,7 +1088,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       onTap: () {
                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                             content: Text(
-                                'Say "Wake me up at [time]" in chat to set a dynamic alarm!')));
+                                'Say " /* TODO(i18n): extract string */Wake me up at [time]" in chat to set a dynamic alarm!')));
                       },
                     ),
                     _buildToolShortcut(
@@ -1120,8 +1131,8 @@ class _SettingsPageState extends State<SettingsPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Manage AI Companion', style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
-                                  Text('Currently: $_selectedPersona', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12)),
+                                  Text('Manage AI Companion' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                                  Text('Currently: $_selectedPersona' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12)),
                                 ],
                               ),
                             ),
@@ -1168,13 +1179,13 @@ class _SettingsPageState extends State<SettingsPage> {
                                    Icon(Icons.favorite_rounded,
                                        color: tokens.glowColor, size: 20),
                                   const SizedBox(width: 10),
-                                  Text('Affection Status',
+                                  Text('Affection Status' /* TODO(i18n): extract string */,
                                       style: GoogleFonts.outfit(
                                           color: Colors.white,
                                           fontSize: 14,
                                           fontWeight: FontWeight.w700)),
                                   const Spacer(),
-                                  Text('${svc.points} pts',
+                                  Text('${svc.points} pts' /* TODO(i18n): extract string */,
                                       style: GoogleFonts.outfit(
                                           color: tokens.glowColor,
                                           fontSize: 12,
@@ -1183,7 +1194,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'Your relationship: ${svc.levelName}',
+                                'Your relationship: ${svc.levelName}' /* TODO(i18n): extract string */,
                                 style: GoogleFonts.outfit(
                                     color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
                               ),
@@ -1200,7 +1211,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'Earn points by chatting, completing quests, and daily routines. '
+                                'Earn points by chatting, completing quests, and daily routines. ' /* TODO(i18n): extract string */
                                 'Inactivity for 2+ days causes decay.',
                                 style: GoogleFonts.outfit(
                                     color: Colors.white.withValues(alpha: 0.38), fontSize: 10.5),
@@ -1255,7 +1266,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('Saved Facts',
+                                    Text('Saved Facts' /* TODO(i18n): extract string */,
                                         style: GoogleFonts.outfit(
                                             color: Colors.white,
                                             fontSize: 13,
@@ -1276,12 +1287,12 @@ class _SettingsPageState extends State<SettingsPage> {
                                     context: context,
                                     builder: (ctx) => AlertDialog(
                                       backgroundColor: const Color(0xFF1A0A2E),
-                                      title: const Text('Clear Memory?', style: TextStyle(color: Colors.white)),
-                                      content: Text('This will erase all AI memory facts. She won\'t remember anything about you.',
+                                      title: const Text('Clear Memory?' /* TODO(i18n): extract string */, style: TextStyle(color: Colors.white)),
+                                      content: Text('This will erase all AI memory facts. She won\' /* TODO(i18n): extract string */t remember anything about you.',
                                           style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
                                       actions: [
-                                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel', style: TextStyle(color: Colors.white.withValues(alpha: 0.54)))),
-                                        TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Clear', style: TextStyle(color: Colors.redAccent))),
+                                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel' /* TODO(i18n): extract string */, style: TextStyle(color: Colors.white.withValues(alpha: 0.54)))),
+                                        TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Clear' /* TODO(i18n): extract string */, style: TextStyle(color: Colors.redAccent))),
                                       ],
                                     ),
                                   );
@@ -1291,11 +1302,11 @@ class _SettingsPageState extends State<SettingsPage> {
                                   if (mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
-                                            content: Text('Memory cleared'),
+                                            content: Text('Memory cleared' /* TODO(i18n): extract string */),
                                             duration: Duration(seconds: 2)));
                                   }
                                 },
-                                child: Text('Clear',
+                                child: Text('Clear' /* TODO(i18n): extract string */,
                                     style: GoogleFonts.outfit(
                                         color: Colors.redAccent,
                                         fontWeight: FontWeight.w700)),
@@ -1337,14 +1348,14 @@ class _SettingsPageState extends State<SettingsPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Delete All Chat',
+                                  Text('Delete All Chat' /* TODO(i18n): extract string */,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.outfit(
                                           color: Colors.redAccent,
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600)),
-                                  Text('Clears conversation history',
+                                  Text('Clears conversation history' /* TODO(i18n): extract string */,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.outfit(
@@ -1377,7 +1388,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Clear Notification History',
+                                  Text('Clear Notification History' /* TODO(i18n): extract string */,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.outfit(
@@ -1385,7 +1396,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600)),
                                   Text(
-                                      '${_notifHistory.length} notifications stored',
+                                      '${_notifHistory.length} notifications stored' /* TODO(i18n): extract string */,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.outfit(
@@ -1479,7 +1490,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   color: Colors.white.withValues(alpha: 0.54), size: 18),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text('Wallpaper Brightness',
+                                child: Text('Wallpaper Brightness' /* TODO(i18n): extract string */,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
@@ -1489,7 +1500,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                  '${(_wallpaperBrightness * 100).toStringAsFixed(0)}%',
+                                  '${(_wallpaperBrightness * 100).toStringAsFixed(0)}%' /* TODO(i18n): extract string */,
                                   style: GoogleFonts.outfit(
                                       color: Colors.amberAccent, fontSize: 11)),
                             ],
@@ -1540,7 +1551,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   color: Colors.white.withValues(alpha: 0.54), size: 18),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text('Response Length',
+                                child: Text('Response Length' /* TODO(i18n): extract string */,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
@@ -1618,7 +1629,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   color: Colors.white.withValues(alpha: 0.54), size: 18),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text('Chat Text Size',
+                                child: Text('Chat Text Size' /* TODO(i18n): extract string */,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
@@ -1627,7 +1638,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                         fontWeight: FontWeight.w600)),
                               ),
                               const SizedBox(width: 8),
-                              Text('${_chatFontSize.toStringAsFixed(0)}px',
+                              Text('${_chatFontSize.toStringAsFixed(0)}px' /* TODO(i18n): extract string */,
                                   style: GoogleFonts.outfit(
                                       color: Colors.cyanAccent, fontSize: 11)),
                             ],
@@ -1776,7 +1787,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           // State refresh will happen via speech listeners
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text('Testing $_voiceModel voice...'),
+                            content: Text('Testing $_voiceModel voice...' /* TODO(i18n): extract string */),
                             duration: const Duration(seconds: 2),
                           ));
                           await _ttsService.speak('Hello Darling, I am ready!');
@@ -1867,7 +1878,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               const Icon(Icons.widgets_rounded,
                                   color: Colors.blueAccent, size: 22),
                               const SizedBox(width: 10),
-                              Text('Widgets Guide',
+                              Text('Widgets Guide' /* TODO(i18n): extract string */,
                                   style: GoogleFonts.outfit(
                                       color: Colors.white,
                                       fontSize: 17,
@@ -1880,7 +1891,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '1. Long-press an empty area on your home screen.\n'
+                                    '1. Long-press an empty area on your home screen.\n' /* TODO(i18n): extract string */
                                     '2. Tap "Widgets" from the menu.\n'
                                     '3. Scroll to find "Anime Waifu".\n'
                                     '4. Choose any widget size and drag it to your home screen.',
@@ -1888,7 +1899,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                         color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
                                   ),
                                   const SizedBox(height: 12),
-                                  Text('Available widgets:\n'
+                                  Text('Available widgets:\n' /* TODO(i18n): extract string */
                                       '• Waifu Dashboard — chat, affection, quick-open\n'
                                       '• Status Monitor — relationship tier + progress\n'
                                       '• Weather & Time — live weather + greeting clock\n'
@@ -1904,7 +1915,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(ctx),
-                                child: Text('Got it',
+                                child: Text('Got it' /* TODO(i18n): extract string */,
                                     style: GoogleFonts.outfit(
                                         color: Colors.blueAccent,
                                         fontWeight: FontWeight.w700)),
@@ -1936,7 +1947,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                     color: Colors.blueAccent, size: 20),
                                 const SizedBox(width: 10),
                                 Expanded(
-                                  child: Text('Your 5 Widgets',
+                                  child: Text('Your 5 Widgets' /* TODO(i18n): extract string */,
                                       style: GoogleFonts.outfit(
                                           color: Colors.white,
                                           fontSize: 14,
@@ -1982,7 +1993,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                       const SizedBox(width: 8),
                                       Expanded(
                                         flex: 2,
-                                        child: Text('— ${item.$2}',
+                                        child: Text('— ${item.$2}' /* TODO(i18n): extract string */,
                                             style: GoogleFonts.outfit(
                                                 color: Colors.white.withValues(alpha: 0.38),
                                                 fontSize: 11)),
@@ -1992,7 +2003,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 )),
                             const SizedBox(height: 10),
                             Text(
-                              'To add: long-press your home screen → Widgets → Anime Waifu',
+                              'To add: long-press your home screen → Widgets → Anime Waifu' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(
                                   color: Colors.blueAccent, fontSize: 11),
                             ),
@@ -2007,7 +2018,8 @@ class _SettingsPageState extends State<SettingsPage> {
                       subtitle: 'Replace your stock home screen with O2',
                       color: Colors.purpleAccent,
                       onTap: () =>
-                          LauncherSelectionHelper.instance.openHomeSettings(),
+                          // TODO(Architecture): Migrate LauncherSelectionHelper.instance to DI
+LauncherSelectionHelper.instance.openHomeSettings(),
                     ),
                     const SizedBox(height: 16),
                   ]),
@@ -2060,7 +2072,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             color: tokens.glowColor.withValues(alpha: 0.18)),
                       ),
                       child: Text(
-                        '"My darling, I\'ll fight, create, and protect — just for you." — Zero Two 💕',
+                        '" /* TODO(i18n): extract string */My darling, I\'ll fight, create, and protect — just for you." — Zero Two 💕',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.60),
                           fontSize: 12,
@@ -2120,7 +2132,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                                content: Text('✅ All 5 widgets refreshed!'),
+                                content: Text('✅ All 5 widgets refreshed!' /* TODO(i18n): extract string */),
                                 duration: Duration(seconds: 2)));
                       },
                     ),
@@ -2153,7 +2165,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Debug actions are for troubleshooting only. Do not use in production.',
+                              'Debug actions are for troubleshooting only. Do not use in production.' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
                             ),
@@ -2168,7 +2180,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   _settingsSectionCard('PROFILE', [
                     // Current user display
                     Builder(builder: (context) {
-                      final user = FirebaseAuth.instance.currentUser;
+                      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
                       return Container(
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(14),
@@ -2215,24 +2228,24 @@ class _SettingsPageState extends State<SettingsPage> {
                                 Theme.of(context).scaffoldBackgroundColor,
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20)),
-                            title: Text('Sign Out',
+                            title: Text('Sign Out' /* TODO(i18n): extract string */,
                                 style: GoogleFonts.outfit(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold)),
                             content: Text(
-                                'Are you sure you want to sign out?\nYour data is safely stored in the cloud and will be restored when you sign back in.',
+                                'Are you sure you want to sign out?\nYour data is safely stored in the cloud and will be restored when you sign back in.' /* TODO(i18n): extract string */,
                                 style: GoogleFonts.outfit(
                                     color: Colors.white.withValues(alpha: 0.7), height: 1.4)),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(ctx, false),
-                                child: Text('Cancel',
+                                child: Text('Cancel' /* TODO(i18n): extract string */,
                                     style: GoogleFonts.outfit(
                                         color: Colors.white.withValues(alpha: 0.54))),
                               ),
                               TextButton(
                                 onPressed: () => Navigator.pop(ctx, true),
-                                child: Text('Sign Out',
+                                child: Text('Sign Out' /* TODO(i18n): extract string */,
                                     style: GoogleFonts.outfit(
                                         color: Colors.redAccent,
                                         fontWeight: FontWeight.bold)),
@@ -2242,8 +2255,9 @@ class _SettingsPageState extends State<SettingsPage> {
                         );
                         if (confirmed == true) {
                           try {
-                            await FirebaseAuth.instance.signOut();
-                          } catch (e) {
+                            await // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.signOut();
+                          } catch (e, st) {
                             if (kDebugMode) AppLogger.debug('Auto', 'Firebase signOut error: $e');
                           }
                           try {
@@ -2252,7 +2266,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             await prefs.remove(PrefsKeys.selectedPersona);
                             await prefs.remove(PrefsKeys.sleepModeEnabled);
                             await prefs.remove(PrefsKeys.proactiveEnabled);
-                          } catch (e) {
+                          } catch (e, st) {
                             if (kDebugMode) AppLogger.debug('Auto', '[Settings] Sign-out prefs cleanup failed: $e');
                           }
                           if (!context.mounted) return;
@@ -2281,7 +2295,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             const Icon(Icons.logout_rounded,
                                 color: Colors.redAccent, size: 20),
                             const SizedBox(width: 10),
-                            Text('Sign Out',
+                            Text('Sign Out' /* TODO(i18n): extract string */,
                                 style: GoogleFonts.outfit(
                                     color: Colors.redAccent,
                                     fontSize: 14,
@@ -2308,9 +2322,9 @@ class _SettingsPageState extends State<SettingsPage> {
       margin: const EdgeInsets.symmetric(horizontal: 8),
       child: ListTile(
         leading: const Icon(Icons.dashboard_rounded, color: Colors.cyanAccent),
-        title: const Text('Dashboard',
+        title: const Text('Dashboard' /* TODO(i18n): extract string */,
             style: TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: const Text('Call Monitor, Auto-Answer & live status in one place'),
+        subtitle: const Text('Call Monitor, Auto-Answer & live status in one place' /* TODO(i18n): extract string */),
         trailing: const Icon(Icons.arrow_forward_ios, size: 16),
         onTap: () {
           Navigator.of(context).push(
@@ -2338,11 +2352,13 @@ class _SettingsPageState extends State<SettingsPage> {
           await cm.setEnabled(v);
           if (v) {
             // Make sure the new state is reflected and ask for permissions.
-            await AndroidBridge.instance.restartCallMonitor();
+            await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.restartCallMonitor();
             final granted = await cm.requestPermissions();
             final needApp = granted['android.permission.READ_CALL_LOG'] != true ||
                 granted['android.permission.SEND_SMS'] != true;
-            final nlEnabled = await AndroidBridge.instance.isNotificationListenerEnabled();
+            final nlEnabled = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.isNotificationListenerEnabled();
             final needNotif = granted['android.permission.READ_CALL_LOG'] != true && !nlEnabled;
             if ((needApp || needNotif) && mounted) {
               // READ_CALL_LOG / SEND_SMS can be hard-restricted (Android 11+),
@@ -2351,9 +2367,9 @@ class _SettingsPageState extends State<SettingsPage> {
               final action = await showDialog<String>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: const Text('Permissions required'),
+                  title: const Text('Permissions required' /* TODO(i18n): extract string */),
                   content: const Text(
-                    'Call Monitor needs "Phone & call logs" and "SMS" for full '
+                    'Call Monitor needs " /* TODO(i18n): extract string */Phone & call logs" and "SMS" for full '
                     'missed-call detection. On Android 11+ these are restricted. '
                     'Enabling Notification Access adds a backup that reads the '
                     'missed-call notification directly.',
@@ -2361,24 +2377,26 @@ class _SettingsPageState extends State<SettingsPage> {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, 'later'),
-                      child: const Text('Later'),
+                      child: const Text('Later' /* TODO(i18n): extract string */),
                     ),
                     if (needNotif)
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, 'notif'),
-                        child: const Text('Notification Access'),
+                        child: const Text('Notification Access' /* TODO(i18n): extract string */),
                       ),
                     if (needApp)
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, 'app'),
-                        child: const Text('App Settings'),
+                        child: const Text('App Settings' /* TODO(i18n): extract string */),
                       ),
                   ],
                 ),
               );
-              if (action == 'app') await AndroidBridge.instance.openAppSettings();
+              if (action == 'app') await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openAppSettings();
               if (action == 'notif') {
-                await AndroidBridge.instance.openNotificationListenerSettings();
+                await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openNotificationListenerSettings();
               }
             }
           }
@@ -2392,7 +2410,7 @@ class _SettingsPageState extends State<SettingsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 4),
-              Text('Message Style',
+              Text('Message Style' /* TODO(i18n): extract string */,
                   style: GoogleFonts.outfit(
                       color: tokens.textSoft,
                       fontSize: 11,
@@ -2416,7 +2434,7 @@ class _SettingsPageState extends State<SettingsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 8),
-              Text('Send Delay',
+              Text('Send Delay' /* TODO(i18n): extract string */,
                   style: GoogleFonts.outfit(
                       color: tokens.textSoft,
                       fontSize: 11,
@@ -2556,15 +2574,15 @@ class _SettingsPageState extends State<SettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-              content: Text('✅ Test notification sent!'),
+              content: Text('✅ Test notification sent!' /* TODO(i18n): extract string */),
               duration: Duration(seconds: 2)),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Notification error: $e'),
+              content: Text('Notification error: $e' /* TODO(i18n): extract string */),
               duration: const Duration(seconds: 3)),
         );
       }
@@ -2586,15 +2604,15 @@ class _SettingsPageState extends State<SettingsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content:
-              Text('✅ Optimization complete: cache cleaned + scheduler healed'),
+              Text('✅ Optimization complete: cache cleaned + scheduler healed' /* TODO(i18n): extract string */),
           duration: Duration(seconds: 3),
         ),
       );
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Optimization failed: $e'),
+          content: Text('Optimization failed: $e' /* TODO(i18n): extract string */),
           duration: const Duration(seconds: 3),
         ),
       );
@@ -2818,7 +2836,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                     ),
                     child: Text(
-                      'SYSTEM CONTROL',
+                      'SYSTEM CONTROL' /* TODO(i18n): extract string */,
                       style: GoogleFonts.outfit(
                         color: colors.primary,
                         fontSize: 9,
@@ -2829,7 +2847,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Control Panel',
+                    'Control Panel' /* TODO(i18n): extract string */,
                     style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontSize: 22,
@@ -2838,7 +2856,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Wake, background assist, persona behavior, and visual tuning.',
+                    'Wake, background assist, persona behavior, and visual tuning.' /* TODO(i18n): extract string */,
                     style: GoogleFonts.outfit(
                       color: tokens.textMuted,
                       fontSize: 11,
@@ -2972,7 +2990,7 @@ class _SettingsPageState extends State<SettingsPage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Background Scheduler Health',
+                  'Background Scheduler Health' /* TODO(i18n): extract string */,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.outfit(
@@ -2994,7 +3012,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 child: Text(
-                  'Refresh',
+                  'Refresh' /* TODO(i18n): extract string */,
                   style: GoogleFonts.outfit(
                     color: Colors.tealAccent,
                     fontSize: 11,
@@ -3006,7 +3024,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Health score: $health/100',
+            'Health score: $health/100' /* TODO(i18n): extract string */,
             style: GoogleFonts.outfit(
               color: healthColor,
               fontSize: 11,
@@ -3014,27 +3032,27 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           Text(
-            'Last run: $lastRun',
+            'Last run: $lastRun' /* TODO(i18n): extract string */,
             style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11),
           ),
           Text(
-            'Last success: $lastSuccess',
+            'Last success: $lastSuccess' /* TODO(i18n): extract string */,
             style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11),
           ),
           if (_sp.backgroundHealCount > 0)
             Text(
-              'Self-heals: ${_sp.backgroundHealCount} (last: $lastHeal)',
+              'Self-heals: ${_sp.backgroundHealCount} (last: $lastHeal)' /* TODO(i18n): extract string */,
               style:
                   GoogleFonts.outfit(color: Colors.orangeAccent, fontSize: 11),
             ),
           if (msg.isNotEmpty)
             Text(
-              'Last message: ${msg.length > 70 ? '${msg.substring(0, 70)}…' : msg}',
+              'Last message: ${msg.length > 70 ? ' /* TODO(i18n): extract string */${msg.substring(0, 70)}…' : msg}',
               style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11),
             ),
           if (lastError.isNotEmpty)
             Text(
-              'Last error: ${lastError.length > 80 ? '${lastError.substring(0, 80)}…' : lastError}',
+              'Last error: ${lastError.length > 80 ? ' /* TODO(i18n): extract string */${lastError.substring(0, 80)}…' : lastError}',
               style: GoogleFonts.outfit(color: Colors.redAccent, fontSize: 11),
             ),
         ],
@@ -3073,7 +3091,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   color: Colors.white.withValues(alpha: 0.7), size: 18),
               const SizedBox(width: 8),
               Text(
-                'Outfit Changer',
+                'Outfit Changer' /* TODO(i18n): extract string */,
                 style: GoogleFonts.outfit(
                   color: Colors.white,
                   fontSize: 13,
@@ -3090,7 +3108,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.3)),
                   ),
                   child: Text(
-                    'Custom Active',
+                    'Custom Active' /* TODO(i18n): extract string */,
                     style: GoogleFonts.outfit(
                       color: Colors.orangeAccent,
                       fontSize: 10,
@@ -3103,7 +3121,7 @@ class _SettingsPageState extends State<SettingsPage> {
           const SizedBox(height: 6),
           // Explainer — what outfit is used for
           Text(
-            'Changes the waifu image in chat header & launcher companion. Pick a preset or add your own from phone storage (Gallery/Files).',
+            'Changes the waifu image in chat header & launcher companion. Pick a preset or add your own from phone storage (Gallery/Files).' /* TODO(i18n): extract string */,
             style: GoogleFonts.outfit(
               color: Colors.white.withValues(alpha: 0.45),
               fontSize: 11,
@@ -3136,8 +3154,8 @@ class _SettingsPageState extends State<SettingsPage> {
                         children: [
                           Icon(Icons.add_photo_alternate_rounded, color: Colors.white.withValues(alpha: 0.7), size: 22),
                           const SizedBox(height: 4),
-                          Text('Add', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.6), fontSize: 10, fontWeight: FontWeight.w600)),
-                          Text('System', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 9)),
+                          Text('Add' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.6), fontSize: 10, fontWeight: FontWeight.w600)),
+                          Text('System' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 9)),
                         ],
                       ),
                     ),
@@ -3179,7 +3197,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                             decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(6)),
-                            child: Text('FILE', style: GoogleFonts.outfit(color: Colors.white, fontSize: 7, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
+                            child: Text('FILE' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white, fontSize: 7, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
                           ),
                         ),
                         if (isSelected)
@@ -3254,7 +3272,7 @@ class _SettingsPageState extends State<SettingsPage> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'Long-press a FILE outfit to remove it. ${customOutfits.length} custom outfit(s) saved on device.',
+                'Long-press a FILE outfit to remove it. ${customOutfits.length} custom outfit(s) saved on device.' /* TODO(i18n): extract string */,
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10),
               ),
             ),
@@ -3289,11 +3307,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         context: context,
                         builder: (ctx) => AlertDialog(
                           backgroundColor: const Color(0xFF1A0A2E),
-                          title: Text('Clear custom outfits?', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
-                          content: Text('Remove all ${customOutfits.length} saved FILE outfits from this chooser? (files stay on device)', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+                          title: Text('Clear custom outfits?' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
+                          content: Text('Remove all ${customOutfits.length} saved FILE outfits from this chooser? (files stay on device)' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
                           actions: [
-                            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Keep', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.6)))),
-                            FilledButton(onPressed: () => Navigator.pop(ctx, true), style: FilledButton.styleFrom(backgroundColor: Colors.redAccent), child: Text('Clear All', style: GoogleFonts.outfit(color: Colors.white))),
+                            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Keep' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.6)))),
+                            FilledButton(onPressed: () => Navigator.pop(ctx, true), style: FilledButton.styleFrom(backgroundColor: Colors.redAccent), child: Text('Clear All' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white))),
                           ],
                         ),
                       );
@@ -3333,9 +3351,9 @@ class _SettingsPageState extends State<SettingsPage> {
           children: [
             Container(width: 36, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 14),
-            Text('Add Outfit from System', style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
+            Text('Add Outfit from System' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
-            Text('Choose an image from your phone storage. It will appear as a FILE outfit you can tap anytime.', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.45), fontSize: 11), textAlign: TextAlign.center),
+            Text('Choose an image from your phone storage. It will appear as a FILE outfit you can tap anytime.' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.45), fontSize: 11), textAlign: TextAlign.center),
             const SizedBox(height: 14),
             Row(
               children: [
@@ -3345,7 +3363,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
             const SizedBox(height: 10),
-            Text('Tip: Use Files to pick from Downloads, Telegram, WhatsApp, etc.', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
+            Text('Tip: Use Files to pick from Downloads, Telegram, WhatsApp, etc.' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
           ],
         ),
       ),
@@ -3406,7 +3424,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       Text(path.split('/').last, style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
                       Text(path, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.35), fontSize: 10), maxLines: 1, overflow: TextOverflow.ellipsis),
                       const SizedBox(height: 4),
-                      Text('FILE outfit • Tap Use to apply', style: GoogleFonts.outfit(color: Colors.orangeAccent, fontSize: 10, fontWeight: FontWeight.w600)),
+                      Text('FILE outfit • Tap Use to apply' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.orangeAccent, fontSize: 10, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -3415,9 +3433,9 @@ class _SettingsPageState extends State<SettingsPage> {
             const SizedBox(height: 14),
             Row(
               children: [
-                Expanded(child: OutlinedButton.icon(onPressed: () { Navigator.pop(ctx); _sp.removeCustomOutfit(path).then((_) => updateState(() {})); }, icon: const Icon(Icons.delete_outline_rounded, size: 16, color: Colors.redAccent), label: Text('Remove', style: GoogleFonts.outfit(color: Colors.redAccent, fontSize: 12)), style: OutlinedButton.styleFrom(side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.3))))),
+                Expanded(child: OutlinedButton.icon(onPressed: () { Navigator.pop(ctx); _sp.removeCustomOutfit(path).then((_) => updateState(() {})); }, icon: const Icon(Icons.delete_outline_rounded, size: 16, color: Colors.redAccent), label: Text('Remove' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(color: Colors.redAccent, fontSize: 12)), style: OutlinedButton.styleFrom(side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.3))))),
                 const SizedBox(width: 12),
-                Expanded(child: FilledButton.icon(onPressed: () { Navigator.pop(ctx); _sp.selectCustomOutfit(path).then((_) => updateState(() {})); }, icon: const Icon(Icons.check_rounded, size: 16), label: Text('Use', style: GoogleFonts.outfit(fontSize: 12)), style: FilledButton.styleFrom(backgroundColor: Colors.orangeAccent))),
+                Expanded(child: FilledButton.icon(onPressed: () { Navigator.pop(ctx); _sp.selectCustomOutfit(path).then((_) => updateState(() {})); }, icon: const Icon(Icons.check_rounded, size: 16), label: Text('Use' /* TODO(i18n): extract string */, style: GoogleFonts.outfit(fontSize: 12)), style: FilledButton.styleFrom(backgroundColor: Colors.orangeAccent))),
               ],
             ),
           ],
@@ -3485,7 +3503,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     color: Colors.deepPurpleAccent, size: 18),
                 const SizedBox(width: 10),
                 Expanded(
-                    child: Text('Custom Rules',
+                    child: Text('Custom Rules' /* TODO(i18n): extract string */,
                         style: GoogleFonts.outfit(
                             color: Colors.white,
                             fontSize: 13,
@@ -3501,7 +3519,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       updateState(() => _customRules = val);
                     },
                   ),
-                  child: Text('Edit',
+                  child: Text('Edit' /* TODO(i18n): extract string */,
                       style: GoogleFonts.outfit(
                           color: Colors.deepPurpleAccent,
                           fontWeight: FontWeight.w700,
@@ -3543,12 +3561,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Full Prompt Override',
+                      Text('Full Prompt Override' /* TODO(i18n): extract string */,
                           style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 13,
                               fontWeight: FontWeight.w700)),
-                      Text('Replaces the entire waifu system prompt',
+                      Text('Replaces the entire waifu system prompt' /* TODO(i18n): extract string */,
                           style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                     ],
@@ -3566,7 +3584,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       updateState(() => _waifuPromptOverride = val);
                     },
                   ),
-                  child: Text('Edit',
+                  child: Text('Edit' /* TODO(i18n): extract string */,
                       style: GoogleFonts.outfit(
                           color: tokens.glowColor,
                           fontWeight: FontWeight.w700,
@@ -3593,7 +3611,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     await FirestoreService().saveWaifuPromptOverride('');
                     updateState(() => _waifuPromptOverride = '');
                   },
-                  child: Text('Clear & Use Default',
+                  child: Text('Clear & Use Default' /* TODO(i18n): extract string */,
                       style: GoogleFonts.outfit(
                           color: Colors.redAccent,
                           fontSize: 11,
@@ -3624,12 +3642,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Custom Backgrounds',
+                      Text('Custom Backgrounds' /* TODO(i18n): extract string */,
                           style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 13,
                               fontWeight: FontWeight.w700)),
-                      Text('Add your own images for WaifuBackground',
+                      Text('Add your own images for WaifuBackground' /* TODO(i18n): extract string */,
                           style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                     ],
@@ -3657,7 +3675,7 @@ class _SettingsPageState extends State<SettingsPage> {
       return [
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
-          child: Text('No custom backgrounds yet. Add paths to your own images.',
+          child: Text('No custom backgrounds yet. Add paths to your own images.' /* TODO(i18n): extract string */,
               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
         ),
       ];
@@ -3673,7 +3691,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         child: Row(
           children: [
-            Text('Use Custom',
+            Text('Use Custom' /* TODO(i18n): extract string */,
                 style: TextStyle(color: _sp.useCustomBackgrounds ? Colors.white : Colors.white.withValues(alpha: 0.6), fontSize: 12, fontWeight: _sp.useCustomBackgrounds ? FontWeight.w600 : FontWeight.w400)),
             const Spacer(),
             SizedBox(
@@ -3745,12 +3763,12 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Weather Settings',
+                  Text('Weather Settings' /* TODO(i18n): extract string */,
                       style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 13,
                           fontWeight: FontWeight.w700)),
-                  Text('Powered by wttr.in (free, no key needed) & OpenWeatherMap',
+                  Text('Powered by wttr.in (free, no key needed) & OpenWeatherMap' /* TODO(i18n): extract string */,
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                 ],
@@ -3775,7 +3793,7 @@ class _SettingsPageState extends State<SettingsPage> {
           if (!_sp.weatherUseGps) ...[
             const SizedBox(height: 10),
             // City input
-            Text('Default City',
+            Text('Default City' /* TODO(i18n): extract string */,
                 style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
             const SizedBox(height: 6),
@@ -3815,7 +3833,7 @@ class _SettingsPageState extends State<SettingsPage> {
           Row(
             children: [
               Expanded(
-                child: Text('Unit',
+                child: Text('Unit' /* TODO(i18n): extract string */,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.outfit(
@@ -3824,8 +3842,8 @@ class _SettingsPageState extends State<SettingsPage> {
               const SizedBox(width: 8),
               SegmentedButton<String>(
                 segments: const [
-                  ButtonSegment(value: 'C', label: Text('°C')),
-                  ButtonSegment(value: 'F', label: Text('°F')),
+                  ButtonSegment(value: 'C', label: Text('°C' /* TODO(i18n): extract string */)),
+                  ButtonSegment(value: 'F', label: Text('°F' /* TODO(i18n): extract string */)),
                 ],
                 selected: {_sp.weatherUnit},
                 onSelectionChanged: (v) {
@@ -3842,7 +3860,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
 
           const SizedBox(height: 12),
-          Text('City in settings is used when GPS is OFF. '
+          Text('City in settings is used when GPS is OFF. ' /* TODO(i18n): extract string */
               'wttr.in works worldwide with no API key.',
               style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
@@ -3892,12 +3910,12 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Toggle Widgets',
+                  Text('Toggle Widgets' /* TODO(i18n): extract string */,
                       style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 13,
                           fontWeight: FontWeight.w700)),
-                  Text('Show/hide launcher widgets',
+                  Text('Show/hide launcher widgets' /* TODO(i18n): extract string */,
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                 ],
@@ -4057,14 +4075,14 @@ class _SettingsPageState extends State<SettingsPage> {
             const Icon(Icons.backup_rounded, color: Colors.teal, size: 20),
             const SizedBox(width: 12),
             Expanded(
-                child: Text('Local Backup',
+                child: Text('Local Backup' /* TODO(i18n): extract string */,
                     style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 13,
                         fontWeight: FontWeight.w600))),
           ]),
           const SizedBox(height: 8),
-          Text('Export/import all settings as a JSON file.',
+          Text('Export/import all settings as a JSON file.' /* TODO(i18n): extract string */,
               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
           const SizedBox(height: 12),
           Row(
@@ -4126,10 +4144,10 @@ class _SettingsPageState extends State<SettingsPage> {
       final data = _sp.exportSettings();
       final json = const JsonEncoder.withIndent('  ').convert(data);
       _saveFile(json);
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export failed: $e'),
+          SnackBar(content: Text('Export failed: $e' /* TODO(i18n): extract string */),
               backgroundColor: Colors.redAccent),
         );
       }
@@ -4150,14 +4168,14 @@ class _SettingsPageState extends State<SettingsPage> {
       if (mounted) {
         updateState(() {});
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Settings restored successfully'),
+          const SnackBar(content: Text('Settings restored successfully' /* TODO(i18n): extract string */),
               backgroundColor: Colors.teal),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Import failed: $e'),
+          SnackBar(content: Text('Import failed: $e' /* TODO(i18n): extract string */),
               backgroundColor: Colors.redAccent),
         );
       }
@@ -4173,17 +4191,17 @@ class _SettingsPageState extends State<SettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Saved to ${file.path}',
+            content: Text('Saved to ${file.path}' /* TODO(i18n): extract string */,
                 style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
             backgroundColor: Colors.teal,
             duration: const Duration(seconds: 4),
           ),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Save failed: $e'),
+          SnackBar(content: Text('Save failed: $e' /* TODO(i18n): extract string */),
               backgroundColor: Colors.redAccent),
         );
       }
@@ -4205,7 +4223,7 @@ class _SettingsPageState extends State<SettingsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('App Appearance',
+              Text('App Appearance' /* TODO(i18n): extract string */,
                   style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontSize: 14,
@@ -4254,7 +4272,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final color = isSelected ? LauncherColors.secondary : Colors.white.withValues(alpha: 0.38);
     return InkWell(
       onTap: () {
-        HapticFeedback.selectionClick();
+        HapticGate.run(HapticFeedback.selectionClick);
         prov.setVisualMode(mode);
       },
       borderRadius: BorderRadius.circular(8),
@@ -4310,14 +4328,14 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Auto Dark Mode',
+                  Text('Auto Dark Mode' /* TODO(i18n): extract string */,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
                           color: _sp.darkModeScheduleEnabled ? Colors.white : Colors.white.withValues(alpha: 0.7),
                           fontSize: 12.5,
                           fontWeight: _sp.darkModeScheduleEnabled ? FontWeight.w600 : FontWeight.w400)),
-                  Text('Schedule dark theme at night',
+                  Text('Schedule dark theme at night' /* TODO(i18n): extract string */,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
@@ -4386,7 +4404,7 @@ class _SettingsPageState extends State<SettingsPage> {
         SizedBox(
           width: 44,
           child: Text(
-            '${currentHour.toString().padLeft(2, '0')}:00',
+            '${currentHour.toString().padLeft(2, ' /* TODO(i18n): extract string */0')}:00',
             textAlign: TextAlign.end,
             style: GoogleFonts.outfit(
                 color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
@@ -4404,7 +4422,7 @@ class _SettingsPageState extends State<SettingsPage> {
         final theme = Theme.of(ctx);
         final tokens = ctx.appTokens;
         return AlertDialog(
-          title: Text('Add Background Image',
+          title: Text('Add Background Image' /* TODO(i18n): extract string */,
               style: GoogleFonts.outfit(
                   color: theme.colorScheme.onSurface,
                   fontWeight: FontWeight.w800,
@@ -4413,7 +4431,7 @@ class _SettingsPageState extends State<SettingsPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Enter asset path (e.g. assets/img/my_image.jpg)\nor pick from gallery',
+                'Enter asset path (e.g. assets/img/my_image.jpg)\nor pick from gallery' /* TODO(i18n): extract string */,
                 style: GoogleFonts.outfit(
                     color: tokens.textMuted, fontSize: 11),
               ),
@@ -4436,7 +4454,7 @@ class _SettingsPageState extends State<SettingsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Cancel',
+              child: Text('Cancel' /* TODO(i18n): extract string */,
                   style: GoogleFonts.outfit(color: tokens.textMuted)),
             ),
             FilledButton.icon(
@@ -4450,7 +4468,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 if (ctx.mounted) Navigator.pop(ctx);
               },
               icon: const Icon(Icons.add_rounded, size: 16),
-              label: const Text('Add'),
+              label: const Text('Add' /* TODO(i18n): extract string */),
             ),
           ],
         );
@@ -4501,7 +4519,7 @@ class _SettingsPageState extends State<SettingsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Cancel',
+              child: Text('Cancel' /* TODO(i18n): extract string */,
                   style: GoogleFonts.outfit(color: tokens.textMuted)),
             ),
             FilledButton.icon(
@@ -4510,7 +4528,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 if (ctx.mounted) Navigator.pop(ctx);
               },
               icon: const Icon(Icons.cloud_upload_rounded),
-              label: Text('Save to Cloud',
+              label: Text('Save to Cloud' /* TODO(i18n): extract string */,
                   style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
             ),
           ],
@@ -4647,40 +4665,43 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
       final granted = await widget.cm.requestPermissions();
       final callLogOk = granted['android.permission.READ_CALL_LOG'] == true;
       final smsOk = granted['android.permission.SEND_SMS'] == true;
-      final nlEnabled = await AndroidBridge.instance.isNotificationListenerEnabled();
+      final nlEnabled = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.isNotificationListenerEnabled();
       final needNotif = !callLogOk && !nlEnabled;
       if ((!callLogOk || !smsOk || needNotif)) {
         if (!mounted) return;
         final action = await showDialog<String>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Permissions required'),
+            title: const Text('Permissions required' /* TODO(i18n): extract string */),
             content: const Text(
-              'Call Monitor needs "Phone & call logs" and "SMS" access. '
+              'Call Monitor needs " /* TODO(i18n): extract string */Phone & call logs" and "SMS" access. '
               'On Android 11+ these are restricted. Enabling Notification Access '
               'adds a backup that reads the missed-call notification directly.',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, 'later'),
-                child: const Text('Later'),
+                child: const Text('Later' /* TODO(i18n): extract string */),
               ),
               if (needNotif)
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, 'notif'),
-                  child: const Text('Notification Access'),
+                  child: const Text('Notification Access' /* TODO(i18n): extract string */),
                 ),
               if (!callLogOk || !smsOk)
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, 'app'),
-                  child: const Text('App Settings'),
+                  child: const Text('App Settings' /* TODO(i18n): extract string */),
                 ),
             ],
           ),
         );
-        if (action == 'app') await AndroidBridge.instance.openAppSettings();
+        if (action == 'app') await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openAppSettings();
         if (action == 'notif') {
-          await AndroidBridge.instance.openNotificationListenerSettings();
+          await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openNotificationListenerSettings();
         }
       }
       if (!mounted) return;
@@ -4700,7 +4721,7 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
     final number = _numberCtrl.text.trim();
     if (number.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a phone number first')),
+        const SnackBar(content: Text('Enter a phone number first' /* TODO(i18n): extract string */)),
       );
       return;
     }
@@ -4726,7 +4747,7 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
     final number = _numberCtrl.text.trim();
     if (number.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a phone number first')),
+        const SnackBar(content: Text('Enter a phone number first' /* TODO(i18n): extract string */)),
       );
       return;
     }
@@ -4760,7 +4781,7 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('TEST & PERMISSIONS',
+          Text('TEST & PERMISSIONS' /* TODO(i18n): extract string */,
               style: GoogleFonts.outfit(
                   color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                   fontSize: 11,
@@ -4878,7 +4899,7 @@ class _GoogleDriveBackupWidget extends StatelessWidget {
                 color: Colors.blueAccent, size: 20),
             const SizedBox(width: 12),
             Expanded(
-                child: Text('Cloud Sync (Active)',
+                child: Text('Cloud Sync (Active)' /* TODO(i18n): extract string */,
                     style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 13,
@@ -4886,7 +4907,7 @@ class _GoogleDriveBackupWidget extends StatelessWidget {
           ]),
           const SizedBox(height: 8),
           Text(
-              'Your chats and memories are automatically synced to Firebase Cloud Firestore.',
+              'Your chats and memories are automatically synced to Firebase Cloud Firestore.' /* TODO(i18n): extract string */,
               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
           const SizedBox(height: 12),
         ],

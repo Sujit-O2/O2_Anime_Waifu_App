@@ -1,14 +1,13 @@
-import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/wellness/hydration_nutrition_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class HydrationNutritionPage extends StatefulWidget {
   const HydrationNutritionPage({super.key});
@@ -17,12 +16,9 @@ class HydrationNutritionPage extends StatefulWidget {
 }
 
 class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
-  // TODO(#110-112) Hardcoded wellness goals — make user-configurable via
-  // SettingsProvider. Extracted to constants; PrefsKeys.hydrationGoalMl and
-  // calorieGoalKcal already persist via PrefsCache, but UI should expose a
-  // Settings tile (e.g., in Advanced Settings or Health Dashboard) to let
-  // user edit goals without diving into the page dialog. Consider migrating
-  // _waterGoalMl/_calorieGoalKcal into SettingsProvider with notifyListeners.
+  // V20 — goals are user-configurable: persisted via PrefsKeys
+  // (hydrationGoalMl/calorieGoalKcal), loaded in _loadGoals(), edited via
+  // _showGoalDialog (edit icons on both cards), clamped to sane ranges.
   static const int _kDefaultWaterGoalMl = 2500;
   static const int _kDefaultCalorieGoalKcal = 2000;
   static const int _kMinWaterGoalMl = 500;
@@ -60,11 +56,11 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
   }
 
   void _loadGoals() {
+    // V20 — service is the source of truth for persisted user goals.
     try {
-      final prefs = PrefsCache.instance;
-      _waterGoalMl = prefs.getInt(PrefsKeys.hydrationGoalMl) ?? _kDefaultWaterGoalMl;
-      _calorieGoalKcal = prefs.getInt(PrefsKeys.calorieGoalKcal) ?? _kDefaultCalorieGoalKcal;
-    } catch (_) {
+      _waterGoalMl = _service.getWaterGoalMl();
+      _calorieGoalKcal = _service.getCalorieGoalKcal();
+    } catch (_, st) {
       _waterGoalMl = _kDefaultWaterGoalMl;
       _calorieGoalKcal = _kDefaultCalorieGoalKcal;
     }
@@ -74,7 +70,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
     final v = ml.clamp(_kMinWaterGoalMl, _kMaxWaterGoalMl);
     _waterGoalMl = v;
     try {
-      await PrefsCache.instance.setInt(PrefsKeys.hydrationGoalMl, v);
+      await _service.setGoals(waterMl: v);
     } catch (e, st) { AppLogger.warn('HydrationNutrition', 'Caught: $e', e, st); }
     if (mounted) setState(() {});
   }
@@ -83,7 +79,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
     final v = kcal.clamp(_kMinCalorieGoalKcal, _kMaxCalorieGoalKcal);
     _calorieGoalKcal = v;
     try {
-      await PrefsCache.instance.setInt(PrefsKeys.calorieGoalKcal, v);
+      await _service.setGoals(calorieKcal: v);
     } catch (e, st) { AppLogger.warn('HydrationNutrition', 'Caught: $e', e, st); }
     if (mounted) setState(() {});
   }
@@ -127,7 +123,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
   }
 
   Future<void> _logWater(int ml) async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _service.logWaterIntake(ml);
     if (mounted) {
       setState(() {});
@@ -140,7 +136,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
     final cal = int.tryParse(_calCtrl.text.trim()) ?? 0;
     final protein = double.tryParse(_proteinCtrl.text.trim()) ?? 0;
     if (desc.isEmpty || cal <= 0) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _savingMeal = true);
     await _service.logMeal(description: desc, calories: cal, protein: protein, carbs: 0, fat: 0, fiber: 0, sugar: 0);
     _mealCtrl.clear(); _calCtrl.clear(); _proteinCtrl.clear();
@@ -466,7 +462,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
   Widget _tabBtn(String label, int idx, Color color) {
     final tokens = context.appTokens;
     final sel = _tab == idx;    return GestureDetector(
-      onTap: () { HapticFeedback.selectionClick(); setState(() => _tab = idx); },
+      onTap: () { HapticGate.run(HapticFeedback.selectionClick); setState(() => _tab = idx); },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(vertical: 10),

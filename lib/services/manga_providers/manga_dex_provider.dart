@@ -98,7 +98,7 @@ class MangaDexProvider implements MangaProvider {
       return data
           .map((e) => ChapterItem.fromJson(e as Map<String, dynamic>))
           .toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[MangaDex] getChapters failed: $e');
       return [];
     }
@@ -121,7 +121,7 @@ class MangaDexProvider implements MangaProvider {
       final quality = dataSaver ? 'data-saver' : 'data';
       final pageUrls = files.map((f) => '$baseUrl/$quality/$hash/$f').toList();
       return ChapterPages(chapterId: chapterId, pageUrls: pageUrls);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[MangaDex] getChapterPages failed: $e');
       return null;
     }
@@ -140,7 +140,7 @@ class MangaDexProvider implements MangaProvider {
           .where((t) => t.group == 'genre')
           .toList()
         ..sort((a, b) => a.name.compareTo(b.name));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[MangaDex] getTags failed: $e');
       return [];
     }
@@ -153,7 +153,7 @@ class MangaDexProvider implements MangaProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final data = json['data'] as List<dynamic>? ?? [];
       return data.map((e) => MangaItem.fromJson(e as Map<String, dynamic>)).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[MangaDex] _fetchMangaList failed: $e');
       return [];
     }

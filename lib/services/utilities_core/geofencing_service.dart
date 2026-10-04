@@ -63,7 +63,7 @@ class GeofencingService {
         desiredAccuracy: LocationAccuracy.low,
         timeLimit: const Duration(seconds: 15),
       );
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Geofencing] Failed to get position in background: $e');
       return;
     }
@@ -162,7 +162,7 @@ $_zeroTwoSystemExtra''';
         // Try playing a silent ring or popping a notification if a package exists.
         if (kDebugMode) AppLogger.debug('Auto', '[Geofencing] Gen Greeting: $aiMessage');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Geofencing] AI trigger error: $e');
     }
   }

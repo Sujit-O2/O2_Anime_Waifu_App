@@ -8,6 +8,7 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/database_storage/cloud_settings_sync_service.dart';
 
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class CloudSyncPage extends StatefulWidget {
   const CloudSyncPage({super.key});
@@ -34,7 +35,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('cloud_sync'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('cloud_sync'));
     _loadLastSync();
   }
 
@@ -62,7 +64,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Text('Cloud Sync', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        title: // TODO(i18n): Cloud Sync
+Text('Cloud Sync', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -78,7 +81,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
   }
 
   Widget _buildSyncStatusCard() {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -110,7 +114,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(user?.email ?? 'Not signed in', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
-                    Text('Last sync: ${_fmtDuration(_lastSync)}', style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
+                    // TODO(i18n): Last sync: ${_fmtDuration(_lastSync)}
+Text('Last sync: ${_fmtDuration(_lastSync)}', style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
                   ],
                 ),
               ),
@@ -134,7 +139,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Sync Items', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+          // TODO(i18n): Sync Items
+Text('Sync Items', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
           const SizedBox(height: 12),
           ..._syncItems.entries.map((e) => _syncToggle(e.key, e.value)),
         ],
@@ -173,7 +179,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
   /// Real cloud backup of all (non-sensitive) settings via
   /// [CloudSettingsSyncService]. Requires an authenticated user.
   Future<void> _syncToCloud() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
       _showResult('Sign in to sync your data to the cloud', success: false);
       return;
@@ -195,9 +202,9 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
           .setString('last_cloud_sync', syncedAt.toIso8601String());
       if (!mounted) return;
       setState(() => _lastSync = syncedAt);
-      HapticFeedback.heavyImpact();
+      HapticGate.run(HapticFeedback.heavyImpact);
       _showResult('Synced successfully', success: true);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Sync Page', 'Sync failed: $e');
       _showResult('Sync failed — please try again', success: false);
     } finally {
@@ -207,7 +214,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
 
   /// Real restore of settings from the cloud backup document.
   Future<void> _restoreFromCloud() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
       _showResult('Sign in to restore your cloud backup', success: false);
       return;
@@ -217,13 +225,13 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
     try {
       await _sync.initialize();
       final restored = await _sync.restoreSettingsFromCloud(uid);
-      HapticFeedback.lightImpact();
+      HapticGate.run(HapticFeedback.lightImpact);
       if (restored == null) {
         _showResult('No cloud backup found for this account', success: false);
       } else {
         _showResult('Restored ${restored.length} settings', success: true);
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Cloud Sync Page', 'Restore failed: $e');
       _showResult('Restore failed — please try again', success: false);
     } finally {
@@ -246,7 +254,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
               child: Center(
                 child: _syncing
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : Text('Sync to Cloud', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                    : // TODO(i18n): Sync to Cloud
+Text('Sync to Cloud', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
               ),
             ),
           ),
@@ -264,7 +273,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
               child: Center(
                 child: _restoring
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text('Restore', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.54))),
+                    : // TODO(i18n): Restore
+Text('Restore', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.54))),
               ),
             ),
           ),

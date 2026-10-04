@@ -7,6 +7,7 @@ import 'package:anime_waifu/services/manga_providers/mangapark_provider.dart';
 import 'package:anime_waifu/services/manga_providers/nhentai_provider.dart';
 import 'package:anime_waifu/services/manga_providers/raw_manhwa_provider.dart';
 import 'package:anime_waifu/services/utilities_core/robustness_wrappers.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 export 'package:anime_waifu/models/manga_models.dart';
 
@@ -15,6 +16,12 @@ enum MangaSource {
   manytoon, mangatx, mangabob, webtoonxyz, mangaread, manhwa18,
   manhwatop, zinmanga, freewebtoon, mangaweebs, reaperscans,
   asurascans, flamescans, luminous
+}
+
+class _MangaTtlEntry {
+  final List<MangaItem> value;
+  final DateTime expiresAt;
+  const _MangaTtlEntry(this.value, this.expiresAt);
 }
 
 class MangaService {
@@ -91,8 +98,38 @@ class MangaService {
     }
   }
 
-  static Future<List<MangaItem>> searchManga(String title, {int limit = 24}) =>
-      _provider.searchManga(title, limit: limit);
+  static Future<List<MangaItem>> searchManga(String title,
+      {int limit = 24}) async {
+    // AB79/AB84-analogue: 15-min TTL cache with stale-serve on failure, so
+    // flaky provider APIs degrade to last-good data instead of empty pages.
+    // AB89-analogue: cap absurd query lengths before they hit provider URLs.
+    final q = title.trim();
+    final capped = q.length > 100 ? q.substring(0, 100) : q;
+    final key = '${currentSource.name}|${capped.toLowerCase()}|$limit';
+    final hit = _searchCache[key];
+    if (hit != null && DateTime.now().isBefore(hit.expiresAt)) {
+      return hit.value;
+    }
+    try {
+      final res = await _provider.searchManga(capped, limit: limit);
+      _searchCache[key] =
+          _MangaTtlEntry(res, DateTime.now().add(_kSearchTtl));
+      if (_searchCache.length > _kMaxSearchCache) {
+        _searchCache.remove(_searchCache.keys.first);
+      }
+      return res;
+    } catch (e, st) {
+      // AB85-analogue: provider failures go to AppLogger telemetry.
+      AppLogger.error('MangaService', 'searchManga failed', e, st);
+      if (hit != null) return hit.value; // serve stale
+      rethrow;
+    }
+  }
+
+  static final Map<String, _MangaTtlEntry> _searchCache =
+      <String, _MangaTtlEntry>{};
+  static const Duration _kSearchTtl = Duration(minutes: 15);
+  static const int _kMaxSearchCache = 100;
 
   static Future<List<MangaItem>> getTrending({int limit = 24, int offset = 0}) =>
       _provider.getTrending(limit: limit, offset: offset);

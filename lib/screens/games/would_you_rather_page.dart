@@ -69,7 +69,7 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
         });
         _slideCtrl.forward();
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[WYR] _load failed: $e');
       if (mounted) {
         setState(() => _loading = false);

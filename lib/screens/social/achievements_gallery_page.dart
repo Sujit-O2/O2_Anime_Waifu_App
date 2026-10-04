@@ -27,13 +27,15 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
   }
 
   Future<void> _syncToCloud() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
     if (user == null) {
       return;
     }
     try {
-      final unlocked = AchievementsService.instance.unlocked;
-      await FirebaseFirestore.instance
+      final unlocked =AchievementsService.instance.unlocked;
+      await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
           .collection('achievements')
           .doc(user.uid)
           .set({
@@ -41,11 +43,12 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
         'total': AchievementsService.all.length,
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', 'Achievements: $e'); }
+    } catch (e, st) {
+      AppLogger.error('Error in lib/screens/social/achievements_gallery_page.dart', error: e, stackTrace: st); AppLogger.debug('Auto', 'Achievements: $e'); }
   }
 
   Future<void> _refresh() async {
-    await AchievementsService.instance.load();
+    awaitAchievementsService.instance.load();
     await _syncToCloud();
     if (mounted) {
       setState(() {});
@@ -56,7 +59,7 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
   Widget build(BuildContext context) {
     final aff = AffectionService.instance;
     const all = AchievementsService.all;
-    final unlocked = AchievementsService.instance.unlocked;
+    final unlocked =AchievementsService.instance.unlocked;
     final unlockedCount = unlocked.length;
     final totalCount = all.length;
     final pct =

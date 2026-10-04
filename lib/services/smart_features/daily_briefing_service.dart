@@ -70,7 +70,7 @@ class DailyBriefingService {
           'icon': '',
         };
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Weather error: $e');
     }
     return {
@@ -101,7 +101,7 @@ class DailyBriefingService {
             return triggerAt.isAfter(todayStart) && triggerAt.isBefore(todayEnd);
           })
           .toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Reminders error: $e');
       return [];
     }
@@ -130,7 +130,7 @@ class DailyBriefingService {
         }
       }
       return todayMemories.take(5).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Memories error: $e');
       return [];
     }
@@ -156,7 +156,7 @@ Respond with ONLY the tip, nothing else.''';
         {'role': 'user', 'content': prompt},
       ]);
       return response;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] AI tip error: $e');
       final petName = WaifuProfiles.currentPetName;
       final tips = [
@@ -231,7 +231,7 @@ Respond with ONLY the tip, nothing else.''';
       await prefs.setString(_briefingKey, jsonEncode(briefing));
       await prefs.setString(_lastGeneratedKey, DateTime.now().toIso8601String());
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Briefing saved');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Save error: $e');
     }
   }
@@ -252,7 +252,7 @@ Respond with ONLY the tip, nothing else.''';
       }
 
       return data;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Get error: $e');
       return null;
     }
@@ -264,7 +264,7 @@ Respond with ONLY the tip, nothing else.''';
       await prefs.remove(_briefingKey);
       await prefs.remove(_lastGeneratedKey);
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Briefing cleared');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Clear error: $e');
     }
   }
@@ -275,7 +275,7 @@ Respond with ONLY the tip, nothing else.''';
       final raw = prefs.getString(_lastGeneratedKey);
       if (raw == null || raw.isEmpty) return null;
       return DateTime.parse(raw);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Last generated error: $e');
       return null;
     }

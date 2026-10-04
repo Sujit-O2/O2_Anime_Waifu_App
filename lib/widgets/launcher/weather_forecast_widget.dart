@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
@@ -68,7 +69,7 @@ class _WeatherForecastWidgetState extends State<WeatherForecastWidget>
         });
         _slideController.forward();
       }
-    } catch (_) {
+    } catch (_, st) {
       if (mounted) {
         setState(() {
           _hasError = true;

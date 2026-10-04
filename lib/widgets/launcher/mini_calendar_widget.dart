@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'premium_glass_card.dart';
 import 'launcher_widget_spacing.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// MiniCalendarWidget — Compact month view with today highlighted.
 ///
@@ -54,7 +55,7 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
               // Prev month
               GestureDetector(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  HapticGate.run(HapticFeedback.lightImpact);
                   setState(() {
                     _currentMonth = DateTime(
                         _currentMonth.year, _currentMonth.month - 1);
@@ -79,7 +80,7 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
               // Next month
               GestureDetector(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  HapticGate.run(HapticFeedback.lightImpact);
                   setState(() {
                     _currentMonth = DateTime(
                         _currentMonth.year, _currentMonth.month + 1);

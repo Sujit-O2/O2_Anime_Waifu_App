@@ -8,6 +8,7 @@ import 'package:anime_waifu/widgets/launcher/app_icon.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// SmartSuggestionsWidget — predicts the apps you're likely to want right now.
 ///
@@ -30,13 +31,15 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addObserver(this);
     _load();
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
@@ -69,7 +72,7 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
       try {
         final hour = DateTime.now().hour;
         final hourly =
-            await LauncherMemoryService.instance.getHourlySuggestions(hour);
+            awaitLauncherMemoryService.instance.getHourlySuggestions(hour);
         for (var i = 0; i < hourly.length; i++) {
           final row = hourly[i];
           add(
@@ -82,7 +85,8 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
 
       // 2. Real device usage today
       try {
-        final usage = await AndroidBridge.instance.getUsageStats();
+        final usage = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getUsageStats();
         final top = usage.apps.take(10).toList();
         for (var i = 0; i < top.length; i++) {
           add(top[i].packageName, top[i].name, (top.length - i) * 1.0);
@@ -91,7 +95,8 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
 
       // 3. Recent apps
       try {
-        final recents = await AndroidBridge.instance.getRecentApps(limit: 8);
+        final recents = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getRecentApps(limit: 8);
         for (var i = 0; i < recents.length; i++) {
           add(recents[i].packageName, recents[i].name,
               (recents.length - i) * 0.8);
@@ -113,15 +118,16 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
           _loaded = true;
         });
       }
-    } catch (_) {
+    } catch (_, st) {
       if (mounted) setState(() => _loaded = true);
     }
   }
 
   void _open(_Suggestion s) {
-    HapticFeedback.lightImpact();
-    LauncherMemoryService.instance.recordAppOpen(s.packageName, s.name);
-    AndroidBridge.instance.openApp(s.packageName);
+    HapticGate.run(HapticFeedback.lightImpact);
+LauncherMemoryService.instance.recordAppOpen(s.packageName, s.name);
+    // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openApp(s.packageName);
   }
 
   @override

@@ -7,6 +7,7 @@ import 'package:anime_waifu/services/utilities_core/news_service.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'premium_glass_card.dart';
 import 'launcher_widget_spacing.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// NewsHeadlinesWidget — Live news headlines with refresh and open-on-tap.
 ///
@@ -88,7 +89,7 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
   }
 
   Future<void> _openArticle(NewsItem item) async {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     if (item.url.isEmpty) return;
     final uri = Uri.parse(item.url);
     if (await canLaunchUrl(uri)) {

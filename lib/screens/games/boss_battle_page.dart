@@ -112,7 +112,7 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
       } else {
         _loadOfflineQuestion();
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[BossBattle] Question load error: $e');
       _loadOfflineQuestion();
     }

@@ -65,7 +65,7 @@ class VoiceEmotionService {
       }
 
       return emotion;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[VoiceEmotion] Analysis error: $e');
       return VoiceEmotion(
         emotion: EmotionType.neutral,

@@ -17,7 +17,8 @@ class AiContentService {
     return '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
   }
 
-  static String? get _uid => FirebaseAuth.instance.currentUser?.uid;
+  static String? get _uid => // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
 
   static DocumentReference? _ref(String collection) {
     final uid = _uid;
@@ -50,7 +51,7 @@ class AiContentService {
             return items;
           }
         }
-      } catch (e) { if (kDebugMode) AppLogger.debug('Auto', 'AIContent cache miss/timeout: $e'); }
+      } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', 'AIContent cache miss/timeout: $e'); }
     }
 
     // Generate via AI — bounded so UI never waits >2s (page shows local deck)
@@ -59,7 +60,7 @@ class AiContentService {
       raw = await _api.sendConversation([
         {'role': 'user', 'content': prompt}
       ]).timeout(const Duration(milliseconds: 1800), onTimeout: () => '[]');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'AIContent AI timeout/error: $e');
       return [];
     }
@@ -79,7 +80,7 @@ class AiContentService {
       } else if (decoded is Map && decoded.containsKey('items')) {
         items = decoded['items'] as List<dynamic>;
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'AIContent: JSON decode failed, using fallback: $e');
       // Fallback: split by newline
       items = cleaned
@@ -169,7 +170,7 @@ class AiContentService {
           final dares = (map['dares'] as List?)?.map((e) => e.toString()).toList() ?? [];
           if (truths.isNotEmpty && dares.isNotEmpty) return {'truths': truths, 'dares': dares};
         }
-      } catch (e) { if (kDebugMode) AppLogger.debug('Auto', 'AIContent: $e'); }
+      } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', 'AIContent: $e'); }
     }
 
     final raw = await _api.sendConversation([{'role': 'user', 'content': prompt}]);
@@ -180,7 +181,7 @@ class AiContentService {
       final decoded = jsonDecode(cleaned) as Map<String, dynamic>;
       truths = (decoded['truths'] as List).map((e) => e.toString()).toList();
       dares = (decoded['dares'] as List).map((e) => e.toString()).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'AIContent: Truth-or-dare JSON decode failed: $e');
       truths = ['Tell me your most embarrassing childhood memory~'];
       dares = ['Do your best Zero Two impression! 💕'];
@@ -190,7 +191,7 @@ class AiContentService {
       try {
         await ref.set({'truths': truths, 'dares': dares, 'generatedDate': _today,
           'createdAt': FieldValue.serverTimestamp()});
-      } catch (e) { if (kDebugMode) AppLogger.debug('Auto', 'AIContent: $e'); }
+      } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', 'AIContent: $e'); }
     }
     return {'truths': truths, 'dares': dares};
   }
@@ -276,7 +277,7 @@ class AiContentService {
   static Future<void> forceRefresh(String collection) async {
     final ref = _ref(collection);
     if (ref != null) {
-      try { await ref.delete(); } catch (e) { if (kDebugMode) AppLogger.debug('Auto', 'AIContent: $e'); }
+      try { await ref.delete(); } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', 'AIContent: $e'); }
     }
   }
 }

@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class AppIconPickerPage extends StatefulWidget {
@@ -61,7 +62,7 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
       }
       if (!mounted) return;
       setState(() => _currentVariant = variant ?? 'old');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AppIconPicker] _loadCurrent failed: $e');
     }
   }
@@ -76,7 +77,7 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
       await _channel.invokeMethod('setLauncherIconVariant', <String, String>{
         'variant': variant,
       });
-      HapticFeedback.mediumImpact();
+      HapticGate.run(HapticFeedback.mediumImpact);
       if (!mounted) {
         return;
       }
@@ -89,7 +90,7 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
         context,
         'App icon updated. Your launcher may take a moment to refresh.',
       );
-    } catch (_) {
+    } catch (_, st) {
       if (!mounted) {
         return;
       }

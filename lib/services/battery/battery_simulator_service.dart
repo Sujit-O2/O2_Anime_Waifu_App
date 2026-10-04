@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:workmanager/workmanager.dart';
 
 import 'package:anime_waifu/services/diagnostics/why_engine.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
@@ -39,6 +40,19 @@ const Duration _kRequiredHistory = Duration(days: 3);
 const int _kMinSamplesForAccurate = 200; // ~ 16 h of perfect 5-min samples, but spaced → 3d heuristic
 const int _kMinSamplesForTraining = 20; // absolute floor to even attempt OLS
 const Duration _kHistoryWindow = Duration(days: 7);
+
+/// AB31–AB60 hardening knobs (see ENHANCEMENT_PLAN.md).
+const Duration _kIsolateTimeout = Duration(seconds: 15); // AB34: compute timeout
+const int _kMaxGapMs = 3 * 3600 * 1000; // AB36: phone-off gap skewing baseline
+const double _kBlipThreshold = 0.5; // AB41: +0.5% bump invalidates the window
+const int _kMinWindowMs = 3 * 60 * 1000; // AB43: min sample window (noise floor)
+const int _kMaxWindowMs = 15 * 60 * 1000; // AB43: max window (doze/jitter cap)
+const String _kHeuristicOverrideKey =
+    'battery_sim_heuristic_override_v1'; // AB47: remote-config coeffs
+const String _kBgTrainUniqueName = 'o2_battery_sim_train_6h'; // AB44
+const String _kBgTrainTaskName =
+    'com.o2launcher.task.BATTERY_SIM_TRAIN'; // AB44
+const Duration _kMaxTrainBackoff = Duration(hours: 1); // AB50: backoff cap
 
 /// Heuristic saving per hour when no history (% battery / h).
 /// Used when <3 days history or regression fails / singular.
@@ -345,7 +359,17 @@ class BatterySimStatus {
 /// Top-level isolate entry — must be pure, no AppLogger/PrefsCache.
 @pragma('vm:entry-point')
 Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
-  final List<dynamic> raw = args['snapshots'] as List<dynamic>;
+  // AB33: accept a single raw JSON string (one cheap port transfer) instead
+  // of a List<Map> (N map copies across the isolate port). A Uint8List of the
+  // same UTF-8 bytes would be equivalent; String keeps decoding trivial.
+  // Legacy List<Map> payloads are still accepted for back-compat.
+  final Object? payload = args['snapshotsJson'] ?? args['snapshots'];
+  final List<dynamic> raw;
+  if (payload is String) {
+    raw = jsonDecode(payload) as List<dynamic>;
+  } else {
+    raw = payload as List<dynamic>;
+  }
   final snaps = raw
       .map((e) => WhySnapshot.fromMap(Map<String, dynamic>.from(e as Map)))
       .toList()
@@ -361,6 +385,21 @@ Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
 
   final historySpanMs = snaps.last.timestampMs - snaps.first.timestampMs;
 
+  // AB36: detect phone-off gaps. The wall-clock span includes time the phone
+  // was off, which skews the baseline; surfaced via maxGapMs + isolateWarning
+  // (AB38) so the main thread can log and discount it.
+  int maxGapMs = 0;
+  for (int i = 1; i < snaps.length; i++) {
+    final gap = snaps[i].timestampMs - snaps[i - 1].timestampMs;
+    if (gap > maxGapMs) maxGapMs = gap;
+  }
+  String? isolateWarning;
+  if (maxGapMs > _kMaxGapMs) {
+    isolateWarning =
+        'time gap ${(maxGapMs / 3600000).toStringAsFixed(1)}h exceeds 3h '
+        '(phone likely off); baseline span ${historySpanMs}ms is skewed';
+  }
+
   // Build samples: y = batteryΔ/h, x1..x4
   final List<double> ys = <double>[];
   final List<List<double>> xs = <List<double>>[]; // each row: [screen, bt, gps, cpu]
@@ -370,15 +409,19 @@ Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
     final prev = snaps[i - 1];
     final curr = snaps[i];
     final dtMs = curr.timestampMs - prev.timestampMs;
-    // Accept only ~5-min intervals: 1 min .. 15 min to allow doze/jitter
-    if (dtMs < 60 * 1000 || dtMs > 15 * 60 * 1000) continue;
+    // AB43: accept only 3..15 min intervals — sub-3-min windows are mostly
+    // quantization noise; >15 min spans doze/phone-off gaps (see AB36).
+    if (dtMs < _kMinWindowMs || dtMs > _kMaxWindowMs) continue;
+    // AB41: any plug-in event invalidates the window — charging flags can lag
+    // the actual plug-in, so this runs before the blip filter below.
     if (curr.isCharging || prev.isCharging) continue;
 
     final dBattery = curr.batteryLevel - prev.batteryLevel; // negative = drain
     // Filter unrealistic jumps (e.g. battery recalibration)
     if (dBattery.abs() > 10) continue;
-    // Ignore charging blips
-    if (dBattery > 1) continue;
+    // AB41: filter small charging blips — any +0.5% bump means the device was
+    // briefly on power even if isCharging wasn't sampled as true.
+    if (dBattery > _kBlipThreshold) continue;
 
     final y = dBattery * 3600000.0 / dtMs; // %/h, negative drain
     // Outlier: >30%/h drain impossible under normal use (except heavy gaming)
@@ -410,6 +453,8 @@ Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
       sampleCount: ys.length,
       historySpanMs: historySpanMs,
       rSquared: 0,
+      warning: isolateWarning,
+      maxGapMs: maxGapMs,
     );
   }
 
@@ -442,20 +487,53 @@ Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
     }
   }
 
-  // Ridge regularization for stability (especially bt/gps colinear)
-  const ridge = 1e-6;
+  // AB51: dynamic ridge parameterized by the XtX condition-number proxy
+  // (max/min diagonal ratio). Colinear bt/gps columns inflate the ratio, so we
+  // start higher on ill-conditioned matrices; a ladder retries with stronger
+  // regularization before giving up to the heuristic fallback.
+  double maxDiag = 0.0;
+  double minDiag = double.infinity;
   for (int i = 0; i < pDim; i++) {
-    xtx[i][i] += ridge;
+    final d = xtx[i][i].abs();
+    if (d > maxDiag) maxDiag = d;
+    if (d < minDiag) minDiag = d;
   }
-
-  final beta = _solveLinearSystem(xtx, xty);
+  final condProxy = minDiag > 1e-12 ? maxDiag / minDiag : double.infinity;
+  const ridgeLadder = <double>[1e-6, 1e-4, 1e-2, 1e-1];
+  int startIdx = 0;
+  if (condProxy > 1e9) {
+    startIdx = 2;
+  } else if (condProxy > 1e6) {
+    startIdx = 1;
+  }
+  List<double>? beta;
+  double ridgeUsed = ridgeLadder[startIdx];
+  for (int k = startIdx; k < ridgeLadder.length && beta == null; k++) {
+    ridgeUsed = ridgeLadder[k];
+    final reg = List<List<double>>.generate(
+      pDim,
+      (r) => List<double>.from(xtx[r]),
+    );
+    for (int i = 0; i < pDim; i++) {
+      reg[i][i] += ridgeUsed;
+    }
+    beta = _solveLinearSystem(reg, xty);
+  }
   if (beta == null) {
     return _heuristicFallbackMap(
       sampleCount: n,
       historySpanMs: historySpanMs,
       avgDrain: avgDrain,
       rSquared: 0,
+      warning: isolateWarning ??
+          'singular XtX even at ridge $ridgeUsed '
+          '(cond~${condProxy.toStringAsExponential(1)})',
+      maxGapMs: maxGapMs,
     );
+  }
+  if (ridgeUsed > 1e-6) {
+    isolateWarning = '${isolateWarning != null ? '$isolateWarning; ' : ''}'
+        'elevated ridge $ridgeUsed (cond~${condProxy.toStringAsExponential(1)})';
   }
 
   // Clamp betas to plausible ranges to avoid wild extrapolation from noisy data
@@ -468,7 +546,10 @@ Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
   final b3 = clampBeta(beta[3], -5.0, 0.5);
   final b4 = clampBeta(beta[4], -8.0, 0.5);
 
-  // R² computation (optional quality metric)
+  // R² computation (optional quality metric).
+  // AB48: zero-variance datasets (ssTot == 0, e.g. flat idle drain) make R²
+  // 0/0 → NaN. Guard explicitly: a perfectly flat prediction scores 1.0 so
+  // callers don't misread NaN/0 as "bad fit".
   double r2 = 0.0;
   try {
     double yMean = 0;
@@ -482,10 +563,14 @@ Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
       ssTot += (ys[i] - yMean) * (ys[i] - yMean);
       ssRes += (ys[i] - pred) * (ys[i] - pred);
     }
-    if (ssTot > 1e-9) {
+    if (ssTot <= 1e-9) {
+      r2 = ssRes <= 1e-9 ? 1.0 : 0.0;
+      isolateWarning = '${isolateWarning != null ? '$isolateWarning; ' : ''}'
+          'zero-variance dataset (ssTot~0) — R²=${r2.toStringAsFixed(1)} by definition';
+    } else {
       r2 = (1 - ssRes / ssTot).clamp(0.0, 1.0);
     }
-  } catch (_) {
+  } catch (_, st) {
     r2 = 0.0;
   }
 
@@ -501,7 +586,7 @@ Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
     );
   }
 
-  return <String, dynamic>{
+  final result = <String, dynamic>{
     'beta0': b0,
     'beta1Screen': b1,
     'beta2Bt': b2,
@@ -512,7 +597,14 @@ Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
     'historySpanMs': historySpanMs,
     'isHeuristic': false,
     'rSquared': r2,
+    // AB36/AB38: gap size + human-readable isolate warnings for main-thread logs.
+    'maxGapMs': maxGapMs,
   };
+  final warning = isolateWarning;
+  if (warning != null) {
+    result['isolateWarning'] = warning;
+  }
+  return result;
 }
 
 Map<String, dynamic> _heuristicFallbackMap({
@@ -520,8 +612,10 @@ Map<String, dynamic> _heuristicFallbackMap({
   required int historySpanMs,
   double avgDrain = _Heuristic.avgDrainFallback,
   double rSquared = 0.0,
+  String? warning,
+  int maxGapMs = 0,
 }) {
-  return <String, dynamic>{
+  final result = <String, dynamic>{
     'beta0': -_Heuristic.baselinePerHour,
     'beta1Screen': -_Heuristic.screenPerHour,
     'beta2Bt': -_Heuristic.btPerHour,
@@ -532,25 +626,45 @@ Map<String, dynamic> _heuristicFallbackMap({
     'historySpanMs': historySpanMs,
     'isHeuristic': true,
     'rSquared': rSquared,
+    'maxGapMs': maxGapMs,
   };
+  final w = warning;
+  if (w != null) {
+    result['isolateWarning'] = w;
+  }
+  return result;
 }
 
 /// Gaussian elimination with partial pivoting for p×p symmetric positive-definite
 /// (with ridge it always should be). Returns null if singular.
+///
+/// AB40 — vectorized-math note: p is fixed at 5, so a BLAS/vectorized
+/// dependency (or dart:ffi LAPACK binding) would add binary size, isolate
+/// spawn cost, and FFI overhead far beyond the ~125 flops this loop needs.
+/// Hand-rolled elimination stays dependency-free and isolate-safe; revisit
+/// only if the feature count grows past ~50.
+///
+/// AB52: the augmented matrix is pre-allocated once as a flat [Float64List]
+/// (n×(n+1)) instead of N growable row lists — one allocation, no per-row
+/// GC churn inside the isolate.
 List<double>? _solveLinearSystem(List<List<double>> a, List<double> b) {
   final n = b.length;
-  // Augmented matrix
-  final m = List<List<double>>.generate(
-    n,
-    (i) => List<double>.from(a[i])..add(b[i]),
-  );
+  // Pre-allocated augmented matrix: m[row * stride + col], stride = n + 1.
+  final stride = n + 1;
+  final m = Float64List(n * stride);
+  for (int i = 0; i < n; i++) {
+    for (int j = 0; j < n; j++) {
+      m[i * stride + j] = a[i][j];
+    }
+    m[i * stride + n] = b[i];
+  }
 
   for (int col = 0; col < n; col++) {
     // Pivot
     int pivot = col;
-    double maxAbs = m[col][col].abs();
+    double maxAbs = m[col * stride + col].abs();
     for (int row = col + 1; row < n; row++) {
-      final v = m[row][col].abs();
+      final v = m[row * stride + col].abs();
       if (v > maxAbs) {
         maxAbs = v;
         pivot = row;
@@ -558,27 +672,29 @@ List<double>? _solveLinearSystem(List<List<double>> a, List<double> b) {
     }
     if (maxAbs < 1e-12) return null;
     if (pivot != col) {
-      final tmp = m[col];
-      m[col] = m[pivot];
-      m[pivot] = tmp;
+      for (int j = col; j < stride; j++) {
+        final tmp = m[col * stride + j];
+        m[col * stride + j] = m[pivot * stride + j];
+        m[pivot * stride + j] = tmp;
+      }
     }
     // Normalize pivot row
-    final piv = m[col][col];
-    for (int j = col; j <= n; j++) {
-      m[col][j] /= piv;
+    final piv = m[col * stride + col];
+    for (int j = col; j < stride; j++) {
+      m[col * stride + j] /= piv;
     }
     // Eliminate other rows
     for (int row = 0; row < n; row++) {
       if (row == col) continue;
-      final factor = m[row][col];
+      final factor = m[row * stride + col];
       if (factor == 0) continue;
-      for (int j = col; j <= n; j++) {
-        m[row][j] -= factor * m[col][j];
+      for (int j = col; j < stride; j++) {
+        m[row * stride + j] -= factor * m[col * stride + j];
       }
     }
   }
 
-  return List<double>.generate(n, (i) => m[i][n]);
+  return List<double>.generate(n, (i) => m[i * stride + n]);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -595,23 +711,72 @@ class BatterySimulatorService {
   RegressionCoefficients? _cachedCoeffs;
   Timer? _refreshTimer;
 
+  // AB31: shared init future — concurrent init() callers await the same
+  // future (lock) instead of racing into double timers / double trains.
+  Future<void>? _initFuture;
+  // AB45: cached liteMode value — ticks read this instead of PrefsCache.
+  bool? _liteModeCache;
+  // AB49: reactive coefficient updates for UI.
+  StreamController<RegressionCoefficients>? _coeffsController;
+  // AB50: backoff for repeated training failures (corrupt-cache cold starts).
+  int _trainFailures = 0;
+  DateTime? _trainBackoffUntil;
+
   bool get isInitialized => _initialized;
   bool get isDisposed => _disposed;
 
+  /// AB49: emits every newly trained (or fallback) coefficient set.
+  Stream<RegressionCoefficients> get onCoefficients {
+    _coeffsController ??= StreamController<RegressionCoefficients>.broadcast();
+    return _coeffsController!.stream;
+  }
+
+  RegressionCoefficients? get latestCoefficients => _cachedCoeffs;
+
   bool get _isLiteMode {
+    // AB45: prefer the listener-pushed value; read PrefsCache at most once
+    // per process until notifyLiteModeChanged() pushes a fresh value.
+    final cached = _liteModeCache;
+    if (cached != null) return cached;
     try {
-      return PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? false;
-    } catch (_) {
+      final v = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? false;
+      _liteModeCache = v;
+      return v;
+    } catch (_, st) {
       return false;
     }
+  }
+
+  /// AB45: value-listener entry point — call when liteMode toggles (see
+  /// SettingsProvider.toggleLiteMode) so ticks never re-read PrefsCache.
+  void notifyLiteModeChanged(bool enabled) {
+    _liteModeCache = enabled;
+    unawaited(_applyLiteModeChanged());
   }
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────
 
   /// Initialize: load cached coeffs, optionally trigger background training
-  /// if history exists. Safe to call multiple times.
+  /// if history exists. Safe to call multiple times, including concurrently
+  /// (AB31: late callers await the in-flight init future).
   Future<void> init() async {
     if (_initialized || _disposed) return;
+    final pending = _initFuture;
+    if (pending != null) {
+      await pending;
+      return;
+    }
+    final fut = _initInner();
+    _initFuture = fut;
+    try {
+      await fut;
+    } finally {
+      _initFuture = null;
+    }
+  }
+
+  Future<void> _initInner() async {
     try {
       await _loadCachedCoeffs();
       _initialized = true;
@@ -624,11 +789,14 @@ class BatterySimulatorService {
           if (_disposed || _isLiteMode || _isTraining) return;
           try {
             await trainModel();
-          } catch (e) {
+          } catch (e, st) {
             AppLogger.debug(_kTag, 'periodic train failed: $e');
           }
         });
       }
+      // AB44: Doze-safe background retraining; the Timer above stays as the
+      // foreground fallback on platforms without Workmanager.
+      unawaited(scheduleBackgroundTraining());
 
       // Kick off a training pass in background if we have no cache or cache is old (>12h)
       final needsTrain = _cachedCoeffs == null ||
@@ -650,27 +818,63 @@ class BatterySimulatorService {
       final raw = prefs.getString(_kCoeffCacheKey);
       if (raw == null || raw.isEmpty) return;
       final j = jsonDecode(raw) as Map<String, dynamic>;
-      _cachedCoeffs = RegressionCoefficients.fromJson(j);
+      final coeffs = RegressionCoefficients.fromJson(j);
+      
+      // AB37: Maximum TTL of 7 days before falling back to heuristics.
+      final age = DateTime.now().difference(coeffs.trainedAt);
+      if (age.inDays > 7 && !coeffs.isHeuristic) {
+        AppLogger.warn(_kTag, 'cached coeffs expired (age: ${age.inDays} days). Falling back to heuristic/retrain.');
+        _cachedCoeffs = null;
+        return;
+      }
+      
+      _cachedCoeffs = coeffs;
       AppLogger.debug(_kTag, 'loaded cached coeffs: $_cachedCoeffs');
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'load cached coeffs failed: $e');
       _cachedCoeffs = null;
     }
   }
 
   Future<void> _saveCachedCoeffs(RegressionCoefficients c) async {
-    try {
-      final prefs = PrefsCache.instance;
-      await prefs.setString(_kCoeffCacheKey, jsonEncode(c.toJson()));
-      await prefs.setInt(_kLastTrainedKey, c.trainedAt.millisecondsSinceEpoch);
-      _cachedCoeffs = c;
-    } catch (e) {
-      AppLogger.warn(_kTag, 'save cached coeffs failed: $e');
+    int retryCount = 0;
+    while (retryCount < 3) {
+      try {
+        final prefs = PrefsCache.instance;
+        await prefs.setString(_kCoeffCacheKey, jsonEncode(c.toJson()));
+        await prefs.setInt(_kLastTrainedKey, c.trainedAt.millisecondsSinceEpoch);
+        _cachedCoeffs = c;
+        // AB49: push reactive update (guarded — controller may be closed).
+        try {
+          if (_coeffsController?.isClosed == false) _coeffsController!.add(c);
+        } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+        return; // Success, exit
+      } catch (e, st) {
+        retryCount++;
+        AppLogger.warn(_kTag, 'save cached coeffs failed (attempt $retryCount): $e');
+        if (retryCount >= 3) {
+          AppLogger.error(_kTag, 'save cached coeffs exhausted retries', e, st);
+          throw Exception('Failed to save cached battery coeffs after 3 attempts: $e');
+        }
+        await Future.delayed(Duration(milliseconds: 500 * retryCount));
+      }
     }
   }
 
   /// Called when liteMode toggles — pause/resume periodic training.
+  /// Prefer [notifyLiteModeChanged] (pushes the value); this legacy entry
+  /// point re-reads prefs once and then applies the same path.
   Future<void> onLiteModeChanged() async {
+    if (_disposed) return;
+    try {
+      _liteModeCache =
+          // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? _liteModeCache ?? false;
+    } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+    await _applyLiteModeChanged();
+  }
+
+  Future<void> _applyLiteModeChanged() async {
     if (_disposed) return;
     if (_isLiteMode) {
       _refreshTimer?.cancel();
@@ -685,6 +889,40 @@ class BatterySimulatorService {
     }
   }
 
+  /// AB44: schedule Doze-safe background retraining via Workmanager.
+  /// The 6h foreground [Timer] remains the fallback; failures here never
+  /// break init (Workmanager may be uninitialized on some flavors).
+  /// NOTE: the task name must be claimed in the app's Workmanager
+  /// callbackDispatcher to actually run; until then this is a no-op
+  /// registration and the Timer path does the work.
+  Future<void> scheduleBackgroundTraining() async {
+    try {
+      await Workmanager().registerPeriodicTask(
+        _kBgTrainUniqueName,
+        _kBgTrainTaskName,
+        frequency: const Duration(hours: 6),
+        constraints: Constraints(networkType: NetworkType.notRequired),
+        existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+        initialDelay: const Duration(minutes: 20),
+        backoffPolicy: BackoffPolicy.exponential,
+        backoffPolicyDelay: const Duration(minutes: 15),
+      );
+      AppLogger.info(_kTag, 'background training scheduled via Workmanager');
+    } catch (e, st) {
+      AppLogger.warn(
+          _kTag, 'Workmanager schedule failed — foreground Timer remains: $e');
+    }
+  }
+
+  /// AB44: cancel the Workmanager background task (e.g. on logout/dispose).
+  Future<void> cancelBackgroundTraining() async {
+    try {
+      await Workmanager().cancelByUniqueName(_kBgTrainUniqueName);
+    } catch (e, st) {
+      AppLogger.debug(_kTag, 'cancel background training failed: $e');
+    }
+  }
+
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
@@ -692,6 +930,15 @@ class BatterySimulatorService {
     _refreshTimer?.cancel();
     _refreshTimer = null;
     _cachedCoeffs = null;
+    // AB46: never leave the training mutex held across dispose — a train
+    // racing dispose must not wedge the singleton for the next init.
+    _isTraining = false;
+    _trainBackoffUntil = null;
+    await cancelBackgroundTraining();
+    try {
+      await _coeffsController?.close();
+    } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+    _coeffsController = null;
     AppLogger.debug(_kTag, 'disposed');
   }
 
@@ -707,8 +954,9 @@ class BatterySimulatorService {
 
       // Usage stats (screen time) — via AndroidBridge
       try {
-        out['usageAccess'] = await AndroidBridge.instance.hasUsageAccess();
-      } catch (_) {
+        out['usageAccess'] = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.hasUsageAccess();
+      } catch (_, st) {
         out['usageAccess'] = false;
       }
 
@@ -716,7 +964,7 @@ class BatterySimulatorService {
       try {
         final s = await Permission.locationWhenInUse.status;
         out['location'] = s.isGranted || s.isLimited;
-      } catch (_) {
+      } catch (_, st) {
         out['location'] = false;
       }
 
@@ -725,17 +973,18 @@ class BatterySimulatorService {
         // permission_handler exposes bluetoothConnect on Android
         final s = await Permission.bluetoothConnect.status;
         out['bluetooth'] = s.isGranted || s.isLimited;
-      } catch (_) {
+      } catch (_, st) {
         // Fallback: try bluetooth permission name via AndroidBridge check
         try {
-          out['bluetooth'] = await AndroidBridge.instance.isBluetoothEnabled().then((_) => true);
-        } catch (_) {
+          out['bluetooth'] = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.isBluetoothEnabled().then((_) => true);
+        } catch (_, st) {
           out['bluetooth'] = true; // best-effort, don't block model
         }
       }
 
       // Notifications not needed for this service — skip.
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'checkPermissions failed: $e');
     }
     AppLogger.debug(_kTag, 'permissions: $out');
@@ -743,7 +992,8 @@ class BatterySimulatorService {
   }
 
   /// Request missing permissions gracefully. Returns updated map.
-  /// Never throws — logs and returns current state on failure.
+  /// Never throws — AB39: failures yield [AppLogger.warn] entries (not silent
+  /// debug logs) and the returned map tells the caller what's still missing.
   Future<Map<String, bool>> requestPermissions() async {
     final result = await checkPermissions();
     try {
@@ -752,8 +1002,9 @@ class BatterySimulatorService {
         try {
           final s = await Permission.locationWhenInUse.request();
           result['location'] = s.isGranted || s.isLimited;
-        } catch (e) {
-          AppLogger.debug(_kTag, 'location request failed: $e');
+        } catch (e, st) {
+          // AB39: warn instead of swallowing — caller/UI can react.
+          AppLogger.warn(_kTag, 'location permission request failed: $e');
         }
       }
       // Bluetooth
@@ -761,14 +1012,26 @@ class BatterySimulatorService {
         try {
           final s = await Permission.bluetoothConnect.request();
           result['bluetooth'] = s.isGranted || s.isLimited;
-        } catch (e) {
-          AppLogger.debug(_kTag, 'bluetooth request failed: $e');
+        } catch (e, st) {
+          // AB39: warn instead of swallowing.
+          AppLogger.warn(_kTag, 'bluetooth permission request failed: $e');
         }
       }
       // Usage access has no runtime dialog — guide user to settings if needed.
       if (result['usageAccess'] == false) {
-        AppLogger.info(_kTag, 'usageAccess requires system settings — not requesting via dialog');
-        // Caller can invoke AndroidBridge.instance.openUsageAccessSettings() if desired.
+        AppLogger.warn(_kTag,
+            'usageAccess requires system settings grant — screen-time signal degraded until enabled');
+        // Caller can invoke // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openUsageAccessSettings() if desired.
+      }
+      // AB39: summarize anything still missing as a warning, not silence.
+      final missing = result.entries
+          .where((e) => e.value == false)
+          .map((e) => e.key)
+          .toList();
+      if (missing.isNotEmpty) {
+        AppLogger.warn(
+            _kTag, 'requestPermissions incomplete — still missing: ${missing.join(', ')}');
       }
     } catch (e, st) {
       AppLogger.error(_kTag, 'requestPermissions failed', e, st);
@@ -779,8 +1042,9 @@ class BatterySimulatorService {
   /// Convenience: open system Usage Access settings (screen time).
   Future<void> openUsageAccessSettings() async {
     try {
-      await AndroidBridge.instance.openUsageAccessSettings();
-    } catch (e) {
+      await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openUsageAccessSettings();
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'openUsageAccessSettings failed: $e');
     }
   }
@@ -792,12 +1056,14 @@ class BatterySimulatorService {
     try {
       // Prefer WhyEngine's count if initialized, else direct DB query.
       try {
-        if (WhyEngine.instance.isInitialized) {
-          return await WhyEngine.instance.getSnapshotCount();
+        if (// TODO(Architecture): Migrate WhyEngine.instance to DI
+WhyEngine.instance.isInitialized) {
+          return await // TODO(Architecture): Migrate WhyEngine.instance to DI
+WhyEngine.instance.getSnapshotCount();
         }
       } catch (e, st) { AppLogger.warn('BatterySimulator', 'Caught: $e', e, st); }
       return await _directSnapshotCount();
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'getSnapshotCount failed: $e');
       return 0;
     }
@@ -814,7 +1080,7 @@ class BatterySimulatorService {
       } finally {
         await db.close();
       }
-    } catch (_) {
+    } catch (_, st) {
       return 0;
     }
   }
@@ -822,11 +1088,13 @@ class BatterySimulatorService {
   Future<List<WhySnapshot>> _fetchSnapshots(Duration window) async {
     // Try WhyEngine API first (handles DB init, pruning, etc.)
     try {
-      if (WhyEngine.instance.isInitialized) {
-        final snaps = await WhyEngine.instance.getRecentSnapshots(window: window);
+      if (// TODO(Architecture): Migrate WhyEngine.instance to DI
+WhyEngine.instance.isInitialized) {
+        final snaps = await // TODO(Architecture): Migrate WhyEngine.instance to DI
+WhyEngine.instance.getRecentSnapshots(window: window);
         if (snaps.isNotEmpty) return snaps;
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug(_kTag, 'WhyEngine fetch failed, trying direct DB: $e');
     }
     // Direct DB fallback
@@ -846,7 +1114,7 @@ class BatterySimulatorService {
       } finally {
         await db.close();
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'direct DB fetch failed: $e');
       return <WhySnapshot>[];
     }
@@ -861,7 +1129,7 @@ class BatterySimulatorService {
       final span = Duration(milliseconds: snaps.last.timestampMs - snaps.first.timestampMs);
       final isAccurate = span >= _kRequiredHistory && snaps.length >= _kMinSamplesForAccurate;
       return (count: snaps.length, span: span, isAccurate: isAccurate);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'getHistoryInfo failed: $e');
       return (count: 0, span: Duration.zero, isAccurate: false);
     }
@@ -881,7 +1149,8 @@ class BatterySimulatorService {
   Future<RegressionCoefficients> trainModel({bool forceRefresh = false}) async {
     if (_disposed) {
       AppLogger.warn(_kTag, 'trainModel called after dispose');
-      return _heuristicCoeffs(historySpanMs: 0, sampleCount: 0);
+      return _applyRemoteHeuristicOverrides(
+          _heuristicCoeffs(historySpanMs: 0, sampleCount: 0));
     }
     if (_isTraining) {
       AppLogger.debug(_kTag, 'train already in progress — returning cached');
@@ -889,6 +1158,18 @@ class BatterySimulatorService {
       // Wait briefly for in-flight training
       await Future<void>.delayed(const Duration(milliseconds: 300));
       if (_cachedCoeffs != null) return _cachedCoeffs!;
+    }
+    // AB50: back off after repeated failures (e.g. corrupt-cache cold start
+    // boot loop). forceRefresh bypasses for explicit user retrain.
+    final backoffUntil = _trainBackoffUntil;
+    if (!forceRefresh &&
+        backoffUntil != null &&
+        DateTime.now().isBefore(backoffUntil)) {
+      AppLogger.debug(
+          _kTag, 'train backoff active until $backoffUntil — returning cached/heuristic');
+      if (_cachedCoeffs != null) return _cachedCoeffs!;
+      return _applyRemoteHeuristicOverrides(
+          _heuristicCoeffs(historySpanMs: 0, sampleCount: 0));
     }
     _isTraining = true;
     try {
@@ -901,28 +1182,47 @@ class BatterySimulatorService {
       AppLogger.debug(_kTag, 'training with ${snaps.length} snapshots (window 7d)');
 
       if (snaps.length < 2) {
-        final h = _heuristicCoeffs(historySpanMs: 0, sampleCount: snaps.length);
+        final h = _applyRemoteHeuristicOverrides(
+            _heuristicCoeffs(historySpanMs: 0, sampleCount: snaps.length));
         await _saveCachedCoeffs(h);
         return h;
       }
 
+      // AB33: single JSON string transfer instead of List<Map> copies.
       final payload = <String, dynamic>{
-        'snapshots': snaps.map((s) => s.toMap()).toList(),
+        'snapshotsJson': jsonEncode(snaps.map((s) => s.toMap()).toList()),
       };
 
       Map<String, dynamic> raw;
       try {
-        // Use compute (flutter/foundation isolate) — pure function.
-        raw = await compute(_regressionIsolate, payload);
+        // AB34: bound isolate work — a crash or hang degrades to heuristic,
+        // never to a stuck training mutex (finally below always releases).
+        raw = await compute(_regressionIsolate, payload)
+            .timeout(_kIsolateTimeout);
+      } on TimeoutException catch (e, st) {
+        _noteTrainFailure();
+        return await _fallbackHeuristic(
+            snaps, 'regression isolate timeout after ${_kIsolateTimeout.inSeconds}s ($e)');
       } catch (e, st) {
-        AppLogger.error(_kTag, 'isolate regression failed, using heuristic', e, st);
-        final span = snaps.isNotEmpty ? snaps.last.timestampMs - snaps.first.timestampMs : 0;
-        final h = _heuristicCoeffs(historySpanMs: span, sampleCount: snaps.length);
-        await _saveCachedCoeffs(h);
-        return h;
+        _noteTrainFailure();
+        AppLogger.error(
+            _kTag, 'isolate regression failed, using heuristic', e, st);
+        return await _fallbackHeuristic(snaps, 'regression isolate crash: $e');
       }
 
-      final coeffs = RegressionCoefficients(
+      // AB38: surface isolate-side warning strings on the main thread.
+      final isolateWarning = raw['isolateWarning'] as String?;
+      if (isolateWarning != null && isolateWarning.isNotEmpty) {
+        AppLogger.warn(_kTag, 'regression isolate: $isolateWarning');
+      }
+      // AB36: flag phone-off gaps that skew the baseline span.
+      final maxGapMs = (raw['maxGapMs'] as num?)?.toInt() ?? 0;
+      if (maxGapMs > _kMaxGapMs) {
+        AppLogger.warn(_kTag,
+            'battery history has ${(maxGapMs / 3600000).toStringAsFixed(1)}h gap — baseline may be skewed');
+      }
+
+      var coeffs = RegressionCoefficients(
         beta0: (raw['beta0'] as num).toDouble(),
         beta1Screen: (raw['beta1Screen'] as num).toDouble(),
         beta2Bt: (raw['beta2Bt'] as num).toDouble(),
@@ -936,20 +1236,100 @@ class BatterySimulatorService {
         rSquared: (raw['rSquared'] as num?)?.toDouble() ?? 0.0,
       );
 
+      // AB47: remote-config overrides win for heuristic fallbacks.
+      if (coeffs.isHeuristic) {
+        coeffs = _applyRemoteHeuristicOverrides(coeffs);
+      }
+
       // If history <3d but regression succeeded, we still mark model as not accurate
       // but keep learned coeffs. Caller checks isAccurate via history span.
       // Optionally blend with heuristic when confidence is low: if R² <0.05 and heuristic flag would be more stable,
       // we could keep OLS but note heuristic note in result.
       await _saveCachedCoeffs(coeffs);
+      _trainFailures = 0;
+      _trainBackoffUntil = null;
       AppLogger.info(_kTag, 'trained: $coeffs');
       return coeffs;
     } catch (e, st) {
+      _noteTrainFailure();
       AppLogger.error(_kTag, 'trainModel failed', e, st);
-      final h = _heuristicCoeffs(historySpanMs: 0, sampleCount: 0);
-      await _saveCachedCoeffs(h);
+      final h = _applyRemoteHeuristicOverrides(
+          _heuristicCoeffs(historySpanMs: 0, sampleCount: 0));
+      try {
+        await _saveCachedCoeffs(h);
+      } catch (saveErr, st) {
+        AppLogger.warn(_kTag, 'fallback heuristic cache save failed: $saveErr');
+      }
       return h;
     } finally {
+      // AB46: strict mutex release — always runs, even on isolate crash.
       _isTraining = false;
+    }
+  }
+
+  /// AB34/AB47: shared heuristic fallback — logs the reason, applies
+  /// remote-config overrides, and best-effort persists (never throws).
+  Future<RegressionCoefficients> _fallbackHeuristic(
+    List<WhySnapshot> snaps,
+    String reason,
+  ) async {
+    AppLogger.warn(_kTag, 'trainModel fallback ($reason)');
+    final span =
+        snaps.isNotEmpty ? snaps.last.timestampMs - snaps.first.timestampMs : 0;
+    final h = _applyRemoteHeuristicOverrides(
+        _heuristicCoeffs(historySpanMs: span, sampleCount: snaps.length));
+    try {
+      await _saveCachedCoeffs(h);
+    } catch (e, st) {
+      AppLogger.warn(_kTag, 'fallback heuristic cache save failed: $e');
+    }
+    return h;
+  }
+
+  /// AB50: exponential backoff 1m → 2m → … capped at 1h.
+  void _noteTrainFailure() {
+    _trainFailures++;
+    final minutes = math.min(1 << math.min(_trainFailures, 6),
+        _kMaxTrainBackoff.inMinutes);
+    _trainBackoffUntil = DateTime.now().add(Duration(minutes: minutes));
+    AppLogger.warn(_kTag,
+        'train failure #$_trainFailures — backing off until $_trainBackoffUntil');
+  }
+
+  /// AB47: remote-config overrides for heuristic fallback coefficients.
+  /// Ops can push e.g. {"beta2Bt": -0.9, "avgDrainPerHour": 4.2} via prefs /
+  /// a remote-config bridge without an app release. Invalid JSON is ignored.
+  RegressionCoefficients _applyRemoteHeuristicOverrides(
+      RegressionCoefficients c) {
+    if (!c.isHeuristic) return c;
+    try {
+      final raw = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString(_kHeuristicOverrideKey);
+      if (raw == null || raw.isEmpty) return c;
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      double pick(String k, double cur) {
+        final v = j[k];
+        return v is num ? v.toDouble() : cur;
+      }
+      final out = RegressionCoefficients(
+        beta0: pick('beta0', c.beta0),
+        beta1Screen: pick('beta1Screen', c.beta1Screen),
+        beta2Bt: pick('beta2Bt', c.beta2Bt),
+        beta3Gps: pick('beta3Gps', c.beta3Gps),
+        beta4Cpu: pick('beta4Cpu', c.beta4Cpu),
+        avgDrainPerHour:
+            pick('avgDrainPerHour', c.avgDrainPerHour).clamp(0.5, 30.0),
+        sampleCount: c.sampleCount,
+        historySpanMs: c.historySpanMs,
+        isHeuristic: true,
+        trainedAt: c.trainedAt,
+        rSquared: c.rSquared,
+      );
+      AppLogger.info(_kTag, 'applied remote heuristic overrides');
+      return out;
+    } catch (e, st) {
+      AppLogger.warn(_kTag, 'remote heuristic overrides ignored (bad JSON): $e');
+      return c;
     }
   }
 
@@ -1272,7 +1652,7 @@ class BatterySimulatorService {
       final src = r.isAccurate ? 'model' : 'heuristic';
       if (r.deltaHours.abs() < 0.01) return 'No measurable BT saving ($src)';
       return 'BT off: +$mins min ($lo–$hi min) • $src';
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn(_kTag, 'getQuickSummary failed: $e');
       return 'Battery simulator unavailable';
     }

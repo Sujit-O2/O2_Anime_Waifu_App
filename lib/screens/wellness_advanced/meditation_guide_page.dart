@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class MeditationGuidePage extends StatefulWidget {
   const MeditationGuidePage({super.key});
@@ -41,13 +42,13 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
   }
 
   Future<void> _start() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _service.startMeditationSession(type: _type, durationMinutes: _duration.round(), difficulty: 'beginner');
     if (mounted) setState(() {});
   }
 
   Future<void> _complete(MeditationSession session) async {
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     await _service.endMeditationSession(sessionId: session.id, focusScore: _focus, calmScore: _calm, notes: 'Completed');
     if (mounted) {
       setState(() {});
@@ -191,7 +192,7 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                           final t = types[i];
                           final sel = _type == t;
                           return GestureDetector(
-                            onTap: () { HapticFeedback.selectionClick(); setState(() => _type = t); },
+                            onTap: () { HapticGate.run(HapticFeedback.selectionClick); setState(() => _type = t); },
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 150),
                               margin: const EdgeInsets.only(right: 10),

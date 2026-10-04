@@ -74,7 +74,7 @@ class _VoiceCloneTrainingPageState extends State<VoiceCloneTrainingPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Voice Training'),
+        title: const Text(/* TODO(i18n) */ 'Voice Training'),
         backgroundColor: Colors.deepPurple.shade700,
       ),
       body: _loading
@@ -87,7 +87,7 @@ class _VoiceCloneTrainingPageState extends State<VoiceCloneTrainingPage> {
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      'Need ${requirements['min_samples']}-${requirements['max_samples']} samples, '
+                      /* TODO(i18n) */ 'Need ${requirements['min_samples']}-${requirements['max_samples']} samples, '
                       '${requirements['min_duration_seconds']}-${requirements['max_duration_seconds']} seconds each. '
                       'Recommended: ${requirements['recommended_samples']} clean clips.',
                     ),
@@ -97,7 +97,7 @@ class _VoiceCloneTrainingPageState extends State<VoiceCloneTrainingPage> {
                   Card(
                     child: ListTile(
                       leading: const Icon(Icons.record_voice_over_rounded),
-                      title: Text('Active: ${active.name}'),
+                      title: Text(/* TODO(i18n) */ 'Active: ${active.name}'),
                       subtitle: Text(active.status.name),
                     ),
                   ),
@@ -108,7 +108,7 @@ class _VoiceCloneTrainingPageState extends State<VoiceCloneTrainingPage> {
                   onCreate: _createProfile,
                 ),
                 const SizedBox(height: 16),
-                Text('Profiles',
+                Text(/* TODO(i18n) */ 'Profiles',
                     style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
                 if (profiles.isEmpty)
@@ -116,7 +116,7 @@ class _VoiceCloneTrainingPageState extends State<VoiceCloneTrainingPage> {
                     child: Padding(
                       padding: EdgeInsets.all(18),
                       child: Text(
-                          'Create a voice profile to start collecting samples.'),
+                          /* TODO(i18n) */ 'Create a voice profile to start collecting samples.'),
                     ),
                   )
                 else
@@ -183,7 +183,7 @@ class _CreateProfileCard extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: onCreate,
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('Create Profile'),
+                label: const Text(/* TODO(i18n) */ 'Create Profile'),
               ),
             ),
           ],
@@ -247,7 +247,7 @@ class _ProfileCard extends StatelessWidget {
             const SizedBox(height: 8),
             LinearProgressIndicator(value: progress.clamp(0.0, 1.0)),
             const SizedBox(height: 6),
-            Text('${profile.samples.length} samples • ${profile.status.name}'),
+            Text(/* TODO(i18n) */ '${profile.samples.length} samples • ${profile.status.name}'),
             const SizedBox(height: 12),
             TextField(
               controller: samplePath,
@@ -273,7 +273,7 @@ class _ProfileCard extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onAddSample,
                 icon: const Icon(Icons.library_add_rounded),
-                label: const Text('Add Sample'),
+                label: const Text(/* TODO(i18n) */ 'Add Sample'),
               ),
             ),
             const SizedBox(height: 8),
@@ -282,7 +282,7 @@ class _ProfileCard extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: profile.samples.length >= 5 ? onTrain : null,
                 icon: const Icon(Icons.model_training_rounded),
-                label: const Text('Run Training Check'),
+                label: const Text(/* TODO(i18n) */ 'Run Training Check'),
               ),
             ),
           ],

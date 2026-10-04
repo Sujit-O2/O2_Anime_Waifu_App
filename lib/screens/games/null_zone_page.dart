@@ -114,7 +114,7 @@ class _NullZonePageState extends State<NullZonePage>
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('🌀 Null Zone',
             style: GoogleFonts.orbitron(
-                color: _ccColor, fontWeight: FontWeight.bold)),
+                color: _ccColor, fontWeight: FontWeight.bold) /* TODO(i18n) */),
         iconTheme: IconThemeData(color: _ccColor),
       ),
       body: SingleChildScrollView(
@@ -200,7 +200,7 @@ class _NullZonePageState extends State<NullZonePage>
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('CC TYPE',
-            style: GoogleFonts.orbitron(color: _ccColor, fontSize: 11)),
+            style: GoogleFonts.orbitron(color: _ccColor, fontSize: 11) /* TODO(i18n) */),
         const SizedBox(height: 10),
         Row(
           children: _ccTypes.map((t) {
@@ -249,7 +249,7 @@ class _NullZonePageState extends State<NullZonePage>
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('ENEMIES IN ZONE',
-            style: GoogleFonts.orbitron(color: _ccColor, fontSize: 11)),
+            style: GoogleFonts.orbitron(color: _ccColor, fontSize: 11) /* TODO(i18n) */),
         const SizedBox(height: 10),
         ..._enemies.map((e) {
           final cc = e['status'] != 'Active';
@@ -347,7 +347,7 @@ class _NullZonePageState extends State<NullZonePage>
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('ABILITY INFO',
-            style: GoogleFonts.orbitron(color: _ccColor, fontSize: 11)),
+            style: GoogleFonts.orbitron(color: _ccColor, fontSize: 11) /* TODO(i18n) */),
         const SizedBox(height: 8),
         Text(
           '• Creates an AoE zone that disables all enemies inside\n'
@@ -355,7 +355,7 @@ class _NullZonePageState extends State<NullZonePage>
           '• Affects all enemies in 10m radius for 3 seconds\n'
           '• 60-second cooldown — powerful battlefield control\n'
           '• Allies are unaffected — coordinate your team!',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */, fontSize: 12, height: 1.6),
         ),
       ]),
     );

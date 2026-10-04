@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:anime_waifu/services/app_log.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class AppLogsPage extends StatefulWidget {
   const AppLogsPage({super.key});
@@ -41,7 +42,8 @@ class _AppLogsPageState extends State<AppLogsPage> {
     super.initState();
     _scrollController.addListener(_onScroll);
 
-    _streamSub = AppLog.instance.stream.listen((entry) {
+    _streamSub = // TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.stream.listen((entry) {
       if (!mounted) return;
 
       if (_isLiveStreamingPaused) {
@@ -64,12 +66,14 @@ class _AppLogsPageState extends State<AppLogsPage> {
       }
     });
 
-    _rotationSub = AppLog.instance.rotationStream.listen((_) {
+    _rotationSub = // TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.rotationStream.listen((_) {
       if (mounted) setState(() {});
     });
 
     // Initial scroll to bottom after initial build
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_autoScroll && !_newestFirst) {
         _scrollToBottom(force: true, animated: false);
       }
@@ -128,7 +132,8 @@ class _AppLogsPageState extends State<AppLogsPage> {
 
   void _scrollToBottom({bool force = false, bool animated = true}) {
     if (!_autoScroll && !force) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
       if (!_scrollController.position.hasContentDimensions) return;
 
@@ -164,8 +169,10 @@ class _AppLogsPageState extends State<AppLogsPage> {
 
   List<LogEntry> _getVisibleLogs() {
     final rawList = _currentTab == 0
-        ? AppLog.instance.live
-        : AppLog.instance.previous;
+        ? // TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.live
+        : // TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.previous;
 
     final filtered = rawList.where(_matchesFilter).toList();
 
@@ -202,13 +209,15 @@ class _AppLogsPageState extends State<AppLogsPage> {
   }
 
   int _countForLevel(LogLevel level) {
-    final list = _currentTab == 0 ? AppLog.instance.live : AppLog.instance.previous;
+    final list = _currentTab == 0 ? // TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.live : // TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.previous;
     return list.where((e) => e.level == level).length;
   }
 
   void _copyEntry(LogEntry entry) {
     Clipboard.setData(ClipboardData(text: entry.fullFormatted));
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Log copied to clipboard', style: GoogleFonts.outfit()),
@@ -231,7 +240,7 @@ class _AppLogsPageState extends State<AppLogsPage> {
     }
     final text = logs.map((e) => e.fullFormatted).join('\n');
     Clipboard.setData(ClipboardData(text: text));
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Copied ${logs.length} logs to clipboard', style: GoogleFonts.outfit()),
@@ -257,7 +266,7 @@ class _AppLogsPageState extends State<AppLogsPage> {
   }
 
   void _showDetailSheet(LogEntry entry) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: const Color(0xFF161B22),
@@ -390,7 +399,8 @@ class _AppLogsPageState extends State<AppLogsPage> {
                             );
                           },
                           icon: const Icon(Icons.copy_rounded, size: 16),
-                          label: const Text('Copy Text'),
+                          label: const // TODO(i18n):
+ Text('Copy Text'),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -425,7 +435,8 @@ class _AppLogsPageState extends State<AppLogsPage> {
   @override
   Widget build(BuildContext context) {
     final logs = _getVisibleLogs();
-    final availableTags = AppLog.instance.availableTags;
+    final availableTags = // TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.availableTags;
 
     return Scaffold(
       backgroundColor: const Color(0xFF0D1117), // Obsidian terminal dark
@@ -527,7 +538,8 @@ class _AppLogsPageState extends State<AppLogsPage> {
                   _shareVisibleLogs();
                   break;
                 case 'test_logs':
-                  AppLog.instance.injectTestLogs();
+                  // TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.injectTestLogs();
                   _scrollToBottom(force: true);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -543,11 +555,13 @@ class _AppLogsPageState extends State<AppLogsPage> {
                   });
                   break;
                 case 'clear_live':
-                  AppLog.instance.clearLive();
+                  // TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.clearLive();
                   setState(() {});
                   break;
                 case 'clear_all':
-                  AppLog.instance.clearAll();
+                  // TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.clearAll();
                   setState(() {});
                   break;
               }
@@ -696,7 +710,8 @@ class _AppLogsPageState extends State<AppLogsPage> {
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            'Live Buffer (${AppLog.instance.live.length})',
+                            'Live Buffer (${// TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.live.length})',
                             style: GoogleFonts.outfit(
                               color: _currentTab == 0 ? Colors.white : Colors.white60,
                               fontSize: 12,
@@ -729,7 +744,8 @@ class _AppLogsPageState extends State<AppLogsPage> {
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            'Archived Hour (${AppLog.instance.previous.length})',
+                            'Archived Hour (${// TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.previous.length})',
                             style: GoogleFonts.outfit(
                               color: _currentTab == 1 ? Colors.white : Colors.white60,
                               fontSize: 12,
@@ -933,7 +949,8 @@ class _AppLogsPageState extends State<AppLogsPage> {
                                       _selectedLevels.addAll(LogLevel.values);
                                     });
                                   },
-                                  child: const Text('Reset Filters'),
+                                  child: const // TODO(i18n):
+ Text('Reset Filters'),
                                 )
                               else
                                 FilledButton.icon(
@@ -941,11 +958,13 @@ class _AppLogsPageState extends State<AppLogsPage> {
                                     backgroundColor: const Color(0xFF238636),
                                   ),
                                   onPressed: () {
-                                    AppLog.instance.injectTestLogs();
+                                    // TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.injectTestLogs();
                                     _scrollToBottom(force: true);
                                   },
                                   icon: const Icon(Icons.science_rounded, size: 16),
-                                  label: const Text('Generate Sample Logs'),
+                                  label: const // TODO(i18n):
+ Text('Generate Sample Logs'),
                                 ),
                             ],
                           ),
@@ -955,6 +974,11 @@ class _AppLogsPageState extends State<AppLogsPage> {
                         controller: _scrollController,
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                        // AL31: rows are cheap Text/InkWell — skip per-row
+                        // RepaintBoundaries to cut layer/memory overhead on
+                        // 1000+ line logs. Keep `true` for animated/complex
+                        // children (chat bubbles, Dismissibles, cards).
+                        addRepaintBoundaries: false,
                         itemCount: logs.length,
                         itemBuilder: (ctx, index) {
                           final entry = logs[index];
@@ -1041,7 +1065,9 @@ class _AppLogsPageState extends State<AppLogsPage> {
                 child: Row(
                   children: [
                     Text(
-                      'Showing ${logs.length} / ${_currentTab == 0 ? AppLog.instance.live.length : AppLog.instance.previous.length} logs',
+                      'Showing ${logs.length} / ${_currentTab == 0 ? // TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.live.length : // TODO(Architecture): Migrate AppLog.instance to DI
+AppLog.instance.previous.length} logs',
                       style: const TextStyle(color: Color(0xFF8B949E), fontSize: 11, fontFamily: 'monospace'),
                     ),
                     const Spacer(),

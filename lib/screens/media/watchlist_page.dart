@@ -3,12 +3,18 @@ import 'dart:async' show unawaited;
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/anime_media/watchlist_service.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
+import 'package:anime_waifu/widgets/common/app_empty_state.dart';
+import 'package:anime_waifu/widgets/common/clearable_text_field.dart';
+import 'package:anime_waifu/widgets/common/keep_alive_wrapper.dart';
+import 'package:anime_waifu/widgets/common/refreshable.dart';
+import 'package:anime_waifu/widgets/common/safe_scroll.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Watchlist v2 — Tabbed anime/manga favorites with search, grid/list toggle,
 /// animated cards, empty states, swipe-to-remove with undo, and stats overview.
@@ -33,7 +39,8 @@ class _WatchlistPageState extends State<WatchlistPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('watchlist'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('watchlist'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800))
       ..forward();
@@ -54,8 +61,8 @@ class _WatchlistPageState extends State<WatchlistPage>
   Future<void> _load() async {
     setState(() => _loading = true);
     final prefs = PrefsCache.instance;
-    final a = await WatchlistService.getAnimeWatchlist();
-    final m = await WatchlistService.getMangaWatchlist();
+    final List<WatchlistItem> a = await WatchlistService.getAnimeWatchlist();
+    final List<WatchlistItem> m = await WatchlistService.getMangaWatchlist();
     if (mounted) {
       setState(() {
         _anime = a;
@@ -95,7 +102,7 @@ class _WatchlistPageState extends State<WatchlistPage>
   }
 
   void _toggleLayout() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _gridView = !_gridView);
     _savePrefs();
   }
@@ -103,7 +110,7 @@ class _WatchlistPageState extends State<WatchlistPage>
   List<WatchlistItem> _filterList(List<WatchlistItem> items) {
     if (_searchQuery.isEmpty) return items;
     return items
-        .where((i) => i.title.toLowerCase().contains(_searchQuery))
+        .where((i) => i.searchTitle.contains(_searchQuery))
         .toList();
   }
 
@@ -112,7 +119,7 @@ class _WatchlistPageState extends State<WatchlistPage>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
@@ -143,13 +150,13 @@ class _WatchlistPageState extends State<WatchlistPage>
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                        Text('WATCHLIST',
+                        Text(/* TODO(i18n) */ 'WATCHLIST',
                             style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 1.5)),
-                        Text('${_anime.length} anime • ${_manga.length} manga',
+                        Text(/* TODO(i18n) */ '${_anime.length} anime • ${_manga.length} manga',
                             style: GoogleFonts.outfit(
                                 color: tokens.glowColor.withValues(alpha: 0.7),
                                 fontSize: 10)),
@@ -184,17 +191,15 @@ class _WatchlistPageState extends State<WatchlistPage>
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                           color: tokens.glowColor.withValues(alpha: 0.15))),
-                  child: TextField(
+                  child: ClearableTextField(
                     controller: _searchCtrl,
+                    hintText: 'Search watchlist...',
+                    textInputAction: TextInputAction.search,
                     style:
                         GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                    cursorColor: tokens.glowColor,
-                    decoration: InputDecoration(
-                        hintText: 'Search watchlist...',
-                        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
-                        border: InputBorder.none,
-                        icon: Icon(Icons.search,
-                            color: Colors.white.withValues(alpha: 0.30), size: 18)),
+                    hintStyle: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.24)),
+                    onChanged: (_) {},
                   ),
                 ),
               ),
@@ -238,8 +243,13 @@ class _WatchlistPageState extends State<WatchlistPage>
                     : TabBarView(
                         controller: _tabCtrl,
                         children: [
-                          _buildContent(_filterList(_anime), 'anime'),
-                          _buildContent(_filterList(_manga), 'manga'),
+                          // AM6: keep tab form/scroll state alive across switches.
+                          KeepAliveTab(
+                              child: _buildContent(
+                                  _filterList(_anime), 'anime')),
+                          KeepAliveTab(
+                              child: _buildContent(
+                                  _filterList(_manga), 'manga')),
                         ],
                       ),
               ),
@@ -252,17 +262,26 @@ class _WatchlistPageState extends State<WatchlistPage>
 
   Widget _buildContent(List<WatchlistItem> items, String type) {
     if (items.isEmpty) {
-      return Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.favorite_border, color: Colors.white12, size: 64),
-        const SizedBox(height: 12),
-        Text(_searchQuery.isNotEmpty ? 'No matching $type' : 'No favorites yet',
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 14)),
-        const SizedBox(height: 4),
-        Text('Tap ❤️ on any $type to save it here',
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
-      ]));
+      // AM2: vector empty state replaces the tiny 64px icon.
+      return AppEmptyState(
+        icon: Icons.favorite_rounded,
+        title: _searchQuery.isNotEmpty
+            ? 'No matching $type'
+            : 'No favorites yet',
+        subtitle: 'Tap ❤️ on any $type to save it here',
+      );
     }
+
+    // AM4: pull-to-refresh reloads the watchlist.
+    return SafeBottomScroll(
+      child: AppRefresh(
+        onRefresh: _load,
+        child: _buildListBody(items),
+      ),
+    );
+  }
+
+  Widget _buildListBody(List<WatchlistItem> items) {
 
     if (_gridView) {
       return GridView.builder(
@@ -286,7 +305,7 @@ class _WatchlistPageState extends State<WatchlistPage>
   }
 
   Widget _buildGridCard(WatchlistItem item, int index) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: 300 + index * 50),
@@ -368,7 +387,7 @@ class _WatchlistPageState extends State<WatchlistPage>
   }
 
   Widget _buildListCard(WatchlistItem item, int index) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: 300 + index * 50),
@@ -381,7 +400,7 @@ class _WatchlistPageState extends State<WatchlistPage>
         key: Key(item.id),
         direction: DismissDirection.endToStart,
         onDismissed: (_) {
-          HapticFeedback.mediumImpact();
+          HapticGate.run(HapticFeedback.mediumImpact);
           _removeWithUndo(item);
         },
         background: Container(
@@ -428,7 +447,7 @@ class _WatchlistPageState extends State<WatchlistPage>
                           fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
                   Text(
-                      '${item.type == 'manga' ? '📖' : '📺'} ${item.type.toUpperCase()}',
+                      /* TODO(i18n) */ '${item.type == 'manga' ? '📖' : '📺'} ${item.type.toUpperCase()}',
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                 ])),
@@ -440,30 +459,30 @@ class _WatchlistPageState extends State<WatchlistPage>
   }
 
   void _showRemoveDialog(WatchlistItem item) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
     showDialog(
         context: context,
         builder: (_) => AlertDialog(
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20)),
-              title: Text('Remove from Watchlist?',
+              title: Text(/* TODO(i18n) */ 'Remove from Watchlist?',
                   style: GoogleFonts.outfit(
                       color: Colors.white, fontWeight: FontWeight.w800)),
-              content: Text('Remove "${item.title}" from your favorites?',
+              content: Text(/* TODO(i18n) */ 'Remove "${item.title}" from your favorites?',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: Text('Cancel',
+                    child: Text(/* TODO(i18n) */ 'Cancel',
                         style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)))),
                 TextButton(
                   onPressed: () {
                     Navigator.pop(context);
                     _remove(item);
-                    HapticFeedback.mediumImpact();
+                    HapticGate.run(HapticFeedback.mediumImpact);
                   },
-                  child: Text('Remove',
+                  child: Text(/* TODO(i18n) */ 'Remove',
                       style: GoogleFonts.outfit(
                           color: tokens.glowColor,
                           fontWeight: FontWeight.w700)),

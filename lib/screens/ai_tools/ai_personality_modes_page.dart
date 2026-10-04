@@ -7,9 +7,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class AiPersonalityModesPage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const AiPersonalityModesPage({super.key});
 
   @override
@@ -17,6 +20,8 @@ class AiPersonalityModesPage extends StatefulWidget {
 }
 
 class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
+  // TODO: Ensure TextEditingController is disposed
+
   static const String _modeKey = 'ai_personality_mode';
   static const String _promptKey = 'ai_personality_prompt';
 
@@ -110,7 +115,8 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('ai_personality_modes'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('ai_personality_modes'));
     _load();
   }
 
@@ -124,7 +130,7 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
     final prefs = PrefsCache.instance;
     final Map<String, dynamic> mode =
         _modes.firstWhere((Map<String, dynamic> item) => item['id'] == id);
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await prefs.setString(_modeKey, id);
     await prefs.setString(_promptKey, mode['prompt']?.toString() ?? '');
     if (!mounted) return;
@@ -160,8 +166,8 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'AI PERSONALITIES',
+                      // TODO(i18n): AI PERSONALITIES
+      Text('AI PERSONALITIES',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 16,
@@ -169,8 +175,8 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
                           letterSpacing: 1.5,
                         ),
                       ),
-                      Text(
-                        'Switch the assistant mood',
+                      // TODO(i18n): Switch the assistant mood
+      Text('Switch the assistant mood',
                         style: GoogleFonts.outfit(
                           color: activeColor,
                           fontSize: 11,
@@ -193,8 +199,8 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Current mode',
+                          // TODO(i18n): Current mode
+      Text('Current mode',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
@@ -379,8 +385,8 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
                     color: color.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text(
-                    'ACTIVE',
+                  child: // TODO(i18n): ACTIVE
+      Text('ACTIVE',
                     style: GoogleFonts.outfit(
                       color: color,
                       fontSize: 10,

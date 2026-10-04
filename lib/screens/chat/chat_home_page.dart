@@ -67,8 +67,9 @@ import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/utils/pcm_wav_utils.dart' as pcm_wav;
+import 'package:anime_waifu/utils/o2_haptics.dart';
 import 'package:anime_waifu/core/di/service_locator.dart' as di;
-import 'package:anime_waifu/utils/chat_input_controls.dart';
+import 'package:anime_waifu/screens/chat/chat_controller.dart';
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
 import 'package:anime_waifu/utils/stt.dart';
 import 'package:anime_waifu/utils/tts.dart';
@@ -115,6 +116,7 @@ import 'package:anime_waifu/screens/utilities/main_features.dart';
 import 'package:anime_waifu/screens/utilities/main_notifications.dart';
 import 'package:anime_waifu/screens/utilities/main_settings.dart';
 import 'package:anime_waifu/screens/utilities/videos_page.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class ChatHomePage extends StatefulWidget {
   const ChatHomePage({super.key});
@@ -138,8 +140,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   // ── Chat state now delegated to ChatProvider ─────────────────────────────
   List<ChatMessage> get _messages => _cp.messages;
   List<ChatMessage> get _pastMessages => _cp.pastMessages;
-  int get _swipeCount => _cp.swipeCount;
-  set _swipeCount(int v) => _cp.swipeCount = v;
+  int _swipeCount = 0;
   String get _currentVoiceText => _cp.currentVoiceText;
   set _currentVoiceText(String v) => _cp.currentVoiceText = v;
 
@@ -167,6 +168,16 @@ class _ChatHomePageState extends State<ChatHomePage>
   bool get _isManualMicSession => _vp.isManualMicSession;
   set _isManualMicSession(bool v) => _vp.isManualMicSession = v;
   bool _isSubmittingText = false;
+
+  /// L18: wall-clock floor between two accepted sends — swallows the
+  /// double-tap that lands after the first send already cleared its flags.
+  DateTime? _lastSendAcceptedAt;
+
+  /// L15: id of the optimistic user message awaiting confirmation, and the
+  /// original text of every send that failed (keyed by message id so the retry
+  /// affordance can resend the exact wording).
+  String? _pendingOptimisticId;
+  final Map<String, String> _failedSendOriginals = <String, String>{};
 
   // ── Phase 2: Live personality + memory extras injected before every LLM call
   String get _phase2PromptExtras => _cp.phase2PromptExtras;
@@ -446,14 +457,17 @@ class _ChatHomePageState extends State<ChatHomePage>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addObserver(this);
     // Fix #48: restore last shown achievement milestone to prevent re-triggering or missing after restart.
     try {
       _lastShownAchievementMilestone =
-          PrefsCache.instance.getInt('last_shown_achievement_milestone') ?? 0;
+          // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getInt('last_shown_achievement_milestone') ?? 0;
     } catch (e, st) { AppLogger.warn('ChatHomePage', 'Caught: $e', e, st); }
     // Deep Screen Vision: Observe shared screen shots over the shoulder (fix #16, #17)
-    _intentSub = ReceiveSharingIntent.instance.getMediaStream().listen((
+    _intentSub = // TODO(Architecture): Migrate ReceiveSharingIntent.instance to DI
+ReceiveSharingIntent.instance.getMediaStream().listen((
       List<SharedMediaFile> value,
     ) {
       if (_isDisposed || !mounted) return;
@@ -479,7 +493,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       }
     });
 
-    ReceiveSharingIntent.instance.getInitialMedia().then((
+    // TODO(Architecture): Migrate ReceiveSharingIntent.instance to DI
+ReceiveSharingIntent.instance.getInitialMedia().then((
       List<SharedMediaFile> value,
     ) {
       if (_isDisposed || !mounted) return;
@@ -501,7 +516,8 @@ class _ChatHomePageState extends State<ChatHomePage>
           _userMessageCount++;
           if (!_isBusy) unawaited(_sendToApiAndReply(readOutReply: true));
         });
-        ReceiveSharingIntent.instance.reset(); // clear
+        // TODO(Architecture): Migrate ReceiveSharingIntent.instance to DI
+ReceiveSharingIntent.instance.reset(); // clear
       }
     });
 
@@ -527,15 +543,16 @@ class _ChatHomePageState extends State<ChatHomePage>
     };
 
     // Bind manual mic trigger for external components (e.g. Launcher)
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<VoiceProvider>().startManualMicCallback = _toggleManualMic;
     });
 
     // Listen for daily streak bonuses
-    _affectionSub = AffectionService.instance.onDailyLoginBonus.listen((bonus) {
+    _affectionSub =AffectionService.instance.onDailyLoginBonus.listen((bonus) {
       if (!mounted) return;
-      final streak = AffectionService.instance.streakDays;
+      final streak =AffectionService.instance.streakDays;
       _addNotifToHistory('🔥 Daily Streak: Day $streak! (+$bonus💖)');
     });
 
@@ -559,7 +576,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       }
     };
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _checkApiKey();
     });
     _loadNotifHistory();
@@ -622,7 +640,8 @@ class _ChatHomePageState extends State<ChatHomePage>
     });
 
     // Cache perf engine result once — avoids calling it every build frame
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         setState(() {
           _cachedParticleCount = AdaptivePerformanceEngine().particleCount;
@@ -634,7 +653,8 @@ class _ChatHomePageState extends State<ChatHomePage>
     Future.delayed(const Duration(seconds: 2), _checkTriggeredAlarms);
 
     // --- Orphan Integration: Daily Ritual ---
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
       _showDailyRitualIfNeeded();
     });
   }
@@ -678,7 +698,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       // Send directly to API dispatcher
       try {
         unawaited(_sendToApiAndReply(readOutReply: true));
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Alarm', 'Alarm API call failed: $e');
       }
     }
@@ -697,7 +717,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     final normalized = WaifuProfiles.normalize(persona);
     try {
       await WaifuProfileApplier.apply(context, normalized);
-    } catch (_) {
+    } catch (_, st) {
       final prefs = PrefsCache.instance;
       await prefs.setString(_personaPrefKey, normalized);
     }
@@ -739,7 +759,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     try {
       final waifuId = WaifuProfiles.current.id;
       await FirestoreService().migrateLegacyChats(waifuId);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Migration', 'Legacy chat migration skipped: $e');
     }
   }
@@ -861,7 +881,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       _scrollToBottom();
       // Idle check-ins stay silent: Android posts its notification sound, but
       // must never read a full unsolicited message aloud.
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Chat', 'Idle AI generation error: $e');
     }
   }
@@ -874,14 +894,14 @@ class _ChatHomePageState extends State<ChatHomePage>
   Future<void> _initPhase2() async {
     try {
       // Record activity for jealousy system (user opened app)
-      await JealousyService.instance.recordActivity();
+      awaitJealousyService.instance.recordActivity();
 
       // Initialize life events (first chat date tracking)
-      await LifeEventsService.instance.initializeIfNeeded();
+      awaitLifeEventsService.instance.initializeIfNeeded();
 
       // Check for jealousy message on return (show if absent 2h+)
       final personaName = WaifuProfiles.current.name;
-      final jealousyMsg = await JealousyService.instance.getJealousyMessage(
+      final jealousyMsg = awaitJealousyService.instance.getJealousyMessage(
         personaName,
       );
       if (jealousyMsg != null && mounted) {
@@ -894,31 +914,38 @@ class _ChatHomePageState extends State<ChatHomePage>
       }
 
       // Auto-detect alter ego mode from personality mood
-      await AlterEgoService.instance.autoDetectFromMood(
-        PersonalityEngine.instance.mood,
+      awaitAlterEgoService.instance.autoDetectFromMood(
+        // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.mood,
       );
 
       // ── Next-Tier Presence Systems init ───────────────────────────
-      RealWorldPresenceEngine.instance.startPolling();
-      await HabitLifeService.instance.initialize();
-      await HabitLifeService.instance.recordAppOpen();
-      await SelfReflectionService.instance.loadModel();
-      SimulatedLifeLoop.instance.initialize();
-      await ConversationThreadMemory.instance.load();
-      await PersonalWorldBuilder.instance.load();
+      // TODO(Architecture): Migrate RealWorldPresenceEngine.instance to DI
+RealWorldPresenceEngine.instance.startPolling();
+      awaitHabitLifeService.instance.initialize();
+      awaitHabitLifeService.instance.recordAppOpen();
+      awaitSelfReflectionService.instance.loadModel();
+      // TODO(Architecture): Migrate SimulatedLifeLoop.instance to DI
+SimulatedLifeLoop.instance.initialize();
+      await // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
+ConversationThreadMemory.instance.load();
+      await // TODO(Architecture): Migrate PersonalWorldBuilder.instance to DI
+PersonalWorldBuilder.instance.load();
       if (kDebugMode)
         AppLogger.debug('Phase2', 'Phase 2: All presence systems initialized');
 
       // ── Phase 3: Advanced Cognition Systems ────────────────────────
-      await RelationshipProgressionService.instance.load();
-      await MemoryTimelineService.instance.load();
-      await MemoryTimelineService.instance.recordFirstMessageIfNeeded();
-      await EmotionalRecoveryService.instance.loadPhase();
-      await SignatureMomentsEngine.instance.recordFirstChatDate();
+      awaitRelationshipProgressionService.instance.load();
+      awaitMemoryTimelineService.instance.load();
+      awaitMemoryTimelineService.instance.recordFirstMessageIfNeeded();
+      awaitEmotionalRecoveryService.instance.loadPhase();
+      await // TODO(Architecture): Migrate SignatureMomentsEngine.instance to DI
+SignatureMomentsEngine.instance.recordFirstChatDate();
       // PresenceMessageGenerator reads credentials from SharedPreferences automatically
-      await PresenceMessageGenerator.instance.initialize();
+      await // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
+PresenceMessageGenerator.instance.initialize();
       // Initialize Smart Reply Service for context-aware suggestions
-      await SmartReplyService.instance.initialize();
+      awaitSmartReplyService.instance.initialize();
       if (kDebugMode)
         AppLogger.debug(
           'Phase2',
@@ -940,14 +967,14 @@ class _ChatHomePageState extends State<ChatHomePage>
       final nowMs = DateTime.now().millisecondsSinceEpoch;
       if (nowMs - lastConsolMs > const Duration(hours: 24).inMilliseconds) {
         unawaited(
-          SemanticMemoryService.instance.consolidateMemories().then((_) {
+SemanticMemoryService.instance.consolidateMemories().then((_) {
             prefs.setInt(PrefsKeys.lastConsolidationMs, nowMs);
           }),
         );
       }
 
       if (kDebugMode) AppLogger.debug('Phase2', 'Phase 2 initialized');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Phase2', 'init error: $e');
     }
   }
@@ -988,18 +1015,21 @@ class _ChatHomePageState extends State<ChatHomePage>
           .toList();
 
       final results = await Future.wait([
-        Future.value(PersonalityEngine.instance.buildPersonalityPromptBlock()),
-        SemanticMemoryService.instance.buildSemanticContextBlock(
+        Future.value(// TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.buildPersonalityPromptBlock()),
+SemanticMemoryService.instance.buildSemanticContextBlock(
           currentMessage: lastUserMsg.content,
           recentMessages: recentUserMsgs,
-          currentMood: PersonalityEngine.instance.mood,
+          currentMood: // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.mood,
         ),
-        RagEmbeddingService.instance.buildRagContextBlock(lastUserMsg.content),
-        ContextAwarenessService.instance.getContextBlock(),
-        MasterStateObject.instance.buildMasterContextBlock(),
-        JealousyService.instance.buildJealousyPromptBlock(),
+RagEmbeddingService.instance.buildRagContextBlock(lastUserMsg.content),
+ContextAwarenessService.instance.getContextBlock(),
+        // TODO(Architecture): Migrate MasterStateObject.instance to DI
+MasterStateObject.instance.buildMasterContextBlock(),
+JealousyService.instance.buildJealousyPromptBlock(),
         Future.value(AlterEgoService.instance.buildAlterEgoPromptBlock()),
-        LifeEventsService.instance.checkAndTriggerMilestone(),
+LifeEventsService.instance.checkAndTriggerMilestone(),
       ]);
 
       // Append all parallel results
@@ -1011,7 +1041,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
       // Add synchronous blocks
       buf.write(
-        RelationshipProgressionService.instance.getProgressionContextBlock(),
+RelationshipProgressionService.instance.getProgressionContextBlock(),
       );
       buf.write(MemoryTimelineService.instance.getTimelineContextBlock());
       buf.write(EmotionalRecoveryService.instance.getRecoveryContextBlock());
@@ -1028,7 +1058,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       }
 
       _phase2PromptExtras = buf.toString();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Phase2', 'extras refresh error: $e');
       _phase2PromptExtras = '';
     }
@@ -1038,7 +1068,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   Future<void> _phase2AfterReply(String assistantText) async {
     try {
       // Record activity (resets jealousy timer)
-      await JealousyService.instance.recordActivity();
+      awaitJealousyService.instance.recordActivity();
 
       // Auto-detect emotion in the reply and save as memory (if significant)
       final (emotion, importance) = EmotionalMemoryService.detectEmotion(
@@ -1047,7 +1077,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (importance >= 0.5) {
         // Only save emotionally significant moments
         final waifuId = WaifuProfiles.normalize(_selectedPersona);
-        await EmotionalMemoryService.instance.saveMemory(
+        awaitEmotionalMemoryService.instance.saveMemory(
           text: assistantText.length > 200
               ? assistantText.substring(0, 200)
               : assistantText,
@@ -1058,7 +1088,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       }
 
       // Record user interaction in personality engine (normal positive chat)
-      await PersonalityEngine.instance.onUserInteracted(wasNice: true);
+      await // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.onUserInteracted(wasNice: true);
 
       // Check for "I love you" in the last user message
       final lastUserMsg = _messages.lastWhere(
@@ -1066,10 +1097,11 @@ class _ChatHomePageState extends State<ChatHomePage>
         orElse: () => ChatMessage(role: '', content: ''),
       );
       if (_containsLoveDeclaration(lastUserMsg.content)) {
-        await PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
-        await LifeEventsService.instance.recordFirstLoveYou();
+        await // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
+        awaitLifeEventsService.instance.recordFirstLoveYou();
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Phase2', 'after-reply error: $e');
     }
   }
@@ -1114,7 +1146,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       case '/mode':
         final modeName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
         if (modeName.isEmpty) {
-          final currentMode = AlterEgoService.instance.currentMode;
+          final currentMode =AlterEgoService.instance.currentMode;
           _appendMessage(
             ChatMessage(
               role: 'assistant',
@@ -1126,9 +1158,9 @@ class _ChatHomePageState extends State<ChatHomePage>
           if (mounted) setState(() => _isBusy = false);
           return true;
         }
-        final success = await AlterEgoService.instance.setModeByName(modeName);
+        final success = awaitAlterEgoService.instance.setModeByName(modeName);
         if (success) {
-          final newMode = AlterEgoService.instance.currentMode;
+          final newMode =AlterEgoService.instance.currentMode;
           final greeting = newMode.wakeGreeting.replaceAll(
             '{name}',
             WaifuProfiles.currentPetName,
@@ -1148,7 +1180,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
       // /remember — pin the last AI memory forever
       case '/remember':
-        final mems = await EmotionalMemoryService.instance.getAllMemories();
+        final mems = awaitEmotionalMemoryService.instance.getAllMemories();
         if (mems.isEmpty) {
           _appendMessage(
             ChatMessage(
@@ -1157,7 +1189,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             ),
           );
         } else {
-          await EmotionalMemoryService.instance.pinMemory(mems.first.id);
+          awaitEmotionalMemoryService.instance.pinMemory(mems.first.id);
           _appendMessage(
             ChatMessage(
               role: 'assistant',
@@ -1170,14 +1202,14 @@ class _ChatHomePageState extends State<ChatHomePage>
 
       // /forget — delete the most recent emotional memory
       case '/forget':
-        final mems = await EmotionalMemoryService.instance.getAllMemories();
+        final mems = awaitEmotionalMemoryService.instance.getAllMemories();
         if (mems.isEmpty) {
           _appendMessage(
             ChatMessage(role: 'assistant', content: '💭 Nothing to forget.'),
           );
         } else {
           final toForget = mems.first;
-          await EmotionalMemoryService.instance.forgetMemory(toForget.id);
+          awaitEmotionalMemoryService.instance.forgetMemory(toForget.id);
           _appendMessage(
             ChatMessage(
               role: 'assistant',
@@ -1190,7 +1222,8 @@ class _ChatHomePageState extends State<ChatHomePage>
 
       // /dream — show today's dream from ProactiveAIService
       case '/dream':
-        final mood = PersonalityEngine.instance.mood;
+        final mood = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.mood;
         final dream = ProactiveAIService.generateDreamMessage(mood);
         _appendMessage(ChatMessage(role: 'assistant', content: '🌙 $dream'));
         if (mounted) setState(() => _isBusy = false);
@@ -1236,9 +1269,9 @@ class _ChatHomePageState extends State<ChatHomePage>
           );
         // Delegate to the advanced engine; it calls onMessage if a message
         // should fire. The onMessage callback is wired in _initProactiveEngine.
-        await ProactiveEngineService.instance.checkNow();
+        awaitProactiveEngineService.instance.checkNow();
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Proactive', 'Proactive tick error: $e');
     } finally {
       if (mounted && !_isDisposed && _proactiveEnabled) {
@@ -1249,7 +1282,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   /// Wire ProactiveEngineService so its messages appear in the chat.
   void _initProactiveEngine() {
-    _removeProactiveListener = ProactiveEngineService.instance.addListener((
+    _removeProactiveListener =ProactiveEngineService.instance.addListener((
       msg,
       trigger,
     ) async {
@@ -1272,7 +1305,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     });
     // Start the proactive engine so random time messages and notifications work
     if (_proactiveEnabled) {
-      ProactiveEngineService.instance.start();
+ProactiveEngineService.instance.start();
     }
   }
 
@@ -1309,14 +1342,15 @@ class _ChatHomePageState extends State<ChatHomePage>
             )
             .timeout(const Duration(seconds: 5), onTimeout: () {});
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode)
         AppLogger.debug('Proactive', 'Proactive message error: $e');
     }
   }
 
   void _scheduleStartupTasks() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         if (kDebugMode)
           AppLogger.debug('Startup', '=== Requesting permissions ===');
@@ -1345,8 +1379,8 @@ class _ChatHomePageState extends State<ChatHomePage>
 
         // Load user profile early for system prompt customization
         try {
-          await UserProfileService.instance.load();
-        } catch (e) {
+          awaitUserProfileService.instance.load();
+        } catch (e, st) {
           if (kDebugMode)
             AppLogger.debug('Startup', 'UserProfileService load failed: $e');
         }
@@ -1355,12 +1389,13 @@ class _ChatHomePageState extends State<ChatHomePage>
         try {
           final settings = await FirestoreService().loadSettings();
           if (settings.containsKey('customPersonasList')) {
-            await PrefsCache.instance.setString(
+            await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString(
               PrefsKeys.customPersonasList,
               settings['customPersonasList'],
             );
           }
-        } catch (e) {
+        } catch (e, st) {
           if (kDebugMode)
             AppLogger.debug(
               'Startup',
@@ -1393,7 +1428,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           AppLogger.info('Startup', '=== Initializing wake word ===');
           try {
             await _initWakeWord();
-          } catch (e) {
+          } catch (e, st) {
             AppLogger.info('WakeWord', 'Init error: $e');
           }
           AppLogger.info('WakeWord', 'Wake word ready: $_wakeWordReady');
@@ -1401,7 +1436,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             AppLogger.info('Startup', '=== Starting wake word listening ===');
             try {
               await _ensureWakeWordActive();
-            } catch (e) {
+            } catch (e, st) {
               AppLogger.info('WakeWord', 'Start error: $e');
             }
             AppLogger.info('Startup', '=== Wake word active ===');
@@ -1437,7 +1472,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
         // Prompt to set O2 Launcher as default (one-time)
         unawaited(_promptSetDefaultLauncher());
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Startup', 'Startup task error: $e');
       }
     });
@@ -1476,7 +1511,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           try {
             status = await Permission.microphone.request();
             break;
-          } on PlatformException catch (e) {
+          } on PlatformException catch (e, st) {
             if (kDebugMode)
               AppLogger.debug(
                 'Permissions',
@@ -1561,7 +1596,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         );
       }
       return false;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode)
         AppLogger.debug('Permissions', 'Mic permission check error: $e');
       return false;
@@ -1591,7 +1626,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         ignoring = await _assistantModeService.isIgnoringBatteryOptimizations();
       }
       return ignoring;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode)
         AppLogger.debug('General', 'Battery optimization check error: $e');
       return false;
@@ -1604,29 +1639,35 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (message.role == 'user' && message.content.trim().isNotEmpty) {
       _userMessageCount += 1;
       _idleBlockedUntilUserMessage = false;
-      EmotionalMomentEngine.instance.recordUserMessage();
-      ConversationPresenceService.instance.onUserReplied();
-      AttentionFocusSystem.instance.onUserMessage(message.content);
+      // TODO(Architecture): Migrate EmotionalMomentEngine.instance to DI
+EmotionalMomentEngine.instance.recordUserMessage();
+ConversationPresenceService.instance.onUserReplied();
+      // TODO(Architecture): Migrate AttentionFocusSystem.instance to DI
+AttentionFocusSystem.instance.onUserMessage(message.content);
       final topic = _detectTopic(message.content);
       unawaited(SelfReflectionService.instance.recordTopicMentioned(topic));
       unawaited(
-        ConversationThreadMemory.instance.addMessage(
+        // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
+ConversationThreadMemory.instance.addMessage(
           role: 'user',
           content: message.content,
           topic: topic,
         ),
       );
     } else if (message.role == 'assistant') {
-      AttentionFocusSystem.instance.onAiMessageSent();
-      ConversationPresenceService.instance.onAiMessageSent();
+      // TODO(Architecture): Migrate AttentionFocusSystem.instance to DI
+AttentionFocusSystem.instance.onAiMessageSent();
+ConversationPresenceService.instance.onAiMessageSent();
       // Update world state on each AI message
       unawaited(
-        MasterStateObject.instance.onExchangeComplete(
+        // TODO(Architecture): Migrate MasterStateObject.instance to DI
+MasterStateObject.instance.onExchangeComplete(
           topic: _detectTopic(message.content),
         ),
       );
       unawaited(
-        ConversationThreadMemory.instance.addMessage(
+        // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
+ConversationThreadMemory.instance.addMessage(
           role: 'assistant',
           content: message.content,
           topic: _detectTopic(message.content),
@@ -1657,8 +1698,86 @@ class _ChatHomePageState extends State<ChatHomePage>
     _checkAndShowAchievementPopup();
   }
 
+  // ── L15: optimistic send reconciliation ───────────────────────────────────
+
+  /// Promotes the optimistic user message to its persisted id after a
+  /// successful dispatch and re-saves so Firestore holds the confirmed id too
+  /// (`saveChatHistory` overwrites the whole history array, so the swap is
+  /// idempotent — never a duplicate row). No-op when there is nothing pending.
+  void _commitOptimisticMessage() {
+    final pendingId = _pendingOptimisticId;
+    _pendingOptimisticId = null;
+    if (pendingId == null || _isDisposed) return;
+    final idx = _messages.indexWhere((m) => m.id == pendingId);
+    if (idx == -1) return;
+    final confirmedId = ChatController.confirmedIdFor(pendingId);
+    void promote() {
+      _messages[idx] = _messages[idx].copyWith(id: confirmedId);
+    }
+
+    if (mounted) {
+      setState(promote);
+    } else {
+      promote();
+    }
+    unawaited(_saveMemory());
+  }
+
+  /// Marks the optimistic user message as failed, keeping the original wording
+  /// in [_failedSendOriginals] so the bubble's retry affordance can resend it
+  /// verbatim. Reuses the `CONNECTION_SYNC_ERROR:` convention that
+  /// `ChatBubbleRenderer` already styles as an error bubble.
+  void _failOptimisticMessage(String reason) {
+    final pendingId = _pendingOptimisticId;
+    _pendingOptimisticId = null;
+    if (pendingId == null || _isDisposed) return;
+    final idx = _messages.indexWhere((m) => m.id == pendingId);
+    if (idx == -1) return;
+    final original = _messages[idx].content;
+    final confirmedId = ChatController.confirmedIdFor(pendingId);
+    _failedSendOriginals[confirmedId] = original;
+    void markFailed() {
+      _messages[idx] = _messages[idx].copyWith(
+        id: confirmedId,
+        content: ChatController.optimisticFailureContent(original),
+      );
+    }
+
+    if (mounted) {
+      setState(markFailed);
+    } else {
+      markFailed();
+    }
+    AppLogger.debug('Chat', 'Optimistic send marked failed: $reason');
+    unawaited(_saveMemory());
+  }
+
+  /// L15 retry affordance: drop the failed bubble and put its text back in the
+  /// composer so the user can review/edit before resending.
+  void _retryFailedSend(ChatMessage msg) {
+    final original = _failedSendOriginals.remove(msg.id) ??
+        ChatController.recoverFailedContent(msg.content);
+    if (original == null) return;
+    final idx = _messages.indexWhere((m) => m.id == msg.id);
+    if (idx != -1) {
+      // AnimatedList owns the row, so remove through it to keep the indices of
+      // the remaining bubbles in sync.
+      _listKey.currentState?.removeItem(
+        idx,
+        (context, animation) => const SizedBox.shrink(),
+        duration: const Duration(milliseconds: 200),
+      );
+      _messages.removeAt(idx);
+    }
+    _textController.text = original;
+    _chatFocusNode.requestFocus();
+    if (mounted) setState(() {});
+    // Persist the removal so the failed bubble does not come back on restart.
+    unawaited(_saveMemory());
+  }
+
   void _checkAndShowAchievementPopup() {
-    final pts = AffectionService.instance.points;
+    final pts =AffectionService.instance.points;
     // Fix #48: track last shown milestone instead of fragile additive tolerance window.
     // This ensures milestones are not missed when points jump over the tolerance range
     // and prevents duplicate popups when staying inside the window.
@@ -1675,7 +1794,8 @@ class _ChatHomePageState extends State<ChatHomePage>
     // Lazy restore if initState restoration was missed (e.g., PrefsCache not ready at init).
     if (_lastShownAchievementMilestone == 0) {
       try {
-        final stored = PrefsCache.instance.getInt(
+        final stored = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getInt(
           'last_shown_achievement_milestone',
         );
         if (stored != null) _lastShownAchievementMilestone = stored;
@@ -1686,7 +1806,8 @@ class _ChatHomePageState extends State<ChatHomePage>
         _lastShownAchievementMilestone = m;
         try {
           unawaited(
-            PrefsCache.instance.setInt('last_shown_achievement_milestone', m),
+            // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setInt('last_shown_achievement_milestone', m),
           );
         } catch (e, st) { AppLogger.warn('ChatHomePage', 'Caught: $e', e, st); }
         _showAchievementPopup(titles[m]!);
@@ -1708,10 +1829,11 @@ class _ChatHomePageState extends State<ChatHomePage>
           .toList();
 
       // Generate smart replies using AI service
-      final suggestions = await SmartReplyService.instance.generateReplies(
+      final suggestions = awaitSmartReplyService.instance.generateReplies(
         lastMessage: aiReply,
         conversationContext: contextMessages,
-        currentMood: PersonalityEngine.instance.mood.label,
+        currentMood: // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.mood.label,
         timeOfDay: DateTime.now(),
         maxSuggestions: 3,
       );
@@ -1748,7 +1870,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       }
 
       if (mounted) _cp.quickReplies = chips;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('SmartReply', 'Smart reply error: $e');
       // Fallback to simple replies on error
       if (mounted) {
@@ -1774,7 +1896,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           modelOverride: modelOverride,
         );
         if (reply.isNotEmpty) return reply;
-      } catch (e) {
+      } catch (e, st) {
         if (attempt == maxAttempts) rethrow;
         final delay = Duration(milliseconds: 800 * attempt);
         if (kDebugMode)
@@ -1854,11 +1976,11 @@ class _ChatHomePageState extends State<ChatHomePage>
                         }
                       });
                       if (isHeart && isNew && msg.role == 'assistant') {
-                        await AffectionService.instance.addPoints(5);
+                        awaitAffectionService.instance.addPoints(5);
                         if (mounted) setState(() {});
                         _showInAppNotificationPopup('+5 affection ❤️');
                       }
-                      HapticFeedback.lightImpact();
+                      HapticGate.run(HapticFeedback.lightImpact);
                       unawaited(_saveMemory());
                     },
                     child: AnimatedContainer(
@@ -1913,7 +2035,8 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   Future<void> _promptSetDefaultLauncher() async {
     if (!mounted) return;
-    await LauncherSelectionHelper.instance.showIfNeeded(context);
+    await // TODO(Architecture): Migrate LauncherSelectionHelper.instance to DI
+LauncherSelectionHelper.instance.showIfNeeded(context);
   }
 
   Timer? _scheduledMsgTimer;
@@ -1925,14 +2048,16 @@ class _ChatHomePageState extends State<ChatHomePage>
     _scheduledMsgTimer?.cancel();
     _scheduledMsgTimer = Timer.periodic(const Duration(minutes: 5), (_) async {
       if (!mounted || _isDisposed) return;
-      final user = FirebaseAuth.instance.currentUser;
+      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
       if (user == null) return;
 
       final now = DateTime.now();
       if (now.second > 30) return;
 
       try {
-        final snap = await FirebaseFirestore.instance
+        final snap = await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
             .collection('scheduled_messages')
             .doc(user.uid)
             .get();
@@ -1982,7 +2107,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             }
           }
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
           AppLogger.debug('Messages', 'Scheduled msg check error: $e');
       }
@@ -2151,7 +2276,8 @@ class _ChatHomePageState extends State<ChatHomePage>
     _isDisposed = true;
     _removeProactiveListener?.call();
     _removeProactiveListener = null;
-    WidgetsBinding.instance.removeObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.removeObserver(this);
     _backgroundTransitionTimer?.cancel();
     _idleTimer?.cancel();
     _proactiveMessageTimer?.cancel();
@@ -2192,13 +2318,15 @@ class _ChatHomePageState extends State<ChatHomePage>
     // #302: tear down the long-lived singletons so their timers/streams don't
     // outlive the app. Guarded — a missing dispose() shouldn't crash teardown.
     for (final disposeFn in [
-      () => ProactiveAIService.instance.dispose(),
-      () => RealWorldPresenceEngine.instance.dispose(),
-      () => SimulatedLifeLoop.instance.dispose(),
+      () =>ProactiveAIService.instance.dispose(),
+      () => // TODO(Architecture): Migrate RealWorldPresenceEngine.instance to DI
+RealWorldPresenceEngine.instance.dispose(),
+      () => // TODO(Architecture): Migrate SimulatedLifeLoop.instance to DI
+SimulatedLifeLoop.instance.dispose(),
     ]) {
       try {
         disposeFn();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
           AppLogger.debug('Dispose', 'singleton dispose error: $e');
       }
@@ -2320,7 +2448,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           jsonEncode(remaining),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode)
         AppLogger.debug('Messages', 'Error reading pending messages: $e');
     } finally {
@@ -2332,7 +2460,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     try {
       final decoded = jsonDecode(raw);
       if (decoded is List) return decoded;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Component', 'error: $e');
     }
     return const [];
@@ -2447,7 +2575,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       );
       // We no longer stop the Flutter ONNX wake word engine in the background.
       // The native service will keep the process alive, and Dart will handle wake word.
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode)
         AppLogger.debug('WakeWord', 'Background wake start error: $e');
     }
@@ -2456,17 +2584,17 @@ class _ChatHomePageState extends State<ChatHomePage>
   Future<void> _initServices() async {
     try {
       await _speechService.init();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Speech', 'Speech init error: $e');
     }
     try {
       await MusicPlayerService.initHandler();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Music', 'AudioService init error: $e');
     }
     try {
-      await MusicPlayerService.instance.init();
-    } catch (e) {
+      awaitMusicPlayerService.instance.init();
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Music', 'Music player init error: $e');
     }
   }
@@ -2566,7 +2694,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         if (keywordIndex >= 0 && keywordIndex < loaded.length) {
           wakeName = loaded[keywordIndex];
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Component', 'error: $e');
       }
 
@@ -2597,7 +2725,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (!_speechService.listening && !_isBusy) {
         await _startSttFromWake();
       }
-    } catch (e) {
+    } catch (e, st) {
       // ignore: avoid_print
       if (kDebugMode) AppLogger.debug('WakeWord', 'callback error: $e');
       await _showBackgroundListeningNotification(
@@ -2655,7 +2783,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         AppLogger.info('WakeGuard', 'False trigger REJECTED: "$cleanText"');
         return false;
       }
-    } catch (e) {
+    } catch (e, st) {
       // ignore: avoid_print
       AppLogger.info('WakeGuard', 'STT verifier failed (allowing through): $e');
     }
@@ -2680,7 +2808,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       _wakeEffectVisible = true;
     }
     if (_hapticFeedbackEnabled) {
-      HapticFeedback.lightImpact();
+      HapticGate.run(HapticFeedback.lightImpact);
     }
     _wakeEffectTimer = Timer(const Duration(milliseconds: 1200), () {
       if (mounted && !_isDisposed) {
@@ -2786,7 +2914,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         onTimeout: () {},
       );
       AppLogger.info('WakeGuard', 'Wake word service started OK');
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.info('WakeWord', 'start error: $e');
       _wakeInitRetryTimer?.cancel();
       _wakeInitRetryTimer = Timer(const Duration(seconds: 4), () {
@@ -2936,7 +3064,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         messagesToSave,
         personaId: _selectedPersona,
       );
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode)
         AppLogger.debug('Chat', 'Failed to save chat history: $e');
     }
@@ -2997,7 +3125,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           LocalCacheService.saveMessages(saved, personaId: _selectedPersona),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.info('Firestore', 'load failed, using local cache: $e');
       saved = await LocalCacheService.loadMessages(personaId: _selectedPersona);
       if (kDebugMode) {
@@ -3094,7 +3222,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           _waifuPromptOverride = profile['promptOverride'] as String? ?? '';
         });
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Component', 'error: $e');
     }
   }
@@ -3517,7 +3645,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
       // Proactive: resume listening after action
       await Future.delayed(const Duration(milliseconds: 600));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('VoiceFastPath', 'Error: $e');
     } finally {
       _fastPathSafetyTimer?.cancel();
@@ -3573,9 +3701,22 @@ class _ChatHomePageState extends State<ChatHomePage>
       return;
     }
 
+    // L18: reject a duplicate send inside the cooldown window. Kept *after* the
+    // busy guard so a genuine "one at a time" notice still wins over silence.
+    final now = DateTime.now();
+    if (!ChatController.canSendNow(lastSendAt: _lastSendAcceptedAt, now: now)) {
+      AppLogger.debug(
+        'Chat',
+        'Send debounced — dropped duplicate within '
+        '${ChatController.minimumSendInterval.inMilliseconds}ms window',
+      );
+      return;
+    }
+
     var text = _textController.text.trim();
     final image = _selectedImage;
     if ((text.isEmpty && image == null)) return;
+    _lastSendAcceptedAt = now;
 
     if (text.length > 5000) {
       text = text.substring(0, 5000);
@@ -3612,9 +3753,20 @@ class _ChatHomePageState extends State<ChatHomePage>
       _currentVoiceText = '';
       if (mounted) setState(() => _selectedImage = null);
 
-      _appendMessage(
-        ChatMessage(role: 'user', content: text, imagePath: image?.path),
+      // L15 — optimistic send. The bubble is appended straight away under a
+      // temporary `pending_` id; `_sendToApiAndReply` reconciles it once the
+      // dispatch resolves (promote to the persisted id, or flag it failed with
+      // a retry affordance).
+      final optimistic = ChatMessage(
+        id: '${ChatController.pendingIdPrefix}'
+            '${DateTime.now().microsecondsSinceEpoch}',
+        role: 'user',
+        content: text,
+        imagePath: image?.path,
       );
+      _pendingOptimisticId = optimistic.id;
+      _failedSendOriginals.remove(optimistic.id);
+      _appendMessage(optimistic);
 
       // Record chat time for proactive idle detection
       unawaited(ProactiveEngineService.instance.recordUserChat());
@@ -3714,7 +3866,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         return;
       }
 
-      if (ChatInputControls.shouldUseLightweightResponse(text)) {
+      if (ChatController.shouldUseLightweightResponse(text)) {
         final reply = _buildFastGreetingReply(text);
         _appendMessage(ChatMessage(role: 'assistant', content: reply));
         _isSubmittingText = false;
@@ -3932,6 +4084,11 @@ class _ChatHomePageState extends State<ChatHomePage>
       }
       await _sendToApiAndReply(readOutReply: false);
     } finally {
+      // L15: any send that never reached `_sendToApiAndReply` (keyword
+      // fast-paths, slash commands, mini-games) is confirmed the moment we get
+      // here; when the dispatch did run, it has already cleared the pending id
+      // and this is a no-op.
+      _commitOptimisticMessage();
       _resetInputLock();
     }
   }
@@ -3945,7 +4102,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (picked != null) {
         if (mounted) setState(() => _selectedImage = File(picked.path));
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('General', 'Image pick error: $e');
     }
   }
@@ -4014,7 +4171,14 @@ class _ChatHomePageState extends State<ChatHomePage>
           _phase2PromptExtras = '';
         },
       );
-      final contextMessages = _messages.reversed
+      // L15: a bubble whose send failed is a UI artifact, not conversation —
+      // keep it out of the model payload so the retry marker never becomes
+      // context on the next turn.
+      final contextMessages = _messages
+          .where((m) =>
+              !m.content.startsWith(ChatController.optimisticFailurePrefix))
+          .toList(growable: false)
+          .reversed
           .take(_maxPayloadMessages)
           .toList()
           .reversed
@@ -4045,7 +4209,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                 },
               ],
             });
-          } catch (e) {
+          } catch (e, st) {
             if (kDebugMode)
               AppLogger.debug('General', 'Failed to encode image: $e');
             payloadMessages.add(m.toApiJson());
@@ -4079,6 +4243,10 @@ class _ChatHomePageState extends State<ChatHomePage>
       ).timeout(const Duration(seconds: 60), onTimeout: () => '');
 
       if (reply.isNotEmpty) {
+        // L15: the user's message made it — promote the optimistic bubble to its
+        // persisted id before the (much longer) action dispatch runs, so the UI
+        // is already settled while the reply is being post-processed.
+        _commitOptimisticMessage();
         // Sequential dispatch — first match wins; refresh memory after save
         const _actionTimeout = Duration(seconds: 10);
         OpenAppActionResult? actionResult;
@@ -4249,7 +4417,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                       },
                       {'role': 'user', 'content': flirtyPrompt},
                     ]);
-                  } catch (e) {
+                  } catch (e, st) {
                     // Fallback if AI fails
                     assistantText =
                         'Here you go, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 💕';
@@ -4267,7 +4435,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                 }
               }
             }
-          } catch (e) {
+          } catch (e, st) {
             if (kDebugMode) AppLogger.debug('AISelfie', 'intercept error: $e');
           }
           // If Safebooru fails, show text-only response
@@ -4301,9 +4469,15 @@ class _ChatHomePageState extends State<ChatHomePage>
             assistantText,
           ).timeout(const Duration(seconds: 15), onTimeout: () {});
         }
+      } else {
+        // L15: empty reply means the 60s wrapper timed out — nothing was
+        // delivered, so the optimistic bubble becomes retryable.
+        _failOptimisticMessage('empty reply / timeout');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('API', 'Error: $e');
+      // L15: surface the failure on the user's own bubble too, with retry.
+      _failOptimisticMessage(e.toString());
       final raw = e.toString().toLowerCase();
       final errorMsg = raw.contains('401')
           ? '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, I\'m unable to authenticate right now. Could you check the API key in settings?'
@@ -4362,7 +4536,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         _suspendWakeWord = false;
         await _ensureWakeWordActive();
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('General', 'start listening error: $e');
       _suspendWakeWord = false;
       if (mounted) await _ensureWakeWordActive();
@@ -4564,7 +4738,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         final prefs = PrefsCache.instance;
         await prefs.setBool('true_background_proactive_enabled', true);
         await proactive_worker.configureProactiveBackgroundTask(enabled: true);
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
           AppLogger.debug('WorkManager', 'auto-enable failed: $e');
       }
@@ -4641,7 +4815,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         }
         await _ensureWakeWordActive();
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('General', '002 Mode error: $e');
       if (mounted) {
         ScaffoldMessenger.of(
@@ -4665,7 +4839,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     setState(() => _proactiveEnabled = next);
     _startProactiveTimer();
     if (next) {
-      ProactiveEngineService.instance.start();
+ProactiveEngineService.instance.start();
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -4818,7 +4992,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           ttsVoice: '',
           brevoApiKey: '',
         );
-        EmailService.instance.resetOverrides();
+EmailService.instance.resetOverrides();
         _apiService.configure(
           apiKeyOverride: '',
           modelOverride: '',
@@ -4850,7 +5024,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       await _initWakeWord();
       if (!mounted || _isDisposed) return;
       await _ensureWakeWordActive();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('WakeWord', 'Wake word reload error: $e');
     }
   }
@@ -4895,7 +5069,8 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   void _scrollToBottom() {
     if (_isDisposed || !_autoScrollChat) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients && !_isDisposed && _autoScrollChat) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
@@ -4919,7 +5094,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         transcript: transcript,
         pulse: pulse,
       );
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode)
         AppLogger.debug('Notifications', 'Notification update error: $e');
     }
@@ -4929,7 +5104,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (_isInForeground) return;
     try {
       await _assistantModeService.setAssistantIdleNotification();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode)
         AppLogger.debug('Notifications', 'Idle notification error: $e');
     }
@@ -4954,7 +5129,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     });
     try {
       await _toggleManualMicInner();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Mic', 'Toggle error: $e');
       // Reset stuck state on any error
       _isManualMicSession = false;
@@ -5148,7 +5323,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                                     builder: (ctx) => GestureDetector(
                                       onTap: () {
                                         if (_hapticFeedbackEnabled)
-                                          HapticFeedback.selectionClick();
+                                          HapticGate.run(HapticFeedback.selectionClick);
                                         Scaffold.of(ctx).openDrawer();
                                       },
                                       child: Container(
@@ -5186,7 +5361,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                                       child: GestureDetector(
                                         onTap: () {
                                           if (_hapticFeedbackEnabled)
-                                            HapticFeedback.selectionClick();
+                                            HapticGate.run(HapticFeedback.selectionClick);
                                           _onTitleTap();
                                         },
                                         onLongPress: _openDevConfigSheet,
@@ -5258,7 +5433,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                                       2) ...[
                                     AnimatedStreakBadge(
                                       streak:
-                                          AffectionService.instance.streakDays,
+AffectionService.instance.streakDays,
                                     ),
                                     const SizedBox(width: 6),
                                   ],
@@ -5266,7 +5441,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                                   GestureDetector(
                                     onTap: () {
                                       if (_hapticFeedbackEnabled)
-                                        HapticFeedback.selectionClick();
+                                        HapticGate.run(HapticFeedback.selectionClick);
                                       setState(() {
                                         _navIndex = 1;
                                         _hasUnreadNotifs = false;
@@ -5615,11 +5790,12 @@ class _ChatHomePageState extends State<ChatHomePage>
   /// Syncs the current PersonalityEngine mood to _currentMoodLabel
   void _updateMoodLabel() {
     try {
-      final label = PersonalityEngine.instance.mood.label;
+      final label = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.mood.label;
       if (mounted && label != _currentMoodLabel) {
         setState(() => _currentMoodLabel = label);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Component', 'error: $e');
     }
   }
@@ -5648,6 +5824,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     required bool isGhost,
   }) {
     return ChatBubbleRenderer(
+      key: ValueKey(msg.id),
       msg: msg,
       isGhost: isGhost,
       chatFontSize: _chatFontSize,
@@ -5690,6 +5867,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       onShowReactionPicker: _showReactionPicker,
       onShowNotification: _showInAppNotificationPopup,
       onDownloadImage: _downloadImageFromUrl,
+      // L15: retry affordance for a user message whose send failed.
+      onRetryFailedMessage: _retryFailedSend,
       chatImageAsset: _chatImageAsset,
       effectiveChatCustomPath: _effectiveChatCustomPath,
       imageProviderFor: _imageProviderFor,
@@ -5854,7 +6033,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           if (!await extDir.exists()) await extDir.create(recursive: true);
           final extFile = File('${extDir.path}/$fileName');
           await extFile.writeAsBytes(response.bodyBytes);
-        } catch (_) {
+        } catch (_, st) {
           // External storage may not be accessible, app-internal save is enough
         }
 
@@ -5877,7 +6056,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           );
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('General', 'Image download error: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -5989,7 +6168,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                                 right: -8,
                                 child: GestureDetector(
                                   onTap: () {
-                                    HapticFeedback.selectionClick();
+                                    HapticGate.run(HapticFeedback.selectionClick);
                                     _removeSelectedImage();
                                   },
                                   child: Container(
@@ -6076,7 +6255,14 @@ class _ChatHomePageState extends State<ChatHomePage>
                   child: PremiumChatInputBar(
                     controller: _textController,
                     focusNode: _chatFocusNode,
-                    onSend: () => unawaited(_handleTextInput()),
+                    onSend: () {
+                      // L19: haptic on the actual send action (the entry point
+                      // for the send button), so every other trigger — quick
+                      // replies, surprise-me — keeps its own feedback only.
+                      if (_hapticFeedbackEnabled) O2Haptics.light();
+                      unawaited(_handleTextInput());
+                    },
+
                     onMicTap: () => unawaited(_toggleManualMic()),
                     onImagePick: () => unawaited(_pickImage()),
                     onSurpriseMe: _fireSurpriseMe,
@@ -6088,14 +6274,14 @@ class _ChatHomePageState extends State<ChatHomePage>
                     accentColor: primary,
                     smartReplies: _cp.quickReplies,
                     onSmartReply: (reply) async {
-                      HapticFeedback.lightImpact();
+                      HapticGate.run(HapticFeedback.lightImpact);
                       _cp.quickReplies = [];
                       _textController.text = reply;
                       final ctx = _messages.reversed
                           .take(3)
                           .map((m) => m.content)
                           .join(' ');
-                      await SmartReplyService.instance.recordUsage(reply, ctx);
+                      awaitSmartReplyService.instance.recordUsage(reply, ctx);
                       unawaited(_handleTextInput());
                     },
                   ),
@@ -6258,7 +6444,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             return Map<String, String>.from(decoded);
           }
           return {'msg': s, 'ts': ''};
-        } catch (_) {
+        } catch (_, st) {
           return {'msg': s, 'ts': ''};
         }
       }).toList();
@@ -6322,8 +6508,8 @@ class _ChatHomePageState extends State<ChatHomePage>
           child: FadeTransition(
             opacity: const AlwaysStoppedAnimation(1.0),
             child: SafeArea(
-              top: false,
-              bottom: false,
+              top: true,
+              bottom: false, // Let keyboard padding handle bottom
               child: Stack(
                 children: [
                   Padding(
@@ -6365,7 +6551,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                               alpha: 0.15,
                             ),
                             onPressed: () {
-                              HapticFeedback.selectionClick();
+                              HapticGate.run(HapticFeedback.selectionClick);
                               _scrollToBottom();
                             },
                             child: const Icon(
@@ -6657,7 +6843,8 @@ class _MiniMusicPlayerBarState extends State<_MiniMusicPlayerBar> {
           builder: (context, playing, _) {
             if (_lastPlaying != playing) {
               _lastPlaying = playing;
-              WidgetsBinding.instance.addPostFrameCallback(
+              // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback(
                 (_) => _onPlayingChanged(playing),
               );
             }

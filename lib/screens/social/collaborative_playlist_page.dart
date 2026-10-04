@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class CollaborativePlaylistPage extends StatefulWidget {
@@ -53,8 +54,8 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
     try {
       final decoded = jsonDecode(raw) as List;
       _songs = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Playlist] _loadSongs decode failed: $e');
+    } catch (e, st) {
+      AppLogger.error('Error in lib/screens/social/collaborative_playlist_page.dart', error: e, stackTrace: st); AppLogger.debug('Auto', '[Playlist] _loadSongs decode failed: $e');
     }
     if (mounted) setState(() {});
   }
@@ -66,7 +67,7 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
 
   void _addSong() {
     if (_songCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() {
       _songs.insert(0, {
         'title': _songCtrl.text.trim(),
@@ -83,7 +84,7 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
   }
 
   void _likeSong(int idx) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() {
       final song = _songs[idx];
       song['liked'] = !(song['liked'] as bool);
@@ -287,7 +288,11 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
           children: [
             Icon(Icons.music_off, size: 48, color: tokens.textMuted),
             const SizedBox(height: 8),
+            // TODO(i18n): wrap with AppLocalizations
+            // TODO(i18n): wrap with AppLocalizations
             Text('No songs yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14)),
+            // TODO(i18n): wrap with AppLocalizations
+            // TODO(i18n): wrap with AppLocalizations
             Text('Add songs to build your playlist!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
           ],
         ),

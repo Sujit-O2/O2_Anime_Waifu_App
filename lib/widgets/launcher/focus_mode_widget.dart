@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'launcher_widget_spacing.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class FocusModeWidget extends StatefulWidget {
   const FocusModeWidget({super.key});
@@ -38,7 +39,7 @@ class _FocusModeWidgetState extends State<FocusModeWidget>
   }
 
   void _toggleFocus(bool active) {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     if (active) {
       _remainingSeconds = _minutes * 60;
       _startTimer();
@@ -56,7 +57,7 @@ class _FocusModeWidgetState extends State<FocusModeWidget>
         setState(() => _remainingSeconds--);
       } else {
         _timer?.cancel();
-        HapticFeedback.heavyImpact();
+        HapticGate.run(HapticFeedback.heavyImpact);
         setState(() => _isActive = false);
       }
     });

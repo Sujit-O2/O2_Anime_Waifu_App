@@ -1,16 +1,22 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class PoemGeneratorPage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const PoemGeneratorPage({super.key});
   @override
   State<PoemGeneratorPage> createState() => _PoemGeneratorPageState();
 }
 
 class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTickerProviderStateMixin {
+  // TODO: Ensure TextEditingController is disposed
+
   final _ctrl = TextEditingController();
   late AnimationController _ctrlAnim;
 
@@ -48,7 +54,7 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
   }
 
   Future<void> _generate() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final customTopic = _ctrl.text.trim();
     final topic = customTopic.isNotEmpty ? customTopic : _selectedTheme;
     setState(() {
@@ -69,10 +75,11 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
         {'role': 'user', 'content': prompt},
       ]);
       if (!mounted) return;
-      HapticFeedback.heavyImpact();
+      HapticGate.run(HapticFeedback.heavyImpact);
       setState(() => _poem = reply.trim());
-      AffectionService.instance.addPoints(3);
-    } catch (e) {
+AffectionService.instance.addPoints(3);
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (mounted) setState(() =>
           _poem = 'Sorry Darling, inspiration fled for a moment~ Try again!');
     } finally {
@@ -85,7 +92,8 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
     Clipboard.setData(ClipboardData(text: _poem));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('Poem copied!', style: GoogleFonts.outfit()),
+      content: // TODO(i18n): Poem copied!
+      Text('Poem copied!', style: GoogleFonts.outfit()),
       backgroundColor: Theme.of(context).colorScheme.primary,
       behavior: SnackBarBehavior.floating,
       duration: const Duration(seconds: 1),
@@ -104,7 +112,8 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
           icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('POEM GENERATOR',
+        title: // TODO(i18n): POEM GENERATOR
+      Text('POEM GENERATOR',
             style: GoogleFonts.outfit(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -119,7 +128,8 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
             opacity: _ctrlAnim,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           // Style selector
-          Text('Poem Style',
+          // TODO(i18n): Poem Style
+      Text('Poem Style',
               style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.60), fontSize: 11, letterSpacing: 1.5)),
           const SizedBox(height: 8),
@@ -156,7 +166,8 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
           const SizedBox(height: 16),
 
           // Theme quick picks
-          Text('Theme',
+          // TODO(i18n): Theme
+      Text('Theme',
               style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.60), fontSize: 11, letterSpacing: 1.5)),
           const SizedBox(height: 8),
@@ -307,7 +318,8 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
                         fontStyle: FontStyle.italic),
                     textAlign: TextAlign.center),
                 const SizedBox(height: 8),
-                Text('+3 XP 💕',
+                // TODO(i18n): +3 XP 💕
+      Text('+3 XP 💕',
                     style: GoogleFonts.outfit(
                         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
                         fontSize: 11)),

@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+import 'package:anime_waifu/core/db_clock.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:path/path.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -41,7 +42,7 @@ class LongTermMemoryDb {
           ''');
         },
       );
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] FTS5 not available, falling back to regular table: $e');
       return await openDatabase(
         path,
@@ -102,12 +103,12 @@ AI: $aiResponse
           final db = await database;
           await db.insert('memories', {
             'fact': result,
-            'timestamp': DateTime.now().toIso8601String(),
+            'timestamp': DbClock.nowIsoUtc(),
           });
           if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] Saved permanent fact: $result');
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] Failed to extract facts: $e');
     }
   }
@@ -139,7 +140,7 @@ AI: $aiResponse
         );
 
         return results.map((e) => e['fact'] as String).toList();
-      } catch (e) {
+      } catch (e, st) {
         // FTS5 MATCH not available — fall back to LIKE queries
         if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] FTS MATCH failed, using LIKE fallback: $e');
         
@@ -156,7 +157,7 @@ AI: $aiResponse
 
         return results.map((e) => e['fact'] as String).toList();
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] Query error: $e');
       return [];
     }
@@ -177,5 +178,27 @@ AI: $aiResponse
   static Future<void> insertMemory(String fact, String timestamp) async {
     final db = await database;
     await db.insert('memories', {'fact': fact, 'timestamp': timestamp});
+  }
+
+  /// AN4: deletes all memory rows (logout wipe step). Never throws.
+  static Future<void> clearAll() async {
+    try {
+      final db = await database;
+      await db.delete('memories');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] clearAll failed: $e');
+    }
+  }
+
+  /// AN4: closes + resets the handle so post-logout use re-opens cleanly.
+  static Future<void> closeForWipe() async {
+    try {
+      await _database?.close();
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] closeForWipe failed: $e');
+    } finally {
+      _database = null;
+      _dbCompleter = null;
+    }
   }
 }

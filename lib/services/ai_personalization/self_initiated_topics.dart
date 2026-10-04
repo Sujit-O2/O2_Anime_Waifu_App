@@ -45,16 +45,19 @@ class SelfInitiatedTopicsService {
     String? message;
 
     // Priority 1: Unresolved conversation thread follow-up
-    final unresolvedThread = ConversationThreadMemory.instance.getUnresolvedThread();
+    final unresolvedThread = // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
+ConversationThreadMemory.instance.getUnresolvedThread();
     if (unresolvedThread != null && _rand.nextDouble() > 0.4) {
-      message = ConversationThreadMemory.instance.buildFollowUpLine(unresolvedThread);
+      message = // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
+ConversationThreadMemory.instance.buildFollowUpLine(unresolvedThread);
     }
 
     // Priority 2: Self-reflection observation
-    message ??= await SelfReflectionService.instance.popNextObservation();
+    message ??= awaitSelfReflectionService.instance.popNextObservation();
 
     // Priority 3: Emotional moment initiation
-    message ??= await EmotionalMomentEngine.instance.checkForMoment();
+    message ??= await // TODO(Architecture): Migrate EmotionalMomentEngine.instance to DI
+EmotionalMomentEngine.instance.checkForMoment();
 
     // Priority 4: AI-generated absence message
     message ??= await _generateAbsenceMessage(silenceDuration, personaName);
@@ -64,7 +67,8 @@ class SelfInitiatedTopicsService {
   }
 
   Future<String?> _generateAbsenceMessage(Duration silence, String name) async {
-    return PresenceMessageGenerator.instance.generate(
+    return // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
+PresenceMessageGenerator.instance.generate(
       messageType: 'absence',
       personaName: name,
       context: {'hours': silence.inHours},

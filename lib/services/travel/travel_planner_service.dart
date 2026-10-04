@@ -395,7 +395,7 @@ class TravelPlannerService {
         'totalTrips': _totalTrips,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Save error: $e');
     }
   }
@@ -431,7 +431,7 @@ class TravelPlannerService {
         
         _totalTrips = data['totalTrips'] as int? ?? 0;
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Load error: $e');
     }
   }

@@ -380,7 +380,7 @@ class DebateCriticalThinkingService {
         'totalArguments': _totalArguments,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('DebateCriticalThinking', 'Save error: $e');
     }
   }
@@ -408,7 +408,7 @@ class DebateCriticalThinkingService {
         _totalDebates = data['totalDebates'] as int? ?? 0;
         _totalArguments = data['totalArguments'] as int? ?? 0;
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('DebateCriticalThinking', 'Load error: $e');
     }
   }

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/app_icon.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// CustomizableDock — Interactive dock at the bottom of launcher with editable shortcuts.
 ///
@@ -57,7 +59,7 @@ class _CustomizableDockState extends State<CustomizableDock>
   }
 
   Future<void> _loadDockItems() async {
-    final savedJson = await LauncherMemoryService.instance.getPreference('dock_items');
+    final savedJson = awaitLauncherMemoryService.instance.getPreference('dock_items');
     if (savedJson != null && savedJson.isNotEmpty) {
       try {
         final decoded = jsonDecode(savedJson) as List;
@@ -68,7 +70,7 @@ class _CustomizableDockState extends State<CustomizableDock>
           });
         }
         return;
-      } catch (_) {
+      } catch (_, st) {
         // Fall through to defaults
       }
     }
@@ -82,7 +84,7 @@ class _CustomizableDockState extends State<CustomizableDock>
 
   Future<void> _saveDockItems() async {
     final jsonList = _dockItems.map((e) => e.toMap()).toList();
-    await LauncherMemoryService.instance.setPreference(
+    awaitLauncherMemoryService.instance.setPreference(
       'dock_items',
       jsonEncode(jsonList),
     );
@@ -125,7 +127,7 @@ class _CustomizableDockState extends State<CustomizableDock>
     setState(() {
       _isEditing = !_isEditing;
     });
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     if (!_isEditing) {
       _saveDockItems();
     }
@@ -133,13 +135,13 @@ class _CustomizableDockState extends State<CustomizableDock>
 
   void _handleDragStart(int index) {
     if (!_isEditing) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
   }
 
 
 
   Future<void> _showAppPicker() async {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     final app = await showModalBottomSheet<InstalledApp>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -157,11 +159,11 @@ class _CustomizableDockState extends State<CustomizableDock>
       ));
     });
     await _saveDockItems();
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
   }
 
   void _removeItem(int index) {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _dockItems.removeAt(index));
     _saveDockItems();
   }
@@ -169,8 +171,9 @@ class _CustomizableDockState extends State<CustomizableDock>
   void _launch(DockItem item) {
     final pkg = item.packageName;
     if (pkg == null || pkg.isEmpty) return;
-    HapticFeedback.lightImpact();
-    AndroidBridge.instance.openApp(pkg);
+    HapticGate.run(HapticFeedback.lightImpact);
+    // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openApp(pkg);
   }
 
   @override
@@ -306,7 +309,7 @@ class _CustomizableDockState extends State<CustomizableDock>
 
   Widget _buildDockItem(DockItem item, int index) {
     final preview = _DockItemPreview(item: item);
-    return GestureDetector(
+    final childNode = GestureDetector(
       onTap: _isEditing ? null : () => _launch(item),
       onLongPress: () {
         if (!_isEditing) _toggleEditMode();
@@ -338,13 +341,28 @@ class _CustomizableDockState extends State<CustomizableDock>
                     border: Border.all(
                         color: LauncherColors.darkSurface, width: 1.5),
                   ),
-                  child: const Icon(Icons.close_rounded,
-                      color: Colors.white, size: 12),
+                  child: const Icon(Icons.close, color: Colors.white, size: 12),
                 ),
               ),
             ),
         ],
       ),
+    );
+
+    return DragTarget<int>(
+      onAcceptWithDetails: (details) {
+        if (!_isEditing) return;
+        final fromIndex = details.data;
+        if (fromIndex != index) {
+          setState(() {
+            final movedItem = _dockItems.removeAt(fromIndex);
+            _dockItems.insert(index, movedItem);
+          });
+        }
+      },
+      builder: (context, candidateData, rejectedData) {
+        return childNode;
+      },
     );
   }
 
@@ -480,7 +498,8 @@ class _AppPickerSheetState extends State<_AppPickerSheet> {
   }
 
   Future<void> _load() async {
-    final apps = await AndroidBridge.instance.getInstalledApps();
+    final apps = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getInstalledApps();
     apps.sort(
         (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     if (!mounted) return;

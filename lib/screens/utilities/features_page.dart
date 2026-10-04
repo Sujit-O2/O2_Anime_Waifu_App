@@ -27,6 +27,7 @@ class FeaturesPage extends StatelessWidget {
         backgroundColor: Colors.black,
         appBar: AppBar(
           title: Text(
+            // TODO(i18n): extract string
             'ALL FEATURES',
             style: GoogleFonts.outfit(
               color: Colors.white,
@@ -78,6 +79,7 @@ class FeaturesPage extends StatelessWidget {
                   color: tokens.glowColor, size: 16),
               const SizedBox(width: 8),
               Text(
+                // TODO(i18n): extract string
                 'O2-WAIFU',
                 style: GoogleFonts.outfit(
                   color: tokens.glowColor,
@@ -273,6 +275,7 @@ class FeaturesPage extends StatelessWidget {
               Icon(Icons.mic, color: tokens.glowColor, size: 20),
               const SizedBox(width: 8),
               Text(
+                // TODO(i18n): extract string
                 'VOICE COMMANDS',
                 style: GoogleFonts.outfit(
                   color: Colors.white,
@@ -349,6 +352,7 @@ class FeaturesPage extends StatelessWidget {
                   color: Colors.amberAccent, size: 20),
               const SizedBox(width: 8),
               Text(
+                // TODO(i18n): extract string
                 'HOW TO USE & RULES',
                 style: GoogleFonts.outfit(
                   color: Colors.white,
@@ -361,6 +365,7 @@ class FeaturesPage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
+            // TODO(i18n): extract string
             'The App is designed to act as your personal AI companion. Here are the core rules and guidelines to get the most out of your experience:',
             style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.5),

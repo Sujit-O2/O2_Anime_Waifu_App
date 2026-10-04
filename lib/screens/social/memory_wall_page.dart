@@ -10,6 +10,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/widgets/optimized_image.dart';
 
 
 class MemoryWallPage extends StatefulWidget {
@@ -45,7 +46,8 @@ class _MemoryWallPageState extends State<MemoryWallPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('memory_wall'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('memory_wall'));
     _fadeCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
@@ -166,7 +168,7 @@ class _MemoryWallPageState extends State<MemoryWallPage>
       if (mounted) {
         setState(() => _aiCommentary = response);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[MemoryWall] _fetchAICommentary failed: $e');
       if (mounted) {
         setState(() {
@@ -389,6 +391,11 @@ class _MemoryCard extends StatelessWidget {
               Image.file(
                 File(memory.path),
                 fit: BoxFit.cover,
+                // Grid tile ~150pt; source photos are frequently 12MP.
+                cacheWidth: ImageDecodeBudget.tile(
+                    150, MediaQuery.devicePixelRatioOf(context)),
+                cacheHeight: ImageDecodeBudget.tile(
+                    150, MediaQuery.devicePixelRatioOf(context)),
                 errorBuilder: (_, _, _) => Container(
                   color: Colors.white.withValues(alpha: 0.05),
                   child: Center(
@@ -459,6 +466,11 @@ class _MemoryDetailPage extends StatelessWidget {
               child: Center(
                 child: Image.file(
                   File(memory.path),
+                  // Full-screen viewer: cap at one screen width.
+                  cacheWidth: ImageDecodeBudget.widthFor(
+                    MediaQuery.sizeOf(context).width,
+                    devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+                  ),
                   errorBuilder: (_, _, _) => Icon(
                     Icons.broken_image_rounded,
                     color: Colors.white.withValues(alpha: 0.24),

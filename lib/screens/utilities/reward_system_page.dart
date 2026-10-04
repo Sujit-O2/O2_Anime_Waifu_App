@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class RewardSystemPage extends StatefulWidget {
   const RewardSystemPage({super.key});
@@ -25,7 +26,8 @@ class _RewardSystemPageState extends State<RewardSystemPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('reward_system'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('reward_system'));
     _headerController = AnimationController(
         duration: const Duration(milliseconds: 800), vsync: this);
     _headerAnimation =
@@ -146,7 +148,7 @@ class _RewardSystemPageState extends State<RewardSystemPage>
     );
 
     if (confirmed == true) {
-      HapticFeedback.heavyImpact();
+      HapticGate.run(HapticFeedback.heavyImpact);
       if (!mounted) return;
       setState(() {
         _userPoints -= reward.points;

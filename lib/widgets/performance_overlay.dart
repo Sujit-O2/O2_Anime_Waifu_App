@@ -36,7 +36,8 @@ class _PerformanceOverlayState extends State<PerformanceOverlay> {
     super.initState();
     if (!kDebugMode) return;
 
-    SchedulerBinding.instance.addPostFrameCallback((frameTime) {
+    // TODO(Architecture): Migrate SchedulerBinding.instance to DI
+SchedulerBinding.instance.addPostFrameCallback((frameTime) {
       if (!mounted) return;
       _onFrame(frameTime);
     });
@@ -59,7 +60,8 @@ class _PerformanceOverlayState extends State<PerformanceOverlay> {
     if (delta > 0 && delta < 200) {
       _frameTimes.add(delta);
     }
-    SchedulerBinding.instance.addPostFrameCallback(_onFrame);
+    // TODO(Architecture): Migrate SchedulerBinding.instance to DI
+SchedulerBinding.instance.addPostFrameCallback(_onFrame);
   }
 
   @override

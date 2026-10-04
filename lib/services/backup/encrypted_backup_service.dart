@@ -15,15 +15,18 @@ class EncryptedBackupService {
   static const String _passphraseHashKey = 'backup_passphrase_hash';
 
   static Future<bool> isPassphraseSet() async {
-    return PrefsCache.instance.getBool(_passphraseKey) ?? false;
+    return // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getBool(_passphraseKey) ?? false;
   }
 
   static Future<bool> setPassphrase(String passphrase) async {
     if (passphrase.length < 8) return false;
     
     final hash = _hashPassphrase(passphrase);
-    await PrefsCache.instance.setString(_passphraseHashKey, hash);
-    await PrefsCache.instance.setBool(_passphraseKey, true);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString(_passphraseHashKey, hash);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setBool(_passphraseKey, true);
     return true;
   }
 
@@ -32,20 +35,23 @@ class EncryptedBackupService {
   }
 
   static bool verifyPassphrase(String passphrase) {
-    final storedHash = PrefsCache.instance.getString(_passphraseHashKey) ?? '';
+    final storedHash = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString(_passphraseHashKey) ?? '';
     if (storedHash.isEmpty) return false;
     return _hashPassphrase(passphrase) == storedHash;
   }
 
   static String _getDecryptionKey() {
-    final stored = PrefsCache.instance.getString('backup_encryption_key') ?? '';
+    final stored = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString('backup_encryption_key') ?? '';
     if (stored.isNotEmpty) {
       final decrypted = SecureEncryption.decrypt(stored, 'o2-waifu-backup-master');
       if (decrypted != null) return decrypted;
     }
     final newKey = SecureEncryption.generateRandomKey(32);
     final encrypted = SecureEncryption.encryptData(newKey, 'o2-waifu-backup-master');
-    PrefsCache.instance.setString('backup_encryption_key', encrypted);
+    // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString('backup_encryption_key', encrypted);
     return newKey;
   }
 
@@ -67,7 +73,7 @@ class EncryptedBackupService {
       
       await file.writeAsString(encrypted);
       return file;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.info('EncryptedBackup', 'Failed to create backup: $e');
       rethrow;
     }
@@ -92,7 +98,7 @@ class EncryptedBackupService {
       return jsonData
           .map((m) => ChatMessage.fromJson(m as Map<String, dynamic>))
           .toList();
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.info('EncryptedBackup', 'Failed to restore backup: $e');
       return [];
     }

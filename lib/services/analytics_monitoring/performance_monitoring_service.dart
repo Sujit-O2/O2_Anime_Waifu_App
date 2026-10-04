@@ -16,17 +16,19 @@ class PerformanceMonitoringService {
 
   /// Log app launch event
   static Future<void> logAppLaunch() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
-      await FirebaseFirestore.instance.collection('analytics_events').add({
+      await // TODO(Architecture): Migrate FirebaseFirestore.instance to DI
+FirebaseFirestore.instance.collection('analytics_events').add({
         'event': 'app_launch',
         'timestamp': FieldValue.serverTimestamp(),
         'platform': Platform.operatingSystem,
         'userId': uid,
       });
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error logging app launch: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging app launch: $e', e, st);
     }
   }
 
@@ -35,18 +37,20 @@ class PerformanceMonitoringService {
     required String? characterId,
     required int messageLength,
   }) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
-      await FirebaseFirestore.instance.collection('analytics_events').add({
+      await // TODO(Architecture): Migrate FirebaseFirestore.instance to DI
+FirebaseFirestore.instance.collection('analytics_events').add({
         'event': 'chat_sent',
         'characterId': characterId,
         'messageLength': messageLength,
         'timestamp': FieldValue.serverTimestamp(),
         'userId': uid,
       });
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error logging chat sent: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging chat sent: $e', e, st);
     }
   }
 
@@ -55,18 +59,20 @@ class PerformanceMonitoringService {
     required String featureName,
     required String screen,
   }) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
-      await FirebaseFirestore.instance.collection('analytics_events').add({
+      await // TODO(Architecture): Migrate FirebaseFirestore.instance to DI
+FirebaseFirestore.instance.collection('analytics_events').add({
         'event': 'feature_accessed',
         'featureName': featureName,
         'screen': screen,
         'timestamp': FieldValue.serverTimestamp(),
         'userId': uid,
       });
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error logging feature accessed: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging feature accessed: $e', e, st);
     }
   }
 
@@ -76,10 +82,12 @@ class PerformanceMonitoringService {
     required String errorMessage,
     String? stackTrace,
   }) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
-      await FirebaseFirestore.instance.collection('analytics_events').add({
+      await // TODO(Architecture): Migrate FirebaseFirestore.instance to DI
+FirebaseFirestore.instance.collection('analytics_events').add({
         'event': 'error_occurred',
         'errorType': errorType,
         'errorMessage': errorMessage,
@@ -88,8 +96,8 @@ class PerformanceMonitoringService {
         'userId': uid,
         'platform': Platform.operatingSystem,
       });
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error logging error event: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging error event: $e', e, st);
     }
   }
 
@@ -98,17 +106,19 @@ class PerformanceMonitoringService {
     required String eventName,
     Map<String, dynamic>? metadata,
   }) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
-      await FirebaseFirestore.instance.collection('analytics_events').add({
+      await // TODO(Architecture): Migrate FirebaseFirestore.instance to DI
+FirebaseFirestore.instance.collection('analytics_events').add({
         'event': eventName,
         'metadata': metadata ?? {},
         'timestamp': FieldValue.serverTimestamp(),
         'userId': uid,
       });
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error logging custom event: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging custom event: $e', e, st);
     }
   }
 
@@ -121,10 +131,12 @@ class PerformanceMonitoringService {
     required String stackTrace,
     String? context,
   }) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
-      await FirebaseFirestore.instance.collection('crash_reports').add({
+      await // TODO(Architecture): Migrate FirebaseFirestore.instance to DI
+FirebaseFirestore.instance.collection('crash_reports').add({
         'exceptionType': exceptionType,
         'message': message,
         'stackTrace': stackTrace,
@@ -141,8 +153,8 @@ class PerformanceMonitoringService {
         errorMessage: message,
         stackTrace: stackTrace,
       );
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error logging exception: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging exception: $e', e, st);
     }
   }
 
@@ -158,8 +170,8 @@ class PerformanceMonitoringService {
           .get();
 
       return snapshot.docs.map((doc) => doc.data()).toList();
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error fetching crash reports: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error fetching crash reports: $e', e, st);
       return [];
     }
   }
@@ -198,8 +210,8 @@ class PerformanceMonitoringService {
         'topError': topError,
         'errorDistribution': errorCounts,
       };
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error getting crash statistics: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error getting crash statistics: $e', e, st);
       return {'totalCrashes': 0, 'topError': 'none'};
     }
   }
@@ -213,7 +225,8 @@ class PerformanceMonitoringService {
     required int statusCode,
     String? error,
   }) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
       await FirebaseFirestore.instance
@@ -235,8 +248,8 @@ class PerformanceMonitoringService {
           endpoint: endpoint,
         );
       }
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error logging API performance: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging API performance: $e', e, st);
     }
   }
 
@@ -245,7 +258,8 @@ class PerformanceMonitoringService {
     required double fps,
     required String screen,
   }) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
       // Only log if FPS is below 50 (performance issue)
@@ -260,8 +274,8 @@ class PerformanceMonitoringService {
           'userId': uid,
         });
       }
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error logging frame rate: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging frame rate: $e', e, st);
     }
   }
 
@@ -270,7 +284,8 @@ class PerformanceMonitoringService {
     required int usedMemoryMb,
     required int totalMemoryMb,
   }) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
       if (totalMemoryMb <= 0) return;
@@ -296,8 +311,8 @@ class PerformanceMonitoringService {
           );
         }
       }
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error logging memory usage: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging memory usage: $e', e, st);
     }
   }
 
@@ -306,7 +321,8 @@ class PerformanceMonitoringService {
     required int batteryPercentage,
     required int drainedPercent,
   }) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
       if (drainedPercent > 10) {
@@ -321,8 +337,8 @@ class PerformanceMonitoringService {
           'userId': uid,
         });
       }
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error logging battery usage: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging battery usage: $e', e, st);
     }
   }
 
@@ -364,8 +380,8 @@ class PerformanceMonitoringService {
         'slowApiCalls': slowApiCount,
         'totalMeasurements': metricsSnapshot.docs.length,
       };
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error getting performance summary: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error getting performance summary: $e', e, st);
       return {};
     }
   }
@@ -378,7 +394,8 @@ class PerformanceMonitoringService {
     required dynamic value,
     String? endpoint,
   }) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
       await FirebaseFirestore.instance
@@ -391,8 +408,8 @@ class PerformanceMonitoringService {
         'userId': uid,
         'severity': 'MEDIUM',
       });
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error logging performance alert: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging performance alert: $e', e, st);
     }
   }
 
@@ -400,33 +417,37 @@ class PerformanceMonitoringService {
 
   /// Log user session start
   static Future<void> logSessionStart() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
-      await FirebaseFirestore.instance.collection('user_sessions').add({
+      await // TODO(Architecture): Migrate FirebaseFirestore.instance to DI
+FirebaseFirestore.instance.collection('user_sessions').add({
         'event': 'session_start',
         'userId': uid,
         'startTime': FieldValue.serverTimestamp(),
         'platform': Platform.operatingSystem,
       });
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error logging session start: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging session start: $e', e, st);
     }
   }
 
   /// Log user session end
   static Future<void> logSessionEnd({int? sessionDurationSeconds}) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
-      await FirebaseFirestore.instance.collection('user_sessions').add({
+      await // TODO(Architecture): Migrate FirebaseFirestore.instance to DI
+FirebaseFirestore.instance.collection('user_sessions').add({
         'event': 'session_end',
         'userId': uid,
         'endTime': FieldValue.serverTimestamp(),
         'sessionDurationSeconds': sessionDurationSeconds,
       });
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error logging session end: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging session end: $e', e, st);
     }
   }
 
@@ -460,8 +481,8 @@ class PerformanceMonitoringService {
         'avgSessionLength': sessionCount > 0 ? totalDuration ~/ sessionCount : 0,
         'totalSessionTime': totalDuration,
       };
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error getting session statistics: $e');
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', 'Error getting session statistics: $e', e, st);
       return {};
     }
   }

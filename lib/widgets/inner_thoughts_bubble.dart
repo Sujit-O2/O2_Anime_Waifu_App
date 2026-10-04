@@ -208,11 +208,13 @@ class _InnerThoughtsManagerState extends State<InnerThoughtsManager> {
 
   void showThought() {
     // #204: Guard against singleton not yet initialized
-    if (!PersonalityEngine.instance.isReady) {
+    if (!// TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.isReady) {
       AppLogger.debug('Auto', '[InnerThoughts] PersonalityEngine not ready — skipping thought generation');
       return;
     }
-    final mood = PersonalityEngine.instance.mood;
+    final mood = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.mood;
     final t = ProactiveAIService.generateInnerThought(mood);
     setState(() {
       _thought = t;

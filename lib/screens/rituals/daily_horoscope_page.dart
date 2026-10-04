@@ -9,6 +9,7 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 /// Daily Horoscope v2 — AI-powered zodiac readings with sign picker,
@@ -45,7 +46,8 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('daily_horoscope'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('daily_horoscope'));
     _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..forward();
     _loadSign();
   }
@@ -72,7 +74,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
   }
 
   Future<void> _generate() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() { _loading = true; _horoscope = ''; });
     final prefs = PrefsCache.instance;
     final sign = _signs[_selectedIdx];
@@ -92,8 +94,9 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
       await prefs.setString(key, reply);
       if (!mounted) return;
       setState(() => _horoscope = reply);
-      AffectionService.instance.addPoints(2);
-    } catch (e) {
+AffectionService.instance.addPoints(2);
+    } catch (e, st) {
+      AppLogger.error('Auto', 'Error in daily_horoscope_page.dart', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[Horoscope] _generate failed: $e');
       if (!mounted) return;
       setState(() => _horoscope = 'The stars are shy today, Darling~ Try again!');
@@ -105,8 +108,9 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
   void _copyHoroscope() {
     if (_horoscope.isEmpty) return;
     Clipboard.setData(ClipboardData(text: _horoscope));
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      // TODO(i18n): Extract hardcoded string
       content: Text('Horoscope copied~ ✨', style: GoogleFonts.outfit(color: Colors.white)),
       backgroundColor: V2Theme.primaryColor.withValues(alpha: 0.9),
       behavior: SnackBarBehavior.floating,
@@ -142,7 +146,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
                 return GestureDetector(
                   onTap: () {
                     if (i == _selectedIdx) return;
-                    HapticFeedback.lightImpact();
+                    HapticGate.run(HapticFeedback.lightImpact);
                     setState(() { _selectedIdx = i; _horoscope = ''; });
                     _generate();
                   },
@@ -155,6 +159,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
                       color: sel ? c.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.04),
                       border: Border.all(color: sel ? c.withValues(alpha: 0.5) : Colors.white12, width: sel ? 1.5 : 1),
                     ),
+                    // TODO(i18n): Extract hardcoded string
                     child: Center(child: Text('${s['emoji']} ${(s['sign'] as String).split(' ').last}',
                       style: GoogleFonts.outfit(color: sel ? c : Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal))),
                   ),
@@ -172,11 +177,14 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
                 margin: EdgeInsets.zero,
                 glow: true,
                 child: Row(children: [
+                  // TODO(i18n): Extract hardcoded string
                   Text(sign['emoji'] as String, style: const TextStyle(fontSize: 42)),
                   const SizedBox(width: 16),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    // TODO(i18n): Extract hardcoded string
                     Text((sign['sign'] as String).replaceAll(RegExp(r'^[^ ]+ '), ''),
                       style: GoogleFonts.outfit(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
+                    // TODO(i18n): Extract hardcoded string
                     Text('Daily Reading · $dateStr · +2 XP', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                   ])),
                   if (_horoscope.isNotEmpty)
@@ -203,6 +211,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
               ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                   SizedBox(width: 32, height: 32, child: CircularProgressIndicator(strokeWidth: 2, color: signColor)),
                   const SizedBox(height: 12),
+                  // TODO(i18n): Extract hardcoded string
                   Text('Reading the stars for you, Darling~', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
                 ]))
               : SingleChildScrollView(
@@ -213,8 +222,10 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
                       margin: EdgeInsets.zero,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
+                          // TODO(i18n): Extract hardcoded string
                           Text('${sign['emoji']} Your Reading', style: GoogleFonts.outfit(color: signColor, fontSize: 12, fontWeight: FontWeight.w800)),
                           const Spacer(),
+                          // TODO(i18n): Extract hardcoded string
                           Text('+2 XP 💕', style: GoogleFonts.outfit(color: signColor.withValues(alpha: 0.4), fontSize: 10)),
                         ]),
                         const SizedBox(height: 10),

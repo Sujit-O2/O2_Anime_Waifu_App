@@ -36,7 +36,7 @@ class ConversationThreadMemory {
           _threads[t.topic] = t;
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('ThreadMemory', 'load failed: $e');
     }
   }

@@ -12,9 +12,12 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 /// Life Advice v2 — AI-powered life counsel with style selector,
 /// history persistence, copy, staggered animations, and WaifuBackground.
 class LifeAdvicePage extends StatefulWidget {
+  // TODO: Ensure TextEditingController is disposed
+
   const LifeAdvicePage({super.key});
   @override
   State<LifeAdvicePage> createState() => _LifeAdvicePageState();
@@ -42,7 +45,8 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('life_advice'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('life_advice'));
     _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..forward();
     _loadHistory();
   }
@@ -58,7 +62,8 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('life_advice_history_v2');
     if (raw != null && mounted) {
-      try { setState(() => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>()); } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[LifeAdvice] _loadHistory parse failed: $e'); }
+      try { setState(() => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>()); } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st); if (kDebugMode) AppLogger.debug('Auto', '[LifeAdvice] _loadHistory parse failed: $e'); }
     }
   }
 
@@ -72,13 +77,14 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
     if (q.isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Tell me what\'s on your mind, Darling~', style: GoogleFonts.outfit(color: Colors.white)),
+        content: // TODO(i18n): Tell me what\
+      Text('Tell me what\'s on your mind, Darling~', style: GoogleFonts.outfit(color: Colors.white)),
         backgroundColor: Colors.cyanAccent.shade700, behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ));
       return;
     }
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() { _loading = true; _advice = ''; });
     try {
       final mode = _modes[_selectedMode];
@@ -89,7 +95,7 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
       final reply = await ApiService().sendConversation([{'role': 'user', 'content': prompt}]);
       if (!mounted) return;
       setState(() => _advice = reply);
-      AffectionService.instance.addPoints(2);
+AffectionService.instance.addPoints(2);
       _history.insert(0, {
         'question': q,
         'mode': mode['label'],
@@ -97,7 +103,8 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
         'time': DateTime.now().toIso8601String(),
       });
       _saveHistory();
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error('Error', 'Exception caught', e, st);
       if (!mounted) return;
       setState(() => _advice = 'A moment of silence for wisdom~ Try again, Darling!');
     } finally {
@@ -108,10 +115,11 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
   void _copyAdvice() {
     if (_advice.isEmpty) return;
     Clipboard.setData(ClipboardData(text: _advice));
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('Advice copied~ 📋', style: GoogleFonts.outfit(color: Colors.white)),
+      content: // TODO(i18n): Advice copied~ 📋
+      Text('Advice copied~ 📋', style: GoogleFonts.outfit(color: Colors.white)),
       backgroundColor: Colors.cyanAccent.shade700, behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ));
@@ -147,21 +155,24 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
                       border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.2)),
                     ),
                     child: Row(children: [
-                      const Text('🧠', style: TextStyle(fontSize: 22)),
+                      const // TODO(i18n): 🧠
+      Text('🧠', style: TextStyle(fontSize: 22)),
                       const SizedBox(width: 10),
-                      Expanded(child: Text('Share what\'s on your mind, Darling~ I\'m here to listen.', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12))),
+                      Expanded(child: // TODO(i18n): Share what\
+      Text('Share what\'s on your mind, Darling~ I\'m here to listen.', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12))),
                     ]),
                   ),
                   const SizedBox(height: 14),
 
                   // ── Mode Selection ──
-                  Text('ADVICE STYLE', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                  // TODO(i18n): ADVICE STYLE
+      Text('ADVICE STYLE', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, runSpacing: 6, children: _modes.asMap().entries.map((e) {
                     final sel = e.key == _selectedMode;
                     final color = Color(e.value['color'] as int);
                     return GestureDetector(
-                      onTap: () { HapticFeedback.lightImpact(); setState(() => _selectedMode = e.key); },
+                      onTap: () { HapticGate.run(HapticFeedback.lightImpact); setState(() => _selectedMode = e.key); },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -170,7 +181,8 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
                           color: sel ? color.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.04),
                           border: Border.all(color: sel ? color.withValues(alpha: 0.5) : Colors.white12, width: sel ? 1.5 : 1),
                         ),
-                        child: Text('${e.value['emoji']} ${e.value['label']}',
+                        child: // TODO(i18n): ${e.value[
+      Text('${e.value['emoji']} ${e.value['label']}',
                           style: GoogleFonts.outfit(color: sel ? color : Colors.white.withValues(alpha: 0.54), fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
                       ),
                     );
@@ -178,7 +190,8 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
                   const SizedBox(height: 14),
 
                   // ── Input ──
-                  Text('YOUR QUESTION', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                  // TODO(i18n): YOUR QUESTION
+      Text('YOUR QUESTION', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                   const SizedBox(height: 8),
                   Container(
                     decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.04), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.15))),
@@ -227,9 +240,11 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
                       ),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
-                          Text('${_modes[_selectedMode]['emoji']} ${_modes[_selectedMode]['label']} Advice', style: GoogleFonts.outfit(color: Color(_modes[_selectedMode]['color'] as int), fontSize: 12, fontWeight: FontWeight.w800)),
+                          // TODO(i18n): ${_modes[_selectedMode][
+      Text('${_modes[_selectedMode]['emoji']} ${_modes[_selectedMode]['label']} Advice', style: GoogleFonts.outfit(color: Color(_modes[_selectedMode]['color'] as int), fontSize: 12, fontWeight: FontWeight.w800)),
                           const Spacer(),
-                          Text('+2 XP 💕', style: GoogleFonts.outfit(color: Colors.cyanAccent.withValues(alpha: 0.4), fontSize: 10)),
+                          // TODO(i18n): +2 XP 💕
+      Text('+2 XP 💕', style: GoogleFonts.outfit(color: Colors.cyanAccent.withValues(alpha: 0.4), fontSize: 10)),
                         ]),
                         const SizedBox(height: 10),
                         Text(_advice, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14, height: 1.7)),
@@ -240,7 +255,8 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
                   // ── History ──
                   if (_history.isNotEmpty) ...[
                     const SizedBox(height: 20),
-                    Text('PAST QUESTIONS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                    // TODO(i18n): PAST QUESTIONS
+      Text('PAST QUESTIONS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                     const SizedBox(height: 8),
                     ..._history.take(5).toList().asMap().entries.map((entry) {
                       final h = entry.value;
@@ -254,12 +270,14 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.03), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white.withValues(alpha: 0.06))),
                           child: Row(children: [
-                            const Text('🧠', style: TextStyle(fontSize: 14)),
+                            const // TODO(i18n): 🧠
+      Text('🧠', style: TextStyle(fontSize: 14)),
                             const SizedBox(width: 8),
                             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(h['question']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12, fontWeight: FontWeight.w600)),
-                              Text('${h['mode']} style', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 9)),
+                              // TODO(i18n): ${h[
+      Text('${h['mode']} style', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 9)),
                             ])),
                           ]),
                         ),

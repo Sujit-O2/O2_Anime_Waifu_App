@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class HabitStreakPage extends StatefulWidget {
@@ -63,7 +64,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
   Future<void> _loadHabits() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('habit_streaks') ?? '[]';
-    try { _habits = (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList(); } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[HabitStreak] _loadHabits failed: $e'); }
+    try { _habits = (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList(); } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[HabitStreak] _loadHabits failed: $e'); }
     if (mounted) setState(() {});
   }
 
@@ -101,7 +102,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
     final yesterday = now.subtract(const Duration(days: 1));
     final yestStr = '${yesterday.year}-${yesterday.month}-${yesterday.day}';
 
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     _getCheckCtrl(idx).forward(from: 0);
 
     setState(() {

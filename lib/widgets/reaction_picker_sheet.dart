@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 const _reactions = ['❤️', '😂', '😮', '😢', '🔥', '👏', '💕', '✨'];
 
@@ -66,10 +67,10 @@ Future<void> showReactionPicker(
                     } catch (e, st) { AppLogger.warn('ReactionPickerSheet', 'Caught: $e', e, st); }
                     onReactionChanged();
                     if (isHeart && isNew && msg.role == 'assistant') {
-                      await AffectionService.instance.addPoints(5);
+                      awaitAffectionService.instance.addPoints(5);
                       onAffectionGained();
                     }
-                    HapticFeedback.lightImpact();
+                    HapticGate.run(HapticFeedback.lightImpact);
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),

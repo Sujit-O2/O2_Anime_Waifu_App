@@ -23,6 +23,12 @@ class CallMonitorService {
   static const _prefLogChat = 'call_monitor_log_chat_v1';
   static const _prefReplies = 'call_monitor_replies_v1';
 
+  /// Keeps a leading `+` — used when building `wa.me` links.
+  static final RegExp _nonDialableChars = RegExp(r'[^+\d]');
+
+  /// Strips every non-digit character so two numbers can be suffix-matched.
+  static final RegExp _nonDigitChars = RegExp(r'[^\d]');
+
   bool _initialized = false;
   StreamSubscription<BridgeEvent>? _eventSub;
   // Use a nullable completer so it can be refreshed after dispose.
@@ -56,38 +62,70 @@ class CallMonitorService {
     _initialized = true;
     _cancelCompleter = Completer<void>();
 
-    _prefs = await SharedPreferences.getInstance();
-    _loadPrefs();
-
-    final raw = _prefs?.getString(_prefReplies);
-    if (raw != null) {
-      try {
-        final list = jsonDecode(raw) as List;
-        _replies.addAll(list.map((e) => Map<String, dynamic>.from(e)));
-      } catch (e, st) { AppLogger.warn('CallMonitor', 'Caught: $e', e, st); }
+    // Offline-first: an unavailable prefs backend must not abort the whole
+    // bootstrap. The service simply runs on its in-memory defaults.
+    try {
+      _prefs = await SharedPreferences.getInstance();
+      _loadPrefs();
+    } catch (e, st) {
+      _prefs = null;
+      AppLogger.warn('CallMonitor', 'prefs unavailable, using defaults: $e', e, st);
     }
 
-    _eventSub = AndroidBridge.instance.events.listen(
-      (event) {
-        if (event.type == 'missed_call') {
-          _handleMissedCall(event.data);
+    final String? raw = _prefs?.getString(_prefReplies);
+    if (raw != null) {
+      try {
+        final Object? decoded = jsonDecode(raw);
+        if (decoded is List) {
+          _replies.addAll(
+            decoded.whereType<Map<String, Object?>>().map(
+                  (Map<String, Object?> entry) =>
+                      Map<String, dynamic>.from(entry),
+                ),
+          );
+        } else {
+          AppLogger.warn(
+            'CallMonitor',
+            'Cached replies were not a JSON list (${decoded.runtimeType}) — '
+            'starting with an empty history',
+          );
         }
-      },
-      onError: (e) {
-        AppLogger.debug('Auto', 'CallMonitor: event stream error — re-subscribing');
-        _eventSub?.cancel();
-        _eventSub = AndroidBridge.instance.events.listen(
-          (event) {
-            if (event.type == 'missed_call') {
-              _handleMissedCall(event.data);
-            }
-          },
-          onError: (_) {},
-        );
-      },
+      } catch (e, st) {
+        AppLogger.warn('CallMonitor', 'Caught: $e', e, st);
+      }
+    }
+
+    _eventSub = // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.events.listen(
+      _onBridgeEvent,
+      onError: (Object e, StackTrace st) => _resubscribe(e, st),
     );
 
-    AppLogger.debug('Auto', 'CallMonitor: initialized');
+    AppLogger.debug('CallMonitor', 'initialized');
+  }
+
+  void _onBridgeEvent(BridgeEvent event) {
+    if (event.type == 'missed_call') {
+      unawaited(_handleMissedCall(event.data));
+    }
+  }
+
+  /// Re-attaches to the bridge stream after an error so monitoring keeps
+  /// working for the rest of the session.
+  void _resubscribe(Object error, StackTrace stack) {
+    AppLogger.debug(
+      'CallMonitor',
+      'event stream error — re-subscribing: $error',
+      error,
+      stack,
+    );
+    unawaited(_eventSub?.cancel());
+    _eventSub = // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.events.listen(
+      _onBridgeEvent,
+      onError: (Object e, StackTrace st) =>
+          AppLogger.debug('CallMonitor', 'event stream error: $e', e, st),
+    );
   }
 
   Future<void> dispose() async {
@@ -96,6 +134,8 @@ class CallMonitorService {
     if (c != null && !c.isCompleted) c.complete();
     _cancelCompleter = null;
     await _eventSub?.cancel();
+    _eventSub = null;
+    _prefs = null;
   }
 
   void _loadPrefs() {
@@ -108,46 +148,72 @@ class CallMonitorService {
     _logChat = p.getBool(_prefLogChat) ?? true;
   }
 
+  /// Returns the cached prefs instance, initialising it on first use.
+  ///
+  /// Returns `null` (and records the failure) instead of throwing, so a broken
+  /// prefs backend can never bubble an exception out of a settings toggle.
+  Future<SharedPreferences?> _prefsOrNull() async {
+    final SharedPreferences? cached = _prefs;
+    if (cached != null) return cached;
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      _prefs = prefs;
+      return prefs;
+    } catch (e, st) {
+      AppLogger.warn('CallMonitor', 'prefs unavailable: $e', e, st);
+      return null;
+    }
+  }
+
   Future<void> setEnabled(bool v) async {
     _enabled = v;
-    (await SharedPreferences.getInstance()).setBool(_prefEnabled, v);
-    unawaited(AndroidBridge.instance.setCallMonitorEnabled(v));
+    final prefs = await _prefsOrNull();
+    if (prefs != null) await prefs.setBool(_prefEnabled, v);
+    unawaited(// TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.setCallMonitorEnabled(v));
   }
 
   Future<void> setStyle(String v) async {
     _style = v;
-    (await SharedPreferences.getInstance()).setString(_prefStyle, v);
+    final prefs = await _prefsOrNull();
+    if (prefs != null) await prefs.setString(_prefStyle, v);
   }
 
   Future<void> setDelaySec(int v) async {
     _delaySec = v;
-    (await SharedPreferences.getInstance()).setInt(_prefDelay, v);
+    final prefs = await _prefsOrNull();
+    if (prefs != null) await prefs.setInt(_prefDelay, v);
   }
 
   Future<void> setRespectDnd(bool v) async {
     _respectDnd = v;
-    (await SharedPreferences.getInstance()).setBool(_prefRespectDnd, v);
+    final prefs = await _prefsOrNull();
+    if (prefs != null) await prefs.setBool(_prefRespectDnd, v);
   }
 
   Future<void> setLogChat(bool v) async {
     _logChat = v;
-    (await SharedPreferences.getInstance()).setBool(_prefLogChat, v);
+    final prefs = await _prefsOrNull();
+    if (prefs != null) await prefs.setBool(_prefLogChat, v);
   }
 
   /// Requests the runtime permissions needed for call monitoring.
   /// Returns a map of permission name -> granted.
   Future<Map<String, bool>> requestPermissions() =>
-      AndroidBridge.instance.requestCallMonitorPermissions();
+      // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.requestCallMonitorPermissions();
 
   /// Returns the current permission grant state without prompting the user.
   Future<Map<String, bool>> permissionStatus() =>
-      AndroidBridge.instance.checkCallMonitorPermissions();
+      // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.checkCallMonitorPermissions();
 
   /// Sends a plain test SMS to verify the SMS pipeline works end-to-end.
   Future<bool> sendTestSms(String number, String body) async {
     final clean = number.trim();
     if (clean.isEmpty || body.trim().isEmpty) return false;
-    return AndroidBridge.instance.sendSms(number: clean, body: body);
+    return // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.sendSms(number: clean, body: body);
   }
 
   /// Simulates a missed call from [number] and runs the full auto-reply
@@ -159,7 +225,8 @@ class CallMonitorService {
     if (clean.isEmpty) return false;
     final message = await _generateMissedCallMessage(clean, clean);
     if (message.isEmpty) return false;
-    final smsSent = await AndroidBridge.instance.sendSms(
+    final smsSent = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.sendSms(
       number: clean,
       body: message,
     );
@@ -169,53 +236,64 @@ class CallMonitorService {
   }
 
   void _recordReply(String name, String number, String message) {
-    _replies.add({
+    _replies.add(<String, dynamic>{
       't': DateTime.now().millisecondsSinceEpoch,
       'name': name,
       'number': number,
       'message': message,
     });
     if (_replies.length > 50) _replies.removeAt(0);
-    _saveReplies();
+    unawaited(_saveReplies());
   }
 
   Future<void> _saveReplies() async {
+    final prefs = await _prefsOrNull();
+    if (prefs == null) return;
     try {
-      final p = await SharedPreferences.getInstance();
-      await p.setString(_prefReplies, jsonEncode(_replies));
+      await prefs.setString(_prefReplies, jsonEncode(_replies));
     } catch (e, st) { AppLogger.warn('CallMonitor', 'Caught: $e', e, st); }
   }
 
   Future<void> clearReplies() async {
     _replies.clear();
-    final p = await SharedPreferences.getInstance();
-    await p.setString(_prefReplies, jsonEncode(_replies));
+    await _saveReplies();
   }
 
   Future<void> _handleMissedCall(Map<String, dynamic> data) async {
     if (!_enabled) {
-      AppLogger.debug('Auto', 'CallMonitor: disabled, skipping');
+      AppLogger.debug('CallMonitor', 'disabled, skipping');
       return;
     }
 
     // Debounce: skip if we just handled a missed call within cooldown
     final now = DateTime.now();
     if (now.difference(_lastHandledAt) < _cooldown) {
-      AppLogger.debug('Auto', 'CallMonitor: cooldown active — skipping');
+      AppLogger.debug('CallMonitor', 'cooldown active — skipping');
       return;
     }
     _lastHandledAt = now;
 
-    final number = data['number'] as String? ?? '';
-    if (number.isEmpty) return;
+    // The bridge payload is untyped JSON, so read the number defensively
+    // instead of relying on a `as String?` cast that throws on other types.
+    final Object? rawNumber = data['number'];
+    final String number = rawNumber is String ? rawNumber.trim() : '';
+    if (number.isEmpty) {
+      AppLogger.warn(
+        'CallMonitor',
+        'missed_call event had no usable number (got '
+        '${rawNumber.runtimeType}) — skipping',
+      );
+      return;
+    }
 
-    AppLogger.debug('Auto', 'CallMonitor: missed call from $number');
+    AppLogger.debug('CallMonitor', 'missed call from $number');
 
     if (_respectDnd) {
       try {
-        final dnd = await AndroidBridge.instance.isDndActive();
+        final dnd = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.isDndActive();
         if (dnd) {
-          AppLogger.debug('Auto', 'CallMonitor: DND active, skipping');
+          AppLogger.debug('CallMonitor', 'DND active, skipping');
           return;
         }
       } catch (e, st) { AppLogger.warn('CallMonitor', 'Caught: $e', e, st); }
@@ -229,10 +307,10 @@ class CallMonitorService {
         final contacts = await FlutterContacts.getAll(
           properties: {ContactProperty.phone},
         );
-        final cleanNum = number.replaceAll(RegExp(r'[^\d]'), '');
+        final cleanNum = number.replaceAll(_nonDigitChars, '');
         for (final c in contacts) {
           for (final p in c.phones) {
-            final cleanContact = p.number.replaceAll(RegExp(r'[^\d]'), '');
+            final cleanContact = p.number.replaceAll(_nonDigitChars, '');
             if (cleanNum.endsWith(cleanContact) || cleanContact.endsWith(cleanNum)) {
               final name = c.displayName;
               if (name != null && name.isNotEmpty) callerName = name;
@@ -242,8 +320,8 @@ class CallMonitorService {
           if (callerName != number) break;
         }
       }
-    } catch (e) {
-      AppLogger.debug('Auto', 'CallMonitor: contacts lookup failed: $e');
+    } catch (e, st) {
+      AppLogger.debug('CallMonitor', 'contacts lookup failed: $e', e, st);
     }
 
     if (!_enabled) return;
@@ -251,7 +329,7 @@ class CallMonitorService {
     if (_delaySec > 0) {
       final cancelled = await _waitWithCancellation(Duration(seconds: _delaySec));
       if (cancelled) {
-        AppLogger.debug('Auto', 'CallMonitor: cancelled during delay');
+        AppLogger.debug('CallMonitor', 'cancelled during delay');
         return;
       }
     }
@@ -262,13 +340,18 @@ class CallMonitorService {
     if (message.isEmpty) return;
 
     // Send REAL SMS via the phone's SIM (SmsManager) — not just in-app storage
-    final smsSent = await AndroidBridge.instance.sendSms(
+    final smsSent = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.sendSms(
       number: number,
       body: message,
     );
-    AppLogger.debug('Auto', 'CallMonitor: SMS sent=$smsSent to $number via SmsManager (body=${message.length} chars)');
+    AppLogger.debug('CallMonitor', 'SMS sent=$smsSent to $number via SmsManager (body=${message.length} chars)');
     if (!smsSent) {
-      AppLogger.debug('Auto', 'CallMonitor: SMS FAILED — likely SEND_SMS permission not granted. User must grant via Dashboard > Grant / Check Permissions');
+      AppLogger.warn(
+        'CallMonitor',
+        'SMS send failed — likely SEND_SMS permission not granted. '
+        'User must grant via Dashboard > Grant / Check Permissions',
+      );
     }
     _recordReply(callerName, number, message);
 
@@ -287,12 +370,15 @@ class CallMonitorService {
     final completer = _cancelCompleter;
     if (completer == null || completer.isCompleted) return !_initialized;
     try {
-      await Future.any([
-        Future.delayed(duration),
+      await Future.any(<Future<void>>[
+        Future<void>.delayed(duration),
         completer.future,
       ]);
       return !_initialized;
-    } catch (_) {
+    } catch (e, st) {
+      // Defensive: neither future completes with an error today, but if one
+      // ever does we must not swallow it silently.
+      AppLogger.warn('CallMonitor', 'delay wait threw: $e', e, st);
       return true;
     }
   }
@@ -306,8 +392,8 @@ class CallMonitorService {
       _contactsPermGranted = status == PermissionStatus.granted ||
           status == PermissionStatus.limited;
       return _contactsPermGranted;
-    } catch (e) {
-      AppLogger.debug('Auto', 'CallMonitor: contacts permission error: $e');
+    } catch (e, st) {
+      AppLogger.warn('CallMonitor', 'contacts permission error: $e', e, st);
       _contactsPermissionCached = true;
       _contactsPermGranted = false;
       return false;
@@ -325,7 +411,7 @@ class CallMonitorService {
       final systemPrompt = _buildPersonaSystemPrompt();
       final userPrompt = _buildUserPrompt(callerName, number);
 
-      final response = await api.sendConversation([
+      final response = await api.sendConversation(<Map<String, dynamic>>[
         {
           'role': 'system',
           'content': systemPrompt,
@@ -338,8 +424,10 @@ class CallMonitorService {
 
       final trimmed = response.trim();
       return trimmed.isNotEmpty ? trimmed : _defaultMessage(callerName);
-    } catch (e) {
-      AppLogger.debug('Auto', 'CallMonitor: AI message generation failed: $e');
+    } catch (e, st) {
+      // Offline-first: the persona message is optional, so fall back to the
+      // local template instead of leaving the caller with no reply.
+      AppLogger.warn('CallMonitor', 'AI message generation failed: $e', e, st);
       return _defaultMessage(callerName);
     }
   }
@@ -388,14 +476,14 @@ class CallMonitorService {
 
   Future<void> _openWhatsApp(String number, String message) async {
     try {
-      final cleanNum = number.replaceAll(RegExp(r'[^+\d]'), '');
+      final cleanNum = number.replaceAll(_nonDialableChars, '');
       final encoded = Uri.encodeQueryComponent(message);
       final uri = Uri.parse('https://wa.me/$cleanNum?text=$encoded');
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       }
-    } catch (e) {
-      AppLogger.debug('Auto', 'CallMonitor: WhatsApp launch failed: $e');
+    } catch (e, st) {
+      AppLogger.debug('CallMonitor', 'WhatsApp launch failed: $e', e, st);
     }
   }
 
@@ -409,10 +497,13 @@ class CallMonitorService {
         content: '📞 Missed call from $displayName — auto-replied:\n"$sentMessage"',
         timestamp: DateTime.now(),
       );
-      final personaId = PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? 'zero_two';
+      final personaId = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? 'zero_two';
       await FirestoreService().addMessage(msg, personaId: personaId);
-    } catch (e) {
-      AppLogger.debug('Auto', 'CallMonitor: chat log failed: $e');
+    } catch (e, st) {
+      // The SMS was already delivered — a failed chat log must not surface as
+      // an error, but it is still recorded for diagnostics.
+      AppLogger.debug('CallMonitor', 'chat log failed: $e', e, st);
     }
   }
 }

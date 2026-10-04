@@ -475,7 +475,7 @@ class MonetizationService {
       try {
         final purchase = PurchaseItem.fromJson(jsonDecode(item));
         _purchaseHistory[purchase.id] = purchase;
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[Monetization] Error loading purchase: $e');
       }
     }
@@ -495,7 +495,7 @@ class MonetizationService {
       try {
         final sub = Subscription.fromJson(jsonDecode(item));
         _activeSubscriptions[sub.tier] = sub;
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[Monetization] Error loading subscription: $e');
       }
@@ -515,7 +515,7 @@ class MonetizationService {
       try {
         final cosmetic = CosmeticItem.fromJson(jsonDecode(item));
         _inventory[cosmetic.id] = cosmetic;
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[Monetization] Error loading cosmetic: $e');
       }
     }

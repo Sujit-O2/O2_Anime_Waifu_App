@@ -179,7 +179,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
         _aiTyping = false;
       });
       AffectionService.instance.addPoints(2);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Roleplay] _startScenario failed: $e');
       if (!mounted) return;
       setState(() {
@@ -213,7 +213,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
         });
         AffectionService.instance.addPoints(1);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Roleplay] _send failed: $e');
       if (mounted) {
         setState(() {
@@ -242,7 +242,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.appTokens;
+    final AppDesignTokens tokens = context.appTokens;
     final primary = V2Theme.primaryColorOf(context);
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -279,7 +279,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
                 _history = [];
               }),
               child: Text('End',
-                  style: GoogleFonts.outfit(color: primary)),
+                  style: GoogleFonts.outfit(color: primary) /* TODO(i18n) */),
             ),
         ],
       ),
@@ -349,7 +349,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
           itemBuilder: (ctx, i) {
             if (i == _history.length) {
               return Row(children: [
-                const Text('🌸', style: TextStyle(fontSize: 18)),
+                const Text('🌸', style: TextStyle(fontSize: 18) /* TODO(i18n) */),
                 const SizedBox(width: 8),
                 Container(
                   padding:

@@ -34,7 +34,8 @@ class _LateNightModePageState extends State<LateNightModePage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('late_night_mode'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('late_night_mode'));
     _restoreSettings();
   }
 

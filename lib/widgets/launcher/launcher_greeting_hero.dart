@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 // TODO(#74,#298) Launcher God Object extraction — this file was split from
 // lib/screens/launcher/o2_launcher_home.dart (2800+ lines, #74).
 // _buildBeastGreetingHero (280 lines) moved here to demonstrate incremental
@@ -38,7 +39,7 @@ class LauncherGreetingHero extends StatelessWidget {
     AppLocalizations? l10n;
     try {
       l10n = AppLocalizations.of(context);
-    } catch (_) {
+    } catch (_, st) {
       l10n = null;
     }
     final hour = now.hour;
@@ -60,7 +61,7 @@ class LauncherGreetingHero extends StatelessWidget {
     AppLocalizations? l10n;
     try {
       l10n = AppLocalizations.of(context);
-    } catch (_) {
+    } catch (_, st) {
       l10n = null;
     }
     final hour = now.hour;

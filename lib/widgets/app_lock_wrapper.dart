@@ -1,4 +1,6 @@
+import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/services/asset_precache_service.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:ui';
@@ -44,7 +46,8 @@ class AppLockWrapperState extends State<AppLockWrapper>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addObserver(this);
     _checkLockStatus();
   }
 
@@ -53,12 +56,18 @@ class AppLockWrapperState extends State<AppLockWrapper>
     super.didChangeDependencies();
     if (_didPrecacheBackground) return;
     _didPrecacheBackground = true;
-    unawaited(precacheImage(AssetImage(WaifuProfiles.current.outfit), context));
+    // AL16: bounded pre-cache of the persona outfit + companion art so
+    // animations never decode on first paint (failures are swallowed).
+    safeUnawaited(
+      () => AssetPrecacheService.precacheCoreAssets(context),
+      context: 'AppLock.precache',
+    );
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.removeObserver(this);
     _pinController.dispose();
     super.dispose();
   }
@@ -173,10 +182,10 @@ class AppLockWrapperState extends State<AppLockWrapper>
           localizedReason: 'Please authenticate to access ${WaifuProfiles.current.name}',
         );
       }
-    } on PlatformException catch (e) {
+    } on PlatformException catch (e, st) {
       _authError = _friendlyAuthError(e);
       if (kDebugMode) AppLogger.debug('Auto', 'AppLock auth error: $e');
-    } catch (e) {
+    } catch (e, st) {
       _authError = 'Authentication was interrupted. Try again.';
       if (kDebugMode) AppLogger.debug('Auto', 'AppLock auth error: $e');
       authenticated = false;
@@ -291,7 +300,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
           curve: Curves.easeOutBack,
           builder: (_, val, child) => Transform.scale(
             scale: 0.72 + val * 0.28,
-            child: Opacity(opacity: val.clamp(0.0, 1.0), child: child),
+            child: FadeTransition( // TODO: convert Opacity to FadeTransitionopacity: val.clamp(0.0, 1.0), child: child),
           ),
           child: Semantics(
             label: 'App locked',
@@ -379,6 +388,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
                   ),
           ),
           label: Text(
+      // TODO(i18n): Translate this string
             _isAuthenticating ? 'Checking...' : 'Unlock',
             style: GoogleFonts.outfit(
               fontWeight: FontWeight.w800,

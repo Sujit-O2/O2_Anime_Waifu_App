@@ -45,8 +45,8 @@ class MemoryService {
       final premium = await monetization.getActiveSubscription('premium');
       final pro = await monetization.getActiveSubscription('pro');
       return maxFactsFor(isPremium: premium != null || pro != null);
-    } catch (e) {
-      AppLogger.debug(_kTag, 'premium lookup failed, using free cap: $e');
+    } catch (e, st) {
+      AppLogger.debug(_kTag, 'premium lookup failed, using free cap: $e', error: e, stackTrace: st);
       return maxFactsFor();
     }
   }
@@ -120,8 +120,8 @@ class MemoryService {
     try {
       final results = await Connectivity().checkConnectivity();
       return results.isNotEmpty && !results.contains(ConnectivityResult.none);
-    } catch (e) {
-      AppLogger.debug(_kTag, 'connectivity check failed, assuming online: $e');
+    } catch (e, st) {
+      AppLogger.debug(_kTag, 'connectivity check failed, assuming online: $e', error: e, stackTrace: st);
       return true;
     }
   }
@@ -139,8 +139,8 @@ class MemoryService {
     try {
       await FirestoreService().saveMemoryFacts(facts);
       return true;
-    } catch (e) {
-      AppLogger.warn(_kTag, 'memory facts write failed: $e');
+    } catch (e, st) {
+      AppLogger.warn(_kTag, 'memory facts write failed: $e', error: e, stackTrace: st);
       return false;
     }
   }
@@ -421,8 +421,8 @@ class MemoryService {
     _pendingFacts.remove(normalizedKey);
     try {
       await FirestoreService().saveMemoryFacts(facts);
-    } catch (e) {
-      AppLogger.warn(_kTag, 'deleteFact("$normalizedKey") write failed: $e');
+    } catch (e, st) {
+      AppLogger.warn(_kTag, 'deleteFact("$normalizedKey") write failed: $e', error: e, stackTrace: st);
     }
   }
 }

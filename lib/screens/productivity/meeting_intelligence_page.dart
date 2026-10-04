@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/productivity/meeting_intelligence_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class MeetingIntelligencePage extends StatefulWidget {
   const MeetingIntelligencePage({super.key});
@@ -35,7 +36,8 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('meeting_intel'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('meeting_intel'));
     unawaited(_service.initialize());
   }
 
@@ -48,7 +50,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
 
   Future<void> _create() async {
     if (!_formKey.currentState!.validate()) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _creating = true);
     await _service.createMeeting(
       title: _titleCtrl.text.trim(),
@@ -63,7 +65,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
       setState(() => _creating = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Meeting created! 🤝',
+          content: Text(/* TODO(i18n) */ 'Meeting created! 🤝',
               style: GoogleFonts.outfit(color: Colors.white)),
           backgroundColor: Colors.deepPurple.shade700,
           behavior: SnackBarBehavior.floating,
@@ -135,7 +137,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
           icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('🤝 Meeting Intelligence',
+        title: Text(/* TODO(i18n) */ '🤝 Meeting Intelligence',
             style: GoogleFonts.outfit(
                 color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18)),
       ),
@@ -183,7 +185,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('New Meeting',
+                  Text(/* TODO(i18n) */ 'New Meeting',
                       style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
@@ -204,7 +206,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
                   const SizedBox(height: 16),
 
                   // Meeting type
-                  Text('Meeting Type',
+                  Text(/* TODO(i18n) */ 'Meeting Type',
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
                   const SizedBox(height: 8),
@@ -216,7 +218,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
                       final c = _typeColor(t);
                       return GestureDetector(
                         onTap: () {
-                          HapticFeedback.selectionClick();
+                          HapticGate.run(HapticFeedback.selectionClick);
                           setState(() => _type = t);
                         },
                         child: AnimatedContainer(
@@ -281,7 +283,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
                       Icon(Icons.timer_rounded, color: activeColor, size: 18),
                       const SizedBox(width: 10),
                       Text(
-                        'Duration: ${_endTime.difference(_startTime).inMinutes} min',
+                        /* TODO(i18n) */ 'Duration: ${_endTime.difference(_startTime).inMinutes} min',
                         style: GoogleFonts.outfit(
                             color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
                       ),

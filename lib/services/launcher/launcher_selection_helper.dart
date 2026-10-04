@@ -60,7 +60,7 @@ class LauncherSelectionHelper {
   Future<void> openHomeSettings() async {
     try {
       await _channel.invokeMethod('openHomeSettings');
-    } catch (_) {
+    } catch (_, st) {
       // Fallback: try via Settings intent
       try {
         await _channel.invokeMethod('openApp', {

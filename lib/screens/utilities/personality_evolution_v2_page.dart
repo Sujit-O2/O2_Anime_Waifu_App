@@ -51,7 +51,8 @@ class _PersonalityEvolutionV2PageState extends State<PersonalityEvolutionV2Page>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('personality_evo'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('personality_evo'));
     _load();
   }
 

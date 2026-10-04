@@ -10,6 +10,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class SmartScannerPage extends StatefulWidget {
@@ -27,7 +28,8 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('smart_scanner'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('smart_scanner'));
     _load();
   }
 
@@ -38,7 +40,7 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
       if (!mounted) return;
       setState(() =>
           _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>());
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SmartScanner] _load failed: $e');
     }
   }
@@ -104,7 +106,7 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
         _history.insert(0, entry);
       });
       _save();
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) setState(() {
         _scanning = false;
         _extractedText = 'Error scanning: $e';
@@ -114,7 +116,7 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
 
   void _copyText(String text) {
     Clipboard.setData(ClipboardData(text: text));
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     _snack('📋 Copied to clipboard!', Colors.tealAccent);
   }
 

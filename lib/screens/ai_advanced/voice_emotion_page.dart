@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class VoiceEmotionPage extends StatefulWidget {
   const VoiceEmotionPage({super.key});
@@ -55,7 +56,7 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
   }
 
   void _analyze() {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _listening = true);
     Future.delayed(const Duration(milliseconds: 1500), () {
       if (!mounted) return;
@@ -160,6 +161,7 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
             AnimatedEntry(
               index: 3,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                // TODO(i18n): extract string
                 Text('AI RESPONSE MODIFIER', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                 const SizedBox(height: 10),
                 GlassCard(
@@ -178,6 +180,7 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
             AnimatedEntry(
               index: 4,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                // TODO(i18n): extract string
                 Text('SUGGESTED ACTIONS', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                 const SizedBox(height: 10),
                 Wrap(
@@ -198,6 +201,7 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
             AnimatedEntry(
               index: 5,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                // TODO(i18n): extract string
                 Text('RECENT DETECTIONS', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                 const SizedBox(height: 10),
                 Row(children: _history.map((e) {
@@ -222,6 +226,7 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
           AnimatedEntry(
             index: 6,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // TODO(i18n): extract string
               Text('EMOTION REFERENCE', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
               const SizedBox(height: 10),
               ...EmotionType.values.toList().asMap().entries.map((entry) {

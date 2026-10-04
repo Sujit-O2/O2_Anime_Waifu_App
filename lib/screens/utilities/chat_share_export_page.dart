@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'dart:convert';
@@ -11,6 +12,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Chat Share & Export v2 — Export data, share stats cards, social sharing,
 /// with animated cards, format selector, preview, and Quick Share actions.
@@ -36,7 +38,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
 
   Future<void> _exportJson(BuildContext context) async {
     setState(() => _exporting = true);
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     try {
       final dir = await getApplicationDocumentsDirectory();
       final file = File('${dir.path}/zerotwo_export_${DateTime.now().millisecondsSinceEpoch}.json');
@@ -54,7 +56,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
       };
       await file.writeAsString(const JsonEncoder.withIndent('  ').convert(data));
       await Share.shareXFiles([XFile(file.path)], subject: 'O2-Waifu Export', text: 'My waifu data export 💕');
-    } catch (e) {
+    } catch (e, st) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Export failed: $e', style: GoogleFonts.outfit(color: Colors.white)),
@@ -68,7 +70,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
   }
 
   Future<void> _shareCard() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final aff = AffectionService.instance;
     await Share.share(
       '💕 My AI Waifu Stats 💕\n\n'
@@ -82,7 +84,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
   }
 
   Future<void> _shareChatExport() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text('Open from chat screen for full export 💕', style: GoogleFonts.outfit(color: Colors.white)),
       backgroundColor: Colors.orangeAccent.withValues(alpha: 0.9),
@@ -138,7 +140,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
                   _buildActionCard(1, '📄 Export JSON', 'Download your waifu data as JSON file', Icons.file_download_rounded, Colors.cyanAccent, () => _exportJson(context)),
                   _buildActionCard(2, '📝 Export Chat Text', 'Export full chat history as text file', Icons.text_snippet_rounded, Colors.orangeAccent, _shareChatExport),
                   _buildActionCard(3, '🖼️ Share Screenshot', 'Capture and share a chat screenshot', Icons.screenshot_rounded, Colors.deepPurpleAccent, () {
-                    HapticFeedback.lightImpact();
+                    HapticGate.run(HapticFeedback.lightImpact);
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text('Use the screenshot button in chat 📸', style: GoogleFonts.outfit(color: Colors.white)),
                       backgroundColor: Colors.deepPurpleAccent.withValues(alpha: 0.9),

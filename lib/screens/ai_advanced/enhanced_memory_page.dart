@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class EnhancedMemoryPage extends StatefulWidget {
   const EnhancedMemoryPage({super.key});
@@ -50,7 +51,7 @@ class _EnhancedMemoryPageState extends State<EnhancedMemoryPage> {
     final k = _keyCtrl.text.trim();
     final v = _valCtrl.text.trim();
     if (k.isEmpty || v.isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _saving = true);
     await _service.saveFact(k, v);
     _keyCtrl.clear();
@@ -63,7 +64,7 @@ class _EnhancedMemoryPageState extends State<EnhancedMemoryPage> {
   }
 
   Future<void> _delete(String key) async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _service.deleteFact(key);
     await _load();
   }
@@ -75,8 +76,10 @@ class _EnhancedMemoryPageState extends State<EnhancedMemoryPage> {
         title: Text('Clear all memories?', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
         content: Text('This permanently deletes all stored facts.', style: GoogleFonts.outfit()),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Clear', style: TextStyle(color: Colors.redAccent))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const // TODO(i18n): extract string
+ Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const // TODO(i18n): extract string
+ Text('Clear', style: TextStyle(color: Colors.redAccent))),
         ],
       ),
     );
@@ -127,6 +130,7 @@ class _EnhancedMemoryPageState extends State<EnhancedMemoryPage> {
                       glow: true,
                       child: Row(children: [
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          // TODO(i18n): extract string
                           Text('Memory vault', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 6),
                           Text(_facts.isEmpty ? 'No facts stored yet' : '${_facts.length} facts in memory', style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
@@ -141,6 +145,7 @@ class _EnhancedMemoryPageState extends State<EnhancedMemoryPage> {
                             const Icon(Icons.memory_rounded, size: 26),
                             const SizedBox(height: 4),
                             Text('${_facts.length}', style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 16, fontWeight: FontWeight.w800)),
+                            // TODO(i18n): extract string
                             Text('Facts', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10)),
                           ]),
                         ),
@@ -165,6 +170,7 @@ class _EnhancedMemoryPageState extends State<EnhancedMemoryPage> {
                     child: GlassCard(
                       margin: EdgeInsets.zero,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        // TODO(i18n): extract string
                         Text('ADD MEMORY FACT', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                         const SizedBox(height: 10),
                         Row(children: [

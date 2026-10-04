@@ -201,7 +201,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                         Text(
                           'Match status',
                           style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.7),
+                            color: Colors.white.withValues(alpha: 0.7) /* TODO(i18n) */,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -219,7 +219,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                         Text(
                           'Select an element to challenge ${WaifuProfiles.current.name}.',
                           style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.60),
+                            color: Colors.white.withValues(alpha: 0.60) /* TODO(i18n) */,
                             fontSize: 12,
                             height: 1.35,
                           ),
@@ -376,7 +376,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
           margin: EdgeInsets.zero,
           child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
-                  Text('ARENA', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 2)),
+                  Text('ARENA', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7) /* TODO(i18n) */, fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 2)),
                   const SizedBox(height: 24),
                   Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -384,7 +384,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                           // Player Choice
                           Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                               children: [
-                                  Text('You', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
+                                  Text('You', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */, fontSize: 13)),
                                   const SizedBox(height: 12),
                                   if (_playerChoice != null)
                                       ScaleTransition(
@@ -396,7 +396,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                                   
                               ]
                           ),
-                          Text('VS', style: GoogleFonts.outfit(color: primary, fontSize: 24, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic)),
+                          Text('VS', style: GoogleFonts.outfit(color: primary, fontSize: 24, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic) /* TODO(i18n) */),
                           
                           // 02 Choice
                           Column(

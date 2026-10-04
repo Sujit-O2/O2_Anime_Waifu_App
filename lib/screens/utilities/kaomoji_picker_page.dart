@@ -8,6 +8,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class KaomojiPickerPage extends StatefulWidget {
   const KaomojiPickerPage({super.key});
@@ -104,7 +105,8 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('kaomoji_picker'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('kaomoji_picker'));
     _animCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 700))
       ..forward();
@@ -136,7 +138,7 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
   }
 
   void _copy(String kaomoji) {
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     Clipboard.setData(ClipboardData(text: kaomoji));
     setState(() {
       _lastCopied = kaomoji;
@@ -150,7 +152,7 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
   }
 
   void _toggleFavorite(String kaomoji) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() {
       if (_favorites.contains(kaomoji)) {
         _favorites.remove(kaomoji);

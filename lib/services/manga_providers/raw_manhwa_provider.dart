@@ -24,7 +24,7 @@ class RawManhwaProvider implements MangaProvider {
       final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return await _parseMadaraList(resp.body);
-    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e'); return []; }
+    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e'); return []; }
   }
 
   @override
@@ -34,7 +34,7 @@ class RawManhwaProvider implements MangaProvider {
       final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return await _parseMadaraList(resp.body);
-    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e'); return []; }
+    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e'); return []; }
   }
 
   @override
@@ -45,7 +45,7 @@ class RawManhwaProvider implements MangaProvider {
       final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return await _parseMadaraList(resp.body);
-    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e'); return []; }
+    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e'); return []; }
   }
 
   @override
@@ -84,7 +84,7 @@ class RawManhwaProvider implements MangaProvider {
         ));
       }
       return chapters;
-    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e'); return []; }
+    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e'); return []; }
   }
 
   @override
@@ -108,7 +108,7 @@ class RawManhwaProvider implements MangaProvider {
         }
       }
       return ChapterPages(chapterId: chapterId, pageUrls: pageUrls);
-    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] getChapterPages failed: $e'); return null; }
+    } catch (e, st) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] getChapterPages failed: $e'); return null; }
   }
 
   @override

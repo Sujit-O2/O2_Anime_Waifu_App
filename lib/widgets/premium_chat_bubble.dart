@@ -1,6 +1,7 @@
+import 'package:http/http.dart' as http;
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,12 +13,81 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:video_player/video_player.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/utils/o2_haptics.dart';
+import 'package:anime_waifu/widgets/chat/bubble_image_prefetch.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
+
+/// Timeout for a single media (audio/video) download to disk.
+const Duration _mediaDownloadTimeout = Duration(seconds: 30);
+
+/// L2 — streams a media download straight to disk.
+///
+/// Shared by [_InlineAudioPlayer] and [_InlineVideoPlayer] so neither buffers the
+/// whole payload in memory (a single `.bodyBytes` read of a 40 MB clip is an
+/// easy OOM on low-end Android). Both the HTTP body and the local-file copy are
+/// piped chunk-by-chunk into the destination file.
+///
+/// Throws (after deleting the partial file) on a non-2xx response, a timeout or
+/// any IO error so callers can surface a single "Download failed" SnackBar.
+Future<File> _downloadMediaToFile(
+  String url, {
+  required String filePrefix,
+  required String extension,
+  bool preferExternalStorage = true,
+}) async {
+  final Directory baseDir;
+  if (preferExternalStorage && Platform.isAndroid) {
+    baseDir = await getExternalStorageDirectory() ?? await getTemporaryDirectory();
+  } else {
+    baseDir = await getTemporaryDirectory();
+  }
+  await baseDir.create(recursive: true);
+  final file = File(
+    '${baseDir.path}/${filePrefix}_${DateTime.now().millisecondsSinceEpoch}.$extension',
+  );
+
+  IOSink? sink;
+  try {
+    sink = file.openWrite();
+    if (url.startsWith('/')) {
+      await File(url).openRead().pipe(sink).timeout(_mediaDownloadTimeout);
+    } else {
+      final request = http.Request('GET', Uri.parse(url));
+      final response = await secureHttpClient
+          .send(request)
+          .timeout(_mediaDownloadTimeout);
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw HttpException(
+          'HTTP ${response.statusCode}',
+          uri: Uri.parse(url),
+        );
+      }
+      await response.stream.pipe(sink).timeout(_mediaDownloadTimeout);
+    }
+    return file;
+  } catch (_, st) {
+    // Never leave a half-written file behind for the "saved images" scanners.
+    try {
+      if (await file.exists()) await file.delete();
+    } catch (e, st) {
+      AppLogger.debug('MediaDownload', 'Partial cleanup failed: $e', e, st);
+    }
+    rethrow;
+  } finally {
+    // `IOSink.close()` flushes buffered chunks and is safe to call even when
+    // the pipe already errored — without it a failed download leaks an FD.
+    await sink?.close();
+  }
+}
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// PREMIUM CHAT BUBBLE — Smooth animations, perfect alignment, polished look
 /// ═══════════════════════════════════════════════════════════════════════════
 
 class PremiumChatBubble extends StatefulWidget {
+  // TODO: Ensure AnimationControllers are disposed
+
   final ChatMessage message;
   final bool showTimestamp;
   final double fontSize;
@@ -49,6 +119,10 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
   late Animation<double> _scaleAnim;
+
+  /// L8: bumped on every retry so the attachment widget is rebuilt with a fresh
+  /// `CachedNetworkImageProvider` instead of re-resolving the broken one.
+  int _imageRetryToken = 0;
 
   @override
   void initState() {
@@ -139,10 +213,8 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                       ),
                       child: isUser
                           ? _buildUserBubble(theme, tokens)
-                          : BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                              child: _buildAIBubble(theme, tokens),
-                            ),
+                          // L3: Removed BackdropFilter (huge GPU overdraw). AI bubble container already has panel color.
+                          : _buildAIBubble(theme, tokens),
                     ),
                   ),
                 ),
@@ -172,18 +244,53 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
     final imageUrl = widget.message.imageUrl;
     final imagePath = widget.message.imagePath;
 
+    // L4: the bubble never paints this image larger than 75% of the screen, so
+    // decode at most that many physical pixels. Without a bound the engine
+    // decodes the full-resolution source into memory (a 4000px selfie is
+    // ~64 MB of RGBA) only to shrink it into a ~300pt box.
+    final maxDisplayExtent = MediaQuery.sizeOf(context).width * 0.75;
+    final decodeWidth = decodePixelsForSize(
+      maxDisplayExtent,
+      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+    );
+
+    // L22: warm the provider this bubble is about to need so scrolling to the
+    // next bubble (same avatar) or reopening the chat does not re-decode.
+    final prefetch = <BubbleImagePrefetch>[
+      if (imageUrl != null)
+        BubbleImagePrefetch(
+          key: 'bubble-attach:$imageUrl:$decodeWidth',
+          provider:
+              bubbleNetworkImageProvider(imageUrl, decodeWidth: decodeWidth),
+        ),
+      if (imagePath != null && imagePath.startsWith('assets/'))
+        BubbleImagePrefetch(
+          key: 'bubble-asset:$imagePath:$decodeWidth',
+          // Same ResizeImage wrapper the framework applies for `cacheWidth`, so
+          // warming and painting share one ImageCache entry.
+          provider: ResizeImage(AssetImage(imagePath), width: decodeWidth),
+        ),
+    ];
+    if (prefetch.isNotEmpty) precacheBubbleImages(context, prefetch);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      constraints: const BoxConstraints(
-        maxWidth: 280,
-        maxHeight: 280,
+      constraints: BoxConstraints(
+        maxWidth: maxDisplayExtent,
+        maxHeight: maxDisplayExtent,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: imageUrl != null
             ? CachedNetworkImage(
+                // L8: bumping the key rebuilds the provider from scratch so a
+                // retry after a failure is a genuine refetch, not a cache hit
+                // on the broken entry.
+                key: ValueKey<String>('bubble-img-$imageUrl-$_imageRetryToken'),
                 imageUrl: imageUrl,
                 fit: BoxFit.cover,
+                memCacheWidth: decodeWidth,
+                memCacheHeight: decodeWidth,
                 placeholder: (context, url) => Container(
                   height: 200,
                   // #89: Theme-driven placeholder instead of hardcoded grey[800].
@@ -195,18 +302,15 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                     ),
                   ),
                 ),
-                errorWidget: (context, url, error) => Container(
-                  height: 200,
-                  color: Theme.of(context).cardColor,
-                  child: Icon(
-                    Icons.error_outline,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                  ),
+                errorWidget: (context, url, error) => _ImageLoadError(
+                  onRetry: _retryImageLoad,
                 ),
               )
             : imagePath != null
                 ? Image.asset(
                     imagePath,
+                    // L4: same decode budget as the network path.
+                    cacheWidth: decodeWidth,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => Container(
                       height: 200,
@@ -220,6 +324,19 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                 : const SizedBox.shrink(),
       ),
     );
+  }
+
+  /// L8: drop the failed entry from both the disk cache and the [ImageCache],
+  /// then rebuild with a new token so the next frame really re-downloads.
+  Future<void> _retryImageLoad() async {
+    final url = widget.message.imageUrl;
+    if (url == null) return;
+    try {
+      await CachedNetworkImage.evictFromCache(url);
+    } catch (e, st) {
+      AppLogger.debug('BubbleImage', 'evictFromCache failed: $e', e, st);
+    }
+    if (mounted) setState(() => _imageRetryToken++);
   }
 
   Widget _buildUserBubble(ThemeData theme, AppDesignTokens tokens) {
@@ -358,7 +475,7 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
     final now = DateTime.now();
     final diff = now.difference(timestamp);
 
-    if (diff.inMinutes < 1) {
+    if (diff.isNegative || diff.inMinutes < 1) {
       return l10n.justNow;
     } else if (diff.inHours < 1) {
       return '${diff.inMinutes}m ago';
@@ -374,24 +491,142 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
   }
 }
 
+/// L8 — themed broken-image placeholder with an explicit retry affordance.
+///
+/// A dead `Icon(Icons.error_outline)` gave the user no way out: the only
+/// recovery was scrolling the bubble out of the cache and back. This keeps the
+/// existing placeholder footprint (200pt tall, card-coloured) so the bubble
+/// layout does not jump when an image fails.
+class _ImageLoadError extends StatelessWidget {
+  // TODO: Ensure AnimationControllers are disposed
+
+  final VoidCallback onRetry;
+
+  const _ImageLoadError({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = context.appTokens;
+    final muted = theme.colorScheme.onSurface.withValues(alpha: 0.6);
+    return Container(
+      height: 200,
+      color: theme.cardColor,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.broken_image_outlined, color: muted, size: 30),
+            const SizedBox(height: 8),
+            Text(
+              'Image unavailable',
+              style: GoogleFonts.outfit(color: muted, fontSize: 12),
+            ),
+            const SizedBox(height: 4),
+            TextButton.icon(
+              onPressed: () {
+                O2Haptics.light();
+                onRetry();
+              },
+              icon: Icon(Icons.refresh_rounded, color: tokens.glowColor, size: 18),
+              label: Text(
+                'Retry',
+                style: GoogleFonts.outfit(
+                  color: tokens.glowColor,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class PremiumTypingIndicator extends StatefulWidget {
+  // TODO: Ensure AnimationControllers are disposed
+
   const PremiumTypingIndicator({super.key});
 
   @override
   State<PremiumTypingIndicator> createState() => _PremiumTypingIndicatorState();
 }
 
+/// Shared "the waifu is composing a reply" accessibility label (L21).
+///
+/// These chat widgets are hardcoded-English throughout (see the timestamps and
+/// "Generated Video"/"Generated Music" labels above), so this stays a literal
+/// instead of adding a key to all four ARB files.
+const String kWaifuTypingSemanticsLabel = 'Waifu is typing…';
+
+/// L20 — one controller, one builder, three staggered dots.
+///
+/// The previous version ran three `AnimatedBuilder`s (plus a `FadeTransition`
+/// ticking the whole bubble) off the same controller, so each dot rebuilt its
+/// own subtree every frame. Now a single [ListenableBuilder] paints all three
+/// dots, and the stagger is expressed once as per-dot [Interval]s over one
+/// [CurvedAnimation].
 class _PremiumTypingIndicatorState extends State<PremiumTypingIndicator>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
+  static const Duration _cycle = Duration(milliseconds: 1400);
+  static const int _dotCount = 3;
+
+  late final AnimationController _controller;
+
+  /// `Interval`s pre-computed once instead of hand-rolled `index * 0.25` maths
+  /// inside every builder pass.
+  late final List<Animation<double>> _dotPulses;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    )..repeat();
+    _controller = AnimationController(vsync: this, duration: _cycle);
+    _dotPulses = _buildDotPulses(_controller);
+  }
+
+  static List<Animation<double>> _buildDotPulses(Animation<double> parent) {
+    // Each dot owns 1/_dotCount of the cycle, offset by its index, so the
+    // three pulses travel left→right exactly once per cycle with no overlap.
+    const span = 1.0 / _dotCount;
+    return List<Animation<double>>.generate(_dotCount, (index) {
+      final start = index * span;
+      return CurvedAnimation(
+        parent: parent,
+        curve: Interval(start, start + span, curve: Curves.easeInOut),
+      );
+    });
+  }
+
+  /// L20 — honour "reduce motion" / disabled animations by rendering a static
+  /// indicator (all dots at rest) instead of looping an animation the user
+  /// asked the platform not to run.
+  ///
+  /// Called from [didChangeDependencies] (never [initState] — `MediaQuery.of` is
+  /// an inherited-widget dependency) so it also re-evaluates when the user
+  /// flips the OS "remove animations" setting while the page is alive.
+  void _syncMotionPreference() {
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (reduceMotion) {
+      if (_controller.isAnimating) {
+        _controller.stop();
+        _controller.value = 0;
+      }
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncMotionPreference();
   }
 
   @override
@@ -404,76 +639,81 @@ class _PremiumTypingIndicatorState extends State<PremiumTypingIndicator>
   Widget build(BuildContext context) {
     final tokens = context.appTokens;
     final theme = Theme.of(context);
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 6, 60, 6),
-      child: FadeTransition(
-        opacity: CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                tokens.panelElevated,
-                tokens.panel,
+    return Semantics(
+      // L21: one announcement for the whole indicator — the dots themselves are
+      // decorative and would otherwise be exposed as three empty nodes.
+      label: kWaifuTypingSemanticsLabel,
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 6, 60, 6),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  tokens.panelElevated,
+                  tokens.panel,
+                ],
+              ),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(22),
+                topRight: Radius.circular(22),
+                bottomLeft: Radius.circular(6),
+                bottomRight: Radius.circular(22),
+              ),
+              border: Border.all(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                  width: 1.2),
+              boxShadow: [
+                BoxShadow(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
               ],
             ),
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(22),
-              topRight: Radius.circular(22),
-              bottomLeft: Radius.circular(6),
-              bottomRight: Radius.circular(22),
-            ),
-            border: Border.all(
-                color: theme.colorScheme.primary.withValues(alpha: 0.2),
-                width: 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: theme.colorScheme.primary.withValues(alpha: 0.08),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: List.generate(3, (index) {
-              return AnimatedBuilder(
-                animation: _controller,
-                builder: (context, child) {
-                  final delay = index * 0.25;
-                  final value =
-                      (_controller.value - delay).clamp(0.0, 1.0);
-                  final animatedValue =
-                      (value < 0.5 ? value * 2 : (1 - value) * 2);
-                  final scale = 0.6 + animatedValue * 0.4;
-                  final opacity = 0.3 + animatedValue * 0.7;
-
-                  return Transform.scale(
-                    scale: scale,
-                    child: Container(
-                      margin: EdgeInsets.only(left: index > 0 ? 8 : 0),
-                      width: 9,
-                      height: 9,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: theme.colorScheme.primary
-                            .withValues(alpha: opacity),
-                        boxShadow: [
-                          BoxShadow(
-                            color: theme.colorScheme.primary
-                                .withValues(alpha: opacity * 0.4),
-                            blurRadius: 6,
-                          ),
-                        ],
+            // L20: single rebuild per frame for all three dots. With animations
+            // disabled the controller never advances, so this still renders one
+            // static frame (and simply does not tick again).
+            child: ListenableBuilder(
+              listenable: _controller,
+              builder: (context, _) {
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List<Widget>.generate(_dotCount, (index) {
+                    final pulse = reduceMotion ? 0.5 : _dotPulses[index].value;
+                    final scale = 0.6 + pulse * 0.4;
+                    final opacity = 0.3 + pulse * 0.7;
+                    return Transform.scale(
+                      scale: scale,
+                      child: Container(
+                        margin: EdgeInsets.only(left: index > 0 ? 8 : 0),
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: theme.colorScheme.primary
+                              .withValues(alpha: opacity),
+                          boxShadow: [
+                            BoxShadow(
+                              color: theme.colorScheme.primary
+                                  .withValues(alpha: opacity * 0.4),
+                              blurRadius: 6,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                },
-              );
-            }),
+                    );
+                  }),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -482,6 +722,8 @@ class _PremiumTypingIndicatorState extends State<PremiumTypingIndicator>
 }
 
 class QuickReplyChips extends StatefulWidget {
+  // TODO: Ensure AnimationControllers are disposed
+
   final List<String> replies;
   final Function(String) onReplyTap;
 
@@ -559,16 +801,17 @@ class _QuickReplyChipsState extends State<QuickReplyChips>
 
     if (widget.replies.isEmpty) return const SizedBox.shrink();
 
-    return Container(
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
+      child: Row(
         children: widget.replies.asMap().entries.map((entry) {
           final index = entry.key;
           final reply = entry.value;
 
-          return AnimatedBuilder(
+          return Padding(
+            padding: EdgeInsets.only(right: index == widget.replies.length - 1 ? 0 : 8.0),
+            child: AnimatedBuilder(
             animation: _slideAnimations[index],
             builder: (context, child) {
               return Transform.translate(
@@ -579,7 +822,7 @@ class _QuickReplyChipsState extends State<QuickReplyChips>
                     color: Colors.transparent,
                     child: InkWell(
                       onTap: () {
-                        HapticFeedback.selectionClick();
+                        HapticGate.run(HapticFeedback.selectionClick);
                         widget.onReplyTap(reply);
                       },
                       borderRadius: BorderRadius.circular(20),
@@ -627,7 +870,7 @@ class _QuickReplyChipsState extends State<QuickReplyChips>
                 ),
               );
             },
-          );
+          ));
         }).toList(),
       ),
     );
@@ -638,6 +881,8 @@ class _QuickReplyChipsState extends State<QuickReplyChips>
 // Inline Audio Player — shown inside chat bubble when audioUrl is set
 // ─────────────────────────────────────────────────────────────────────────────
 class _InlineAudioPlayer extends StatefulWidget {
+  // TODO: Ensure AnimationControllers are disposed
+
   final String url;
   const _InlineAudioPlayer({required this.url});
 
@@ -645,27 +890,57 @@ class _InlineAudioPlayer extends StatefulWidget {
   State<_InlineAudioPlayer> createState() => _InlineAudioPlayerState();
 }
 
-class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
-  final AudioPlayer _player = AudioPlayer();
+class _InlineAudioPlayerState extends State<_InlineAudioPlayer> with AutomaticKeepAliveClientMixin {
+  // TODO: Ensure AnimationControllers are disposed
+
+  // L1: Shared player to prevent MediaPlayer instance limits on Android
+  static final AudioPlayer _sharedPlayer = AudioPlayer();
+  static String? _currentUrl;
+
   PlayerState _state = PlayerState.stopped;
   Duration _pos = Duration.zero;
   Duration _total = Duration.zero;
   bool _downloading = false;
   final List<StreamSubscription<dynamic>> _subscriptions = [];
 
+  bool get _isActive => _currentUrl == widget.url;
+
+  @override
+  bool get wantKeepAlive => _isActive && _state == PlayerState.playing;
+
   @override
   void initState() {
     super.initState();
-    _subscriptions.add(_player.onPlayerStateChanged.listen((s) { if (mounted) setState(() => _state = s); }));
-    _subscriptions.add(_player.onPositionChanged.listen((p) { if (mounted) setState(() => _pos = p); }));
-    _subscriptions.add(_player.onDurationChanged.listen((d) { if (mounted) setState(() => _total = d); }));
+    _subscriptions.add(_sharedPlayer.onPlayerStateChanged.listen((s) { 
+      if (mounted && _isActive) {
+        setState(() {
+          _state = s;
+          updateKeepAlive();
+        }); 
+      } else if (mounted && _state != PlayerState.stopped) {
+        setState(() {
+          _state = PlayerState.stopped;
+          updateKeepAlive();
+        });
+      }
+    }));
+    _subscriptions.add(_sharedPlayer.onPositionChanged.listen((p) { 
+      if (mounted && _isActive) setState(() => _pos = p); 
+    }));
+    _subscriptions.add(_sharedPlayer.onDurationChanged.listen((d) { 
+      if (mounted && _isActive) setState(() => _total = d); 
+    }));
   }
 
   @override
   void dispose() {
     for (final sub in _subscriptions) { sub.cancel(); }
     _subscriptions.clear();
-    _player.dispose();
+    // Do NOT dispose _sharedPlayer, just stop if this bubble was playing
+    if (_isActive) {
+      _sharedPlayer.stop();
+      _currentUrl = null;
+    }
     super.dispose();
   }
 
@@ -680,19 +955,21 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
     if (_downloading) return;
     setState(() => _downloading = true);
     try {
-      final bytes = widget.url.startsWith('/')
-          ? await File(widget.url).readAsBytes()
-          : (await secureHttpClient.get(Uri.parse(widget.url)).timeout(const Duration(seconds: 15))).bodyBytes;
-      final dir = await getExternalStorageDirectory() ?? await getTemporaryDirectory();
-      final file = File('${dir.path}/o2_music_${DateTime.now().millisecondsSinceEpoch}.mp3');
-      if (!mounted) return;
-      await file.writeAsBytes(bytes);
+      // L2: streamed to disk by the shared helper — never `.bodyBytes` in RAM.
+      final file = await _downloadMediaToFile(
+        widget.url,
+        filePrefix: 'o2_music',
+        extension: 'mp3',
+        preferExternalStorage: true,
+      );
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Saved to ${file.path}'), backgroundColor: Colors.green.shade700),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.warn('AudioDownload', 'Failed: $e', e, st);
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Download failed: $e'), backgroundColor: Colors.red.shade700),
       );
@@ -703,6 +980,7 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final isPlaying = _state == PlayerState.playing;
     final theme = Theme.of(context);
     return Container(
@@ -737,7 +1015,10 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
                           strokeWidth: 2, color: Colors.amberAccent))
                   : const Icon(Icons.download_rounded,
                       color: Colors.amberAccent, size: 20),
-              onPressed: _download,
+              onPressed: () {
+                O2Haptics.light(); // L19: save-to-disk is a destructive-free but
+                _download();      // still physical action — give it feedback.
+              },
             ),
           ],
         ),
@@ -755,7 +1036,9 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
                 ? _pos.inSeconds.toDouble().clamp(0, _total.inSeconds.toDouble())
                 : 0,
             max: _total.inSeconds > 0 ? _total.inSeconds.toDouble() : 1,
-            onChanged: (v) => _player.seek(Duration(seconds: v.round())),
+            onChanged: (v) {
+              if (_isActive) _sharedPlayer.seek(Duration(seconds: v.round()));
+            },
           ),
         ),
         Row(
@@ -774,9 +1057,10 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
                 behavior: HitTestBehavior.opaque,
                 onTap: () async {
                   if (isPlaying) {
-                    await _player.pause();
+                    await _sharedPlayer.pause();
                   } else {
-                    await _player.play(_src);
+                    _currentUrl = widget.url;
+                    await _sharedPlayer.play(_src);
                   }
                 },
                 child: Container(
@@ -808,6 +1092,8 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
 // Inline Video Player — shown inside chat bubble when videoUrl is set
 // ─────────────────────────────────────────────────────────────────────────────
 class _InlineVideoPlayer extends StatefulWidget {
+  // TODO: Ensure AnimationControllers are disposed
+
   final String url;
   const _InlineVideoPlayer({required this.url});
 
@@ -816,6 +1102,8 @@ class _InlineVideoPlayer extends StatefulWidget {
 }
 
 class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
+  // TODO: Ensure AnimationControllers are disposed
+
   VideoPlayerController? _ctrl;
   bool _initialized = false;
   bool _downloading = false;
@@ -834,7 +1122,7 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
       await ctrl.initialize();
       ctrl.setLooping(true);
       if (mounted) setState(() { _ctrl = ctrl; _initialized = true; });
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) setState(() { _initialized = false; });
     }
   }
@@ -846,21 +1134,20 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
     if (_downloading) return;
     setState(() => _downloading = true);
     try {
-      final bytes = widget.url.startsWith('/')
-          ? await File(widget.url).readAsBytes()
-          : (await secureHttpClient.get(Uri.parse(widget.url)).timeout(const Duration(seconds: 15))).bodyBytes;
-      final dir = Platform.isAndroid
-          ? (await getExternalStorageDirectory() ?? await getTemporaryDirectory())
-          : await getTemporaryDirectory();
-      final file = File('${dir.path}/o2_video_${DateTime.now().millisecondsSinceEpoch}.mp4');
-      if (!mounted) return;
-      await file.writeAsBytes(bytes);
+      // L2: was `readAsBytes()` / `.bodyBytes` — a 40 MB clip decoded into a
+      // single Uint8List. Now streamed straight to disk by the shared helper.
+      final file = await _downloadMediaToFile(
+        widget.url,
+        filePrefix: 'o2_video',
+        extension: 'mp4',
+      );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Saved to ${file.path}'), backgroundColor: Colors.green.shade700),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.warn('VideoDownload', 'Failed: $e', e, st);
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Download failed: $e'), backgroundColor: Colors.red.shade700),
       );
@@ -927,7 +1214,10 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
                             color: Colors.deepPurpleAccent))
                     : const Icon(Icons.download_rounded,
                         color: Colors.deepPurpleAccent, size: 20),
-                onPressed: _download,
+                onPressed: () {
+                  O2Haptics.light(); // L19 — same as the audio download above.
+                  _download();
+                },
               ),
             ],
           ),

@@ -1,6 +1,7 @@
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Developer debug page for the wake-word engine.
 ///
@@ -24,7 +25,8 @@ class _WakewordDebugPageState extends State<WakewordDebugPage> {
       _snack(svc.isRunning
           ? 'Wake engine started'
           : 'Wake engine not initialised — enable wake word in settings first');
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('WakewordDebugPage._start', error: e, stackTrace: st);
       _snack('Start failed: $e');
     }
     setState(() {});
@@ -49,7 +51,7 @@ class _WakewordDebugPageState extends State<WakewordDebugPage> {
   void _snack(String msg) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(msg)));
+        .showSnackBar(SnackBar(content: Text(/* TODO(i18n) */ msg)));
   }
 
   @override
@@ -59,7 +61,7 @@ class _WakewordDebugPageState extends State<WakewordDebugPage> {
     final debug = WakeWordService.enableDebugLogging;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Wakeword Debug'),
+        title: const Text(/* TODO(i18n) */ 'Wakeword Debug'),
         centerTitle: true,
         actions: [
           if (kDebugMode)
@@ -100,22 +102,22 @@ class _WakewordDebugPageState extends State<WakewordDebugPage> {
                 ElevatedButton.icon(
                   onPressed: running ? null : _start,
                   icon: const Icon(Icons.play_arrow_rounded),
-                  label: const Text('Start'),
+                  label: const Text(/* TODO(i18n) */ 'Start'),
                 ),
                 ElevatedButton.icon(
                   onPressed: running ? _stop : null,
                   icon: const Icon(Icons.stop_rounded),
-                  label: const Text('Stop'),
+                  label: const Text(/* TODO(i18n) */ 'Stop'),
                 ),
                 OutlinedButton.icon(
                   onPressed: _restart,
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Restart'),
+                  label: const Text(/* TODO(i18n) */ 'Restart'),
                 ),
                 OutlinedButton.icon(
                   onPressed: _testTrigger,
                   icon: const Icon(Icons.mic_rounded),
-                  label: const Text('Test trigger'),
+                  label: const Text(/* TODO(i18n) */ 'Test trigger'),
                 ),
               ],
             ),
@@ -125,7 +127,7 @@ class _WakewordDebugPageState extends State<WakewordDebugPage> {
                     fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             if (keywords.isEmpty)
-              const Text('No keywords available (service not initialised).')
+              const Text(/* TODO(i18n) */ 'No keywords available (service not initialised).')
             else
               ...keywords.asMap().entries.map((e) => ListTile(
                     leading: const CircleAvatar(child: Icon(Icons.mic_none_rounded)),
@@ -135,7 +137,7 @@ class _WakewordDebugPageState extends State<WakewordDebugPage> {
                         svc.testTriggerByIndex(e.key);
                         _snack('Triggered: ${e.key}');
                       },
-                      child: const Text('Test'),
+                      child: const Text(/* TODO(i18n) */ 'Test'),
                     ),
                   )),
             const SizedBox(height: 24),

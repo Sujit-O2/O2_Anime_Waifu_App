@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// QuickSettingsPanel — Slide-up panel with toggles for WiFi, Bluetooth,
 /// flashlight, brightness, and volume. Jarvis/Nothing OS inspired.
@@ -134,8 +135,9 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
                       isActive: _wifiEnabled,
                       activeColor: LauncherColors.cyan,
                       onTap: () async {
-                        HapticFeedback.lightImpact();
-                        final result = await AndroidBridge.instance.toggleWifi();
+                        HapticGate.run(HapticFeedback.lightImpact);
+                        final result = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.toggleWifi();
                         if (mounted) setState(() => _wifiEnabled = result);
                       },
                     ),
@@ -148,8 +150,9 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
                       isActive: _bluetoothEnabled,
                       activeColor: const Color(0xFF3B82F6),
                       onTap: () async {
-                        HapticFeedback.lightImpact();
-                        final result = await AndroidBridge.instance.toggleBluetooth();
+                        HapticGate.run(HapticFeedback.lightImpact);
+                        final result = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.toggleBluetooth();
                         if (mounted) setState(() => _bluetoothEnabled = result);
                       },
                     ),
@@ -162,8 +165,9 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
                       isActive: _flashlightOn,
                       activeColor: LauncherColors.gold,
                       onTap: () async {
-                        HapticFeedback.lightImpact();
-                        final newState = await AndroidBridge.instance.toggleFlashlight();
+                        HapticGate.run(HapticFeedback.lightImpact);
+                        final newState = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.toggleFlashlight();
                         if (mounted) setState(() => _flashlightOn = newState);
                       },
                     ),
@@ -181,7 +185,8 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
               value: _brightness,
               onChanged: (v) async {
                 setState(() => _brightness = v);
-                await AndroidBridge.instance.setBrightness(v);
+                await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.setBrightness(v);
               },
             ),
 
@@ -194,7 +199,8 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
               value: _volume / 100,
               onChanged: (v) async {
                 setState(() => _volume = (v * 100).toInt());
-                await AndroidBridge.instance.setVolume((v * 100).toInt());
+                await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.setVolume((v * 100).toInt());
               },
             ),
 

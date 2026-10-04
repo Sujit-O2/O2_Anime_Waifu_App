@@ -94,5 +94,77 @@
   "waifuSubtitleEvening": "مرحباً بعودتك يا عزيزي ♡",
   "waifuSubtitleNight": "ما زلت مستيقظاً يا عزيزي؟",
   "offlineModeBanner": "لا يوجد اتصال بالإنترنت — يتم استخدام وضع عدم الاتصال",
-  "backOnline": "تم استعادة الاتصال ✨"
+  "backOnline": "تم استعادة الاتصال ✨",
+  "aiFeedbackThinking": "…أفكر",
+  "aiFeedbackListening": "…أستمع",
+  "aiFeedbackGenerating": "…جارٍ التوليد",
+  "aiFeedbackNoResults": "لا نتائج — جرّب بحثًا مختلفًا",
+  "aiFeedbackSearchHint": "جرّب \"مطعم الأحد الماضي\"",
+  "aiFeedbackShared": "تمت المشاركة",
+  "aiFeedbackDraftRestored": "تمت استعادة المسودة",
+  "aiFeedbackLoadFailed": "حدث خطأ — اسحب لإعادة المحاولة",
+  "gamesTitle": "منطقة الألعاب",
+  "gamesArcadeMood": "مزاج الأركيد",
+  "gamesHubTitle": "مركز الألعاب",
+  "gamesHubDesc": "تنقّل بين أوضاع السرعة والألغاز والاختبارات مع أجواء الأركيد.",
+  "gamesCategories": "فئات الألعاب",
+  "gamesSearchHint": "ابحث في الألعاب...",
+  "gamesSortLabel": "ترتيب",
+  "gamesSortLevel": "أعلى مستوى",
+  "gamesSortPlayed": "الأكثر لعبًا",
+  "gamesSortName": "الاسم",
+  "gamesQuickPlay": "لعب سريع",
+  "gamesNew": "جديد",
+  "gamesUpdated": "محدّث",
+  "gamesOffline": "دون اتصال",
+  "gamesLoadFailed": "تعذّر تحميل إحصائياتك",
+  "gamesCatAll": "الكل",
+  "gamesCatPuzzle": "ألغاز",
+  "gamesCatAction": "أكشن",
+  "gamesCatQuiz": "اختبار",
+  "gamesCatArcade": "أركيد",
+  "adminHubTitle": "مركز الإدارة",
+  "adminHubSubtitle": "التحكم بالنظام والمراقبة والتكاملات",
+  "adminHeaderBlurb": "أدوات مخصّصة للعمليات والتكاملات ورؤية النظام.",
+  "adminToolsCount": "{count} أدوات",
+  "@adminToolsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSearchHint": "ابحث في أدوات الإدارة...",
+  "adminEmptyTitle": "لم يتم العثور على أدوات",
+  "adminEmptySubtitle": "جرّب بحثًا مختلفًا أو اختر فئة أخرى.",
+  "adminClearSearch": "مسح البحث",
+  "adminEmptyCategoryTitle": "لا شيء هنا بعد",
+  "adminEmptyCategorySubtitle": "لا توجد أدوات مضبوطة لهذه الفئة.",
+  "adminConfirmTitle": "تشغيل \"{label}\"؟",
+  "@adminConfirmTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "adminConfirmBody": "هذا إجراء إداري حسّاس. هل تريد المتابعة؟",
+  "adminSystemOk": "النظام يعمل بشكل ممتاز",
+  "adminBackupInfo": "آخر نسخة احتياطية: اليوم الساعة 10:30 صباحًا",
+  "adminCategoryUserManagement": "👤 إدارة المستخدمين",
+  "adminCategoryUsersShort": "المستخدمون",
+  "adminCategoryIntegrations": "🎮 التكاملات",
+  "adminCategoryIntegrationsShort": "التكاملات",
+  "adminCategorySystem": "📊 النظام",
+  "adminCategorySystemShort": "النظام",
+  "adminToolDashboardTitle": "لوحة تحكم الإدارة",
+  "adminToolDashboardSubtitle": "الإشراف والتحليلات وعلامات الميزات",
+  "adminToolDiscordTitle": "ويبهوك دسكورد",
+  "adminToolDiscordSubtitle": "بث الأحداث ومشاركة الإنجازات",
+  "adminToolSystemHealthTitle": "صحة النظام",
+  "adminToolSystemHealthSubtitle": "مراقبة أداء التطبيق وصحته",
+  "adminToolBackupTitle": "النسخ الاحتياطي والاستعادة",
+  "adminToolBackupSubtitle": "مزامنة الإعدادات السحابية والنسخ الاحتياطي",
+  "adminToolSystemLogsTitle": "سجلات النظام المباشرة",
+  "adminToolSystemLogsSubtitle": "سجلات فورية وتدفق تشخيصي"
 }

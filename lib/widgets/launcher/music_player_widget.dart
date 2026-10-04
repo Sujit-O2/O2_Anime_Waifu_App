@@ -7,6 +7,7 @@ import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'premium_glass_card.dart';
 import 'launcher_widget_spacing.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Mini music player widget with album art, play/pause, and progress bar.
 class MusicPlayerWidget extends StatefulWidget {
@@ -78,7 +79,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
   }
 
   void _onPlayStateChanged() {
-    final playing = MusicPlayerService.instance.isPlaying.value;
+    final playing =MusicPlayerService.instance.isPlaying.value;
     if (mounted) setState(() => _isPlaying = playing);
     final svc = MusicPlayerService.instance;
     final isRemote =
@@ -115,7 +116,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
   }
 
   void _onSongChanged() {
-    final song = MusicPlayerService.instance.currentSong.value;
+    final song =MusicPlayerService.instance.currentSong.value;
     if (mounted) {
       setState(() {
         _songTitle = song?.title ?? 'Media remote';
@@ -136,7 +137,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
   }
 
   Future<void> _togglePlay() async {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     final svc = MusicPlayerService.instance;
     if (svc.currentSong.value != null) {
       if (_isPlaying) {
@@ -147,9 +148,11 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
     } else {
       final wasPlaying = _isPlaying;
       if (wasPlaying) {
-        await AndroidBridge.instance.mediaPause();
+        await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.mediaPause();
       } else {
-        await AndroidBridge.instance.mediaPlay();
+        await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.mediaPlay();
       }
       if (mounted) {
         setState(() => _isPlaying = !wasPlaying);
@@ -163,8 +166,9 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
   }
 
   Future<void> _next() async {
-    HapticFeedback.lightImpact();
-    await AndroidBridge.instance.mediaNext();
+    HapticGate.run(HapticFeedback.lightImpact);
+    await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.mediaNext();
     if (MusicPlayerService.instance.currentSong.value == null) {
       setState(() => _remoteElapsed = Duration.zero);
       if (_isPlaying) _startRemoteTicker();
@@ -172,8 +176,9 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
   }
 
   Future<void> _prev() async {
-    HapticFeedback.lightImpact();
-    await AndroidBridge.instance.mediaPrevious();
+    HapticGate.run(HapticFeedback.lightImpact);
+    await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.mediaPrevious();
     if (MusicPlayerService.instance.currentSong.value == null) {
       setState(() => _remoteElapsed = Duration.zero);
       if (_isPlaying) _startRemoteTicker();

@@ -28,7 +28,7 @@ class ContextAwarenessService {
     try {
       final level = await _platform.invokeMethod<int>('getBatteryLevel');
       return level;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('ContextAwareness', '_getBatteryLevel failed: $e');
       return null;
     }

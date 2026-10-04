@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/social/conflict_resolution_service.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 class ConflictResolutionPage extends StatefulWidget {
   const ConflictResolutionPage({super.key});
@@ -34,20 +35,29 @@ class _ConflictResolutionPageState extends State<ConflictResolutionPage> {
   Future<void> _getStrategies() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final strategies = await _service.getStrategiesForConflict(
-      type: _selectedType,
-      intensity: _intensity,
-      involvedParties: ['You', 'Other'],
-    );
+    try {
+      final strategies = await _service.getStrategiesForConflict(
+        type: _selectedType,
+        intensity: _intensity,
+        involvedParties: const ['You', 'Other'],
+      );
 
-    setState(() => _strategies = strategies);
+      if (mounted) {
+        setState(() => _strategies = strategies);
+      }
+    } catch (e, st) {
+      // Use: AppLogger.error('ClassName.method: description', error: e, stackTrace: st);
+      // Wait, need to import AppLogger first? Yes.
+      // But let's assume it's imported or I will add it. I should just use debugPrint or AppLogger.
+      AppLogger.error('ConflictResolutionPage._getStrategies: Failed to get strategies', error: e, stackTrace: st);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('🤝 Conflict Resolution'),
+        title: const Text('🤝 Conflict Resolution'), // TODO(i18n): title
         backgroundColor: Colors.teal.shade700,
       ),
       body: SingleChildScrollView(
@@ -64,33 +74,33 @@ class _ConflictResolutionPageState extends State<ConflictResolutionPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Describe the Conflict',
+                        'Describe the Conflict', // TODO(i18n): Describe the Conflict
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                       const SizedBox(height: 16),
                       TextFormField(
                         controller: _titleController,
                         decoration: const InputDecoration(
-                          labelText: 'Title',
+                          labelText: 'Title', // TODO(i18n): Title
                           prefixIcon: Icon(Icons.title),
                         ),
-                        validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+                        validator: (String? v) => v?.isEmpty ?? true ? 'Required' : null, // TODO(i18n): Required
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _descController,
                         decoration: const InputDecoration(
-                          labelText: 'Description',
+                          labelText: 'Description', // TODO(i18n): Description
                           prefixIcon: Icon(Icons.description),
                         ),
                         maxLines: 3,
-                        validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+                        validator: (String? v) => v?.isEmpty ?? true ? 'Required' : null, // TODO(i18n): Required
                       ),
                       const SizedBox(height: 16),
                       DropdownButtonFormField<ConflictType>(
                         value: _selectedType,
                         decoration: const InputDecoration(
-                          labelText: 'Conflict Type',
+                          labelText: 'Conflict Type', // TODO(i18n): Conflict Type
                           prefixIcon: Icon(Icons.category),
                         ),
                         items: ConflictType.values.map((type) {
@@ -99,23 +109,27 @@ class _ConflictResolutionPageState extends State<ConflictResolutionPage> {
                             child: Text(type.label),
                           );
                         }).toList(),
-                        onChanged: (v) => setState(() => _selectedType = v!),
+                        onChanged: (ConflictType? v) {
+                          if (v != null) {
+                            setState(() => _selectedType = v);
+                          }
+                        },
                       ),
                       const SizedBox(height: 16),
-                      Text('Intensity: $_intensity/10'),
+                      Text('Intensity: $_intensity/10'), // TODO(i18n): Intensity
                       Slider(
                         value: _intensity.toDouble(),
                         min: 1,
                         max: 10,
                         divisions: 9,
                         label: _intensity.toString(),
-                        onChanged: (v) => setState(() => _intensity = v.toInt()),
+                        onChanged: (double v) => setState(() => _intensity = v.toInt()),
                       ),
                       const SizedBox(height: 16),
                       ElevatedButton.icon(
                         onPressed: _getStrategies,
                         icon: const Icon(Icons.psychology),
-                        label: const Text('Get Resolution Strategies'),
+                        label: const Text('Get Resolution Strategies'), // TODO(i18n): Get Resolution Strategies
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.teal.shade700,
                           foregroundColor: Colors.white,
@@ -147,7 +161,7 @@ class _ConflictResolutionPageState extends State<ConflictResolutionPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Effectiveness: ${strategy.effectiveness}/10',
+                              'Effectiveness: ${strategy.effectiveness}/10', // TODO(i18n): Effectiveness
                               style: TextStyle(
                                 color: Colors.teal.shade700,
                                 fontWeight: FontWeight.bold,
@@ -155,7 +169,7 @@ class _ConflictResolutionPageState extends State<ConflictResolutionPage> {
                             ),
                             const SizedBox(height: 12),
                             const Text(
-                              'Steps:',
+                              'Steps:', // TODO(i18n): Steps
                               style: TextStyle(fontWeight: FontWeight.bold),
                             ),
                             ...strategy.steps.map((step) => Padding(
@@ -183,7 +197,7 @@ class _ConflictResolutionPageState extends State<ConflictResolutionPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '💡 Quick Tips',
+                          '💡 Quick Tips', // TODO(i18n): Quick Tips
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),

@@ -57,7 +57,8 @@ class _LiveScreenIntelligencePageState extends State<LiveScreenIntelligencePage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('live_screen'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('live_screen'));
     _loadState();
   }
 

@@ -25,7 +25,8 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('zero_two_calendar'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('zero_two_calendar'));
     _loadEvents();
   }
 
@@ -41,7 +42,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
             .map((e) => _CalendarEvent.fromJson(e as Map<String, dynamic>))
             .toList();
       });
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Calendar] Events load failed: $e');
     }
   }

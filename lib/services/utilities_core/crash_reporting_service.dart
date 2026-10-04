@@ -75,7 +75,7 @@ class CrashReportingService {
   Future<CrashReport?> getCrashReport(String id) async {
     try {
       return _crashReports.firstWhere((c) => c.id == id);
-    } catch (e) {
+    } catch (e, st) {
       return null;
     }
   }
@@ -86,7 +86,7 @@ class CrashReportingService {
       final crash = _crashReports.firstWhere((c) => c.id == id);
       crash.isIgnored = true;
       await _saveCrashReports();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Error ignoring crash: $e');
     }
   }
@@ -221,7 +221,7 @@ class CrashReportingService {
         unit: 'ms',
       );
       return result;
-    } catch (e) {
+    } catch (e, st) {
       await logError(
         message: 'Method execution error: $e',
         category: 'performance',
@@ -393,7 +393,7 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
     for (final item in data) {
       try {
         _crashReports.add(CrashReport.fromJson(jsonDecode(item)));
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Error loading crash: $e');
       }
     }

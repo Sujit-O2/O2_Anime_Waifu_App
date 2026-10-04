@@ -15,7 +15,8 @@ class EnhancedMemoryService {
   static const int _maxFacts = 30;
 
   CollectionReference<Map<String, dynamic>>? get _col {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     return FirebaseFirestore.instance
         .collection('users')
@@ -33,7 +34,7 @@ class EnhancedMemoryService {
         'value': value,
         'savedAt': FieldValue.serverTimestamp(),
       });
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] saveFact failed: $e');
     }
   }
@@ -46,7 +47,7 @@ class EnhancedMemoryService {
       final doc = await col.doc(_sanitize(key)).get();
       if (!doc.exists) return null;
       return doc.data()?['value'] as String?;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] recallFact failed: $e');
       return null;
     }
@@ -65,7 +66,7 @@ class EnhancedMemoryService {
         if (key != null && val != null) result[key] = val;
       }
       return result;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] recallAll failed: $e');
       return {};
     }
@@ -75,7 +76,7 @@ class EnhancedMemoryService {
   Future<void> deleteFact(String key) async {
     try {
       await _col?.doc(_sanitize(key)).delete();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] deleteFact failed: $e');
     }
   }
@@ -86,12 +87,13 @@ class EnhancedMemoryService {
       final col = _col;
       if (col == null) return;
       final snap = await col.get();
-      final batch = FirebaseFirestore.instance.batch();
+      final batch = // TODO(Architecture): Migrate FirebaseFirestore.instance to DI
+FirebaseFirestore.instance.batch();
       for (final doc in snap.docs) {
         batch.delete(doc.reference);
       }
       await batch.commit();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] clearAll failed: $e');
     }
   }
@@ -104,7 +106,7 @@ class EnhancedMemoryService {
       if (facts.isEmpty) return '';
       final lines = facts.entries.map((e) => '- ${e.key}: ${e.value}').join('\n');
       return '// User facts (remember these):\n$lines\n';
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] buildMemoryBlock failed: $e');
       return '';
     }

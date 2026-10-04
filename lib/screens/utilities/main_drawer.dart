@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:io';
@@ -16,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Main drawer extracted from `part of main.dart` (#306).
 ///
@@ -59,8 +61,9 @@ class _MainDrawerState extends State<MainDrawer> {
   Future<void> _setPersona(String persona) async {
     try {
       await WaifuProfileApplier.apply(context, persona);
-    } catch (_) {
-      await PrefsCache.instance.setString('selected_persona_v1', persona);
+    } catch (_, st) {
+      await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString('selected_persona_v1', persona);
       if (!mounted) return;
       context.read<SettingsProvider>();
     }
@@ -99,8 +102,8 @@ class _MainDrawerState extends State<MainDrawer> {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
-      HapticFeedback.lightImpact();
-        HapticFeedback.lightImpact();
+      HapticGate.run(HapticFeedback.lightImpact);
+        HapticGate.run(HapticFeedback.lightImpact);
         widget.onNavChanged(navIdx);
         Navigator.pop(context);
       },
@@ -199,7 +202,7 @@ class _MainDrawerState extends State<MainDrawer> {
                           ],
                         ),
                       ),
-                      child: Text('$badgeCount',
+                      child: Text('$badgeCount' /* TODO(i18n): extract string */,
                           style: GoogleFonts.outfit(
                               fontSize: 11,
                               color: colors.onSurface,
@@ -220,7 +223,7 @@ class _MainDrawerState extends State<MainDrawer> {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
-      HapticFeedback.lightImpact();
+      HapticGate.run(HapticFeedback.lightImpact);
         Navigator.pop(context);
         onTap();
       },
@@ -578,7 +581,7 @@ class _MainDrawerState extends State<MainDrawer> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
           child: Text(
-            'No shortcuts added yet.\nTap below to customize!',
+            'No shortcuts added yet.\nTap below to customize!' /* TODO(i18n): extract string */,
             textAlign: TextAlign.center,
             style: GoogleFonts.outfit(
               color: colors.onSurface.withValues(alpha: 0.5),
@@ -673,7 +676,7 @@ class _MainDrawerState extends State<MainDrawer> {
       required void Function() onChanged}) {
     return GestureDetector(
       onTap: () {
-      HapticFeedback.lightImpact();
+      HapticGate.run(HapticFeedback.lightImpact);
         final currentFavs = List<Map<String, dynamic>>.from(_customFavorites);
         if (isAdded) {
           currentFavs.removeWhere((f) => f['action'] == action);
@@ -861,7 +864,7 @@ class _MainDrawerState extends State<MainDrawer> {
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
-                    Text('Customize Favorites',
+                    Text('Customize Favorites' /* TODO(i18n): extract string */,
                         style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 18,
@@ -937,7 +940,7 @@ class _MainDrawerState extends State<MainDrawer> {
                 children: [
                   Icon(Icons.add_circle_outline, color: primary, size: 18),
                   const SizedBox(width: 10),
-                  Text('Customize Favorites',
+                  Text('Customize Favorites' /* TODO(i18n): extract string */,
                       style: GoogleFonts.outfit(
                         color: primary,
                         fontSize: 13,
@@ -958,7 +961,7 @@ class _MainDrawerState extends State<MainDrawer> {
   Widget seeAllFeaturesButton() {
     return GestureDetector(
       onTap: () {
-      HapticFeedback.lightImpact();
+      HapticGate.run(HapticFeedback.lightImpact);
         Navigator.pop(context);
         widget.onNavChanged(2);
       },
@@ -981,7 +984,7 @@ class _MainDrawerState extends State<MainDrawer> {
             children: [
               Icon(Icons.explore_rounded, color: primary, size: 18),
               const SizedBox(width: 8),
-              Text('See All Features',
+              Text('See All Features' /* TODO(i18n): extract string */,
                   style: GoogleFonts.outfit(
                       color: colors.onSurface,
                       fontSize: 13,
@@ -1144,7 +1147,7 @@ class _MainDrawerState extends State<MainDrawer> {
                                                 ),
                                               ),
                                               const SizedBox(width: 6),
-                                              Text('SYSTEM ONLINE',
+                                              Text('SYSTEM ONLINE' /* TODO(i18n): extract string */,
                                                   style:
                                                       GoogleFonts.jetBrainsMono(
                                                           color: Colors.white.withValues(alpha: 0.7),
@@ -1248,7 +1251,7 @@ class _MainDrawerState extends State<MainDrawer> {
                                       width: 0.5),
                                 ),
                                 child: Text(
-                                    '${(srv.levelProgress * 100).toInt()}%',
+                                    '${(srv.levelProgress * 100).toInt()}%' /* TODO(i18n): extract string */,
                                     style: GoogleFonts.jetBrainsMono(
                                         color: color,
                                         fontSize: 10,
@@ -1305,7 +1308,7 @@ class _MainDrawerState extends State<MainDrawer> {
                             ],
                           ),
                           const SizedBox(height: 8),
-                          Text('${srv.points} / $maxPts XP TO NEXT LEVEL',
+                          Text('${srv.points} / $maxPts XP TO NEXT LEVEL' /* TODO(i18n): extract string */,
                               textAlign: TextAlign.center,
                               style: GoogleFonts.jetBrainsMono(
                                   color: Colors.white.withValues(alpha: 0.24),
@@ -1386,7 +1389,7 @@ class _MainDrawerState extends State<MainDrawer> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'O2-WAIFU',
+                                      'O2-WAIFU' /* TODO(i18n): extract string */,
                                       style: GoogleFonts.outfit(
                                         color: colors.onSurface,
                                         fontSize: 18,
@@ -1396,7 +1399,7 @@ class _MainDrawerState extends State<MainDrawer> {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      'Neural Companion',
+                                      'Neural Companion' /* TODO(i18n): extract string */,
                                       style: GoogleFonts.outfit(
                                         color: tokens.textMuted,
                                         fontSize: 12,
@@ -1428,7 +1431,7 @@ class _MainDrawerState extends State<MainDrawer> {
                                   const SizedBox(width: 8),
                                   GestureDetector(
                                     onTap: () {
-      HapticFeedback.lightImpact();
+      HapticGate.run(HapticFeedback.lightImpact);
                                       _sp.liteModeEnabled = !_liteModeEnabled;
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
@@ -1471,7 +1474,7 @@ class _MainDrawerState extends State<MainDrawer> {
                                           if (_liteModeEnabled) ...[
                                             const SizedBox(width: 4),
                                             Text(
-                                              'LITE',
+                                              'LITE' /* TODO(i18n): extract string */,
                                               style: GoogleFonts.jetBrainsMono(
                                                 color: Colors.amber,
                                                 fontSize: 9,
@@ -1810,13 +1813,13 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('CORE ONLINE',
+                      Text('CORE ONLINE' /* TODO(i18n): extract string */,
                           style: GoogleFonts.jetBrainsMono(
                               color: Colors.greenAccent.withValues(alpha: 0.8),
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 2)),
-                      Text('${WaifuProfiles.current.aiLabel}  002',
+                      Text('${WaifuProfiles.current.aiLabel}  002' /* TODO(i18n): extract string */,
                           style: GoogleFonts.jetBrainsMono(
                               color: Colors.white.withValues(alpha: 0.30),
                               fontSize: 8,
@@ -1824,7 +1827,7 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
                     ],
                   ),
                 ),
-                Text('❤️ MY DARLING',
+                Text('❤️ MY DARLING' /* TODO(i18n): extract string */,
                     style: GoogleFonts.outfit(
                         color: tokens.glowColor
                             .withValues(alpha: 0.6 + 0.3 * t),

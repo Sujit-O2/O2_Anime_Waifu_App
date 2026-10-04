@@ -1,3 +1,4 @@
+import 'package:anime_waifu/services/utilities_core/master_state_object.dart';
 import 'package:anime_waifu/core/repositories/user_settings_repository.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:get_it/get_it.dart';
@@ -15,6 +16,10 @@ import 'package:anime_waifu/services/anime_media/anime_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/utils/tts.dart';
 import 'package:anime_waifu/utils/stt.dart';
+import 'package:anime_waifu/core/connectivity_service.dart';
+import 'package:anime_waifu/core/connectivity_bloc.dart';
+import 'package:anime_waifu/services/search/life_search_service.dart';
+import 'package:anime_waifu/services/ai/image_understanding_service.dart';
 
 /// #62 Global mutable service locator — intentional singleton for DI.
 ///
@@ -57,4 +62,13 @@ Future<void> initServiceLocator() async {
   );
   // #181: AnimeService no longer keeps a mutable static source.
   sl.registerLazySingleton<AnimeService>(() => AnimeService());
+  // E16: global fail-fast connectivity probe shared across services.
+  sl.registerSingleton<ConnectivityService>(ConnectivityService.instance);
+  // E13: connectivity notifier that pauses background syncing when offline.
+  sl.registerLazySingleton<ConnectivityBloc>(() => ConnectivityBloc());
+  // A25: route former hard singletons through get_it so they can be swapped
+  // for mocks in tests. The DI accessor still hands back the same singleton.
+  sl.registerLazySingleton<LifeSearchService>(() => LifeSearchService.instance);
+  sl.registerLazySingleton<ImageUnderstandingService>(() => ImageUnderstandingService());
+  sl.registerLazySingleton<MasterStateObject>(() => MasterStateObject());
 }

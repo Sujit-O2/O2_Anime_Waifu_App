@@ -1,0 +1,197 @@
+# fastlane/Fastfile
+# O2 Anime Waifu App — Automated deployment lanes (AJ5)
+#
+# Prerequisites:
+#   1. `gem install bundler && bundle install`
+#   2. Set env vars (or GitHub Secrets):
+#        PLAY_STORE_JSON_KEY    — Path/content of Play Console service-account JSON
+#        FIREBASE_APP_ID        — Firebase App ID for App Distribution beta builds
+#        FIREBASE_TOKEN         — Firebase CLI token  (`firebase login:ci`)
+#   3. keystore.jks + key.properties in android/ (never commit, use secrets)
+#
+# Usage:
+#   bundle exec fastlane beta          # Build + upload to Firebase App Distribution
+#   bundle exec fastlane deploy        # Build + upload to Play Store (internal track)
+#   bundle exec fastlane promote       # Promote internal → production
+
+default_platform(:android)
+
+platform :android do
+
+  # ── Shared setup ────────────────────────────────────────────────────────────
+  before_all do
+    # Ensure Flutter is on PATH
+    unless system("which flutter > /dev/null 2>&1")
+      UI.user_error!("Flutter not found in PATH. Install Flutter SDK first.")
+    end
+  end
+
+  # ── Lane: beta ───────────────────────────────────────────────────────────────
+  # Build release APK + distribute to Firebase App Distribution (testers)
+  desc "Build release APK and distribute to Firebase App Distribution"
+  lane :beta do |options|
+    notes = options[:notes] || "Beta build — #{Time.now.strftime('%Y-%m-%d %H:%M')}"
+
+    UI.message "🔨 Building release APK..."
+    sh("flutter clean")
+    sh("flutter pub get")
+    sh(
+      "flutter build apk " \
+      "--release " \
+      "--split-per-abi " \
+      "--target-platform android-arm64 " \
+      "--obfuscate " \
+      "--split-debug-info=../debug_info " \
+      "--android-skip-build-dependency-validation"
+    )
+
+    apk_path = Dir["../build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"].first
+    UI.user_error!("APK not found after build") unless apk_path
+
+    UI.message "🚀 Uploading to Firebase App Distribution..."
+    firebase_app_distribution(
+      app:             ENV["FIREBASE_APP_ID"],
+      firebase_cli_token: ENV["FIREBASE_TOKEN"],
+      apk_path:        apk_path,
+      release_notes:   notes,
+      groups:          "internal-testers"
+    )
+
+    UI.success "✅ Beta APK distributed!"
+  end
+
+  # ── Lane: deploy ─────────────────────────────────────────────────────────────
+  # Build AAB + upload to Play Store internal testing track
+  desc "Build release AAB and upload to Play Store internal track"
+  lane :deploy do
+    UI.message "🔨 Building release AAB..."
+    sh("flutter clean")
+    sh("flutter pub get")
+    sh(
+      "flutter build appbundle " \
+      "--release " \
+      "--obfuscate " \
+      "--split-debug-info=../debug_info " \
+      "--android-skip-build-dependency-validation"
+    )
+
+    aab_path = Dir["../build/app/outputs/bundle/release/app-release.aab"].first
+    UI.user_error!("AAB not found after build") unless aab_path
+
+    UI.message "📦 Uploading to Play Store (internal track)..."
+    upload_to_play_store(
+      track:          "internal",
+      aab:            aab_path,
+      json_key:       ENV["PLAY_STORE_JSON_KEY"],
+      skip_upload_apk: true,
+      release_status: "draft"
+    )
+
+    UI.success "✅ AAB uploaded to internal track!"
+  end
+
+  # ── Lane: deploy_to_play_store ───────────────────────────────────────────────
+  # AJ5: Full end-to-end lane — clean build AAB + upload to Play Store
+  # Identical to `deploy` but named explicitly for CI/CD documentation clarity.
+  #
+  # Usage:
+  #   bundle exec fastlane deploy_to_play_store
+  #   bundle exec fastlane deploy_to_play_store track:alpha
+  #
+  # Required env vars:
+  #   PLAY_STORE_JSON_KEY  — path or JSON content of Play Console service-account key
+  #
+  # Optional env vars:
+  #   SUPPLY_TRACK         — overrides the default track (default: internal)
+  desc "AJ5: Build AAB and deploy to Google Play Store (default: internal track)"
+  lane :deploy_to_play_store do |options|
+    track = options[:track] || ENV.fetch("SUPPLY_TRACK", "internal")
+
+    UI.message "🔨 [deploy_to_play_store] Cleaning workspace..."
+    sh("flutter clean")
+
+    UI.message "📦 [deploy_to_play_store] Fetching dependencies..."
+    sh("flutter pub get")
+
+    # AJ3: Build with obfuscation + split-debug-info (same flags as build_release.sh)
+    # AJ7: Secrets injected via --dart-define (never from .env file bundled in APK)
+    #      See docs/dart_define_migration.md for full migration guide.
+    #      Example with secrets:
+    #        flutter build appbundle \
+    #          --dart-define=GROQ_API_KEY=$GROQ_API_KEY \
+    #          --dart-define=BREVO_API_KEY=$BREVO_API_KEY \
+    #          ...
+    UI.message "🔨 [deploy_to_play_store] Building release AAB (obfuscated)..."
+    sh(
+      "flutter build appbundle " \
+      "--release " \
+      "--obfuscate " \
+      "--split-debug-info=../debug_info " \
+      "--android-skip-build-dependency-validation"
+    )
+
+    aab_path = Dir["../build/app/outputs/bundle/release/app-release.aab"].first
+    UI.user_error!("[deploy_to_play_store] AAB not found — build may have failed") unless aab_path
+
+    UI.message "🚀 [deploy_to_play_store] Uploading to Play Store track: #{track}..."
+    upload_to_play_store(
+      track:           track,
+      aab:             aab_path,
+      json_key:        ENV["PLAY_STORE_JSON_KEY"],
+      skip_upload_apk: true,
+      release_status:  "draft"
+    )
+
+    UI.success "✅ [deploy_to_play_store] AAB deployed to Play Store (#{track} track)!"
+  end
+
+  # ── Lane: promote ────────────────────────────────────────────────────────────
+  # Promote latest internal build to production with 20% rollout
+  desc "Promote latest internal build to production (20% staged rollout)"
+  lane :promote do
+    upload_to_play_store(
+      track:              "internal",
+      track_promote_to:   "production",
+      json_key:           ENV["PLAY_STORE_JSON_KEY"],
+      rollout:            "0.2",
+      skip_upload_aab:    true,
+      skip_upload_apk:    true
+    )
+
+    UI.success "✅ Promoted to production with 20% rollout!"
+  end
+
+  # ── Lane: bump_version ───────────────────────────────────────────────────────
+  # Bump pubspec.yaml version and commit
+  desc "Bump version (patch/minor/major) and commit"
+  lane :bump_version do |options|
+    part = options[:part] || "patch"
+    pubspec = File.read("../pubspec.yaml")
+
+    m = pubspec.match(/^version:\s+(\d+)\.(\d+)\.(\d+)\+(\d+)/)
+    UI.user_error!("Could not parse version from pubspec.yaml") unless m
+
+    major, minor, patch, build = m[1].to_i, m[2].to_i, m[3].to_i, m[4].to_i
+    build += 1
+
+    case part
+    when "major" then major += 1; minor = 0; patch = 0
+    when "minor" then minor += 1; patch = 0
+    else              patch += 1
+    end
+
+    new_version = "#{major}.#{minor}.#{patch}+#{build}"
+    pubspec.gsub!(/^version:\s+[\d.]+\+\d+/, "version: #{new_version}")
+    File.write("../pubspec.yaml", pubspec)
+
+    git_add(path: "../pubspec.yaml")
+    git_commit(path: "../pubspec.yaml", message: "chore: bump version to #{new_version}")
+
+    UI.success "✅ Version bumped to #{new_version}"
+  end
+
+  # ── Error handling ───────────────────────────────────────────────────────────
+  error do |lane, exception|
+    UI.error "❌ Lane #{lane} failed: #{exception.message}"
+  end
+end

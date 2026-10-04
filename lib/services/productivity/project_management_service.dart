@@ -281,7 +281,7 @@ class ProjectManagementService {
         'lastUpdate': _lastUpdate?.toIso8601String(),
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ProjectManagement] Save error: $e');
     }
   }
@@ -310,7 +310,7 @@ class ProjectManagementService {
           _lastUpdate = DateTime.parse(data['lastUpdate'] as String);
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ProjectManagement] Load error: $e');
     }
   }

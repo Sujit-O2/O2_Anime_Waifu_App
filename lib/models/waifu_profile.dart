@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:equatable/equatable.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -17,7 +18,7 @@ import 'package:flutter/material.dart';
 ///   sidebar_top.gif, sidebar_bg.gif, debug_area.gif
 /// ─────────────────────────────────────────────────────────────
 @immutable
-class WaifuProfile {
+class WaifuProfile extends Equatable {
   final String id; // 'zero_two' | 'rem' | 'celty' | 'mikasa'
   final String name; // Display name
   final String description;
@@ -68,6 +69,9 @@ class WaifuProfile {
     required this.safebooruTag,
     required this.petName,
   });
+
+  @override
+  List<Object?> get props => [id, name, description, personaKey, assetFolder, themeMode, accentColor, prompt, aiLabel, greetingLine, avatar, outfit, backgrounds, greetingGif, sleepGif, notificationGif, sidebarTop, sidebarBg, debugGif, appIcon, safebooruTag, petName];
 }
 
 /// Central registry. Add a new waifu here and the WHOLE app follows.
@@ -225,9 +229,10 @@ class WaifuProfiles {
   /// Currently selected waifu, read synchronously from PrefsCache.
   static WaifuProfile get current {
     try {
-      final raw = PrefsCache.instance.getString(PrefsKeys.selectedPersona);
+      final raw = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString(PrefsKeys.selectedPersona);
       return getById(raw);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn('WaifuProfiles', 'Failed to read current waifu, using default: $e');
       return zeroTwo;
     }

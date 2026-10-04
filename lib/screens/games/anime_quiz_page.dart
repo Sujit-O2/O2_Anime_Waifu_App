@@ -105,7 +105,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
             jsonDecode(resp.body)['data'] as Map<String, dynamic>;
         return data;
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Quiz] _fetchSingleAnime failed: $e');
     }
     return null;
@@ -183,7 +183,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
       if (mounted) {
         setState(() => _loading = false);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AnimeQuiz] _loadQuestion failed: $e');
       _useFallbackQuestion();
       if (mounted) {

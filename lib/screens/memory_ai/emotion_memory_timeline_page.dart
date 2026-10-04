@@ -63,7 +63,7 @@ class _EmotionMemoryTimelinePageState extends State<EmotionMemoryTimelinePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Emotion Timeline'),
+        title: const Text(/* TODO(i18n) */ 'Emotion Timeline'),
         backgroundColor: Colors.purple.shade700,
       ),
       body: _loading
@@ -90,14 +90,14 @@ class _EmotionMemoryTimelinePageState extends State<EmotionMemoryTimelinePage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('30-Day Mood Mix',
+                Text(/* TODO(i18n) */ '30-Day Mood Mix',
                     style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
                 if (distribution.isEmpty)
                   const Card(
                     child: Padding(
                       padding: EdgeInsets.all(18),
-                      child: Text('Record a moment to build your timeline.'),
+                      child: Text(/* TODO(i18n) */ 'Record a moment to build your timeline.'),
                     ),
                   )
                 else
@@ -106,12 +106,12 @@ class _EmotionMemoryTimelinePageState extends State<EmotionMemoryTimelinePage> {
                           leading: Text(entry.key.emoji,
                               style: const TextStyle(fontSize: 24)),
                           title: Text(entry.key.label),
-                          trailing: Text('${entry.value}'),
+                          trailing: Text(/* TODO(i18n) */ '${entry.value}'),
                         ),
                       )),
                 if (anniversaries.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  Text('Today in Memory',
+                  Text(/* TODO(i18n) */ 'Today in Memory',
                       style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 8),
                   ...anniversaries.map((item) => Card(
@@ -122,7 +122,7 @@ class _EmotionMemoryTimelinePageState extends State<EmotionMemoryTimelinePage> {
                       )),
                 ],
                 const SizedBox(height: 16),
-                Text('Recent Moments',
+                Text(/* TODO(i18n) */ 'Recent Moments',
                     style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
                 ...memories.take(12).map((memory) => Card(
@@ -131,7 +131,7 @@ class _EmotionMemoryTimelinePageState extends State<EmotionMemoryTimelinePage> {
                             style: const TextStyle(fontSize: 24)),
                         title: Text(memory.description),
                         subtitle: Text(
-                          'Intensity ${(memory.intensity * 100).round()}%'
+                          /* TODO(i18n) */ 'Intensity ${(memory.intensity * 100).round()}%'
                           '${memory.trigger == null ? '' : ' • ${memory.trigger}'}',
                         ),
                       ),
@@ -190,7 +190,7 @@ class _EmotionForm extends StatelessWidget {
               items: EmotionType.values
                   .map((item) => DropdownMenuItem(
                         value: item,
-                        child: Text('${item.emoji} ${item.label}'),
+                        child: Text(/* TODO(i18n) */ '${item.emoji} ${item.label}'),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -207,7 +207,7 @@ class _EmotionForm extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: onSave,
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('Record Moment'),
+                label: const Text(/* TODO(i18n) */ 'Record Moment'),
               ),
             ),
           ],

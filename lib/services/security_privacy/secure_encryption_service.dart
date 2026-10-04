@@ -29,11 +29,17 @@ class SecureEncryption {
   static final _secureRandom = Random.secure();
   static const int _keySize = 32; // 256 bits
   static const int _ivSize = 16; // 128 bits
-  static const int _pbkdf2Iterations = 10000;
+  // AB7: versioned PBKDF2 parameters so iteration counts can be raised over
+  // time without breaking previously encrypted blobs. v1 = 10k iterations
+  // (legacy, no prefix), v2 = 20k iterations (prefixed `v2$`).
+  static const int currentKeyVersion = 2;
+  static const int _pbkdf2IterationsV1 = 10000;
+  static const int _pbkdf2Iterations = 20000;
+  static const String _v2Prefix = 'v2\$';
   static const int _saltSize = 16;
 
-  /// Encrypts plaintext using AES-256-CBC with HMAC-SHA256
-  /// Returns base64-encoded: salt + iv + hmac(32 bytes) + ciphertext
+  /// Encrypts plaintext using AES-256-CBC with HMAC-SHA256.
+  /// Returns `v2$base64(salt + iv + hmac(32 bytes) + ciphertext)`.
   static String encryptData(String plaintext, String password) {
     try {
       // Generate random salt and IV
@@ -43,8 +49,8 @@ class SecureEncryption {
       );
       final iv = encrypt.IV.fromSecureRandom(_ivSize);
 
-      // Derive encryption and MAC keys using PBKDF2
-      final keys = _deriveKeys(password, salt);
+      // Derive encryption and MAC keys using PBKDF2 (current version params)
+      final keys = _deriveKeys(password, salt, _pbkdf2Iterations);
       final encKey = keys.sublist(0, _keySize);
       final macKey = keys.sublist(_keySize, _keySize * 2);
 
@@ -58,13 +64,35 @@ class SecureEncryption {
       final hmacInstance = Hmac(sha256, macKey);
       final mac = hmacInstance.convert([...iv.bytes, ...encrypted.bytes]);
 
-      // Return: base64(salt + iv + mac + ciphertext)
+      // Return: v2$base64(salt + iv + mac + ciphertext)
       final result = Uint8List.fromList([...salt, ...iv.bytes, ...mac.bytes, ...encrypted.bytes]);
-      return base64Encode(result);
-    } catch (e) {
+      return '$_v2Prefix${base64Encode(result)}';
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SecureEncryption] Encrypt error: $e');
       rethrow; // Fail securely — never return plaintext
     }
+  }
+
+  /// AB7: true when [encrypted] was produced by an older key-derivation
+  /// version and should be re-encrypted via [rotatePassword] on next access.
+  static bool needsMigration(String encrypted) => !encrypted.startsWith(_v2Prefix);
+
+  /// AB7: re-encrypts [encrypted] from [oldPassword] to [newPassword].
+  /// Throws if the old password cannot decrypt (fail-closed, never writes
+  /// undecryptable data over the original).
+  static String rotatePassword(
+    String encrypted,
+    String oldPassword,
+    String newPassword,
+  ) {
+    if (newPassword.isEmpty) {
+      throw ArgumentError.value(newPassword, 'newPassword', 'must not be empty');
+    }
+    final plain = decrypt(encrypted, oldPassword);
+    if (plain == null) {
+      throw StateError('rotatePassword: decryption with old password failed');
+    }
+    return encryptData(plain, newPassword);
   }
 
   /// Decrypts ciphertext using AES-256-CBC with HMAC verification.
@@ -72,8 +100,16 @@ class SecureEncryption {
   /// compatibility with data encrypted before the AES migration.
   /// Returns null if both methods fail.
   static String? decrypt(String encrypted, String password) {
-    // Try modern AES-256-CBC first
-    final result = _decryptAes(encrypted, password);
+    // v2 blobs carry an explicit prefix and use current PBKDF2 params.
+    if (encrypted.startsWith(_v2Prefix)) {
+      return _decryptAes(
+        encrypted.substring(_v2Prefix.length),
+        password,
+        _pbkdf2Iterations,
+      );
+    }
+    // Try modern AES-256-CBC first (v1 params, unprefixed legacy AES blobs)
+    final result = _decryptAes(encrypted, password, _pbkdf2IterationsV1);
     if (result != null) return result;
 
     // Fallback: try legacy SHA-256-keystream decryption
@@ -84,7 +120,11 @@ class SecureEncryption {
   }
 
   /// Modern AES-256-CBC decryption with HMAC verification
-  static String? _decryptAes(String encrypted, String password) {
+  static String? _decryptAes(
+    String encrypted,
+    String password,
+    int iterations,
+  ) {
     try {
       final decoded = base64Decode(encrypted);
 
@@ -100,8 +140,8 @@ class SecureEncryption {
           decoded.sublist(_saltSize + _ivSize, _saltSize + _ivSize + 32);
       final ciphertext = decoded.sublist(_saltSize + _ivSize + 32);
 
-      // Derive keys
-      final keys = _deriveKeys(password, salt);
+      // Derive keys (iteration count must match the encrypting version)
+      final keys = _deriveKeys(password, salt, iterations);
       final encKey = keys.sublist(0, _keySize);
       final macKey = keys.sublist(_keySize, _keySize * 2);
 
@@ -123,7 +163,7 @@ class SecureEncryption {
       );
       final decrypted = encrypter.decryptBytes(encrypt.Encrypted(ciphertext), iv: iv);
       return utf8.decode(decrypted);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SecureEncryption] AES decrypt error: $e');
       return null;
     }
@@ -151,7 +191,7 @@ class SecureEncryption {
       final plainText = utf8.decode(decrypted);
       if (kDebugMode) AppLogger.debug('Auto', '[SecureEncryption] Legacy decrypt succeeded');
       return plainText;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SecureEncryption] Legacy decrypt error: $e');
       return null;
     }
@@ -159,7 +199,11 @@ class SecureEncryption {
 
   /// Derives encryption and MAC keys using PBKDF2-HMAC-SHA256
   /// Returns 64 bytes: 32 for encryption + 32 for MAC
-  static Uint8List _deriveKeys(String password, Uint8List salt) {
+  static Uint8List _deriveKeys(
+    String password,
+    Uint8List salt,
+    int iterations,
+  ) {
     final passwordBytes = utf8.encode(password);
     final result = Uint8List(_keySize * 2);
 
@@ -178,7 +222,7 @@ class SecureEncryption {
       ]).bytes;
       var blockResult = Uint8List.fromList(u);
 
-      for (int j = 1; j < _pbkdf2Iterations; j++) {
+      for (int j = 1; j < iterations; j++) {
         u = hmac.convert(u).bytes;
         for (int k = 0; k < u.length; k++) {
           blockResult[k] ^= u[k];

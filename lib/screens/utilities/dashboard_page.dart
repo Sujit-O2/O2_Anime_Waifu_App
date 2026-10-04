@@ -56,8 +56,9 @@ class _DashboardPageState extends State<DashboardPage> {
     final cmPerms = await _cm.permissionStatus();
     final aaEnabled = _aa.enabled;
     final aaAcc = await _aa.isAccessibilityEnabled();
-    final bbRunning = await BlackBoxService.instance.isRunning();
-    final aaAnswered = await AndroidBridge.instance.getAutoAnswerAnsweredCount();
+    final bbRunning = awaitBlackBoxService.instance.isRunning();
+    final aaAnswered = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getAutoAnswerAnsweredCount();
     if (mounted) {
       setState(() {
         _cmEnabled = cmEnabled;
@@ -84,11 +85,13 @@ class _DashboardPageState extends State<DashboardPage> {
     try {
       await _cm.setEnabled(v);
       if (v) {
-        await AndroidBridge.instance.restartCallMonitor();
+        await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.restartCallMonitor();
         await _cm.requestPermissions();
         final p = await _cm.permissionStatus();
         final needLog = p['android.permission.READ_CALL_LOG'] != true;
-        final nl = await AndroidBridge.instance.isNotificationListenerEnabled();
+        final nl = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.isNotificationListenerEnabled();
         if (needLog && !nl && mounted) {
           final action = await showDialog<String>(
             context: context,
@@ -105,8 +108,10 @@ class _DashboardPageState extends State<DashboardPage> {
               ],
             ),
           );
-          if (action == 'app') await AndroidBridge.instance.openAppSettings();
-          if (action == 'notif') await AndroidBridge.instance.openNotificationListenerSettings();
+          if (action == 'app') await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openAppSettings();
+          if (action == 'notif') await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openNotificationListenerSettings();
         }
       }
     } finally {

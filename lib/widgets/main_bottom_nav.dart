@@ -3,6 +3,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Premium floating glassmorphic bottom navigation bar.
 /// Modern, responsive design with smooth micro-animations.
@@ -105,7 +106,7 @@ class MainBottomNav extends StatelessWidget {
                             disableAnimations: disableAnimations,
                             onTap: () {
                               if (selectedIndex != i) {
-                                HapticFeedback.mediumImpact();
+                                HapticGate.run(HapticFeedback.mediumImpact);
                               }
                               onTap(i);
                             },
@@ -207,7 +208,7 @@ class _NavButtonState extends State<_NavButton>
     return Semantics(
       button: true,
       selected: widget.isSelected,
-      label: widget.item.label,
+      label: 'Navigate to ${widget.item.label}',
       child: Tooltip(
         message: widget.item.label,
         waitDuration: const Duration(milliseconds: 500),

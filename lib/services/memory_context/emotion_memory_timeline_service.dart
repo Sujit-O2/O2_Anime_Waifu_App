@@ -242,7 +242,7 @@ class EmotionMemoryTimelineService {
       final prefs = PrefsCache.instance;
       await prefs.setString(
           _storageKey, jsonEncode(_memories.map((m) => m.toJson()).toList()));
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('EmotionTimeline', 'Save error: $e');
     }
   }
@@ -256,7 +256,7 @@ class EmotionMemoryTimelineService {
         _memories.addAll(
             (jsonDecode(data) as List).map((m) => EmotionalMemory.fromJson(m)));
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('EmotionTimeline', 'Load error: $e');
     }
   }

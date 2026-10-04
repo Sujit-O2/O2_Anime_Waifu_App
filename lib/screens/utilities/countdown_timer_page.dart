@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/utils/persistent_timer_state.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class CountdownTimerPage extends StatefulWidget {
   const CountdownTimerPage({super.key});
@@ -85,7 +86,7 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
       if (!mounted) { t.cancel(); return; }
       if (_remaining <= 1) {
         t.cancel();
-        HapticFeedback.heavyImpact();
+        HapticGate.run(HapticFeedback.heavyImpact);
         _finish();
       } else {
         setState(() => _remaining--);
@@ -115,7 +116,7 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
   void _start() {
     _totalSeconds = _hours * 3600 + _minutes * 60 + _seconds;
     if (_totalSeconds <= 0) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() {
       _remaining = _totalSeconds;
       _running = true;
@@ -152,7 +153,7 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
   }
 
   void _applyPreset(int secs) {
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     _timer?.cancel();
     setState(() {
       _hours = secs ~/ 3600;

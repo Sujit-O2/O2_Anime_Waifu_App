@@ -82,7 +82,8 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('relationship_timeline'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('relationship_timeline'));
     _load();
     _loadOrGenerateStory();
   }
@@ -105,7 +106,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
         events = list
             .map((e) => _TimelineEvent.fromJson(e as Map<String, dynamic>))
             .toList();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[Timeline] _load decode failed: $e');
       }
     }
@@ -131,7 +132,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
       ];
     }
     // Check affection milestones and add auto events
-    final pts = AffectionService.instance.points;
+    final pts =AffectionService.instance.points;
     final daysSinceInstall = DateTime.now()
         .difference(
           events.isNotEmpty ? events.last.date : DateTime.now(),
@@ -161,7 +162,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
     }
 
     // ── Streak Day Milestones ─────────────────────────────────────────────
-    final streakDays = AffectionService.instance.streakDays;
+    final streakDays =AffectionService.instance.streakDays;
     final streakMilestones = <int, (String, String, String, String)>{
       3: ('auto_streak_3', '💬', '3-Day Streak!', 'We\'re getting closer~'),
       7: (
@@ -241,7 +242,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
     }
 
     // ── Level-up Events ──────────────────────────────────────────────────
-    final level = AffectionService.instance.levelName;
+    final level =AffectionService.instance.levelName;
     final levelId = 'auto_level_$level';
     if (!events.any((e) => e.id == levelId) && level.isNotEmpty) {
       events.add(_TimelineEvent(
@@ -318,7 +319,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
       } else {
         if (mounted) setState(() => _storyLoading = false);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Our Story generation failed: $e');
       if (mounted) setState(() => _storyLoading = false);
     }
@@ -546,7 +547,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
                 _save();
                 if (!mounted) return;
                 setState(() {});
-                AffectionService.instance.addPoints(2);
+AffectionService.instance.addPoints(2);
                 Navigator.pop(ctx);
               },
               style: ElevatedButton.styleFrom(

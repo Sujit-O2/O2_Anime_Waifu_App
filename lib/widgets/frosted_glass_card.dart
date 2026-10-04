@@ -31,7 +31,7 @@ class FrostedGlassCard extends StatefulWidget {
     this.borderRadius = 20,
     this.animatedBorder = false,
     this.glowColor,
-    this.blurAmount = 12,
+    this.blurAmount = 8,
     this.onTap,
     this.width,
     this.height,

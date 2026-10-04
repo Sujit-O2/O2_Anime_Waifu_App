@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 /// Memory Stack v2 — Multi-layer memory system with animated cards,
@@ -35,7 +36,8 @@ class _MemoryStackPageState extends State<MemoryStackPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('memory_stack'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('memory_stack'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 600))
       ..forward();
@@ -65,8 +67,8 @@ class _MemoryStackPageState extends State<MemoryStackPage>
       });
     }
     if (_memories['emotional']!.isEmpty) {
-      final pts = AffectionService.instance.points;
-      final streak = AffectionService.instance.streakDays;
+      final pts =AffectionService.instance.points;
+      final streak =AffectionService.instance.streakDays;
       setState(() {
         _memories['emotional'] = [
           {
@@ -92,7 +94,7 @@ class _MemoryStackPageState extends State<MemoryStackPage>
   void _addMemory(String layer) {
     final text = _addCtrl.text.trim();
     if (text.isEmpty) return;
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() {
       _memories[layer]!.insert(0, {
         'text': text,
@@ -390,7 +392,7 @@ class _MemoryStackPageState extends State<MemoryStackPage>
       child: Dismissible(
         key: Key('$key-$index-${m['time']}'),
         onDismissed: (_) {
-          HapticFeedback.lightImpact();
+          HapticGate.run(HapticFeedback.lightImpact);
           setState(() => _memories[key]!.remove(m));
           _save();
         },

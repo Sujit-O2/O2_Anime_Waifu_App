@@ -199,7 +199,8 @@ class _DebugPanelState extends State<DebugPanel> {
     }
     if (!mounted) return;
     setState(() => _notifHistory.clear());
-    await PrefsCache.instance.remove('notif_history');
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.remove('notif_history');
   }
 
   Future<void> _sendProactiveBackgroundNotification() async {
@@ -261,13 +262,15 @@ class _DebugPanelState extends State<DebugPanel> {
   Future<void> _setChatTextSize(String size) => _sp.setChatTextSize(size);
   Future<void> _setSleepMode(bool v) async {
     _cp.sleepModeEnabled = v;
-    await PrefsCache.instance.setBool('sleep_mode_enabled_v1', v);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setBool('sleep_mode_enabled_v1', v);
     if (mounted) setState(() {});
   }
 
   Future<void> _setPersona(String persona) async {
     _cp.selectedPersona = persona;
-    await PrefsCache.instance.setString('selected_persona_v1', persona);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString('selected_persona_v1', persona);
     if (mounted) setState(() {});
   }
 
@@ -287,7 +290,7 @@ class _DebugPanelState extends State<DebugPanel> {
           SizedBox(height: MediaQuery.paddingOf(context).top + 60),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
-            child: Text('DEBUG PANEL',
+            child: Text('DEBUG PANEL' /* TODO(i18n): extract string */,
                 style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 16,
@@ -296,7 +299,7 @@ class _DebugPanelState extends State<DebugPanel> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text('All features — live status & quick tests',
+            child: Text('All features — live status & quick tests' /* TODO(i18n): extract string */,
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
           ),
           Padding(
@@ -729,10 +732,10 @@ class _DebugPanelState extends State<DebugPanel> {
                           await const MethodChannel(
                                   'anime_waifu/assistant_mode')
                               .invokeMethod('triggerBatteryIntent');
-                        } catch (e) {
+                        } catch (e, st) {
                           if (mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                content: Text('Battery intent error: $e')));
+                                content: Text('Battery intent error: $e' /* TODO(i18n): extract string */)));
                           }
                         }
                       }),
@@ -742,7 +745,7 @@ class _DebugPanelState extends State<DebugPanel> {
                           'Test TTS',
                           Icons.volume_up,
                           () => _speakAssistantText(
-                              'Hello Darling, all systems online!')),
+                              'Hello Darling, all systems online!' /* TODO(i18n): extract string */)),
                       _debugActionBtn('Stop TTS', Icons.volume_off,
                           () => _stopTts()),
 
@@ -752,7 +755,7 @@ class _DebugPanelState extends State<DebugPanel> {
                         _checkApiKey();
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                              content: Text('API: $_apiKeyStatus'),
+                              content: Text('API: $_apiKeyStatus' /* TODO(i18n): extract string */),
                               duration: const Duration(seconds: 2)));
                         }
                       }),
@@ -782,7 +785,7 @@ class _DebugPanelState extends State<DebugPanel> {
                               Icon(Icons.notifications_active,
                                   color: tokens.glowColor, size: 16),
                               const SizedBox(width: 8),
-                              Text('Test notification added!',
+                              Text('Test notification added!' /* TODO(i18n): extract string */,
                                   style: GoogleFonts.outfit(fontSize: 12)),
                             ]),
                             backgroundColor: Colors.black87,
@@ -846,7 +849,7 @@ class _DebugPanelState extends State<DebugPanel> {
                         });
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Test notification injected'),
+                            content: Text('Test notification injected' /* TODO(i18n): extract string */),
                             duration: Duration(seconds: 2),
                           ),
                         );
@@ -906,7 +909,7 @@ class _DebugPanelState extends State<DebugPanel> {
                         });
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                              content: Text('Dev config reset to defaults'),
+                              content: Text('Dev config reset to defaults' /* TODO(i18n): extract string */),
                               duration: Duration(seconds: 2)),
                         );
                       }),
@@ -929,7 +932,7 @@ class _DebugPanelState extends State<DebugPanel> {
                             ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                     content: Text(
-                                        'No local music found on device')));
+                                        'No local music found on device' /* TODO(i18n): extract string */)));
                           }
                         }
                       }),
@@ -988,7 +991,7 @@ class _DebugPanelState extends State<DebugPanel> {
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                               content: Text(
-                                  'Sent force-refresh to all Android widgets!')));
+                                  'Sent force-refresh to all Android widgets!' /* TODO(i18n): extract string */)));
                         }
                       }),
                       _debugActionBtn(
@@ -999,7 +1002,7 @@ class _DebugPanelState extends State<DebugPanel> {
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                               content: Text(
-                                  'Preferences: $keys total keys stored in memory')));
+                                  'Preferences: $keys total keys stored in memory' /* TODO(i18n): extract string */)));
                         }
                       }),
                       _debugActionBtn(
@@ -1009,7 +1012,7 @@ class _DebugPanelState extends State<DebugPanel> {
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Quick cleanup complete'),
+                              content: Text('Quick cleanup complete' /* TODO(i18n): extract string */),
                               duration: Duration(seconds: 2),
                             ),
                           );
@@ -1022,7 +1025,7 @@ class _DebugPanelState extends State<DebugPanel> {
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Deep cleanup complete'),
+                              content: Text('Deep cleanup complete' /* TODO(i18n): extract string */),
                               duration: Duration(seconds: 2),
                             ),
                           );
@@ -1183,7 +1186,7 @@ class _DebugPanelState extends State<DebugPanel> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    'System Monitor',
+                    'System Monitor' /* TODO(i18n): extract string */,
                     style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontSize: 16,
@@ -1191,7 +1194,7 @@ class _DebugPanelState extends State<DebugPanel> {
                     ),
                   ),
                   Text(
-                    '${_messages.length} msgs · ${_notifHistory.length} notifs · API: $_apiKeyStatus',
+                    '${_messages.length} msgs · ${_notifHistory.length} notifs · API: $_apiKeyStatus' /* TODO(i18n): extract string */,
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 11,
@@ -1322,7 +1325,7 @@ class _DebugPanelState extends State<DebugPanel> {
     for (final entity in entities) {
       try {
         entity.deleteSync(recursive: true);
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[Debug] Temp cleanup delete failed: $e');
       }
     }

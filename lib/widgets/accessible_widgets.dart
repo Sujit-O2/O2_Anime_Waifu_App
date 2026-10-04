@@ -57,12 +57,20 @@ class AccessibleTextField extends StatelessWidget {
   final String hintText;
   final bool obscureText;
 
+  /// Caller-owned focus node for keyboard navigation (AL13).
+  final FocusNode? focusNode;
+
+  /// Platform autofill hints for password managers (AL27).
+  final Iterable<String>? autofillHints;
+
   const AccessibleTextField({
     super.key,
     required this.controller,
     required this.labelText,
     required this.hintText,
     this.obscureText = false,
+    this.focusNode,
+    this.autofillHints,
   });
 
   @override
@@ -74,7 +82,16 @@ class AccessibleTextField extends StatelessWidget {
       child: ExcludeSemantics(
         child: TextField(
           controller: controller,
+          focusNode: focusNode,
           obscureText: obscureText,
+          // AL27: secure entry never suggests/autocorrects; autofill hints
+          // let password managers fill credentials.
+          enableSuggestions: !obscureText,
+          autocorrect: !obscureText,
+          autofillHints: autofillHints,
+          keyboardType: obscureText
+              ? TextInputType.visiblePassword
+              : TextInputType.text,
           decoration: InputDecoration(
             labelText: labelText,
             hintText: hintText,

@@ -84,7 +84,7 @@ class DynamicThemeService {
 
       _cache[imageUrl] = palette;
       return palette;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[DynamicTheme] extractColors failed: $e');
       return ColorPalette.fallback();
     }

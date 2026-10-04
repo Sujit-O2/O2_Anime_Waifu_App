@@ -117,7 +117,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
             _started = _storyMessages.isNotEmpty;
           });
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[StoryAdventure] _loadStory failed: $e');
       }
     }
@@ -156,7 +156,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
       });
       AffectionService.instance.addPoints(2);
       await _saveStory();
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() {
         _storyMessages.add({
@@ -193,7 +193,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
       });
       AffectionService.instance.addPoints(1);
       await _saveStory();
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() {
         _storyMessages.add({
@@ -336,7 +336,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
                   const SizedBox(width: 12),
                   Text('Zero Two is weaving the story~',
                       style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
+                          color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */, fontSize: 12)),
                 ]),
               ),
           ],

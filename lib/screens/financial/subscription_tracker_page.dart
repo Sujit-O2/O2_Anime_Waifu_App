@@ -1,5 +1,6 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'dart:isolate';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class SubscriptionTrackerPage extends StatefulWidget {
@@ -50,10 +52,12 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('subscriptions') ?? '[]';
     try {
-      final decoded = jsonDecode(raw) as List;
-      _subscriptions = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SubTracker] loadSubs failed: $e');
+      _subscriptions = await Isolate.run(() {
+        final decoded = jsonDecode(raw) as List;
+        return decoded.map((e) => Map<String, dynamic>.from(e)).toList();
+      });
+    } catch (e, st) {
+      AppLogger.error('SubscriptionTrackerPage._loadSubs', error: e, stackTrace: st);
     }
     if (mounted) setState(() {});
   }
@@ -65,7 +69,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
 
   void _addSub() {
     if (_nameCtrl.text.trim().isEmpty || _priceCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final cat = _categories[_selectedCat];
     setState(() {
       _subscriptions.add({
@@ -83,7 +87,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
   }
 
   void _toggleSub(int idx) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _subscriptions[idx]['active'] = !(_subscriptions[idx]['active'] as bool));
     _saveSubs();
   }

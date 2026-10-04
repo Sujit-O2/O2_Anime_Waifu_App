@@ -1,9 +1,11 @@
 import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/educational/skill_gap_analyzer_service.dart';
+import 'package:anime_waifu/widgets/common/keep_alive_wrapper.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class SkillGapAnalyzerPage extends StatefulWidget {
   const SkillGapAnalyzerPage({super.key});
@@ -55,7 +57,7 @@ class _SkillGapAnalyzerPageState extends State<SkillGapAnalyzerPage>
   }
 
   Future<void> _createAssessment() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final assessment = await _service.createAssessment(
       title: _titleCtrl.text.trim().isEmpty
           ? 'Skill Check'
@@ -74,7 +76,7 @@ class _SkillGapAnalyzerPageState extends State<SkillGapAnalyzerPage>
             ? null
             : _service.getAssessments().first);
     if (assessment == null) return;
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     await _service.addSkillScore(
       assessmentId: assessment.id,
       skillArea: _skill.label,
@@ -117,25 +119,35 @@ class _SkillGapAnalyzerPageState extends State<SkillGapAnalyzerPage>
           ],
         ),
       ),
+      // Y13: keyboard-aware bottom padding so inputs are never covered.
       body: _loading
           ? const ListSkeleton()
-          : TabBarView(
-              controller: _tabs,
-              children: [
-                _AssessTab(
-                  active: active,
-                  skill: _skill,
-                  score: _score,
-                  titleCtrl: _titleCtrl,
-                  onSkillChanged: (s) => setState(() => _skill = s),
-                  onScoreChanged: (s) => setState(() => _score = s),
-                  onCreate: _createAssessment,
-                  onScore: _scoreSkill,
-                  service: _service,
-                ),
-                _GapsTab(service: _service, priorityColor: _priorityColor),
-                _GoalsTab(service: _service),
-              ],
+          : Padding(
+              padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom),
+              child: TabBarView(
+                controller: _tabs,
+                children: [
+                  // Y1: keep tab form state alive across switches.
+                  KeepAliveTab(
+                    child: _AssessTab(
+                      active: active,
+                      skill: _skill,
+                      score: _score,
+                      titleCtrl: _titleCtrl,
+                      onSkillChanged: (s) => setState(() => _skill = s),
+                      onScoreChanged: (s) => setState(() => _score = s),
+                      onCreate: _createAssessment,
+                      onScore: _scoreSkill,
+                      service: _service,
+                    ),
+                  ),
+                  KeepAliveTab(
+                      child: _GapsTab(
+                          service: _service, priorityColor: _priorityColor)),
+                  KeepAliveTab(child: _GoalsTab(service: _service)),
+                ],
+              ),
             ),
     );
   }
@@ -183,12 +195,23 @@ class _AssessTab extends StatelessWidget {
                     style: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: titleCtrl,
-                  decoration: InputDecoration(
-                    labelText: 'Assessment title (optional)',
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                // Y12: clear (X) button on the title field.
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: titleCtrl,
+                  builder: (_, value, child) => TextField(
+                    controller: titleCtrl,
+                    decoration: InputDecoration(
+                      labelText: 'Assessment title (optional)',
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                      suffixIcon: value.text.isEmpty
+                          ? null
+                          : IconButton(
+                              icon: const Icon(Icons.clear_rounded, size: 18),
+                              tooltip: 'Clear title',
+                              onPressed: titleCtrl.clear,
+                            ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -253,13 +276,17 @@ class _AssessTab extends StatelessWidget {
                             color: cs.onSurface.withAlpha(153))),
                   ],
                 ),
-                Slider(
-                  value: score,
-                  min: 0,
-                  max: 10,
-                  divisions: 20,
-                  label: score.toStringAsFixed(1),
-                  onChanged: onScoreChanged,
+                // Y9: accessible score control with Semantics label.
+                Semantics(
+                  label: 'Skill score ${score.toStringAsFixed(1)} out of 10',
+                  child: Slider(
+                    value: score,
+                    min: 0,
+                    max: 10,
+                    divisions: 20,
+                    label: score.toStringAsFixed(1),
+                    onChanged: onScoreChanged,
+                  ),
                 ),
                 SizedBox(
                   width: double.infinity,

@@ -10,6 +10,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Auto Learning v2 — AI adapts behavior based on your feedback patterns
 /// with animated sliders, stats overview, and Zero Two context.
@@ -31,7 +32,8 @@ class _AutoLearningPageState extends State<AutoLearningPage> with TickerProvider
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('auto_learning'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('auto_learning'));
     _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..forward();
     _load();
   }
@@ -48,7 +50,7 @@ class _AutoLearningPageState extends State<AutoLearningPage> with TickerProvider
       final f = prefs.getString('auto_learning_feedback');
       if (f != null) setState(() => _feedbackLog = (jsonDecode(f) as List).cast<Map<String, dynamic>>());
       _totalInteractions = prefs.getInt('auto_learning_total') ?? 0;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AutoLearning] _load failed: $e');
     }
   }
@@ -61,7 +63,7 @@ class _AutoLearningPageState extends State<AutoLearningPage> with TickerProvider
   }
 
   void _simulateFeedback(String type, bool positive) {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() {
       final current = _preferences[type] ?? 50;
       _preferences[type] = (current + (positive ? 5 : -5)).clamp(0, 100);

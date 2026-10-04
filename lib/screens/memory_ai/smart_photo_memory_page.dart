@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class SmartPhotoMemoryPage extends StatefulWidget {
   const SmartPhotoMemoryPage({super.key});
@@ -46,7 +47,7 @@ class _SmartPhotoMemoryPageState extends State<SmartPhotoMemoryPage>
   Future<void> _addMemory() async {
     final seed = _seedCtrl.text.trim();
     if (_pathCtrl.text.trim().isEmpty || seed.isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final caption = await _service.generateCaption(
         imagePath: _pathCtrl.text.trim(), aiResponse: seed);
     await _service.addMemory(
@@ -76,7 +77,7 @@ class _SmartPhotoMemoryPageState extends State<SmartPhotoMemoryPage>
             ),
           ),
         ),
-        title: Text('Smart Photo Memory',
+        title: Text(/* TODO(i18n) */ 'Smart Photo Memory',
             style: GoogleFonts.outfit(
                 fontWeight: FontWeight.bold, color: cs.onPrimary)),
         iconTheme: IconThemeData(color: cs.onPrimary),
@@ -167,10 +168,10 @@ class _GalleryTab extends StatelessWidget {
                       const Icon(Icons.photo_library_outlined,
                           size: 64, color: Colors.grey),
                       const SizedBox(height: 12),
-                      Text('No memories yet',
+                      Text(/* TODO(i18n) */ 'No memories yet',
                           style: GoogleFonts.outfit(
                               fontSize: 18, color: Colors.grey)),
-                      Text('Add your first photo memory',
+                      Text(/* TODO(i18n) */ 'Add your first photo memory',
                           style: GoogleFonts.outfit(color: Colors.grey)),
                     ],
                   ),
@@ -241,7 +242,7 @@ class _GalleryTab extends StatelessWidget {
                                         : null,
                                   ),
                                   onPressed: () async {
-                                    HapticFeedback.selectionClick();
+                                    HapticGate.run(HapticFeedback.selectionClick);
                                     await service
                                         .toggleFavorite(memory.id);
                                     onRefresh();
@@ -251,7 +252,7 @@ class _GalleryTab extends StatelessWidget {
                                   icon: const Icon(
                                       Icons.delete_outline_rounded),
                                   onPressed: () async {
-                                    HapticFeedback.mediumImpact();
+                                    HapticGate.run(HapticFeedback.mediumImpact);
                                     await service
                                         .deleteMemory(memory.id);
                                     onRefresh();
@@ -324,12 +325,12 @@ class _AddMemoryTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Add Photo Memory',
+                Text(/* TODO(i18n) */ 'Add Photo Memory',
                     style: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(height: 4),
                 Text(
-                    'Describe the photo and its emotional context to generate an AI caption',
+                    /* TODO(i18n) */ 'Describe the photo and its emotional context to generate an AI caption',
                     style: GoogleFonts.outfit(
                         color: Colors.grey, fontSize: 12)),
                 const SizedBox(height: 16),
@@ -371,7 +372,7 @@ class _AddMemoryTab extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onAdd,
                     icon: const Icon(Icons.add_photo_alternate_rounded),
-                    label: Text('Add Memory',
+                    label: Text(/* TODO(i18n) */ 'Add Memory',
                         style: GoogleFonts.outfit(
                             fontWeight: FontWeight.w600)),
                   ),
@@ -426,7 +427,7 @@ class _InsightsTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         if (total > 0) ...[
-          Text('Mood Breakdown',
+          Text(/* TODO(i18n) */ 'Mood Breakdown',
               style: GoogleFonts.outfit(
                   fontWeight: FontWeight.bold, fontSize: 16)),
           const SizedBox(height: 8),
@@ -456,7 +457,7 @@ class _InsightsTab extends StatelessWidget {
                               Text(entry.key.label,
                                   style: GoogleFonts.outfit(
                                       fontWeight: FontWeight.w600)),
-                              Text('${entry.value}',
+                              Text(/* TODO(i18n) */ '${entry.value}',
                                   style: GoogleFonts.outfit(
                                       color: cs.onSurface.withAlpha(153))),
                             ],

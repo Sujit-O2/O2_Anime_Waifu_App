@@ -18,7 +18,7 @@ class BatchOperationsHelper {
   Future<void> set(
     String collection,
     String documentId,
-    Map<String, dynamic> data, {
+    Map<String, Object?> data, {
     bool merge = false,
   }) async {
     if (_operationCount >= maxBatchSize) {
@@ -37,7 +37,7 @@ class BatchOperationsHelper {
   Future<void> update(
     String collection,
     String documentId,
-    Map<String, dynamic> data,
+    Map<String, Object?> data,
   ) async {
     if (_operationCount >= maxBatchSize) {
       await _flushBatch();
@@ -136,7 +136,7 @@ class BatchOperationsHelper {
     try {
       await batchToCommit.commit();
       AppLogger.debug('BatchOps', 'Flushed $count operations');
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.error('BatchOps', 'Error flushing batch ($count operations)', e);
       rethrow;
     }
@@ -151,7 +151,7 @@ class BatchOperationsHelper {
       }
 
       AppLogger.debug('BatchOps', 'All batch operations committed successfully');
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.error('BatchOps', 'Error committing batches', e);
       rethrow;
     }
@@ -174,7 +174,7 @@ class BatchOperationsHelper {
   /// Batch update multiple documents
   static Future<Result<void>> batchUpdateDocuments(
     String collection,
-    Map<String, Map<String, dynamic>> updates,
+    Map<String, Map<String, Object?>> updates,
   ) async {
     try {
       final firestore = FirebaseFirestore.instance;
@@ -242,7 +242,7 @@ class BatchOperationsHelper {
   /// Batch create multiple documents
   static Future<Result<void>> batchCreateDocuments(
     String collection,
-    Map<String, Map<String, dynamic>> documents,
+    Map<String, Map<String, Object?>> documents,
   ) async {
     try {
       final firestore = FirebaseFirestore.instance;
@@ -329,7 +329,7 @@ class BatchOperation {
   final OperationType type;
   final String collection;
   final String documentId;
-  final Map<String, dynamic>? data;
+  final Map<String, Object?>? data;
 
   BatchOperation({
     required this.type,

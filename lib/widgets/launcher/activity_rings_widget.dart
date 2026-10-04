@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -46,7 +47,8 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addObserver(this);
     _controller = AnimationController(
       duration: const Duration(milliseconds: 1200),
       vsync: this,
@@ -56,7 +58,8 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
     super.dispose();
   }
@@ -80,7 +83,8 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
         return;
       }
 
-      final raw = await AndroidBridge.instance.getStepCount();
+      final raw = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getStepCount();
       if (raw < 0) {
         if (mounted) {
           setState(() {
@@ -115,7 +119,7 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
         });
         _controller.forward(from: 0);
       }
-    } catch (_) {
+    } catch (_, st) {
       // Sensor / permission / channel failure → show the unavailable state
       // instead of throwing up through build.
       if (mounted) {

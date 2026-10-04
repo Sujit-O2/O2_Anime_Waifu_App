@@ -64,7 +64,7 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
   }
 
   void _loadXp() {
-    _totalXp = AffectionService.instance.points;
+    _totalXp =AffectionService.instance.points;
     setState(() {});
   }
 

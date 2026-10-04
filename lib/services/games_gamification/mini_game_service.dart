@@ -30,7 +30,7 @@ class MiniGameService {
       _triviaTotal = prefs.getInt('game_trivia_total') ?? 0;
       _tttWins = prefs.getInt('game_ttt_wins') ?? 0;
       _tttLosses = prefs.getInt('game_ttt_losses') ?? 0;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('MiniGameService', 'Failed to init stats: $e');
     }
   }
@@ -45,7 +45,7 @@ class MiniGameService {
       await prefs.setInt('game_trivia_total', _triviaTotal);
       await prefs.setInt('game_ttt_wins', _tttWins);
       await prefs.setInt('game_ttt_losses', _tttLosses);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('MiniGameService', 'Failed to save stats: $e');
     }
   }
@@ -72,13 +72,13 @@ class MiniGameService {
 
     // 🎮 SOUND: Game result
     if (result.contains('You win')) {
-      await GameSoundsService.instance.playMiniGameWin();
+      awaitGameSoundsService.instance.playMiniGameWin();
       _rpsWins++;
     } else if (result.contains('I win')) {
-      await GameSoundsService.instance.playMiniGameLose();
+      awaitGameSoundsService.instance.playMiniGameLose();
       _rpsLosses++;
     } else {
-      await GameSoundsService.instance.playMiniGameRound();
+      awaitGameSoundsService.instance.playMiniGameRound();
     }
 
     // 💾 Save stats

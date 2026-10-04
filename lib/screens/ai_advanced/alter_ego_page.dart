@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class AlterEgoPage extends StatefulWidget {
   const AlterEgoPage({super.key});
@@ -25,7 +26,7 @@ class _AlterEgoPageState extends State<AlterEgoPage> {
   }
 
   Future<void> _switch(AlterEgoMode mode) async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _service.setMode(mode);
     if (mounted) {
       setState(() => _current = mode);
@@ -71,6 +72,7 @@ class _AlterEgoPageState extends State<AlterEgoPage> {
                 ),
                 const SizedBox(width: 16),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  // TODO(i18n): extract string
                   Text('Active persona', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   Text(_current.label, style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
@@ -108,7 +110,9 @@ class _AlterEgoPageState extends State<AlterEgoPage> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  // TODO(i18n): extract string
                   Text('Auto Mode', style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w700)),
+                  // TODO(i18n): extract string
                   Text('Persona switches automatically based on mood', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
                 ])),
                 Switch(value: _autoMode, onChanged: _toggleAuto),
@@ -120,7 +124,8 @@ class _AlterEgoPageState extends State<AlterEgoPage> {
           // ── Persona list ──────────────────────────────────────────────────
           AnimatedEntry(
             index: 3,
-            child: Text('CHOOSE PERSONA', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+            child: // TODO(i18n): extract string
+ Text('CHOOSE PERSONA', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
           ),
           const SizedBox(height: 10),
           ...AlterEgoMode.values.toList().asMap().entries.map((entry) {
@@ -163,7 +168,8 @@ class _AlterEgoPageState extends State<AlterEgoPage> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(20)),
-                        child: Text('Active', style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w700, fontSize: 11)),
+                        child: // TODO(i18n): extract string
+ Text('Active', style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w700, fontSize: 11)),
                       )
                     else
                       Icon(Icons.chevron_right_rounded, color: tokens.textSoft, size: 20),

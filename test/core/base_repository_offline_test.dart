@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:anime_waifu/core/base_repository.dart';
+import 'package:anime_waifu/core/offline/offline_cache_store.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockFirestore extends Mock implements FirebaseFirestore {}
 
@@ -31,11 +31,13 @@ class _FakeItem {
 
 /// In-memory fake: overrides Firestore mapping, never touches the network
 /// when offline. Firestore is injected as a mock so the constructor never
-/// hits `FirebaseFirestore.instance`.
+/// hits `FirebaseFirestore.instance`. Persistence goes through an injected
+/// [InMemoryOfflineCacheStore] (AL7/AL26 seam) instead of sqflite/SharedPrefs.
 class _FakeOfflineRepository extends OfflineCapableRepository<_FakeItem> {
   _FakeOfflineRepository({
     required super.collectionName,
     FirebaseFirestore? firestore,
+    super.store,
   }) : super(firestore: firestore ?? _MockFirestore());
 
   @override
@@ -60,11 +62,9 @@ class _FakeOfflineRepository extends OfflineCapableRepository<_FakeItem> {
   }
 }
 
-String _cacheKey(String collection) => 'offline_cache_$collection';
-
 /// Polls until [repo] reports [expectedSize], or times out (assertion fails
 /// via the caller's expect). Needed because the constructor restores via
-/// `unawaited(_restoreOfflineCache())`.
+/// `safeUnawaited(_restoreOfflineCache)`.
 Future<void> _waitForCacheSize(
   _FakeOfflineRepository repo,
   int expectedSize,
@@ -88,13 +88,18 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('OfflineCapableRepository offline-cache persistence', () {
+    late Map<String, Map<String, String>> backing;
+    late InMemoryOfflineCacheStore store;
+
     setUp(() {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
+      backing = <String, Map<String, String>>{};
+      store = InMemoryOfflineCacheStore(backing);
     });
 
-    test('offline create persists cache to SharedPreferences', () async {
+    test('offline create persists cache to the store', () async {
       const collection = 'offline_persist';
-      final repo = _FakeOfflineRepository(collectionName: collection);
+      final repo = _FakeOfflineRepository(
+          collectionName: collection, store: store);
       await _settleRestore();
       repo.setOnlineStatus(false);
 
@@ -107,15 +112,14 @@ void main() {
       expect(tempId, startsWith('offline_'));
       expect(repo.getOfflineCacheSize(), 1);
 
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_cacheKey(collection));
-      expect(raw, isNotNull);
+      final persisted = backing['offline_cache_$collection'];
+      expect(persisted, isNotNull);
 
-      final decoded = jsonDecode(raw!) as Map<String, dynamic>;
-      expect(decoded, hasLength(1));
-      expect(decoded, contains(tempId));
+      expect(persisted, hasLength(1));
+      expect(persisted, contains(tempId));
 
-      final inner = jsonDecode(decoded[tempId] as String) as Map<String, dynamic>;
+      final inner =
+          jsonDecode(persisted![tempId!] as String) as Map<String, dynamic>;
       expect(inner['name'], 'zero-two');
       expect(inner['count'], 42);
     });
@@ -123,7 +127,8 @@ void main() {
     test('new instance restores persisted cache (survives restart)',
         () async {
       const collection = 'offline_restore';
-      final repo = _FakeOfflineRepository(collectionName: collection);
+      final repo = _FakeOfflineRepository(
+          collectionName: collection, store: store);
       await _settleRestore();
       repo.setOnlineStatus(false);
 
@@ -132,10 +137,10 @@ void main() {
       final tempId = created.data!;
       expect(repo.getOfflineCacheSize(), 1);
 
-      // Simulate app restart: a fresh repository with the same collection
+      // Simulate app restart: a fresh repository over the same store
       // must pick up the persisted entry without touching Firestore.
-      final restarted =
-          _FakeOfflineRepository(collectionName: collection);
+      final restarted = _FakeOfflineRepository(
+          collectionName: collection, store: store);
       await _waitForCacheSize(restarted, 1);
 
       expect(restarted.getOfflineCacheSize(), 1);
@@ -146,7 +151,8 @@ void main() {
 
     test('multiple offline creates round-trip values exactly', () async {
       const collection = 'offline_round_trip';
-      final repo = _FakeOfflineRepository(collectionName: collection);
+      final repo = _FakeOfflineRepository(
+          collectionName: collection, store: store);
       await _settleRestore();
       repo.setOnlineStatus(false);
 
@@ -156,8 +162,8 @@ void main() {
       final idB = (await repo.create(second)).data!;
       expect(repo.getOfflineCacheSize(), 2);
 
-      final restarted =
-          _FakeOfflineRepository(collectionName: collection);
+      final restarted = _FakeOfflineRepository(
+          collectionName: collection, store: store);
       await _waitForCacheSize(restarted, 2);
 
       expect(restarted.getOfflineCacheSize(), 2);
@@ -169,16 +175,14 @@ void main() {
       const collection = 'offline_malformed';
       const goodKey = 'offline_good';
       const good = <String, dynamic>{'name': 'celty', 'count': 3};
-      final seeded = <String, String>{
+      backing['offline_cache_$collection'] = <String, String>{
         goodKey: jsonEncode(good),
         'offline_bad_json': 'not-json{{{',
         'offline_bad_model': jsonEncode(<String, dynamic>{'unexpected': 123}),
       };
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        _cacheKey(collection): jsonEncode(seeded),
-      });
 
-      final repo = _FakeOfflineRepository(collectionName: collection);
+      final repo = _FakeOfflineRepository(
+          collectionName: collection, store: store);
       await _waitForCacheSize(repo, 1);
 
       expect(repo.getOfflineCacheSize(), 1);
@@ -190,34 +194,32 @@ void main() {
       );
     });
 
-    test('restore with missing prefs leaves cache empty', () async {
+    test('restore with missing store data leaves cache empty', () async {
       const collection = 'offline_missing';
-      final repo = _FakeOfflineRepository(collectionName: collection);
+      final repo = _FakeOfflineRepository(
+          collectionName: collection, store: store);
       await _settleRestore();
 
       expect(repo.getOfflineCacheSize(), 0);
     });
 
-    test('restore ignores top-level corrupt JSON without throwing',
-        () async {
+    test('restore ignores store failure without throwing', () async {
       const collection = 'offline_corrupt';
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        _cacheKey(collection): 'not-json-at-all{{{',
-      });
+      store.failNext = true;
 
-      final repo = _FakeOfflineRepository(collectionName: collection);
+      final repo = _FakeOfflineRepository(
+          collectionName: collection, store: store);
       await _settleRestore();
 
       expect(repo.getOfflineCacheSize(), 0);
     });
 
-    test('restore ignores empty string payload', () async {
+    test('restore ignores empty payload', () async {
       const collection = 'offline_empty_string';
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        _cacheKey(collection): '',
-      });
+      backing['offline_cache_$collection'] = <String, String>{};
 
-      final repo = _FakeOfflineRepository(collectionName: collection);
+      final repo = _FakeOfflineRepository(
+          collectionName: collection, store: store);
       await _settleRestore();
 
       expect(repo.getOfflineCacheSize(), 0);
@@ -227,13 +229,15 @@ void main() {
       const collectionA = 'offline_ns_a';
       const collectionB = 'offline_ns_b';
 
-      final repoA = _FakeOfflineRepository(collectionName: collectionA);
+      final repoA = _FakeOfflineRepository(
+          collectionName: collectionA, store: store);
       await _settleRestore();
       repoA.setOnlineStatus(false);
       await repoA.create(const _FakeItem(name: 'a', count: 1));
       expect(repoA.getOfflineCacheSize(), 1);
 
-      final repoB = _FakeOfflineRepository(collectionName: collectionB);
+      final repoB = _FakeOfflineRepository(
+          collectionName: collectionB, store: store);
       await _settleRestore();
       expect(repoB.getOfflineCacheSize(), 0);
     });

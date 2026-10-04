@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class NotificationsSettingsPage extends StatefulWidget {
   const NotificationsSettingsPage({super.key});
@@ -118,7 +119,8 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
   }
 
   Future<void> _load() async {
-    final User? user = FirebaseAuth.instance.currentUser;
+    final User? user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
     if (user == null) {
       if (mounted) {
         setState(() => _loading = false);
@@ -128,7 +130,8 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
 
     try {
       final DocumentSnapshot<Map<String, dynamic>> snap =
-          await FirebaseFirestore.instance
+          await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
               .collection('notification_settings')
               .doc(user.uid)
               .get();
@@ -141,7 +144,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
           }
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[NotifSettings] _load failed: $e');
     }
 
@@ -151,28 +154,30 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
   }
 
   Future<void> _save() async {
-    final User? user = FirebaseAuth.instance.currentUser;
+    final User? user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
     if (user == null) {
       showSuccessSnackbar(context, 'Sign in to sync notification settings.');
       return;
     }
 
     setState(() => _saving = true);
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
 
     try {
       final Map<String, dynamic> prefs = <String, dynamic>{
         for (final _NotifItem item in _items) item.title: item.enabled,
         'updatedAt': FieldValue.serverTimestamp(),
       };
-      await FirebaseFirestore.instance
+      await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
           .collection('notification_settings')
           .doc(user.uid)
           .set(prefs, SetOptions(merge: true));
       if (mounted) {
         showSuccessSnackbar(context, 'Notification settings saved.');
       }
-    } catch (error) {
+    } catch (error, st) {
       if (mounted) {
         showSuccessSnackbar(context, 'Save failed: $error');
       }
@@ -244,7 +249,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'NOTIFICATIONS',
+                            'NOTIFICATIONS' /* TODO(i18n): extract string */,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.outfit(
@@ -255,7 +260,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                             ),
                           ),
                           Text(
-                            'Control your message stream',
+                            'Control your message stream' /* TODO(i18n): extract string */,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.outfit(
@@ -285,7 +290,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text('Save', style: TextStyle(fontSize: 12)),
+                          : const Text('Save' /* TODO(i18n): extract string */, style: TextStyle(fontSize: 12)),
                     ),
                   ],
                 ),
@@ -303,7 +308,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Notification mission control',
+                              'Notification mission control' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
@@ -312,7 +317,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              '$_enabledCount of ${_items.length} channels enabled',
+                              '$_enabledCount of ${_items.length} channels enabled' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontSize: 20,
@@ -321,7 +326,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Choose which signals matter so the app feels thoughtful instead of noisy.',
+                              'Choose which signals matter so the app feels thoughtful instead of noisy.' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.60),
                                 fontSize: 12,
@@ -345,7 +350,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              '$_enabledCount',
+                              '$_enabledCount' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontSize: 18,
@@ -353,7 +358,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                               ),
                             ),
                             Text(
-                              'Live',
+                              'Live' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 11,
@@ -416,7 +421,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
               ),
               const SizedBox(height: 12),
               Text(
-                'NOTIFICATION CHANNELS',
+                'NOTIFICATION CHANNELS' /* TODO(i18n): extract string */,
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.38),
                   fontSize: 11,
@@ -430,7 +435,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
               GlassCard(
                 margin: EdgeInsets.zero,
                 child: Text(
-                  'Notifications sync through Firebase, but your phone still needs system permission enabled for the full experience.',
+                  'Notifications sync through Firebase, but your phone still needs system permission enabled for the full experience.' /* TODO(i18n): extract string */,
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 12,
@@ -488,7 +493,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
         activeColor: item.color,
         inactiveTrackColor: Colors.white12,
         onChanged: (bool value) {
-          HapticFeedback.selectionClick();
+          HapticGate.run(HapticFeedback.selectionClick);
           if (!mounted) return;
           setState(() => item.enabled = value);
         },

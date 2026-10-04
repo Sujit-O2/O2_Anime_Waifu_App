@@ -94,5 +94,77 @@
   "waifuSubtitleEvening": "घर में स्वागत है, डार्लिंग ♡",
   "waifuSubtitleNight": "अभी भी जाग रहे हो, डार्लिंग?",
   "offlineModeBanner": "इंटरनेट कनेक्शन नहीं — ऑफ़लाइन मोड में",
-  "backOnline": "फिर ऑनलाइन ✨"
+  "backOnline": "फिर ऑनलाइन ✨",
+  "aiFeedbackThinking": "सोच रही हूँ…",
+  "aiFeedbackListening": "सुन रही हूँ…",
+  "aiFeedbackGenerating": "बना रही हूँ…",
+  "aiFeedbackNoResults": "कोई परिणाम नहीं — कुछ और खोजें",
+  "aiFeedbackSearchHint": "\"पिछले रविवार रेस्टोरेंट\" आज़माएँ",
+  "aiFeedbackShared": "शेयर किया गया",
+  "aiFeedbackDraftRestored": "ड्राफ़्ट बहाल किया गया",
+  "aiFeedbackLoadFailed": "कुछ गड़बड़ हुई — पुनः प्रयास करें",
+  "gamesTitle": "गेम ज़ोन",
+  "gamesArcadeMood": "आर्केड मूड",
+  "gamesHubTitle": "गेम हब",
+  "gamesHubDesc": "आर्केड वाइब के साथ रिफ्लेक्स, पज़ल और क्विज़ मोड खेलें।",
+  "gamesCategories": "गेम श्रेणियाँ",
+  "gamesSearchHint": "गेम खोजें...",
+  "gamesSortLabel": "क्रमबद्ध करें",
+  "gamesSortLevel": "उच्चतम स्तर",
+  "gamesSortPlayed": "सबसे ज्यादा खेला",
+  "gamesSortName": "नाम",
+  "gamesQuickPlay": "त्वरित खेल",
+  "gamesNew": "नया",
+  "gamesUpdated": "अपडेटेड",
+  "gamesOffline": "ऑफ़लाइन",
+  "gamesLoadFailed": "आँकड़े लोड नहीं हुए",
+  "gamesCatAll": "सभी",
+  "gamesCatPuzzle": "पहेली",
+  "gamesCatAction": "एक्शन",
+  "gamesCatQuiz": "क्विज़",
+  "gamesCatArcade": "आर्केड",
+  "adminHubTitle": "एडमिन हब",
+  "adminHubSubtitle": "सिस्टम नियंत्रण, निगरानी और एकीकरण",
+  "adminHeaderBlurb": "संचालन, एकीकरण और सिस्टम दृश्यता के लिए केंद्रित उपकरण।",
+  "adminToolsCount": "{count} उपकरण",
+  "@adminToolsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSearchHint": "एडमिन उपकरण खोजें...",
+  "adminEmptyTitle": "कोई उपकरण नहीं मिला",
+  "adminEmptySubtitle": "अलग खोज आज़माएँ या कोई अन्य श्रेणी चुनें।",
+  "adminClearSearch": "खोज हटाएँ",
+  "adminEmptyCategoryTitle": "अभी कुछ नहीं है",
+  "adminEmptyCategorySubtitle": "इस श्रेणी में कोई उपकरण कॉन्फ़िगर नहीं है।",
+  "adminConfirmTitle": "\"{label}\" चलाएँ?",
+  "@adminConfirmTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "adminConfirmBody": "यह एक संवेदनशील एडमिन क्रिया है। क्या आप जारी रखना चाहते हैं?",
+  "adminSystemOk": "सिस्टम बेहतरीन चल रहा है",
+  "adminBackupInfo": "अंतिम बैकअप: आज सुबह 10:30 बजे",
+  "adminCategoryUserManagement": "👤 उपयोगकर्ता प्रबंधन",
+  "adminCategoryUsersShort": "उपयोगकर्ता",
+  "adminCategoryIntegrations": "🎮 एकीकरण",
+  "adminCategoryIntegrationsShort": "एकीकरण",
+  "adminCategorySystem": "📊 सिस्टम",
+  "adminCategorySystemShort": "सिस्टम",
+  "adminToolDashboardTitle": "एडमिन डैशबोर्ड",
+  "adminToolDashboardSubtitle": "मॉडरेशन, विश्लेषण, फीचर फ्लैग",
+  "adminToolDiscordTitle": "डिस्कॉर्ड वेबहुक",
+  "adminToolDiscordSubtitle": "इवेंट स्ट्रीमिंग और अचीवमेंट साझाकरण",
+  "adminToolSystemHealthTitle": "सिस्टम स्वास्थ्य",
+  "adminToolSystemHealthSubtitle": "ऐप प्रदर्शन और स्वास्थ्य की निगरानी",
+  "adminToolBackupTitle": "बैकअप और रिस्टोर",
+  "adminToolBackupSubtitle": "क्लाउड सेटिंग्स सिंक और बैकअप",
+  "adminToolSystemLogsTitle": "लाइव सिस्टम लॉग",
+  "adminToolSystemLogsSubtitle": "रीयल-टाइम लॉग और डायग्नोस्टिक स्ट्रीम"
 }

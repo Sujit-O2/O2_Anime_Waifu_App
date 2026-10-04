@@ -1,5 +1,10 @@
+# Build configuration for the O2 Anime Waifu App.
+
+# Generate json_serializable code (A23) for annotated models.
 targets:
   $default:
-    native_assets:
-      # Disable objective_c for Android builds - it's iOS/macOS only
-      objective_c: false
+    builders:
+      json_serializable:
+        options:
+          explicit_to_json: true
+          include_if_null: false

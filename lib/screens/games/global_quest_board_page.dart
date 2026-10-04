@@ -58,7 +58,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
         }).toList();
         _loading = false;
       });
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'GlobalQuest load error: $e');
       if (mounted) setState(() => _loading = false);
       if (mounted) {
@@ -166,7 +166,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
         });
       }
       AffectionService.instance.addPoints((quest['xp'] as int?) ?? 30);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'GlobalQuest complete error: $e');
     }
 

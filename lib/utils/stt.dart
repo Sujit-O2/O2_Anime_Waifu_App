@@ -315,7 +315,7 @@ class SpeechService {
             saved.clamp(_minSensitivityDb, _maxSensitivityDb).toDouble();
         _sensitivityIsManual = prefs.getBool(_kAutoCalibrationPrefsKey) == false;
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('STT', 'Sensitivity prefs unavailable, using defaults: $e');
     }
     if (!_sensitivityIsManual) _activeThresholdDb = _voiceThresholdDb;
@@ -323,16 +323,18 @@ class SpeechService {
 
   void _persistDouble(String key, double value) {
     try {
-      PrefsCache.instance.setDouble(key, value);
-    } catch (e) {
+      // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setDouble(key, value);
+    } catch (e, st) {
       AppLogger.debug('STT', 'Could not persist $key: $e');
     }
   }
 
   void _persistBool(String key, bool value) {
     try {
-      PrefsCache.instance.setBool(key, value);
-    } catch (e) {
+      // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setBool(key, value);
+    } catch (e, st) {
       AppLogger.debug('STT', 'Could not persist $key: $e');
     }
   }
@@ -429,11 +431,11 @@ class SpeechService {
           if (now.difference(modified) < safetyWindow) continue;
           await entity.delete();
           deleted++;
-        } catch (e) {
+        } catch (e, st) {
           AppLogger.debug('STT', 'Could not delete temp file $name: $e');
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn('STT', 'Temp audio cleanup failed: $e');
     }
     if (deleted > 0) {
@@ -544,7 +546,7 @@ class SpeechService {
       final results = await Connectivity().checkConnectivity().timeout(timeout);
       if (results.isEmpty) return false;
       return !results.contains(ConnectivityResult.none);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('STT', 'connectivity_plus check failed (assuming online): $e');
       return true;
     }
@@ -639,7 +641,7 @@ class SpeechService {
           throw Exception('Recorder start timed out');
         });
         _activeBitRate = _aacBitRate;
-      } catch (e) {
+      } catch (e, st) {
         AppLogger.warn('STT', 'AAC encoder failed, trying WAV: $e');
         activePath = wavPath;
         await _recorder.start(
@@ -765,7 +767,7 @@ class SpeechService {
       final path = await _recorder.stop().timeout(const Duration(seconds: 5),
           onTimeout: () => null);
       return _finishStop(path);
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.error('STT', 'Record stop error', e);
       if (onError != null) onError!('record_stop_failed: $e');
       return _finishStop(null);
@@ -817,7 +819,7 @@ class SpeechService {
     try {
       final f = File(clip.path);
       if (await f.exists()) fileLength = await f.length();
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.error('STT', 'file size check failed', e);
     }
 
@@ -878,7 +880,7 @@ class SpeechService {
         await _recorder.stop().timeout(const Duration(seconds: 3),
             onTimeout: () => null);
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.error('STT', 'cancelGroq recorder stop failed', e);
     }
 
@@ -950,7 +952,7 @@ class SpeechService {
     try {
       abort.complete();
       AppLogger.debug('STT', 'Aborted in-flight STT upload ($reason)');
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.warn('STT', 'Failed to abort in-flight STT upload: $e');
     }
   }
@@ -1048,7 +1050,7 @@ class SpeechService {
         _recordKeyError(error);
         AppLogger.warn('STT', 'Key ${attempt + 1}/${keys.length} timed out after ${timeout.inSeconds}s, trying next...');
         continue;
-      } catch (e) {
+      } catch (e, st) {
         _abortActiveUpload('exception_key_${attempt + 1}');
         final error = 'exception_key_${attempt + 1}';
         keyFailures.add(error);
@@ -1079,7 +1081,7 @@ class SpeechService {
     try {
       final f = File(path);
       if (await f.exists()) await f.delete();
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.error('STT', '_deleteFile failed', e);
     }
   }
@@ -1101,7 +1103,7 @@ class SpeechService {
         await _recorder.stop().timeout(const Duration(seconds: 3),
             onTimeout: () => null);
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.error('STT', 'dispose recorder stop failed', e);
     }
     _abortActiveUpload('dispose');

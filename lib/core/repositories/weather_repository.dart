@@ -3,6 +3,8 @@ import 'package:anime_waifu/core/repositories/user_settings_repository.dart';
 import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/security/network_security.dart';
+import 'package:anime_waifu/services/security/secure_log.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 class WeatherData {
@@ -28,12 +30,20 @@ class WeatherRepository implements IWeatherRepository {
         _apiKeyOverride ??
         dotenv.env['OPENWEATHER_API_KEY']?.replaceAll('"', '').trim() ??
         '';
-    if (apiKey.isEmpty) return null;
+    // AO10: presence-only logging — never print the key itself.
+    if (apiKey.isEmpty) {
+      AppLogger.info('Weather', 'OPENWEATHER_API_KEY ${SecureLog.presence(apiKey)}, skipping');
+      return null;
+    }
 
     try {
-      final uri = Uri.parse(
+      // AO5: OpenWeatherMap only accepts `appid` as a query param (provider
+      // limitation) — mitigate with forced-https + pinned client + no key
+      // logging. Where a provider supports it, prefer
+      // NetworkSecurity.bearerHeaders (header) or POST body instead of URL.
+      final uri = NetworkSecurity.requireHttps(Uri.parse(
         'https://api.openweathermap.org/data/2.5/weather?q=${sl<UserSettingsRepository>().defaultCity}&appid=$apiKey&units=metric&lang=en',
-      );
+      ));
       final res = await secureHttpClient
           .get(uri)
           .timeout(const Duration(seconds: 10));
@@ -54,7 +64,7 @@ class WeatherRepository implements IWeatherRepository {
 
         return WeatherData(temperature: temp, description: descCap);
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('WeatherRepository', 'Failed to fetch weather: $e');
     }
     return null;

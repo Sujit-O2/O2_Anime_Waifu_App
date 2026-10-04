@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class FriendsPage extends StatefulWidget {
@@ -22,8 +23,10 @@ class _FriendsPageState extends State<FriendsPage>
   List<Map<String, dynamic>> _friends = <Map<String, dynamic>>[];
   List<Map<String, dynamic>> _requests = <Map<String, dynamic>>[];
   bool _loading = true;
-  final String _myUid = FirebaseAuth.instance.currentUser?.uid ?? '';
-  final User? _user = FirebaseAuth.instance.currentUser;
+  final String _myUid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid ?? '';
+  final User? _user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
 
   @override
   void initState() {
@@ -46,7 +49,10 @@ class _FriendsPageState extends State<FriendsPage>
     }
     try {
       final aff = AffectionService.instance;
-      await FirebaseFirestore.instance.collection('users').doc(_myUid).set({
+      await // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance to DI
+// TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance.collection('users').doc(_myUid).set({
         'uid': _myUid,
         'name': user.displayName ?? user.email?.split('@').first ?? 'Darling',
         'photoUrl': user.photoURL ?? '',
@@ -55,8 +61,8 @@ class _FriendsPageState extends State<FriendsPage>
         'level': aff.levelName,
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Friends: $e');
+    } catch (e, st) {
+      AppLogger.error('FriendsPage._publishSelf', error: e, stackTrace: st);
     }
   }
 
@@ -66,7 +72,8 @@ class _FriendsPageState extends State<FriendsPage>
       return;
     }
     try {
-      final friendsSnap = await FirebaseFirestore.instance
+      final friendsSnap = await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
           .collection('friends')
           .doc(_myUid)
           .get();
@@ -78,7 +85,10 @@ class _FriendsPageState extends State<FriendsPage>
           final friendDocs = await Future.wait(
             friendIds.map(
               (id) =>
-                  FirebaseFirestore.instance.collection('users').doc(id).get(),
+                  // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance to DI
+// TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance.collection('users').doc(id).get(),
             ),
           );
           _friends = friendDocs
@@ -94,7 +104,10 @@ class _FriendsPageState extends State<FriendsPage>
           final reqDocs = await Future.wait(
             reqIds.map(
               (id) =>
-                  FirebaseFirestore.instance.collection('users').doc(id).get(),
+                  // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance to DI
+// TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance.collection('users').doc(id).get(),
             ),
           );
           _requests = reqDocs
@@ -104,8 +117,8 @@ class _FriendsPageState extends State<FriendsPage>
               .toList();
         }
       }
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Friends] _load failed: $e');
+    } catch (e, st) {
+      AppLogger.error('FriendsPage._load', error: e, stackTrace: st);
     }
     if (mounted) {
       setState(() => _loading = false);
@@ -118,9 +131,10 @@ class _FriendsPageState extends State<FriendsPage>
     if (email.trim().isEmpty) {
       return;
     }
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     try {
-      final snap = await FirebaseFirestore.instance
+      final snap = await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
           .collection('users')
           .where('email', isEqualTo: email.trim())
           .limit(1)
@@ -129,13 +143,13 @@ class _FriendsPageState extends State<FriendsPage>
         _snack('User not found.');
         return;
       }
-      if (snap.docs.isEmpty) return;
-        final targetUid = snap.docs.first.id;
+      final targetUid = snap.docs.first.id;
       if (targetUid == _myUid) {
         _snack('That is your own account.');
         return;
       }
-      await FirebaseFirestore.instance
+      await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
           .collection('friends')
           .doc(targetUid)
           .set({
@@ -143,22 +157,29 @@ class _FriendsPageState extends State<FriendsPage>
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
       if (mounted) {
-        showSuccessSnackbar(context, 'Friend request sent.');
+        showSuccessSnackbar(context, 'Friend request sent.'); // TODO(i18n): Friend request sent
       }
-    } catch (error) {
-      _snack('Error: $error');
+    } catch (e, st) {
+      AppLogger.error('FriendsPage._addFriendByEmail', error: e, stackTrace: st);
+      _snack('Error: $e');
     }
   }
 
   Future<void> _acceptRequest(String uid) async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     try {
-      await FirebaseFirestore.instance.collection('friends').doc(_myUid).set({
+      await // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance to DI
+// TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance.collection('friends').doc(_myUid).set({
         'friends': FieldValue.arrayUnion([uid]),
         'requests': FieldValue.arrayRemove([uid]),
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-      await FirebaseFirestore.instance.collection('friends').doc(uid).set({
+      await // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance to DI
+// TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance.collection('friends').doc(uid).set({
         'friends': FieldValue.arrayUnion([_myUid]),
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
@@ -174,10 +195,11 @@ class _FriendsPageState extends State<FriendsPage>
             _requests.removeWhere((request) => request['uid'] == uid);
           });
         }
-        showSuccessSnackbar(context, 'Friend added.');
+        showSuccessSnackbar(context, 'Friend added.'); // TODO(i18n): Friend added
       }
-    } catch (error) {
-      _snack('Error: $error');
+    } catch (e, st) {
+      AppLogger.error('FriendsPage._acceptRequest', error: e, stackTrace: st);
+      _snack('Error: $e');
     }
   }
 
@@ -189,7 +211,7 @@ class _FriendsPageState extends State<FriendsPage>
         backgroundColor: V2Theme.surfaceLight,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: Text(
-          'Add Friend',
+          'Add Friend', // TODO(i18n): Add Friend
           style: GoogleFonts.outfit(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -199,7 +221,7 @@ class _FriendsPageState extends State<FriendsPage>
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Enter their email address',
+              'Enter their email address', // TODO(i18n): Enter their email address
               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
             ),
             const SizedBox(height: 12),
@@ -232,7 +254,7 @@ class _FriendsPageState extends State<FriendsPage>
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
-              'Cancel',
+              'Cancel', // TODO(i18n): Cancel
               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)),
             ),
           ),
@@ -242,7 +264,7 @@ class _FriendsPageState extends State<FriendsPage>
               _addFriendByEmail(ctrl.text);
             },
             child: Text(
-              'Send Request',
+              'Send Request', // TODO(i18n): Send Request
               style: GoogleFonts.outfit(
                 color: V2Theme.primaryColor,
                 fontWeight: FontWeight.bold,
@@ -251,7 +273,9 @@ class _FriendsPageState extends State<FriendsPage>
           ),
         ],
       ),
-    );
+    ).then((_) {
+      ctrl.dispose();
+    });
   }
 
   void _shareMyCode() {

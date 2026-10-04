@@ -23,7 +23,7 @@ class ComickProvider implements MangaProvider {
       if (resp.statusCode != 200) return [];
       final List<dynamic> data = jsonDecode(resp.body);
       return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ComicK] searchManga failed: $e');
       return [];
     }
@@ -38,7 +38,7 @@ class ComickProvider implements MangaProvider {
       if (resp.statusCode != 200) return [];
       final List<dynamic> data = jsonDecode(resp.body);
       return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ComicK] getTrending failed: $e');
       return [];
     }
@@ -53,7 +53,7 @@ class ComickProvider implements MangaProvider {
       if (resp.statusCode != 200) return [];
       final List<dynamic> data = jsonDecode(resp.body);
       return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ComicK] getByTag failed: $e');
       return [];
     }
@@ -86,7 +86,7 @@ class ComickProvider implements MangaProvider {
           pageCount: c['group_reclass'] != null ? 0 : 0,
         );
       }).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ComicK] getChapters failed: $e');
       return [];
     }
@@ -108,7 +108,7 @@ class ComickProvider implements MangaProvider {
           .cast<String>()
           .toList();
       return ChapterPages(chapterId: chapterId, pageUrls: pageUrls);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[ComicK] getChapterPages failed: $e');
       return null;
     }

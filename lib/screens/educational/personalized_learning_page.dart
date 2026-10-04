@@ -1,4 +1,5 @@
 import 'package:anime_waifu/widgets/list_skeleton.dart';
+import 'package:anime_waifu/widgets/common/keep_alive_wrapper.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -65,7 +66,7 @@ class _PersonalizedLearningPageState extends State<PersonalizedLearningPage>
     _descCtrl.clear();
     setState(() {});
     if (!context.mounted) return;
-    // ignore: use_build_context_synchronously
+        if (!context.mounted) return;
     Navigator.pop(context);
   }
 
@@ -148,15 +149,23 @@ class _PersonalizedLearningPageState extends State<PersonalizedLearningPage>
             ),
           ),
         ],
+        // Y13: keyboard-aware bottom padding so tab content is never covered.
         body: _loading
             ? const ListSkeleton()
-            : TabBarView(
-                controller: _tabs,
-                children: [
-                  _PathsTab(service: _service, onGenRec: _generateRec),
-                  _RecsTab(service: _service),
-                  _SessionsTab(service: _service),
-                ],
+            : Padding(
+                padding: EdgeInsets.only(
+                    bottom: MediaQuery.of(context).viewInsets.bottom),
+                child: TabBarView(
+                  controller: _tabs,
+                  children: [
+                    // Y1: keep tab scroll/form state alive across switches.
+                    KeepAliveTab(
+                        child: _PathsTab(
+                            service: _service, onGenRec: _generateRec)),
+                    KeepAliveTab(child: _RecsTab(service: _service)),
+                    KeepAliveTab(child: _SessionsTab(service: _service)),
+                  ],
+                ),
               ),
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -566,6 +575,7 @@ class _CreatePathSheet extends StatefulWidget {
 class _CreatePathSheetState extends State<_CreatePathSheet> {
   late SkillCategory _cat;
   late DifficultyLevel _diff;
+  final _sheetFormKey = GlobalKey<FormState>(); // Y6
 
   @override
   void initState() {
@@ -584,7 +594,10 @@ class _CreatePathSheetState extends State<_CreatePathSheet> {
       ),
       padding: EdgeInsets.fromLTRB(
           20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20),
-      child: Column(
+      // Y6+Y13: validated form; viewInsets padding already keyboard-aware.
+      child: Form(
+        key: _sheetFormKey,
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -603,14 +616,27 @@ class _CreatePathSheetState extends State<_CreatePathSheet> {
               style: GoogleFonts.outfit(
                   fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 16),
-          TextField(
-            controller: widget.titleCtrl,
-            style: GoogleFonts.outfit(),
-            decoration: InputDecoration(
-              labelText: 'Title',
-              labelStyle: GoogleFonts.outfit(),
-              border: const OutlineInputBorder(),
-              prefixIcon: const Icon(Icons.title),
+          // Y12: clear (X) button on the title field.
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: widget.titleCtrl,
+            builder: (_, value, child) => TextFormField(
+              controller: widget.titleCtrl,
+              style: GoogleFonts.outfit(),
+              decoration: InputDecoration(
+                labelText: 'Title',
+                labelStyle: GoogleFonts.outfit(),
+                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.title),
+                suffixIcon: value.text.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.clear_rounded, size: 18),
+                        tooltip: 'Clear title',
+                        onPressed: widget.titleCtrl.clear,
+                      ),
+              ),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Required' : null,
             ),
           ),
           const SizedBox(height: 12),
@@ -628,6 +654,8 @@ class _CreatePathSheetState extends State<_CreatePathSheet> {
           DropdownButtonFormField<SkillCategory>(
             value: _cat,
             style: GoogleFonts.outfit(),
+            // Y3: validate selection before submission.
+            validator: (v) => v == null ? 'Select a category' : null,
             decoration: InputDecoration(
               labelText: 'Category',
               labelStyle: GoogleFonts.outfit(),
@@ -650,6 +678,8 @@ class _CreatePathSheetState extends State<_CreatePathSheet> {
           DropdownButtonFormField<DifficultyLevel>(
             value: _diff,
             style: GoogleFonts.outfit(),
+            // Y3: validate selection before submission.
+            validator: (v) => v == null ? 'Select a difficulty' : null,
             decoration: InputDecoration(
               labelText: 'Difficulty',
               labelStyle: GoogleFonts.outfit(),
@@ -672,12 +702,18 @@ class _CreatePathSheetState extends State<_CreatePathSheet> {
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              onPressed: widget.onSubmit,
+              // Y6: validate the sheet form before submitting.
+              onPressed: () {
+                if (_sheetFormKey.currentState!.validate()) {
+                  widget.onSubmit();
+                }
+              },
               icon: const Icon(Icons.add),
               label: Text('Create Path', style: GoogleFonts.outfit()),
             ),
           ),
         ],
+        ),
       ),
     );
   }

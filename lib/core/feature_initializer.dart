@@ -33,7 +33,7 @@ class FeatureInitializer {
     final apiKey = dotenv.env['OPENAI_API_KEY'];
     if (apiKey != null && apiKey.isNotEmpty) {
       // Use explicit singleton accessor
-      await ImageUnderstandingService.instance.init(apiKey);
+      await di.sl<ImageUnderstandingService>().init(apiKey);
     }
   }
 

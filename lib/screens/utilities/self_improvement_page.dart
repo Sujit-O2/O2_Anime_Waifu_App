@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class SelfImprovementPage extends StatefulWidget {
   const SelfImprovementPage({super.key});
@@ -230,7 +231,7 @@ class _SelfImprovementPageState extends State<SelfImprovementPage>
                     child: ElevatedButton(
                         onPressed: () {
                           if (titleController.text.isEmpty) return;
-                          HapticFeedback.mediumImpact();
+                          HapticGate.run(HapticFeedback.mediumImpact);
                           final item = ImprovementItem(
                               id: DateTime.now()
                                   .millisecondsSinceEpoch
@@ -263,7 +264,7 @@ class _SelfImprovementPageState extends State<SelfImprovementPage>
   }
 
   void _toggleComplete(ImprovementItem item) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() {
       final index = _items.indexOf(item);
       if (item.isCompleted) {
@@ -380,7 +381,7 @@ class _SelfImprovementPageState extends State<SelfImprovementPage>
     final isSelected = _selectedTab == index;
     return GestureDetector(
       onTap: () {
-        HapticFeedback.lightImpact();
+        HapticGate.run(HapticFeedback.lightImpact);
         setState(() => _selectedTab = index);
       },
       child: AnimatedContainer(

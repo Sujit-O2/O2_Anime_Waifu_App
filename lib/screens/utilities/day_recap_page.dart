@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class DayRecapPage extends StatefulWidget {
   const DayRecapPage({super.key});
@@ -84,14 +85,14 @@ class _DayRecapPageState extends State<DayRecapPage>
   }
 
   void _selectDate(DateTime date) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     if (!mounted) return;
     setState(() => _selectedDate = date);
     _loadData();
   }
 
   void _updateMood(String mood) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     if (!mounted) return;
     setState(() => _mood = mood);
     _saveData();

@@ -65,7 +65,8 @@ class PersistentTimerState {
     Map<String, dynamic> extra = const {},
   }) async {
     try {
-      await PrefsCache.instance.setString(
+      await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString(
         _key,
         jsonEncode({
           'remaining': remainingSeconds,
@@ -92,7 +93,8 @@ class PersistentTimerState {
   /// Returns `null` when nothing was stored or the payload is unreadable.
   TimerSnapshot? restore() {
     try {
-      final raw = PrefsCache.instance.getString(_key);
+      final raw = // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString(_key);
       if (raw == null || raw.isEmpty) return null;
 
       final map = jsonDecode(raw) as Map<String, dynamic>;
@@ -137,7 +139,8 @@ class PersistentTimerState {
   /// Drop the stored state (timer finished or was reset).
   Future<void> clear() async {
     try {
-      await PrefsCache.instance.remove(_key);
+      await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.remove(_key);
     } catch (e, st) {
       AppLogger.debug('PersistentTimerState', 'clear($id) failed: $e');
       AppLogger.error('PersistentTimerState', 'clear($id) failed', e, st);

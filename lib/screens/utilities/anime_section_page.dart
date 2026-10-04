@@ -25,6 +25,7 @@ import 'anime_player_page.dart';
 import 'character_database_page.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Main Anime browsing page — 4 servers, search, trending, visual effects.
 /// #181: resolved from the DI container instead of using static state.
@@ -126,7 +127,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     List<AnimeItem> results = <AnimeItem>[];
     try {
       results = await _anime.getTrending(limit: 24);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AnimeSection] _loadContent failed: $e');
       results = <AnimeItem>[];
     }
@@ -172,7 +173,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     List<AnimeItem> results = <AnimeItem>[];
     try {
       results = await _anime.searchAnime(query, limit: 24);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AnimeSection] _performSearch failed: $e');
       results = <AnimeItem>[];
     }
@@ -199,7 +200,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     if (_anime.currentSource == source) {
       return;
     }
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     _anime.currentSource = source;
     await _persistState();
     if (mounted) {
@@ -246,7 +247,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
 
   Future<void> _toggleFavorite(AnimeItem anime) async {
     final isFavorite = _favoriteIds.contains(anime.id);
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     if (isFavorite) {
       await WatchlistService.removeAnime(anime.id);
       if (!mounted) {
@@ -1587,7 +1588,7 @@ class _DownloadSheetState extends State<_DownloadSheet> {
           _status[key] = result != null ? _DlStatus.done : _DlStatus.error;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AnimeSection] _downloadEp failed: $e');
       if (mounted) setState(() => _status[key] = _DlStatus.error);
     }

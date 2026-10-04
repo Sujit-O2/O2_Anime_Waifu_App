@@ -37,7 +37,7 @@ class HiAnimeProvider implements AnimeProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final data = json['data'] as List? ?? [];
       return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] searchAnime failed: $e');
       return [];
     }
@@ -57,7 +57,7 @@ class HiAnimeProvider implements AnimeProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final data = json['data'] as List? ?? [];
       return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getTrending failed: $e');
       return [];
     }
@@ -77,7 +77,7 @@ class HiAnimeProvider implements AnimeProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final data = json['data'] as List? ?? [];
       return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getPopular failed: $e');
       return [];
     }
@@ -100,7 +100,7 @@ class HiAnimeProvider implements AnimeProvider {
       if (episodes.isNotEmpty) {
         return episodes;
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getEpisodes failed: $e');
     }
 
@@ -132,7 +132,7 @@ class HiAnimeProvider implements AnimeProvider {
         if (id != null && id.isNotEmpty) {
           return id;
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] searchHiAnimeId attempt failed: $e');
         continue;
       }
@@ -167,7 +167,7 @@ class HiAnimeProvider implements AnimeProvider {
         if (episodes.isNotEmpty) {
           return episodes;
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getEpisodesByProviderId attempt failed: $e');
         continue;
       }
@@ -197,7 +197,7 @@ class HiAnimeProvider implements AnimeProvider {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] _jikanEpisodes failed: $e');
     }
     return episodes;
@@ -275,13 +275,13 @@ class HiAnimeProvider implements AnimeProvider {
               if (sources.isNotEmpty) {
                 return sources;
               }
-            } catch (e) {
+            } catch (e, st) {
               if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] episode-srcs attempt failed: $e');
               continue;
             }
           }
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getVideoSourcesForType attempt failed: $e');
         continue;
       }
@@ -353,7 +353,7 @@ class HiAnimeProvider implements AnimeProvider {
         if (decoded is List) {
           return decoded;
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] _pickList decode failed: $e');
       }
     }

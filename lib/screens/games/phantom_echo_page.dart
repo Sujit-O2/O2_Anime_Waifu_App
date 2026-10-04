@@ -139,7 +139,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('👻 Phantom Echo',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFFCC44FF), fontWeight: FontWeight.bold)),
+                color: const Color(0xFFCC44FF) /* TODO(i18n) */, fontWeight: FontWeight.bold)),
         iconTheme: const IconThemeData(color: Color(0xFFCC44FF)),
       ),
       body: SingleChildScrollView(
@@ -218,7 +218,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
                 color: color, fontSize: 10, fontWeight: FontWeight.bold)),
         if (active && label != 'YOU')
           Text('⚔️ attacking',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 9)),
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */, fontSize: 9)),
       ]),
     );
   }
@@ -234,7 +234,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
         ),
         child: Center(
           child: Text('No clones active',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */, fontSize: 13)),
         ),
       );
     }
@@ -262,7 +262,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Clone ${clone['id']}',
                       style: TextStyle(
-                          color: active ? Colors.white : Colors.white.withValues(alpha: 0.38),
+                          color: active ? Colors.white : Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */,
                           fontWeight: FontWeight.bold)),
                   Text(active ? 'Attacking enemies...' : 'Destroyed',
                       style: TextStyle(
@@ -274,7 +274,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
                 TextButton(
                   onPressed: () => _destroyClone(clone['id'] as int),
                   child: const Text('DESTROY',
-                      style: TextStyle(color: Colors.red, fontSize: 11)),
+                      style: TextStyle(color: Colors.red, fontSize: 11) /* TODO(i18n) */),
                 ),
             ]),
           ),
@@ -366,7 +366,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('ABILITY INFO',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFFCC44FF), fontSize: 11)),
+                color: const Color(0xFFCC44FF) /* TODO(i18n) */, fontSize: 11)),
         const SizedBox(height: 8),
         Text(
           '• Spawns 2 phantom clones that mimic your attacks\n'
@@ -374,7 +374,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
           '• Enemies may target clones instead of you!\n'
           '• Clones last 6 seconds or until destroyed\n'
           '• 40-second cooldown — high skill ceiling ability',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */, fontSize: 12, height: 1.6),
         ),
       ]),
     );

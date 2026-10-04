@@ -429,8 +429,8 @@ class SmartReplyService {
         'avgResponseLength': _avgResponseLength,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
-      AppLogger.debug('SmartReply', 'Save error: $e');
+    } catch (e, st) {
+      AppLogger.error('SmartReply', error: e, stackTrace: st);
     }
   }
 
@@ -464,8 +464,8 @@ class SmartReplyService {
         _emojiUsageRate = (data['emojiUsageRate'] as num?)?.toDouble() ?? 0.3;
         _avgResponseLength = data['avgResponseLength'] as int? ?? 50;
       }
-    } catch (e) {
-      AppLogger.debug('SmartReply', 'Load error: $e');
+    } catch (e, st) {
+      AppLogger.error('SmartReply', error: e, stackTrace: st);
     }
   }
 }

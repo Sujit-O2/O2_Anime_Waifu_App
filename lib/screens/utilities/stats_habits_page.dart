@@ -29,8 +29,9 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
   void initState() {
     super.initState();
     try {
-      unawaited(AppDB.instance.recordUsage('stats_habits'));
-    } catch (e) {
+      unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('stats_habits'));
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[StatsHabits] recordUsage failed: $e');
     }
     _tabController = TabController(length: 2, vsync: this);
@@ -91,7 +92,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
             topics['help'] = topics['help']! + 1;
           }
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[StatsHabits] Topic parse failed: $e');
       }
     }
@@ -118,7 +119,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
               decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
         });
         _checkHabitResets();
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', 'Error loading habits: $e');
       }
     }
@@ -180,7 +181,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
         hab['lastDoneDate'] = today;
 
         // Reward affection for completing a habit!
-        AffectionService.instance.addPoints(2);
+AffectionService.instance.addPoints(2);
       }
     });
     _saveHabits();
@@ -249,16 +250,16 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
                 style: GoogleFonts.outfit(
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
-                    color: AffectionService.instance.levelColor),
+                    color:AffectionService.instance.levelColor),
               ),
               const SizedBox(height: 5),
               Text(AffectionService.instance.levelName,
                   style: GoogleFonts.outfit(fontSize: 18, color: Colors.white)),
               const SizedBox(height: 15),
               LinearProgressIndicator(
-                value: AffectionService.instance.levelProgress,
+                value:AffectionService.instance.levelProgress,
                 backgroundColor: Colors.white12,
-                color: AffectionService.instance.levelColor,
+                color:AffectionService.instance.levelColor,
                 minHeight: 8,
                 borderRadius: BorderRadius.circular(4),
               ),

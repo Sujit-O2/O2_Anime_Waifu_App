@@ -66,7 +66,8 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Text('Crash Reports', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        title: // TODO(i18n): Crash Reports
+Text('Crash Reports', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
         actions: [
           Switch(
             value: _isEnabled,
@@ -92,13 +93,15 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
                     _buildEmptyState()
                   else ...[
                     if (_reports.isNotEmpty) ...[
-                      Text('Recent Crashes', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+                      // TODO(i18n): Recent Crashes
+Text('Recent Crashes', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
                       const SizedBox(height: 8),
                       ..._reports.take(10).map((r) => _buildCrashCard(r)),
                       const SizedBox(height: 20),
                     ],
                     if (_logs.isNotEmpty) ...[
-                      Text('Error Log', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+                      // TODO(i18n): Error Log
+Text('Error Log', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
                       const SizedBox(height: 8),
                       ..._logs.take(20).map((l) => _buildLogTile(l)),
                     ],
@@ -151,9 +154,11 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
           children: [
             Icon(Icons.check_circle_outline_rounded, size: 56, color: Colors.green.withValues(alpha: 0.5)),
             const SizedBox(height: 12),
-            Text('No crashes recorded', style: GoogleFonts.outfit(fontSize: 16, color: Colors.white.withValues(alpha: 0.54))),
+            // TODO(i18n): No crashes recorded
+Text('No crashes recorded', style: GoogleFonts.outfit(fontSize: 16, color: Colors.white.withValues(alpha: 0.54))),
             const SizedBox(height: 4),
-            Text('Your app is running smoothly', style: GoogleFonts.outfit(fontSize: 12, color: Colors.white.withValues(alpha: 0.30))),
+            // TODO(i18n): Your app is running smoothly
+Text('Your app is running smoothly', style: GoogleFonts.outfit(fontSize: 12, color: Colors.white.withValues(alpha: 0.30))),
           ],
         ),
       ),

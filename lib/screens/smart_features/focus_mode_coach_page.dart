@@ -5,6 +5,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/services.dart';
 import '../../services/smart_features/focus_mode_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class FocusModeCoachPage extends StatefulWidget {
   const FocusModeCoachPage({super.key});
@@ -40,10 +41,18 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('focus_mode'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('focus_mode'));
     _tabController = TabController(length: 3, vsync: this);
     _loadData();
     _checkActiveSession();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _tabController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadData() async {
@@ -107,7 +116,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
 
   Future<void> _startFocusSession() async {
     if (_goal.isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _service.startFocusSession(
       goal: _goal,
       duration: Duration(minutes: _selectedDuration),
@@ -123,7 +132,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
   }
 
   Future<void> _pauseSession() async {
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     await _service.pauseSession();
     _timer?.cancel();
     if (!mounted) return;
@@ -133,7 +142,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
   }
 
   Future<void> _resumeSession() async {
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     await _service.resumeSession();
     final session = await _service.getActiveSession();
     if (!mounted) return;
@@ -144,7 +153,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
   }
 
   Future<void> _endSession() async {
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     _timer?.cancel();
     await _service.endFocusSession();
     await _loadData();
@@ -157,7 +166,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
   }
 
   Future<void> _completeSession() async {
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     _timer?.cancel();
     await _service.endFocusSession();
     await _loadData();
@@ -328,7 +337,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
                       final isSelected = _selectedSound == entry.key;
                       return GestureDetector(
                         onTap: () {
-                          HapticFeedback.selectionClick();
+                          HapticGate.run(HapticFeedback.selectionClick);
                           setState(() => _selectedSound = isSelected ? '' : entry.key);
                         },
                         child: Container(

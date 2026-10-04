@@ -13,6 +13,7 @@ import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// ── Zero Two's Star Map ──────────────────────────────────────────────────────
 /// Each relationship milestone unlocks a new star that lights up in the sky.
@@ -312,7 +313,8 @@ class _StarFieldPainter extends CustomPainter {
 class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin {
   late AnimationController _twinkleCtrl;
   late AnimationController _bgShiftCtrl;
-  final _db = FirebaseFirestore.instance;
+  final _db = // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance;
   final _auth = FirebaseAuth.instance;
   List<_Star> _stars = [];
   int? _tappedIdx;
@@ -325,7 +327,8 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('star_map'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('star_map'));
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     _stars = List.from(_allStars(tokens));
     _twinkleCtrl = AnimationController(
@@ -361,7 +364,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
       // Keep prefs in sync for legacy readers
       await prefs.setInt('total_message_count', _totalMessages);
       await prefs.setInt('flutter.total_message_count', _totalMessages);
-    } catch (_) {
+    } catch (_, st) {
       _totalMessages = prefs.getInt('total_message_count') ?? prefs.getInt('flutter.total_message_count') ?? 0;
       // Fallback: try local cache count if Firestore empty
       if (_totalMessages == 0) {
@@ -381,7 +384,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
           final data = doc.data() ?? {};
           unlocked = Set<String>.from((data['unlocked'] as List? ?? []).cast<String>());
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[StarMap] Firestore load failed: $e');
       }
     }
@@ -427,7 +430,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
       final s = _stars[i];
       final center = Offset(s.position.dx * canvasSize.width, s.position.dy * canvasSize.height);
       if ((tapPos - center).distance < s.size * 3) {
-        HapticFeedback.lightImpact();
+        HapticGate.run(HapticFeedback.lightImpact);
         setState(() => _tappedIdx = _tappedIdx == i ? null : i);
         return;
       }

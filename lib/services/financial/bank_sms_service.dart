@@ -81,7 +81,7 @@ class BankSmsService {
       }
 
       return detectedTransactions;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('Auto', 'Error syncing transactions: $e');
       return [];
     }

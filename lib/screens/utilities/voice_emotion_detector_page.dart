@@ -137,7 +137,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
               sent = decoded['sentiment']?.toString().toUpperCase() ?? 'NEUTRAL';
               if (sent != 'POSITIVE' && sent != 'NEGATIVE') sent = 'NEUTRAL';
               conf = (decoded['confidence'] ?? 0.5).toDouble();
-            } catch (e) {
+            } catch (e, st) {
               if (kDebugMode) AppLogger.debug('Auto', 'Sentiment parse error: $e');
             }
 
@@ -153,7 +153,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
                 'time': DateTime.now().toIso8601String(),
               });
             });
-          } catch (e) {
+          } catch (e, st) {
             if (!mounted) return;
             setState(() {
               _status = 'API error: ${e.toString()}';

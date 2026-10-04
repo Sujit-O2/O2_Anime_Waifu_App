@@ -100,7 +100,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('⚡ Quantum Leap',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFF44DDFF), fontWeight: FontWeight.bold)),
+                color: const Color(0xFF44DDFF) /* TODO(i18n) */, fontWeight: FontWeight.bold)),
         iconTheme: const IconThemeData(color: Color(0xFF44DDFF)),
       ),
       body: SingleChildScrollView(
@@ -176,7 +176,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
             right: 12,
             child: Text('TAP FIRE TO LEAP',
                 style: GoogleFonts.orbitron(
-                    color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
+                    color: Colors.white.withValues(alpha: 0.24) /* TODO(i18n) */, fontSize: 10)),
           ),
         ]),
       ),
@@ -194,7 +194,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('LEAP MODE',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFF44DDFF), fontSize: 11)),
+                color: const Color(0xFF44DDFF) /* TODO(i18n) */, fontSize: 11)),
         const SizedBox(height: 10),
         Row(
           children: _modes.map((m) {
@@ -268,7 +268,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('LEAP LOG',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFF44DDFF), fontSize: 11)),
+                color: const Color(0xFF44DDFF) /* TODO(i18n) */, fontSize: 11)),
         const SizedBox(height: 8),
         ..._leapLog.map((log) => Padding(
           padding: const EdgeInsets.only(bottom: 4),
@@ -276,7 +276,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
             const Icon(Icons.flash_on, color: Color(0xFF44DDFF), size: 14),
             const SizedBox(width: 6),
             Text('${log['time']}  ${log['mode']}  +${log['dist']}',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */, fontSize: 12)),
           ]),
         )),
       ]),
@@ -321,7 +321,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('ABILITY INFO',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFF44DDFF), fontSize: 11)),
+                color: const Color(0xFF44DDFF) /* TODO(i18n) */, fontSize: 11)),
         const SizedBox(height: 8),
         Text(
           '• Instantly teleports you to a random position\n'
@@ -329,7 +329,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
           '• Team Jump: teleports entire squad forward\n'
           '• Enemy Swap: swap positions with a target\n'
           '• 12-second cooldown — fast and tactical',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */, fontSize: 12, height: 1.6),
         ),
       ]),
     );

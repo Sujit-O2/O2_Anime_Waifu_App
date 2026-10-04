@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Geofencing Settings v2 — Location-aware zone management with animated cards,
 /// status indicators, coordinate display, zone previews, and Zero Two context.
@@ -29,7 +31,8 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('geofencing'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('geofencing'));
     _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..forward();
     _loadData();
   }
@@ -50,7 +53,7 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
 
   Future<void> _setLocation(String key) async {
     setState(() => _isLoading = true);
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) throw Exception('Location services disabled.');
@@ -77,7 +80,7 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
         ));
       }
       await _loadData();
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Error: $e', style: GoogleFonts.outfit(color: Colors.white)),
@@ -92,7 +95,7 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
   }
 
   Future<void> _clearLocation(String key) async {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     final prefs = PrefsCache.instance;
     await prefs.remove('geofence_${key}_lat');
     await prefs.remove('geofence_${key}_lng');

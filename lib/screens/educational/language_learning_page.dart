@@ -1,9 +1,12 @@
 import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/educational/language_learning_service.dart';
+import 'package:anime_waifu/widgets/common/app_tag.dart';
+import 'package:anime_waifu/widgets/common/keep_alive_wrapper.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class LanguageLearningPage extends StatefulWidget {
   const LanguageLearningPage({super.key});
@@ -60,7 +63,7 @@ class _LanguageLearningPageState extends State<LanguageLearningPage>
 
   Future<void> _createCourse() async {
     if (_titleCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final course = await _service.createCourse(
       title: _titleCtrl.text.trim(),
       language: _language,
@@ -77,7 +80,7 @@ class _LanguageLearningPageState extends State<LanguageLearningPage>
     final course = _activeCourse ??
         (_service.getCourses().isEmpty ? null : _service.getCourses().first);
     if (course == null || _practiceCtrl.text.trim().isEmpty) return;
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     setState(() {
       _feedback = _service.getConversationPractice(
         userInput: _practiceCtrl.text.trim(),
@@ -121,30 +124,41 @@ class _LanguageLearningPageState extends State<LanguageLearningPage>
           ],
         ),
       ),
+      // Y13: keyboard-aware bottom padding so inputs are never covered.
       body: _loading
           ? const ListSkeleton()
-          : TabBarView(
-              controller: _tabs,
-              children: [
-                _CoursesTab(
-                  courses: courses,
-                  active: active,
-                  language: _language,
-                  titleCtrl: _titleCtrl,
-                  onLanguageChanged: (l) => setState(() => _language = l),
-                  onActiveCourse: (c) => setState(() => _activeCourse = c),
-                  onCreate: _createCourse,
-                  service: _service,
-                  langEmoji: _langEmoji,
-                ),
-                _PracticeTab(
-                  active: active,
-                  practiceCtrl: _practiceCtrl,
-                  feedback: _feedback,
-                  onPractice: _practiceConversation,
-                ),
-                _TipsTab(language: _language, service: _service),
-              ],
+          : Padding(
+              padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom),
+              child: TabBarView(
+                controller: _tabs,
+                children: [
+                  // Y1: keep tab form state alive across switches.
+                  KeepAliveTab(
+                    child: _CoursesTab(
+                      courses: courses,
+                      active: active,
+                      language: _language,
+                      titleCtrl: _titleCtrl,
+                      onLanguageChanged: (l) => setState(() => _language = l),
+                      onActiveCourse: (c) => setState(() => _activeCourse = c),
+                      onCreate: _createCourse,
+                      service: _service,
+                      langEmoji: _langEmoji,
+                    ),
+                  ),
+                  KeepAliveTab(
+                    child: _PracticeTab(
+                      active: active,
+                      practiceCtrl: _practiceCtrl,
+                      feedback: _feedback,
+                      onPractice: _practiceConversation,
+                    ),
+                  ),
+                  KeepAliveTab(
+                      child: _TipsTab(language: _language, service: _service)),
+                ],
+              ),
             ),
     );
   }
@@ -206,12 +220,23 @@ class _CoursesTab extends StatelessWidget {
                     style: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: titleCtrl,
-                  decoration: InputDecoration(
-                    labelText: 'Course title',
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                // Y12: clear (X) button on the title field.
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: titleCtrl,
+                  builder: (_, value, child) => TextField(
+                    controller: titleCtrl,
+                    decoration: InputDecoration(
+                      labelText: 'Course title',
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                      suffixIcon: value.text.isEmpty
+                          ? null
+                          : IconButton(
+                              icon: const Icon(Icons.clear_rounded, size: 18),
+                              tooltip: 'Clear title',
+                              onPressed: titleCtrl.clear,
+                            ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -316,7 +341,7 @@ class _CourseCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
-          HapticFeedback.selectionClick();
+          HapticGate.run(HapticFeedback.selectionClick);
           onTap();
         },
         child: Padding(
@@ -368,35 +393,16 @@ class _CourseCard extends StatelessWidget {
               const SizedBox(height: 8),
               Wrap(
                 spacing: 6,
+                // Y4: shared AppTag instead of private _Chip.
                 children: [
-                  _Chip('📚 ${course.vocabularyLearned} words'),
-                  _Chip(course.status.name),
+                  AppTag('📚 ${course.vocabularyLearned} words'),
+                  AppTag(course.status.name),
                 ],
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  final String label;
-  const _Chip(this.label);
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(label,
-          style: GoogleFonts.outfit(
-              fontSize: 11, color: cs.onSurface.withValues(alpha: 180 / 255.0))),
     );
   }
 }
@@ -473,14 +479,25 @@ class _PracticeTab extends StatelessWidget {
                     style: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: practiceCtrl,
-                  maxLines: 4,
-                  decoration: InputDecoration(
-                    labelText: 'Write a sentence to practice',
-                    alignLabelWithHint: true,
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                // Y12: clear (X) button on the practice field.
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: practiceCtrl,
+                  builder: (_, value, child) => TextField(
+                    controller: practiceCtrl,
+                    maxLines: 4,
+                    decoration: InputDecoration(
+                      labelText: 'Write a sentence to practice',
+                      alignLabelWithHint: true,
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                      suffixIcon: value.text.isEmpty
+                          ? null
+                          : IconButton(
+                              icon: const Icon(Icons.clear_rounded, size: 18),
+                              tooltip: 'Clear practice text',
+                              onPressed: practiceCtrl.clear,
+                            ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
@@ -8,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class CloudSyncPage extends StatefulWidget {
@@ -34,7 +36,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('cloud_sync'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('cloud_sync'));
     _loadLastSync();
   }
 
@@ -47,13 +50,14 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
   }
 
   Future<void> _syncToCloud() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
     if (user == null) {
       _snack('Please log in first.');
       return;
     }
 
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _syncing = true);
     try {
       final prefs = PrefsCache.instance;
@@ -91,7 +95,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
       }
       if (_syncItems['Budget Coach'] == true) {
         final budgetData =
-            await AppDB.instance.getMap('financial_budget_coach');
+            await // TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.getMap('financial_budget_coach');
         if (budgetData.isNotEmpty) {
           syncData['financial_budget_coach'] = budgetData;
         }
@@ -105,7 +110,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
       syncData['syncedAt'] = DateTime.now().toIso8601String();
       syncData['deviceInfo'] = 'Android Flutter App';
 
-      await FirebaseFirestore.instance
+      await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
           .collection('user_data_sync')
           .doc(user.uid)
           .set(syncData, SetOptions(merge: true));
@@ -116,7 +122,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
         setState(() => _lastSync = now);
         showSuccessSnackbar(context, 'All selected data synced to the cloud.');
       }
-    } catch (error) {
+    } catch (error, st) {
       _snack('Sync failed: $error');
     } finally {
       if (mounted) {
@@ -126,7 +132,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
   }
 
   Future<void> _restoreFromCloud() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
     if (user == null) {
       _snack('Please log in first.');
       return;
@@ -137,11 +144,12 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
       return;
     }
 
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     if (!mounted) return;
     setState(() => _restoring = true);
     try {
-      final snap = await FirebaseFirestore.instance
+      final snap = await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
           .collection('user_data_sync')
           .doc(user.uid)
           .get();
@@ -177,7 +185,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
       if (data['financial_budget_coach'] is Map) {
         final budgetData =
             Map<String, dynamic>.from(data['financial_budget_coach'] as Map);
-        await AppDB.instance.setMap('financial_budget_coach', budgetData);
+        await // TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.setMap('financial_budget_coach', budgetData);
       }
 
       final synced = data['syncedAt'] as String?;
@@ -187,7 +196,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
           'Backup restored from ${synced?.split('T').first ?? 'the cloud'}.',
         );
       }
-    } catch (error) {
+    } catch (error, st) {
       _snack('Restore failed: $error');
     } finally {
       if (mounted) {
@@ -277,7 +286,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
 
     return FeaturePageV2(
       title: 'CLOUD SYNC',
@@ -567,7 +577,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
         activeTrackColor: V2Theme.primaryColor,
         inactiveTrackColor: Colors.white12,
         onChanged: (nextValue) {
-          HapticFeedback.selectionClick();
+          HapticGate.run(HapticFeedback.selectionClick);
           setState(() => _syncItems[label] = nextValue);
         },
       ),

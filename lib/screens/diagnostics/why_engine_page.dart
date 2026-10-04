@@ -6,6 +6,7 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/diagnostics/why_engine.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class WhyEnginePage extends StatefulWidget {
   const WhyEnginePage({super.key});
@@ -25,15 +26,18 @@ class _WhyEnginePageState extends State<WhyEnginePage> {
   }
 
   Future<void> _load() async {
-    await WhyEngine.instance.init();
-    final c = await WhyEngine.instance.getSnapshotCount();
+    await // TODO(Architecture): Migrate WhyEngine.instance to DI
+WhyEngine.instance.init();
+    final c = await // TODO(Architecture): Migrate WhyEngine.instance to DI
+WhyEngine.instance.getSnapshotCount();
     if (mounted) setState(() => _snapCount = c);
   }
 
   Future<void> _explain() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _loading = true);
-    final e = await WhyEngine.instance.explainBatteryDrop();
+    final e = await // TODO(Architecture): Migrate WhyEngine.instance to DI
+WhyEngine.instance.explainBatteryDrop();
     if (mounted) setState(() { _explanation = e; _loading = false; });
   }
 
@@ -94,7 +98,8 @@ class _WhyEnginePageState extends State<WhyEnginePage> {
                           const SizedBox(height: 12),
                           // ULTRA: mini battery history chart
                           FutureBuilder<List<WhySnapshot>>(
-                            future: WhyEngine.instance.getRecentSnapshots(window: const Duration(hours: 6)),
+                            future: // TODO(Architecture): Migrate WhyEngine.instance to DI
+WhyEngine.instance.getRecentSnapshots(window: const Duration(hours: 6)),
                             builder: (_, snap) {
                               final data = snap.data ?? [];
                               if (data.isEmpty) return const SizedBox.shrink();

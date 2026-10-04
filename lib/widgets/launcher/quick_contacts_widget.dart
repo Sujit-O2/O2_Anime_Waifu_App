@@ -7,6 +7,7 @@ import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// QuickContactsWidget — User-managed favorite contacts with add/remove.
 ///
@@ -225,7 +226,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
   // ── Add Contact Dialog ────────────────────────────────────────────────
 
   void _showAddContactDialog(BuildContext context, SettingsProvider sp) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     final nameCtrl = TextEditingController();
     final phoneCtrl = TextEditingController();
 
@@ -329,7 +330,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                             if (name.isEmpty) return;
                             final phone = phoneCtrl.text.trim();
                             sp.addQuickContact(name, phone);
-                            HapticFeedback.mediumImpact();
+                            HapticGate.run(HapticFeedback.mediumImpact);
                             Navigator.pop(ctx);
                           },
                           child: Container(
@@ -428,7 +429,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
     int index,
     String name,
   ) {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final color = _avatarColor(name);
 
     showModalBottomSheet(
@@ -534,7 +535,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                       child: GestureDetector(
                         onTap: () {
                           sp.removeQuickContact(index);
-                          HapticFeedback.mediumImpact();
+                          HapticGate.run(HapticFeedback.mediumImpact);
                           Navigator.pop(ctx);
                         },
                         child: Container(
@@ -574,7 +575,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
   // ── Contact Action Sheet (Call / Message) ─────────────────────────────
 
   void _showContactActions(String name, String phone, Color color) {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
 
     showModalBottomSheet(
       context: context,
@@ -665,7 +666,8 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                     onTap: () {
                       Navigator.pop(context);
                       if (phone.isNotEmpty) {
-                        AndroidBridge.instance.makeCall(phone);
+                        // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.makeCall(phone);
                       }
                     },
                   ),
@@ -676,7 +678,8 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                     onTap: () {
                       Navigator.pop(context);
                       if (phone.isNotEmpty) {
-                        AndroidBridge.instance.sendSms(
+                        // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.sendSms(
                           number: phone,
                           body: '',
                         );

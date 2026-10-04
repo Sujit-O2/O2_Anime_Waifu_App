@@ -7,6 +7,7 @@ import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'launcher_widget_spacing.dart';
 import 'premium_glass_card.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// HabitTrackerWidget — Daily checkmarks with streak counters.
 ///
@@ -63,7 +64,7 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
   Future<void> _loadHabits() async {
     try {
       final saved =
-          await LauncherMemoryService.instance.getPreference('habits_data');
+          awaitLauncherMemoryService.instance.getPreference('habits_data');
       if (saved != null && mounted) {
         final parts = saved.split('|');
         String? datePart;
@@ -103,7 +104,7 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
   }
 
   void _toggleHabit(String habit) {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() {
       _habits[habit] = !(_habits[habit] ?? false);
       if (_habits[habit]!) {

@@ -26,13 +26,15 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
   }
 
   Future<void> _load() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
     if (user == null) {
       setState(() => _loading = false);
       return;
     }
     try {
-      final snap = await FirebaseFirestore.instance
+      final snap = await // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance
           .collection('profiles')
           .doc(user.uid)
           .get();
@@ -43,7 +45,7 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
           setState(() => _startDate = DateTime.tryParse(iso));
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Anniversary] _load failed: $e');
     }
     setState(() => _loading = false);
@@ -70,19 +72,23 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
     if (picked == null || !mounted) return;
     setState(() => _saving = true);
     try {
-      final user = FirebaseAuth.instance.currentUser;
+      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser;
       if (user == null) {
         showSuccessSnackbar(context, 'Please sign in to save anniversary.');
         return;
       }
-      await FirebaseFirestore.instance.collection('profiles').doc(user.uid).set(
+      await // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance to DI
+// TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance.collection('profiles').doc(user.uid).set(
           {'anniversaryDate': picked.toIso8601String()},
           SetOptions(merge: true));
       if (!mounted) return;
       setState(() => _startDate = picked);
-      AffectionService.instance.addPoints(5);
+AffectionService.instance.addPoints(5);
       showSuccessSnackbar(context, 'Anniversary saved.');
-    } catch (e) {
+    } catch (e, st) {
       showSuccessSnackbar(context, 'Failed to save anniversary.');
     } finally {
       if (mounted) setState(() => _saving = false);

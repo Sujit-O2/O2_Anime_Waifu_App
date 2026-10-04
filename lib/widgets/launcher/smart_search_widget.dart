@@ -5,6 +5,7 @@ import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'premium_glass_card.dart';
 import 'launcher_widget_spacing.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class SmartSearchWidget extends StatefulWidget {
   const SmartSearchWidget({super.key});
@@ -23,7 +24,8 @@ class _SmartSearchWidgetState extends State<SmartSearchWidget> {
       return;
     }
     final lower = query.toLowerCase();
-    AndroidBridge.instance.getInstalledApps().then((apps) {
+    // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.getInstalledApps().then((apps) {
       final installed = <String>[];
       for (final app in apps) {
         if (app.name.toLowerCase().contains(lower) ||
@@ -37,8 +39,9 @@ class _SmartSearchWidgetState extends State<SmartSearchWidget> {
   }
 
   void _openApp(String name) {
-    HapticFeedback.lightImpact();
-    AndroidBridge.instance.openApp(name);
+    HapticGate.run(HapticFeedback.lightImpact);
+    // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openApp(name);
   }
 
   @override

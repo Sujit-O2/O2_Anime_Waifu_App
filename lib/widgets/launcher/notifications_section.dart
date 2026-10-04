@@ -5,6 +5,7 @@ import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_card.dart';
 import 'package:anime_waifu/widgets/launcher/section_header.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class NotificationsSection extends StatelessWidget {
   final List<NotificationInfo> notifications;
@@ -52,7 +53,7 @@ class NotificationsSection extends StatelessWidget {
             key: ValueKey('notif_$index'),
             direction: DismissDirection.endToStart,
             onDismissed: (_) {
-              HapticFeedback.mediumImpact();
+              HapticGate.run(HapticFeedback.mediumImpact);
               onDismiss?.call(index);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(

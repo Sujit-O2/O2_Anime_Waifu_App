@@ -11,6 +11,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class PasswordGeneratorPage extends StatefulWidget {
@@ -72,7 +73,8 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('password_generator'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('password_generator'));
     _glowCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
@@ -111,7 +113,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
       _lower = config['lower'] as bool? ?? _lower;
       _numbers = config['numbers'] as bool? ?? _numbers;
       _symbols = config['symbols'] as bool? ?? _symbols;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[PasswordGen] _load settings failed: $e');
     }
 
@@ -120,7 +122,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
       _history = decoded
           .map((entry) => Map<String, dynamic>.from(entry as Map))
           .toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[PasswordGen] _load history failed: $e');
     }
 
@@ -167,7 +169,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
       (_) => chars[rng.nextInt(chars.length)],
     ).join();
 
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     _glowCtrl.forward(from: 0);
     setState(() {
       _password = password;
@@ -185,18 +187,18 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
       return;
     }
     Clipboard.setData(ClipboardData(text: _password));
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     showSuccessSnackbar(context, 'Copied to clipboard.');
   }
 
   void _copy(String text) {
     Clipboard.setData(ClipboardData(text: text));
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     showSuccessSnackbar(context, 'Copied to clipboard.');
   }
 
   void _clearHistory() {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _history.clear());
     _save();
     showSuccessSnackbar(context, 'Password history cleared.');
@@ -241,7 +243,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'PASSWORD GEN',
+                          'PASSWORD GEN' /* TODO(i18n): extract string */,
                           style: GoogleFonts.outfit(
                             color: Colors.white,
                             fontSize: 16,
@@ -250,7 +252,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                           ),
                         ),
                         Text(
-                          'Secure password generator',
+                          'Secure password generator' /* TODO(i18n): extract string */,
                           style: GoogleFonts.outfit(
                             color: Colors.greenAccent,
                             fontSize: 11,
@@ -265,7 +267,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                       foregroundColor: Colors.white.withValues(alpha: 0.7),
                     ),
                     icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                    label: const Text('Clear'),
+                    label: const Text('Clear' /* TODO(i18n): extract string */),
                   ),
                 ],
               ),
@@ -282,7 +284,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Security snapshot',
+                              'Security snapshot' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
@@ -300,7 +302,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Your current key is ${_length.round()} characters long and the vault remembers ${_history.length} recent generations.',
+                              'Your current key is ${_length.round()} characters long and the vault remembers ${_history.length} recent generations.' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.60),
                                 fontSize: 12,
@@ -324,7 +326,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              '${_length.round()}',
+                              '${_length.round()}' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontSize: 18,
@@ -332,7 +334,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                               ),
                             ),
                             Text(
-                              'Chars',
+                              'Chars' /* TODO(i18n): extract string */,
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 11,
@@ -423,7 +425,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                               foregroundColor: Colors.greenAccent,
                             ),
                             icon: const Icon(Icons.copy_rounded, size: 16),
-                            label: const Text('Copy'),
+                            label: const Text('Copy' /* TODO(i18n): extract string */),
                           ),
                           const SizedBox(width: 10),
                           FilledButton.icon(
@@ -434,7 +436,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                               foregroundColor: V2Theme.secondaryColor,
                             ),
                             icon: const Icon(Icons.refresh_rounded, size: 16),
-                            label: const Text('Regenerate'),
+                            label: const Text('Regenerate' /* TODO(i18n): extract string */),
                           ),
                         ],
                       ),
@@ -452,14 +454,14 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Length',
+                          'Length' /* TODO(i18n): extract string */,
                           style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.54),
                             fontSize: 12,
                           ),
                         ),
                         Text(
-                          '${_length.round()} chars',
+                          '${_length.round()} chars' /* TODO(i18n): extract string */,
                           style: GoogleFonts.outfit(
                             color: Colors.greenAccent,
                             fontSize: 12,
@@ -542,7 +544,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                   children: [
                     Expanded(
                       child: Text(
-                        'RECENT PASSWORDS',
+                        'RECENT PASSWORDS' /* TODO(i18n): extract string */,
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.38),
                           fontSize: 11,
@@ -552,7 +554,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                       ),
                     ),
                     Text(
-                      'Tap any row to copy',
+                      'Tap any row to copy' /* TODO(i18n): extract string */,
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.30),
                         fontSize: 10,
@@ -588,7 +590,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                '${entry['length']}ch | ${_timeAgo(entry['time'] as int)}',
+                                '${entry[' /* TODO(i18n): extract string */length']}ch | ${_timeAgo(entry['time'] as int)}',
                                 style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.24),
                                   fontSize: 9,

@@ -30,8 +30,8 @@ class _LifeEventsPageState extends State<LifeEventsPage>
   }
 
   Future<void> _load() async {
-    final data = await LifeEventsService.instance.loadData();
-    final events = await LifeEventsService.instance.loadAllEvents();
+    final data = awaitLifeEventsService.instance.loadData();
+    final events = awaitLifeEventsService.instance.loadAllEvents();
     if (mounted) setState(() { _data = data; _events = events; _loading = false; });
   }
 

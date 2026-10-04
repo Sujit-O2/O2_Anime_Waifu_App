@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../services/smart_features/inbox_copilot_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class InboxCopilotPage extends StatefulWidget {
   const InboxCopilotPage({super.key});
@@ -27,7 +28,8 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('inbox_copilot'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('inbox_copilot'));
     _tabs = TabController(length: 3, vsync: this);
     _init();
   }
@@ -46,7 +48,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
 
   Future<void> _analyzeInbox() async {
     if (_emailCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _analyzing = true);
 
     _service.pasteEmails(_emailCtrl.text);
@@ -77,14 +79,17 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
       builder: (ctx) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Clear All Emails?',
+        title: // TODO(i18n): wrap with AppLocalizations
+ Text('Clear All Emails?',
             style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700)),
-        content: Text('This will remove all analyzed emails, action items, and suggested replies.',
+        content: // TODO(i18n): wrap with AppLocalizations
+ Text('This will remove all analyzed emails, action items, and suggested replies.',
             style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel',
+            child: // TODO(i18n): wrap with AppLocalizations
+ Text('Cancel',
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
           ),
           ElevatedButton(
@@ -94,7 +99,8 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8)),
             ),
-            child: Text('Clear',
+            child: // TODO(i18n): wrap with AppLocalizations
+ Text('Clear',
                 style: GoogleFonts.outfit(
                     color: Colors.white, fontWeight: FontWeight.w700)),
           ),
@@ -103,7 +109,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
     );
 
     if (confirm == true) {
-      HapticFeedback.mediumImpact();
+      HapticGate.run(HapticFeedback.mediumImpact);
       await _service.clearInbox();
       if (mounted) setState(() {});
     }
@@ -234,6 +240,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                 const Icon(Icons.mail_outline_rounded,
                     color: _accent, size: 18),
                 const SizedBox(width: 8),
+                // TODO(i18n): wrap with AppLocalizations
                 Text('Paste Emails',
                     style: GoogleFonts.outfit(
                         color: Colors.white,
@@ -305,18 +312,22 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                   color: Colors.white.withValues(alpha: 0.06)),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Text('📬', style: TextStyle(fontSize: 48)),
+              const // TODO(i18n): wrap with AppLocalizations
+ Text('📬', style: TextStyle(fontSize: 48)),
               const SizedBox(height: 16),
+              // TODO(i18n): wrap with AppLocalizations
               Text('No emails analyzed yet',
                   style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7), fontWeight: FontWeight.w600, fontSize: 16)),
               const SizedBox(height: 8),
+              // TODO(i18n): wrap with AppLocalizations
               Text('Paste your emails above and tap Analyze',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
             ]),
           ),
 
         if (summaries.isNotEmpty)
+          // TODO(i18n): wrap with AppLocalizations
           Text('Email Summaries (${summaries.length})',
               style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.54),
@@ -434,6 +445,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
               ),
               if (email.actionItems.isNotEmpty) ...[
                 const SizedBox(height: 10),
+                // TODO(i18n): wrap with AppLocalizations
                 Text('Action Items:',
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.54),
@@ -461,7 +473,8 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
             ] else ...[
               const SizedBox(height: 12),
               Center(
-                child: Text('Tap Analyze to summarize',
+                child: // TODO(i18n): wrap with AppLocalizations
+ Text('Tap Analyze to summarize',
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.30),
                         fontStyle: FontStyle.italic,
@@ -490,14 +503,17 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                   color: Colors.white.withValues(alpha: 0.06)),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Text('✅', style: TextStyle(fontSize: 48)),
+              const // TODO(i18n): wrap with AppLocalizations
+ Text('✅', style: TextStyle(fontSize: 48)),
               const SizedBox(height: 16),
+              // TODO(i18n): wrap with AppLocalizations
               Text('No action items',
                   style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontWeight: FontWeight.w600,
                       fontSize: 16)),
               const SizedBox(height: 8),
+              // TODO(i18n): wrap with AppLocalizations
               Text('Analyze emails to extract action items',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
             ]),
@@ -552,6 +568,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                               fontWeight: FontWeight.w600,
                               fontSize: 13)),
                       const SizedBox(height: 4),
+                      // TODO(i18n): wrap with AppLocalizations
                       Text('From: ${item.from}',
                           style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
@@ -597,14 +614,17 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                   color: Colors.white.withValues(alpha: 0.06)),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Text('💬', style: TextStyle(fontSize: 48)),
+              const // TODO(i18n): wrap with AppLocalizations
+ Text('💬', style: TextStyle(fontSize: 48)),
               const SizedBox(height: 16),
+              // TODO(i18n): wrap with AppLocalizations
               Text('No suggested replies',
                   style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontWeight: FontWeight.w600,
                       fontSize: 16)),
               const SizedBox(height: 8),
+              // TODO(i18n): wrap with AppLocalizations
               Text('Analyze emails to generate reply suggestions',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
             ]),
@@ -663,6 +683,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // TODO(i18n): wrap with AppLocalizations
                             Text('To: ${reply.to}',
                                 style: GoogleFonts.outfit(
                                     color: Colors.white,
@@ -707,10 +728,11 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: () {
-                        HapticFeedback.selectionClick();
+                        HapticGate.run(HapticFeedback.selectionClick);
                         Clipboard.setData(ClipboardData(text: reply.body));
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: Text('Reply copied!',
+                          content: // TODO(i18n): wrap with AppLocalizations
+ Text('Reply copied!',
                               style: GoogleFonts.outfit(color: Colors.white)),
                           backgroundColor: _accent,
                           behavior: SnackBarBehavior.floating,
@@ -720,7 +742,8 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                         ));
                       },
                       icon: const Icon(Icons.copy_rounded, size: 16),
-                      label: Text('Copy Reply',
+                      label: // TODO(i18n): wrap with AppLocalizations
+ Text('Copy Reply',
                           style: GoogleFonts.outfit(
                               fontWeight: FontWeight.w600)),
                       style: OutlinedButton.styleFrom(

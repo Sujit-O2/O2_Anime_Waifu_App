@@ -43,7 +43,7 @@ class _SecondBrainPageState extends State<SecondBrainPage> {
       try {
         if (!mounted) return;
         setState(() => _notes = (jsonDecode(data) as List).cast<Map<String, dynamic>>());
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[SecondBrain] _load failed: $e');
       }
     }

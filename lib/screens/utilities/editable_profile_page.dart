@@ -1,9 +1,11 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Editable profile page where users can view and update their info.
 class EditableProfilePage extends StatefulWidget {
@@ -78,7 +80,7 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
           const SnackBar(content: Text('Profile updated!'), backgroundColor: Color(0xFF4CAF50)),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error: $e'), backgroundColor: Colors.redAccent),
@@ -371,7 +373,7 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
                   title: Text(g, style: GoogleFonts.outfit(color: _gender == g ? theme.colorScheme.onSurface : tokens.textSoft)),
                   trailing: _gender == g ? Icon(Icons.check_circle, color: accent) : null,
                   onTap: () {
-                    HapticFeedback.lightImpact();
+                    HapticGate.run(HapticFeedback.lightImpact);
                     setState(() => _gender = g);
                     Navigator.pop(context);
                   },

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// SMART MOOD JOURNAL WITH AI INSIGHTS
@@ -75,7 +76,7 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
 
   void _addEntry() {
     if (_selectedMood < 0) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final mood = _moods[_selectedMood];
     setState(() {
       _entries.insert(0, _MoodEntry(
@@ -323,7 +324,7 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
         final selected = _selectedMood == i;
         return GestureDetector(
           onTap: () {
-            HapticFeedback.selectionClick();
+            HapticGate.run(HapticFeedback.selectionClick);
             setState(() => _selectedMood = i);
           },
           child: AnimatedContainer(

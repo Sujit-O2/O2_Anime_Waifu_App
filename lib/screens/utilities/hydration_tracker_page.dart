@@ -12,6 +12,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/services/utilities_core/reminder_service.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// Hydration Tracker — Firestore: hydration/{uid} → { todayGlasses, goalGlasses, streak, weeklyLog }
 class HydrationTrackerPage extends StatefulWidget {
@@ -22,7 +23,8 @@ class HydrationTrackerPage extends StatefulWidget {
 
 class _HydrationTrackerPageState extends State<HydrationTrackerPage>
     with SingleTickerProviderStateMixin {
-  final _db = FirebaseFirestore.instance;
+  final _db = // TODO(Architecture): Abstract direct Firebase call to Repository
+FirebaseFirestore.instance;
   final _auth = FirebaseAuth.instance;
   late AnimationController _fillCtrl;
   late Animation<double> _fillAnim;
@@ -40,7 +42,8 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('hydration_tracker'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('hydration_tracker'));
     _fillCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 600));
     _fillAnim = Tween<double>(begin: 0, end: 1).animate(
@@ -61,7 +64,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    _reminderEnabled = ReminderService.instance.hydrationEnabled;
+    _reminderEnabled =ReminderService.instance.hydrationEnabled;
 
     // Try Firestore first
     if (_uid != null) {
@@ -93,7 +96,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
             }
           }
         }
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[Hydration] Firestore load failed: $e');
       }
     }
@@ -105,13 +108,13 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
     _goalGlasses = p.getInt('hydration_goal') ?? 8;
     _streak = p.getInt('hydration_streak') ?? 0;
     _longestStreak = p.getInt('hydration_longest_streak') ?? 0;
-    _reminderEnabled = ReminderService.instance.hydrationEnabled;
+    _reminderEnabled =ReminderService.instance.hydrationEnabled;
     try {
       final raw = p.getString('hydration_weekly') ?? '[]';
       _weeklyLog = (jsonDecode(raw) as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Hydration] Prefs load failed: $e');
     }
 
@@ -144,14 +147,14 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
           'weeklyLog': jsonEncode(_weeklyLog),
           'updatedAt': FieldValue.serverTimestamp(),
         });
-      } catch (e) {
+      } catch (e, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[Hydration] Firestore sync failed: $e');
       }
     }
   }
 
   void _addGlass() {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() {
       _todayGlasses++;
       if (_todayGlasses == _goalGlasses) {
@@ -171,7 +174,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
 
   void _removeGlass() {
     if (_todayGlasses <= 0) return;
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _todayGlasses--);
     _fillCtrl.animateTo(
       (_todayGlasses / _goalGlasses).clamp(0.0, 1.0),
@@ -307,7 +310,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
         GestureDetector(
           onTap: () async {
             _reminderEnabled = !_reminderEnabled;
-            await ReminderService.instance.setHydrationReminder(_reminderEnabled);
+            awaitReminderService.instance.setHydrationReminder(_reminderEnabled);
             setState(() {});
           },
           child: Container(
@@ -411,7 +414,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
                 _actionButton(
                     icon: Icons.add_rounded,
                     onTap: () {
-                      HapticFeedback.mediumImpact();
+                      HapticGate.run(HapticFeedback.mediumImpact);
                       _addGlass();
                       _addGlass();
                     },

@@ -37,7 +37,7 @@ class UpiPaymentService {
         _paymentHistory.addAll(
             list.map((e) => UpiPaymentRecord.fromJson(e as Map<String, dynamic>)));
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('UpiPayment', 'Load error: $e');
     }
   }
@@ -47,25 +47,29 @@ class UpiPaymentService {
       final prefs = PrefsCache.instance;
       final data = _paymentHistory.map((r) => r.toJson()).toList();
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('UpiPayment', 'Save error: $e');
     }
   }
 
   String? getSavedUpiId() {
-    return PrefsCache.instance.getString(_upiIdKey);
+    return // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString(_upiIdKey);
   }
 
   String? getSavedUserName() {
-    return PrefsCache.instance.getString(_userNameKey);
+    return // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getString(_userNameKey);
   }
 
   Future<void> saveUpiId(String upiId) async {
-    await PrefsCache.instance.setString(_upiIdKey, upiId);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString(_upiIdKey, upiId);
   }
 
   Future<void> saveUserName(String name) async {
-    await PrefsCache.instance.setString(_userNameKey, name);
+    await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setString(_userNameKey, name);
   }
 
   /// Launch UPI payment via any UPI app (Google Pay, PhonePe, Paytm, etc.)
@@ -112,7 +116,7 @@ class UpiPaymentService {
         );
         return launched;
       }
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.debug('UpiPayment', 'Launch error: $e');
       return false;
     }

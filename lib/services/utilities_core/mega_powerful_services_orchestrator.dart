@@ -131,7 +131,7 @@ class MegaPowerfulServicesOrchestrator {
       if (kDebugMode) {
         AppLogger.debug('Auto', '\n✅ ALL 17 SERVICES INITIALIZED SUCCESSFULLY!');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '❌ Initialization error: $e');
       rethrow;
     }
@@ -248,7 +248,7 @@ class MegaPowerfulServicesOrchestrator {
           '[Orchestrator] Mega interaction processed: $interactionType',
         );
       }
-    } catch (e) {
+    } catch (e, st) {
       await _devops.logOrchestrationError(e);
     }
   }

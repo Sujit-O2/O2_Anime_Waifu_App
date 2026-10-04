@@ -55,7 +55,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
     try {
       final snap = await FirebaseFirestore.instance.collection('users').doc(_uid).collection('wordGame').doc('stats').get();
       if (snap.exists && mounted) setState(() => _longestStreak = (snap['longestStreak'] as int?) ?? 0);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[WordAssoc] _loadStreak failed: $e');
     }
   }
@@ -68,7 +68,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
         if (!mounted) return;
         setState(() => _longestStreak = streak);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[WordAssoc] _saveStreak failed: $e');
     }
   }
@@ -110,7 +110,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
               style: GoogleFonts.outfit()), backgroundColor: Colors.orangeAccent, duration: const Duration(seconds: 2)));
         return;
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', 'Dictionary check failed: $e');
     }
 
@@ -133,7 +133,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
         _scrollDown();
         await _saveStreak(_chain.length);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[WordAssoc] _playerWord AI response failed: $e');
       if (mounted) setState(() { _gameOver = true; _waitingAI = false; });
     }

@@ -161,13 +161,13 @@ class _SnakeGameState extends State<SnakeGamePage> {
                 style: GoogleFonts.outfit(
                     color: Colors.greenAccent,
                     fontSize: 13,
-                    fontWeight: FontWeight.w800))),
+                    fontWeight: FontWeight.w800) /* TODO(i18n) */)),
         const SizedBox(width: 8),
         Text('🏆 $_bestScore',
             style: GoogleFonts.outfit(
                 color: Colors.amberAccent,
                 fontSize: 13,
-                fontWeight: FontWeight.w700)),
+                fontWeight: FontWeight.w700) /* TODO(i18n) */),
       ]);
 
   @override
@@ -182,7 +182,7 @@ class _SnakeGameState extends State<SnakeGamePage> {
             duration: const Duration(milliseconds: 300),
             builder: (_, v, _) => Text('Snake — $v pts',
                 style: GoogleFonts.outfit(
-                    color: Colors.greenAccent, fontWeight: FontWeight.w800))),
+                    color: Colors.greenAccent, fontWeight: FontWeight.w800) /* TODO(i18n) */)),
         leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded,
                 color: Colors.white),

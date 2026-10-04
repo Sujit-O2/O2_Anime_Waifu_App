@@ -26,7 +26,8 @@ class _LifePatternAnalyzerPageState extends State<LifePatternAnalyzerPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('life_pattern'));
+    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
+AppDB.instance.recordUsage('life_pattern'));
     _generatePatterns();
   }
 

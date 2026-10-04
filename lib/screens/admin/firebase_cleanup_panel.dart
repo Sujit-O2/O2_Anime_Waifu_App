@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -83,7 +84,8 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
     });
 
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
+      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) {
         setState(() => _deletionStatus = 'Error: Not signed in');
         return;
@@ -111,7 +113,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
       // Auto close after 3 seconds
       await Future.delayed(const Duration(seconds: 3));
       if (mounted) Navigator.pop(context);
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() =>
           _deletionStatus = '❌ Error: ${e.toString().substring(0, 50)}...');
@@ -123,7 +125,8 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
   Future<void> _exportAllData() async {
     setState(() => _deletionStatus = 'Exporting data...');
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
+      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) return;
 
       // Export would normally download JSON
@@ -140,7 +143,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
       await Future.delayed(const Duration(seconds: 2));
       if (!mounted) return;
       setState(() => _deletionStatus = null);
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) setState(() => _deletionStatus = '❌ Export failed: $e');
     }
   }
@@ -153,7 +156,8 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: const Text('🔐 Firebase Cleanup Panel'),
+        title: const // TODO(i18n): 🔐 Firebase Cleanup Panel
+Text('🔐 Firebase Cleanup Panel'),
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.close),
@@ -178,7 +182,8 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    const // TODO(i18n): 📋 Data Management & GDPR Compliance
+Text(
                       '📋 Data Management & GDPR Compliance',
                       style: TextStyle(
                         color: Colors.white,
@@ -209,7 +214,8 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
               const SizedBox(height: 20),
 
               // ── Actions ──
-              const Text(
+              const // TODO(i18n): ⚙️ Actions
+Text(
                 '⚙️ Actions',
                 style: TextStyle(
                   color: Colors.white,
@@ -224,7 +230,8 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
               ElevatedButton.icon(
                 onPressed: _isDeleting ? null : _exportAllData,
                 icon: const Icon(Icons.download),
-                label: const Text('Export All Data (JSON)'),
+                label: const // TODO(i18n): Export All Data (JSON)
+Text('Export All Data (JSON)'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green.withValues(alpha: 0.7),
                   foregroundColor: Colors.white,
@@ -239,7 +246,8 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
               // Delete Button
               if (_showConfirm) ...[
                 const SizedBox(height: 12),
-                Text(
+                // TODO(i18n): Type "DELETE" to confirm (available in ${_countdown}s):
+Text(
                   'Type "DELETE" to confirm (available in ${_countdown}s):',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                 ),
@@ -288,7 +296,8 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
                             AlwaysStoppedAnimation<Color>(tokens.glowColor),
                       ),
                       const SizedBox(height: 12),
-                      Text(
+                      // TODO(i18n): Processing... $_deletedCollections/23 collections
+Text(
                         'Processing... $_deletedCollections/23 collections',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.7),
@@ -329,7 +338,8 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
               const SizedBox(height: 20),
 
               // ── Audit Logs ──
-              const Text(
+              const // TODO(i18n): 📊 Audit Trail
+Text(
                 '📊 Audit Trail',
                 style: TextStyle(
                   color: Colors.white,
@@ -349,7 +359,8 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    // TODO(i18n): 🔒 All changes are logged in audit_logs collection
+Text(
                       '🔒 All changes are logged in audit_logs collection',
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.7),
@@ -382,10 +393,12 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('⚡', style: TextStyle(fontSize: 16)),
+                    const // TODO(i18n): ⚡
+Text('⚡', style: TextStyle(fontSize: 16)),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: // TODO(i18n): All data is encrypted end-to-end. Deletions are permanent and cannot be recovered.
+Text(
                         'All data is encrypted end-to-end. Deletions are permanent and cannot be recovered.',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.7),
@@ -415,7 +428,8 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          const // TODO(i18n): 📦 Your Data (23 Collections Protected)
+Text(
             '📦 Your Data (23 Collections Protected)',
             style: TextStyle(
               color: Colors.white,
@@ -433,7 +447,8 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
           _dataItem('Quests', 'Daily tasks'),
           _dataItem('Audit Logs', 'All activity trail'),
           const SizedBox(height: 8),
-          Text(
+          // TODO(i18n): ... and 15 more collections
+Text(
             '... and 15 more collections',
             style: GoogleFonts.outfit(
               color: Colors.white.withValues(alpha: 0.54),

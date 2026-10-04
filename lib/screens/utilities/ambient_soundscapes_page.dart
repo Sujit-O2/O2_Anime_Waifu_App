@@ -5,6 +5,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// AMBIENT SOUNDSCAPES — Animated Scenes with Looping Audio
@@ -146,7 +147,7 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
   }
 
   Future<void> _togglePlayback() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     if (_selectedScene == null) return;
 
     if (_isPlaying) {
@@ -177,19 +178,20 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
       if (scene.audioUrl != null) {
         try {
           await player.play(UrlSource(scene.audioUrl!));
-        } catch (_) {
+        } catch (_, st) {
           // URL failed — fall back to local asset
           await player.play(AssetSource(scene.audioAsset));
         }
       } else {
         await player.play(AssetSource(scene.audioAsset));
       }
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) {
         setState(() => _isPlaying = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Audio error: $e'),
+            content: // TODO(i18n):
+ Text('Audio error: $e'),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -198,7 +200,7 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
   }
 
   Future<void> _onSceneSelected(int index) async {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     final changed = _selectedScene != index;
     setState(() {
       _selectedScene = index;

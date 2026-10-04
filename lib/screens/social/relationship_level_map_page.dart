@@ -10,7 +10,7 @@ class RelationshipLevelMapPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    final points = AffectionService.instance.points;
+    final points =AffectionService.instance.points;
     final levels = _buildLevels(tokens);
     final currentIndex = levels.lastIndexWhere(
       (level) => points >= level.minPoints,

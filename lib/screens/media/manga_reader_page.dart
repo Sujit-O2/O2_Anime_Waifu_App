@@ -111,7 +111,8 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
       }
     });
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _pages.isEmpty) {
         return;
       }
@@ -177,7 +178,8 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
   Future<void> _toggleVerticalMode() async {
     setState(() => _verticalMode = !_verticalMode);
     await _saveSettings();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
       }

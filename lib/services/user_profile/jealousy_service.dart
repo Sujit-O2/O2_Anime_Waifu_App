@@ -28,7 +28,8 @@ class JealousyService {
     final prefs = PrefsCache.instance;
     await prefs.setInt(_lastActiveKey, DateTime.now().millisecondsSinceEpoch);
     // Reset jealousy trait when user comes back
-    await PersonalityEngine.instance.onUserInteracted(wasNice: true);
+    await // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.onUserInteracted(wasNice: true);
   }
 
   // ── Get current jealousy level ─────────────────────────────────────────────
@@ -67,7 +68,8 @@ class JealousyService {
   Future<void> applyInactivityToPersonality() async {
     final level = await getLevel();
     if (level == JealousyLevel.normal) return;
-    await PersonalityEngine.instance.onUserInteracted(wasIgnoring: true);
+    await // TODO(Architecture): Migrate PersonalityEngine.instance to DI
+PersonalityEngine.instance.onUserInteracted(wasIgnoring: true);
   }
 
   static const Map<JealousyLevel, List<String>> _messages = {

@@ -81,7 +81,7 @@ class EpisodeAlertService {
             }
             localIsAiring = status == 'Currently Airing';
           }
-        } catch (e) {
+        } catch (e, st) {
           if (kDebugMode) AppLogger.debug('Auto', 'Alert check failed for ${anime.title}: $e');
         }
         return (

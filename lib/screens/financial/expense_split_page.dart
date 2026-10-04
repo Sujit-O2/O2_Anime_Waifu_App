@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 
 class ExpenseSplitPage extends StatefulWidget {
@@ -34,7 +35,7 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
   Future<void> _loadExpenses() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('split_expenses') ?? '[]';
-    try { _expenses = await Isolate.run(() => (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList()); } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[ExpenseSplit] loadExpenses failed: $e'); }
+    try { _expenses = await Isolate.run(() => (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList()); } catch (e, st) { AppLogger.error('ExpenseSplitPage._loadExpenses', error: e, stackTrace: st); }
     if (mounted) setState(() {});
   }
 
@@ -45,7 +46,7 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
 
   void _addExpense() {
     if (_descCtrl.text.trim().isEmpty || _amountCtrl.text.trim().isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     final amount = double.tryParse(_amountCtrl.text.trim()) ?? 0;
     final people = int.tryParse(_peopleCtrl.text.trim()) ?? 2;
     setState(() {
@@ -203,6 +204,12 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: _expenses.length,
+      // AQ69: rows are flat, uniformly sized and contain no animation, so the
+      // per-child repaint boundaries are pure overhead. The shorter cache
+      // extent also trims the off-screen build window.
+      addRepaintBoundaries: false,
+      addAutomaticKeepAlives: false,
+      cacheExtent: 320,
       itemBuilder: (_, i) {
         final e = _expenses[i];
         return Dismissible(

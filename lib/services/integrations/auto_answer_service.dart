@@ -37,37 +37,43 @@ class AutoAnswerService {
   }
 
   Future<bool> isAccessibilityEnabled() =>
-      AndroidBridge.instance.isAccessibilityServiceEnabled();
+      // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.isAccessibilityServiceEnabled();
 
   Future<void> setEnabled(bool value) async {
     _enabled = value;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_prefEnabled, value);
-    await AndroidBridge.instance.setAutoAnswerEnabled(value);
+    await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.setAutoAnswerEnabled(value);
   }
 
   Future<void> setDelayMs(int ms) async {
     _delayMs = ms;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_prefDelay, ms);
-    await AndroidBridge.instance.setAutoAnswerDelayMs(ms);
+    await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.setAutoAnswerDelayMs(ms);
   }
 
   Future<void> setContactsOnly(bool value) async {
     _contactsOnly = value;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_prefContactsOnly, value);
-    await AndroidBridge.instance.setAutoAnswerContactsOnly(value);
+    await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.setAutoAnswerContactsOnly(value);
     // The contacts filter needs runtime access to the number + contacts.
     if (value) await requestAutoAnswerPermissions();
   }
 
   /// Requests the runtime permissions needed for the contacts-only filter.
   Future<Map<String, bool>> requestAutoAnswerPermissions() =>
-      AndroidBridge.instance.requestAutoAnswerPermissions();
+      // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.requestAutoAnswerPermissions();
 
   /// Opens the Accessibility settings screen so the user can enable the service.
   Future<void> requestPermissions() async {
-    await AndroidBridge.instance.openAccessibilitySettings();
+    await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.openAccessibilitySettings();
   }
 }

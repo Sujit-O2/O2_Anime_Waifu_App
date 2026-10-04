@@ -378,7 +378,7 @@ class AcademicResearchService {
         'totalStudyHours': _totalStudyHours,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AcademicResearch] Save error: $e');
     }
   }
@@ -407,7 +407,7 @@ class AcademicResearchService {
         _totalSources = data['totalSources'] as int;
         _totalStudyHours = data['totalStudyHours'] as int;
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[AcademicResearch] Load error: $e');
     }
   }

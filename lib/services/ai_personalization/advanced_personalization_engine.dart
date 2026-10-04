@@ -308,7 +308,7 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
     if (stored != null) {
       try {
         _profile = PersonalizationProfile.fromJson(jsonDecode(stored));
-      } catch (e) {
+      } catch (e, st) {
         _profile = PersonalizationProfile.default_();
       }
     } else {
@@ -335,7 +335,7 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
         final key = decoded['key'] as String;
         final value = InteractionPattern.fromJson(decoded['value'] as Map<String, dynamic>);
         _patterns[key] = value;
-      } catch (e) {
+      } catch (e, st) {
         AppLogger.debug('Personalization', 'Error loading pattern: $e');
       }
     }

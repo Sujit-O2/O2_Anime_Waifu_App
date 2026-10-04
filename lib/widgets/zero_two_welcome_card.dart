@@ -156,6 +156,7 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
                           child: Image.asset(
                             // #221: verified, centrally declared asset path.
                             AppAssets.waifuPortrait(),
+                            cacheWidth: 240,
                             fit: BoxFit.cover,
                             errorBuilder: (_, _, _) => const Icon(
                               Icons.favorite_rounded,

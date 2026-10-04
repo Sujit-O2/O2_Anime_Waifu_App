@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/memory_context/pinboard_service.dart';
+import 'package:anime_waifu/core/widgets/optimized_image.dart';
 
 /// Grid of pinned conversation moments.
 ///
@@ -44,7 +45,17 @@ class PinboardWidget extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: moment.imageUrl != null
-                        ? Image.network(moment.imageUrl!, fit: BoxFit.cover)
+                        ? Image.network(
+                            moment.imageUrl!,
+                            fit: BoxFit.cover,
+                            // AQ67: full-bleed card image — cap the decode at
+                            // one screen width instead of the source size.
+                            cacheWidth: ImageDecodeBudget.widthFor(
+                              MediaQuery.sizeOf(context).width,
+                              devicePixelRatio:
+                                  MediaQuery.devicePixelRatioOf(context),
+                            ),
+                          )
                         : Container(color: Colors.transparent),
                   ),
                 ),

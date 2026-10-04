@@ -6,6 +6,7 @@ import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart'
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class DailyAffirmationsPage extends StatefulWidget {
   const DailyAffirmationsPage({super.key});
@@ -43,15 +44,16 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
         setState(() { _affirmations = list; _loading = false; });
         _fadeCtrl.forward();
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[Affirmations] _load failed: $e');
+      AppLogger.error('Auto', 'DailyAffirmationsPage._load', e, st);
       if (mounted) setState(() => _loading = false);
     }
   }
 
   void _next() {
     if (_affirmations.isEmpty) return;
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     _fadeCtrl.reset();
     setState(() { _idx = (_idx + 1) % _affirmations.length; _liked = false; });
     _fadeCtrl.forward();
@@ -59,14 +61,14 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
 
   void _prev() {
     if (_affirmations.isEmpty) return;
-    HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     _fadeCtrl.reset();
     setState(() { _idx = (_idx - 1 + _affirmations.length) % _affirmations.length; _liked = false; });
     _fadeCtrl.forward();
   }
 
   void _toggleLike() {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _liked = !_liked);
   }
 
@@ -127,6 +129,7 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
                     children: [
                       CircularProgressIndicator(color: tokens.glowColor),
                       const SizedBox(height: 16),
+                      // TODO(i18n): Extract hardcoded string
                       Text('Generating affirmations with AI...',
                           style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
                     ],
@@ -136,6 +139,7 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
             else if (_affirmations.isEmpty)
               Expanded(
                 child: Center(
+                  // TODO(i18n): Extract hardcoded string
                   child: Text('Could not load affirmations. Try again later.',
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
                 ),
@@ -211,6 +215,7 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
                                 Clipboard.setData(ClipboardData(text: _affirmations[_idx]));
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
+                                    // TODO(i18n): Extract hardcoded string
                                     content: Text('Affirmation copied!', style: GoogleFonts.outfit()),
                                     backgroundColor: V2Theme.primaryColor,
                                     behavior: SnackBarBehavior.floating,
@@ -232,6 +237,7 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
                                   children: [
                                     const Icon(Icons.copy_outlined, color: V2Theme.primaryColor, size: 16),
                                     const SizedBox(width: 8),
+                                    // TODO(i18n): Extract hardcoded string
                                     Text('Copy', style: GoogleFonts.outfit(color: V2Theme.primaryColor, fontSize: 13, fontWeight: FontWeight.w700)),
                                   ],
                                 ),

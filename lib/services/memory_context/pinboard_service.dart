@@ -2,6 +2,7 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'dart:ui' show Color;
 
+import 'package:anime_waifu/utils/app_logger.dart';
 
 export 'package:anime_waifu/widgets/pinboard_widget.dart'
     show PinboardWidget;
@@ -15,7 +16,8 @@ class PinboardService {
     try {
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
       return decoded.map((e) => PinnedMoment.fromJson(e as Map<String, dynamic>)).toList();
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('PinboardService', error: e, stackTrace: st);
       return [];
     }
   }

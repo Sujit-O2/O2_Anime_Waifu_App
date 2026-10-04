@@ -62,7 +62,8 @@ class _AutoAnswerSelfTestPageState extends State<AutoAnswerSelfTestPage> {
 
   Future<void> _runCustom() async {
     if (_custom.isEmpty) return;
-    final r = await AndroidBridge.instance.simulateAutoAnswerMatch(_custom);
+    final r = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
+AndroidBridge.instance.simulateAutoAnswerMatch(_custom);
     if (mounted) setState(() => _customResult = r);
   }
 

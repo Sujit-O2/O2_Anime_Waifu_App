@@ -21,6 +21,7 @@ class FeatureToggleService {
 
   Future<void> initialize() async {
     // In the future, fetch remote config here
-    // await FirebaseRemoteConfig.instance.fetchAndActivate();
+    // await // TODO(Architecture): Migrate FirebaseRemoteConfig.instance to DI
+FirebaseRemoteConfig.instance.fetchAndActivate();
   }
 }

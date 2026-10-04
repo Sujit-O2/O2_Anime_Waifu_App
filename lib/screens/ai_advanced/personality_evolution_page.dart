@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class PersonalityEvolutionPage extends StatefulWidget {
   const PersonalityEvolutionPage({super.key});
@@ -38,7 +39,7 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
   }
 
   Future<void> _record(InteractionType type) async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _service.recordInteraction(
       userMessage: 'Simulated interaction',
       aiResponse: 'Response recorded',
@@ -95,6 +96,7 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
                     glow: true,
                     child: Row(children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        // TODO(i18n): extract string
                         Text('Evolution stage', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 6),
                         Text(_stage(), style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
@@ -112,6 +114,7 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
                           const Text('🧬', style: TextStyle(fontSize: 26)),
                           const SizedBox(height: 4),
                           Text('${(_avgTrait() * 100).toStringAsFixed(0)}%', style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 16, fontWeight: FontWeight.w800)),
+                          // TODO(i18n): extract string
                           Text('Overall', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10)),
                         ]),
                       ),
@@ -137,6 +140,7 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
                 AnimatedEntry(
                   index: 2,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    // TODO(i18n): extract string
                     Text('PERSONALITY TRAITS', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                     const SizedBox(height: 10),
                     GlassCard(
@@ -179,6 +183,7 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
                   AnimatedEntry(
                     index: 3,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      // TODO(i18n): extract string
                       Text('ACTIVE MODIFIERS', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                       const SizedBox(height: 10),
                       GlassCard(
@@ -198,6 +203,7 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
                 AnimatedEntry(
                   index: 4,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    // TODO(i18n): extract string
                     Text('RECORD INTERACTION', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                     const SizedBox(height: 10),
                     GlassCard(

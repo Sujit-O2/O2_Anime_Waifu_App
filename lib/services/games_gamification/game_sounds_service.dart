@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// 🎮 COMPREHENSIVE GAME SOUNDS SERVICE
 /// All sound effects for battles, achievements, events, raids, tournaments, guilds, and mini-games
@@ -26,243 +27,243 @@ class GameSoundsService {
       await _player.setVolume(0.8);
       _isInitialized = true;
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] ✅ Initialized');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] ❌ Init error: $e');
     }
   }
 
   /// ===== BASIC UI SOUNDS (Tap, Navigation) =====
   Future<void> playTap() async {
-    await HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     await _tryPlay('tap');
   }
 
   Future<void> playCorrect() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('correct');
   }
 
   Future<void> playWrong() async {
-    await HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     await _tryPlay('wrong');
   }
 
   Future<void> playSpin() async {
-    await HapticFeedback.selectionClick();
+    HapticGate.run(HapticFeedback.selectionClick);
     await _tryPlay('spin');
   }
 
   Future<void> playReveal() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('reveal');
   }
 
   /// ===== BATTLE SYSTEM SOUNDS =====
   Future<void> playBattleHit() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('battle_hit');
   }
 
   Future<void> playEnemyAttack() async {
-    await HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     await _tryPlay('enemy_attack');
   }
 
   Future<void> playCriticalHit() async {
-    await HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     await _tryPlay('critical_hit');
   }
 
   Future<void> playBattleVictory() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('battle_victory');
   }
 
   Future<void> playBattleDefeat() async {
-    await HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     await _tryPlay('battle_defeat');
   }
 
   Future<void> playBlock() async {
-    await HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     await _tryPlay('block');
   }
 
   Future<void> playSpecialAbility() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('special_ability');
   }
 
   Future<void> playMagic() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('magic');
   }
 
   /// ===== ACHIEVEMENT & REWARD SOUNDS =====
   Future<void> playAchievementUnlocked() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('achievement_unlocked');
   }
 
   Future<void> playLevelUp() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('level_up');
   }
 
   Future<void> playRewardCollect() async {
-    await HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     await _tryPlay('reward_collect');
   }
 
   Future<void> playTreasureFound() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('treasure_found');
   }
 
   /// ===== SEASONAL EVENTS & GACHA =====
   Future<void> playGachaPull() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('gacha_pull');
   }
 
   Future<void> playGachaLegendary() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('gacha_legendary');
   }
 
   Future<void> playEventStart() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('event_start');
   }
 
   Future<void> playEventComplete() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('event_complete');
   }
 
   Future<void> playBattlePassTier() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('battle_pass_tier');
   }
 
   /// ===== TOURNAMENT & RANKED =====
   Future<void> playTournamentStart() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('tournament_start');
   }
 
   Future<void> playTournamentWin() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('tournament_win');
   }
 
   Future<void> playTournamentChampion() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('tournament_champion');
   }
 
   Future<void> playRankUp() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('rank_up');
   }
 
   /// ===== GUILD & TEAM SOUNDS =====
   Future<void> playGuildWarStart() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('guild_war_start');
   }
 
   Future<void> playGuildWarVictory() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('guild_war_victory');
   }
 
   Future<void> playGuildMemberJoined() async {
-    await HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     await _tryPlay('guild_member_joined');
   }
 
   Future<void> playTreasuryDeposit() async {
-    await HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     await _tryPlay('treasury_deposit');
   }
 
   Future<void> playGuildPerkUnlocked() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('guild_perk_unlocked');
   }
 
   /// ===== RAID SOUNDS =====
   Future<void> playRaidStart() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('raid_start');
   }
 
   Future<void> playRaidBossAppear() async {
-    await HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     await _tryPlay('raid_boss_appear');
   }
 
   Future<void> playRaidComplete() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('raid_complete');
   }
 
   Future<void> playRaidTreasure() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('raid_treasure');
   }
 
   /// ===== MINI-GAME SOUNDS =====
   Future<void> playMiniGameWin() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('mini_game_win');
   }
 
   Future<void> playMiniGameLose() async {
-    await HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     await _tryPlay('mini_game_lose');
   }
 
   Future<void> playMiniGameRound() async {
-    await HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     await _tryPlay('mini_game_round');
   }
 
   /// ===== COMBO & STREAK SOUNDS =====
   Future<void> playCombo() async {
-    await HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     await _tryPlay('combo');
   }
 
   Future<void> playComboBurst() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('combo_burst');
   }
 
   Future<void> playStreakBonus() async {
-    await HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     await _tryPlay('streak_bonus');
   }
 
   /// ===== GENERAL NOTIFICATIONS =====
   Future<void> playAlert() async {
-    await HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     await _tryPlay('alert');
   }
 
   Future<void> playNotification() async {
-    await HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     await _tryPlay('notification');
   }
 
   Future<void> playAffectionIncrease() async {
-    await HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     await _tryPlay('affection_increase');
   }
 
   Future<void> playAffectionDecrease() async {
-    await HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     await _tryPlay('affection_decrease');
   }
 
@@ -285,7 +286,7 @@ class GameSoundsService {
         await _bgmPlayer.play(AssetSource(bgmAsset));
         _currentBgm = bgmAsset;
         if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] 🎵 Playing BGM: $bgmAsset');
-      } catch (e) {
+      } catch (e, st) {
         // If it fails and was .mp3, try .wav
         if (bgmAsset.endsWith('.mp3')) {
           final wavAsset = bgmAsset.replaceAll('.mp3', '.wav');
@@ -299,7 +300,7 @@ class GameSoundsService {
           rethrow;
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] ❌ Failed to play BGM $bgmAsset: $e');
     }
   }
@@ -310,7 +311,7 @@ class GameSoundsService {
       await _bgmPlayer.stop();
       _currentBgm = null;
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] ⏹️ Stopped BGM');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to stop BGM: $e');
     }
   }
@@ -319,7 +320,7 @@ class GameSoundsService {
   Future<void> pauseBackgroundMusic() async {
     try {
       await _bgmPlayer.pause();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to pause BGM: $e');
     }
   }
@@ -328,7 +329,7 @@ class GameSoundsService {
   Future<void> resumeBackgroundMusic() async {
     try {
       await _bgmPlayer.resume();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to resume BGM: $e');
     }
   }
@@ -352,10 +353,10 @@ class GameSoundsService {
     
     try {
       await _player.play(AssetSource('sounds/$name.ogg'));
-    } catch (e1) {
+    } catch (e1, st) {
       try {
         await _player.play(AssetSource('sounds/$name.mp3'));
-      } catch (e2) {
+      } catch (e2, st) {
         if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to play $name: $e2');
       }
     }
@@ -368,7 +369,7 @@ class GameSoundsService {
     
     try {
       await _player.play(AssetSource(assetPath));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to play custom sound: $e');
     }
   }
@@ -377,7 +378,7 @@ class GameSoundsService {
   Future<void> stop() async {
     try {
       await _player.stop();
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to stop sound: $e');
     }
   }
@@ -389,7 +390,7 @@ class GameSoundsService {
       await _bgmPlayer.dispose();
       _isInitialized = false;
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] 🗑️ Disposed');
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Dispose error: $e');
     }
   }

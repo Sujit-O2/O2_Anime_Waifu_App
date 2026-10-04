@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/financial/budget_coach_service.dart';
 import 'package:anime_waifu/services/financial/bank_sms_service.dart';
 import 'package:anime_waifu/services/financial/statement_import_service.dart';
@@ -11,6 +12,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:glassmorphism/glassmorphism.dart';
 import 'package:intl/intl.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class BudgetCoachPage extends StatefulWidget {
   const BudgetCoachPage({super.key});
@@ -70,15 +72,16 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
   }
 
   Future<void> _syncSms({bool isFullScan = false}) async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _loading = true);
     List<Transaction> detected;
     try {
-      detected = await BankSmsService.instance.syncTransactions(
+      detected = awaitBankSmsService.instance.syncTransactions(
         limit: isFullScan ? 2000 : 100,
       );
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) setState(() => _loading = false);
+      AppLogger.error('BudgetCoachPage._syncSms', error: e, stackTrace: st);
       _showSnackBar('Failed to sync SMS.');
       return;
     }
@@ -92,13 +95,14 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
   }
 
   Future<void> _importStatement() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _loading = true);
     List<Transaction> detected;
     try {
-      detected = await StatementImportService.instance.importStatement();
-    } catch (e) {
+      detected = awaitStatementImportService.instance.importStatement();
+    } catch (e, st) {
       if (mounted) setState(() => _loading = false);
+      AppLogger.error('BudgetCoachPage._importStatement', error: e, stackTrace: st);
       _showSnackBar('Failed to import statement.');
       return;
     }
@@ -112,7 +116,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
   }
 
   Future<void> _showManualTransactionSheet() async {
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     _manualType = TransactionType.expense;
     _manualCategory = _categoryNames.first;
     _manualDescCtrl.clear();
@@ -169,7 +173,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
     final imported = await _service.importTransactions([tx]);
     if (!mounted) return;
     setState(() {});
-    HapticFeedback.lightImpact();
+    HapticGate.run(HapticFeedback.lightImpact);
     _showSnackBar(imported == 0
         ? 'Already imported ${tx.description}'
         : 'Imported ${tx.description}');
@@ -200,13 +204,13 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
       ).format(amount);
 
   Future<void> _linkBankAccount() async {
-    HapticFeedback.heavyImpact();
+    HapticGate.run(HapticFeedback.heavyImpact);
     final customerId =
-        await SaltEdgeService.instance.createCustomer('user@animewaifu.app');
+        awaitSaltEdgeService.instance.createCustomer('user@animewaifu.app');
 
     if (customerId != null) {
       final connectUrl =
-          await SaltEdgeService.instance.createConnectSession(customerId);
+          awaitSaltEdgeService.instance.createConnectSession(customerId);
       if (connectUrl != null) {
         _showSnackBar('Opening secure bank portal...');
       } else {
@@ -1248,14 +1252,14 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
   void _createGoal() async {
     final amt = double.tryParse(_goalAmountCtrl.text.trim());
     if (amt == null || amt <= 0 || _goalNameCtrl.text.isEmpty) return;
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
 
     try {
       await _service.addGoal(
         name: _goalNameCtrl.text.trim(),
         targetAmount: amt,
       );
-    } catch (e) {
+    } catch (e, st) {
       _showSnackBar('Failed to create goal.');
       return;
     }

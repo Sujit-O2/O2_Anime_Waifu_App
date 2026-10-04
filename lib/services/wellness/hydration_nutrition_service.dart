@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
@@ -22,6 +23,50 @@ class HydrationNutritionService {
 
   static const String _storageKey = 'hydration_nutrition_v1';
   static const int _maxHistory = 365; // 1 year of data
+
+  // V20 — user-configurable goals (persisted via PrefsKeys, edited in UI).
+  static const int defaultWaterGoalMl = 2500;
+  static const int defaultCalorieGoalKcal = 2000;
+
+  /// Current user-configured daily water goal (ml).
+  int getWaterGoalMl() {
+    try {
+      return // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getInt(PrefsKeys.hydrationGoalMl) ??
+          defaultWaterGoalMl;
+    } catch (_, st) {
+      return defaultWaterGoalMl;
+    }
+  }
+
+  /// Current user-configured daily calorie goal (kcal).
+  int getCalorieGoalKcal() {
+    try {
+      return // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.getInt(PrefsKeys.calorieGoalKcal) ??
+          defaultCalorieGoalKcal;
+    } catch (_, st) {
+      return defaultCalorieGoalKcal;
+    }
+  }
+
+  /// Persist user-configured goals (clamped to sane ranges).
+  Future<void> setGoals({int? waterMl, int? calorieKcal}) async {
+    try {
+      if (waterMl != null) {
+        await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setInt(
+            PrefsKeys.hydrationGoalMl, waterMl.clamp(500, 5000));
+      }
+      if (calorieKcal != null) {
+        await // TODO(Architecture): Migrate PrefsCache.instance to DI
+PrefsCache.instance.setInt(
+            PrefsKeys.calorieGoalKcal, calorieKcal.clamp(800, 5000));
+      }
+    } catch (e, st) {
+      if (kDebugMode) AppLogger.debug('Auto', '[HydrationNutrition] Goal save error: $e');
+    }
+  }
 
   Future<void> initialize() async {
     await _loadData();
@@ -251,7 +296,7 @@ class HydrationNutritionService {
         'lastAnalysis': _lastAnalysis?.toIso8601String(),
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[HydrationNutrition] Save error: $e');
     }
   }
@@ -272,14 +317,14 @@ class HydrationNutritionService {
         _hydrationLogs.addAll((data['hydrationLogs'] as List<dynamic>)
             .map((l) => HydrationLog.fromJson(l as Map<String, dynamic>)));
 
-        _totalMealsLogged = data['totalMealsLogged'] as int;
-        _totalWaterIntakeMl = data['totalWaterIntakeMl'] as int;
+        _totalMealsLogged = (data['totalMealsLogged'] as num?)?.toInt() ?? 0;
+        _totalWaterIntakeMl = (data['totalWaterIntakeMl'] as num?)?.toInt() ?? 0;
 
         if (data['lastAnalysis'] != null) {
           _lastAnalysis = DateTime.parse(data['lastAnalysis'] as String);
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[HydrationNutrition] Load error: $e');
     }
   }

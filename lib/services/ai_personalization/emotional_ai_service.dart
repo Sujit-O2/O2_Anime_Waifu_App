@@ -493,7 +493,7 @@ ${trend.emotionalStability > 0.7 ? '✓ Your emotional state is stable and healt
         final date = DateTime.parse(decoded['date'] as String);
         final state = EmotionalState.fromJson(decoded['state'] as Map<String, dynamic>);
         _emotionalHistory[date] = state;
-      } catch (e) {
+      } catch (e, st) {
         AppLogger.debug('EmotionalAI', 'Error loading state: $e');
       }
     }

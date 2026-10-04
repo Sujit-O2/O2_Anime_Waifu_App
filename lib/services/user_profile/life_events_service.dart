@@ -21,7 +21,8 @@ class LifeEventsService {
   LifeEventsService._();
 
   DocumentReference<Map<String, dynamic>>? get _doc {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     return FirebaseFirestore.instance
         .collection('users').doc(uid)
@@ -29,7 +30,8 @@ class LifeEventsService {
   }
 
   CollectionReference<Map<String, dynamic>>? get _eventsCol {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
+FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     return FirebaseFirestore.instance
         .collection('users').doc(uid)
@@ -63,7 +65,7 @@ class LifeEventsService {
           }
         }
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[LifeEvents] initializeIfNeeded failed: $e');
     }
   }
@@ -78,7 +80,7 @@ class LifeEventsService {
         await _doc?.update({'firstLoveYouDate': FieldValue.serverTimestamp()});
         await _saveEvent(LifeEventType.firstLoveYou, 'You said "I love you" for the first time 💕');
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[LifeEvents] recordFirstLoveYou failed: $e');
     }
   }
@@ -91,7 +93,7 @@ class LifeEventsService {
         'description': description,
         'date':        FieldValue.serverTimestamp(),
       });
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[LifeEvents] _saveEvent failed: $e');
     }
   }
@@ -104,7 +106,7 @@ class LifeEventsService {
       final data = snap.data();
       if (data == null) return null;
       return LifeEventData.fromMap(data);
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[LifeEvents] loadData failed: $e');
       return null;
     }
@@ -115,7 +117,7 @@ class LifeEventsService {
     try {
       final snap = await _eventsCol?.orderBy('date', descending: true).limit(50).get();
       return snap?.docs.map((d) => LifeEvent.fromDoc(d)).toList() ?? [];
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[LifeEvents] loadAllEvents failed: $e');
       return [];
     }
@@ -156,7 +158,7 @@ class LifeEventsService {
         }
       }
       return null;
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[LifeEvents] checkAndTriggerMilestone failed: $e');
       return null;
     }

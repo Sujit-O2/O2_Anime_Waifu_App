@@ -121,7 +121,7 @@ class _NumberGuesserState extends State<NumberGuesserPage> {
             onPressed: () => Navigator.pop(context)),
         title: Text('Number Guess — $_score pts',
             style: GoogleFonts.outfit(
-                color: Colors.purpleAccent, fontWeight: FontWeight.w800)),
+                color: Colors.purpleAccent, fontWeight: FontWeight.w800) /* TODO(i18n) */),
       ),
       body: Stack(children: [
         GameBackdrop(
@@ -146,13 +146,13 @@ class _NumberGuesserState extends State<NumberGuesserPage> {
                         style: GoogleFonts.outfit(
                             color: Colors.purpleAccent,
                             fontSize: 13,
-                            fontWeight: FontWeight.w800))),
+                            fontWeight: FontWeight.w800) /* TODO(i18n) */)),
                 const SizedBox(width: 8),
                 Text('🏆 $_bestScore',
                     style: GoogleFonts.outfit(
                         color: Colors.amberAccent,
                         fontSize: 13,
-                        fontWeight: FontWeight.w700)),
+                        fontWeight: FontWeight.w700) /* TODO(i18n) */),
               ]),
               const SizedBox(height: 40),
               Container(
@@ -166,7 +166,7 @@ class _NumberGuesserState extends State<NumberGuesserPage> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text('🎯 Guesses left: $_guessesLeft / $_maxGuesses',
                       style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.7),
+                          color: Colors.white.withValues(alpha: 0.7) /* TODO(i18n) */,
                           fontSize: 14,
                           fontWeight: FontWeight.w600)),
                   const SizedBox(height: 16),
@@ -219,7 +219,7 @@ class _NumberGuesserState extends State<NumberGuesserPage> {
                           style: GoogleFonts.outfit(
                               fontWeight: FontWeight.w900,
                               fontSize: 16,
-                              letterSpacing: 1)),
+                              letterSpacing: 1) /* TODO(i18n) */),
                     )),
               ],
               if (_won || _gameOver) ...[

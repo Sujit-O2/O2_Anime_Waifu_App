@@ -51,7 +51,7 @@ class AgentManager {
     try {
       final response = await agent.handle(intent);
       return response;
-    } catch (e) {
+    } catch (e, st) {
       AppLogger.info('AgentManager', 'Agent ${intent.agentType} failed: $e');
       return null;
     }
@@ -271,6 +271,7 @@ class DeviceAgent extends O2Agent {
     switch (intent.action) {
       case 'battery':
         return const AgentResponse(
+      // TODO(i18n): Translate this string
           text: 'Checking battery status...',
           data: {'action': 'BATTERY_STATUS'},
         );
@@ -281,6 +282,7 @@ class DeviceAgent extends O2Agent {
         );
       case 'wifi':
         return const AgentResponse(
+      // TODO(i18n): Translate this string
           text: 'Checking WiFi status...',
           data: {'action': 'WIFI_CHECK'},
         );

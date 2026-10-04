@@ -1,23 +1,110 @@
 import 'package:flutter/material.dart';
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
-
+import 'package:anime_waifu/core/router/app_info_cache.dart';
+import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/theme/app_contrast.dart';
+import 'package:anime_waifu/core/widgets/optimized_image.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// PREMIUM NAVIGATION DRAWER — v2 Enhanced UI
 /// ═══════════════════════════════════════════════════════════════════════════
 
+/// The identity fields the drawer header renders.
+@immutable
+class DrawerIdentity {
+  const DrawerIdentity({
+    required this.name,
+    required this.email,
+    this.avatarUrl,
+  });
+
+  final String name;
+  final String email;
+  final String? avatarUrl;
+
+  /// Placeholder email shown when the profile has no address on file.
+  static const String unknownEmail = 'Not signed in';
+
+  /// Reads the signed-in identity from the profile store. Never throws: an
+  /// unset profile degrades to the same placeholders the drawer's callers used
+  /// to pass in.
+  factory DrawerIdentity.fromProfile() {
+    final UserProfileService profile = UserProfileService.instance;
+    final String email = profile.email.trim();
+    final String avatar = profile.avatarUrl.trim();
+    return DrawerIdentity(
+      name: profile.displayName,
+      email: email.isEmpty ? unknownEmail : email,
+      avatarUrl: avatar.isEmpty ? null : avatar,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DrawerIdentity &&
+          other.name == name &&
+          other.email == email &&
+          other.avatarUrl == avatarUrl;
+
+  @override
+  int get hashCode => Object.hash(name, email, avatarUrl);
+}
+
+/// App-lifetime holder for the drawer identity.
+///
+/// `UserProfileService` is a plain singleton (no notifications), so this
+/// [ValueNotifier] is the reactive boundary: it notifies only when one of the
+/// fields the drawer actually shows changes, which keeps the drawer header from
+/// rebuilding on unrelated profile writes.
+class DrawerIdentityNotifier extends ValueNotifier<DrawerIdentity> {
+  DrawerIdentityNotifier._() : super(const DrawerIdentity(name: '', email: ''));
+
+  static final DrawerIdentityNotifier instance = DrawerIdentityNotifier._();
+
+  /// Re-reads the profile store; notifies listeners only on a real change.
+  void syncFromProfile() => value = DrawerIdentity.fromProfile();
+}
+
+/// Entrance timeline of the drawer. A single [AnimationController] drives every
+/// slot; each slot finishes at its own absolute point on this timeline, which is
+/// exactly what the per-row `TweenAnimationBuilder`s used to do.
+const Duration _kTimeline = Duration(milliseconds: 800);
+
+/// Shell slide/fade window (unchanged feel).
+const Duration _kShell = Duration(milliseconds: 400);
+
+/// Per-section windows, matching the previous implicit-animation durations.
+const Duration _kProfile = Duration(milliseconds: 500);
+const Duration _kStats = Duration(milliseconds: 600);
+const Duration _kMain = Duration(milliseconds: 500);
+const Duration _kCustomize = Duration(milliseconds: 600);
+const Duration _kAdvanced = Duration(milliseconds: 700);
+const Duration _kFooter = Duration(milliseconds: 800);
+
+/// Window (at the end of a slot's own window) during which a deferred gradient
+/// cross-fades from a flat colour to the real gradient.
+const Duration _kSettle = Duration(milliseconds: 140);
+
 class PremiumDrawer extends StatefulWidget {
+  // TODO: Ensure _animCtrl and _pressCtrl are disposed
+
   final int currentIndex;
   final Function(int) onNavigate;
-  final String userName;
-  final String userEmail;
+
+  /// Optional overrides. When null the value is taken from
+  /// [DrawerIdentityNotifier] so the drawer works without caller plumbing.
+  final String? userName;
+  final String? userEmail;
   final String? userAvatarUrl;
+
   final int affectionPoints;
   final int streakDays;
   final String relationshipLevel;
@@ -26,8 +113,8 @@ class PremiumDrawer extends StatefulWidget {
     super.key,
     required this.currentIndex,
     required this.onNavigate,
-    required this.userName,
-    required this.userEmail,
+    this.userName,
+    this.userEmail,
     this.userAvatarUrl,
     required this.affectionPoints,
     required this.streakDays,
@@ -38,263 +125,447 @@ class PremiumDrawer extends StatefulWidget {
   State<PremiumDrawer> createState() => _PremiumDrawerState();
 }
 
+/// One slot of the staggered entrance: [value] runs `0 → 1` over the slot's
+/// window, [settle] runs `0 → 1` over the last [_kSettle] of that window and is
+/// used to defer gradient painting until the slot is at rest.
+class _Slot {
+  const _Slot(this.value, this.settle);
+
+  final Animation<double> value;
+  final Animation<double> settle;
+}
+
 class _PremiumDrawerState extends State<PremiumDrawer>
     with SingleTickerProviderStateMixin {
-  late AnimationController _animCtrl;
-  String _appVersion = '';
-  late Animation<double> _fadeAnim;
-  late Animation<Offset> _slideAnim;
+  late final AnimationController _animCtrl;
+  late final List<CurvedAnimation> _curves;
+  late final Map<Duration, _Slot> _slots;
+
+  late Animation<double> _shellFade;
+  late Animation<Offset> _shellSlide;
 
   @override
   void initState() {
     super.initState();
-    _animCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 400),
-    );
-    _fadeAnim = CurvedAnimation(parent: _animCtrl, curve: Curves.easeOut);
-    _slideAnim = Tween<Offset>(
+    _animCtrl = AnimationController(vsync: this, duration: _kTimeline);
+    _curves = <CurvedAnimation>[];
+
+    /// `0 → 1` curve over the last [_kSettle] of [slot]'s own window, so the
+    /// gradient hand-off always completes inside the shared timeline.
+    Animation<double> settleCurve(Duration slot) {
+      final double total = _kTimeline.inMicroseconds.toDouble();
+      final CurvedAnimation animation = CurvedAnimation(
+        parent: _animCtrl,
+        curve: Interval(
+          (slot.inMicroseconds - _kSettle.inMicroseconds) / total,
+          slot.inMicroseconds / total,
+          curve: Curves.easeOut,
+        ),
+      );
+      _curves.add(animation);
+      return animation;
+    }
+
+    /// `0 → 1` curve over [slot] on the shared timeline.
+    Animation<double> window(Duration slot, Curve curve) {
+      final CurvedAnimation animation = CurvedAnimation(
+        parent: _animCtrl,
+        curve: Interval(
+          0,
+          slot.inMicroseconds / _kTimeline.inMicroseconds,
+          curve: curve,
+        ),
+      );
+      _curves.add(animation);
+      return animation;
+    }
+
+    _shellFade = window(_kShell, Curves.easeOut);
+    _shellSlide = Tween<Offset>(
       begin: const Offset(-0.05, 0),
       end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _animCtrl, curve: Curves.easeOutCubic));
-    _animCtrl.forward();
-    _loadVersion();
+    ).animate(window(_kShell, Curves.easeOutCubic));
+
+    _slots = <Duration, _Slot>{
+      for (final Duration slot in const <Duration>[
+        _kProfile,
+        _kStats,
+        _kMain,
+        _kCustomize,
+        _kAdvanced,
+        _kFooter,
+      ])
+        slot: _Slot(
+          window(slot, Curves.easeOutCubic),
+          settleCurve(slot),
+        ),
+    };
+
+    // TODO(Architecture): Migrate DrawerIdentityNotifier.instance to DI
+DrawerIdentityNotifier.instance.syncFromProfile();
   }
 
-  Future<void> _loadVersion() async {
-    try {
-      final info = await PackageInfo.fromPlatform();
-      if (mounted) setState(() => _appVersion = info.version);
-    } catch (e, st) { AppLogger.warn('PremiumDrawer', 'Caught: $e', e, st); }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Re-read the profile whenever the inherited environment changes (theme,
+    // locale, MediaQuery) so a rename made elsewhere in the session shows up.
+    // TODO(Architecture): Migrate DrawerIdentityNotifier.instance to DI
+DrawerIdentityNotifier.instance.syncFromProfile();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      // Accessibility: jump straight to the resting state.
+      _animCtrl.value = 1;
+    } else if (!_animCtrl.isCompleted) {
+      _animCtrl.forward();
+    }
   }
 
   @override
   void dispose() {
+    for (final CurvedAnimation curve in _curves) {
+      curve.dispose();
+    }
     _animCtrl.dispose();
     super.dispose();
+  }
+
+  /// Wraps [child] in the staggered slide/fade for [slot]. [slide] is the
+  /// starting offset in logical pixels (the old translate offsets); pass
+  /// [Offset.zero] for a fade-only slot.
+  Widget _entrance(Duration slot, Offset slide, Widget child) {
+    final _Slot spec = _slots[slot]!;
+    return AnimatedBuilder(
+      animation: spec.value,
+      child: child,
+      builder: (context, child) {
+        final double t = spec.value.value;
+        return Opacity(
+          opacity: t,
+          child: slide == Offset.zero
+              ? child!
+              : Transform.translate(
+                  offset: Offset(slide.dx * (1 - t), slide.dy * (1 - t)),
+                  child: child,
+                ),
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
+    final AppLocalizations? l10n =
+        Localizations.of<AppLocalizations>(context, AppLocalizations);
 
     return Drawer(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      child: SlideTransition(
-        position: _slideAnim,
-        child: FadeTransition(
-          opacity: _fadeAnim,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  theme.scaffoldBackgroundColor,
-                  Color.lerp(
-                    theme.scaffoldBackgroundColor,
-                    theme.colorScheme.primary,
-                    0.05,
-                  )!,
-                ],
-              ),
-              border: Border(
-                right: BorderSide(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.15),
-                  width: 1.2,
+      child: ValueListenableBuilder<DrawerIdentity>(
+        valueListenable: DrawerIdentityNotifier.instance,
+        builder: (context, identity, _) {
+          final String userName = widget.userName ?? identity.name;
+          final String userEmail = widget.userEmail ?? identity.email;
+          final String? userAvatarUrl = widget.userAvatarUrl ?? identity.avatarUrl;
+
+          return SlideTransition(
+            position: _shellSlide,
+            child: FadeTransition(
+              opacity: _shellFade,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      theme.scaffoldBackgroundColor,
+                      Color.lerp(
+                        theme.scaffoldBackgroundColor,
+                        theme.colorScheme.primary,
+                        0.05,
+                      )!,
+                    ],
+                  ),
+                  border: Border(
+                    right: BorderSide(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                      width: 1.2,
+                    ),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.08),
+                      blurRadius: 20,
+                      offset: const Offset(2, 0),
+                    ),
+                  ],
+                ),
+                child: SafeArea(
+                  child: Column(
+                    children: [
+                      // ── Profile Header ───────────────────────────────────
+                      _entrance(
+                        _kProfile,
+                        const Offset(0, 12),
+                        _ProfileHeader(
+                          userName: userName,
+                          userEmail: userEmail,
+                          userAvatarUrl: userAvatarUrl,
+                          relationshipLevel: widget.relationshipLevel,
+                          settle: _slots[_kProfile]!.settle,
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // ── Stats Row ────────────────────────────────────────
+                      _entrance(
+                        _kStats,
+                        const Offset(0, 10),
+                        _StatsRow(
+                          affectionPoints: widget.affectionPoints,
+                          streakDays: widget.streakDays,
+                          settle: _slots[_kStats]!.settle,
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 16),
+                        child: Divider(
+                          color: tokens.outline.withValues(alpha: 0.5),
+                          height: 1,
+                          thickness: 0.5,
+                        ),
+                      ),
+
+                      // ── Navigation Items ────────────────────────────────
+                      Expanded(
+                        child: RepaintBoundary(
+                          child: ListView(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            physics: const BouncingScrollPhysics(),
+                            children: [
+                              _entrance(
+                                _kMain,
+                                const Offset(-10, 0),
+                                _NavSection(
+                                  title: 'MAIN',
+                                  items: [
+                                    _NavItem(
+                                      icon: Icons.chat_bubble_rounded,
+                                      label: 'Chat',
+                                      index: 0,
+                                      accentColor: tokens.glowColor,
+                                    ),
+                                    const _NavItem(
+                                      icon: Icons.notifications_rounded,
+                                      label: 'Notifications',
+                                      index: 1,
+                                      accentColor: Colors.amber,
+                                    ),
+                                    const _NavItem(
+                                      icon: Icons.video_library_rounded,
+                                      label: 'Media',
+                                      index: 2,
+                                      accentColor: Colors.redAccent,
+                                    ),
+                                    const _NavItem(
+                                      icon: Icons.apps_rounded,
+                                      label: 'All Features',
+                                      route: '/comprehensive-features-hub',
+                                      accentColor: Colors.tealAccent,
+                                      badge: 'NEW',
+                                    ),
+                                  ],
+                                  currentIndex: widget.currentIndex,
+                                  onNavigate: widget.onNavigate,
+                                  settle: _slots[_kMain]!.settle,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              _entrance(
+                                _kCustomize,
+                                const Offset(-10, 0),
+                                _NavSection(
+                                  title: 'CUSTOMIZE',
+                                  items: [
+                                    const _NavItem(
+                                      icon: Icons.palette_rounded,
+                                      label: 'Themes',
+                                      index: 4,
+                                      accentColor: Colors.purpleAccent,
+                                    ),
+                                    _NavItem(
+                                      icon: Icons.settings_rounded,
+                                      label: 'Settings',
+                                      semanticsLabel: l10n?.settings,
+                                      index: 3,
+                                      accentColor: Colors.blueGrey,
+                                    ),
+                                  ],
+                                  currentIndex: widget.currentIndex,
+                                  onNavigate: widget.onNavigate,
+                                  settle: _slots[_kCustomize]!.settle,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              _entrance(
+                                _kAdvanced,
+                                const Offset(-10, 0),
+                                _NavSection(
+                                  title: 'ADVANCED',
+                                  items: const [
+                                    _NavItem(
+                                      icon: Icons.code_rounded,
+                                      label: 'Dev Config',
+                                      index: 5,
+                                      accentColor: Colors.greenAccent,
+                                    ),
+                                    _NavItem(
+                                      icon: Icons.bug_report_rounded,
+                                      label: 'Debug',
+                                      index: 6,
+                                      accentColor: Colors.orangeAccent,
+                                    ),
+                                  ],
+                                  currentIndex: widget.currentIndex,
+                                  onNavigate: widget.onNavigate,
+                                  settle: _slots[_kAdvanced]!.settle,
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      // ── Footer ───────────────────────────────────────────
+                      _entrance(
+                        _kFooter,
+                        Offset.zero,
+                        FutureBuilder<PackageInfo>(
+                          future: appPackageInfo(),
+                          builder: (context, snapshot) {
+                            return _DrawerFooter(
+                              aboutLabel: l10n?.about,
+                              onAboutTap: () {
+                                Navigator.pop(context);
+                                widget.onNavigate(7);
+                              },
+                              // Empty while the platform channel is still in
+                              // flight (or if it failed) — the footer then
+                              // renders the name without a version suffix.
+                              appVersion: snapshot.data?.version ?? '',
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.08),
-                  blurRadius: 20,
-                  offset: const Offset(2, 0),
-                ),
-              ],
             ),
-            child: SafeArea(
-              child: Column(
-                children: [
-                  // ── Profile Header ─────────────────────────────────────
-                  _ProfileHeader(
-                    userName: widget.userName,
-                    userEmail: widget.userEmail,
-                    userAvatarUrl: widget.userAvatarUrl,
-                    relationshipLevel: widget.relationshipLevel,
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // ── Stats Row ──────────────────────────────────────────
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0.0, end: 1.0),
-                    duration: const Duration(milliseconds: 600),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, value, child) => Transform.translate(
-                      offset: Offset(0, 10 * (1 - value)),
-                      child: Opacity(opacity: value, child: child),
-                    ),
-                    child: _StatsRow(
-                      affectionPoints: widget.affectionPoints,
-                      streakDays: widget.streakDays,
-                    ),
-                  ),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 16),
-                    child: Divider(
-                      color: tokens.outline.withValues(alpha: 0.5),
-                      height: 1,
-                      thickness: 0.5,
-                    ),
-                  ),
-
-                  // ── Navigation Items ───────────────────────────────────
-                  Expanded(
-                    child: RepaintBoundary(
-                      child: ListView(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      physics: const BouncingScrollPhysics(),
-                      children: [
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(begin: 0.0, end: 1.0),
-                          duration: const Duration(milliseconds: 500),
-                          curve: Curves.easeOutCubic,
-                          builder: (context, value, child) => Opacity(
-                            opacity: value,
-                            child: Transform.translate(
-                              offset: Offset(-10 * (1 - value), 0),
-                              child: child,
-                            ),
-                          ),
-                          child: _NavSection(
-                            title: 'MAIN',
-                            items: [
-                              _NavItem(
-                                icon: Icons.chat_bubble_rounded,
-                                label: 'Chat',
-                                index: 0,
-                                accentColor: tokens.glowColor,
-                              ),
-                              const _NavItem(
-                                icon: Icons.notifications_rounded,
-                                label: 'Notifications',
-                                index: 1,
-                                accentColor: Colors.amber,
-                              ),
-                              const _NavItem(
-                                icon: Icons.video_library_rounded,
-                                label: 'Media',
-                                index: 2,
-                                accentColor: Colors.redAccent,
-                              ),
-                              const _NavItem(
-                                icon: Icons.apps_rounded,
-                                label: 'All Features',
-                                route: '/comprehensive-features-hub',
-                                accentColor: Colors.tealAccent,
-                                badge: 'NEW',
-                              ),
-                            ],
-                            currentIndex: widget.currentIndex,
-                            onNavigate: widget.onNavigate,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(begin: 0.0, end: 1.0),
-                          duration: const Duration(milliseconds: 600),
-                          curve: Curves.easeOutCubic,
-                          builder: (context, value, child) => Opacity(
-                            opacity: value,
-                            child: Transform.translate(
-                              offset: Offset(-10 * (1 - value), 0),
-                              child: child,
-                            ),
-                          ),
-                          child: _NavSection(
-                            title: 'CUSTOMIZE',
-                            items: const [
-                              _NavItem(
-                                icon: Icons.palette_rounded,
-                                label: 'Themes',
-                                index: 4,
-                                accentColor: Colors.purpleAccent,
-                              ),
-                              _NavItem(
-                                icon: Icons.settings_rounded,
-                                label: 'Settings',
-                                index: 3,
-                                accentColor: Colors.blueGrey,
-                              ),
-                            ],
-                            currentIndex: widget.currentIndex,
-                            onNavigate: widget.onNavigate,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(begin: 0.0, end: 1.0),
-                          duration: const Duration(milliseconds: 700),
-                          curve: Curves.easeOutCubic,
-                          builder: (context, value, child) => Opacity(
-                            opacity: value,
-                            child: Transform.translate(
-                              offset: Offset(-10 * (1 - value), 0),
-                              child: child,
-                            ),
-                          ),
-                          child: _NavSection(
-                            title: 'ADVANCED',
-                            items: const [
-                              _NavItem(
-                                icon: Icons.code_rounded,
-                                label: 'Dev Config',
-                                index: 5,
-                                accentColor: Colors.greenAccent,
-                              ),
-                              _NavItem(
-                                icon: Icons.bug_report_rounded,
-                                label: 'Debug',
-                                index: 6,
-                                accentColor: Colors.orangeAccent,
-                              ),
-                            ],
-                            currentIndex: widget.currentIndex,
-                            onNavigate: widget.onNavigate,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                      ],
-                    ),
-                    ),
-                  ),
-
-                  // ── Footer ─────────────────────────────────────────────
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0.0, end: 1.0),
-                    duration: const Duration(milliseconds: 800),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, value, child) => Opacity(
-                      opacity: value,
-                      child: child,
-                    ),
-                    child: _DrawerFooter(onAboutTap: () {
-                      Navigator.pop(context);
-                      widget.onNavigate(7);
-                    }, appVersion: _appVersion),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
+}
+
+/// Paints [gradient] only once the drawer entrance has settled.
+///
+/// While the entrance runs the box paints a flat blend of the gradient stops (a
+/// solid fill — no per-frame shader work) and the real gradient cross-fades in
+/// over [_kSettle] once the slot comes to rest. At rest `settle` is `1` and the
+/// widget paints one plain decorated `Container` — no extra layers at all — so
+/// the resting pixels are identical to the original implementation.
+///
+/// During the cross-fade the padding is applied *inside* the gradient box so the
+/// gradient still covers the padded area; the outer box keeps the border and the
+/// flat fill.
+class _DeferredGradient extends StatelessWidget {
+  // TODO: Ensure _animCtrl and _pressCtrl are disposed
+
+  const _DeferredGradient({
+    required this.gradient,
+    required this.settle,
+    required this.child,
+    this.padding,
+    this.borderRadius,
+    this.border,
+    this.shadows,
+    this.margin,
+  });
+
+  final LinearGradient gradient;
+  final Animation<double> settle;
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+  final BorderRadius? borderRadius;
+  final BoxBorder? border;
+  final List<BoxShadow>? shadows;
+  final EdgeInsetsGeometry? margin;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: settle,
+      child: child,
+      builder: (context, child) {
+        final double t = settle.value;
+        if (t >= 1) {
+          // At rest: one decorated `Container`, exactly as before — the border
+          // paints over the gradient and the gradient covers the padded area.
+          return Container(
+            margin: margin,
+            padding: padding,
+            decoration: _boxDecoration(gradient),
+            child: child,
+          );
+        }
+        return Container(
+          margin: margin,
+          decoration: _boxDecoration(null),
+          child: Padding(
+            padding: padding ?? EdgeInsets.zero,
+            child: t <= 0
+                // Entrance phase: flat fill, no shader work per frame.
+                ? child!
+                // Hand-off: cross-fade from the flat colour to the gradient.
+                : Opacity(
+                    opacity: t,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: gradient,
+                        borderRadius: borderRadius,
+                      ),
+                      child: child,
+                    ),
+                  ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// The box decoration for this surface. A null [gradient] paints the flat
+  /// stand-in colour used while the entrance animation runs.
+  BoxDecoration _boxDecoration(Gradient? paint) => BoxDecoration(
+        color: paint == null ? _flatColor : null,
+        gradient: paint,
+        borderRadius: borderRadius,
+        border: border,
+        boxShadow: shadows,
+      );
+
+  /// Flat stand-in used while the entrance runs.
+  Color get _flatColor => AppContrast.lerpOr(
+        gradient.colors.first,
+        gradient.colors.last,
+        0.5,
+      );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -302,16 +573,20 @@ class _PremiumDrawerState extends State<PremiumDrawer>
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _ProfileHeader extends StatelessWidget {
+  // TODO: Ensure _animCtrl and _pressCtrl are disposed
+
   final String userName;
   final String userEmail;
   final String? userAvatarUrl;
   final String relationshipLevel;
+  final Animation<double> settle;
 
   const _ProfileHeader({
     required this.userName,
     required this.userEmail,
-    this.userAvatarUrl,
     required this.relationshipLevel,
+    required this.settle,
+    this.userAvatarUrl,
   });
 
   @override
@@ -319,55 +594,51 @@ class _ProfileHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
 
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 500),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, child) => Transform.translate(
-        offset: Offset(0, 12 * (1 - value)),
-        child: Opacity(opacity: value, child: child),
+    return _DeferredGradient(
+      settle: settle,
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          theme.colorScheme.primary.withValues(alpha: 0.18),
+          theme.colorScheme.tertiary.withValues(alpha: 0.1),
+        ],
       ),
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 20, 16, 0),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              theme.colorScheme.primary.withValues(alpha: 0.18),
-              theme.colorScheme.tertiary.withValues(alpha: 0.1),
-            ],
-          ),
-          border: Border.all(
-            color: theme.colorScheme.primary.withValues(alpha: 0.25),
-            width: 1.2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: theme.colorScheme.primary.withValues(alpha: 0.1),
-              blurRadius: 24,
-              offset: const Offset(0, 4),
-            ),
-          ],
+      margin: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+      padding: const EdgeInsets.all(16),
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(
+        color: theme.colorScheme.primary.withValues(alpha: 0.25),
+        width: 1.2,
+      ),
+      shadows: [
+        BoxShadow(
+          color: theme.colorScheme.primary.withValues(alpha: 0.1),
+          blurRadius: 24,
+          offset: const Offset(0, 4),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(22),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(
-                  WaifuProfiles.current.sidebarTop,
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.low,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                ),
+      ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Image.asset(
+                WaifuProfiles.current.sidebarTop,
+                cacheWidth: 600,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.low,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
-              Container(
-                color: theme.colorScheme.surface.withValues(alpha: 0.55),
-                child: Padding(
-                  padding: const EdgeInsets.all(2),
+            ),
+            Container(
+              color: theme.colorScheme.surface.withValues(alpha: 0.55),
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: Semantics(
+                  container: true,
+                  label: '$userName, $userEmail',
+                  excludeSemantics: true,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -395,15 +666,18 @@ class _ProfileHeader extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 3),
-                            Text(
-                              userEmail,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                color: tokens.textMuted,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w500,
-                                letterSpacing: 0.2,
+                            Flexible(
+                              child: Text(
+                                userEmail,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                softWrap: false,
+                                style: GoogleFonts.outfit(
+                                  color: tokens.textMuted,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: 0.2,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -415,8 +689,8 @@ class _ProfileHeader extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -424,6 +698,8 @@ class _ProfileHeader extends StatelessWidget {
 }
 
 class _AvatarWidget extends StatelessWidget {
+  // TODO: Ensure _animCtrl and _pressCtrl are disposed
+
   final String? avatarUrl;
   final Color primaryColor;
   final Color tertiaryColor;
@@ -434,14 +710,32 @@ class _AvatarWidget extends StatelessWidget {
     required this.tertiaryColor,
   });
 
+  /// Ring diameter at the reference width the drawer was tuned for.
+  static const double _kRingSize = 62;
+
+  /// Scales the avatar with the viewport: unchanged at ~400dp (phones), a
+  /// little smaller on narrow phones, and only mildly larger on tablets so the
+  /// desktop composition is preserved.
+  static double _ringSize(BuildContext context) {
+    final double width = MediaQuery.sizeOf(context).width;
+    final double scale = (width / 400).clamp(0.84, 1.25);
+    return (_kRingSize * scale).clamp(52.0, 78.0);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final double ring = _ringSize(context);
+    final double scale = ring / _kRingSize;
+    final double inner = ring * (56 / _kRingSize);
+    final double inset = 3 * scale;
+    final double dot = 14 * scale;
+
     return Stack(
       children: [
         // Glow ring
         Container(
-          width: 62,
-          height: 62,
+          width: ring,
+          height: ring,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(
@@ -452,19 +746,19 @@ class _AvatarWidget extends StatelessWidget {
             boxShadow: [
               BoxShadow(
                 color: primaryColor.withValues(alpha: 0.4),
-                blurRadius: 16,
+                blurRadius: 16 * scale,
                 spreadRadius: 0,
               ),
             ],
           ),
         ),
         // Avatar
-        Positioned(
-          left: 3,
-          top: 3,
+        PositionedDirectional(
+          start: inset,
+          top: inset,
           child: Container(
-            width: 56,
-            height: 56,
+            width: inner,
+            height: inner,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
@@ -479,27 +773,33 @@ class _AvatarWidget extends StatelessWidget {
                     child: Image.network(
                       avatarUrl!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const Icon(
+                      // AQ59: the avatar is `inner` logical px; decoding a
+                      // remote 2000px portrait at full size is pure waste.
+                      cacheWidth: ImageDecodeBudget.tile(
+                          inner, MediaQuery.devicePixelRatioOf(context)),
+                      cacheHeight: ImageDecodeBudget.tile(
+                          inner, MediaQuery.devicePixelRatioOf(context)),
+                      errorBuilder: (_, _, _) => Icon(
                         Icons.person_rounded,
-                        size: 28,
+                        size: 28 * scale,
                         color: Colors.white,
                       ),
                     ),
                   )
-                : const Icon(
+                : Icon(
                     Icons.person_rounded,
-                    size: 28,
+                    size: 28 * scale,
                     color: Colors.white,
                   ),
           ),
         ),
         // Online indicator
-        Positioned(
-          right: 2,
-          bottom: 2,
+        PositionedDirectional(
+          end: 2 * scale,
+          bottom: 2 * scale,
           child: Container(
-            width: 14,
-            height: 14,
+            width: dot,
+            height: dot,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.greenAccent,
@@ -522,6 +822,8 @@ class _AvatarWidget extends StatelessWidget {
 }
 
 class _RelationshipBadge extends StatelessWidget {
+  // TODO: Ensure _animCtrl and _pressCtrl are disposed
+
   final String level;
 
   const _RelationshipBadge({required this.level});
@@ -548,19 +850,25 @@ class _RelationshipBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.favorite_rounded,
-            size: 11,
-            color: theme.colorScheme.primary,
+          ExcludeSemantics(
+            child: Icon(
+              Icons.favorite_rounded,
+              size: 11,
+              color: theme.colorScheme.primary,
+            ),
           ),
           const SizedBox(width: 5),
-          Text(
-            level,
-            style: GoogleFonts.outfit(
-              color: theme.colorScheme.primary,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.3,
+          Flexible(
+            child: Text(
+              level,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.outfit(
+                color: theme.colorScheme.primary,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.3,
+              ),
             ),
           ),
         ],
@@ -574,12 +882,16 @@ class _RelationshipBadge extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _StatsRow extends StatelessWidget {
+  // TODO: Ensure _animCtrl and _pressCtrl are disposed
+
   final int affectionPoints;
   final int streakDays;
+  final Animation<double> settle;
 
   const _StatsRow({
     required this.affectionPoints,
     required this.streakDays,
+    required this.settle,
   });
 
   @override
@@ -596,6 +908,7 @@ class _StatsRow extends StatelessWidget {
               label: 'Affection',
               value: _formatNumber(affectionPoints),
               color: tokens.glowColor,
+              settle: settle,
               gradient: LinearGradient(
                 colors: [LauncherColors.accentSoft, tokens.glowColor],
               ),
@@ -608,6 +921,7 @@ class _StatsRow extends StatelessWidget {
               label: 'Streak',
               value: '$streakDays days',
               color: Colors.orange,
+              settle: settle,
               gradient: const LinearGradient(
                 colors: [Color(0xFFFF9800), Color(0xFFFF5722)],
               ),
@@ -625,80 +939,100 @@ class _StatsRow extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({this.icon, this.label, this.value, this.color, this.gradient});
+  // TODO: Ensure _animCtrl and _pressCtrl are disposed
+
+  const _StatCard({
+    this.icon,
+    this.label,
+    this.value,
+    this.color,
+    this.gradient,
+    required this.settle,
+  });
   final IconData? icon;
   final String? label;
   final String? value;
   final Color? color;
   final LinearGradient? gradient;
+  final Animation<double> settle;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
+    return _DeferredGradient(
+      settle: settle,
+      gradient: gradient!,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      decoration: BoxDecoration(
-        gradient: gradient,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: (color ?? theme.colorScheme.primary).withValues(alpha: 0.15),
-          width: 0.8,
-        ),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(
+        color: (color ?? theme.colorScheme.primary).withValues(alpha: 0.15),
+        width: 0.8,
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null)
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                color: (color ?? theme.colorScheme.primary).withValues(alpha: 0.12),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null)
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  color: (color ?? theme.colorScheme.primary).withValues(alpha: 0.12),
+                ),
+                child: ExcludeSemantics(
+                  child: Icon(icon, color: color ?? theme.colorScheme.primary, size: 16),
+                ),
               ),
-              child: Icon(icon, color: color ?? theme.colorScheme.primary, size: 16),
-            ),
-          if (icon != null)
-            const SizedBox(height: 8),
-          Text(
-            value ?? '',
-            style: GoogleFonts.outfit(
-              color: theme.colorScheme.onSurface,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.3,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          if (label != null && label!.isNotEmpty) ...[
-            const SizedBox(height: 2),
+            if (icon != null)
+              const SizedBox(height: 8),
             Text(
-              label!,
+              value ?? '',
               style: GoogleFonts.outfit(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                fontSize: 10,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0.5,
+                color: theme.colorScheme.onSurface,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.3,
               ),
               textAlign: TextAlign.center,
             ),
+            if (label != null && label!.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                label!,
+                style: GoogleFonts.outfit(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ],
-        ],
-      ),
+        ),
     );
   }
 }
 
 class _NavSection extends StatelessWidget {
+  // TODO: Ensure _animCtrl and _pressCtrl are disposed
+
   final String title;
   final List<_NavItem> items;
   final int currentIndex;
   final Function(int) onNavigate;
+
+  /// Gradient hand-off for this section (see [_DeferredGradient]).
+  final Animation<double> settle;
 
   const _NavSection({
     required this.title,
     required this.items,
     required this.currentIndex,
     required this.onNavigate,
+    required this.settle,
   });
 
   @override
@@ -724,6 +1058,7 @@ class _NavSection extends StatelessWidget {
               item: item,
               isActive: item.index != null && currentIndex == item.index,
               onNavigate: onNavigate,
+              settle: settle,
             )),
       ],
     );
@@ -738,6 +1073,10 @@ class _NavItem {
   final Color accentColor;
   final String? badge;
 
+  /// Overrides the rendered [label] for assistive technologies when a localized
+  /// string exists for it.
+  final String? semanticsLabel;
+
   const _NavItem({
     required this.icon,
     required this.label,
@@ -745,18 +1084,31 @@ class _NavItem {
     this.route,
     required this.accentColor,
     this.badge,
+    this.semanticsLabel,
   });
+
+  /// Single announcement for the item: label plus the "NEW" badge, when present.
+  String get semanticLabel {
+    final String base = semanticsLabel ?? label;
+    return badge == null ? base : '$base, $badge';
+  }
 }
 
 class _NavItemWidget extends StatefulWidget {
+  // TODO: Ensure _animCtrl and _pressCtrl are disposed
+
   final _NavItem item;
   final bool isActive;
   final Function(int) onNavigate;
+
+  /// Gradient hand-off for this row (see [_DeferredGradient]).
+  final Animation<double> settle;
 
   const _NavItemWidget({
     required this.item,
     required this.isActive,
     required this.onNavigate,
+    required this.settle,
   });
 
   @override
@@ -798,17 +1150,30 @@ class _NavItemWidgetState extends State<_NavItemWidget>
     final item = widget.item;
     final isActive = widget.isActive;
     final accent = isActive ? theme.colorScheme.primary : item.accentColor;
+    final LinearGradient activeGradient = LinearGradient(
+      colors: [
+        theme.colorScheme.primary.withValues(alpha: 0.18),
+        theme.colorScheme.primary.withValues(alpha: 0.06),
+      ],
+    );
 
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTapDown: _onTapDown,
-      onTapUp: _onTapUp,
-      onTapCancel: _onTapCancel,
-      onTap: () {
-        HapticFeedback.selectionClick();
-        Navigator.pop(context);
-        if (item.route != null) {
-          Navigator.pushNamed(context, item.route!);
+    return Semantics(
+      button: true,
+      selected: isActive,
+      label: item.semanticLabel,
+      // Icon, badge and active dot are decoration next to the label above, so
+      // the row is dropped from the semantics tree entirely.
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTapDown: _onTapDown,
+        onTapUp: _onTapUp,
+        onTapCancel: _onTapCancel,
+        onTap: () {
+          HapticGate.run(HapticFeedback.selectionClick);
+          Navigator.pop(context);
+          if (item.route != null) {
+            Navigator.pushNamed(context, item.route!);
           } else if (item.index != null) {
             widget.onNavigate(item.index!);
           }
@@ -816,112 +1181,136 @@ class _NavItemWidgetState extends State<_NavItemWidget>
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: ScaleTransition(
-          scale: _scaleAnim,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              gradient: isActive
-                  ? LinearGradient(
-                      colors: [
-                        theme.colorScheme.primary.withValues(alpha: 0.18),
-                        theme.colorScheme.primary.withValues(alpha: 0.06),
-                      ],
-                    )
-                  : null,
-              borderRadius: BorderRadius.circular(14),
-              border: isActive
-                  ? Border.all(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.35),
-                      width: 1,
-                    )
-                  : null,
-            ),
-            child: Row(
-              children: [
-                // Icon container
-                AnimatedContainer(
+            scale: _scaleAnim,
+            // N3: while the entrance animation runs the active row paints a
+            // flat tint; the real gradient is handed over once it has settled.
+            child: AnimatedBuilder(
+              animation: widget.settle,
+              builder: (context, child) {
+                final bool settled = widget.settle.value >= 1;
+                return AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  width: 36,
-                  height: 36,
+                  curve: Curves.easeOutCubic,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: isActive
-                        ? accent.withValues(alpha: 0.2)
-                        : tokens.panelMuted,
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: isActive
-                        ? [
-                            BoxShadow(
-                              color: accent.withValues(alpha: 0.25),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ]
+                    gradient: isActive && settled ? activeGradient : null,
+                    color: isActive && !settled
+                        ? theme.colorScheme.primary.withValues(alpha: 0.12)
+                        : null,
+                    borderRadius: BorderRadius.circular(14),
+                    border: isActive
+                        ? Border.all(
+                            color:
+                                theme.colorScheme.primary.withValues(alpha: 0.35),
+                            width: 1,
+                          )
                         : null,
                   ),
-                  child: Icon(
-                    item.icon,
-                    size: 18,
-                    color: isActive ? accent : tokens.textMuted,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    item.label,
-                    style: GoogleFonts.outfit(
+                  child: child,
+                );
+              },
+              child: Row(
+                children: [
+                  // Icon container
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
                       color: isActive
-                          ? theme.colorScheme.onSurface
-                          : tokens.textSoft,
-                      fontSize: 14,
-                      fontWeight:
-                          isActive ? FontWeight.w700 : FontWeight.w500,
+                          ? accent.withValues(alpha: 0.2)
+                          : tokens.panelMuted,
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: isActive
+                          ? [
+                              BoxShadow(
+                                color: accent.withValues(alpha: 0.25),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: ExcludeSemantics(
+                      child: Icon(
+                        item.icon,
+                        size: 18,
+                        color: isActive ? accent : tokens.textMuted,
+                      ),
                     ),
                   ),
-                ),
-                // Badge
-                if (item.badge != null)
-                  Container(
-                     padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          item.accentColor,
-                          item.accentColor.withValues(alpha: 0.7),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                  const SizedBox(width: 12),
+                  Expanded(
                     child: Text(
-                      item.badge!,
+                      item.label,
                       style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.5,
+                        color: isActive
+                            ? theme.colorScheme.onSurface
+                            : tokens.textSoft,
+                        fontSize: 14,
+                        fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                       ),
                     ),
                   ),
-                // Active indicator dot
-                if (isActive && item.badge == null)
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: accent,
-                      boxShadow: [
-                        BoxShadow(
-                          color: accent.withValues(alpha: 0.6),
-                          blurRadius: 6,
-                          spreadRadius: 1,
+                  // Badge
+                  if (item.badge != null)
+                    AnimatedBuilder(
+                      animation: widget.settle,
+                      builder: (context, child) {
+                        final bool settled = widget.settle.value >= 1;
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: settled
+                                ? LinearGradient(
+                                    colors: [
+                                      item.accentColor,
+                                      item.accentColor.withValues(alpha: 0.7),
+                                    ],
+                                  )
+                                : null,
+                            color: settled ? null : item.accentColor,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: child,
+                        );
+                      },
+                      child: ExcludeSemantics(
+                        child: Text(
+                          item.badge!,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.5,
+                          ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-              ],
+                  // Active indicator dot
+                  if (isActive && item.badge == null)
+                    ExcludeSemantics(
+                      child: Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: accent,
+                          boxShadow: [
+                            BoxShadow(
+                              color: accent.withValues(alpha: 0.6),
+                              blurRadius: 6,
+                              spreadRadius: 1,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -935,15 +1324,25 @@ class _NavItemWidgetState extends State<_NavItemWidget>
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _DrawerFooter extends StatelessWidget {
+  // TODO: Ensure _animCtrl and _pressCtrl are disposed
+
   final VoidCallback onAboutTap;
   final String appVersion;
 
-  const _DrawerFooter({required this.onAboutTap, this.appVersion = ''});
+  /// Localized label for the About entry point when available.
+  final String? aboutLabel;
+
+  const _DrawerFooter({
+    required this.onAboutTap,
+    required this.appVersion,
+    this.aboutLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
+    final String about = aboutLabel ?? 'About';
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -957,31 +1356,38 @@ class _DrawerFooter extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onAboutTap,
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 12, vertical: 10),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      size: 18,
-                      color: tokens.textMuted,
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      'About',
-                      style: GoogleFonts.outfit(
-                        color: tokens.textMuted,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+          Semantics(
+            button: true,
+            label: about,
+            excludeSemantics: true,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onAboutTap,
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 12, vertical: 10),
+                  child: Row(
+                    children: [
+                      ExcludeSemantics(
+                        child: Icon(
+                          Icons.info_outline_rounded,
+                          size: 18,
+                          color: tokens.textMuted,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 12),
+                      Text(
+                        about,
+                        style: GoogleFonts.outfit(
+                          color: tokens.textMuted,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -999,12 +1405,16 @@ class _DrawerFooter extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                '${WaifuProfiles.current.name}${appVersion.isNotEmpty ? ' v$appVersion' : ''}',
-                style: GoogleFonts.outfit(
-                  color: tokens.textSoft.withValues(alpha: 0.6),
-                  fontSize: 10,
-                  letterSpacing: 0.5,
+              Flexible(
+                child: Text(
+                  '${WaifuProfiles.current.name}${appVersion.isNotEmpty ? ' v$appVersion' : ''}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(
+                    color: tokens.textSoft.withValues(alpha: 0.6),
+                    fontSize: 10,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),

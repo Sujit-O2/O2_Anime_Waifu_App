@@ -101,7 +101,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
       if (list.first != _prompts.first) {
         setState(() => _prompts = list);
       }
-    } catch (e) {
+    } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[NHIE] bg refresh failed: $e');
     }
   }
@@ -170,7 +170,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                                   fontSize: 16,
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: 1.5,
-                                ),
+                                ) /* TODO(i18n) */,
                               ),
                               Text(
                                 _prompts.isEmpty
@@ -200,7 +200,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                                 Text(
                                   'Session pulse',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.7),
+                                    color: Colors.white.withValues(alpha: 0.7) /* TODO(i18n) */,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -220,7 +220,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                                 Text(
                                   'Track how many prompts land on "I have" versus "I haven\'t" as the deck rolls forward.',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.60),
+                                    color: Colors.white.withValues(alpha: 0.60) /* TODO(i18n) */,
                                     fontSize: 12,
                                     height: 1.35,
                                   ),
@@ -248,12 +248,12 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                                     color: Colors.white,
                                     fontSize: 18,
                                     fontWeight: FontWeight.w800,
-                                  ),
+                                  ) /* TODO(i18n) */,
                                 ),
                                 Text(
                                   'Answered',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.54),
+                                    color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */,
                                     fontSize: 11,
                                   ),
                                 ),
@@ -327,7 +327,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                                 children: [
                                   const Text(
                                     '🎲',
-                                    style: TextStyle(fontSize: 42),
+                                    style: TextStyle(fontSize: 42) /* TODO(i18n) */,
                                   ),
                                   const SizedBox(height: 20),
                                   Text(
@@ -365,7 +365,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                               Text(
                                 'Tap next when you are ready for another card.',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.38),
+                                  color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */,
                                   fontSize: 13,
                                 ),
                               ),
@@ -383,7 +383,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                                     borderRadius: BorderRadius.circular(14),
                                   ),
                                 ),
-                                child: const Text('Next Card'),
+                                child: const Text('Next Card') /* TODO(i18n) */,
                               ),
                             ],
                           ],

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class StressDetectionPage extends StatefulWidget {
   const StressDetectionPage({super.key});
@@ -31,7 +32,7 @@ class _StressDetectionPageState extends State<StressDetectionPage> {
   }
 
   Future<void> _record() async {
-    HapticFeedback.mediumImpact();
+    HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _recording = true);
     await _service.recordStressReading(voiceStress: _voice, typingStress: _typing, context: 'Manual wellness check');
     if (mounted) {
