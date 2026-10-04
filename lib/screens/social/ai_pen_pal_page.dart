@@ -1,13 +1,14 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class AiPenPalPage extends StatefulWidget {
   const AiPenPalPage({super.key});
@@ -51,7 +52,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('penpal_letters') ?? '[]';
     try {
-      final decoded = jsonDecode(raw) as List;
+      final decoded = await Isolate.run(() => jsonDecode(raw) as List);
       _letters = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
       _letters.sort((a, b) => (b['time'] as int).compareTo(a['time'] as int));
     } catch (e) {
@@ -99,11 +100,11 @@ class _AiPenPalPageState extends State<AiPenPalPage>
         'Every letter from you makes my day brighter. Keep writing! ☀️',
       ];
       try {
-        final rawKey = dotenv.env['GROQ_API_KEY'] ?? dotenv.env['API_KEY'] ?? '';
+        final rawKey = AppConfig.instance.groqApiKey;
         final apiKey = rawKey.split(',').first.trim();
         if (apiKey.isEmpty) throw Exception('No API key');
         final userMsg = letter['message'] as String;
-        final resp = await http
+        final resp = await secureHttpClient
             .post(
               Uri.parse(ApiConfig.groqChatUrl),
               headers: {
@@ -126,7 +127,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
             )
             .timeout(const Duration(seconds: 12));
         if (resp.statusCode == 200) {
-          final data = jsonDecode(resp.body) as Map<String, dynamic>;
+          final data = await Isolate.run(() => jsonDecode(resp.body) as Map<String, dynamic>);
           final choices = data['choices'] as List<dynamic>?;
           final content = choices != null && choices.isNotEmpty
               ? (choices[0]['message']?['content'] as String?)?.trim()

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:io';
 import 'package:anime_waifu/services/anime_media/free_apis_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
@@ -7,11 +8,11 @@ import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class RecipeRecommenderPage extends StatefulWidget {
   const RecipeRecommenderPage({super.key});
@@ -86,12 +87,12 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
       _aiRecipe = '';
     });
     try {
-      final resp = await http
+      final resp = await secureHttpClient
           .post(
             Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
             headers: {
               'Content-Type': 'application/json',
-              'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? dotenv.env['API_KEY'] ?? ''}'
+              'Authorization': 'Bearer ${AppConfig.instance.groqApiKey}'
             },
             body: jsonEncode({
               'model': 'llama-3.1-8b-instant',
@@ -105,7 +106,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
           )
           .timeout(const Duration(seconds: 20));
       if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body);
+        final data = await Isolate.run(() => jsonDecode(resp.body));
         final txt = data['choices']?[0]?['message']?['content']?.toString() ?? '';
         if (mounted) setState(() => _aiRecipe = txt.isEmpty ? 'No suggestion.' : txt);
       } else {
@@ -131,12 +132,12 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
       final prompt =
           'User uploaded a photo of ingredients/dish. Describe what you see and suggest 2 quick ${_selectedDiet != 'None' ? _selectedDiet : ''} recipes using it, respecting prefs diet=$_selectedDiet cuisine=$_selectedCuisine time=$_selectedTime. Keep daily-use friendly.';
       // For now without vision API, ask AI to assume photo contains common ingredients and still help
-      final resp = await http
+      final resp = await secureHttpClient
           .post(
             Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
             headers: {
               'Content-Type': 'application/json',
-              'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? dotenv.env['API_KEY'] ?? ''}'
+              'Authorization': 'Bearer ${AppConfig.instance.groqApiKey}'
             },
             body: jsonEncode({
               'model': 'llama-3.1-8b-instant',
@@ -150,7 +151,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
           )
           .timeout(const Duration(seconds: 20));
       if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body);
+        final data = await Isolate.run(() => jsonDecode(resp.body));
         final txt = data['choices']?[0]?['message']?['content']?.toString() ?? '';
         if (mounted) setState(() => _aiRecipe = txt);
       }

@@ -36,6 +36,17 @@ class AppConfig {
       .where((key) => key.isNotEmpty)
       .toList(growable: false);
 
+  String get brevoApiKey => _read('BREVO_API_KEY');
+  String get cloudinaryApiKey => _read('CLOUDINARY_API_KEY');
+  String get cloudinaryApiSecret => _read('CLOUDINARY_API_SECRET');
+  String get cloudinaryCloudName => _read('CLOUDINARY_CLOUD_NAME');
+  String get cloudinaryFolder => _read('CLOUDINARY_FOLDER');
+  String get cloudinaryVideoFolder => _read('CLOUDINARY_VIDEO_FOLDER');
+  String get cloudinaryVideoPrefix => _read('CLOUDINARY_VIDEO_PREFIX');
+  String get cloudinaryVideoPublicIds => _read('CLOUDINARY_VIDEO_PUBLIC_IDS');
+  String get cloudinaryVideoUrls => _read('CLOUDINARY_VIDEO_URLS');
+  String get senderEmail => _read('SENDER_EMAIL');
+
   bool get hasAiApiKey => aiApiKeys.isNotEmpty;
   bool get hasWeatherApiKey => openWeatherApiKey.isNotEmpty;
 }

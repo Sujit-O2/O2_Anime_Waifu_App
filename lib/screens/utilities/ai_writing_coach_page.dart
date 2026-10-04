@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// AI Writing Coach — Analyze and improve your writing with Groq AI-powered feedback.
 /// Falls back to local heuristics when no API key is configured.
@@ -140,7 +140,7 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
   // ── Groq API call ────────────────────────────────────────────────────────
 
   Future<Map<String, dynamic>> _callAiApi(String text, String mode) async {
-    final apiKey = dotenv.env['GROQ_API_KEY'] ?? dotenv.env['API_KEY'] ?? '';
+    final apiKey = AppConfig.instance.groqApiKey;
     if (apiKey.isEmpty) throw Exception('No API key configured');
 
     final modeInstructions = {
@@ -173,7 +173,7 @@ Score guidelines:
 
 Keep suggestions and strengths to 2-4 items each. Be specific and actionable.''';
 
-    final response = await http.post(
+    final response = await secureHttpClient.post(
       Uri.parse(ApiConfig.groqChatUrl),
       headers: {
         'Content-Type': 'application/json',
