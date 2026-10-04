@@ -1,4 +1,7 @@
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'dart:async' as dart_async;
+import 'dart:async' show unawaited;
+import '../utils/pii_sanitizer.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Error message constants
@@ -174,14 +177,16 @@ class ErrorHandler {
     if (exception.code != null) {
       AppLogger.error('ErrorHandler', 'Code: ${exception.code}');
     }
-    // TODO(#32): Integrate FirebaseCrashlytics.instance.recordError when firebase_crashlytics is added.
-    // Example (uncomment after adding dependency):
-    // unawaited(FirebaseCrashlytics.instance.recordError(
-    //   exception.originalError ?? exception,
-    //   exception.stackTrace,
-    //   reason: exception.message,
-    //   fatal: false,
-    // ));
+    
+    // Sanitize reason before sending to Crashlytics to prevent PII/API key leaks
+    final sanitizedReason = PiiSanitizer.sanitize(exception.message);
+    
+    unawaited(FirebaseCrashlytics.instance.recordError(
+      exception.originalError ?? exception,
+      exception.stackTrace,
+      reason: sanitizedReason,
+      fatal: false,
+    ));
   }
 
   /// Log error with context
@@ -190,13 +195,16 @@ class ErrorHandler {
     String context,
   ) {
     AppLogger.error(context, exception.message, exception.originalError, exception.stackTrace);
-    // TODO(#32): Integrate FirebaseCrashlytics.instance.recordError with context.
-    // unawaited(FirebaseCrashlytics.instance.recordError(
-    //   exception.originalError ?? exception,
-    //   exception.stackTrace,
-    //   reason: '[$context] ${exception.message}',
-    //   fatal: false,
-    // ));
+    
+    // Sanitize reason before sending to Crashlytics
+    final sanitizedReason = PiiSanitizer.sanitize('[$context] ${exception.message}');
+    
+    unawaited(FirebaseCrashlytics.instance.recordError(
+      exception.originalError ?? exception,
+      exception.stackTrace,
+      reason: sanitizedReason,
+      fatal: false,
+    ));
   }
 }
 
