@@ -164,7 +164,10 @@ PhoneTimeMachine.instance.getDiff(sinceId: '') as Future<dynamic>).catchError((e
       // ignore: unnecessary_cast
       final r = await (di.sl<LifeSearchService>() as dynamic).search(q, limit: 3) as List?;
       return r ?? [];
-    } catch (_, st) { return []; }
+    } catch (e, st) { 
+      AppLogger.error('GodEngine._safeLifeSearch', error: e, stackTrace: st);
+      return []; 
+    }
   }
 
   Future<String> _aiSummarize({
@@ -193,7 +196,8 @@ Be concise, ${WaifuProfiles.currentPetName}.
         {'role': 'user', 'content': prompt},
       ]);
       return res.trim().split('\n').take(2).join(' ').substring(0, 120);
-    } catch (_, st) {
+    } catch (e, st) {
+      AppLogger.warning('GodEngine._aiSummarize: fallback template used');
       // Fallback template — still god-level, no LLM needed
       if (score >= 80) return 'All systems perfect, ${WaifuProfiles.currentPetName} ♡ Ready for anything. God Mode shines.';
       if (dlp.isNotEmpty) return 'Found ${dlp.length} leaks, ${WaifuProfiles.currentPetName} — let me clean them. Stay safe with me.';
@@ -222,11 +226,11 @@ WhyEngine.instance.explainBatteryDrop();
       return e?.summary ?? 'No drain, Darling ♡';
     }
     if (p.contains('leak') || p.contains('dlp')) {
-      final f = awaitPersonalDlpService.instance.getFindings(limit: 3);
+      final f = await PersonalDlpService.instance.getFindings(limit: 3);
       return f.isEmpty ? 'No leaks, Darling — you are safe ♡' : 'Found ${f.length} possible leaks — check DLP, Darling.';
     }
     if (p.contains('internet') || p.contains('wifi')) {
-      final d = awaitInternetDoctorService.instance.diagnose();
+      final d = await InternetDoctorService.instance.diagnose();
       return d.summary;
     }
     // Fallback: full diagnose

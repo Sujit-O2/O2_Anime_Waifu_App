@@ -60,13 +60,16 @@ class LauncherSelectionHelper {
   Future<void> openHomeSettings() async {
     try {
       await _channel.invokeMethod('openHomeSettings');
-    } catch (_, st) {
+    } catch (e, st) {
+      AppLogger.warn('LauncherSelection', 'openHomeSettings failed: $e', e, st);
       // Fallback: try via Settings intent
       try {
         await _channel.invokeMethod('openApp', {
           'packageName': 'com.android.settings',
         });
-      } catch (e, st) { AppLogger.warn('LauncherSelection', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('LauncherSelection', 'Fallback Settings intent failed: $e', e, st);
+      }
     }
   }
 }

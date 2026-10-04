@@ -109,7 +109,7 @@ class SeasonalEventsManager {
         event.completions++;
         
         // 🎮 SOUND: Event complete!
-        awaitGameSoundsService.instance.playEventComplete();
+        await GameSoundsService.instance.playEventComplete();
       }
 
       await _saveUserProgress();
@@ -125,7 +125,7 @@ class SeasonalEventsManager {
       final bonusMultiplier = 1.0 + (event.completions * 0.01);
 
       // 🎮 SOUND: Treasure found - reward!
-      awaitGameSoundsService.instance.playTreasureFound();
+      await GameSoundsService.instance.playTreasureFound();
 
       return EventReward(
         eventId: eventId,
@@ -176,7 +176,7 @@ class SeasonalEventsManager {
     gacha.userPulls[userId] = (gacha.userPulls[userId] ?? 0) + 1;
 
     // 🎮 SOUND: Gacha pull spin animation
-    awaitGameSoundsService.instance.playGachaPull();
+    await GameSoundsService.instance.playGachaPull();
 
     // 3% chance for guaranteed, guaranteed at pity
     bool isExclusive = (DateTime.now().millisecond % 100) < 3 || gacha.currentPity >= gacha.guaranteedPity;
@@ -189,7 +189,7 @@ class SeasonalEventsManager {
       gacha.currentPity = 0;
       
       // 🎮 SOUND: 5-star / Legendary pull - celebration!
-      awaitGameSoundsService.instance.playGachaLegendary();
+      await GameSoundsService.instance.playGachaLegendary();
     } else {
       gacha.currentPity++;
     }
@@ -237,7 +237,7 @@ class SeasonalEventsManager {
       bp.level++;
       
       // 🎮 SOUND: Battle pass tier level up!
-      awaitGameSoundsService.instance.playBattlePassTier();
+      await GameSoundsService.instance.playBattlePassTier();
     }
 
     await _prefs.setString('battle_pass:${bp.seasonId}', jsonEncode(bp.toJson()));
@@ -254,7 +254,7 @@ class SeasonalEventsManager {
     bp.claimedRewards[level] = true;
 
     // 🎮 SOUND: Reward collected!
-    awaitGameSoundsService.instance.playRewardCollect();
+    await GameSoundsService.instance.playRewardCollect();
 
     await _prefs.setString('battle_pass:${bp.seasonId}', jsonEncode(bp.toJson()));
     return reward;
