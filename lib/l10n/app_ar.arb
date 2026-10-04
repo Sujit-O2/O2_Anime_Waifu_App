@@ -166,5 +166,14 @@
   "adminToolBackupTitle": "النسخ الاحتياطي والاستعادة",
   "adminToolBackupSubtitle": "مزامنة الإعدادات السحابية والنسخ الاحتياطي",
   "adminToolSystemLogsTitle": "سجلات النظام المباشرة",
-  "adminToolSystemLogsSubtitle": "سجلات فورية وتدفق تشخيصي"
+  "adminToolSystemLogsSubtitle": "سجلات فورية وتدفق تشخيصي",
+
+  "no_connection": "لا يوجد اتصال",
+  "recording_started": "بدأ التسجيل",
+  "recording_stopped": "توقف التسجيل",
+  "sending": "جارٍ الإرسال...",
+  "sent": "تم الإرسال",
+  "failed_to_send": "فشل الإرسال",
+  "delete": "حذف",
+  "close": "إغلاق"
 }

@@ -36,7 +36,7 @@ class OptimizedImage extends StatelessWidget {
   final Widget? errorWidget;
 
   const OptimizedImage.network(
-    this.imageUrl, {
+    this.imageUrl, cacheWidth: 300, {
     super.key,
     this.width,
     this.height,
@@ -47,7 +47,7 @@ class OptimizedImage extends StatelessWidget {
   }) : assetPath = null;
 
   const OptimizedImage.asset(
-    this.assetPath, {
+    this.assetPath, cacheWidth: 300, {
     super.key,
     this.width,
     this.height,
@@ -78,7 +78,7 @@ class OptimizedImage extends StatelessWidget {
     final Widget image;
     if (assetPath != null) {
       image = Image.asset(
-        assetPath!,
+        assetPath!, cacheWidth: 300,
         width: width,
         height: height,
         fit: fit,
@@ -172,7 +172,7 @@ abstract final class ImageDecodeBudget {
   ///
   /// ```dart
   /// Image.asset(
-  ///   path,
+  ///   path, cacheWidth: 300,
   ///   cacheWidth: ImageDecodeBudget.tile(64, MediaQuery.devicePixelRatioOf(context)),
   ///   cacheHeight: ImageDecodeBudget.tile(64, MediaQuery.devicePixelRatioOf(context)),
   /// )

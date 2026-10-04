@@ -233,7 +233,7 @@ class WaifuProfiles {
 PrefsCache.instance.getString(PrefsKeys.selectedPersona);
       return getById(raw);
     } catch (e, st) {
-      AppLogger.warn('WaifuProfiles', 'Failed to read current waifu, using default: $e');
+      AppLogger.warn('WaifuProfiles', 'Failed to read current waifu, using default: $e', e, st);
       return zeroTwo;
     }
   }

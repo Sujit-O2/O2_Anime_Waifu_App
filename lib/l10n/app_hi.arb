@@ -166,5 +166,14 @@
   "adminToolBackupTitle": "बैकअप और रिस्टोर",
   "adminToolBackupSubtitle": "क्लाउड सेटिंग्स सिंक और बैकअप",
   "adminToolSystemLogsTitle": "लाइव सिस्टम लॉग",
-  "adminToolSystemLogsSubtitle": "रीयल-टाइम लॉग और डायग्नोस्टिक स्ट्रीम"
+  "adminToolSystemLogsSubtitle": "रीयल-टाइम लॉग और डायग्नोस्टिक स्ट्रीम",
+
+  "no_connection": "कोई कनेक्शन नहीं",
+  "recording_started": "रिकॉर्डिंग शुरू हुई",
+  "recording_stopped": "रिकॉर्डिंग बंद हुई",
+  "sending": "भेजा जा रहा है...",
+  "sent": "भेजा गया",
+  "failed_to_send": "भेजने में विफल",
+  "delete": "हटाएं",
+  "close": "बंद करें"
 }
