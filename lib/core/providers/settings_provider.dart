@@ -8,6 +8,7 @@ import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
@@ -58,6 +59,7 @@ class SettingsProvider extends ChangeNotifier {
   static const String _dualVoiceSecondaryPrefKey = 'dual_voice_secondary_v1';
   static const String _liteModeEnabledPrefKey = 'lite_mode_enabled_v1';
   static const String _appLockEnabledPrefKey = 'app_lock_enabled';
+  static const String _adultModeEnabledPrefKey = 'adult_mode_enabled';
   static const String _dailyRitualAutoShowPrefKey = 'daily_ritual_auto_show_v1';
   static const String _sttProviderPrefKey = 'stt_provider_v1';
   static const String _trueBackgroundProactiveEnabledPrefKey =
@@ -118,6 +120,7 @@ class SettingsProvider extends ChangeNotifier {
   bool liteModeEnabled = false;
   bool glassModeEnabled = true;
   bool appLockEnabled = false;
+  bool adultModeEnabled = false;
   bool dailyRitualAutoShow = true;
   bool notificationsAllowed = false;
 
@@ -423,6 +426,7 @@ class SettingsProvider extends ChangeNotifier {
     liteModeEnabled = prefs.getBool(_liteModeEnabledPrefKey) ?? false;
     glassModeEnabled = prefs.getBool(_glassModeEnabledPrefKey) ?? true;
     appLockEnabled = prefs.getBool(_appLockEnabledPrefKey) ?? false;
+    adultModeEnabled = prefs.getBool(_adultModeEnabledPrefKey) ?? false;
     dailyRitualAutoShow = prefs.getBool(_dailyRitualAutoShowPrefKey) ?? true;
     dualVoiceEnabled = prefs.getBool(_dualVoiceEnabledPrefKey) ?? false;
     dualVoiceSecondary = prefs.getString(_dualVoiceSecondaryPrefKey) ?? 'alloy';
@@ -462,7 +466,11 @@ class SettingsProvider extends ChangeNotifier {
     if (outfitJson != null) {
       try {
         customOutfitPaths = List<String>.from(jsonDecode(outfitJson) as List);
-      } catch (_) {
+      } on FormatException catch (e) {
+        AppLogger.warn('Settings', 'Failed to parse custom outfit paths (bad format): $e');
+        customOutfitPaths = [];
+      } catch (e) {
+        AppLogger.warn('Settings', 'Failed to load custom outfit paths: $e');
         customOutfitPaths = [];
       }
     }
@@ -482,7 +490,6 @@ class SettingsProvider extends ChangeNotifier {
     devModelOverride = prefs.getString(_devModelPrefKey) ?? '';
     devApiUrlOverride = prefs.getString(_devApiUrlPrefKey) ?? '';
     devSystemQuery = prefs.getString(_devSystemQueryPrefKey) ?? '';
-    devWakeKeyOverride = prefs.getString(_devWakeKeyPrefKey) ?? '';
     devTtsModelOverride = prefs.getString(_devTtsModelPrefKey) ?? '';
     devTtsVoiceOverride = prefs.getString(_devTtsVoicePrefKey) ?? '';
     devSttLangOverride = prefs.getString(_devSttLangPrefKey) ?? '';
@@ -490,6 +497,7 @@ class SettingsProvider extends ChangeNotifier {
 
     // SEC-001: Load sensitive API keys from secure storage
     final secure = SecureKeyService.instance;
+    devWakeKeyOverride = await secure.read(_devWakeKeyPrefKey) ?? '';
     devApiKeyOverride = await secure.read(_devApiKeyPrefKey) ?? '';
     devTtsApiKeyOverride = await secure.read(_devTtsApiKeyPrefKey) ?? '';
     devBrevoApiKeyOverride = await secure.read(_devBrevoPrefKey) ?? '';
@@ -507,9 +515,10 @@ class SettingsProvider extends ChangeNotifier {
             launcherWidgetsEnabled[key] = saved[key] as bool;
           }
         }
+      } on FormatException catch (e) {
+        AppLogger.warn('Settings', 'Failed to parse saved widget states (bad format): $e');
       } catch (e) {
-        if (kDebugMode)
-          AppLogger.warn('Settings', 'Failed to parse saved widget states: $e');
+        AppLogger.warn('Settings', 'Failed to parse saved widget states: $e');
       }
     }
     // Load saved order
@@ -520,9 +529,10 @@ class SettingsProvider extends ChangeNotifier {
         if (savedOrder.length == launcherWidgetOrder.length) {
           launcherWidgetOrder = savedOrder;
         }
+      } on FormatException catch (e) {
+        AppLogger.warn('Settings', 'Failed to parse saved widget order (bad format): $e');
       } catch (e) {
-        if (kDebugMode)
-          AppLogger.warn('Settings', 'Failed to parse saved widget order: $e');
+        AppLogger.warn('Settings', 'Failed to parse saved widget order: $e');
       }
     }
     // Load saved sizes
@@ -536,9 +546,10 @@ class SettingsProvider extends ChangeNotifier {
             launcherWidgetSizes[key] = savedSizes[key] as String;
           }
         }
+      } on FormatException catch (e) {
+        AppLogger.warn('Settings', 'Failed to parse saved widget sizes (bad format): $e');
       } catch (e) {
-        if (kDebugMode)
-          AppLogger.warn('Settings', 'Failed to parse saved widget sizes: $e');
+        AppLogger.warn('Settings', 'Failed to parse saved widget sizes: $e');
       }
     }
   }
@@ -620,7 +631,11 @@ class SettingsProvider extends ChangeNotifier {
     if (json != null) {
       try {
         customBackgroundAssets = List<String>.from(jsonDecode(json) as List);
-      } catch (_) {
+      } on FormatException catch (e) {
+        AppLogger.warn('Settings', 'Failed to parse custom background assets (bad format): $e');
+        customBackgroundAssets = [];
+      } catch (e) {
+        AppLogger.warn('Settings', 'Failed to load custom background assets: $e');
         customBackgroundAssets = [];
       }
     }
@@ -673,7 +688,13 @@ class SettingsProvider extends ChangeNotifier {
         customFavorites = List<Map<String, dynamic>>.from(
             (jsonDecode(json) as List)
                 .map((e) => Map<String, dynamic>.from(e)));
+      } on FormatException catch (e) {
+        AppLogger.warn('Settings', 'loadCustomFavorites parse failed (bad format): $e');
+        if (kDebugMode)
+          debugPrint('[Settings] loadCustomFavorites parse failed: $e');
+        customFavorites = [];
       } catch (e) {
+        AppLogger.warn('Settings', 'loadCustomFavorites failed: $e');
         if (kDebugMode)
           debugPrint('[Settings] loadCustomFavorites parse failed: $e');
         customFavorites = [];
@@ -752,7 +773,11 @@ class SettingsProvider extends ChangeNotifier {
         customQuickContacts = List<Map<String, dynamic>>.from(
           (jsonDecode(json) as List).map((e) => Map<String, dynamic>.from(e)),
         );
-      } catch (_) {
+      } on FormatException catch (e) {
+        AppLogger.warn('Settings', 'Failed to parse custom contacts (bad format): $e');
+        customQuickContacts = [];
+      } catch (e) {
+        AppLogger.warn('Settings', 'Failed to load custom contacts: $e');
         customQuickContacts = [];
       }
     }
@@ -969,6 +994,13 @@ class SettingsProvider extends ChangeNotifier {
     await prefs.setBool(_appLockEnabledPrefKey, appLockEnabled);
   }
 
+  Future<void> toggleAdultMode() async {
+    adultModeEnabled = !adultModeEnabled;
+    notifyListeners();
+    final prefs = await _prefs();
+    await prefs.setBool(_adultModeEnabledPrefKey, adultModeEnabled);
+  }
+
   Future<void> toggleDailyRitualAutoShow() async {
     dailyRitualAutoShow = !dailyRitualAutoShow;
     notifyListeners();
@@ -1040,7 +1072,14 @@ class SettingsProvider extends ChangeNotifier {
       }
       evictImageCaches();
       notifyListeners();
+    } on PlatformException catch (e) {
+      AppLogger.warn('Settings', 'Gallery image pick cancelled/denied: ${e.code} $e');
+      if (kDebugMode) debugPrint('Gallery image pick failed: $e');
+    } on FormatException catch (e) {
+      AppLogger.warn('Settings', 'Gallery image pick failed (bad format): $e');
+      if (kDebugMode) debugPrint('Gallery image pick failed: $e');
     } catch (e) {
+      AppLogger.warn('Settings', 'Gallery image pick failed: $e');
       if (kDebugMode) debugPrint('Gallery image pick failed: $e');
     }
   }
@@ -1077,7 +1116,14 @@ class SettingsProvider extends ChangeNotifier {
       }
       evictImageCaches();
       notifyListeners();
+    } on PlatformException catch (e) {
+      AppLogger.warn('Settings', 'File picker cancelled/denied: ${e.code} $e');
+      if (kDebugMode) debugPrint('File picker image pick failed: $e');
+    } on FormatException catch (e) {
+      AppLogger.warn('Settings', 'File picker image pick failed (bad format): $e');
+      if (kDebugMode) debugPrint('File picker image pick failed: $e');
     } catch (e) {
+      AppLogger.warn('Settings', 'File picker image pick failed: $e');
       if (kDebugMode) debugPrint('File picker image pick failed: $e');
     }
   }
@@ -1183,7 +1229,8 @@ class SettingsProvider extends ChangeNotifier {
     }
     if (wakeKey != null) {
       devWakeKeyOverride = wakeKey;
-      await prefs.setString(_devWakeKeyPrefKey, wakeKey);
+      await secure.write(_devWakeKeyPrefKey, wakeKey);
+      await prefs.remove(_devWakeKeyPrefKey); // Clear old plaintext if exists
     }
     if (ttsApiKey != null) {
       devTtsApiKeyOverride = ttsApiKey;
@@ -1333,7 +1380,12 @@ class SettingsProvider extends ChangeNotifier {
       }
 
       notifyListeners();
+    } on FormatException catch (e) {
+      AppLogger.error('SettingsProvider', 'Import failed (bad format)', e);
+      debugPrint('[SettingsProvider] Import error: $e');
+      rethrow;
     } catch (e) {
+      AppLogger.error('SettingsProvider', 'Import failed', e);
       debugPrint('[SettingsProvider] Import error: $e');
       rethrow;
     }

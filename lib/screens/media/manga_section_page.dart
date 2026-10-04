@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/anime_media/manga_service.dart';
 import 'package:anime_waifu/services/anime_media/watchlist_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -855,8 +855,10 @@ class _MangaSectionPageState extends State<MangaSectionPage>
       MangaSource.luminous
     ];
 
-    final List<MangaSource> adult =
-        MangaSource.values.where((s) => !standard.contains(s)).toList();
+    final adultMode = PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
+    final List<MangaSource> adult = adultMode
+        ? MangaSource.values.where((s) => !standard.contains(s)).toList()
+        : <MangaSource>[];
     final tokens = context.appTokens;
 
     return Container(

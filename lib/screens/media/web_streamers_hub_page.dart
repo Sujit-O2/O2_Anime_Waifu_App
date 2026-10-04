@@ -1,5 +1,5 @@
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -45,14 +45,18 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
     await prefs.setString(_filterKey, _filter);
   }
 
+  bool get _adultVisible =>
+      PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
+
   List<_StreamerSite> _visibleSites(AppDesignTokens tokens) {
     final query = _query.trim().toLowerCase();
     return _sites(tokens).where((site) {
+      final adultAllowed = _adultVisible || site.group != 'Adult';
       final filterMatches = _filter == 'All' || site.group == _filter;
       final queryMatches = query.isEmpty ||
           site.name.toLowerCase().contains(query) ||
           site.description.toLowerCase().contains(query);
-      return filterMatches && queryMatches;
+      return adultAllowed && filterMatches && queryMatches;
     }).toList();
   }
 
@@ -180,7 +184,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                             Expanded(
                               child: StatCard(
                                 title: 'All Sources',
-                                value: '${_sites(tokens).length}',
+                                value: '${_visibleSites(tokens).length}',
                                 icon: Icons.hub_rounded,
                                 color: V2Theme.primaryColor,
                               ),
@@ -203,7 +207,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                               child: StatCard(
                                 title: 'Adult',
                                 value:
-                                    '${_sites(tokens).where((site) => site.group == 'Adult').length}',
+                                    '${_adultVisible ? _sites(tokens).where((site) => site.group == 'Adult').length : 0}',
                                 icon: Icons.lock_rounded,
                                 color: Colors.orangeAccent,
                               ),
@@ -232,7 +236,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
-                          children: const <String>['All', 'Anime', 'Adult']
+                          children: <String>['All', 'Anime', if (_adultVisible) 'Adult']
                               .map((filter) {
                             final selected = _filter == filter;
                             return ChoiceChip(
