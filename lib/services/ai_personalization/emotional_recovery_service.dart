@@ -79,11 +79,11 @@ class EmotionalRecoveryService {
       case RecoveryPhase.reduce:
         _phase = RecoveryPhase.rebuild;
         // Restore some trust
-        awaitRelationshipProgressionService.instance.addTrust(8);
+        await RelationshipProgressionService.instance.addTrust(8);
         break;
       case RecoveryPhase.rebuild:
         _phase = RecoveryPhase.none; // Recovery complete
-        awaitRelationshipProgressionService.instance.addTrust(5);
+        await RelationshipProgressionService.instance.addTrust(5);
         break;
       case RecoveryPhase.none:
         break;

@@ -53,7 +53,7 @@ ConversationThreadMemory.instance.buildFollowUpLine(unresolvedThread);
     }
 
     // Priority 2: Self-reflection observation
-    message ??= awaitSelfReflectionService.instance.popNextObservation();
+    message ??= await SelfReflectionService.instance.popNextObservation();
 
     // Priority 3: Emotional moment initiation
     message ??= await // TODO(Architecture): Migrate EmotionalMomentEngine.instance to DI

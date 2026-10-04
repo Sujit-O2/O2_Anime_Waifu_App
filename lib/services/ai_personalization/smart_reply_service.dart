@@ -430,7 +430,7 @@ class SmartReplyService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e, st) {
-      AppLogger.error('SmartReply', error: e, stackTrace: st);
+      AppLogger.error('SmartReply', e, st);
     }
   }
 
@@ -465,7 +465,7 @@ class SmartReplyService {
         _avgResponseLength = data['avgResponseLength'] as int? ?? 50;
       }
     } catch (e, st) {
-      AppLogger.error('SmartReply', error: e, stackTrace: st);
+      AppLogger.error('SmartReply', e, st);
     }
   }
 }

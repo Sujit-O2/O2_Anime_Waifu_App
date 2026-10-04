@@ -144,7 +144,7 @@ class MultiAgentBrainService {
       // Auto-record confession milestones
       if (_anyKw(userMessage.toLowerCase(),
           ['i love you', 'i miss you', 'i like you', 'you mean', 'you matter'])) {
-        awaitMemoryTimelineService.instance.addEvent(
+        await MemoryTimelineService.instance.addEvent(
           type: TimelineEventType.confession,
           title: 'User said something meaningful',
           detail: userMessage.length > 80
@@ -160,7 +160,7 @@ ConversationThreadMemory.instance.allThreads;
       if (threadTopics.containsKey(topic)) {
         final count = threadTopics[topic]!.messages.length;
         if (count == 10 || count == 25) {
-          awaitMemoryTimelineService.instance.addEvent(
+          await MemoryTimelineService.instance.addEvent(
             type: TimelineEventType.topicPeak,
             title: 'Deep conversation about "$topic" ($count messages)',
             emotionalWeight: 0.6,
