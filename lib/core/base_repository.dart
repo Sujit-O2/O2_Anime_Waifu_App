@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
@@ -47,7 +51,14 @@ abstract class BaseRepository<T> {
 
       AppLogger.debug('Repository', 'Document created: ${docRef.id}');
       return Result.success(docRef.id);
+    } on FirebaseException catch (e, stackTrace) {
+      AppLogger.warn('Repository', 'Firestore create failed for $collectionName: ${e.code} ${e.message}');
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
+    } on TimeoutException catch (e, stackTrace) {
+      AppLogger.warn('Repository', 'create timed out for $collectionName: $e');
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     } catch (e, stackTrace) {
+      AppLogger.warn('Repository', 'create failed for $collectionName: $e');
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
@@ -279,7 +290,9 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
   OfflineCapableRepository({
     required super.collectionName,
     super.firestore,
-  });
+  }) {
+    unawaited(_restoreOfflineCache());
+  }
 
   @override
   T fromFirestore(Map<String, dynamic> data) {
@@ -312,6 +325,7 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
       // Create locally with temporary ID
       final tempId = 'offline_${const Uuid().v4()}';
       _offlineCache[tempId] = item;
+      await _persistOfflineCache();
       AppLogger.debug('Repository', 'Document created offline: $tempId');
       return Result.success(tempId);
     }
@@ -344,6 +358,7 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
 
         await batch.commit();
         _offlineCache.clear();
+        await _persistOfflineCache();
 
         AppLogger.info('Repository', 'Offline changes synced to server');
         return Result.success(null);
@@ -360,24 +375,36 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
     return _offlineCache.length;
   }
 
-  // ── Persistence stubs (TODO #43) ────────────────────────────────────────
-  /// Persist current [_offlineCache] to local storage.
-  /// Currently a stub — implement with SharedPreferences/SQLite (serialize via
-  /// [toFirestore]) to survive app restarts.
-  // ignore: unused_element
+  // ── Persistence (TODO #43) ──────────────────────────────────────────────
   Future<void> _persistOfflineCache() async {
-    // TODO(#43): Implement persistence, e.g.:
-    // final prefs = await SharedPreferences.getInstance();
-    // final encoded = _offlineCache.map((k,v) => MapEntry(k, jsonEncode(toFirestore(v))));
-    // await prefs.setString('offline_cache_$collectionName', jsonEncode(encoded));
-    AppLogger.debug('Repository', '_persistOfflineCache stub called (${_offlineCache.length} items) – not yet persisted');
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final encoded = <String, String>{};
+      for (final entry in _offlineCache.entries) {
+        encoded[entry.key] = jsonEncode(toFirestore(entry.value));
+      }
+      await prefs.setString('offline_cache_$collectionName', jsonEncode(encoded));
+    } catch (e) {
+      AppLogger.warn('Repository', 'Failed to persist offline cache: $e');
+    }
   }
 
-  /// Restore [_offlineCache] from local storage.
-  // ignore: unused_element
   Future<void> _restoreOfflineCache() async {
-    // TODO(#43): Implement restoration counterpart to [_persistOfflineCache].
-    AppLogger.debug('Repository', '_restoreOfflineCache stub called – not yet implemented');
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('offline_cache_$collectionName');
+      if (raw == null || raw.isEmpty) return;
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      for (final entry in decoded.entries) {
+        try {
+          _offlineCache[entry.key] = fromFirestore(jsonDecode(entry.value) as Map<String, dynamic>);
+        } catch (e) {
+          AppLogger.warn('Repository', 'Skipping offline cache entry ${entry.key}: $e');
+        }
+      }
+    } catch (e) {
+      AppLogger.warn('Repository', 'Failed to restore offline cache: $e');
+    }
   }
 }
 
