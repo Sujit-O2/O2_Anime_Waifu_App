@@ -1196,7 +1196,7 @@ $reminderText''';
     }
 
     // Reward for checking in morning
-    awaitAffectionService.instance.addPoints(10);
+    await AffectionService.instance.addPoints(10);
 
     return OpenAppActionResult(
         launched: false,
@@ -1210,7 +1210,7 @@ $reminderText''';
     if (!_actionPattern('NIGHT_ROUTINE').hasMatch(reply)) return null;
 
     // Reward for checking in before bed
-    awaitAffectionService.instance.addPoints(10);
+    await AffectionService.instance.addPoints(10);
 
     return const OpenAppActionResult(
         launched: false,

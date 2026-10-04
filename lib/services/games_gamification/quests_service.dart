@@ -193,7 +193,7 @@ class QuestsService extends ChangeNotifier {
       final idx = list.indexWhere((q) => q.id == id);
       if (idx != -1 && !list[idx].isCompleted) {
         list[idx].isCompleted = true;
-        awaitAffectionService.instance.addPoints(list[idx].rewardPoints);
+        await AffectionService.instance.addPoints(list[idx].rewardPoints);
         if (list == _dailyQuests) {
           await _saveDailyQuests(
               DateTime.now().toIso8601String().split('T')[0]);

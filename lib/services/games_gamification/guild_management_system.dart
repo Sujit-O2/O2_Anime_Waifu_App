@@ -112,7 +112,7 @@ class GuildManagementSystem {
       guild.treasury += coins;
       
       // 🎮 SOUND: Coin deposit into treasury
-      awaitGameSoundsService.instance.playTreasuryDeposit();
+      await GameSoundsService.instance.playTreasuryDeposit();
       
       await _saveGuilds();
     }
@@ -143,7 +143,7 @@ class GuildManagementSystem {
     );
 
     // 🎮 SOUND: Guild war declared!
-    awaitGameSoundsService.instance.playGuildWarStart();
+    await GameSoundsService.instance.playGuildWarStart();
 
     await _prefs.setString('guild_war:${war.warId}', jsonEncode(war.toJson()));
     return war;
@@ -168,7 +168,7 @@ class GuildManagementSystem {
       });
 
       // 🎮 SOUND: Guild war victory!
-      awaitGameSoundsService.instance.playGuildWarVictory();
+      await GameSoundsService.instance.playGuildWarVictory();
 
       await _prefs.setString('guild_war:$warId', jsonEncode(war.toJson()));
     }
@@ -195,7 +195,7 @@ class GuildManagementSystem {
         guild.perks = _getGuildPerks(guild.level);
         
         // 🎮 SOUND: Guild perk unlocked!
-        awaitGameSoundsService.instance.playGuildPerkUnlocked();
+        await GameSoundsService.instance.playGuildPerkUnlocked();
       }
 
       await _saveGuilds();

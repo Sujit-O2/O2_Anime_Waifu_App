@@ -142,7 +142,8 @@ AndroidBridge.instance.events.listen(_onEvent);
         _setStatus('idle');
         return;
       }
-    } catch (_, st) {
+    } catch (e, st) {
+      AppLogger.warn('AiReceptionist', 'STT init failed: $e', e, st);
       _setStatus('idle');
       return;
     }
@@ -214,7 +215,8 @@ AndroidBridge.instance.events.listen(_onEvent);
         cancelOnError: true,
         listenMode: stt.ListenMode.confirmation,
       );
-    } catch (_, st) {
+    } catch (e, st) {
+      AppLogger.warn('AiReceptionist', 'STT listen failed: $e', e, st);
       return null;
     }
     final t = (finalText ?? '').trim();
@@ -227,8 +229,8 @@ AndroidBridge.instance.events.listen(_onEvent);
       await _tts.speak(text);
       await _speakDone!.future.timeout(const Duration(seconds: 25),
           onTimeout: () {});
-    } catch (_, st) {
-      // If TTS fails, still move on.
+    } catch (e, st) {
+      AppLogger.warn('AiReceptionist', 'TTS failed: $e', e, st);
     }
   }
 
@@ -361,8 +363,8 @@ AndroidBridge.instance.addCalendarEvent(
           if (out.isNotEmpty) return out;
         }
       }
-    } catch (_, st) {
-      // fall through to fallback
+    } catch (e, st) {
+      AppLogger.warn('AiReceptionist', 'Anthropic API failed, using fallback: $e', e, st);
     }
     return _askFallback();
   }
@@ -375,7 +377,8 @@ AndroidBridge.instance.addCalendarEvent(
       ];
       final reply = await ApiService().sendConversation(messages);
       return reply.trim().isEmpty ? 'Sorry, can you repeat that?' : reply.trim();
-    } catch (_, st) {
+    } catch (e, st) {
+      AppLogger.warn('AiReceptionist', 'Fallback LLM failed: $e', e, st);
       return "Sorry, I didn't catch that. Could you repeat?";
     }
   }

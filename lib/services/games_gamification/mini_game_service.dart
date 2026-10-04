@@ -72,13 +72,13 @@ class MiniGameService {
 
     // 🎮 SOUND: Game result
     if (result.contains('You win')) {
-      awaitGameSoundsService.instance.playMiniGameWin();
+      await GameSoundsService.instance.playMiniGameWin();
       _rpsWins++;
     } else if (result.contains('I win')) {
-      awaitGameSoundsService.instance.playMiniGameLose();
+      await GameSoundsService.instance.playMiniGameLose();
       _rpsLosses++;
     } else {
-      awaitGameSoundsService.instance.playMiniGameRound();
+      await GameSoundsService.instance.playMiniGameRound();
     }
 
     // 💾 Save stats
