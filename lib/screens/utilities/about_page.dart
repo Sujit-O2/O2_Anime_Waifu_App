@@ -1,19 +1,102 @@
-// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
-// This file currently extends _ChatHomePageState via `part of` to share state
-// (AffectionService, SettingsProvider, etc.). Extract into dedicated
-// StatelessWidget/StatefulWidget with explicit imports and Provider wiring.
-// Example standalone header:
-//   import 'package:flutter/material.dart';
-//   import 'package:provider/provider.dart';
-//   import 'package:anime_waifu/config/app_themes.dart';
-//   class AboutPage extends StatelessWidget { ... }
-part of 'package:anime_waifu/main.dart';
+import 'dart:math' as math;
+import 'dart:ui';
+
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/core/providers/chat_provider.dart';
+import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:anime_waifu/core/providers/voice_provider.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/screens/admin/firebase_cleanup_panel.dart';
+import 'package:anime_waifu/screens/utilities/app_logs_page.dart';
+import 'package:anime_waifu/screens/utilities/commands_page.dart';
+import 'package:anime_waifu/screens/utilities/companion_selection_page.dart';
+import 'package:anime_waifu/screens/utilities/features_page.dart';
+import 'package:anime_waifu/screens/utilities/stats_habits_page.dart';
+import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
+import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
+import 'package:anime_waifu/utils/load_wakeword_code.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'dart:io';
+
+/// About page extracted from `part of main.dart` (#306).
+///
+/// Standalone widget — reads shared state via Provider/singletons instead of
+/// accessing `_ChatHomePageState` privates.
 
 /// Tracks taps on the About "Version" chip. After 5 taps the in-app log viewer
-/// unlocks. Module-level so it survives the extension's build() rebuilds.
+/// unlocks. Module-level so it survives rebuilds.
 final _logUnlockTaps = ValueNotifier<int>(0);
 
-extension _AboutPageExtension on _ChatHomePageState {
+class AboutPage extends StatefulWidget {
+  const AboutPage({super.key});
+
+  @override
+  State<AboutPage> createState() => _AboutPageState();
+}
+
+class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
+  int _aboutTapCount = 0;
+  DateTime? _aboutLastTap;
+  bool _isForeground = true;
+
+  String get _chatImageAsset =>
+      context.read<SettingsProvider>().chatImageAsset;
+  String? get _effectiveChatCustomPath =>
+      context.read<SettingsProvider>().effectiveChatCustomPath;
+  bool get _assistantModeEnabled =>
+      context.read<VoiceProvider>().assistantModeEnabled;
+  bool get _idleTimerEnabled =>
+      context.read<ChatProvider>().idleTimerEnabled;
+  bool get _isInForeground => _isForeground;
+  WakeWordService get _wakeWordService => WakeWordService();
+
+  ImageProvider _imageProviderFor({
+    required String assetPath,
+    required String? customPath,
+  }) {
+    if (customPath != null && customPath.trim().isNotEmpty) {
+      if (customPath.startsWith('assets/')) {
+        return AssetImage(customPath);
+      }
+      final file = File(customPath.trim());
+      return FileImage(file);
+    }
+    return AssetImage(assetPath);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _isForeground =
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused &&
+            WidgetsBinding.instance.lifecycleState != AppLifecycleState.inactive &&
+            WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden &&
+            WidgetsBinding.instance.lifecycleState != AppLifecycleState.detached;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _isForeground = state == AppLifecycleState.resumed;
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _buildAboutPage();
+  }
   Widget _buildAboutPage() {
     return Stack(
       children: [
@@ -1415,6 +1498,7 @@ extension _AboutPageExtension on _ChatHomePageState {
     );
   }
 }
+
 
 class _Firefly {
   double x;

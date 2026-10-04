@@ -1,10 +1,22 @@
-// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
-// Extract _MainFeaturesExtension into dedicated FeaturesPanel widget.
-part of 'package:anime_waifu/main.dart';
+import 'dart:io';
 
-extension _MainFeaturesExtension on _ChatHomePageState {
-  // ── Chat Export ──────────────────────────────────────────────────────────────
-  Future<String> _exportChatToFile() async {
+import 'package:anime_waifu/models/chat_message.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/utils/api_call.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+/// Standalone helpers extracted from `part of main.dart` (#306).
+///
+/// Previously `extension _MainFeaturesExtension on _ChatHomePageState`.
+/// Now pure static helpers that receive what they need via params.
+class ChatFeatureHelpers {
+  const ChatFeatureHelpers._();
+
+  // ── Chat Export ──────────────────────────────────────────────────────────
+  static Future<String> exportChatToFile({
+    required List<ChatMessage> messages,
+  }) async {
     try {
       // Prefer external cache so Android share sheet can access it
       Directory? dir;
@@ -26,7 +38,7 @@ extension _MainFeaturesExtension on _ChatHomePageState {
       buffer.writeln('=' * 50);
       buffer.writeln();
 
-      for (final msg in _messages) {
+      for (final msg in messages) {
         final role = msg.role == 'user' ? 'You' : WaifuProfiles.current.name;
         final ts =
             '${msg.timestamp.hour.toString().padLeft(2, '0')}:${msg.timestamp.minute.toString().padLeft(2, '0')}';
@@ -40,24 +52,29 @@ extension _MainFeaturesExtension on _ChatHomePageState {
       await Share.shareXFiles(
         [XFile(file.path, mimeType: 'text/plain')],
         subject: 'Zero Two Chat Export ♥',
-        text: 'My chat with Zero Two 💕  exported ${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')}',
+        text:
+            'My chat with Zero Two 💕  exported ${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
       );
-      return 'Chat exported! 📄 ${_messages.length} messages saved, Darling~';
+      return 'Chat exported! 📄 ${messages.length} messages saved, Darling~';
     } catch (e) {
       return 'Export failed: $e';
     }
   }
 
-  // ── Conversation Summary ─────────────────────────────────────────────────────
-  Future<String> _summarizeConversation() async {
+  // ── Conversation Summary ─────────────────────────────────────────────────
+  static Future<String> summarizeConversation({
+    required List<ChatMessage> messages,
+    required ApiService apiService,
+  }) async {
     try {
-      final msgs = _messages.where((m) => m.content.isNotEmpty).toList();
+      final msgs = messages.where((m) => m.content.isNotEmpty).toList();
       final recent = msgs.length > 30 ? msgs.sublist(msgs.length - 30) : msgs;
       if (recent.length < 3) {
         return 'Not enough conversation to summarize yet, Darling!';
       }
       final transcript = recent.map((m) {
-        final roleLabel = m.role == 'user' ? 'User' : WaifuProfiles.current.name;
+        final roleLabel =
+            m.role == 'user' ? 'User' : WaifuProfiles.current.name;
         return '$roleLabel: ${m.content}';
       }).join('\n');
       final summaryPayload = [
@@ -71,7 +88,7 @@ extension _MainFeaturesExtension on _ChatHomePageState {
           'content': transcript,
         }
       ];
-      final summary = await _apiService.sendConversation(summaryPayload);
+      final summary = await apiService.sendConversation(summaryPayload);
       return summary.isNotEmpty
           ? '📋 **Summary:**\n$summary'
           : 'I couldn\'t summarize that, Darling. Try again?';
@@ -80,6 +97,3 @@ extension _MainFeaturesExtension on _ChatHomePageState {
     }
   }
 }
-
-
-

@@ -1,8 +1,75 @@
-// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
-// Extract _MainNotificationsExtension into dedicated NotificationsPage widget.
-part of 'package:anime_waifu/main.dart';
+import 'dart:async';
+import 'dart:convert';
 
-extension _MainNotificationsExtension on _ChatHomePageState {
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/providers/chat_provider.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:video_player/video_player.dart';
+import 'package:flutter/services.dart';
+
+/// Notifications page extracted from `part of main.dart` (#306).
+///
+/// Standalone widget — reads history via [ChatProvider] instead of
+/// accessing `_ChatHomePageState` privates.
+class NotificationsPage extends StatefulWidget {
+  const NotificationsPage({super.key});
+
+  @override
+  State<NotificationsPage> createState() => _NotificationsPageState();
+}
+
+class _NotificationsPageState extends State<NotificationsPage> {
+  List<Map<String, String>> get _notifHistory =>
+      context.read<ChatProvider>().notifHistory;
+
+  Future<void> _clearNotifHistory() async {
+    if (!mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A0A2E),
+        title: Text('Clear Notifications?',
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+        content: const Text('This will clear all notification history.',
+            style: TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel',
+                  style: TextStyle(color: Colors.white54))),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Clear',
+                  style: TextStyle(color: Colors.redAccent))),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    if (!mounted) return;
+    setState(() => _notifHistory.clear());
+    final prefs = PrefsCache.instance;
+    await prefs.remove('notif_history');
+  }
+
+  Future<void> _removeNotifAt(int index) async {
+    if (!mounted) return;
+    setState(() => _notifHistory.removeAt(index));
+    final prefs = PrefsCache.instance;
+    final items = _notifHistory.map((e) => jsonEncode(e)).toList();
+    await prefs.setStringList('notif_history', items);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _buildNotificationsPage();
+  }
 // ── Page: Notification History ────────────────────────────────────────────
   Widget _buildNotificationsPage() {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
@@ -472,7 +539,7 @@ extension _MainNotificationsExtension on _ChatHomePageState {
         .map((e) => e.trim())
         .where((e) => e.isNotEmpty)
         .toList();
-  }
+}
 }
 
 class _EpisodeVideoItem {
@@ -762,7 +829,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
         'api.cloudinary.com',
         '/v1_1/${widget.cloudName}/resources/search',
       );
-      final response = await http.post(uri,
+      final response = await secureHttpClient.post(uri,
           headers: headers, body: jsonEncode(bodyMap)).timeout(const Duration(seconds: 15));
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw Exception(
@@ -798,7 +865,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
           '/v1_1/${widget.cloudName}/resources/video/upload',
           queryParams,
         );
-        final response = await http.get(uri, headers: fallbackHeaders).timeout(const Duration(seconds: 15));
+        final response = await secureHttpClient.get(uri, headers: fallbackHeaders).timeout(const Duration(seconds: 15));
         if (response.statusCode < 200 || response.statusCode >= 300) break;
         final decoded = jsonDecode(response.body);
         if (decoded is! Map<String, dynamic>) break;

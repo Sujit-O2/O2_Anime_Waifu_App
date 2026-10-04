@@ -1,57 +1,105 @@
-// ignore_for_file: use_build_context_synchronously
-// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
-// This file currently uses `part of 'package:anime_waifu/main.dart'` and
-// extends _ChatHomePageState via extension `_MainDrawerExtension`, sharing
-// private state (_navIndex, _customFavorites, tokens, colors, primary, etc.).
-//
-// STANDALONE MIGRATION EXAMPLE (keep `part of` for now; migrate incrementally):
-// ---------------------------------------------------------------------------
-// /*
-// import 'package:flutter/material.dart';
-// import 'package:flutter/services.dart';
-// import 'package:google_fonts/google_fonts.dart';
-// import 'package:provider/provider.dart';
-// import 'package:anime_waifu/config/app_themes.dart';
-// import 'package:anime_waifu/core/providers/settings_provider.dart';
-// import 'package:anime_waifu/services/user_profile/affection_service.dart';
-//
-// class MainDrawer extends StatelessWidget {
-//   final int navIndex;
-//   final ValueChanged<int> onNavChanged;
-//   final VoidCallback onTriggerRebuild;
-//   const MainDrawer({super.key, required this.navIndex, required this.onNavChanged, required this.onTriggerRebuild});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final tokens = context.appTokens;
-//     final colors = Theme.of(context).colorScheme;
-//     final primary = colors.primary;
-//     // ... move _buildDrawer() body here, replacing _navIndex -> navIndex,
-//     // _customFavorites -> context.watch<SettingsProvider>().customFavorites, etc.
-//     return Drawer(...);
-//   }
-// }
-// // In main.dart, replace `part 'screens/utilities/main_drawer.dart';` with:
-// // import 'package:anime_waifu/screens/utilities/main_drawer.dart';
-// // and use `MainDrawer(navIndex: _navIndex, onNavChanged: (i) => setState(() => _navIndex = i), ...)`
-// */
-// ---------------------------------------------------------------------------
-// Tracking: ALL_ISSUES.md #306. This header documents the intended standalone
-// import style; actual `part of` is retained until incremental migration lands.
-part of 'package:anime_waifu/main.dart';
+import 'dart:io';
+import 'dart:math' as math;
 
-extension _MainDrawerExtension on _ChatHomePageState {
-  Widget _buildNavDrawer(AppThemeMode mode) => _buildDrawer();
+import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/screens/utilities/companion_selection_page.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/waifu_profile_applier.dart';
 
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+
+/// Main drawer extracted from `part of main.dart` (#306).
+///
+/// Standalone widget — receives navigation state via constructor params and
+/// reads shared state via Provider instead of `_ChatHomePageState` privates.
+class MainDrawer extends StatefulWidget {
+  final int navIndex;
+  final ValueChanged<int> onNavChanged;
+  final bool drawerOpen;
+  final VoidCallback? onTriggerRebuild;
+
+  const MainDrawer({
+    super.key,
+    required this.navIndex,
+    required this.onNavChanged,
+    this.drawerOpen = false,
+    this.onTriggerRebuild,
+  });
+
+  @override
+  State<MainDrawer> createState() => _MainDrawerState();
+}
+
+class _MainDrawerState extends State<MainDrawer> {
+  SettingsProvider get _sp => context.read<SettingsProvider>();
+  List<Map<String, dynamic>> get _customFavorites =>
+      context.read<SettingsProvider>().customFavorites;
+
+  ThemeData get materialTheme => Theme.of(context);
+  ColorScheme get colors => materialTheme.colorScheme;
+  AppDesignTokens get tokens => context.appTokens;
+  Color get primary => colors.primary;
+
+  String get _appIconImageAsset =>
+      context.read<SettingsProvider>().appIconImageAsset;
+  String? get _effectiveAppIconCustomPath =>
+      context.read<SettingsProvider>().effectiveAppIconCustomPath;
+
+  bool get _liteModeEnabled => _sp.liteModeEnabled;
+
+  Future<void> _setPersona(String persona) async {
+    try {
+      await WaifuProfileApplier.apply(context, persona);
+    } catch (_) {
+      await PrefsCache.instance.setString('selected_persona_v1', persona);
+      if (!mounted) return;
+      context.read<SettingsProvider>();
+    }
+    if (mounted) setState(() {});
+  }
+
+  ImageProvider _imageProviderFor({
+    required String assetPath,
+    required String? customPath,
+  }) {
+    if (customPath != null && customPath.trim().isNotEmpty) {
+      if (customPath.startsWith('assets/')) {
+        return AssetImage(customPath);
+      }
+      return FileImage(File(customPath.trim()));
+    }
+    return AssetImage(assetPath);
+  }
+
+  void updateState(void Function() fn) {
+    if (mounted) setState(fn);
+  }
+
+  void _triggerRebuild() {
+    if (mounted) setState(() {});
+    widget.onTriggerRebuild?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _buildDrawer();
+  }
   Widget navItem(String label, IconData icon, int navIdx, {int? badgeCount}) {
-    final selected = _navIndex == navIdx;
+    final selected = widget.navIndex == navIdx;
 
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
       HapticFeedback.lightImpact();
         HapticFeedback.lightImpact();
-        updateState(() => _navIndex = navIdx);
+        widget.onNavChanged(navIdx);
         Navigator.pop(context);
       },
       child: Padding(
@@ -439,13 +487,13 @@ extension _MainDrawerExtension on _ChatHomePageState {
   void _handleFavoriteAction(String action) {
     switch (action) {
       case 'cloud_videos':
-        updateState(() => _navIndex = 12);
+        widget.onNavChanged(12);
         break;
       case 'themes':
-        updateState(() => _navIndex = 4);
+        widget.onNavChanged(4);
         break;
       case 'explore':
-        updateState(() => _navIndex = 2);
+        widget.onNavChanged(2);
         break;
       case 'manga':
         Navigator.pushNamed(context, '/manga-section');
@@ -910,7 +958,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
       onTap: () {
       HapticFeedback.lightImpact();
         Navigator.pop(context);
-        updateState(() => _navIndex = 2);
+        widget.onNavChanged(2);
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -954,7 +1002,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
       width: drawerWidth,
       backgroundColor: materialTheme.scaffoldBackgroundColor,
       child: TickerMode(
-        enabled: _drawerOpen,
+        enabled: widget.drawerOpen,
         child: Stack(
           children: [
             // Simple gradient background (no GIF for performance)
@@ -1542,12 +1590,12 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                       'App Settings',
                                       Icons.settings_rounded,
                                       Colors.white.withValues(alpha: 0.7),
-                                      () => updateState(() => _navIndex = 3)),
+                                      () => widget.onNavChanged(3)),
                                   drawerTile(
                                       'Themes',
                                       Icons.palette_rounded,
                                       tokens.glowColor,
-                                      () => updateState(() => _navIndex = 4)),
+                                      () => widget.onNavChanged(4)),
                                   drawerTile(
                                       'Geofence Settings',
                                       Icons.map_rounded,
@@ -1578,18 +1626,18 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                       'Dev Config',
                                       Icons.terminal_rounded,
                                       Colors.greenAccent,
-                                      () => updateState(() => _navIndex = 5)),
+                                      () => widget.onNavChanged(5)),
                                   drawerTile(
                                       'Debug Panel',
                                       Icons.bug_report_rounded,
                                       Colors.orangeAccent,
-                                      () => updateState(() => _navIndex = 6),
+                                      () => widget.onNavChanged(6),
                                       badge: 'DEV'),
                                   drawerTile(
                                       'About App',
                                       Icons.info_outline_rounded,
                                       Colors.grey,
-                                      () => updateState(() => _navIndex = 7)),
+                                      () => widget.onNavChanged(7)),
                                 ],
                                 badge: 'Config')),
 

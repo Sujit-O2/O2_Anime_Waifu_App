@@ -1,8 +1,53 @@
-// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
-// Extract _MainDevConfigExtension into dedicated DevConfigPage widget.
-part of 'package:anime_waifu/main.dart';
+import 'package:anime_waifu/core/providers/chat_provider.dart';
+import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/email/email_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
-extension _MainDevConfigExtension on _ChatHomePageState {
+/// Dev config page extracted from `part of main.dart` (#306).
+///
+/// Standalone widget — reads shared state via Provider instead of
+/// accessing `_ChatHomePageState` privates.
+class DevConfigPage extends StatefulWidget {
+  const DevConfigPage({super.key});
+
+  @override
+  State<DevConfigPage> createState() => _DevConfigPageState();
+}
+
+class _DevConfigPageState extends State<DevConfigPage> {
+  SettingsProvider get _sp => context.read<SettingsProvider>();
+
+  String get _devApiKeyOverride => _sp.devApiKeyOverride;
+  String get _devModelOverride => _sp.devModelOverride;
+  String get _devApiUrlOverride => _sp.devApiUrlOverride;
+  String get _devSystemQuery => _sp.devSystemQuery;
+  String get _devTtsVoiceOverride => _sp.devTtsVoiceOverride;
+  String get _devTtsApiKeyOverride => _sp.devTtsApiKeyOverride;
+  String get _devTtsModelOverride => _sp.devTtsModelOverride;
+  String get _devWakeKeyOverride => _sp.devWakeKeyOverride;
+  String get _devSttLangOverride => _sp.devSttLangOverride;
+  int get _devSttTimeoutOverride => _sp.devSttTimeoutOverride;
+  String get _devBrevoApiKeyOverride => _sp.devBrevoApiKeyOverride;
+  int get _advancedMemoryLimit => _sp.advancedMemoryLimit;
+  bool get _advancedDebugLogs => _sp.advancedDebugLogs;
+  bool get _advancedStrictWake => _sp.advancedStrictWake;
+  String get _selectedPersona =>
+      context.read<ChatProvider>().selectedPersona;
+  bool get _sleepModeEnabled =>
+      context.read<ChatProvider>().sleepModeEnabled;
+
+  void updateState(void Function() fn) {
+    if (mounted) setState(fn);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _buildDevConfigPage();
+  }
   Widget _buildDevConfigPage() {
     return SafeArea(
       top: false,
