@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -115,9 +117,23 @@ class NotificationService {
 
     final token = await getToken();
     AppLogger.info('FCM', 'Device token: $token');
+    if (token != null) unawaited(_uploadToken(token));
   }
 
   Future<String?> getToken() => FirebaseMessaging.instance.getToken();
+
+  Future<void> _uploadToken(String token) async {
+    try {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid == null) return;
+      await FirebaseFirestore.instance.collection('users').doc(uid).set(
+        {'fcmToken': token, 'fcmTokenUpdatedAt': FieldValue.serverTimestamp()},
+        SetOptions(merge: true),
+      );
+    } catch (e) {
+      AppLogger.warn('FCM', 'Failed to upload token: $e');
+    }
+  }
 
   Future<void> subscribeToTopic(String topic) =>
       FirebaseMessaging.instance.subscribeToTopic(topic);
@@ -232,7 +248,7 @@ class NotificationService {
     _tokenRefreshSub =
         FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
       AppLogger.info('FCM', 'Token refreshed: $newToken');
-      // TODO: upload newToken to your backend / Firestore user document.
+      unawaited(_uploadToken(newToken));
     });
   }
 

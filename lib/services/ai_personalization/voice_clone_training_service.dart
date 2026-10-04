@@ -3,6 +3,51 @@ import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
+// ============================================================================
+// CONFIGURATION SEAM: VoiceCloneBackend
+// ----------------------------------------------------------------------------
+// Plug a real training backend in later WITHOUT touching call sites:
+//
+//   VoiceCloneTrainingService.instance.backend = MyRealVoiceCloneBackend();
+//
+// The default ([SimulatedVoiceCloneBackend]) preserves the existing simulated
+// behavior exactly, so no call-site changes are required today.
+// ============================================================================
+
+/// Abstraction over the voice-clone model-training pipeline.
+///
+/// Implementations must report normalized progress (0.0 → 1.0) via
+/// [onProgress]. The service owns persisting [VoiceProfile.trainingProgress],
+/// generating [VoiceProfile.modelId], and error handling — backends only
+/// perform the training work (upload samples with [apiKey], submit/poll the
+/// remote job, etc.).
+abstract class VoiceCloneBackend {
+  Future<void> trainModel(
+    VoiceProfile profile,
+    String apiKey, {
+    required Future<void> Function(double progress) onProgress,
+  });
+}
+
+/// Default [VoiceCloneBackend]: the historical in-app simulation.
+///
+/// Produces the same timing/progress steps as the original `_trainModel`
+/// (10 steps of 500ms). Replace via the configuration seam above when a real
+/// provider pipeline (see TODO(#180) below) is available.
+class SimulatedVoiceCloneBackend implements VoiceCloneBackend {
+  @override
+  Future<void> trainModel(
+    VoiceProfile profile,
+    String apiKey, {
+    required Future<void> Function(double progress) onProgress,
+  }) async {
+    for (int i = 0; i <= 100; i += 10) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      await onProgress(i / 100.0);
+    }
+  }
+}
+
 /// 🎙️ Voice Clone Training Service
 ///
 /// Train Zero Two to sound EXACTLY like your favorite character.
@@ -12,6 +57,15 @@ class VoiceCloneTrainingService {
   VoiceCloneTrainingService._();
   static final VoiceCloneTrainingService instance =
       VoiceCloneTrainingService._();
+
+  // --- Configuration seam wiring (default: simulation) ---
+  // Swap this at startup/tests to plug in a real training backend.
+  // Example: VoiceCloneTrainingService.instance.backend = MyRealBackend();
+  // Defaults to [SimulatedVoiceCloneBackend] so existing behavior is unchanged.
+  VoiceCloneBackend backend = SimulatedVoiceCloneBackend();
+
+  /// Explicit alternative to assigning [backend] directly.
+  void configureBackend(VoiceCloneBackend backend) => this.backend = backend;
 
   final List<VoiceProfile> _profiles = [];
   String? _activeProfileId;
@@ -162,22 +216,29 @@ class VoiceCloneTrainingService {
   ///   4. Persist the returned model id in [VoiceProfile.modelId]
   /// Until then [trainVoiceModel] only *appears* to train and produces a
   /// locally generated placeholder model id.
+  ///
+  /// Delegates to the configured [VoiceCloneBackend] (defaults to
+  /// [SimulatedVoiceCloneBackend], preserving the original simulation).
+  /// Call sites ([startTraining]) are unchanged when swapping backends.
   Future<void> _trainModel(VoiceProfile profile, String apiKey) async {
-    // Simulate training progress, batching SharedPreferences writes to at
-    // most once every 5 seconds to avoid excessive I/O during training.
+    // Batch SharedPreferences writes to at most once every 5 seconds to
+    // avoid excessive I/O during training.
     DateTime lastSave = DateTime.now();
-    for (int i = 0; i <= 100; i += 10) {
-      await Future.delayed(const Duration(milliseconds: 500));
-      final profileIndex = _profiles.indexWhere((p) => p.id == profile.id);
-      if (profileIndex != -1) {
-        _profiles[profileIndex].trainingProgress = i / 100.0;
-        final now = DateTime.now();
-        if (i == 100 || now.difference(lastSave).inSeconds >= 5) {
-          await _saveProfiles();
-          lastSave = now;
+    await backend.trainModel(
+      profile,
+      apiKey,
+      onProgress: (double progress) async {
+        final profileIndex = _profiles.indexWhere((p) => p.id == profile.id);
+        if (profileIndex != -1) {
+          _profiles[profileIndex].trainingProgress = progress;
+          final now = DateTime.now();
+          if (progress >= 1.0 || now.difference(lastSave).inSeconds >= 5) {
+            await _saveProfiles();
+            lastSave = now;
+          }
         }
-      }
-    }
+      },
+    );
   }
 
   /// Set active voice profile

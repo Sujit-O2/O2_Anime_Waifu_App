@@ -115,13 +115,11 @@ extension DateTimeExtensions on DateTime {
   }
 
   /// Get friendly date string
-  // TODO(#34): Migrate to DateFormat for locale-aware month names.
   String get friendlyDate {
     if (isToday) return 'Today';
     if (isYesterday) return 'Yesterday';
     if (isTomorrow) return 'Tomorrow';
-    final months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    return '${months[month - 1]} $day, $year';
+    return DateFormat('MMM d, y').format(this);
   }
 
   /// Format time only

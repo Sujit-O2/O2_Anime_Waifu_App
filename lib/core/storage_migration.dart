@@ -1,13 +1,24 @@
+import 'dart:async';
+
+import 'package:anime_waifu/core/constants.dart' show PrefsCache;
+import 'package:anime_waifu/core/large_blob_store.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-// TODO(#299) SharedPreferences overuse — large JSON blobs exceed 1 MB Android limit.
-// This file is the迁移 (migration) stub that documents and stages the move to SQLite.
-// Currently many services store unbounded JSON via PrefsCache/SharedPreferences:
-//   * PersonalityEvolutionService — interactionHistory (up to 2000 entries, now capped 500)
+import 'package:shared_preferences/shared_preferences.dart';
+
+// Large JSON blobs previously lived in SharedPreferences, which has a ~1 MB
+// per-value limit on Android. They now live in SQLite via [LargeBlobStore]
+// (#299). Reads check SQLite first and fall back to the legacy
+// SharedPreferences key (migrating it forward on hit); writes go to SQLite
+// and clear the legacy key, falling back to SharedPreferences only when
+// SQLite is unavailable (tests, web).
+//
+// Callers storing unbounded data (histories, lists):
+//   * PersonalityEvolutionService — interactionHistory (capped at 500)
 //   * ConversationThreadMemory, MemoryService, RAG, etc.
 //   * HabitLifeService, QuestsService, etc.
-// Each must migrate to a proper SQLite table or Hive box with pagination.
-
-import 'dart:async';
+// must use [StorageMigration.readLargeString]/[writeLargeString] instead of
+// raw `prefs.getString` / `prefs.setString`.
 
 /// Describes a storage backend for large datasets.
 ///
@@ -15,8 +26,7 @@ import 'dart:async';
 /// grow (lists, histories) must use [LargeStorageBackend.sqlite].
 enum LargeStorageBackend { sharedPreferences, sqlite, hive }
 
-/// Migration stub — logs intent, exposes thresholds, and provides a place
-/// for future SQLite helper to live. Callers should gate on [shouldMigrate].
+/// Migration helper — thresholds plus the SQLite-backed large-blob path.
 class StorageMigration {
   StorageMigration._();
 
@@ -32,35 +42,174 @@ class StorageMigration {
   static bool shouldMigrate(String jsonString) =>
       jsonString.length > kPrefsSoftCapBytes;
 
-  /// Future SQLite migration entry point.
+  /// Migrates the legacy SharedPreferences value at [prefsKey] into SQLite.
   ///
-  /// Currently a no-op (returns false = "not yet implemented").
-  /// When `sqflite` is added to `pubspec.yaml`, implement:
-  /// ```dart
-  /// final db = await openDatabase('o2_app.db');
-  /// await db.execute('CREATE TABLE IF NOT EXISTS personality_history ...');
-  /// // then migrate PrefsCache.getString('personality_evolution_v1') row-by-row
-  /// ```
+  /// Returns true when a value is present in SQLite afterwards (already
+  /// migrated or just moved). Returns false when no value exists anywhere
+  /// or the migration failed (caller keeps using the prefs fallback).
   static Future<bool> migrateIfNeeded(String prefsKey) async {
-    // Stub — logs and returns not-migrated.
-    // ignore: avoid_print
-    debugPrint('[StorageMigration] stub: check $prefsKey (SQLite migration planned for #299)');
-    return false;
+    try {
+      final legacy = await _readLegacyPrefs(prefsKey);
+      if (legacy == null || legacy.isEmpty) {
+        // Nothing legacy — migrated if SQLite already holds a value.
+        return await LargeBlobStore.instance.contains(prefsKey);
+      }
+      await LargeBlobStore.instance.write(prefsKey, legacy);
+      await _removeLegacyPrefs(prefsKey);
+      return true;
+    } on TimeoutException catch (e) {
+      AppLogger.warn('StorageMigration', 'migrate $prefsKey timed out: $e');
+      debugPrint('[StorageMigration] migrate $prefsKey failed: $e');
+      return false;
+    } catch (e) {
+      AppLogger.warn('StorageMigration', 'migrate $prefsKey failed: $e');
+      debugPrint('[StorageMigration] migrate $prefsKey failed: $e');
+      return false;
+    }
   }
 
-  /// Trims a list to the hard cap (500) before persisting to SharedPreferences.
-  /// Callers must use this before `prefs.setString(key, jsonEncode(list))`.
+  /// Reads a large string: SQLite first, legacy SharedPreferences fallback.
+  ///
+  /// On a legacy hit the value is copied forward into SQLite (and the prefs
+  /// key removed) so subsequent reads hit SQLite. Returns null when absent
+  /// in both stores.
+  static Future<String?> readLargeString(String key) async {
+    try {
+      final fromSqlite = await LargeBlobStore.instance.read(key);
+      if (fromSqlite != null) return fromSqlite;
+    } on TimeoutException catch (e) {
+      AppLogger.warn('StorageMigration', 'SQLite read $key timed out: $e');
+      debugPrint('[StorageMigration] SQLite read $key failed: $e');
+    } catch (e) {
+      AppLogger.warn('StorageMigration', 'SQLite read $key failed: $e');
+      debugPrint('[StorageMigration] SQLite read $key failed: $e');
+    }
+    final legacy = await _readLegacyPrefs(key);
+    if (legacy == null || legacy.isEmpty) return null;
+    // Opportunistic forward-migration; still return legacy on failure.
+    try {
+      await LargeBlobStore.instance.write(key, legacy);
+      await _removeLegacyPrefs(key);
+    } on TimeoutException catch (e) {
+      AppLogger.warn('StorageMigration', 'forward-migrate $key timed out: $e');
+      debugPrint('[StorageMigration] forward-migrate $key failed: $e');
+    } catch (e) {
+      AppLogger.warn('StorageMigration', 'forward-migrate $key failed: $e');
+      debugPrint('[StorageMigration] forward-migrate $key failed: $e');
+    }
+    return legacy;
+  }
+
+  /// Writes a large string to SQLite, clearing the legacy prefs key.
+  ///
+  /// Falls back to SharedPreferences only when SQLite throws (tests without
+  /// the sqflite plugin, web), preserving previous behavior. Defaults and
+  /// payload format are unchanged — only the backend differs.
+  static Future<void> writeLargeString(String key, String value) async {
+    try {
+      await LargeBlobStore.instance.write(key, value);
+      await _removeLegacyPrefs(key);
+      return;
+    } on TimeoutException catch (e) {
+      AppLogger.warn('StorageMigration', 'SQLite write $key timed out, using prefs fallback: $e');
+      debugPrint('[StorageMigration] SQLite write $key failed, '
+          'using prefs fallback: $e');
+    } catch (e) {
+      AppLogger.warn('StorageMigration', 'SQLite write $key failed, using prefs fallback: $e');
+      debugPrint('[StorageMigration] SQLite write $key failed, '
+          'using prefs fallback: $e');
+    }
+    await _writeLegacyPrefs(key, value);
+  }
+
+  /// Removes a large blob from both SQLite and legacy prefs.
+  static Future<void> deleteLargeString(String key) async {
+    try {
+      await LargeBlobStore.instance.delete(key);
+    } on TimeoutException catch (e) {
+      AppLogger.warn('StorageMigration', 'SQLite delete $key timed out: $e');
+      debugPrint('[StorageMigration] SQLite delete $key failed: $e');
+    } catch (e) {
+      AppLogger.warn('StorageMigration', 'SQLite delete $key failed: $e');
+      debugPrint('[StorageMigration] SQLite delete $key failed: $e');
+    }
+    await _removeLegacyPrefs(key);
+  }
+
+  /// Trims a list to the hard cap (500) before persisting.
+  /// Callers must use this before serializing histories to storage.
   static List<T> capList<T>(List<T> list, {int cap = kPrefsHardEntryCap}) =>
       list.length <= cap ? list : list.sublist(0, cap);
 
   /// Checks a JSON string and prints a warning if it would exceed the soft cap.
-  /// Useful as a guard before writing to PrefsCache.
+  /// Useful as a guard before writing large payloads.
   static void warnIfOversized(String key, String json) {
     if (shouldMigrate(json)) {
       // Use AppLogger in real code; keep print so stub has no extra deps.
-      // TODO(#299) replace with AppLogger.warning and schedule SQLite migration.
       // ignore: avoid_print
-      debugPrint('[StorageMigration] WARNING: $key JSON ${json.length} bytes exceeds soft cap — migrate to SQLite (#299)');
+      debugPrint('[StorageMigration] WARNING: $key JSON ${json.length} bytes exceeds soft cap — stored in SQLite (#299)');
+    }
+  }
+
+  // ── Legacy SharedPreferences fallback ──────────────────────────────────
+
+  static SharedPreferences? _syncPrefsOrNull() {
+    try {
+      return PrefsCache.instance;
+    } catch (e) {
+      AppLogger.warn('StorageMigration', 'PrefsCache unavailable: $e');
+      return null;
+    }
+  }
+
+  static Future<SharedPreferences?> _prefsAsync() async {
+    final sync = _syncPrefsOrNull();
+    if (sync != null) return sync;
+    try {
+      return await SharedPreferences.getInstance();
+    } on TimeoutException catch (e) {
+      AppLogger.warn('StorageMigration', 'SharedPreferences timed out: $e');
+      debugPrint('[StorageMigration] SharedPreferences unavailable: $e');
+      return null;
+    } catch (e) {
+      AppLogger.warn('StorageMigration', 'SharedPreferences unavailable: $e');
+      debugPrint('[StorageMigration] SharedPreferences unavailable: $e');
+      return null;
+    }
+  }
+
+  static Future<String?> _readLegacyPrefs(String key) async {
+    try {
+      final prefs = await _prefsAsync();
+      return prefs?.getString(key);
+    } on FormatException catch (e) {
+      AppLogger.warn('StorageMigration', 'legacy prefs read $key bad format: $e');
+      debugPrint('[StorageMigration] legacy prefs read $key failed: $e');
+      return null;
+    } catch (e) {
+      AppLogger.warn('StorageMigration', 'legacy prefs read $key failed: $e');
+      debugPrint('[StorageMigration] legacy prefs read $key failed: $e');
+      return null;
+    }
+  }
+
+  static Future<void> _writeLegacyPrefs(String key, String value) async {
+    try {
+      final prefs = await _prefsAsync();
+      await prefs?.setString(key, value);
+    } catch (e) {
+      AppLogger.warn('StorageMigration', 'legacy prefs write $key failed: $e');
+      debugPrint('[StorageMigration] legacy prefs write $key failed: $e');
+    }
+  }
+
+  static Future<void> _removeLegacyPrefs(String key) async {
+    try {
+      final prefs = await _prefsAsync();
+      await prefs?.remove(key);
+    } catch (e) {
+      AppLogger.warn('StorageMigration', 'legacy prefs remove $key failed: $e');
+      debugPrint('[StorageMigration] legacy prefs remove $key failed: $e');
     }
   }
 }

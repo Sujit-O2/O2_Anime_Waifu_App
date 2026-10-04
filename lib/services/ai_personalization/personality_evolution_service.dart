@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:anime_waifu/core/storage_migration.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// 🧬 Personality Evolution System
 ///
@@ -22,9 +21,9 @@ class PersonalityEvolutionService {
   int _totalInteractions = 0;
   DateTime? _lastEvolution;
 
-  // TODO(#299) SharedPreferences overuse — history was previously take(2000) ( >1 MB risk).
-  // Capped to 500 entries and stubbed via StorageMigration for future SQLite move.
-  // See lib/core/storage_migration.dart for migration plan.
+  // #299: history persisted via SQLite-backed LargeBlobStore (through
+  // StorageMigration) with a SharedPreferences fallback for legacy values,
+  // avoiding the ~1 MB Android per-value limit. Same key/payload/defaults.
   static const String _storageKey = 'personality_evolution_v1';
   static const int _maxHistory = 500;
 
@@ -257,8 +256,7 @@ class PersonalityEvolutionService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = PrefsCache.instance;
-      // #299: hard cap 500 before writing to SharedPreferences (1 MB limit).
+      // #299: hard cap 500 before writing to the SQLite blob store.
       final cappedHistory = StorageMigration.capList(
         _interactionHistory,
         cap: _maxHistory,
@@ -273,8 +271,9 @@ class PersonalityEvolutionService {
       };
       final json = jsonEncode(data);
       StorageMigration.warnIfOversized(_storageKey, json);
-      // If oversized, still write capped data for now; future: skip and write to SQLite.
-      await prefs.setString(_storageKey, json);
+      // SQLite-backed; falls back to legacy SharedPreferences when SQLite
+      // is unavailable. Payload format and key are unchanged.
+      await StorageMigration.writeLargeString(_storageKey, json);
     } catch (e) {
       AppLogger.debug('PersonalityEvolution', 'Save error: $e');
     }
@@ -282,8 +281,9 @@ class PersonalityEvolutionService {
 
   Future<void> _loadData() async {
     try {
-      final prefs = PrefsCache.instance;
-      final jsonString = prefs.getString(_storageKey);
+      // SQLite first, legacy SharedPreferences fallback (auto-migrated).
+      final jsonString =
+          await StorageMigration.readLargeString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
@@ -297,7 +297,7 @@ class PersonalityEvolutionService {
         _interactionHistory.clear();
         _interactionHistory.addAll((data['interactionHistory'] as List<dynamic>)
             .map((r) => InteractionRecord.fromJson(r as Map<String, dynamic>)));
-        // #299: enforce 500 cap after load (migrate oversized payloads to SQLite later).
+        // #299: enforce 500 cap after load (legacy prefs payloads included).
         if (_interactionHistory.length > _maxHistory) {
           _interactionHistory.removeRange(_maxHistory, _interactionHistory.length);
         }
