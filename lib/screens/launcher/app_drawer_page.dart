@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/screens/launcher/widgets/app_list_view.dart';
 
 /// App Drawer — displays all installed applications in a searchable grid.
 /// Uses flutter_device_apps package directly for reliable app listing.
@@ -208,127 +209,15 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
 
           const SizedBox(height: 16),
 
-          // TODO(Issue #108): Extract _buildAppList() (38 lines) into its own widget for better readability and reuse.
-          // App Grid
+          // App Grid — extracted to AppListView for scroll performance (A4).
           Expanded(
-            child: _isLoading
-                ? Center(
-                    child: CircularProgressIndicator(
-                      color: Colors.white.withValues(alpha: 0.5),
-                      strokeWidth: 2,
-                    ),
-                  )
-                : _error != null
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.error_outline_rounded,
-                              color: Colors.redAccent.withValues(alpha: 0.7),
-                              size: 44,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'Failed to load apps',
-                              style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.7),
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 24),
-                              child: Text(
-                                _error!,
-                                style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.38),
-                                  fontSize: 12,
-                                ),
-                                textAlign: TextAlign.center,
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            ElevatedButton.icon(
-                              onPressed: _loadApps,
-                              icon: const Icon(Icons.refresh_rounded, size: 18),
-                              label: Text('Retry',
-                                  style: GoogleFonts.outfit(
-                                      fontWeight: FontWeight.w700)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: LauncherColors.secondary,
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    : _filteredApps.isEmpty
-                        ? Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.search_off_rounded,
-                                  color: Colors.white.withValues(alpha: 0.25),
-                                  size: 44,
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  'No apps found',
-                                  style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.5),
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Try a different search',
-                                  style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.3),
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        : LayoutBuilder(
-                            builder: (context, constraints) {
-                              final w = constraints.maxWidth;
-                              final crossAxisCount = w < 340
-                                  ? 3
-                                  : w < 600
-                                      ? 4
-                                      : w < 900
-                                          ? 5
-                                          : 6;
-                              return GridView.builder(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                                gridDelegate:
-                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: crossAxisCount,
-                                  mainAxisSpacing: 12,
-                                  crossAxisSpacing: 12,
-                                  childAspectRatio: 0.85,
-                                ),
-                                itemCount: _filteredApps.length,
-                                itemBuilder: (context, index) {
-                                  final app = _filteredApps[index];
-                                  return _AppTile(
-                                    app: app,
-                                    onTap: () => _launchApp(app),
-                                  );
-                                },
-                              );
-                            },
-                          ),
+            child: AppListView(
+              isLoading: _isLoading,
+              error: _error,
+              apps: _filteredApps,
+              onRetry: _loadApps,
+              onAppTap: _launchApp,
+            ),
           ),
         ],
       ),
@@ -339,77 +228,5 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
     HapticFeedback.lightImpact();
     final pkg = app.packageName;
     if (pkg != null) FlutterDeviceApps.openApp(pkg);
-  }
-}
-
-class _AppTile extends StatelessWidget {
-  final AppInfo app;
-  final VoidCallback onTap;
-
-  const _AppTile({required this.app, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        splashColor: Colors.white.withValues(alpha: 0.08),
-        highlightColor: Colors.white.withValues(alpha: 0.04),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.06),
-                  ),
-                ),
-                child: app.iconBytes != null
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Image.memory(
-                          app.iconBytes!,
-                          width: 48,
-                          height: 48,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    : Text(
-                        (app.appName ?? '').isNotEmpty
-                            ? (app.appName ?? '')[0].toUpperCase()
-                            : '?',
-                        style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.7),
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                app.appName ?? '',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.72),
-                  fontSize: 11,
-                  height: 1.1,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
