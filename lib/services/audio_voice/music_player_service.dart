@@ -134,8 +134,8 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
           }
         }
       }));
-    } catch (_, st) {
-      // If init fails mid-way, caller can retry
+    } catch (e, st) {
+      AppLogger.warn('MusicPlayer', 'Init failed: $e', e, st);
       return;
     }
     _initialized = true;
@@ -230,7 +230,7 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
         );
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'MusicPlayer play error: $e');
+      AppLogger.warn('MusicPlayer', 'Play error: $e', e, st);
     }
   }
 
