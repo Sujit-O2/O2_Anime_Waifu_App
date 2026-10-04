@@ -4,10 +4,17 @@ import 'package:flutter/foundation.dart';
 import 'package:anime_waifu/utils/tts.dart';
 import 'package:anime_waifu/utils/stt.dart';
 
-enum VoiceConversationState { idle, listening, transcribing, thinking, speaking }
+enum VoiceConversationState {
+  idle,
+  listening,
+  transcribing,
+  thinking,
+  speaking,
+}
 
 class VoiceConversationService extends ChangeNotifier {
-  static final VoiceConversationService _instance = VoiceConversationService._();
+  static final VoiceConversationService _instance =
+      VoiceConversationService._();
   factory VoiceConversationService() => _instance;
   static VoiceConversationService get instance => _instance;
   VoiceConversationService._();

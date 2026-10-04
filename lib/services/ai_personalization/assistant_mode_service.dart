@@ -3,15 +3,19 @@ import 'package:flutter/services.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 class AssistantModeService {
-  static const MethodChannel _channel =
-      MethodChannel('anime_waifu/assistant_mode');
+  static const MethodChannel _channel = MethodChannel(
+    'anime_waifu/assistant_mode',
+  );
 
   Future<T?> _invoke<T>(String method, [Object? arguments]) async {
     try {
       return await _channel.invokeMethod<T>(method, arguments);
     } on PlatformException catch (e, st) {
       if (kDebugMode)
-        AppLogger.debug('Auto', 'AssistantModeService.$method failed: ${e.message}');
+        AppLogger.debug(
+          'Auto',
+          'AssistantModeService.$method failed: ${e.message}',
+        );
       return null;
     }
   }
@@ -75,10 +79,7 @@ class AssistantModeService {
     required String status,
     required String transcript,
   }) async {
-    await _invoke('showOverlay', {
-      'status': status,
-      'transcript': transcript,
-    });
+    await _invoke('showOverlay', {'status': status, 'transcript': transcript});
   }
 
   Future<void> updateOverlay({

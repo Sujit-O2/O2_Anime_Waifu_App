@@ -3,7 +3,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 // ============================================================================
 // CONFIGURATION SEAM: VoiceCloneBackend
 // ----------------------------------------------------------------------------
@@ -80,7 +79,10 @@ class VoiceCloneTrainingService {
 
   Future<void> initialize() async {
     await _loadProfiles();
-    AppLogger.debug('VoiceClone', 'Initialized with ${_profiles.length} profiles');
+    AppLogger.debug(
+      'VoiceClone',
+      'Initialized with ${_profiles.length} profiles',
+    );
   }
 
   /// Create a new voice profile
@@ -121,7 +123,10 @@ class VoiceCloneTrainingService {
     // Validate duration
     if (durationSeconds < _minDurationSeconds ||
         durationSeconds > _maxDurationSeconds) {
-      AppLogger.debug('VoiceClone', 'Invalid duration: $durationSeconds seconds');
+      AppLogger.debug(
+        'VoiceClone',
+        'Invalid duration: $durationSeconds seconds',
+      );
       return false;
     }
 
@@ -143,7 +148,10 @@ class VoiceCloneTrainingService {
     _profiles[profileIndex] = profile;
     await _saveProfiles();
 
-    AppLogger.debug('VoiceClone', 'Added sample ${profile.samples.length}/$_maxSamples');
+    AppLogger.debug(
+      'VoiceClone',
+      'Added sample ${profile.samples.length}/$_maxSamples',
+    );
     return true;
   }
 
@@ -183,7 +191,6 @@ class VoiceCloneTrainingService {
     await _saveProfiles();
 
     try {
-      // TODO(#180): _trainModel is still a simulation — see its doc comment.
       await _trainModel(profile, apiKey);
 
       profile.status = TrainingStatus.completed;
@@ -324,8 +331,11 @@ class VoiceCloneTrainingService {
       if (jsonString != null && jsonString.isNotEmpty) {
         final jsonList = jsonDecode(jsonString) as List<dynamic>;
         _profiles.clear();
-        _profiles.addAll(jsonList.map(
-            (json) => VoiceProfile.fromJson(json as Map<String, dynamic>)));
+        _profiles.addAll(
+          jsonList.map(
+            (json) => VoiceProfile.fromJson(json as Map<String, dynamic>),
+          ),
+        );
       }
 
       _activeProfileId = prefs.getString('active_voice_profile');
@@ -435,9 +445,4 @@ class VoiceSample {
 }
 
 /// Training status enum
-enum TrainingStatus {
-  pending,
-  training,
-  completed,
-  failed,
-}
+enum TrainingStatus { pending, training, completed, failed }

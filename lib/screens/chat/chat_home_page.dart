@@ -1,3 +1,4 @@
+import 'package:anime_waifu/app.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -227,7 +228,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   // TODO(#14,#5) God Object: 175-line prompt logic extracted to lib/core/system_prompt_builder.dart
   // This getter now delegates to SystemPromptBuilder for testability.
   // Future: move remaining ChatHomePage responsibilities (API, TTS, STT) to dedicated services.
-  String get _zeroTwoSystemPrompt => SystemPromptBuilder.build(
+  String get _zeroTwoSystemPrompt => SystemPromptBuilder.buildPrompt(
     selectedPersona: _selectedPersona,
     customRules: _customRules,
     waifuPromptOverride: _waifuPromptOverride,
@@ -457,17 +458,16 @@ class _ChatHomePageState extends State<ChatHomePage>
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this);
     // Fix #48: restore last shown achievement milestone to prevent re-triggering or missing after restart.
     try {
       _lastShownAchievementMilestone =
-          // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getInt('last_shown_achievement_milestone') ?? 0;
-    } catch (e, st) { AppLogger.warn('ChatHomePage', 'Caught: $e', e, st); }
+          PrefsCache.instance.getInt('last_shown_achievement_milestone') ?? 0;
+    } catch (e, st) {
+      AppLogger.warn('ChatHomePage', 'Caught: $e', e, st);
+    }
     // Deep Screen Vision: Observe shared screen shots over the shoulder (fix #16, #17)
-    _intentSub = // TODO(Architecture): Migrate ReceiveSharingIntent.instance to DI
-ReceiveSharingIntent.instance.getMediaStream().listen((
+    _intentSub = ReceiveSharingIntent.instance.getMediaStream().listen((
       List<SharedMediaFile> value,
     ) {
       if (_isDisposed || !mounted) return;
@@ -492,9 +492,7 @@ ReceiveSharingIntent.instance.getMediaStream().listen((
         });
       }
     });
-
-    // TODO(Architecture): Migrate ReceiveSharingIntent.instance to DI
-ReceiveSharingIntent.instance.getInitialMedia().then((
+    ReceiveSharingIntent.instance.getInitialMedia().then((
       List<SharedMediaFile> value,
     ) {
       if (_isDisposed || !mounted) return;
@@ -516,8 +514,7 @@ ReceiveSharingIntent.instance.getInitialMedia().then((
           _userMessageCount++;
           if (!_isBusy) unawaited(_sendToApiAndReply(readOutReply: true));
         });
-        // TODO(Architecture): Migrate ReceiveSharingIntent.instance to DI
-ReceiveSharingIntent.instance.reset(); // clear
+        ReceiveSharingIntent.instance.reset(); // clear
       }
     });
 
@@ -543,16 +540,15 @@ ReceiveSharingIntent.instance.reset(); // clear
     };
 
     // Bind manual mic trigger for external components (e.g. Launcher)
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<VoiceProvider>().startManualMicCallback = _toggleManualMic;
     });
 
     // Listen for daily streak bonuses
-    _affectionSub =AffectionService.instance.onDailyLoginBonus.listen((bonus) {
+    _affectionSub = AffectionService.instance.onDailyLoginBonus.listen((bonus) {
       if (!mounted) return;
-      final streak =AffectionService.instance.streakDays;
+      final streak = AffectionService.instance.streakDays;
       _addNotifToHistory('🔥 Daily Streak: Day $streak! (+$bonus💖)');
     });
 
@@ -575,9 +571,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
         }
       }
     };
-
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _checkApiKey();
     });
     _loadNotifHistory();
@@ -640,8 +634,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     });
 
     // Cache perf engine result once — avoids calling it every build frame
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         setState(() {
           _cachedParticleCount = AdaptivePerformanceEngine().particleCount;
@@ -653,8 +646,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     Future.delayed(const Duration(seconds: 2), _checkTriggeredAlarms);
 
     // --- Orphan Integration: Daily Ritual ---
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       _showDailyRitualIfNeeded();
     });
   }
@@ -915,22 +907,17 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
 
       // Auto-detect alter ego mode from personality mood
       await AlterEgoService.instance.autoDetectFromMood(
-        // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood,
+        PersonalityEngine.instance.mood,
       );
 
       // ── Next-Tier Presence Systems init ───────────────────────────
-      // TODO(Architecture): Migrate RealWorldPresenceEngine.instance to DI
-RealWorldPresenceEngine.instance.startPolling();
+      RealWorldPresenceEngine.instance.startPolling();
       await HabitLifeService.instance.initialize();
       await HabitLifeService.instance.recordAppOpen();
       await SelfReflectionService.instance.loadModel();
-      // TODO(Architecture): Migrate SimulatedLifeLoop.instance to DI
-SimulatedLifeLoop.instance.initialize();
-      await // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
-ConversationThreadMemory.instance.load();
-      await // TODO(Architecture): Migrate PersonalWorldBuilder.instance to DI
-PersonalWorldBuilder.instance.load();
+      SimulatedLifeLoop.instance.initialize();
+      await ConversationThreadMemory.instance.load();
+      await PersonalWorldBuilder.instance.load();
       if (kDebugMode)
         AppLogger.debug('Phase2', 'Phase 2: All presence systems initialized');
 
@@ -939,11 +926,9 @@ PersonalWorldBuilder.instance.load();
       await MemoryTimelineService.instance.load();
       await MemoryTimelineService.instance.recordFirstMessageIfNeeded();
       await EmotionalRecoveryService.instance.loadPhase();
-      await // TODO(Architecture): Migrate SignatureMomentsEngine.instance to DI
-SignatureMomentsEngine.instance.recordFirstChatDate();
+      await SignatureMomentsEngine.instance.recordFirstChatDate();
       // PresenceMessageGenerator reads credentials from SharedPreferences automatically
-      await // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
-PresenceMessageGenerator.instance.initialize();
+      await PresenceMessageGenerator.instance.initialize();
       // Initialize Smart Reply Service for context-aware suggestions
       await SmartReplyService.instance.initialize();
       if (kDebugMode)
@@ -967,7 +952,7 @@ PresenceMessageGenerator.instance.initialize();
       final nowMs = DateTime.now().millisecondsSinceEpoch;
       if (nowMs - lastConsolMs > const Duration(hours: 24).inMilliseconds) {
         unawaited(
-SemanticMemoryService.instance.consolidateMemories().then((_) {
+          SemanticMemoryService.instance.consolidateMemories().then((_) {
             prefs.setInt(PrefsKeys.lastConsolidationMs, nowMs);
           }),
         );
@@ -1015,21 +1000,18 @@ SemanticMemoryService.instance.consolidateMemories().then((_) {
           .toList();
 
       final results = await Future.wait([
-        Future.value(// TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.buildPersonalityPromptBlock()),
-SemanticMemoryService.instance.buildSemanticContextBlock(
+        Future.value(PersonalityEngine.instance.buildPersonalityPromptBlock()),
+        SemanticMemoryService.instance.buildSemanticContextBlock(
           currentMessage: lastUserMsg.content,
           recentMessages: recentUserMsgs,
-          currentMood: // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood,
+          currentMood: PersonalityEngine.instance.mood,
         ),
-RagEmbeddingService.instance.buildRagContextBlock(lastUserMsg.content),
-ContextAwarenessService.instance.getContextBlock(),
-        // TODO(Architecture): Migrate MasterStateObject.instance to DI
-MasterStateObject.instance.buildMasterContextBlock(),
-JealousyService.instance.buildJealousyPromptBlock(),
+        RagEmbeddingService.instance.buildRagContextBlock(lastUserMsg.content),
+        ContextAwarenessService.instance.getContextBlock(),
+        MasterStateObject.instance.buildMasterContextBlock(),
+        JealousyService.instance.buildJealousyPromptBlock(),
         Future.value(AlterEgoService.instance.buildAlterEgoPromptBlock()),
-LifeEventsService.instance.checkAndTriggerMilestone(),
+        LifeEventsService.instance.checkAndTriggerMilestone(),
       ]);
 
       // Append all parallel results
@@ -1041,7 +1023,7 @@ LifeEventsService.instance.checkAndTriggerMilestone(),
 
       // Add synchronous blocks
       buf.write(
-RelationshipProgressionService.instance.getProgressionContextBlock(),
+        RelationshipProgressionService.instance.getProgressionContextBlock(),
       );
       buf.write(MemoryTimelineService.instance.getTimelineContextBlock());
       buf.write(EmotionalRecoveryService.instance.getRecoveryContextBlock());
@@ -1088,8 +1070,7 @@ RelationshipProgressionService.instance.getProgressionContextBlock(),
       }
 
       // Record user interaction in personality engine (normal positive chat)
-      await // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.onUserInteracted(wasNice: true);
+      await PersonalityEngine.instance.onUserInteracted(wasNice: true);
 
       // Check for "I love you" in the last user message
       final lastUserMsg = _messages.lastWhere(
@@ -1097,8 +1078,7 @@ PersonalityEngine.instance.onUserInteracted(wasNice: true);
         orElse: () => ChatMessage(role: '', content: ''),
       );
       if (_containsLoveDeclaration(lastUserMsg.content)) {
-        await // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
+        await PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
         await LifeEventsService.instance.recordFirstLoveYou();
       }
     } catch (e, st) {
@@ -1146,7 +1126,7 @@ PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
       case '/mode':
         final modeName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
         if (modeName.isEmpty) {
-          final currentMode =AlterEgoService.instance.currentMode;
+          final currentMode = AlterEgoService.instance.currentMode;
           _appendMessage(
             ChatMessage(
               role: 'assistant',
@@ -1160,7 +1140,7 @@ PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
         }
         final success = await AlterEgoService.instance.setModeByName(modeName);
         if (success) {
-          final newMode =AlterEgoService.instance.currentMode;
+          final newMode = AlterEgoService.instance.currentMode;
           final greeting = newMode.wakeGreeting.replaceAll(
             '{name}',
             WaifuProfiles.currentPetName,
@@ -1222,8 +1202,7 @@ PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
 
       // /dream — show today's dream from ProactiveAIService
       case '/dream':
-        final mood = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood;
+        final mood = PersonalityEngine.instance.mood;
         final dream = ProactiveAIService.generateDreamMessage(mood);
         _appendMessage(ChatMessage(role: 'assistant', content: '🌙 $dream'));
         if (mounted) setState(() => _isBusy = false);
@@ -1282,7 +1261,7 @@ PersonalityEngine.instance.mood;
 
   /// Wire ProactiveEngineService so its messages appear in the chat.
   void _initProactiveEngine() {
-    _removeProactiveListener =ProactiveEngineService.instance.addListener((
+    _removeProactiveListener = ProactiveEngineService.instance.addListener((
       msg,
       trigger,
     ) async {
@@ -1305,7 +1284,7 @@ PersonalityEngine.instance.mood;
     });
     // Start the proactive engine so random time messages and notifications work
     if (_proactiveEnabled) {
-ProactiveEngineService.instance.start();
+      ProactiveEngineService.instance.start();
     }
   }
 
@@ -1349,8 +1328,7 @@ ProactiveEngineService.instance.start();
   }
 
   void _scheduleStartupTasks() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         if (kDebugMode)
           AppLogger.debug('Startup', '=== Requesting permissions ===');
@@ -1389,8 +1367,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) async {
         try {
           final settings = await FirestoreService().loadSettings();
           if (settings.containsKey('customPersonasList')) {
-            await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(
+            await PrefsCache.instance.setString(
               PrefsKeys.customPersonasList,
               settings['customPersonasList'],
             );
@@ -1639,35 +1616,29 @@ PrefsCache.instance.setString(
     if (message.role == 'user' && message.content.trim().isNotEmpty) {
       _userMessageCount += 1;
       _idleBlockedUntilUserMessage = false;
-      // TODO(Architecture): Migrate EmotionalMomentEngine.instance to DI
-EmotionalMomentEngine.instance.recordUserMessage();
-ConversationPresenceService.instance.onUserReplied();
-      // TODO(Architecture): Migrate AttentionFocusSystem.instance to DI
-AttentionFocusSystem.instance.onUserMessage(message.content);
+      EmotionalMomentEngine.instance.recordUserMessage();
+      ConversationPresenceService.instance.onUserReplied();
+      AttentionFocusSystem.instance.onUserMessage(message.content);
       final topic = _detectTopic(message.content);
       unawaited(SelfReflectionService.instance.recordTopicMentioned(topic));
       unawaited(
-        // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
-ConversationThreadMemory.instance.addMessage(
+        ConversationThreadMemory.instance.addMessage(
           role: 'user',
           content: message.content,
           topic: topic,
         ),
       );
     } else if (message.role == 'assistant') {
-      // TODO(Architecture): Migrate AttentionFocusSystem.instance to DI
-AttentionFocusSystem.instance.onAiMessageSent();
-ConversationPresenceService.instance.onAiMessageSent();
+      AttentionFocusSystem.instance.onAiMessageSent();
+      ConversationPresenceService.instance.onAiMessageSent();
       // Update world state on each AI message
       unawaited(
-        // TODO(Architecture): Migrate MasterStateObject.instance to DI
-MasterStateObject.instance.onExchangeComplete(
+        MasterStateObject.instance.onExchangeComplete(
           topic: _detectTopic(message.content),
         ),
       );
       unawaited(
-        // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
-ConversationThreadMemory.instance.addMessage(
+        ConversationThreadMemory.instance.addMessage(
           role: 'assistant',
           content: message.content,
           topic: _detectTopic(message.content),
@@ -1755,7 +1726,8 @@ ConversationThreadMemory.instance.addMessage(
   /// L15 retry affordance: drop the failed bubble and put its text back in the
   /// composer so the user can review/edit before resending.
   void _retryFailedSend(ChatMessage msg) {
-    final original = _failedSendOriginals.remove(msg.id) ??
+    final original =
+        _failedSendOriginals.remove(msg.id) ??
         ChatController.recoverFailedContent(msg.content);
     if (original == null) return;
     final idx = _messages.indexWhere((m) => m.id == msg.id);
@@ -1777,7 +1749,7 @@ ConversationThreadMemory.instance.addMessage(
   }
 
   void _checkAndShowAchievementPopup() {
-    final pts =AffectionService.instance.points;
+    final pts = AffectionService.instance.points;
     // Fix #48: track last shown milestone instead of fragile additive tolerance window.
     // This ensures milestones are not missed when points jump over the tolerance range
     // and prevents duplicate popups when staying inside the window.
@@ -1794,22 +1766,24 @@ ConversationThreadMemory.instance.addMessage(
     // Lazy restore if initState restoration was missed (e.g., PrefsCache not ready at init).
     if (_lastShownAchievementMilestone == 0) {
       try {
-        final stored = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getInt(
+        final stored = PrefsCache.instance.getInt(
           'last_shown_achievement_milestone',
         );
         if (stored != null) _lastShownAchievementMilestone = stored;
-      } catch (e, st) { AppLogger.warn('ChatHomePage', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('ChatHomePage', 'Caught: $e', e, st);
+      }
     }
     for (final m in milestones) {
       if (pts >= m && _lastShownAchievementMilestone < m) {
         _lastShownAchievementMilestone = m;
         try {
           unawaited(
-            // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setInt('last_shown_achievement_milestone', m),
+            PrefsCache.instance.setInt('last_shown_achievement_milestone', m),
           );
-        } catch (e, st) { AppLogger.warn('ChatHomePage', 'Caught: $e', e, st); }
+        } catch (e, st) {
+          AppLogger.warn('ChatHomePage', 'Caught: $e', e, st);
+        }
         _showAchievementPopup(titles[m]!);
         break;
       }
@@ -1832,8 +1806,7 @@ PrefsCache.instance.setInt('last_shown_achievement_milestone', m),
       final suggestions = await SmartReplyService.instance.generateReplies(
         lastMessage: aiReply,
         conversationContext: contextMessages,
-        currentMood: // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood.label,
+        currentMood: PersonalityEngine.instance.mood.label,
         timeOfDay: DateTime.now(),
         maxSuggestions: 3,
       );
@@ -2035,8 +2008,7 @@ PersonalityEngine.instance.mood.label,
 
   Future<void> _promptSetDefaultLauncher() async {
     if (!mounted) return;
-    await // TODO(Architecture): Migrate LauncherSelectionHelper.instance to DI
-LauncherSelectionHelper.instance.showIfNeeded(context);
+    await LauncherSelectionHelper.instance.showIfNeeded(context);
   }
 
   Timer? _scheduledMsgTimer;
@@ -2048,16 +2020,14 @@ LauncherSelectionHelper.instance.showIfNeeded(context);
     _scheduledMsgTimer?.cancel();
     _scheduledMsgTimer = Timer.periodic(const Duration(minutes: 5), (_) async {
       if (!mounted || _isDisposed) return;
-      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
       if (user == null) return;
 
       final now = DateTime.now();
       if (now.second > 30) return;
 
       try {
-        final snap = await // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
+        final snap = await FirebaseFirestore.instance
             .collection('scheduled_messages')
             .doc(user.uid)
             .get();
@@ -2197,7 +2167,9 @@ FirebaseFirestore.instance
   Future<void> _toggleAppLock() async {
     await _sp.toggleAppLock();
     if (mounted) {
-      AppLockScope.keyOf(context).currentState?.updateLockStatus(_appLockEnabled);
+      AppLockScope.keyOf(
+        context,
+      ).currentState?.updateLockStatus(_appLockEnabled);
     }
   }
 
@@ -2276,8 +2248,7 @@ FirebaseFirestore.instance
     _isDisposed = true;
     _removeProactiveListener?.call();
     _removeProactiveListener = null;
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     _backgroundTransitionTimer?.cancel();
     _idleTimer?.cancel();
     _proactiveMessageTimer?.cancel();
@@ -2318,11 +2289,9 @@ WidgetsBinding.instance.removeObserver(this);
     // #302: tear down the long-lived singletons so their timers/streams don't
     // outlive the app. Guarded — a missing dispose() shouldn't crash teardown.
     for (final disposeFn in [
-      () =>ProactiveAIService.instance.dispose(),
-      () => // TODO(Architecture): Migrate RealWorldPresenceEngine.instance to DI
-RealWorldPresenceEngine.instance.dispose(),
-      () => // TODO(Architecture): Migrate SimulatedLifeLoop.instance to DI
-SimulatedLifeLoop.instance.dispose(),
+      () => ProactiveAIService.instance.dispose(),
+      () => RealWorldPresenceEngine.instance.dispose(),
+      () => SimulatedLifeLoop.instance.dispose(),
     ]) {
       try {
         disposeFn();
@@ -3188,7 +3157,9 @@ SimulatedLifeLoop.instance.dispose(),
               // Use generic l10n base for time-of-day; actual Darling phrasing stays until ARB updated
             }
           }
-        } catch (e, st) { AppLogger.warn('ChatHomePage', 'Caught: $e', e, st); }
+        } catch (e, st) {
+          AppLogger.warn('ChatHomePage', 'Caught: $e', e, st);
+        }
         return fallback;
       }
 
@@ -3518,7 +3489,7 @@ SimulatedLifeLoop.instance.dispose(),
     if (_isBusy) return;
     if (!mounted) return;
     setState(() => _isBusy = true);
-    
+
     _fastPathSafetyTimer?.cancel();
     _fastPathSafetyTimer = Timer(const Duration(seconds: 30), () {
       if (_isBusy) {
@@ -3708,7 +3679,7 @@ SimulatedLifeLoop.instance.dispose(),
       AppLogger.debug(
         'Chat',
         'Send debounced — dropped duplicate within '
-        '${ChatController.minimumSendInterval.inMilliseconds}ms window',
+            '${ChatController.minimumSendInterval.inMilliseconds}ms window',
       );
       return;
     }
@@ -3758,7 +3729,8 @@ SimulatedLifeLoop.instance.dispose(),
       // dispatch resolves (promote to the persisted id, or flag it failed with
       // a retry affordance).
       final optimistic = ChatMessage(
-        id: '${ChatController.pendingIdPrefix}'
+        id:
+            '${ChatController.pendingIdPrefix}'
             '${DateTime.now().microsecondsSinceEpoch}',
         role: 'user',
         content: text,
@@ -4175,8 +4147,10 @@ SimulatedLifeLoop.instance.dispose(),
       // keep it out of the model payload so the retry marker never becomes
       // context on the next turn.
       final contextMessages = _messages
-          .where((m) =>
-              !m.content.startsWith(ChatController.optimisticFailurePrefix))
+          .where(
+            (m) =>
+                !m.content.startsWith(ChatController.optimisticFailurePrefix),
+          )
           .toList(growable: false)
           .reversed
           .take(_maxPayloadMessages)
@@ -4839,7 +4813,7 @@ SimulatedLifeLoop.instance.dispose(),
     setState(() => _proactiveEnabled = next);
     _startProactiveTimer();
     if (next) {
-ProactiveEngineService.instance.start();
+      ProactiveEngineService.instance.start();
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -4992,7 +4966,7 @@ ProactiveEngineService.instance.start();
           ttsVoice: '',
           brevoApiKey: '',
         );
-EmailService.instance.resetOverrides();
+        EmailService.instance.resetOverrides();
         _apiService.configure(
           apiKeyOverride: '',
           modelOverride: '',
@@ -5069,8 +5043,7 @@ EmailService.instance.resetOverrides();
 
   void _scrollToBottom() {
     if (_isDisposed || !_autoScrollChat) return;
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients && !_isDisposed && _autoScrollChat) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
@@ -5323,7 +5296,9 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                                     builder: (ctx) => GestureDetector(
                                       onTap: () {
                                         if (_hapticFeedbackEnabled)
-                                          HapticGate.run(HapticFeedback.selectionClick);
+                                          HapticGate.run(
+                                            HapticFeedback.selectionClick,
+                                          );
                                         Scaffold.of(ctx).openDrawer();
                                       },
                                       child: Container(
@@ -5361,7 +5336,9 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                                       child: GestureDetector(
                                         onTap: () {
                                           if (_hapticFeedbackEnabled)
-                                            HapticGate.run(HapticFeedback.selectionClick);
+                                            HapticGate.run(
+                                              HapticFeedback.selectionClick,
+                                            );
                                           _onTitleTap();
                                         },
                                         onLongPress: _openDevConfigSheet,
@@ -5433,7 +5410,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                                       2) ...[
                                     AnimatedStreakBadge(
                                       streak:
-AffectionService.instance.streakDays,
+                                          AffectionService.instance.streakDays,
                                     ),
                                     const SizedBox(width: 6),
                                   ],
@@ -5441,7 +5418,9 @@ AffectionService.instance.streakDays,
                                   GestureDetector(
                                     onTap: () {
                                       if (_hapticFeedbackEnabled)
-                                        HapticGate.run(HapticFeedback.selectionClick);
+                                        HapticGate.run(
+                                          HapticFeedback.selectionClick,
+                                        );
                                       setState(() {
                                         _navIndex = 1;
                                         _hasUnreadNotifs = false;
@@ -5790,8 +5769,7 @@ AffectionService.instance.streakDays,
   /// Syncs the current PersonalityEngine mood to _currentMoodLabel
   void _updateMoodLabel() {
     try {
-      final label = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood.label;
+      final label = PersonalityEngine.instance.mood.label;
       if (mounted && label != _currentMoodLabel) {
         setState(() => _currentMoodLabel = label);
       }
@@ -6168,7 +6146,9 @@ PersonalityEngine.instance.mood.label;
                                 right: -8,
                                 child: GestureDetector(
                                   onTap: () {
-                                    HapticGate.run(HapticFeedback.selectionClick);
+                                    HapticGate.run(
+                                      HapticFeedback.selectionClick,
+                                    );
                                     _removeSelectedImage();
                                   },
                                   child: Container(
@@ -6843,8 +6823,7 @@ class _MiniMusicPlayerBarState extends State<_MiniMusicPlayerBar> {
           builder: (context, playing, _) {
             if (_lastPlaying != playing) {
               _lastPlaying = playing;
-              // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback(
+              WidgetsBinding.instance.addPostFrameCallback(
                 (_) => _onPlayingChanged(playing),
               );
             }

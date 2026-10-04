@@ -43,11 +43,13 @@ class _AiTherapistPageState extends State<AiTherapistPage>
   void initState() {
     super.initState();
     _moodBreathCtrl = AnimationController(
-        vsync: this, duration: const Duration(seconds: 4))
-      ..repeat(reverse: true);
+      vsync: this,
+      duration: const Duration(seconds: 4),
+    )..repeat(reverse: true);
     _avatarGlowCtrl = AnimationController(
-        vsync: this, duration: const Duration(seconds: 3))
-      ..repeat(reverse: true);
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
   }
 
   @override
@@ -71,8 +73,9 @@ class _AiTherapistPageState extends State<AiTherapistPage>
     _scroll();
 
     try {
-      final moodContext =
-          _selectedMood >= 0 ? '\nCurrent mood: ${_moodEmojis[_selectedMood]}' : '';
+      final moodContext = _selectedMood >= 0
+          ? '\nCurrent mood: ${_moodEmojis[_selectedMood]}'
+          : '';
       final resp = await secureHttpClient
           .post(
             Uri.parse(ApiConfig.groqChatUrl),
@@ -86,10 +89,11 @@ class _AiTherapistPageState extends State<AiTherapistPage>
                 {
                   'role': 'system',
                   'content':
-                      'You are Zero Two, a caring and empathetic AI companion. Act as a gentle therapist - listen deeply, validate feelings, ask thoughtful questions, and offer practical coping strategies. Be warm, non-judgmental, and supportive. Keep responses concise (2-4 sentences). Never diagnose or prescribe medication. If someone is in crisis, gently suggest professional help.$moodContext'
+                      'You are Zero Two, a caring and empathetic AI companion. Act as a gentle therapist - listen deeply, validate feelings, ask thoughtful questions, and offer practical coping strategies. Be warm, non-judgmental, and supportive. Keep responses concise (2-4 sentences). Never diagnose or prescribe medication. If someone is in crisis, gently suggest professional help.$moodContext',
                 },
-                ..._messages
-                    .map((m) => {'role': m['role']!, 'content': m['content']!}),
+                ..._messages.map(
+                  (m) => {'role': m['role']!, 'content': m['content']!},
+                ),
               ],
               'temperature': 0.7,
               'max_tokens': 500,
@@ -100,20 +104,28 @@ class _AiTherapistPageState extends State<AiTherapistPage>
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body) as Map<String, dynamic>;
         final choices = data['choices'] as List<dynamic>?;
-        final message = (choices != null && choices.isNotEmpty) ? choices[0]['message'] as Map<String, dynamic>? : null;
-        final content = message?['content'] as String? ?? 'I\'m here for you. Can you tell me more?';
+        final message = (choices != null && choices.isNotEmpty)
+            ? choices[0]['message'] as Map<String, dynamic>?
+            : null;
+        final content =
+            message?['content'] as String? ??
+            'I\'m here for you. Can you tell me more?';
         if (mounted) {
           setState(
-              () => _messages.add({'role': 'assistant', 'content': content}));
+            () => _messages.add({'role': 'assistant', 'content': content}),
+          );
         }
       }
     } catch (e, st) {
-      AppLogger.error('AiTherapist.send', error: e, stackTrace: st);
+      AppLogger.error('AiTherapist.send', '', e, st);
       if (mounted) {
-        setState(() => _messages.add({
-              'role': 'assistant',
-              'content': 'I\'m here. Take a deep breath with me. What\'s on your mind? 💜'
-            }));
+        setState(
+          () => _messages.add({
+            'role': 'assistant',
+            'content':
+                'I\'m here. Take a deep breath with me. What\'s on your mind? 💜',
+          }),
+        );
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -124,8 +136,11 @@ class _AiTherapistPageState extends State<AiTherapistPage>
   void _scroll() {
     Future.delayed(const Duration(milliseconds: 100), () {
       if (_scrollCtrl.hasClients) {
-        _scrollCtrl.animateTo(_scrollCtrl.position.maxScrollExtent,
-            duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+        _scrollCtrl.animateTo(
+          _scrollCtrl.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
       }
     });
   }
@@ -141,11 +156,17 @@ class _AiTherapistPageState extends State<AiTherapistPage>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Theme.of(context).scaffoldBackgroundColor, tokens.panel, Theme.of(context).scaffoldBackgroundColor],
+            colors: [
+              Theme.of(context).scaffoldBackgroundColor,
+              tokens.panel,
+              Theme.of(context).scaffoldBackgroundColor,
+            ],
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               _buildMoodSelector(tokens, theme),
@@ -166,7 +187,11 @@ class _AiTherapistPageState extends State<AiTherapistPage>
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           AnimatedBuilder(
@@ -178,17 +203,26 @@ class _AiTherapistPageState extends State<AiTherapistPage>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
-                      colors: [theme.colorScheme.primary, theme.colorScheme.secondary]),
+                    colors: [
+                      theme.colorScheme.primary,
+                      theme.colorScheme.secondary,
+                    ],
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: theme.colorScheme.primary.withValues(
-                          alpha: 0.2 + _avatarGlowCtrl.value * 0.2),
+                        alpha: 0.2 + _avatarGlowCtrl.value * 0.2,
+                      ),
                       blurRadius: 12 + _avatarGlowCtrl.value * 8,
                       spreadRadius: 1 + _avatarGlowCtrl.value * 2,
                     ),
                   ],
                 ),
-                child: const Icon(Icons.psychology, color: Colors.white, size: 22),
+                child: const Icon(
+                  Icons.psychology,
+                  color: Colors.white,
+                  size: 22,
+                ),
               );
             },
           ),
@@ -196,16 +230,21 @@ class _AiTherapistPageState extends State<AiTherapistPage>
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // TODO(i18n): extract strings
-              // TODO(i18n): extract string
-              Text('AI Therapist',
-                  style: GoogleFonts.outfit(
-                      color: tokens.onSurface,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800)),
-              Text('Safe space \u2022 No judgment',
-                  style: GoogleFonts.outfit(
-                      color: tokens.textMuted, fontSize: 11)),
+              Text(
+                'AI Therapist',
+                style: GoogleFonts.outfit(
+                  color: tokens.onSurface,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(
+                'Safe space \u2022 No judgment',
+                style: GoogleFonts.outfit(
+                  color: tokens.textMuted,
+                  fontSize: 11,
+                ),
+              ),
             ],
           ),
         ],
@@ -227,7 +266,9 @@ class _AiTherapistPageState extends State<AiTherapistPage>
             child: AnimatedBuilder(
               animation: _moodBreathCtrl,
               builder: (context, child) {
-                final breathScale = selected ? 1.0 + (_moodBreathCtrl.value * 0.08) : 1.0;
+                final breathScale = selected
+                    ? 1.0 + (_moodBreathCtrl.value * 0.08)
+                    : 1.0;
                 return Transform.scale(
                   scale: breathScale,
                   child: AnimatedContainer(
@@ -242,22 +283,26 @@ class _AiTherapistPageState extends State<AiTherapistPage>
                           : null,
                       border: selected
                           ? Border.all(
-                              color: theme.colorScheme.primary, width: 2)
+                              color: theme.colorScheme.primary,
+                              width: 2,
+                            )
                           : null,
                       boxShadow: selected
                           ? [
                               BoxShadow(
                                 color: theme.colorScheme.primary.withValues(
-                                    alpha: 0.15 +
-                                        _moodBreathCtrl.value * 0.15),
+                                  alpha: 0.15 + _moodBreathCtrl.value * 0.15,
+                                ),
                                 blurRadius: 10 + _moodBreathCtrl.value * 6,
                                 spreadRadius: 1 + _moodBreathCtrl.value,
                               ),
                             ]
                           : null,
                     ),
-                    child: Text(_moodEmojis[i],
-                        style: TextStyle(fontSize: selected ? 24 : 18)),
+                    child: Text(
+                      _moodEmojis[i],
+                      style: TextStyle(fontSize: selected ? 24 : 18),
+                    ),
                   ),
                 );
               },
@@ -284,35 +329,45 @@ class _AiTherapistPageState extends State<AiTherapistPage>
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
                       colors: [
-                        theme.colorScheme.primary
-                            .withValues(alpha: 0.15 + _avatarGlowCtrl.value * 0.1),
-                        theme.colorScheme.secondary
-                            .withValues(alpha: 0.1 + _avatarGlowCtrl.value * 0.08),
+                        theme.colorScheme.primary.withValues(
+                          alpha: 0.15 + _avatarGlowCtrl.value * 0.1,
+                        ),
+                        theme.colorScheme.secondary.withValues(
+                          alpha: 0.1 + _avatarGlowCtrl.value * 0.08,
+                        ),
                       ],
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: theme.colorScheme.primary
-                            .withValues(alpha: 0.1 + _avatarGlowCtrl.value * 0.1),
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.1 + _avatarGlowCtrl.value * 0.1,
+                        ),
                         blurRadius: 20 + _avatarGlowCtrl.value * 10,
                         spreadRadius: 4,
                       ),
                     ],
                   ),
                   child: const Center(
-                      child: Text('💜', style: TextStyle(fontSize: 40))),
+                    child: Text('💜', style: TextStyle(fontSize: 40)),
+                  ),
                 ),
                 const SizedBox(height: 16),
-                // TODO(i18n): extract strings
-                Text('I\'m here to listen',
-                    style: GoogleFonts.outfit(
-                        color: tokens.onSurface,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700)),
+                Text(
+                  'I\'m here to listen',
+                  style: GoogleFonts.outfit(
+                    color: tokens.onSurface,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 8),
-                Text('Share what\'s on your mind',
-                    style: GoogleFonts.outfit(
-                        color: tokens.textMuted, fontSize: 13)),
+                Text(
+                  'Share what\'s on your mind',
+                  style: GoogleFonts.outfit(
+                    color: tokens.textMuted,
+                    fontSize: 13,
+                  ),
+                ),
               ],
             );
           },
@@ -332,34 +387,48 @@ class _AiTherapistPageState extends State<AiTherapistPage>
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: tokens.panelElevated,
-                  border: Border.all(color: tokens.outline)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                SizedBox(
+                borderRadius: BorderRadius.circular(16),
+                color: tokens.panelElevated,
+                border: Border.all(color: tokens.outline),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: tokens.textMuted)),
-                const SizedBox(width: 8),
-                // TODO(i18n): extract string
-                Text('Thinking...',
+                      strokeWidth: 2,
+                      color: tokens.textMuted,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Thinking...',
                     style: GoogleFonts.outfit(
-                        color: tokens.textMuted, fontSize: 13)),
-              ]),
+                      color: tokens.textMuted,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         }
         final msg = _messages[i];
         final isUser = msg['role'] == 'user';
-        return _buildChatBubble(
-            msg['content']!, isUser, tokens, theme, i);
+        return _buildChatBubble(msg['content']!, isUser, tokens, theme, i);
       },
     );
   }
 
-  Widget _buildChatBubble(String text, bool isUser, AppDesignTokens tokens,
-      ThemeData theme, int index) {
+  Widget _buildChatBubble(
+    String text,
+    bool isUser,
+    AppDesignTokens tokens,
+    ThemeData theme,
+    int index,
+  ) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
       duration: const Duration(milliseconds: 500),
@@ -373,37 +442,47 @@ class _AiTherapistPageState extends State<AiTherapistPage>
       child: Align(
         alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
         child: Container(
-          constraints:
-              BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.8),
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.8,
+          ),
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             gradient: isUser
-                ? LinearGradient(colors: [
-                    theme.colorScheme.primary.withValues(alpha: 0.2),
-                    theme.colorScheme.secondary.withValues(alpha: 0.15)
-                  ])
+                ? LinearGradient(
+                    colors: [
+                      theme.colorScheme.primary.withValues(alpha: 0.2),
+                      theme.colorScheme.secondary.withValues(alpha: 0.15),
+                    ],
+                  )
                 : null,
             color: isUser ? null : tokens.panelElevated,
             border: Border.all(
-                color: isUser
-                    ? theme.colorScheme.primary.withValues(alpha: 0.3)
-                    : tokens.outline),
+              color: isUser
+                  ? theme.colorScheme.primary.withValues(alpha: 0.3)
+                  : tokens.outline,
+            ),
             boxShadow: [
               BoxShadow(
-                color: (isUser
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.secondary)
-                    .withValues(alpha: 0.06),
+                color:
+                    (isUser
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.secondary)
+                        .withValues(alpha: 0.06),
                 blurRadius: 10,
                 offset: const Offset(0, 3),
               ),
             ],
           ),
-          child: Text(text,
-              style: GoogleFonts.outfit(
-                  color: tokens.onSurface, fontSize: 14, height: 1.5)),
+          child: Text(
+            text,
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 14,
+              height: 1.5,
+            ),
+          ),
         ),
       ),
     );
@@ -416,26 +495,32 @@ class _AiTherapistPageState extends State<AiTherapistPage>
         spacing: 8,
         runSpacing: 6,
         children: _quickPrompts
-            .map((p) => GestureDetector(
-                  onTap: () => _send(p),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      color:
-                          theme.colorScheme.primary.withValues(alpha: 0.1),
-                      border: Border.all(
-                          color: theme.colorScheme.primary
-                              .withValues(alpha: 0.3)),
-                    ),
-                    child: Text(p,
-                        style: GoogleFonts.outfit(
-                            color: theme.colorScheme.primary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600)),
+            .map(
+              (p) => GestureDetector(
+                onTap: () => _send(p),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
                   ),
-                ))
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                    border: Border.all(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Text(
+                    p,
+                    style: GoogleFonts.outfit(
+                      color: theme.colorScheme.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            )
             .toList(),
       ),
     );
@@ -445,15 +530,15 @@ class _AiTherapistPageState extends State<AiTherapistPage>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-          color: tokens.panelElevated,
-          border: Border(top: BorderSide(color: tokens.outline))),
+        color: tokens.panelElevated,
+        border: Border(top: BorderSide(color: tokens.outline)),
+      ),
       child: Row(
         children: [
           Expanded(
             child: TextField(
               controller: _inputCtrl,
               style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14),
-              // TODO(i18n): extract string
               decoration: InputDecoration(
                 hintText: 'Share your thoughts...',
                 hintStyle: GoogleFonts.outfit(color: tokens.textMuted),
@@ -471,22 +556,28 @@ class _AiTherapistPageState extends State<AiTherapistPage>
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(colors: [
-                  theme.colorScheme.primary,
-                  theme.colorScheme.secondary
-                ]),
+                gradient: LinearGradient(
+                  colors: [
+                    theme.colorScheme.primary,
+                    theme.colorScheme.secondary,
+                  ],
+                ),
                 boxShadow: [
                   BoxShadow(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2)),
+                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
                 ],
               ),
               child: _loading
                   ? const Padding(
                       padding: EdgeInsets.all(12),
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white))
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                   : const Icon(Icons.send, color: Colors.white, size: 20),
             ),
           ),

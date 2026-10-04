@@ -58,8 +58,9 @@ class _VoiceCloneTrainingPageState extends State<VoiceCloneTrainingPage> {
       profileId: profileId,
       audioPath: _samplePath.text.trim(),
       durationSeconds: _sampleDuration.round(),
-      transcript:
-          _transcript.text.trim().isEmpty ? null : _transcript.text.trim(),
+      transcript: _transcript.text.trim().isEmpty
+          ? null
+          : _transcript.text.trim(),
     );
     _samplePath.clear();
     _transcript.clear();
@@ -108,39 +109,44 @@ class _VoiceCloneTrainingPageState extends State<VoiceCloneTrainingPage> {
                   onCreate: _createProfile,
                 ),
                 const SizedBox(height: 16),
-                Text(/* TODO(i18n) */ 'Profiles',
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  /* TODO(i18n) */ 'Profiles',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
                 if (profiles.isEmpty)
                   const Card(
                     child: Padding(
                       padding: EdgeInsets.all(18),
                       child: Text(
-                          /* TODO(i18n) */ 'Create a voice profile to start collecting samples.'),
+                        /* TODO(i18n) */ 'Create a voice profile to start collecting samples.',
+                      ),
                     ),
                   )
                 else
-                  ...profiles.map((profile) => _ProfileCard(
-                        profile: profile,
-                        samplePath: _samplePath,
-                        transcript: _transcript,
-                        sampleDuration: _sampleDuration,
-                        onDurationChanged: (value) =>
-                            setState(() => _sampleDuration = value),
-                        onAddSample: () => _addSample(profile.id),
-                        onActivate: () async {
-                          await _service.setActiveProfile(profile.id);
-                          if (mounted) setState(() {});
-                        },
-                        onTrain: () async {
-                          await _service.startTraining(profile.id, 'local');
-                          if (mounted) setState(() {});
-                        },
-                        onDelete: () async {
-                          await _service.deleteProfile(profile.id);
-                          if (mounted) setState(() {});
-                        },
-                      )),
+                  ...profiles.map(
+                    (profile) => _ProfileCard(
+                      profile: profile,
+                      samplePath: _samplePath,
+                      transcript: _transcript,
+                      sampleDuration: _sampleDuration,
+                      onDurationChanged: (value) =>
+                          setState(() => _sampleDuration = value),
+                      onAddSample: () => _addSample(profile.id),
+                      onActivate: () async {
+                        await _service.setActiveProfile(profile.id);
+                        if (mounted) setState(() {});
+                      },
+                      onTrain: () async {
+                        await _service.startTraining(profile.id, 'local');
+                        if (mounted) setState(() {});
+                      },
+                      onDelete: () async {
+                        await _service.deleteProfile(profile.id);
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ),
               ],
             ),
     );
@@ -228,8 +234,10 @@ class _ProfileCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(profile.name,
-                      style: Theme.of(context).textTheme.titleMedium),
+                  child: Text(
+                    profile.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
                 IconButton(
                   tooltip: 'Use profile',
@@ -247,7 +255,9 @@ class _ProfileCard extends StatelessWidget {
             const SizedBox(height: 8),
             LinearProgressIndicator(value: progress.clamp(0.0, 1.0)),
             const SizedBox(height: 6),
-            Text(/* TODO(i18n) */ '${profile.samples.length} samples • ${profile.status.name}'),
+            Text(
+              /* TODO(i18n) */ '${profile.samples.length} samples • ${profile.status.name}',
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: samplePath,

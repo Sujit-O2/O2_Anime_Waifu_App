@@ -14,8 +14,7 @@ class ConversationBookmarksPage extends StatefulWidget {
       _ConversationBookmarksPageState();
 }
 
-class _ConversationBookmarksPageState
-    extends State<ConversationBookmarksPage> {
+class _ConversationBookmarksPageState extends State<ConversationBookmarksPage> {
   final _service = ConversationBookmarksService.instance;
   final _messageCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
@@ -91,14 +90,20 @@ class _ConversationBookmarksPageState
             ),
           ),
         ),
-        title: Text(/* TODO(i18n) */ 'Conversation Bookmarks',
-            style: GoogleFonts.outfit(
-                fontWeight: FontWeight.bold, color: cs.onTertiary)),
+        title: Text(
+          /* TODO(i18n) */ 'Conversation Bookmarks',
+          style: GoogleFonts.outfit(
+            fontWeight: FontWeight.bold,
+            color: cs.onTertiary,
+          ),
+        ),
         iconTheme: IconThemeData(color: cs.onTertiary),
         actions: [
           IconButton(
-            icon: Icon(_showAdd ? Icons.close_rounded : Icons.add_rounded,
-                color: cs.onTertiary),
+            icon: Icon(
+              _showAdd ? Icons.close_rounded : Icons.add_rounded,
+              color: cs.onTertiary,
+            ),
             onPressed: () {
               HapticGate.run(HapticFeedback.selectionClick);
               setState(() => _showAdd = !_showAdd);
@@ -114,22 +119,26 @@ class _ConversationBookmarksPageState
                 Container(
                   color: cs.surfaceContainerLow,
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 10),
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                   child: Row(
                     children: [
-                      Icon(Icons.bookmark_rounded,
-                          color: cs.primary, size: 18),
+                      Icon(Icons.bookmark_rounded, color: cs.primary, size: 18),
                       const SizedBox(width: 6),
                       Text(
-                          /* TODO(i18n) */ '${stats['total_bookmarks']} saved',
-                          style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.w600)),
+                        /* TODO(i18n) */ '${stats['total_bookmarks']} saved',
+                        style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                      ),
                       const Spacer(),
                       if (tags.isNotEmpty)
-                        Text(/* TODO(i18n) */ '${tags.length} tags',
-                            style: GoogleFonts.outfit(
-                                color: cs.onSurface.withAlpha(153),
-                                fontSize: 12)),
+                        Text(
+                          /* TODO(i18n) */ '${tags.length} tags',
+                          style: GoogleFonts.outfit(
+                            color: cs.onSurface.withAlpha(153),
+                            fontSize: 12,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -138,16 +147,20 @@ class _ConversationBookmarksPageState
                   Card(
                     margin: const EdgeInsets.all(16),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16)),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(/* TODO(i18n) */ 'Save a Message',
-                              style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15)),
+                          Text(
+                            /* TODO(i18n) */ 'Save a Message',
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
                           const SizedBox(height: 12),
                           TextField(
                             controller: _messageCtrl,
@@ -157,8 +170,8 @@ class _ConversationBookmarksPageState
                               labelText: 'Message to remember',
                               alignLabelWithHint: true,
                               border: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(12)),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -167,8 +180,8 @@ class _ConversationBookmarksPageState
                             decoration: InputDecoration(
                               labelText: 'Why it matters (optional)',
                               border: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(12)),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -178,8 +191,8 @@ class _ConversationBookmarksPageState
                               labelText: 'Tags (comma separated)',
                               hintText: 'love, important, funny',
                               border: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(12)),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -188,9 +201,12 @@ class _ConversationBookmarksPageState
                             child: FilledButton.icon(
                               onPressed: _addBookmark,
                               icon: const Icon(Icons.star_rounded),
-                              label: Text(/* TODO(i18n) */ 'Save Bookmark',
-                                  style: GoogleFonts.outfit(
-                                      fontWeight: FontWeight.w600)),
+                              label: Text(
+                                /* TODO(i18n) */ 'Save Bookmark',
+                                style: GoogleFonts.outfit(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -215,7 +231,8 @@ class _ConversationBookmarksPageState
                             )
                           : null,
                       border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       isDense: true,
                     ),
                     onChanged: (v) => setState(() {
@@ -231,24 +248,28 @@ class _ConversationBookmarksPageState
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       children: tags
-                          .map((tag) => Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: FilterChip(
-                                  label: Text(tag,
-                                      style:
-                                          GoogleFonts.outfit(fontSize: 12)),
-                                  selected: _activeTag == tag,
-                                  onSelected: (_) => setState(() {
-                                    HapticGate.run(HapticFeedback.selectionClick);
-                                    _activeTag =
-                                        _activeTag == tag ? null : tag;
-                                    _query = '';
-                                    _searchCtrl.clear();
-                                  }),
+                          .map(
+                            (tag) => Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: FilterChip(
+                                label: Text(
+                                  tag,
+                                  style: GoogleFonts.outfit(fontSize: 12),
                                 ),
-                              ))
+                                selected: _activeTag == tag,
+                                onSelected: (_) => setState(() {
+                                  HapticGate.run(HapticFeedback.selectionClick);
+                                  _activeTag = _activeTag == tag ? null : tag;
+                                  _query = '';
+                                  _searchCtrl.clear();
+                                }),
+                              ),
+                            ),
+                          )
                           .toList(),
                     ),
                   ),
@@ -259,16 +280,23 @@ class _ConversationBookmarksPageState
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.bookmark_border_rounded,
-                                  size: 64, color: Colors.grey),
+                              const Icon(
+                                Icons.bookmark_border_rounded,
+                                size: 64,
+                                color: Colors.grey,
+                              ),
                               const SizedBox(height: 12),
-                              Text(/* TODO(i18n) */ 'No bookmarks yet',
-                                  style: GoogleFonts.outfit(
-                                      fontSize: 18, color: Colors.grey)),
                               Text(
-                                  /* TODO(i18n) */ 'Tap + to save meaningful messages',
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.grey)),
+                                /* TODO(i18n) */ 'No bookmarks yet',
+                                style: GoogleFonts.outfit(
+                                  fontSize: 18,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              Text(
+                                /* TODO(i18n) */ 'Tap + to save meaningful messages',
+                                style: GoogleFonts.outfit(color: Colors.grey),
+                              ),
                             ],
                           ),
                         )
@@ -314,18 +342,15 @@ class _BookmarkCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Card(
-      shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              
               children: [
-                Icon(Icons.format_quote_rounded,
-                    color: cs.primary, size: 20),
+                Icon(Icons.format_quote_rounded, color: cs.primary, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -343,11 +368,14 @@ class _BookmarkCard extends StatelessWidget {
             ),
             if (bookmark.note != null) ...[
               const SizedBox(height: 6),
-              Text(bookmark.note!,
-                  style: GoogleFonts.outfit(
-                      color: cs.onSurface.withAlpha(153),
-                      fontSize: 12,
-                      fontStyle: FontStyle.italic)),
+              Text(
+                bookmark.note!,
+                style: GoogleFonts.outfit(
+                  color: cs.onSurface.withAlpha(153),
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
             ],
             const SizedBox(height: 8),
             Row(
@@ -355,29 +383,37 @@ class _BookmarkCard extends StatelessWidget {
                 Text(
                   _formatDate(bookmark.bookmarkedAt),
                   style: GoogleFonts.outfit(
-                      fontSize: 11,
-                      color: cs.onSurface.withAlpha(120)),
+                    fontSize: 11,
+                    color: cs.onSurface.withAlpha(120),
+                  ),
                 ),
                 const Spacer(),
                 if (bookmark.tags.isNotEmpty)
                   Wrap(
                     spacing: 4,
                     children: bookmark.tags
-                        .map((tag) => GestureDetector(
-                              onTap: () => onTagTap(tag),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: cs.primaryContainer,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(tag,
-                                    style: GoogleFonts.outfit(
-                                        fontSize: 10,
-                                        color: cs.onPrimaryContainer)),
+                        .map(
+                          (tag) => GestureDetector(
+                            onTap: () => onTagTap(tag),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
                               ),
-                            ))
+                              decoration: BoxDecoration(
+                                color: cs.primaryContainer,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                tag,
+                                style: GoogleFonts.outfit(
+                                  fontSize: 10,
+                                  color: cs.onPrimaryContainer,
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
                         .toList(),
                   ),
               ],
@@ -388,6 +424,5 @@ class _BookmarkCard extends StatelessWidget {
     );
   }
 
-  String _formatDate(DateTime d) =>
-      '${d.day}/${d.month}/${d.year}';
+  String _formatDate(DateTime d) => '${d.day}/${d.month}/${d.year}';
 }

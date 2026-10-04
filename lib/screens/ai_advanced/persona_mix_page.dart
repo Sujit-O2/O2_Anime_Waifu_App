@@ -15,11 +15,36 @@ class _PersonaMixPageState extends State<PersonaMixPage> {
   static const _archetypes = ['tsundere', 'yandere', 'shy', 'genki', 'kuudere'];
 
   static const _archetypeMeta = {
-    'tsundere': _ArchetypeMeta('Tsundere', 'Harsh outside, soft inside', Icons.whatshot, Color(0xFFFF6B6B)),
-    'yandere': _ArchetypeMeta('Yandere', 'Obsessive love', Icons.favorite, LauncherColors.accent),
-    'shy': _ArchetypeMeta('Shy', 'Timid and blushing', Icons.face, Color(0xFFFF9FF3)),
-    'genki': _ArchetypeMeta('Genki', 'Energetic and cheerful', Icons.auto_awesome, Color(0xFFFFD93D)),
-    'kuudere': _ArchetypeMeta('Kuudere', 'Cool and collected', Icons.ac_unit, Color(0xFF74B9FF)),
+    'tsundere': _ArchetypeMeta(
+      'Tsundere',
+      'Harsh outside, soft inside',
+      Icons.whatshot,
+      Color(0xFFFF6B6B),
+    ),
+    'yandere': _ArchetypeMeta(
+      'Yandere',
+      'Obsessive love',
+      Icons.favorite,
+      LauncherColors.accent,
+    ),
+    'shy': _ArchetypeMeta(
+      'Shy',
+      'Timid and blushing',
+      Icons.face,
+      Color(0xFFFF9FF3),
+    ),
+    'genki': _ArchetypeMeta(
+      'Genki',
+      'Energetic and cheerful',
+      Icons.auto_awesome,
+      Color(0xFFFFD93D),
+    ),
+    'kuudere': _ArchetypeMeta(
+      'Kuudere',
+      'Cool and collected',
+      Icons.ac_unit,
+      Color(0xFF74B9FF),
+    ),
   };
 
   @override
@@ -30,23 +55,34 @@ class _PersonaMixPageState extends State<PersonaMixPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_rounded, color: Colors.white.withValues(alpha: 0.7)),
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: // TODO(i18n): extract string
- Text(
+        title: Text(
           'Persona Mix',
-          style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w600),
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         actions: [
           Consumer<PersonaProvider>(
             builder: (context, pp, _) => TextButton.icon(
               onPressed: () => pp.resetBlend(),
-              icon: Icon(Icons.restart_alt_rounded, color: Colors.white.withValues(alpha: 0.54), size: 18),
-              label: // TODO(i18n): extract string
- Text(
+              icon: Icon(
+                Icons.restart_alt_rounded,
+                color: Colors.white.withValues(alpha: 0.54),
+                size: 18,
+              ),
+              label: Text(
                 'Reset',
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.54),
+                  fontSize: 13,
+                ),
               ),
             ),
           ),
@@ -101,13 +137,14 @@ class _PersonaMixPageState extends State<PersonaMixPage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.03),
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
+        border: Border(
+          top: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // TODO(i18n): extract string
           Text(
             'Active Blend',
             style: GoogleFonts.outfit(
@@ -121,7 +158,11 @@ class _PersonaMixPageState extends State<PersonaMixPage> {
           if (active.isEmpty)
             Text(
               'No archetypes blended — using selected persona directly',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 12, fontStyle: FontStyle.italic),
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.24),
+                fontSize: 12,
+                fontStyle: FontStyle.italic,
+              ),
             )
           else
             Wrap(
@@ -133,7 +174,10 @@ class _PersonaMixPageState extends State<PersonaMixPage> {
                   avatar: Icon(meta.icon, size: 16, color: meta.color),
                   label: Text(
                     '${meta.label} ${(e.value * 100).toInt()}%',
-                    style: GoogleFonts.outfit(color: Colors.white, fontSize: 12),
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 12,
+                    ),
                   ),
                   backgroundColor: meta.color.withValues(alpha: 0.15),
                   side: BorderSide(color: meta.color.withValues(alpha: 0.3)),
@@ -181,10 +225,14 @@ class _ArchetypeSlider extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       decoration: BoxDecoration(
-        color: weight > 0 ? meta.color.withValues(alpha: 0.06) : Colors.white.withValues(alpha: 0.02),
+        color: weight > 0
+            ? meta.color.withValues(alpha: 0.06)
+            : Colors.white.withValues(alpha: 0.02),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: weight > 0 ? meta.color.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.04),
+          color: weight > 0
+              ? meta.color.withValues(alpha: 0.2)
+              : Colors.white.withValues(alpha: 0.04),
         ),
       ),
       child: Column(
@@ -208,7 +256,10 @@ class _ArchetypeSlider extends StatelessWidget {
                     ),
                     Text(
                       meta.description,
-                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 11,
+                      ),
                     ),
                   ],
                 ),
@@ -221,7 +272,11 @@ class _ArchetypeSlider extends StatelessWidget {
                 ),
                 child: Text(
                   label,
-                  style: GoogleFonts.outfit(color: meta.color, fontSize: 11, fontWeight: FontWeight.w600),
+                  style: GoogleFonts.outfit(
+                    color: meta.color,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],

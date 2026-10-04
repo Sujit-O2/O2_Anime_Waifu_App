@@ -99,7 +99,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
         });
       }
     } catch (e, st) {
-      AppLogger.error(\'Error in ai_art_generator_page\', error: e, stackTrace: st);
+      AppLogger.error('Error in ai_art_generator_page', '', e, st);
       if (mounted) setState(() => _error = 'Failed: $e. Tap ✨ to retry.');
     }
 
@@ -128,7 +128,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
         final extFile = File('${extDir.path}/$fileName');
         await extFile.writeAsBytes(art.bytes);
       } catch (e, st) {
-      AppLogger.error(\'Error in ai_art_generator_page\', error: e, stackTrace: st);
+        AppLogger.error('Error in ai_art_generator_page', '', e, st);
         if (kDebugMode) AppLogger.debug('Auto', '[AiArt] external save failed: $e');
       }
 
@@ -136,7 +136,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
         showSuccessSnackbar(context, 'Image saved to Pictures/AnimeWaifu!');
       }
     } catch (e, st) {
-      AppLogger.error(\'Error in ai_art_generator_page\', error: e, stackTrace: st);
+      AppLogger.error('Error in ai_art_generator_page', '', e, st);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -268,7 +268,6 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          // TODO(i18n): extract string
                           Text(
                             'AI Art Generator',
                             style: GoogleFonts.outfit(
@@ -464,9 +463,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                               '🎨',
                               style: TextStyle(fontSize: 54),
                             ),
-                            const SizedBox(height: 16),
-                            // TODO(i18n): extract string
-                            Text(
+                            const SizedBox(height: 16),                            Text(
                               'Type a prompt to generate art',
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.7),

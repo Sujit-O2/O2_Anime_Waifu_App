@@ -24,9 +24,10 @@ class _AiContentPageState extends State<AiContentPage> {
       final result = switch (_type) {
         'fortunes' => await AiContentService.getFortunes(),
         'facts' => await AiContentService.getZeroTwoFacts(),
-        'workouts' => (await AiContentService.getWorkouts())
-            .map((item) => '${item['name']}: ${item['desc']}')
-            .toList(),
+        'workouts' =>
+          (await AiContentService.getWorkouts())
+              .map((item) => '${item['name']}: ${item['desc']}')
+              .toList(),
         _ => await AiContentService.getAffirmations(),
       };
       if (mounted) setState(() => _items = result.cast<String>());
@@ -51,8 +52,7 @@ class _AiContentPageState extends State<AiContentPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const // TODO(i18n): AI Content Generator
-Text('AI Content Generator'),
+        title: const Text('AI Content Generator'),
         backgroundColor: Colors.deepPurple,
         actions: [
           IconButton(
@@ -69,8 +69,7 @@ Text('AI Content Generator'),
             color: Colors.deepPurple.shade50,
             child: const Padding(
               padding: EdgeInsets.all(16),
-              child: // TODO(i18n): Generates cached daily content using the app AI service and falls back gracefully when unavailable.
-Text(
+              child: Text(
                 'Generates cached daily content using the app AI service and falls back gracefully when unavailable.',
               ),
             ),
@@ -81,14 +80,12 @@ Text(
             decoration: const InputDecoration(labelText: 'Content type'),
             items: const [
               DropdownMenuItem(
-                  value: 'affirmations', child: // TODO(i18n): Affirmations
-Text('Affirmations')),
-              DropdownMenuItem(value: 'fortunes', child: // TODO(i18n): Fortunes
-Text('Fortunes')),
-              DropdownMenuItem(value: 'facts', child: // TODO(i18n): Zero Two facts
-Text('Zero Two facts')),
-              DropdownMenuItem(value: 'workouts', child: // TODO(i18n): Workouts
-Text('Workouts')),
+                value: 'affirmations',
+                child: Text('Affirmations'),
+              ),
+              DropdownMenuItem(value: 'fortunes', child: Text('Fortunes')),
+              DropdownMenuItem(value: 'facts', child: Text('Zero Two facts')),
+              DropdownMenuItem(value: 'workouts', child: Text('Workouts')),
             ],
             onChanged: (value) {
               if (value != null) setState(() => _type = value);
@@ -111,12 +108,14 @@ Text('Workouts')),
             ),
           ],
           const SizedBox(height: 16),
-          ..._items.map((item) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.auto_awesome_rounded),
-                  title: Text(item),
-                ),
-              )),
+          ..._items.map(
+            (item) => Card(
+              child: ListTile(
+                leading: const Icon(Icons.auto_awesome_rounded),
+                title: Text(item),
+              ),
+            ),
+          ),
         ],
       ),
     );

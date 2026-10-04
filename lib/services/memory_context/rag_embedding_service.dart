@@ -34,13 +34,15 @@ class RagEmbeddingService {
   static const int _maxStoredChunks = 200;
   static const int _topK = 5;
   static const double _minSimilarity = 0.35;
-  static const int _cooldownSeconds = 300; // Min seconds between RAG calls (PERF-007: 5-min)
-  static const int _minTextLength = 50;    // Skip tiny messages (PERF-007: only embed >50 chars)
+  static const int _cooldownSeconds =
+      300; // Min seconds between RAG calls (PERF-007: 5-min)
+  static const int _minTextLength =
+      50; // Skip tiny messages (PERF-007: only embed >50 chars)
 
   // In-memory cache
   List<RagChunk>? _cache;
   DateTime? _lastRagCall;
-  int _assistantMsgCount = 0;  // Counter to skip some assistant messages
+  int _assistantMsgCount = 0; // Counter to skip some assistant messages
 
   // ── MAIN ENTRY: Search + Ingest in ONE API call ────────────────────────────
   /// Replaces separate search() + ingestMessage() to use only 1 embedding call.
@@ -53,7 +55,10 @@ class RagEmbeddingService {
     if (_lastRagCall != null) {
       final elapsed = DateTime.now().difference(_lastRagCall!).inSeconds;
       if (elapsed < _cooldownSeconds) {
-        AppLogger.debug('General', 'RAG: skipping (cooldown ${_cooldownSeconds - elapsed}s remaining)');
+        AppLogger.debug(
+          'General',
+          'RAG: skipping (cooldown ${_cooldownSeconds - elapsed}s remaining)',
+        );
         return '';
       }
     }
@@ -105,17 +110,19 @@ class RagEmbeddingService {
       if (topResults.isEmpty) return '';
 
       final buf = StringBuffer(
-        '\n// [RAG Memory Retrieval — semantically relevant past conversations]:\n');
+        '\n// [RAG Memory Retrieval — semantically relevant past conversations]:\n',
+      );
       for (final r in topResults) {
         final age = DateTime.now().difference(r.chunk.timestamp);
         final ageStr = age.inDays == 0
             ? 'today'
             : age.inDays == 1
-                ? 'yesterday'
-                : '${age.inDays}d ago';
+            ? 'yesterday'
+            : '${age.inDays}d ago';
         final simPct = (r.similarity * 100).toStringAsFixed(0);
         buf.writeln(
-          '  [${r.chunk.source}, $ageStr, $simPct% match]: "${r.chunk.text}"');
+          '  [${r.chunk.source}, $ageStr, $simPct% match]: "${r.chunk.text}"',
+        );
       }
       buf.writeln();
       return buf.toString();
@@ -141,13 +148,15 @@ class RagEmbeddingService {
       if (embedding == null) return;
 
       final store = await _loadStore();
-      store.add(RagChunk(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        text: text.length > 300 ? text.substring(0, 300) : text,
-        source: 'assistant',
-        embedding: embedding,
-        timestamp: DateTime.now(),
-      ));
+      store.add(
+        RagChunk(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          text: text.length > 300 ? text.substring(0, 300) : text,
+          source: 'assistant',
+          embedding: embedding,
+          timestamp: DateTime.now(),
+        ),
+      );
 
       if (store.length > _maxStoredChunks) {
         store.removeRange(0, store.length - _maxStoredChunks);
@@ -174,13 +183,15 @@ class RagEmbeddingService {
         final embedding = await _embed(text, apiKey);
         if (embedding == null) continue;
 
-        store.add(RagChunk(
-          id: textHash,
-          text: text.length > 300 ? text.substring(0, 300) : text,
-          source: source,
-          embedding: embedding,
-          timestamp: DateTime.now(),
-        ));
+        store.add(
+          RagChunk(
+            id: textHash,
+            text: text.length > 300 ? text.substring(0, 300) : text,
+            source: source,
+            embedding: embedding,
+            timestamp: DateTime.now(),
+          ),
+        );
 
         if (store.length > _maxStoredChunks) {
           store.removeRange(0, store.length - _maxStoredChunks);
@@ -198,23 +209,27 @@ class RagEmbeddingService {
   // ── EMBEDDING API CALL ─────────────────────────────────────────────────────
   Future<List<double>?> _embed(String text, String apiKey) async {
     try {
-      final resp = await secureHttpClient.post(
-        Uri.parse('https://api.openai.com/v1/embeddings'),
-        headers: {
-          'Authorization': 'Bearer $apiKey',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({
-          'model': _embeddingModel,
-          'input': text.replaceAll('\n', ' ').trim(),
-        }),
-      ).timeout(const Duration(seconds: 15));
+      final resp = await secureHttpClient
+          .post(
+            Uri.parse('https://api.openai.com/v1/embeddings'),
+            headers: {
+              'Authorization': 'Bearer $apiKey',
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode({
+              'model': _embeddingModel,
+              'input': text.replaceAll('\n', ' ').trim(),
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
         final embeddingData = data['data']?[0]?['embedding'] as List?;
         if (embeddingData != null) {
-          return embeddingData.map<double>((e) => (e as num).toDouble()).toList();
+          return embeddingData
+              .map<double>((e) => (e as num).toDouble())
+              .toList();
         }
       } else {
         AppLogger.debug('General', 'Embedding API ${resp.statusCode}');
@@ -247,7 +262,9 @@ class RagEmbeddingService {
       final raw = prefs.getString(_storageKey);
       if (raw == null || raw.isEmpty) return [];
       final list = jsonDecode(raw) as List;
-      _cache = list.map((j) => RagChunk.fromJson(j as Map<String, dynamic>)).toList();
+      _cache = list
+          .map((j) => RagChunk.fromJson(j as Map<String, dynamic>))
+          .toList();
       return _cache!;
     } catch (e, st) {
       AppLogger.debug('General', 'RAG store load failed: $e');
@@ -297,19 +314,30 @@ class RagChunk {
   final DateTime timestamp;
 
   RagChunk({
-    required this.id, required this.text, required this.source,
-    required this.embedding, required this.timestamp,
+    required this.id,
+    required this.text,
+    required this.source,
+    required this.embedding,
+    required this.timestamp,
   });
 
   Map<String, dynamic> toJson() => {
-    'id': id, 'text': text, 'source': source,
-    'embedding': embedding, 'timestamp': timestamp.toIso8601String(),
+    'id': id,
+    'text': text,
+    'source': source,
+    'embedding': embedding,
+    'timestamp': timestamp.toIso8601String(),
   };
 
   factory RagChunk.fromJson(Map<String, dynamic> j) => RagChunk(
-    id: j['id'] ?? '', text: j['text'] ?? '', source: j['source'] ?? 'unknown',
-    embedding: (j['embedding'] as List?)
-        ?.map<double>((e) => (e as num).toDouble()).toList() ?? [],
+    id: j['id'] ?? '',
+    text: j['text'] ?? '',
+    source: j['source'] ?? 'unknown',
+    embedding:
+        (j['embedding'] as List?)
+            ?.map<double>((e) => (e as num).toDouble())
+            .toList() ??
+        [],
     timestamp: DateTime.tryParse(j['timestamp'] ?? '') ?? DateTime.now(),
   );
 }
@@ -319,5 +347,3 @@ class RagResult {
   final double similarity;
   const RagResult({required this.chunk, required this.similarity});
 }
-
-

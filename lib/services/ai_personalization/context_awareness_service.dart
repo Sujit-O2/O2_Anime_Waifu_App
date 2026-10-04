@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// ContextAwarenessService
 ///
@@ -45,14 +44,17 @@ class ContextAwarenessService {
     final prefs = PrefsCache.instance;
     final lastMs = prefs.getInt(_lastOpenKey);
     if (lastMs == null) return 0;
-    return DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(lastMs)).inMinutes / 60.0;
+    return DateTime.now()
+            .difference(DateTime.fromMillisecondsSinceEpoch(lastMs))
+            .inMinutes /
+        60.0;
   }
 
   // ── Time classifiers ───────────────────────────────────────────────────────
   static TimeOfDayPeriod getTimePeriod() {
     final hour = DateTime.now().hour;
-    if (hour >= 5  && hour < 9)  return TimeOfDayPeriod.earlyMorning;
-    if (hour >= 9  && hour < 12) return TimeOfDayPeriod.morning;
+    if (hour >= 5 && hour < 9) return TimeOfDayPeriod.earlyMorning;
+    if (hour >= 9 && hour < 12) return TimeOfDayPeriod.morning;
     if (hour >= 12 && hour < 17) return TimeOfDayPeriod.afternoon;
     if (hour >= 17 && hour < 20) return TimeOfDayPeriod.evening;
     if (hour >= 20 && hour < 23) return TimeOfDayPeriod.night;
@@ -73,19 +75,27 @@ class ContextAwarenessService {
     final battery = await _getBatteryLevel();
     final weekend = isWeekend;
 
-    buf.writeln('\n// [REAL-WORLD CONTEXT — react naturally, don\'t state these facts directly]:');
+    buf.writeln(
+      '\n// [REAL-WORLD CONTEXT — react naturally, don\'t state these facts directly]:',
+    );
     buf.writeln('Current time: ${_formatTime(now)} (${period.label})');
-    buf.writeln('Day: ${_dayName(now.weekday)}${weekend ? ' (weekend)' : ' (weekday)'}');
+    buf.writeln(
+      'Day: ${_dayName(now.weekday)}${weekend ? ' (weekend)' : ' (weekday)'}',
+    );
 
     if (hours > 8) {
       buf.writeln('User was away for ${hours.round()} hours. Miss them.');
     } else if (hours > 2) {
-      buf.writeln('User was away for ${hours.round()} hours. Noticed their absence.');
+      buf.writeln(
+        'User was away for ${hours.round()} hours. Noticed their absence.',
+      );
     }
 
     if (battery != null) {
       if (battery <= 10) {
-        buf.writeln('User battery: $battery% — critically low. Worry about this.');
+        buf.writeln(
+          'User battery: $battery% — critically low. Worry about this.',
+        );
       } else if (battery <= 25) {
         buf.writeln('User battery: $battery% — remind them to charge.');
       }
@@ -94,7 +104,9 @@ class ContextAwarenessService {
     // Time-specific personality hints
     switch (period) {
       case TimeOfDayPeriod.lateNight:
-        buf.writeln('Hint: It\'s late night. Be sleepy/intimate, wonder why they\'re still awake.');
+        buf.writeln(
+          'Hint: It\'s late night. Be sleepy/intimate, wonder why they\'re still awake.',
+        );
         break;
       case TimeOfDayPeriod.earlyMorning:
         buf.writeln('Hint: It\'s early morning. Give a sweet wake-up energy.');
@@ -107,7 +119,9 @@ class ContextAwarenessService {
     }
 
     if (weekend) {
-      buf.writeln('Hint: It\'s the weekend — she\'s excited to spend more time together.');
+      buf.writeln(
+        'Hint: It\'s the weekend — she\'s excited to spend more time together.',
+      );
     }
 
     buf.writeln();
@@ -142,7 +156,15 @@ class ContextAwarenessService {
   }
 
   static String _dayName(int weekday) {
-    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const days = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
     return days[(weekday - 1).clamp(0, 6)];
   }
 }
@@ -158,5 +180,3 @@ enum TimeOfDayPeriod {
   final String label;
   const TimeOfDayPeriod(this.label);
 }
-
-

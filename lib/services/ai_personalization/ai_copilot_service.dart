@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// AI Copilot System - Context-aware, sentimentally intelligent companion
 /// Features: Multi-turn memory, emotional analysis, proactive suggestions
 class AICopilotService {
@@ -24,12 +23,20 @@ class AICopilotService {
 
   // #166 configurable excitedWords — inject via configureExcitedWords()
   // Default English markers; callers may override for locale or A/B tests.
-  static List<String> _excitedWords = ['!!!', '!!', 'OMG', 'WOW', 'YESSS', 'SO'];
+  static List<String> _excitedWords = [
+    '!!!',
+    '!!',
+    'OMG',
+    'WOW',
+    'YESSS',
+    'SO',
+  ];
   static List<String> get excitedWords => List.unmodifiable(_excitedWords);
   static void configureExcitedWords(List<String> words) {
     if (words.isEmpty) return;
     _excitedWords = List.unmodifiable(words);
   }
+
   /// Alias for locale-aware injection (e.g. from l10n).
   static void setExcitedWordsForLocale(String locale, List<String> words) =>
       configureExcitedWords(words);
@@ -69,7 +76,7 @@ class AICopilotService {
       'grateful',
       'inspired',
       'motivated',
-      'eager'
+      'eager',
     ];
 
     // Negative indicators
@@ -91,7 +98,7 @@ class AICopilotService {
       'upset',
       'miserable',
       'devastated',
-      'broken'
+      'broken',
     ];
 
     // Excitation indicators — configurable via [configureExcitedWords] (#166)
@@ -204,8 +211,9 @@ class AICopilotService {
 
     // Time-based suggestions
     if (hour >= 6 && hour < 9) {
-      suggestions
-          .add('Good morning! Your favorite anime episode aired at midnight!');
+      suggestions.add(
+        'Good morning! Your favorite anime episode aired at midnight!',
+      );
       suggestions.add('Start your day with inspiration from Zero Two 💙');
     } else if (hour >= 12 && hour < 13) {
       suggestions.add('Lunch break? Perfect time for an anime episode!');
@@ -221,39 +229,46 @@ class AICopilotService {
     // Mood-based suggestions
     if (currentMood.contains('sad') || currentMood.contains('depressed')) {
       suggestions.add(
-          'I sense you might need some comfort. Want to watch a feel-good anime?');
+        'I sense you might need some comfort. Want to watch a feel-good anime?',
+      );
       suggestions.add(
-          'Remember you\'re never alone! Let\'s chat about what\'s bothering you');
-      suggestions
-          .add('Your favorite anime can bring a smile - should we rewatch it?');
+        'Remember you\'re never alone! Let\'s chat about what\'s bothering you',
+      );
+      suggestions.add(
+        'Your favorite anime can bring a smile - should we rewatch it?',
+      );
     } else if (currentMood.contains('excited') ||
         currentMood.contains('happy')) {
       suggestions.add(
-          'Your energy is amazing! Want to share what\'s making you happy?');
+        'Your energy is amazing! Want to share what\'s making you happy?',
+      );
       suggestions.add('Let\'s celebrate with an epic anime marathon!');
     }
 
     // Activity-based
     if (currentActivity.contains('work') || currentActivity.contains('study')) {
       suggestions.add('Need a break? Let\'s chat about anime for 5 minutes');
-      suggestions
-          .add('Reward yourself with an episode after finishing your task!');
+      suggestions.add(
+        'Reward yourself with an episode after finishing your task!',
+      );
     }
 
     // Personalized from history
     final topTopic = _topicFrequency.entries.isNotEmpty
         ? _topicFrequency.entries
-            .reduce((a, b) => a.value > b.value ? a : b)
-            .key
+              .reduce((a, b) => a.value > b.value ? a : b)
+              .key
         : 'anime';
     suggestions.add(
-        'I noticed you love talking about $topTopic. Found something new!');
+      'I noticed you love talking about $topTopic. Found something new!',
+    );
 
     // Get last mood average
     final avgMood = await _getAverageMoodScore();
     if (avgMood < 0.4) {
       suggestions.add(
-          'Your mood has been low lately. Let\'s talk about your feelings?');
+        'Your mood has been low lately. Let\'s talk about your feelings?',
+      );
     }
 
     final selectedSuggestion = suggestions.isNotEmpty
@@ -351,7 +366,10 @@ class AICopilotService {
       jsonEncode(updated.toJson()),
     );
 
-    AppLogger.debug('AICopilot', 'Relationship: Level ${updated.level}, Points ${updated.points}');
+    AppLogger.debug(
+      'AICopilot',
+      'Relationship: Level ${updated.level}, Points ${updated.points}',
+    );
   }
 
   // ===== ADAPTATION & LEARNING =====
@@ -454,10 +472,14 @@ $summary
   Future<void> _saveConversationHistory() async {
     // Cap history to prevent unbounded growth
     if (_conversationMemory.length > _maxConversationHistory) {
-      _conversationMemory.removeRange(0, _conversationMemory.length - _maxConversationHistory);
+      _conversationMemory.removeRange(
+        0,
+        _conversationMemory.length - _maxConversationHistory,
+      );
     }
-    final data =
-        _conversationMemory.map((c) => jsonEncode(c.toJson())).toList();
+    final data = _conversationMemory
+        .map((c) => jsonEncode(c.toJson()))
+        .toList();
     await _prefs.setStringList('conversation_history', data);
   }
 
@@ -474,14 +496,8 @@ $summary
   }
 
   Future<void> _saveUserProfile() async {
-    await _prefs.setString(
-      'user_preferences',
-      jsonEncode(_userPreferences),
-    );
-    await _prefs.setString(
-      'topic_frequency',
-      jsonEncode(_topicFrequency),
-    );
+    await _prefs.setString('user_preferences', jsonEncode(_userPreferences));
+    await _prefs.setString('topic_frequency', jsonEncode(_topicFrequency));
   }
 
   Future<void> _loadUserProfile() async {
@@ -496,9 +512,7 @@ $summary
     final topicData = _prefs.getString('topic_frequency');
     if (topicData != null) {
       final decoded = jsonDecode(topicData) as Map<String, dynamic>;
-      _topicFrequency.addAll(
-        decoded.map((k, v) => MapEntry(k, v as int)),
-      );
+      _topicFrequency.addAll(decoded.map((k, v) => MapEntry(k, v as int)));
     }
   }
 
@@ -508,7 +522,8 @@ $summary
         .map((e) => {'topic': e.key, 'count': e.value})
         .toList();
     topTopics.sort(
-        (a, b) => (b['count'] as int? ?? 0).compareTo(a['count'] as int? ?? 0));
+      (a, b) => (b['count'] as int? ?? 0).compareTo(a['count'] as int? ?? 0),
+    );
     final topFive = topTopics.length > 5 ? topTopics.sublist(0, 5) : topTopics;
 
     return {
@@ -547,11 +562,11 @@ class SentimentAnalysis {
   });
 
   Map<String, dynamic> toJson() => {
-        'score': score,
-        'category': category.toString(),
-        'keywords': emotionalKeywords,
-        'timestamp': timestamp.toIso8601String(),
-      };
+    'score': score,
+    'category': category.toString(),
+    'keywords': emotionalKeywords,
+    'timestamp': timestamp.toIso8601String(),
+  };
 }
 
 class ConversationContext {
@@ -570,12 +585,12 @@ class ConversationContext {
   });
 
   Map<String, dynamic> toJson() => {
-        'user': userMessage,
-        'copilot': copilotResponse,
-        'sentiment': sentiment.toJson(),
-        'timestamp': timestamp.toIso8601String(),
-        'tags': contextTags,
-      };
+    'user': userMessage,
+    'copilot': copilotResponse,
+    'sentiment': sentiment.toJson(),
+    'timestamp': timestamp.toIso8601String(),
+    'tags': contextTags,
+  };
 
   factory ConversationContext.fromJson(Map<String, dynamic> json) {
     final sentimentData = json['sentiment'] as Map<String, dynamic>;
@@ -639,11 +654,11 @@ class CopilotRelationshipLevel {
   }
 
   Map<String, dynamic> toJson() => {
-        'level': level,
-        'points': points,
-        'milestone': milestoneReached,
-        'features': unlockedFeatures,
-      };
+    'level': level,
+    'points': points,
+    'milestone': milestoneReached,
+    'features': unlockedFeatures,
+  };
 
   factory CopilotRelationshipLevel.fromJson(Map<String, dynamic> json) {
     return CopilotRelationshipLevel(

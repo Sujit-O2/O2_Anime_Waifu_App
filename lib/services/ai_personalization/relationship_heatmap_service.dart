@@ -3,7 +3,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// 📊 Relationship Heatmap Service
 ///
 /// Visual calendar showing conversation intensity.
@@ -36,7 +35,8 @@ class RelationshipHeatmapService {
     final hourKey = now.hour;
 
     // Update day activity
-    final dayActivity = _activityMap[dateKey] ??
+    final dayActivity =
+        _activityMap[dateKey] ??
         DayActivity(
           date: DateTime(now.year, now.month, now.day),
           hourlyActivity: {},
@@ -45,7 +45,8 @@ class RelationshipHeatmapService {
           averageIntensity: 0.0,
         );
 
-    final hourActivity = dayActivity.hourlyActivity[hourKey] ??
+    final hourActivity =
+        dayActivity.hourlyActivity[hourKey] ??
         HourActivity(
           hour: hourKey,
           messageCount: 0,
@@ -100,16 +101,19 @@ class RelationshipHeatmapService {
   }) {
     final heatmap = <DateTime, double>{};
 
-    for (var date = startDate;
-        date.isBefore(endDate) || date.isAtSameMomentAs(endDate);
-        date = date.add(const Duration(days: 1))) {
+    for (
+      var date = startDate;
+      date.isBefore(endDate) || date.isAtSameMomentAs(endDate);
+      date = date.add(const Duration(days: 1))
+    ) {
       final dateKey = _getDateKey(date);
       final activity = _activityMap[dateKey];
 
       if (activity != null) {
         final messageScore = (activity.totalMessages / 50.0).clamp(0.0, 1.0);
         final durationScore = (activity.totalDuration / 3600.0).clamp(0.0, 1.0);
-        final intensity = (messageScore * 0.55) +
+        final intensity =
+            (messageScore * 0.55) +
             (durationScore * 0.2) +
             (activity.averageIntensity.clamp(0.0, 1.0) * 0.25);
         heatmap[date] = intensity;
@@ -177,29 +181,35 @@ class RelationshipHeatmapService {
     final predictions = predictSupportNeeds();
 
     for (final prediction in predictions) {
-      actions.add(RelationshipAction(
-        title: prediction.suggestedAction,
-        detail: prediction.message,
-        priority: prediction.confidence,
-      ));
+      actions.add(
+        RelationshipAction(
+          title: prediction.suggestedAction,
+          detail: prediction.message,
+          priority: prediction.confidence,
+        ),
+      );
     }
 
     final stats = getStatistics();
     if ((stats['total_sessions'] as int? ?? 0) == 0) {
-      actions.add(const RelationshipAction(
-        title: 'Start tracking naturally',
-        detail:
-            'Chat for a bit, then this page will turn patterns into care cues.',
-        priority: 0.4,
-      ));
+      actions.add(
+        const RelationshipAction(
+          title: 'Start tracking naturally',
+          detail:
+              'Chat for a bit, then this page will turn patterns into care cues.',
+          priority: 0.4,
+        ),
+      );
     } else {
       final peakHour =
           stats['most_active_hour'] as String? ?? 'your usual time';
-      actions.add(RelationshipAction(
-        title: 'Protect the best chat window',
-        detail: 'Your strongest connection window is around $peakHour.',
-        priority: 0.55,
-      ));
+      actions.add(
+        RelationshipAction(
+          title: 'Protect the best chat window',
+          detail: 'Your strongest connection window is around $peakHour.',
+          priority: 0.55,
+        ),
+      );
     }
 
     actions.sort((a, b) => b.priority.compareTo(a.priority));
@@ -218,8 +228,9 @@ class RelationshipHeatmapService {
         'current_streak_days': getCurrentStreakDays(),
         'most_active_day': stats['most_active_day'],
         'most_active_hour': stats['most_active_hour'],
-        'recommended_actions':
-            getRecommendedActions().map((action) => action.toJson()).toList(),
+        'recommended_actions': getRecommendedActions()
+            .map((action) => action.toJson())
+            .toList(),
       },
     };
   }
@@ -235,12 +246,14 @@ class RelationshipHeatmapService {
     hourlyDist.forEach((hour, percentage) {
       if (percentage > 0.05) {
         // At least 5% of conversations
-        peaks.add(PeakTime(
-          type: PeakType.hourly,
-          value: hour,
-          percentage: percentage,
-          label: _formatHour(hour),
-        ));
+        peaks.add(
+          PeakTime(
+            type: PeakType.hourly,
+            value: hour,
+            percentage: percentage,
+            label: _formatHour(hour),
+          ),
+        );
       }
     });
 
@@ -248,12 +261,14 @@ class RelationshipHeatmapService {
     weeklyDist.forEach((day, percentage) {
       if (percentage > 0.15) {
         // At least 15% of conversations
-        peaks.add(PeakTime(
-          type: PeakType.daily,
-          value: day,
-          percentage: percentage,
-          label: _getDayName(day),
-        ));
+        peaks.add(
+          PeakTime(
+            type: PeakType.daily,
+            value: day,
+            percentage: percentage,
+            label: _getDayName(day),
+          ),
+        );
       }
     });
 
@@ -283,25 +298,30 @@ class RelationshipHeatmapService {
     }).length;
 
     if (previousWeek > 0 && lastWeek < previousWeek * 0.5) {
-      predictions.add(const SupportPrediction(
-        type: SupportType.decliningActivity,
-        confidence: 0.7,
-        message: 'You\'ve been quieter lately... Everything okay, darling?',
-        suggestedAction: 'Send check-in message',
-      ));
+      predictions.add(
+        const SupportPrediction(
+          type: SupportType.decliningActivity,
+          confidence: 0.7,
+          message: 'You\'ve been quieter lately... Everything okay, darling?',
+          suggestedAction: 'Send check-in message',
+        ),
+      );
     }
 
     // Check for high emotional intensity periods
-    final highIntensitySessions =
-        recentSessions.where((s) => s.emotionalIntensity > 0.7).toList();
+    final highIntensitySessions = recentSessions
+        .where((s) => s.emotionalIntensity > 0.7)
+        .toList();
 
     if (highIntensitySessions.length > recentSessions.length * 0.3) {
-      predictions.add(const SupportPrediction(
-        type: SupportType.highStress,
-        confidence: 0.8,
-        message: 'I sense you\'ve been stressed... Want to talk about it?',
-        suggestedAction: 'Offer emotional support',
-      ));
+      predictions.add(
+        const SupportPrediction(
+          type: SupportType.highStress,
+          confidence: 0.8,
+          message: 'I sense you\'ve been stressed... Want to talk about it?',
+          suggestedAction: 'Offer emotional support',
+        ),
+      );
     }
 
     // Check for unusual timing
@@ -310,12 +330,14 @@ class RelationshipHeatmapService {
     final usualActivity = hourlyDist[currentHour] ?? 0.0;
 
     if (usualActivity < 0.02 && now.hour >= 23) {
-      predictions.add(const SupportPrediction(
-        type: SupportType.unusualTiming,
-        confidence: 0.6,
-        message: 'You\'re up late... Can\'t sleep, darling?',
-        suggestedAction: 'Suggest relaxation',
-      ));
+      predictions.add(
+        const SupportPrediction(
+          type: SupportType.unusualTiming,
+          confidence: 0.6,
+          message: 'You\'re up late... Can\'t sleep, darling?',
+          suggestedAction: 'Suggest relaxation',
+        ),
+      );
     }
 
     return predictions;
@@ -333,13 +355,17 @@ class RelationshipHeatmapService {
       };
     }
 
-    final totalMessages =
-        _sessions.fold<int>(0, (sum, s) => sum + s.messageCount);
-    final totalDuration =
-        _sessions.fold<int>(0, (sum, s) => sum + s.durationSeconds);
+    final totalMessages = _sessions.fold<int>(
+      0,
+      (sum, s) => sum + s.messageCount,
+    );
+    final totalDuration = _sessions.fold<int>(
+      0,
+      (sum, s) => sum + s.durationSeconds,
+    );
     final avgIntensity =
         _sessions.fold<double>(0, (sum, s) => sum + s.emotionalIntensity) /
-            _sessions.length;
+        _sessions.length;
 
     return {
       'total_sessions': _sessions.length,
@@ -365,8 +391,9 @@ class RelationshipHeatmapService {
     buffer.writeln('📊 Our Conversation Patterns:\n');
     buffer.writeln('Total conversations: ${stats['total_sessions']}');
     buffer.writeln('Total messages: ${stats['total_messages']}');
-    buffer
-        .writeln('Time together: ${stats['total_duration_minutes']} minutes\n');
+    buffer.writeln(
+      'Time together: ${stats['total_duration_minutes']} minutes\n',
+    );
 
     if (peaks.isNotEmpty) {
       buffer.writeln('🔥 Peak Times:');
@@ -436,7 +463,7 @@ class RelationshipHeatmapService {
       'Thursday',
       'Friday',
       'Saturday',
-      'Sunday'
+      'Sunday',
     ];
     // #164: guard against 0-indexed, out-of-range, or corrupted weekday values.
     if (day < 1 || day > days.length) return 'Unknown';
@@ -470,8 +497,11 @@ class RelationshipHeatmapService {
         });
 
         _sessions.clear();
-        _sessions.addAll((data['sessions'] as List<dynamic>).map(
-            (s) => ConversationSession.fromJson(s as Map<String, dynamic>)));
+        _sessions.addAll(
+          (data['sessions'] as List<dynamic>).map(
+            (s) => ConversationSession.fromJson(s as Map<String, dynamic>),
+          ),
+        );
       }
     } catch (e, st) {
       AppLogger.debug('Heatmap', 'Load error: $e');
@@ -495,23 +525,27 @@ class DayActivity {
   });
 
   Map<String, dynamic> toJson() => {
-        'date': date.toIso8601String(),
-        'hourlyActivity':
-            hourlyActivity.map((k, v) => MapEntry(k.toString(), v.toJson())),
-        'totalMessages': totalMessages,
-        'totalDuration': totalDuration,
-        'averageIntensity': averageIntensity,
-      };
+    'date': date.toIso8601String(),
+    'hourlyActivity': hourlyActivity.map(
+      (k, v) => MapEntry(k.toString(), v.toJson()),
+    ),
+    'totalMessages': totalMessages,
+    'totalDuration': totalDuration,
+    'averageIntensity': averageIntensity,
+  };
 
   factory DayActivity.fromJson(Map<String, dynamic> json) => DayActivity(
-        date: DateTime.parse(json['date'] as String),
-        hourlyActivity: (json['hourlyActivity'] as Map<String, dynamic>).map(
-            (k, v) => MapEntry(int.parse(k),
-                HourActivity.fromJson(v as Map<String, dynamic>))),
-        totalMessages: json['totalMessages'] as int,
-        totalDuration: json['totalDuration'] as int,
-        averageIntensity: (json['averageIntensity'] as num).toDouble(),
-      );
+    date: DateTime.parse(json['date'] as String),
+    hourlyActivity: (json['hourlyActivity'] as Map<String, dynamic>).map(
+      (k, v) => MapEntry(
+        int.parse(k),
+        HourActivity.fromJson(v as Map<String, dynamic>),
+      ),
+    ),
+    totalMessages: json['totalMessages'] as int,
+    totalDuration: json['totalDuration'] as int,
+    averageIntensity: (json['averageIntensity'] as num).toDouble(),
+  );
 }
 
 class HourActivity {
@@ -528,18 +562,18 @@ class HourActivity {
   });
 
   Map<String, dynamic> toJson() => {
-        'hour': hour,
-        'messageCount': messageCount,
-        'durationSeconds': durationSeconds,
-        'intensity': intensity,
-      };
+    'hour': hour,
+    'messageCount': messageCount,
+    'durationSeconds': durationSeconds,
+    'intensity': intensity,
+  };
 
   factory HourActivity.fromJson(Map<String, dynamic> json) => HourActivity(
-        hour: json['hour'] as int,
-        messageCount: json['messageCount'] as int,
-        durationSeconds: json['durationSeconds'] as int,
-        intensity: (json['intensity'] as num).toDouble(),
-      );
+    hour: json['hour'] as int,
+    messageCount: json['messageCount'] as int,
+    durationSeconds: json['durationSeconds'] as int,
+    intensity: (json['intensity'] as num).toDouble(),
+  );
 }
 
 class ConversationSession {
@@ -560,13 +594,13 @@ class ConversationSession {
   });
 
   Map<String, dynamic> toJson() => {
-        'timestamp': timestamp.toIso8601String(),
-        'messageCount': messageCount,
-        'durationSeconds': durationSeconds,
-        'emotionalIntensity': emotionalIntensity,
-        'dayOfWeek': dayOfWeek,
-        'hour': hour,
-      };
+    'timestamp': timestamp.toIso8601String(),
+    'messageCount': messageCount,
+    'durationSeconds': durationSeconds,
+    'emotionalIntensity': emotionalIntensity,
+    'dayOfWeek': dayOfWeek,
+    'hour': hour,
+  };
 
   factory ConversationSession.fromJson(Map<String, dynamic> json) =>
       ConversationSession(
@@ -609,12 +643,7 @@ class SupportPrediction {
   });
 }
 
-enum SupportType {
-  decliningActivity,
-  highStress,
-  unusualTiming,
-  patternBreak,
-}
+enum SupportType { decliningActivity, highStress, unusualTiming, patternBreak }
 
 class RelationshipAction {
   final String title;
@@ -628,8 +657,8 @@ class RelationshipAction {
   });
 
   Map<String, dynamic> toJson() => {
-        'title': title,
-        'detail': detail,
-        'priority': priority,
-      };
+    'title': title,
+    'detail': detail,
+    'priority': priority,
+  };
 }

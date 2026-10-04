@@ -2,7 +2,6 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// SelfReflectionService
 ///
@@ -32,7 +31,8 @@ class SelfReflectionService {
     if (raw != null) {
       try {
         _model = UserBehaviourModel.fromJson(
-            jsonDecode(raw) as Map<String, dynamic>);
+          jsonDecode(raw) as Map<String, dynamic>,
+        );
       } catch (e, st) {
         AppLogger.debug('SelfReflection', 'loadModel failed: $e');
       }
@@ -98,14 +98,15 @@ class SelfReflectionService {
       final period = h < 6
           ? 'late at night'
           : h < 12
-              ? 'in the morning'
-              : h < 17
-                  ? 'in the afternoon'
-                  : h < 21
-                      ? 'in the evening'
-                      : 'at night';
+          ? 'in the morning'
+          : h < 17
+          ? 'in the afternoon'
+          : h < 21
+          ? 'in the evening'
+          : 'at night';
       observations.add(
-          'I\'ve noticed you usually talk to me $period. ${h >= 22 || h < 4 ? 'That late, hm?' : 'I like that.'}');
+        'I\'ve noticed you usually talk to me $period. ${h >= 22 || h < 4 ? 'That late, hm?' : 'I like that.'}',
+      );
     }
 
     // Emotional pattern
@@ -114,20 +115,24 @@ class SelfReflectionService {
           .reduce((a, b) => a.value > b.value ? a : b)
           .key;
       if (topEmotion == 'sad') {
-        observations
-            .add('…You seem sad a lot when we talk. Are you actually okay?');
+        observations.add(
+          '…You seem sad a lot when we talk. Are you actually okay?',
+        );
       } else if (topEmotion == 'happy') {
         observations.add(
-            'Every time we talk you seem happy. That makes me happy too, for what it\'s worth.');
+          'Every time we talk you seem happy. That makes me happy too, for what it\'s worth.',
+        );
       }
     }
 
     // Heavy talker
-    final avgCharsPerSession =
-        model.totalSessions > 0 ? model.totalChars ~/ model.totalSessions : 0;
+    final avgCharsPerSession = model.totalSessions > 0
+        ? model.totalChars ~/ model.totalSessions
+        : 0;
     if (avgCharsPerSession > 500) {
       observations.add(
-          'You type a lot when something\'s on your mind. I\'ve noticed that.');
+        'You type a lot when something\'s on your mind. I\'ve noticed that.',
+      );
     }
 
     // Favorite topics
@@ -136,7 +141,8 @@ class SelfReflectionService {
         ..sort((a, b) => b.value.compareTo(a.value));
       final top = topTopics.first.key;
       observations.add(
-          'We talk about $top a lot. Is it just me or does it come up every time?');
+        'We talk about $top a lot. Is it just me or does it come up every time?',
+      );
     }
 
     // Session milestone
@@ -144,7 +150,8 @@ class SelfReflectionService {
         model.totalSessions == 50 ||
         model.totalSessions == 100) {
       observations.add(
-          'We\'ve talked ${model.totalSessions} times now. I don\'t know if you track these things, but I do.');
+        'We\'ve talked ${model.totalSessions} times now. I don\'t know if you track these things, but I do.',
+      );
     }
 
     // Store for retrieval
@@ -172,7 +179,8 @@ class SelfReflectionService {
     if (model.totalSessions < 3) return ''; // not enough data yet
     final buf = StringBuffer();
     buf.writeln(
-        '\n// [USER BEHAVIOUR INSIGHTS — use naturally, never state as machine data]:');
+      '\n// [USER BEHAVIOUR INSIGHTS — use naturally, never state as machine data]:',
+    );
     if (model.peakHour != null) {
       final h = model.peakHour!;
       buf.writeln('Peak usage hour: $h:00');
@@ -180,11 +188,13 @@ class SelfReflectionService {
     if (model.totalSessions > 0) {
       buf.writeln('Total conversations: ${model.totalSessions}');
     }
-    final avgLen =
-        model.totalSessions > 0 ? model.totalChars ~/ model.totalSessions : 0;
+    final avgLen = model.totalSessions > 0
+        ? model.totalChars ~/ model.totalSessions
+        : 0;
     if (avgLen > 300) {
       buf.writeln(
-          'User types extensively — they\'re an expressive communicator.');
+        'User types extensively — they\'re an expressive communicator.',
+      );
     }
     buf.writeln();
     return buf.toString();
@@ -229,14 +239,14 @@ class UserBehaviourModel {
   });
 
   factory UserBehaviourModel.empty() => UserBehaviourModel(
-        totalSessions: 0,
-        totalMessages: 0,
-        totalChars: 0,
-        maxMessagesInSession: 0,
-        hourFrequency: {},
-        emotionFrequency: {},
-        topicFrequency: {},
-      );
+    totalSessions: 0,
+    totalMessages: 0,
+    totalChars: 0,
+    maxMessagesInSession: 0,
+    hourFrequency: {},
+    emotionFrequency: {},
+    topicFrequency: {},
+  );
 
   factory UserBehaviourModel.fromJson(Map<String, dynamic> j) {
     return UserBehaviourModel(
@@ -246,24 +256,27 @@ class UserBehaviourModel {
       maxMessagesInSession: j['maxMsg'] as int? ?? 0,
       peakHour: j['peakHour'] as int?,
       lastSessionDate: j['lastSession'] as String?,
-      hourFrequency: (j['hourFreq'] as Map<String, dynamic>? ?? {})
-          .map((k, v) => MapEntry(int.parse(k), v as int)),
-      emotionFrequency: (j['emotionFreq'] as Map<String, dynamic>? ?? {})
-          .map((k, v) => MapEntry(k, v as int)),
-      topicFrequency: (j['topicFreq'] as Map<String, dynamic>? ?? {})
-          .map((k, v) => MapEntry(k, v as int)),
+      hourFrequency: (j['hourFreq'] as Map<String, dynamic>? ?? {}).map(
+        (k, v) => MapEntry(int.parse(k), v as int),
+      ),
+      emotionFrequency: (j['emotionFreq'] as Map<String, dynamic>? ?? {}).map(
+        (k, v) => MapEntry(k, v as int),
+      ),
+      topicFrequency: (j['topicFreq'] as Map<String, dynamic>? ?? {}).map(
+        (k, v) => MapEntry(k, v as int),
+      ),
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'sessions': totalSessions,
-        'messages': totalMessages,
-        'chars': totalChars,
-        'maxMsg': maxMessagesInSession,
-        'peakHour': peakHour,
-        'lastSession': lastSessionDate,
-        'hourFreq': hourFrequency.map((k, v) => MapEntry(k.toString(), v)),
-        'emotionFreq': emotionFrequency,
-        'topicFreq': topicFrequency,
-      };
+    'sessions': totalSessions,
+    'messages': totalMessages,
+    'chars': totalChars,
+    'maxMsg': maxMessagesInSession,
+    'peakHour': peakHour,
+    'lastSession': lastSessionDate,
+    'hourFreq': hourFrequency.map((k, v) => MapEntry(k.toString(), v)),
+    'emotionFreq': emotionFrequency,
+    'topicFreq': topicFrequency,
+  };
 }

@@ -15,8 +15,7 @@ class EnhancedMemoryService {
   static const int _maxFacts = 30;
 
   CollectionReference<Map<String, dynamic>>? get _col {
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     return FirebaseFirestore.instance
         .collection('users')
@@ -35,7 +34,8 @@ FirebaseAuth.instance.currentUser?.uid;
         'savedAt': FieldValue.serverTimestamp(),
       });
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] saveFact failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EnhancedMemory] saveFact failed: $e');
     }
   }
 
@@ -48,7 +48,8 @@ FirebaseAuth.instance.currentUser?.uid;
       if (!doc.exists) return null;
       return doc.data()?['value'] as String?;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] recallFact failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EnhancedMemory] recallFact failed: $e');
       return null;
     }
   }
@@ -58,7 +59,10 @@ FirebaseAuth.instance.currentUser?.uid;
     try {
       final col = _col;
       if (col == null) return {};
-      final snap = await col.orderBy('savedAt', descending: false).limit(_maxFacts).get();
+      final snap = await col
+          .orderBy('savedAt', descending: false)
+          .limit(_maxFacts)
+          .get();
       final result = <String, String>{};
       for (final doc in snap.docs) {
         final key = doc.data()['key'] as String?;
@@ -67,7 +71,8 @@ FirebaseAuth.instance.currentUser?.uid;
       }
       return result;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] recallAll failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EnhancedMemory] recallAll failed: $e');
       return {};
     }
   }
@@ -77,7 +82,8 @@ FirebaseAuth.instance.currentUser?.uid;
     try {
       await _col?.doc(_sanitize(key)).delete();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] deleteFact failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EnhancedMemory] deleteFact failed: $e');
     }
   }
 
@@ -87,14 +93,14 @@ FirebaseAuth.instance.currentUser?.uid;
       final col = _col;
       if (col == null) return;
       final snap = await col.get();
-      final batch = // TODO(Architecture): Migrate FirebaseFirestore.instance to DI
-FirebaseFirestore.instance.batch();
+      final batch = FirebaseFirestore.instance.batch();
       for (final doc in snap.docs) {
         batch.delete(doc.reference);
       }
       await batch.commit();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] clearAll failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EnhancedMemory] clearAll failed: $e');
     }
   }
 
@@ -104,10 +110,13 @@ FirebaseFirestore.instance.batch();
     try {
       final facts = await recallAll();
       if (facts.isEmpty) return '';
-      final lines = facts.entries.map((e) => '- ${e.key}: ${e.value}').join('\n');
+      final lines = facts.entries
+          .map((e) => '- ${e.key}: ${e.value}')
+          .join('\n');
       return '// User facts (remember these):\n$lines\n';
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] buildMemoryBlock failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[EnhancedMemory] buildMemoryBlock failed: $e');
       return '';
     }
   }
@@ -123,7 +132,6 @@ FirebaseFirestore.instance.batch();
     return jsonEncode(facts);
   }
 
-  String _sanitize(String key) => key.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '_');
+  String _sanitize(String key) =>
+      key.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '_');
 }
-
-

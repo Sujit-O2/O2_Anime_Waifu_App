@@ -46,7 +46,12 @@ class MemoryService {
       final pro = await monetization.getActiveSubscription('pro');
       return maxFactsFor(isPremium: premium != null || pro != null);
     } catch (e, st) {
-      AppLogger.debug(_kTag, 'premium lookup failed, using free cap: $e', e, st);
+      AppLogger.debug(
+        _kTag,
+        'premium lookup failed, using free cap: $e',
+        e,
+        st,
+      );
       return maxFactsFor();
     }
   }
@@ -121,7 +126,12 @@ class MemoryService {
       final results = await Connectivity().checkConnectivity();
       return results.isNotEmpty && !results.contains(ConnectivityResult.none);
     } catch (e, st) {
-      AppLogger.debug(_kTag, 'connectivity check failed, assuming online: $e', e, st);
+      AppLogger.debug(
+        _kTag,
+        'connectivity check failed, assuming online: $e',
+        e,
+        st,
+      );
       return true;
     }
   }
@@ -181,8 +191,9 @@ class MemoryService {
   static final RegExp _controlChars = RegExp(r'[\x00-\x1F\x7F]');
 
   /// Zero-width and bidi-override codepoints used to smuggle hidden text.
-  static final RegExp _invisibleChars =
-      RegExp('[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]');
+  static final RegExp _invisibleChars = RegExp(
+    '[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]',
+  );
 
   static final RegExp _whitespaceRuns = RegExp(r'\s+');
 
@@ -242,10 +253,42 @@ class MemoryService {
 
   /// Words with no discriminating power, dropped before comparing facts.
   static const Set<String> _stopWords = <String>{
-    'a', 'am', 'an', 'and', 'are', 'as', 'at', 'be', 'but', 'by', 'for', 'i',
-    'im', 'in', 'is', 'it', 'its', 'me', 'my', 'of', 'on', 'or', 'our', 'so',
-    'that', 'the', 'their', 'them', 'they', 'this', 'to', 'was', 'we', 'were',
-    'you', 'your',
+    'a',
+    'am',
+    'an',
+    'and',
+    'are',
+    'as',
+    'at',
+    'be',
+    'but',
+    'by',
+    'for',
+    'i',
+    'im',
+    'in',
+    'is',
+    'it',
+    'its',
+    'me',
+    'my',
+    'of',
+    'on',
+    'or',
+    'our',
+    'so',
+    'that',
+    'the',
+    'their',
+    'them',
+    'they',
+    'this',
+    'to',
+    'was',
+    'we',
+    'were',
+    'you',
+    'your',
   };
 
   /// Everyday ways of saying "prefers", collapsed to one token so
@@ -422,7 +465,12 @@ class MemoryService {
     try {
       await FirestoreService().saveMemoryFacts(facts);
     } catch (e, st) {
-      AppLogger.warn(_kTag, 'deleteFact("$normalizedKey") write failed: $e', e, st);
+      AppLogger.warn(
+        _kTag,
+        'deleteFact("$normalizedKey") write failed: $e',
+        e,
+        st,
+      );
     }
   }
 }
