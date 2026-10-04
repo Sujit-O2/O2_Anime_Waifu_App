@@ -75,7 +75,7 @@ void lifeSearchCallbackDispatcher() {
         try {
           await WakelockPlus.enable();
         } catch (e, st) { AppLogger.debug(_tag, 'wakelock enable failed: $e'); }
-        awaitLifeSearchService.instance.indexAll(incremental: true);
+        await LifeSearchService.instance.indexAll(incremental: true);
         AppLogger.info(_tag, 'WorkManager incremental index completed');
       } catch (e, st) {
         AppLogger.error(_tag, 'WorkManager index failed', e, st);
@@ -639,7 +639,8 @@ class LifeSearchService {
       _isFtsAtRuntime = sql.toLowerCase().contains('fts5');
       _ftsChecked = _isFtsAtRuntime;
       return _isFtsAtRuntime;
-    } catch (_, st) {
+    } catch (e, st) {
+      AppLogger.warn(_tag, 'Failed to probe FTS: $e', e, st);
       return true;
     }
   }
@@ -1625,7 +1626,8 @@ class LifeSearchService {
     try {
       final v = await _channel.invokeMethod<bool>('hasNotificationAccess');
       return v ?? false;
-    } catch (_, st) {
+    } catch (e, st) {
+      AppLogger.warn(_tag, 'Failed to check notification access: $e', e, st);
       return false;
     }
   }

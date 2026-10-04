@@ -17,7 +17,7 @@ class PinboardService {
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
       return decoded.map((e) => PinnedMoment.fromJson(e as Map<String, dynamic>)).toList();
     } catch (e, st) {
-      AppLogger.error('PinboardService', error: e, stackTrace: st);
+      AppLogger.error('PinboardService', e, st);
       return [];
     }
   }

@@ -44,10 +44,10 @@ import 'package:anime_waifu/utils/app_logger.dart';
 ///
 /// Usage:
 /// ```dart
-/// awaitPersonalDlpService.instance.init();
-/// awaitPersonalDlpService.instance.setOptIn(true); // user consent
+/// await PersonalDlpService.instance.init();
+/// await PersonalDlpService.instance.setOptIn(true); // user consent
 /// // ... service auto-polls + watches share intents
-/// final findings = awaitPersonalDlpService.instance.getFindings();
+/// final findings = await PersonalDlpService.instance.getFindings();
 /// ```
 /// ─────────────────────────────────────────────────────────────────────────────
 

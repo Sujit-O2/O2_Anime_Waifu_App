@@ -453,19 +453,19 @@ class InternetDiagnosis {
 ///
 /// Usage:
 /// ```dart
-/// final report = awaitInternetDoctorService.instance.diagnose();
+/// final report = await InternetDoctorService.instance.diagnose();
 /// AppLogger.debug('Auto', report.summary);
 /// for (final hop in report.hops) {
 ///   AppLogger.debug('Auto', '${hop.label}: ${hop.status} ${hop.latencyMs}ms loss=${hop.pingStats?.packetLossPercent}%');
 /// }
 ///
 /// // With live progress:
-/// awaitInternetDoctorService.instance.diagnose(
+/// await InternetDoctorService.instance.diagnose(
 ///   onHopComplete: (hop) => setState(() => _hops.add(hop)),
 /// );
 ///
 /// // Don’t forget to dispose in tests / when tearing down:
-/// awaitInternetDoctorService.instance.dispose();
+/// await InternetDoctorService.instance.dispose();
 /// ```
 class InternetDoctorService {
   InternetDoctorService._({

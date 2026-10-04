@@ -1,3 +1,4 @@
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 
@@ -53,6 +54,6 @@ class ObscuredToken {
   // No-op hook kept so `use` has a visible "transient dropped" marker in
   // debug builds without logging any secret material (AO10).
   static void debugPrintBegin(int len) {
-    if (kDebugMode && len == -1) debugPrint('unreachable');
+    if (kDebugMode && len == -1) AppLogger.debug('Console', ''unreachable'');
   }
 }
