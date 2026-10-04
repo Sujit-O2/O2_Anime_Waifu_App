@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -118,7 +117,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
         _waifuReaction =
             '🤔 The code runner is busy... but I can still help explain your code!';
       }
-    } catch (e, st) {
+    } catch (e) {
       _outputCtrl.text =
           '❌ Could not run code: $e\n\nTip: Connect to the internet or try another language.';
       _waifuReaction = '💕 Don\'t worry, Darling. The compiler glitched out.';
@@ -155,7 +154,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
         },
       ]);
       _waifuReaction = response;
-    } catch (e, st) {
+    } catch (e) {
       _waifuReaction =
           'Oops, I couldn\'t analyze that right now~ Try again? 💕';
     }
@@ -193,7 +192,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
         },
       ]);
       _waifuReaction = response;
-    } catch (e, st) {
+    } catch (e) {
       _waifuReaction = 'My debugging circuits overloaded~ Try again! 💕';
     }
 

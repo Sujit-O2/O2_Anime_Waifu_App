@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class ScheduledMessagesPage extends StatefulWidget {
   const ScheduledMessagesPage({super.key});
@@ -88,7 +89,7 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
               .toList(),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', 'ScheduledMessages load error: $e');
     }
@@ -150,9 +151,12 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
         _messages.insert(0, msg);
         _isCreating = false;
       });
-      AffectionService.instance.addPoints(2);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(2),
+        context: 'scheduled_messages_page.addPoints',
+      );
       await _save();
-    } catch (_, st) {
+    } catch (_) {
       final msg = _ScheduledMsg(
         id: 'msg_${DateTime.now().millisecondsSinceEpoch}',
         prompt: prompt,

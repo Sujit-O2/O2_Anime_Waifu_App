@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'dart:ui';
@@ -108,7 +107,7 @@ class _LoginScreenState extends State<LoginScreen>
         );
       }
       if (mounted) widget.onDone?.call();
-    } on FirebaseAuthException catch (e, st) {
+    } on FirebaseAuthException catch (e) {
       if (!mounted) return;
       String msg = e.message ?? 'Authentication failed.';
       if (e.code == 'weak-password')
@@ -121,7 +120,7 @@ class _LoginScreenState extends State<LoginScreen>
       if (e.code == 'invalid-email') msg = 'Invalid email address.';
       if (e.code == 'network-request-failed') msg = 'No internet connection.';
       setState(() => _error = msg);
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _error = 'Something went wrong. Try again.');
     } finally {
       _setLoading(false);
@@ -149,9 +148,9 @@ class _LoginScreenState extends State<LoginScreen>
           ),
         );
       }
-    } on FirebaseAuthException catch (e, st) {
+    } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => _error = e.message ?? 'Reset failed.');
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _error = 'Unexpected error.');
     } finally {
       _setLoading(false);

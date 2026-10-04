@@ -9,6 +9,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class RoleplayScenarioPage extends StatefulWidget {
   const RoleplayScenarioPage({super.key});
@@ -183,7 +184,10 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage>
         _history.add({'role': 'assistant', 'content': opener});
         _aiTyping = false;
       });
-      AffectionService.instance.addPoints(2);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(2),
+        context: 'roleplay_scenario_page.addPoints',
+      );
     } catch (e, st) {
       if (kDebugMode) AppLogger.error('Auto', '', e, st);
       if (!mounted) return;
@@ -218,7 +222,10 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage>
           _history.add({'role': 'assistant', 'content': reply});
           _aiTyping = false;
         });
-        AffectionService.instance.addPoints(1);
+        safeUnawaited(
+          () => AffectionService.instance.addPoints(1),
+          context: 'roleplay_scenario_page.addPoints',
+        );
       }
     } catch (e, st) {
       if (kDebugMode) AppLogger.error('Auto', '', e, st);

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 /// Voice Emotion Detector — Detects stress, happiness, tiredness from voice.
 /// Transcribes voice natively, then uses Cloud API for sentiment (0MB!).
@@ -95,7 +96,10 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
     if (!_modelsLoaded) return;
 
     if (_isListening) {
-      _speech.stop();
+      safeUnawaited(
+        () => _speech.stop(),
+        context: 'voice_emotion_detector_page.speechStop',
+      );
       setState(() {
         _isListening = false;
         _status = 'Stopped listening';
@@ -144,7 +148,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
                   decoded['sentiment']?.toString().toUpperCase() ?? 'NEUTRAL';
               if (sent != 'POSITIVE' && sent != 'NEGATIVE') sent = 'NEUTRAL';
               conf = (decoded['confidence'] ?? 0.5).toDouble();
-            } catch (e, st) {
+            } catch (e) {
               if (kDebugMode)
                 AppLogger.debug('Auto', 'Sentiment parse error: $e');
             }
@@ -161,7 +165,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
                 'time': DateTime.now().toIso8601String(),
               });
             });
-          } catch (e, st) {
+          } catch (e) {
             if (!mounted) return;
             setState(() {
               _status = 'API error: ${e.toString()}';

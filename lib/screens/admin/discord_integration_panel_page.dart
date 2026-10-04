@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/integrations/discord_integration_manager.dart';
+import 'dart:async';
 
 /// Discord Integration Panel - Webhooks, Event Streaming, Settings
 class DiscordIntegrationPanelPage extends StatefulWidget {
@@ -51,7 +52,7 @@ class _DiscordIntegrationPanelPageState
           _hadLoadError = false;
         });
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', 'Error loading Discord settings: $e');
       if (mounted) {
@@ -90,7 +91,7 @@ class _DiscordIntegrationPanelPageState
         ),
       );
       if (success) {
-        _loadSettings();
+        unawaited(_loadSettings());
       }
     }
   }

@@ -13,6 +13,7 @@ import 'package:anime_waifu/widgets/particle_effects_engine.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// COUPLES MODE — Shared Relationship Dashboard
@@ -184,7 +185,7 @@ class _CouplesModePageState extends State<CouplesModePage>
     if (_isLocalMode) {
       // In local mode, increment streak directly
       setState(() => _loveStreak++);
-      _saveLocalData();
+      await _saveLocalData();
     } else if (_roomCode != null) {
       // sendThinkingOfYou already does FieldValue.increment(1) — don't double-increment
       await FirestoreService().sendThinkingOfYou(
@@ -198,7 +199,7 @@ class _CouplesModePageState extends State<CouplesModePage>
   Future<void> _addSharedNote(String note) async {
     setState(() => _sharedNotes.insert(0, note));
     if (_isLocalMode) {
-      _saveLocalData();
+    await _saveLocalData();
     } else if (_roomCode != null) {
       await FirestoreService().addSharedNote(_roomCode!, note);
     }
@@ -244,11 +245,11 @@ class _CouplesModePageState extends State<CouplesModePage>
           );
         }
         return;
-      } catch (e, st) {
+      } catch (e) {
         // Fall back to local mode
       }
     }
-    _saveLocalData();
+      await _saveLocalData();
   }
 
   // ── UI ─────────────────────────────────────────────────────────────────
@@ -994,7 +995,10 @@ class _CouplesModePageState extends State<CouplesModePage>
                             _setupDone = true;
                           });
                           _listenToRoom(_roomCode!);
-                          _saveLocalData();
+                          safeUnawaited(
+                            () => _saveLocalData(),
+                            context: 'couples_mode_page.saveRoomCode',
+                          );
                           Navigator.pop(context);
                         } else if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(

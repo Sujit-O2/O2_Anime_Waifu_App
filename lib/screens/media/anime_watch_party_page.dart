@@ -117,7 +117,7 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
     );
   }
 
-  void _startMockSync() async {
+  Future<void> _startMockSync() async {
     while (mounted) {
       await Future<void>.delayed(const Duration(seconds: 45));
       if (mounted) {

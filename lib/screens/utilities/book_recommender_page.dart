@@ -10,6 +10,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class BookRecommenderPage extends StatefulWidget {
   const BookRecommenderPage({super.key});
@@ -92,9 +93,12 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
       if (mounted) {
         setState(() => _books = deduped.take(20).toList());
         _fadeCtrl.forward();
-        AffectionService.instance.addPoints(1);
+        safeUnawaited(
+          () => AffectionService.instance.addPoints(1),
+          context: 'book_recommender_page.addPoints',
+        );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[BookRecommender] _searchBooks failed: $e');
       if (mounted) setState(() => _books = []);

@@ -25,12 +25,14 @@ class MorningGreetingCard extends StatefulWidget {
     if (!context.mounted) {
       return;
     }
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.black.withValues(alpha: 0.85),
-      builder: (_) =>
-          MorningGreetingCard(onDismiss: () => Navigator.pop(context)),
+    unawaited(
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        barrierColor: Colors.black.withValues(alpha: 0.85),
+        builder: (_) =>
+            MorningGreetingCard(onDismiss: () => Navigator.pop(context)),
+      ),
     );
   }
 

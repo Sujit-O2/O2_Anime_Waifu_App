@@ -66,7 +66,7 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
               .toList(),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PinnedMessages] _load failed: $e');
     }

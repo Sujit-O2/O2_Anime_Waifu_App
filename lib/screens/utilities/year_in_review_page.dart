@@ -55,7 +55,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
       } else {
         _totalMessages = 0;
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[YearInReview] hist load failed: $e');
     }
@@ -63,15 +63,10 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
       try {
-        if (!mounted) return;
-        final achSnap = await FirebaseFirestore.instance
-            .collection('achievements')
-            .doc(user.uid)
-            .get();
-        if (achSnap.exists) {
-          final unlocked = (achSnap.data()?['unlocked'] as List?)?.length ?? 0;
-          _achievementsUnlocked = unlocked;
-        }
+        // FIREBASE-007: `achievements/{uid}.badges` is the canonical list; the
+        // old `unlocked` field is migrated away by FirestoreService.
+        _achievementsUnlocked =
+            (await FirestoreService().loadAchievements()).length;
         if (!mounted) return;
         final profile = await FirebaseFirestore.instance
             .collection('profiles')
@@ -84,7 +79,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
           if (_anniversaryDate != null)
             _daysTogether = DateTime.now().difference(_anniversaryDate!).inDays;
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[YearInReview] Load failed: $e');
       }

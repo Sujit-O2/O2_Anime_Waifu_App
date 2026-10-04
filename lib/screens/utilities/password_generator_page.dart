@@ -112,7 +112,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
       _lower = config['lower'] as bool? ?? _lower;
       _numbers = config['numbers'] as bool? ?? _numbers;
       _symbols = config['symbols'] as bool? ?? _symbols;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PasswordGen] _load settings failed: $e');
     }
@@ -122,7 +122,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
       _history = decoded
           .map((entry) => Map<String, dynamic>.from(entry as Map))
           .toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PasswordGen] _load history failed: $e');
     }

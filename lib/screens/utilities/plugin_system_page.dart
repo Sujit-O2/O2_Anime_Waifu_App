@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -144,7 +143,7 @@ class _PluginSystemPageState extends State<PluginSystemPage>
 
       if (!mounted) return;
       setState(() => _plugins = [...builtIns, ...userPlugins]);
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _plugins = List.from(_builtInPlugins));
     }
   }

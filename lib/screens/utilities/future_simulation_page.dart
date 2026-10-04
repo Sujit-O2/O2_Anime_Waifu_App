@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/widgets/ai_disclaimer_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -120,6 +121,10 @@ class _FutureSimulationPageState extends State<FutureSimulationPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
+            const AiDisclaimerBanner(
+              kind: AiDisclaimerKind.generalAdvice,
+              margin: EdgeInsets.only(bottom: 16),
+            ),
             _inputCard(),
             const SizedBox(height: 16),
             _categorySelector(),

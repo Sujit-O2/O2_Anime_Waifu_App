@@ -90,7 +90,7 @@ class _WordPuzzlePageState extends State<WordPuzzlePage>
       _level = (rec['level'] as int?) ?? 1;
       _bestScore = (rec['bestScore'] as int?) ?? 0;
     });
-    _saveStats();
+    await _saveStats();
   }
 
   Future<void> _saveStats() async {

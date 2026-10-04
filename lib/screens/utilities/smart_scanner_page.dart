@@ -3,7 +3,6 @@ import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:io';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -101,8 +100,8 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
         _extractedText = result;
         _history.insert(0, entry);
       });
-      _save();
-    } catch (e, st) {
+      await _save();
+    } catch (e) {
       if (mounted)
         setState(() {
           _scanning = false;

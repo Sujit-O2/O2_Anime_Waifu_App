@@ -1,5 +1,6 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
-import 'dart:async' show unawaited;
+import 'package:anime_waifu/core/prefs_keys.dart';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,10 +9,17 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/screens/ai_advanced/personalization_controls_page.dart';
+
+/// Id stored under [PrefsKeys.aiPersonalityMode] when the instruction has been
+/// edited away from a preset.
+const String _kCustomModeId = 'custom';
+
+/// Id of the shipped default mode. Selecting it clears the stored instruction
+/// entirely, which is what makes the prompt block disappear (P3).
+const String _kDefaultModeId = 'waifu';
 
 class AiPersonalityModesPage extends StatefulWidget {
-  // TODO: Ensure TextEditingController is disposed
-
   const AiPersonalityModesPage({super.key});
 
   @override
@@ -19,10 +27,8 @@ class AiPersonalityModesPage extends StatefulWidget {
 }
 
 class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
-  // TODO: Ensure TextEditingController is disposed
-
-  static const String _modeKey = 'ai_personality_mode';
-  static const String _promptKey = 'ai_personality_prompt';
+  late final TextEditingController _instructionCtrl;
+  Timer? _instructionDebounce;
 
   final List<Map<String, dynamic>> _modes = <Map<String, dynamic>>[
     <String, dynamic>{
@@ -92,11 +98,19 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
     },
   ];
 
-  String _activeMode = 'waifu';
+  String _activeMode = _kDefaultModeId;
 
-  Map<String, dynamic> get _activeModeData => _modes.firstWhere(
-    (Map<String, dynamic> mode) => mode['id'] == _activeMode,
+  Map<String, dynamic> get _activeModeData => _modeById(_activeMode);
+
+  Map<String, dynamic> _modeById(String id) => _modes.firstWhere(
+    (Map<String, dynamic> mode) => mode['id'] == id,
+    orElse: () => _modes.first,
   );
+
+  /// Text of the preset currently selected, or `''` when the instruction has
+  /// been customised. Used by the reset action.
+  String _presetPrompt(String id) =>
+      _modeById(id)['prompt']?.toString().trim() ?? '';
 
   String get _commentaryMood {
     switch (_activeMode) {
@@ -114,27 +128,83 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
   @override
   void initState() {
     super.initState();
+    _instructionCtrl = TextEditingController();
     unawaited(AppDB.instance.recordUsage('ai_personality_modes'));
     _load();
   }
 
+  @override
+  void dispose() {
+    _instructionDebounce?.cancel();
+    _instructionCtrl.dispose();
+    super.dispose();
+  }
+
   Future<void> _load() async {
     final prefs = PrefsCache.instance;
+    final modeId = prefs.getString(PrefsKeys.aiPersonalityMode);
+    final prompt = prefs.getString(PrefsKeys.aiPersonalityPrompt) ?? '';
     if (!mounted) return;
-    setState(() => _activeMode = prefs.getString(_modeKey) ?? 'waifu');
+    setState(() {
+      _activeMode = modeId == _kCustomModeId
+          ? _kCustomModeId
+          : (modeId ?? _kDefaultModeId);
+      _instructionCtrl.text = prompt;
+    });
   }
 
   Future<void> _setMode(String id) async {
     final prefs = PrefsCache.instance;
-    final Map<String, dynamic> mode = _modes.firstWhere(
-      (Map<String, dynamic> item) => item['id'] == id,
-    );
+    final Map<String, dynamic> mode = _modeById(id);
     HapticGate.run(HapticFeedback.mediumImpact);
-    await prefs.setString(_modeKey, id);
-    await prefs.setString(_promptKey, mode['prompt']?.toString() ?? '');
+    await prefs.setString(PrefsKeys.aiPersonalityMode, id);
+    await prefs.setString(
+      PrefsKeys.aiPersonalityPrompt,
+      mode['prompt']?.toString() ?? '',
+    );
     if (!mounted) return;
-    setState(() => _activeMode = id);
+    setState(() {
+      _activeMode = id;
+      _instructionCtrl.text = mode['prompt']?.toString() ?? '';
+    });
     showSuccessSnackbar(context, '${mode['name']} is now active.');
+  }
+
+  /// Clears both keys. The prompt builder treats an empty stored instruction as
+  /// "no personalization mode", so the block leaves the system prompt entirely.
+  Future<void> _resetToDefault() async {
+    final prefs = PrefsCache.instance;
+    HapticGate.run(HapticFeedback.mediumImpact);
+    await prefs.remove(PrefsKeys.aiPersonalityMode);
+    await prefs.remove(PrefsKeys.aiPersonalityPrompt);
+    if (!mounted) return;
+    setState(() {
+      _activeMode = _kDefaultModeId;
+      _instructionCtrl.text = '';
+    });
+    showSuccessSnackbar(
+      context,
+      'Reset. No personality override is added to the AI\'s prompt now.',
+    );
+  }
+
+  /// Editing the instruction switches to [customModeId] so the change is what
+  /// the prompt actually receives, and so "reset" stays meaningful.
+  void _onInstructionChanged(String value) {
+    setState(() => _activeMode = _kCustomModeId);
+    _instructionDebounce?.cancel();
+    _instructionDebounce = Timer(const Duration(milliseconds: 400), () {
+      unawaited(
+        PrefsCache.instance
+            .setString(PrefsKeys.aiPersonalityMode, _kCustomModeId)
+            .then(
+              (_) => PrefsCache.instance.setString(
+                PrefsKeys.aiPersonalityPrompt,
+                value.trim(),
+              ),
+            ),
+      );
+    });
   }
 
   @override
@@ -182,6 +252,18 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
                         ),
                       ),
                     ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'What personalises my AI?',
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PersonalizationControlsPage(),
+                    ),
+                  ),
+                  icon: Icon(
+                    Icons.tune_rounded,
+                    color: Colors.white.withValues(alpha: 0.7),
                   ),
                 ),
               ],
@@ -298,16 +380,117 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
               ],
             ),
             const SizedBox(height: 12),
+            AnimatedEntry(index: 2, child: _buildInstructionEditor(tokens)),
+            const SizedBox(height: 12),
             ..._modes.asMap().entries.map((
               MapEntry<int, Map<String, dynamic>> entry,
             ) {
               return AnimatedEntry(
-                index: entry.key + 2,
+                index: entry.key + 3,
                 child: _buildModeCard(entry.value, tokens),
               );
             }),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Shows the exact instruction that is injected into the AI's system prompt,
+  /// and lets the user edit or clear it (P3 + P33).
+  ///
+  /// Before this, the selection was written to prefs and never read, so this
+  /// panel is also the honest answer to "what does picking a mode actually do?".
+  Widget _buildInstructionEditor(AppDesignTokens tokens) {
+    final isDefault =
+        _activeMode == _kDefaultModeId && _instructionCtrl.text.trim().isEmpty;
+    return GlassCard(
+      margin: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'INSTRUCTION SENT TO THE AI',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.45),
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.5,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            isDefault
+                ? 'Nothing extra is being added. The AI is following your '
+                      'companion, memories and custom rules only.'
+                : 'This exact text is added to the AI\'s system prompt as a style '
+                      'instruction. It changes how the AI talks, not who it is.',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.62),
+              fontSize: 12,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _instructionCtrl,
+            maxLines: 3,
+            minLines: 2,
+            onChanged: _onInstructionChanged,
+            style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
+            cursorColor: tokens.glowColor,
+            decoration: InputDecoration(
+              hintText: 'e.g. Be calm and brief. Skip the teasing.',
+              hintStyle: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.28),
+              ),
+              filled: true,
+              fillColor: Colors.white.withValues(alpha: 0.04),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: tokens.outlineStrong),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: tokens.outline),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _activeMode == _kCustomModeId
+                      ? 'Using your own wording.'
+                      : 'Using the "${_activeModeData['name']}" preset.',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.45),
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () {
+                  final id = _activeMode == _kCustomModeId
+                      ? _kDefaultModeId
+                      : _activeMode;
+                  _instructionCtrl.text = _presetPrompt(id);
+                  unawaited(_setMode(id));
+                },
+                icon: const Icon(Icons.restart_alt_rounded, size: 16),
+                label: const Text('Use preset text'),
+                style: TextButton.styleFrom(foregroundColor: tokens.glowColor),
+              ),
+              TextButton.icon(
+                onPressed: _resetToDefault,
+                icon: const Icon(Icons.layers_clear_rounded, size: 16),
+                label: const Text('Reset'),
+                style: TextButton.styleFrom(foregroundColor: Colors.white70),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

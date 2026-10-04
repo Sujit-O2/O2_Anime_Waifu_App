@@ -1,8 +1,8 @@
 import 'package:anime_waifu/services/financial/investment_companion_service.dart';
+import 'package:anime_waifu/widgets/ai_disclaimer_banner.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
@@ -147,6 +147,10 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        const AiDisclaimerBanner(
+          kind: AiDisclaimerKind.financial,
+          margin: EdgeInsets.only(bottom: 12),
+        ),
         // Summary card
         _gradientCard(
           child: Column(

@@ -13,6 +13,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class ZeroTwoDiaryPage extends StatefulWidget {
   const ZeroTwoDiaryPage({super.key});
@@ -181,7 +182,10 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
           _generating = false;
         });
       }
-      AffectionService.instance.addPoints(3);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(3),
+        context: 'zero_two_diary_page.addPoints',
+      );
     } catch (e, st) {
       AppLogger.error('Auto', 'Error in zero_two_diary_page.dart', e, st);
       if (kDebugMode) AppLogger.debug('Auto', 'ZT Diary generation failed: $e');

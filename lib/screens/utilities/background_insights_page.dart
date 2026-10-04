@@ -56,7 +56,7 @@ class _BackgroundInsightsPageState extends State<BackgroundInsightsPage>
     await prefs.setString('background_insights', jsonEncode(_insights));
   }
 
-  void _generateInsight() async {
+  Future<void> _generateInsight() async {
     HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _generating = true);
     await Future.delayed(const Duration(seconds: 2));
@@ -141,7 +141,7 @@ class _BackgroundInsightsPageState extends State<BackgroundInsightsPage>
         'read': false,
       });
     });
-    _save();
+    await _save();
   }
 
   @override

@@ -75,7 +75,7 @@ class _CharacterDatabasePageState extends State<CharacterDatabasePage>
         }
         _animationController.forward();
         return;
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[CharDB] cache parse failed: $e');
       }
@@ -105,7 +105,7 @@ class _CharacterDatabasePageState extends State<CharacterDatabasePage>
         }
         _animationController.forward();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[CharDB] API fetch failed: $e');
       if (mounted) setState(() => _loading = false);
     }

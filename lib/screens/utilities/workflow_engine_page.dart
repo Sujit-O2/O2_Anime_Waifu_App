@@ -109,7 +109,7 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
             )
             .toList(),
       );
-      _save();
+      await _save();
     }
   }
 
@@ -164,7 +164,7 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
       } else if (lower.contains('calendar')) {
         await launchUrl(Uri.parse('content://com.android.calendar/time/'));
       }
-    } catch (e, st) {
+    } catch (e) {
       // Just fail silently if app is not installed
       if (kDebugMode) AppLogger.debug('Auto', 'Intent failed: \$e');
     }

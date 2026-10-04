@@ -14,6 +14,7 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class QuoteOfDayPage extends StatefulWidget {
   const QuoteOfDayPage({super.key});
@@ -145,7 +146,10 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
           }
         });
         _bounceCtrl.forward(from: 0);
-        AffectionService.instance.addPoints(1);
+        safeUnawaited(
+          () => AffectionService.instance.addPoints(1),
+          context: 'quote_of_day_page.addPoints',
+        );
       }
     } catch (e, st) {
       AppLogger.error('Auto', 'Error in quote_of_day_page.dart', e, st);
@@ -164,13 +168,18 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
     }
   }
 
-  void _toggleLike() async {
+  Future<void> _toggleLike() async {
     HapticGate.run(HapticFeedback.lightImpact);
     setState(() => _liked = !_liked);
     final prefs = PrefsCache.instance;
     final today = DateTime.now().toIso8601String().substring(0, 10);
     await prefs.setBool('quote_liked_$today', _liked);
-    if (_liked) AffectionService.instance.addPoints(1);
+if (_liked) {
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(1),
+        context: 'quote_of_day_page.addPoints',
+      );
+    }
   }
 
   void _copyQuote() {

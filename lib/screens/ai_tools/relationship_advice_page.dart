@@ -11,6 +11,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class RelationshipAdvicePage extends StatefulWidget {
   // TODO: Ensure TextEditingController is disposed
@@ -128,7 +129,10 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage>
         _history.insert(0, <String, String>{'topic': chosen, 'answer': reply});
       });
       await _saveHistory();
-      AffectionService.instance.addPoints(2);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(2),
+        context: 'relationship_advice_page.addPoints',
+      );
     } catch (e, st) {
       AppLogger.error('Error', 'Exception caught', e, st);
       if (mounted) {

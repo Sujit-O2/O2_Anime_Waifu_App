@@ -49,6 +49,10 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
   int _streak = 0;
   late AnimationController _bounceCtrl;
 
+  /// Local mirror of the streak so the screen still works while signed out.
+  static const String _lastCompletedKey = 'couple_challenge_last_completed_v1';
+  static const String _streakKey = 'couple_challenge_streak_v1';
+
   @override
   void initState() {
     super.initState();
@@ -59,7 +63,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
     );
     final idx = DateTime.now().dayOfYear % _challenges.length;
     _todayChallenge = _challenges[idx];
-    _loadStatus();
+    unawaited(_loadStatus());
   }
 
   @override
@@ -68,68 +72,102 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
     super.dispose();
   }
 
-  String get _uid =>
-      FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
+  /// `null` when Firebase is unavailable or nobody is signed in.
+  String? get _uid {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'CoupleChallenge auth unavailable: $e');
+      return null;
+    }
+  }
+
+  static String get _todayIso =>
+      DateTime.now().toIso8601String().substring(0, 10);
 
   Future<void> _loadStatus() async {
-    try {
-      final snap = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(_uid)
-          .collection('coupleChallenge')
-          .doc('status')
-          .get();
-      if (snap.exists && mounted) {
-        final lastDate = snap['lastCompleted'] as String?;
-        final today = DateTime.now().toIso8601String().substring(0, 10);
-        if (!mounted) return;
-        setState(() {
-          _completed = lastDate == today;
-          _streak = (snap['streak'] as int?) ?? 0;
-        });
+    final prefs = PrefsCache.instance;
+    final lastDate = prefs.getString(_lastCompletedKey);
+    var completed = lastDate == _todayIso;
+    var streak = prefs.getInt(_streakKey) ?? 0;
+
+    final uid = _uid;
+    if (uid != null) {
+      try {
+        final snap = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(uid)
+            .collection('coupleChallenge')
+            .doc('status')
+            .get();
+        if (snap.exists) {
+          final cloudDate = snap['lastCompleted'] as String?;
+          final cloudStreak = (snap['streak'] as int?) ?? 0;
+          if (cloudStreak > streak) streak = cloudStreak;
+          if (cloudDate == _todayIso) completed = true;
+        }
+      } catch (e, st) {
+        if (kDebugMode) AppLogger.error('Auto', '', e, st);
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', '', e, st);
     }
+
+    if (!mounted) return;
+    setState(() {
+      _completed = completed;
+      _streak = streak;
+    });
   }
 
   Future<void> _markComplete() async {
     if (_completed) return;
-    HapticFeedback.heavyImpact();
+    unawaited(HapticFeedback.heavyImpact());
     _bounceCtrl.forward(from: 0);
-    final today = DateTime.now().toIso8601String().substring(0, 10);
+    final prefs = PrefsCache.instance;
     final yesterday = DateTime.now()
         .subtract(const Duration(days: 1))
         .toIso8601String()
         .substring(0, 10);
-    try {
-      final snap = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(_uid)
-          .collection('coupleChallenge')
-          .doc('status')
-          .get();
-      final lastDate = snap.exists ? (snap['lastCompleted'] as String?) : null;
-      final newStreak = lastDate == yesterday ? _streak + 1 : 1;
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(_uid)
-          .collection('coupleChallenge')
-          .doc('status')
-          .set({
-            'lastCompleted': today,
-            'streak': newStreak,
-            'updatedAt': FieldValue.serverTimestamp(),
-          });
-      if (mounted) {
-        setState(() {
-          _completed = true;
-          _streak = newStreak;
-        });
-        showSuccessSnackbar(context, 'Daily couple challenge completed.');
+    final newStreak = prefs.getString(_lastCompletedKey) == yesterday
+        ? _streak + 1
+        : 1;
+
+    await prefs.setString(_lastCompletedKey, _todayIso);
+    await prefs.setInt(_streakKey, newStreak);
+
+    final uid = _uid;
+    var synced = false;
+    if (uid != null) {
+      try {
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(uid)
+            .collection('coupleChallenge')
+            .doc('status')
+            .set({
+              'lastCompleted': _todayIso,
+              'streak': newStreak,
+              'updatedAt': FieldValue.serverTimestamp(),
+            });
+        synced = true;
+      } catch (e, st) {
+        if (kDebugMode) AppLogger.error('Auto', '', e, st);
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', '', e, st);
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _completed = true;
+      _streak = newStreak;
+    });
+    if (mounted) {
+      showSuccessSnackbar(
+        context,
+        synced
+            ? 'Daily couple challenge completed.'
+            : 'Daily couple challenge completed — sign in to keep it on all '
+                  'your devices.',
+      );
     }
   }
 

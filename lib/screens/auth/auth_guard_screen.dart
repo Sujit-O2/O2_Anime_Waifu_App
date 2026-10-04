@@ -93,7 +93,10 @@ class _AuthGuardScreenState extends State<AuthGuardScreen> {
       case AuthGateState.unauthenticated:
         return LoginScreen(onDone: _authGate.onLoginComplete);
       case AuthGateState.onboarding:
-        return OnboardingFlow(onComplete: _authGate.onOnboardingComplete);
+        return OnboardingFlow(
+          onComplete: _authGate.onOnboardingComplete,
+          onSkip: _authGate.onOnboardingSkipped,
+        );
       case AuthGateState.profileSetup:
         return ProfileSetupPage(onComplete: _authGate.onProfileSetupComplete);
       case AuthGateState.personaSelection:

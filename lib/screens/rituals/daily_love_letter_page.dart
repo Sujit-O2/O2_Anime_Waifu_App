@@ -13,6 +13,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 /// Daily Love Letter v2 — AI-generated daily letters with archive,
 /// animated paper effect, envelope open, calendar tracking, and persistence.
@@ -69,7 +70,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
       if (!mounted) return;
       setState(() => _letter = cached);
     } else {
-      _generateLetter();
+      unawaited(_generateLetter());
     }
   }
 
@@ -137,8 +138,11 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
       await prefs.setString(_todayKey, letter);
       if (!mounted) return;
       setState(() => _letter = letter);
-      AffectionService.instance.addPoints(3);
-      _saveToArchive(letter);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(3),
+        context: 'daily_love_letter_page.addPoints',
+      );
+      await _saveToArchive(letter);
     } catch (e, st) {
       AppLogger.error('Auto', 'Error in daily_love_letter_page.dart', e, st);
       if (!mounted) return;

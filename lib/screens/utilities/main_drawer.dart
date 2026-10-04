@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:io';
@@ -61,7 +60,7 @@ class _MainDrawerState extends State<MainDrawer> {
   Future<void> _setPersona(String persona) async {
     try {
       await WaifuProfileApplier.apply(context, persona);
-    } catch (_, st) {
+    } catch (_) {
       await PrefsCache.instance.setString('selected_persona_v1', persona);
       if (!mounted) return;
       context.read<SettingsProvider>();
@@ -1700,7 +1699,7 @@ class _MainDrawerState extends State<MainDrawer> {
                                 ),
                               );
                               if (newId != null && mounted) {
-                                _setPersona(newId);
+                                await _setPersona(newId);
                               }
                             },
                             badge: WaifuProfiles.current.name,

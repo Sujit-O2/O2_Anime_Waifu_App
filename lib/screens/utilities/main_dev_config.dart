@@ -3,7 +3,6 @@ import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/email/email_service.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -179,20 +178,20 @@ class _DevConfigPageState extends State<DevConfigPage> {
                     'Brevo API Key',
                     _devBrevoApiKeyOverride.isNotEmpty
                         ? '${_devBrevoApiKeyOverride.substring(0, _devBrevoApiKeyOverride.length.clamp(0, 10))}...'
-                        : dotenv.env['BREVO_API_KEY']?.startsWith('xkeysib-') ==
+                        : (const bool.hasEnvironment('BREVO_API_KEY') ? const String.fromEnvironment('BREVO_API_KEY') : null)?.startsWith('xkeysib-') ==
                               true
                         ? '✅ .env configured'
                         : '❌ Not configured',
                     _devBrevoApiKeyOverride.isNotEmpty ||
-                        dotenv.env['BREVO_API_KEY']?.startsWith('xkeysib-') ==
+                        (const bool.hasEnvironment('BREVO_API_KEY') ? const String.fromEnvironment('BREVO_API_KEY') : null)?.startsWith('xkeysib-') ==
                             true,
                   ),
                   _devInfoCard(
                     'Sender Email',
-                    dotenv.env['SENDER_EMAIL']?.trim().isNotEmpty == true
-                        ? dotenv.env['SENDER_EMAIL']!.trim()
+                    (const bool.hasEnvironment('SENDER_EMAIL') ? const String.fromEnvironment('SENDER_EMAIL') : null)?.trim().isNotEmpty == true
+                        ? String.fromEnvironment('SENDER_EMAIL').trim()
                         : '❌ Not set — add to .env',
-                    dotenv.env['SENDER_EMAIL']?.trim().isNotEmpty == true,
+                    (const bool.hasEnvironment('SENDER_EMAIL') ? const String.fromEnvironment('SENDER_EMAIL') : null)?.trim().isNotEmpty == true,
                   ),
                   _devInfoCard(
                     'Test Email',
@@ -239,7 +238,7 @@ class _DevConfigPageState extends State<DevConfigPage> {
                   // ── FEATURE STATUS ────────────────────────────────────────
                   _devSectionLabel('FEATURE STATUS'),
                   _devInfoCard('API Key Rotation', () {
-                    final keys = (dotenv.env['API_KEY'] ?? '')
+                    final keys = ((const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? '')
                         .split(',')
                         .where((k) => k.trim().isNotEmpty)
                         .toList();
@@ -247,10 +246,10 @@ class _DevConfigPageState extends State<DevConfigPage> {
                   }(), true),
                   _devInfoCard(
                     'Weather API',
-                    (dotenv.env['OPENWEATHER_API_KEY'] ?? '').isNotEmpty
+                    ((const bool.hasEnvironment('OPENWEATHER_API_KEY') ? const String.fromEnvironment('OPENWEATHER_API_KEY') : null) ?? '').isNotEmpty
                         ? 'OPENWEATHER_API_KEY set ✅'
                         : '❌ Missing — add to .env',
-                    (dotenv.env['OPENWEATHER_API_KEY'] ?? '').isNotEmpty,
+                    ((const bool.hasEnvironment('OPENWEATHER_API_KEY') ? const String.fromEnvironment('OPENWEATHER_API_KEY') : null) ?? '').isNotEmpty,
                   ),
                   _devInfoCard('AI Persona', _selectedPersona, true),
                   _devInfoCard(

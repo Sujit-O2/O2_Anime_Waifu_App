@@ -1,9 +1,10 @@
-import 'package:anime_waifu/core/cache/prefs_cache.dart';
-import 'dart:convert';
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/services/games_gamification/streak_service.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
@@ -15,11 +16,14 @@ class DailyStreakRewardsPage extends StatefulWidget {
 
 class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
     with SingleTickerProviderStateMixin {
+  /// This screen no longer owns any streak persistence — [StreakService] is the
+  /// single writer of the `streak_*_v2` keys.
   int _currentStreak = 0;
   int _longestStreak = 0;
   int _totalCheckins = 0;
   List<bool> _weekCheckins = List.filled(7, false);
-  DateTime? _lastCheckin;
+  String _lastActivityDate = '';
+  bool _loading = true;
   late AnimationController _streakPulseCtrl;
 
   static const _rewards = [
@@ -38,7 +42,7 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
       vsync: this,
       duration: const Duration(seconds: 2),
     )..repeat(reverse: true);
-    _loadData();
+    unawaited(_loadData());
   }
 
   @override
@@ -48,66 +52,35 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
   }
 
   Future<void> _loadData() async {
-    final prefs = PrefsCache.instance;
-    setState(() {
-      _currentStreak = prefs.getInt('streak_current') ?? 0;
-      _longestStreak = prefs.getInt('streak_longest') ?? 0;
-      _totalCheckins = prefs.getInt('streak_total') ?? 0;
-      final lastStr = prefs.getString('streak_last');
-      _lastCheckin = lastStr != null ? DateTime.tryParse(lastStr) : null;
-      final weekRaw = prefs.getString('streak_week');
-      if (weekRaw != null) {
-        _weekCheckins = (jsonDecode(weekRaw) as List).cast<bool>();
-      }
-    });
-    _checkStreak();
-  }
-
-  void _checkStreak() {
-    final now = DateTime.now();
-    if (_lastCheckin != null) {
-      final diff = now.difference(_lastCheckin!).inDays;
-      if (diff > 1) {
-        _currentStreak = 0;
-        _weekCheckins = List.filled(7, false);
-      }
-    }
-    setState(() {});
+    final info = await StreakService.getStreak();
+    if (!mounted) return;
+    _apply(info);
   }
 
   Future<void> _checkin() async {
-    final now = DateTime.now();
-    if (_lastCheckin != null &&
-        _lastCheckin!.year == now.year &&
-        _lastCheckin!.month == now.month &&
-        _lastCheckin!.day == now.day) {
-      return;
-    }
+    if (_checkedInToday) return;
 
     HapticGate.run(HapticFeedback.heavyImpact);
+    final info = await StreakService.recordActivity();
+    if (!mounted) return;
+    _apply(info);
+  }
+
+  void _apply(StreakInfo info) {
     setState(() {
-      _currentStreak++;
-      _totalCheckins++;
-      if (_currentStreak > _longestStreak) _longestStreak = _currentStreak;
-      _lastCheckin = now;
-      _weekCheckins[now.weekday - 1] = true;
+      _currentStreak = info.current;
+      _longestStreak = info.best;
+      _totalCheckins = info.totalDays;
+      _weekCheckins = info.week.length == 7
+          ? info.week
+          : List<bool>.filled(7, false);
+      _lastActivityDate = info.lastActivity;
+      _loading = false;
     });
-
-    final prefs = PrefsCache.instance;
-    await prefs.setInt('streak_current', _currentStreak);
-    await prefs.setInt('streak_longest', _longestStreak);
-    await prefs.setInt('streak_total', _totalCheckins);
-    await prefs.setString('streak_last', now.toIso8601String());
-    await prefs.setString('streak_week', jsonEncode(_weekCheckins));
   }
 
-  bool get _checkedInToday {
-    final now = DateTime.now();
-    return _lastCheckin != null &&
-        _lastCheckin!.year == now.year &&
-        _lastCheckin!.month == now.month &&
-        _lastCheckin!.day == now.day;
-  }
+  bool get _checkedInToday =>
+      _lastActivityDate == StreakService.isoDate(DateTime.now());
 
   @override
   Widget build(BuildContext context) {
@@ -335,9 +308,13 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
 
   Widget _buildCheckinButton(AppDesignTokens tokens, ThemeData theme) {
     return PremiumButton(
-      text: _checkedInToday ? '✓ Checked In Today' : 'Check In Now',
+      text: _loading
+          ? 'Loading…'
+          : _checkedInToday
+          ? '✓ Checked In Today'
+          : 'Check In Now',
       icon: _checkedInToday ? Icons.check : Icons.local_fire_department,
-      onPressed: _checkedInToday ? null : _checkin,
+      onPressed: (_loading || _checkedInToday) ? null : _checkin,
       width: double.infinity,
     );
   }

@@ -63,7 +63,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
             'level': aff.levelName,
             'updatedAt': FieldValue.serverTimestamp(),
           }, SetOptions(merge: true));
-    } catch (error, st) {
+    } catch (error) {
       if (kDebugMode)
         AppLogger.debug('Auto', 'Leaderboard publish error: $error');
     }
@@ -87,7 +87,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
         _streakBoard = streak.docs.map((doc) => doc.data()).toList();
         _loading = false;
       });
-    } catch (error, st) {
+    } catch (error) {
       if (kDebugMode) AppLogger.debug('Auto', 'Leaderboard load error: $error');
       if (mounted) {
         setState(() => _loading = false);

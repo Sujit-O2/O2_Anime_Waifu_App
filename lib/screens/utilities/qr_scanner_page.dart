@@ -59,7 +59,7 @@ class _QrScannerPageState extends State<QrScannerPage>
     try {
       _history = (jsonDecode(p.getString('qr_history_data') ?? '[]') as List)
           .cast<Map<String, dynamic>>();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[QR] _load failed: $e');
     }
     if (!mounted) return;
@@ -122,7 +122,7 @@ class _QrScannerPageState extends State<QrScannerPage>
     _save();
   }
 
-  void _actOnScan() async {
+  Future<void> _actOnScan() async {
     if (_scannedData == null) return;
     switch (_scannedType) {
       case 'url':
@@ -131,12 +131,12 @@ class _QrScannerPageState extends State<QrScannerPage>
             Uri.parse(_scannedData!),
             mode: LaunchMode.externalApplication,
           );
-        } catch (e, st) {
+        } catch (e) {
           if (kDebugMode) AppLogger.debug('Auto', '[QR] launchUrl failed: $e');
         }
         break;
       default:
-        Clipboard.setData(ClipboardData(text: _scannedData!));
+        unawaited(Clipboard.setData(ClipboardData(text: _scannedData!)));
         _snack('📋 Copied!', Colors.tealAccent);
     }
   }

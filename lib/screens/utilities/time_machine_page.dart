@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
@@ -85,7 +84,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
             ),
           )
           .toList();
-    } catch (_, st) {
+    } catch (_) {
       return <Map<String, dynamic>>[];
     }
   }

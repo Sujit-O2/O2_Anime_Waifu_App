@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/widgets/ai_disclaimer_banner.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -7,6 +8,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/utils/api_call.dart';
+import 'dart:async';
 
 class RelationshipCoachPage extends StatefulWidget {
   // TODO: Ensure TextEditingController is disposed
@@ -85,7 +87,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage>
           _loading = false;
         });
         _scrollDown();
-        _saveSession(text, reply);
+        unawaited(_saveSession(text, reply));
       }
     } catch (e, st) {
       AppLogger.error('Error', 'Exception caught', e, st);
@@ -133,6 +135,10 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage>
       body: SafeArea(
         child: Column(
           children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: AiDisclaimerBanner(kind: AiDisclaimerKind.generalAdvice),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Row(

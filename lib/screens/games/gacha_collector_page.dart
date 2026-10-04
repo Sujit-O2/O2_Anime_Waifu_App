@@ -195,7 +195,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       _pulling = true;
       _lastPull = null;
     });
-    HapticFeedback.heavyImpact();
+    unawaited(HapticFeedback.heavyImpact());
 
     _spinCtrl.reset();
     _spinCtrl.forward();
@@ -203,7 +203,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
     await Future.delayed(const Duration(milliseconds: 1800));
 
     final card = _rollCard();
-    HapticFeedback.heavyImpact();
+    unawaited(HapticFeedback.heavyImpact());
     if (!mounted) return;
     setState(() {
       _lastPull = card;

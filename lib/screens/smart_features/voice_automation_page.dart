@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:anime_waifu/services/smart_features/voice_automation_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class VoiceAutomationPage extends StatefulWidget {
   const VoiceAutomationPage({super.key});
@@ -51,7 +53,10 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
 
   @override
   void dispose() {
-    _speech.stop();
+      safeUnawaited(
+        () => _speech.stop(),
+        context: 'voice_automation_page.speechStop',
+      );
     _textCtrl.dispose();
     _tabCtrl?.dispose();
     _pulseCtrl.dispose();
@@ -97,7 +102,10 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
   Future<void> _toggleListening() async {
     HapticGate.run(HapticFeedback.lightImpact);
     if (_isListening) {
-      _speech.stop();
+      safeUnawaited(
+        () => _speech.stop(),
+        context: 'voice_automation_page.speechStop',
+      );
       setState(() => _isListening = false);
       if (_recognizedText.isNotEmpty) {
         await _processCommand(_recognizedText);
@@ -111,7 +119,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
       _lastResult = '';
     });
 
-    _speech.listen(
+    final started = await _speech.listen(
       onResult: (val) {
         if (!mounted) return;
         setState(() {
@@ -122,6 +130,15 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
       pauseFor: const Duration(seconds: 5),
       partialResults: true,
     );
+
+    if (started != true && mounted) {
+      AppLogger.warn('VoiceAutomation', 'speech_to_text.listen returned false');
+      setState(() {
+        _isListening = false;
+        _lastSuccess = false;
+        _lastResult = 'Failed to start listening. Check microphone permission.';
+      });
+    }
   }
 
   Future<void> _processCommand(String text) async {

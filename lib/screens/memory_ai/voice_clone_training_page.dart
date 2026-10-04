@@ -1,6 +1,7 @@
 import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/ai_personalization/voice_clone_training_service.dart';
 import 'dart:async';
+import 'package:anime_waifu/core/snackbar_helpers.dart';
 import 'package:flutter/material.dart';
 
 class VoiceCloneTrainingPage extends StatefulWidget {
@@ -83,6 +84,36 @@ class _VoiceCloneTrainingPageState extends State<VoiceCloneTrainingPage> {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                if (_service.trainingIsSimulated)
+                  Card(
+                    color: Theme.of(context).colorScheme.errorContainer,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            color: Theme.of(context).colorScheme.onErrorContainer,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              /* TODO(i18n) */ 'No voice-cloning service is '
+                              'configured in this build. You can record and '
+                              'keep samples, but training cannot run, so no '
+                              'voice model will be produced.',
+                              style: TextStyle(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onErrorContainer,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 Card(
                   color: Colors.deepPurple.shade50,
                   child: Padding(
@@ -99,7 +130,12 @@ class _VoiceCloneTrainingPageState extends State<VoiceCloneTrainingPage> {
                     child: ListTile(
                       leading: const Icon(Icons.record_voice_over_rounded),
                       title: Text(/* TODO(i18n) */ 'Active: ${active.name}'),
-                      subtitle: Text(active.status.name),
+                      subtitle: Text(
+                        active.isSimulated
+                            ? /* TODO(i18n) */
+                                  '${active.status.name} — simulated, no model'
+                            : active.status.name,
+                      ),
                     ),
                   ),
                 const SizedBox(height: 12),
@@ -137,9 +173,23 @@ class _VoiceCloneTrainingPageState extends State<VoiceCloneTrainingPage> {
                         await _service.setActiveProfile(profile.id);
                         if (mounted) setState(() {});
                       },
+                      onTrainLabel: _service.trainingIsSimulated
+                          ? /* TODO(i18n) */ 'Check samples only'
+                          : null,
                       onTrain: () async {
-                        await _service.startTraining(profile.id, 'local');
-                        if (mounted) setState(() {});
+                        final started = await _service.startTraining(
+                          profile.id,
+                          'local',
+                        );
+                        if (!context.mounted) return;
+                        setState(() {});
+                        if (!started) {
+                          showErrorSnackbar(
+                            context,
+                            /* TODO(i18n) */ 'Training did not run: no '
+                            'voice-cloning service is configured.',
+                          );
+                        }
                       },
                       onDelete: () async {
                         await _service.deleteProfile(profile.id);
@@ -208,6 +258,10 @@ class _ProfileCard extends StatelessWidget {
   final VoidCallback onAddSample;
   final VoidCallback onActivate;
   final VoidCallback onTrain;
+
+  /// Overridden when no voice-cloning backend is configured, so the button
+  /// cannot promise a model that will never be produced.
+  final String? onTrainLabel;
   final VoidCallback onDelete;
 
   const _ProfileCard({
@@ -219,6 +273,7 @@ class _ProfileCard extends StatelessWidget {
     required this.onAddSample,
     required this.onActivate,
     required this.onTrain,
+    this.onTrainLabel,
     required this.onDelete,
   });
 
@@ -292,7 +347,10 @@ class _ProfileCard extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: profile.samples.length >= 5 ? onTrain : null,
                 icon: const Icon(Icons.model_training_rounded),
-                label: const Text(/* TODO(i18n) */ 'Run Training Check'),
+                label: Text(
+                  /* TODO(i18n) */
+                  onTrainLabel ?? 'Run Training Check',
+                ),
               ),
             ),
           ],

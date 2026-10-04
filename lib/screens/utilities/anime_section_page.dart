@@ -127,7 +127,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     List<AnimeItem> results = <AnimeItem>[];
     try {
       results = await _anime.getTrending(limit: 24);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AnimeSection] _loadContent failed: $e');
       results = <AnimeItem>[];
@@ -174,7 +174,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     List<AnimeItem> results = <AnimeItem>[];
     try {
       results = await _anime.searchAnime(query, limit: 24);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AnimeSection] _performSearch failed: $e');
       results = <AnimeItem>[];
@@ -1705,7 +1705,7 @@ class _DownloadSheetState extends State<_DownloadSheet> {
           _status[key] = result != null ? _DlStatus.done : _DlStatus.error;
         });
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AnimeSection] _downloadEp failed: $e');
       if (mounted) setState(() => _status[key] = _DlStatus.error);

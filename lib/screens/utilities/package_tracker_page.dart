@@ -58,7 +58,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
       _packages =
           (jsonDecode(p.getString('package_tracker_data') ?? '[]') as List)
               .cast<Map<String, dynamic>>();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PackageTracker] _load failed: $e');
     }

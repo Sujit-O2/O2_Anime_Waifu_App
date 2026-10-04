@@ -3,7 +3,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';

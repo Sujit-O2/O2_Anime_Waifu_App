@@ -264,10 +264,43 @@ class _AppLogsPageState extends State<AppLogsPage> {
       );
       return;
     }
-    final text = logs.map((e) => e.fullFormatted).join('\n');
+    final report = AppLog.instance.createSupportReport(entries: logs);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Share diagnostic report?'),
+        content: SizedBox(
+          width: 560,
+          height: 260,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'The report includes event categories, severity, timing, and safe fields. '
+                'It excludes log messages and conversation content.',
+              ),
+              const SizedBox(height: 12),
+              Expanded(child: SingleChildScrollView(child: SelectableText(report))),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            icon: const Icon(Icons.share_rounded),
+            label: const Text('Share'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
     await Share.share(
-      text,
-      subject: 'O2 Anime Waifu App Logs (${logs.length} entries)',
+      report,
+      subject: 'O2 Anime Waifu App Diagnostic Report (${logs.length} events)',
     );
   }
 

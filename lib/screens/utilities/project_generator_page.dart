@@ -127,7 +127,7 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage>
     super.dispose();
   }
 
-  void _generate(Map<String, dynamic> template) async {
+  Future<void> _generate(Map<String, dynamic> template) async {
     HapticGate.run(HapticFeedback.mediumImpact);
     setState(() {
       _generating = true;

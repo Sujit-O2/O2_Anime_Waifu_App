@@ -35,7 +35,7 @@ class _CompanionBuilderPageState extends State<CompanionBuilderPage> {
     }
   }
 
-  void _save() async {
+  Future<void> _save() async {
     if (_nameCtrl.text.trim().isEmpty) return;
 
     final id = 'custom_${DateTime.now().millisecondsSinceEpoch}';
@@ -49,7 +49,7 @@ class _CompanionBuilderPageState extends State<CompanionBuilderPage> {
         final ext = _avatarImage!.path.split('.').last;
         final newFile = await _avatarImage!.copy('$path/$id.$ext');
         finalAvatarPath = newFile.path;
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug('Auto', 'Image save error: $e');
       }
     }

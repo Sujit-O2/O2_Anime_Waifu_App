@@ -6,6 +6,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/widgets/ai_disclaimer_banner.dart';
 
 class EmotionalAiPage extends StatefulWidget {
   const EmotionalAiPage({super.key});
@@ -115,6 +116,11 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
+                const AiDisclaimerBanner(
+                  kind: AiDisclaimerKind.mentalHealth,
+                  dense: true,
+                ),
+                const SizedBox(height: 12),
                 // ── Hero card ──────────────────────────────────────────────
                 AnimatedEntry(
                   index: 0,
@@ -150,7 +156,12 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                               Text(
                                 _detected == null
                                     ? 'Type anything below and I\'ll detect your emotional state in real time.'
-                                    : 'Confidence ${(_detected!.confidence * 100).toStringAsFixed(0)}%  •  Intensity ${(_detected!.intensity * 100).toStringAsFixed(0)}%',
+                                    // P13: `DetectedEmotion.confidence` is a
+                                    // hard-coded 0.8/0.5 in the service, so it is
+                                    // not shown. `intensity` is the real
+                                    // keyword-hit ratio.
+                                    : 'Keyword match on what you wrote • '
+                                          'Intensity ${(_detected!.intensity * 100).toStringAsFixed(0)}%',
                                 style: GoogleFonts.outfit(
                                   color: tokens.textMuted,
                                   fontSize: 12,

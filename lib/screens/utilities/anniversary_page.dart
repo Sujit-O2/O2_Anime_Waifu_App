@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class AnniversaryPage extends StatefulWidget {
   const AnniversaryPage({super.key});
@@ -43,7 +44,7 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
           setState(() => _startDate = DateTime.tryParse(iso));
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[Anniversary] _load failed: $e');
     }
     setState(() => _loading = false);
@@ -81,9 +82,12 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
       );
       if (!mounted) return;
       setState(() => _startDate = picked);
-      AffectionService.instance.addPoints(5);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(5),
+        context: 'anniversary_page.addPoints',
+      );
       showSuccessSnackbar(context, 'Anniversary saved.');
-    } catch (e, st) {
+    } catch (e) {
       showSuccessSnackbar(context, 'Failed to save anniversary.');
     } finally {
       if (mounted) setState(() => _saving = false);

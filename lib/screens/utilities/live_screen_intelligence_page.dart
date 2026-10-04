@@ -81,7 +81,7 @@ class _LiveScreenIntelligencePageState
     if (_active) _startScanning();
   }
 
-  void _toggleActive() async {
+  Future<void> _toggleActive() async {
     setState(() => _active = !_active);
     final p = PrefsCache.instance;
     await p.setBool('lsi_active', _active);

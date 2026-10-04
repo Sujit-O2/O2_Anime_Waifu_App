@@ -99,7 +99,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
             }
           }
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[Hydration] Firestore load failed: $e');
       }
@@ -118,7 +118,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
       _weeklyLog = (jsonDecode(raw) as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[Hydration] Prefs load failed: $e');
     }
@@ -151,7 +151,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
           'weeklyLog': jsonEncode(_weeklyLog),
           'updatedAt': FieldValue.serverTimestamp(),
         });
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[Hydration] Firestore sync failed: $e');
       }

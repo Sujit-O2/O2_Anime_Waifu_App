@@ -65,7 +65,7 @@ class _AutoLearningPageState extends State<AutoLearningPage>
               .cast<Map<String, dynamic>>(),
         );
       _totalInteractions = prefs.getInt('auto_learning_total') ?? 0;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AutoLearning] _load failed: $e');
     }

@@ -167,7 +167,7 @@ class _MemoryWallPageState extends State<MemoryWallPage>
       if (mounted) {
         setState(() => _aiCommentary = response);
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[MemoryWall] _fetchAICommentary failed: $e');
       if (mounted) {

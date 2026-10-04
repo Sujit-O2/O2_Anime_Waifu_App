@@ -1,10 +1,6 @@
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/games_gamification/achievements_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -20,41 +16,8 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
   String _filter = 'All';
   final List<String> _filters = <String>['All', 'Unlocked', 'Locked'];
 
-  @override
-  void initState() {
-    super.initState();
-    _syncToCloud();
-  }
-
-  Future<void> _syncToCloud() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      return;
-    }
-    try {
-      final unlocked = AchievementsService.instance.unlocked;
-      await FirebaseFirestore.instance
-          .collection('achievements')
-          .doc(user.uid)
-          .set({
-            'unlocked': unlocked,
-            'total': AchievementsService.all.length,
-            'updatedAt': FieldValue.serverTimestamp(),
-          }, SetOptions(merge: true));
-    } catch (e, st) {
-      AppLogger.error(
-        'Error in lib/screens/social/achievements_gallery_page.dart',
-        '',
-        e,
-        st,
-      );
-      AppLogger.debug('Auto', 'Achievements: $e');
-    }
-  }
-
   Future<void> _refresh() async {
     await AchievementsService.instance.load();
-    await _syncToCloud();
     if (mounted) {
       setState(() {});
     }

@@ -123,9 +123,9 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage>
     }
   }
 
-  void _answer(String answer) async {
+  Future<void> _answer(String answer) async {
     if (_history.isEmpty || _loading) return;
-    HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     final last = Map<String, String>.from(_history.last);
     last['a'] = answer;
     setState(() => _history[_history.length - 1] = last);
@@ -136,14 +136,14 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage>
         setState(() {
           _gameOver = true;
         });
-        _saveStats();
+        unawaited(_saveStats());
         return;
       } else if (_questionsLeft <= 0) {
         _wins++;
         setState(() {
           _gameOver = true;
         });
-        _saveStats();
+        unawaited(_saveStats());
         return;
       }
     }
@@ -156,7 +156,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage>
       setState(() {
         _gameOver = true;
       });
-      _saveStats();
+      unawaited(_saveStats());
     }
   }
 

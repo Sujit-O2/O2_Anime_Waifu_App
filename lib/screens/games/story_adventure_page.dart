@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class StoryAdventurePage extends StatefulWidget {
   const StoryAdventurePage({super.key});
@@ -162,9 +163,12 @@ class _StoryAdventurePageState extends State<StoryAdventurePage>
       setState(() {
         _storyMessages.add({'role': 'assistant', 'content': reply});
       });
-      AffectionService.instance.addPoints(2);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(2),
+        context: 'story_adventure_page.addPoints',
+      );
       await _saveStory();
-    } catch (e, st) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _storyMessages.add({
@@ -199,9 +203,12 @@ class _StoryAdventurePageState extends State<StoryAdventurePage>
       setState(() {
         _storyMessages.add({'role': 'assistant', 'content': reply});
       });
-      AffectionService.instance.addPoints(1);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(1),
+        context: 'story_adventure_page.addPoints',
+      );
       await _saveStory();
-    } catch (e, st) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _storyMessages.add({

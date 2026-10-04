@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -43,7 +42,7 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
         _webhookCtrl.text = _discord.webhookUrl ?? '';
         _loading = false;
       });
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _loading = false);
     }
   }

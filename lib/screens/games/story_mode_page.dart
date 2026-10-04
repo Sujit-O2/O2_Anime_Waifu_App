@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/api_call.dart';
+import 'dart:async';
 
 class StoryModePage extends StatefulWidget {
   const StoryModePage({super.key});
@@ -160,7 +161,7 @@ class _StorymodePageState extends State<StoryModePage>
           _chapters.add(chapter);
           _loading = false;
         });
-        _saveStory();
+        unawaited(_saveStory());
         await Future.delayed(const Duration(milliseconds: 100));
         if (_scroll.hasClients)
           _scroll.animateTo(

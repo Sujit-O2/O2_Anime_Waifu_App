@@ -10,6 +10,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class DocumentScannerPage extends StatefulWidget {
   const DocumentScannerPage({super.key});
@@ -51,7 +52,10 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
       vsync: this,
       duration: const Duration(milliseconds: 800),
     )..forward();
-    _loadDocuments();
+    safeUnawaited(
+      () => _loadDocuments(),
+      context: 'document_scanner_page.initialLoad',
+    );
     _searchCtrl.addListener(_onSearchChanged);
   }
 
@@ -236,7 +240,10 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
         });
         _titleCtrl.clear();
         _textCtrl.clear();
-        _loadDocuments();
+        safeUnawaited(
+          () => _loadDocuments(),
+          context: 'document_scanner_page.reloadAfterSave',
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -266,7 +273,10 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
         });
         _titleCtrl.clear();
         _textCtrl.clear();
-        _loadDocuments();
+        safeUnawaited(
+          () => _loadDocuments(),
+          context: 'document_scanner_page.reloadAfterSave',
+        );
       }
     } finally {
       if (mounted) {
@@ -283,7 +293,10 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
           _selectedDocument = null;
         }
       });
-      _loadDocuments();
+      safeUnawaited(
+        () => _loadDocuments(),
+        context: 'document_scanner_page.reloadAfterDelete',
+      );
       HapticGate.run(HapticFeedback.lightImpact);
     }
   }

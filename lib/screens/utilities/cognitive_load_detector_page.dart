@@ -122,7 +122,7 @@ class _CognitiveLoadDetectorPageState extends State<CognitiveLoadDetectorPage>
     _state = 'Overwhelmed';
   }
 
-  void _toggleMonitoring() async {
+  Future<void> _toggleMonitoring() async {
     setState(() => _monitoring = !_monitoring);
     final p = PrefsCache.instance;
     await p.setBool('cld_monitoring', _monitoring);

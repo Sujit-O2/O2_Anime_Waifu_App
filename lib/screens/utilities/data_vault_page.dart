@@ -192,7 +192,7 @@ class _DataVaultPageState extends State<DataVaultPage>
                 final decoded = jsonDecode(field);
                 if (decoded is List) count = decoded.length;
                 if (decoded is Map) count = decoded.length;
-              } catch (e, st) {
+              } catch (e) {
                 if (kDebugMode)
                   AppLogger.debug(
                     'Auto',
@@ -231,7 +231,7 @@ class _DataVaultPageState extends State<DataVaultPage>
                 final m = jsonDecode(raw) as Map;
                 count = m.length;
               }
-            } catch (e, st) {
+            } catch (e) {
               if (kDebugMode)
                 AppLogger.debug(
                   'Auto',
@@ -248,7 +248,7 @@ class _DataVaultPageState extends State<DataVaultPage>
                 final list = jsonDecode(raw) as List;
                 count = list.length;
               }
-            } catch (e, st) {
+            } catch (e) {
               if (kDebugMode)
                 AppLogger.debug(
                   'Auto',
@@ -257,7 +257,7 @@ class _DataVaultPageState extends State<DataVaultPage>
             }
           }
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[DataVault] _loadStats failed: $e');
       }
@@ -290,7 +290,7 @@ class _DataVaultPageState extends State<DataVaultPage>
       await _db.collection(cat.def.collection).doc(uid).delete();
       _snack('? ${cat.def.label} deleted!', cat.def.color);
       await _loadStats();
-    } catch (e, st) {
+    } catch (e) {
       _snack('? Error: $e', Colors.redAccent);
     } finally {
       if (mounted) setState(() => _deletingKey = null);
@@ -355,14 +355,14 @@ class _DataVaultPageState extends State<DataVaultPage>
       for (final col in collections) {
         try {
           await _db.collection(col).doc(uid).delete();
-        } catch (e, st) {
+        } catch (e) {
           if (kDebugMode)
             AppLogger.debug('Auto', '[DataVault] deleteAll $col failed: $e');
         }
       }
       _snack('? All data deleted from cloud', const Color(0xFFFF0057));
       await _loadStats();
-    } catch (e, st) {
+    } catch (e) {
       _snack('? Error: $e', Colors.redAccent);
     } finally {
       if (mounted) setState(() => _loading = false);

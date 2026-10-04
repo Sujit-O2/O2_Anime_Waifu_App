@@ -13,6 +13,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class WorkoutPlannerPage extends StatefulWidget {
   const WorkoutPlannerPage({super.key});
@@ -72,7 +73,7 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
               .map(int.tryParse)
               .whereType<int>(),
         );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[WorkoutPlanner] Cache load failed: $e');
     }
@@ -109,7 +110,7 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
         _loading = false;
       });
       await _saveCache();
-    } catch (_, st) {
+    } catch (_) {
       if (!mounted) return;
       setState(() => _loading = false);
     }
@@ -130,7 +131,10 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
     });
     await _saveCache();
     if (_completed.length == _exercises.length && _exercises.isNotEmpty) {
-      AffectionService.instance.addPoints(5);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(5),
+        context: 'workout_planner_page.addPoints',
+      );
       if (mounted) {
         showSuccessSnackbar(context, 'Workout complete. +5 affection XP.');
       }

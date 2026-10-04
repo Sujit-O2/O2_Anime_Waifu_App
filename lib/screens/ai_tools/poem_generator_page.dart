@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class PoemGeneratorPage extends StatefulWidget {
   // TODO: Ensure TextEditingController is disposed
@@ -83,7 +84,10 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage>
       if (!mounted) return;
       HapticGate.run(HapticFeedback.heavyImpact);
       setState(() => _poem = reply.trim());
-      AffectionService.instance.addPoints(3);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(3),
+        context: 'poem_generator_page.addPoints',
+      );
     } catch (e, st) {
       AppLogger.error('Error', 'Exception caught', e, st);
       if (mounted)

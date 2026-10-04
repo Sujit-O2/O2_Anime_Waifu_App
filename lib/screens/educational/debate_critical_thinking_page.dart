@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/educational/debate_critical_thinking_service.dart';
 import 'package:anime_waifu/utils/ai_feedback_l10n.dart';
@@ -140,7 +139,7 @@ class _DebateCriticalThinkingPageState extends State<DebateCriticalThinkingPage>
   Future<void> _load() async {
     try {
       await _service.initialize();
-    } catch (_, st) {
+    } catch (_) {
       // Y14: localized load-failure copy.
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -177,7 +176,7 @@ class _DebateCriticalThinkingPageState extends State<DebateCriticalThinkingPage>
     if (mounted) setState(() => _selectedTopic = topic);
   }
 
-  Future<void> _addArgument() async {
+  Future<void> _addArgument(double confidence) async {
     // Y7: debounce + loading guard against duplicate taps.
     if (_addingArgument) return;
     final now = DateTime.now();
@@ -200,7 +199,7 @@ class _DebateCriticalThinkingPageState extends State<DebateCriticalThinkingPage>
         evidence: const ['Supporting evidence'],
         reasoning: _reasoningCtrl.text.trim(),
         type: ArgumentType.supporting,
-        confidence: 0.7,
+        confidence: confidence,
       );
       _claimCtrl.clear();
       _reasoningCtrl.clear();
@@ -594,14 +593,14 @@ class _TopicsTab extends StatelessWidget {
   }
 }
 
-class _ArgumentsTab extends StatelessWidget {
+class _ArgumentsTab extends StatefulWidget {
   final DebateTopic? topic;
   final List<Argument> arguments;
   final TextEditingController claimCtrl;
   final TextEditingController reasoningCtrl;
   final GlobalKey<FormState> formKey; // Y6
   final bool busy; // Y7: true while _addArgument is in flight.
-  final VoidCallback onAdd;
+  final void Function(double confidence) onAdd;
   final DebateCriticalThinkingService service;
 
   const _ArgumentsTab({
@@ -616,12 +615,22 @@ class _ArgumentsTab extends StatelessWidget {
   });
 
   @override
+  State<_ArgumentsTab> createState() => _ArgumentsTabState();
+}
+
+class _ArgumentsTabState extends State<_ArgumentsTab> {
+  /// Self-assessed confidence in the claim being written. Defaults to a neutral
+  /// 50% — the page used to hardcode 0.7, which presented an invented number to
+  /// the user as if it had been measured.
+  double confidence = 0.5;
+
+  @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        if (topic == null)
+        if (widget.topic == null)
           Card(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -657,7 +666,7 @@ class _ArgumentsTab extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      topic!.title,
+                      widget.topic!.title,
                       style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
                     ),
                   ),
@@ -673,7 +682,7 @@ class _ArgumentsTab extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Form(
-              key: formKey, // Y6
+              key: widget.formKey, // Y6
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -685,16 +694,16 @@ class _ArgumentsTab extends StatelessWidget {
                     ),
                   ),
                   // Y7: loading overlay bar while the argument is analyzed.
-                  if (busy) ...[
+                  if (widget.busy) ...[
                     const SizedBox(height: 12),
                     const LinearProgressIndicator(),
                   ],
                   const SizedBox(height: 12),
                   // Y6+Y12: validated claim with clear (X) button.
                   ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: claimCtrl,
+                    valueListenable: widget.claimCtrl,
                     builder: (_, value, child) => TextFormField(
-                      controller: claimCtrl,
+                      controller: widget.claimCtrl,
                       decoration: InputDecoration(
                         labelText: 'Your claim',
                         hintText: 'State your position clearly',
@@ -706,7 +715,7 @@ class _ArgumentsTab extends StatelessWidget {
                             : IconButton(
                                 icon: const Icon(Icons.clear_rounded, size: 18),
                                 tooltip: 'Clear claim',
-                                onPressed: claimCtrl.clear,
+                                onPressed: widget.claimCtrl.clear,
                               ),
                       ),
                       validator: (v) =>
@@ -716,9 +725,9 @@ class _ArgumentsTab extends StatelessWidget {
                   const SizedBox(height: 12),
                   // Y6+Y12: validated reasoning with clear (X) button.
                   ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: reasoningCtrl,
+                    valueListenable: widget.reasoningCtrl,
                     builder: (_, value, child) => TextFormField(
-                      controller: reasoningCtrl,
+                      controller: widget.reasoningCtrl,
                       maxLines: 3,
                       decoration: InputDecoration(
                         labelText: 'Reasoning & evidence',
@@ -732,7 +741,7 @@ class _ArgumentsTab extends StatelessWidget {
                             : IconButton(
                                 icon: const Icon(Icons.clear_rounded, size: 18),
                                 tooltip: 'Clear reasoning',
-                                onPressed: reasoningCtrl.clear,
+                                onPressed: widget.reasoningCtrl.clear,
                               ),
                       ),
                       validator: (v) => (v == null || v.trim().length < 10)
@@ -741,12 +750,65 @@ class _ArgumentsTab extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  Semantics(
+                    label:
+                        'How confident are you in this argument? '
+                        '${(confidence * 100).round()} percent',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'How confident are you?',
+                          style: GoogleFonts.outfit(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Slider(
+                                value: confidence,
+                                divisions: 10,
+                                label: '${(confidence * 100).round()}%',
+                                onChanged: (v) =>
+                                    setState(() => confidence = v),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 44,
+                              child: Text(
+                                '${(confidence * 100).round()}%',
+                                textAlign: TextAlign.end,
+                                style: GoogleFonts.outfit(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          'Your own self-assessment, not a measured score. '
+                          'Rate how strongly you believe the claim before you '
+                          'go looking for counter-arguments.',
+                          style: GoogleFonts.outfit(
+                            fontSize: 11,
+                            color: cs.onSurfaceVariant,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
                       // Y7: disabled while busy to prevent duplicates.
-                      onPressed: (topic != null && !busy) ? onAdd : null,
-                      icon: busy
+                      onPressed: (widget.topic != null && !widget.busy)
+                          ? () => widget.onAdd(confidence)
+                          : null,
+                      icon: widget.busy
                           ? const SizedBox(
                               width: 18,
                               height: 18,
@@ -755,7 +817,7 @@ class _ArgumentsTab extends StatelessWidget {
                           : const Icon(Icons.fact_check_rounded),
                       label: Text(
                         // Y14: localized in-flight copy.
-                        busy
+                        widget.busy
                             ? aiFeedbackMessage(
                                 context,
                                 AiFeedbackKey.generating,
@@ -771,9 +833,9 @@ class _ArgumentsTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        if (arguments.isNotEmpty) ...[
+        if (widget.arguments.isNotEmpty) ...[
           Text(
-            'Arguments (${arguments.length})',
+            'Arguments (${widget.arguments.length})',
             style: GoogleFonts.outfit(
               fontWeight: FontWeight.bold,
               fontSize: 16,
@@ -782,8 +844,9 @@ class _ArgumentsTab extends StatelessWidget {
           const SizedBox(height: 8),
           // Y5: pass only the argument ID so a single card expansion
           // doesn't rebuild siblings holding whole Argument objects.
-          ...arguments.map(
-            (arg) => _ArgumentCard(argumentId: arg.id, service: service),
+          ...widget.arguments.map(
+            (arg) =>
+                _ArgumentCard(argumentId: arg.id, service: widget.service),
           ),
         ],
       ],

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -319,15 +318,13 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
       createdAt: DateTime.now(),
     );
 
-    if (!context.mounted) return;
-    if (!context.mounted) return;
+    if (!mounted) return;
     Navigator.pop(context);
     HapticGate.run(HapticFeedback.lightImpact);
     final stats = await _service.getStatistics();
-    if (!context.mounted) return;
+    if (!mounted) return;
     setState(() => _stats = stats);
-    if (!context.mounted) return;
-    // ignore: use_build_context_synchronously
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(

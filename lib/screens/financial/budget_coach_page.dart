@@ -1,4 +1,5 @@
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/widgets/ai_disclaimer_banner.dart';
 import 'package:anime_waifu/services/financial/budget_coach_service.dart';
 import 'package:anime_waifu/services/financial/bank_sms_service.dart';
 import 'package:anime_waifu/services/financial/statement_import_service.dart';
@@ -330,6 +331,10 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 140, 20, 40),
       children: [
+        const AiDisclaimerBanner(
+          kind: AiDisclaimerKind.financial,
+          margin: EdgeInsets.only(bottom: 16),
+        ),
         _buildMainCard(income, expenses, savings),
         const SizedBox(height: 32),
         _buildQuickActions(),
@@ -1514,7 +1519,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
     );
   }
 
-  void _createGoal() async {
+  Future<void> _createGoal() async {
     final amt = double.tryParse(_goalAmountCtrl.text.trim());
     if (amt == null || amt <= 0 || _goalNameCtrl.text.isEmpty) return;
     HapticGate.run(HapticFeedback.mediumImpact);
@@ -1524,7 +1529,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
         name: _goalNameCtrl.text.trim(),
         targetAmount: amt,
       );
-    } catch (e, st) {
+    } catch (e) {
       _showSnackBar('Failed to create goal.');
       return;
     }

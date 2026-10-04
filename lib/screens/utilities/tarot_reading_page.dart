@@ -171,7 +171,7 @@ class _TarotReadingPageState extends State<TarotReadingPage>
     super.dispose();
   }
 
-  void _drawCards() async {
+  Future<void> _drawCards() async {
     setState(() {
       _isRevealing = true;
       _revealed = false;

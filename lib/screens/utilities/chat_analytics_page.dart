@@ -183,7 +183,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
         _longestStreak = AffectionService.instance.streakDays;
         _loading = false;
       });
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _loading = false;

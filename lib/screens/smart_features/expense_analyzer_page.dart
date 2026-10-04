@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/services/smart_features/expense_analyzer_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class ExpenseAnalyzerPage extends StatefulWidget {
   const ExpenseAnalyzerPage({super.key});
@@ -49,7 +50,10 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
       duration: const Duration(milliseconds: 800),
     );
     _fadeAnim = CurvedAnimation(parent: _animCtrl, curve: Curves.easeInOut);
-    _loadData();
+    safeUnawaited(
+      () => _loadData(),
+      context: 'expense_analyzer_page.initialLoad',
+    );
     _searchCtrl.addListener(_onSearchChanged);
   }
 
@@ -250,7 +254,10 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
     _notesCtrl.clear();
     if (mounted) {
       Navigator.pop(context);
-      _loadData();
+      safeUnawaited(
+        () => _loadData(),
+        context: 'expense_analyzer_page.reloadAfterAdd',
+      );
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Expense added!', style: GoogleFonts.outfit()),
@@ -606,7 +613,10 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
         _selectedMonth = picked.month;
         _selectedYear = picked.year;
       });
-      _loadData();
+      safeUnawaited(
+        () => _loadData(),
+        context: 'expense_analyzer_page.reloadAfterFilter',
+      );
     }
   }
 }

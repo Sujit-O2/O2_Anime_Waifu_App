@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -81,7 +80,7 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
               'No script generated.',
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       setState(() => _generatedScript = 'Error: $e');
     } finally {
       setState(() => _loading = false);

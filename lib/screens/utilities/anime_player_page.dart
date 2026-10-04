@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'dart:async';
 
 /// Full-screen anime video player with:
 ///  - Real sub/dub source switching via Consumet API
@@ -143,7 +144,7 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
       }
 
       await _initPlayer(_sources[_currentSourceIndex]);
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _loading = false;
@@ -155,7 +156,7 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
 
   Future<void> _initPlayer(AnimeVideoSource source) async {
     _chewieController?.dispose();
-    _videoController?.dispose();
+    unawaited(_videoController?.dispose());
 
     final uri = Uri.parse(source.url);
 
@@ -243,7 +244,7 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
       });
 
       if (mounted) setState(() => _loading = false);
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _loading = false;
@@ -287,7 +288,7 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
           ),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AnimePlayer] _enterPip failed: $e');
       if (mounted) {

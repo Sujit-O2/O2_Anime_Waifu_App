@@ -10,6 +10,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 /// Daily Horoscope v2 — AI-powered zodiac readings with sign picker,
 /// daily caching, fade animations, haptics, and FeaturePageV2 shell.
@@ -74,7 +75,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
       if (!mounted) return;
       setState(() => _horoscope = cached);
     } else {
-      _generate();
+      unawaited(_generate());
     }
   }
 
@@ -122,7 +123,10 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
       await prefs.setString(key, reply);
       if (!mounted) return;
       setState(() => _horoscope = reply);
-      AffectionService.instance.addPoints(2);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(2),
+        context: 'daily_horoscope_page.addPoints',
+      );
     } catch (e, st) {
       AppLogger.error('Auto', 'Error in daily_horoscope_page.dart', e, st);
       if (kDebugMode)
