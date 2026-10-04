@@ -2,7 +2,10 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/games_gamification/streak_service.dart';
+import 'package:anime_waifu/services/user_profile/affection_service.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 
@@ -111,6 +114,7 @@ class _DailyChallengePageState extends State<DailyChallengePage>
 
   _Challenge? _todayChallenge;
   bool _completed = false;
+  bool _completing = false;
   late AnimationController _animCtrl;
 
   @override
@@ -121,7 +125,7 @@ class _DailyChallengePageState extends State<DailyChallengePage>
       vsync: this,
       duration: const Duration(milliseconds: 700),
     )..forward();
-    _loadChallenge();
+    unawaited(_loadChallenge());
   }
 
   @override
@@ -130,12 +134,16 @@ class _DailyChallengePageState extends State<DailyChallengePage>
     super.dispose();
   }
 
+  String get _challengeIndexKey =>
+      'challenge_${DateTime.now().year}_${DateTime.now().dayOfYear}';
+
+  String get _completionKey => '${_challengeIndexKey}_done';
+
   Future<void> _loadChallenge() async {
     final prefs = PrefsCache.instance;
-    final key = 'challenge_${DateTime.now().year}_${DateTime.now().dayOfYear}';
+    final key = _challengeIndexKey;
     final savedIndex = prefs.getInt(key);
-    final doneKey = '${key}_done';
-    final isDone = prefs.getBool(doneKey) ?? false;
+    final isDone = prefs.getBool(_completionKey) ?? false;
 
     final idx = savedIndex ?? (DateTime.now().dayOfYear % _challenges.length);
     if (savedIndex == null) await prefs.setInt(key, idx);
@@ -147,60 +155,89 @@ class _DailyChallengePageState extends State<DailyChallengePage>
   }
 
   Future<void> _completeChallenge() async {
+    final challenge = _todayChallenge;
+    if (challenge == null || _completing) return;
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final prefs = PrefsCache.instance;
-    final key =
-        'challenge_${DateTime.now().year}_${DateTime.now().dayOfYear}_done';
-    await prefs.setBool(key, true);
-    if (!mounted) return;
-    setState(() => _completed = true);
-    if (mounted) {
-      showDialog(
-        context: context,
-        builder: (_) => AlertDialog(
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('🎉', style: TextStyle(fontSize: 60)),
-              const SizedBox(height: 12),
-              Text(
-                'Challenge Complete!',
-                style: GoogleFonts.outfit(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
+    final now = DateTime.now();
+
+    setState(() => _completing = true);
+    int granted = 0;
+    try {
+      await prefs.setBool(_completionKey, true);
+      if (!DailyChallengeLedger.alreadyGranted(prefs, now)) {
+        // Recorded before the grant, so a retry can never pay it out twice.
+        await DailyChallengeLedger.markGranted(prefs, now);
+        final before = AffectionService.instance.points;
+        await AffectionService.instance.addPoints(challenge.xpReward);
+        granted = AffectionService.instance.points - before;
+      }
+      if (!mounted) return;
+      setState(() => _completed = true);
+
+      final balance = AffectionService.instance.points;
+      unawaited(
+        showDialog(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('🎉', style: TextStyle(fontSize: 60)),
+                const SizedBox(height: 12),
+                Text(
+                  'Challenge Complete!',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Zero Two is cheering for you~\n+${_todayChallenge!.xpReward} affection earned! 💕',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.60),
-                  fontSize: 13,
+                const SizedBox(height: 8),
+                Text(
+                  granted > 0
+                      ? 'Zero Two is cheering for you~\n+$granted affection earned! 💕'
+                      : "Today's affection for this challenge was already "
+                            'claimed, so nothing was added. Come back tomorrow~ 💕',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.60),
+                    fontSize: 13,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
+                const SizedBox(height: 8),
+                Text(
+                  'Affection balance: $balance',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 11,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+            actions: [
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: tokens.glowColor,
+                ),
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(
+                  'Yay! 💕',
+                  style: GoogleFonts.outfit(color: Colors.white),
+                ),
               ),
             ],
           ),
-          actions: [
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: tokens.glowColor,
-              ),
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                'Yay! 💕',
-                style: GoogleFonts.outfit(color: Colors.white),
-              ),
-            ),
-          ],
         ),
       );
+    } finally {
+      if (mounted) setState(() => _completing = false);
     }
   }
 
@@ -369,9 +406,11 @@ class _DailyChallengePageState extends State<DailyChallengePage>
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                               ),
-                              onPressed: _completeChallenge,
+                              onPressed: _completing
+                                  ? null
+                                  : _completeChallenge,
                               child: Text(
-                                'Mark as Complete ✓',
+                                _completing ? 'Saving…' : 'Mark as Complete ✓',
                                 style: GoogleFonts.outfit(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w700,
@@ -405,6 +444,22 @@ class _Challenge {
   final int xpReward;
   final String category;
   const _Challenge(this.title, this.description, this.xpReward, this.category);
+}
+
+/// Persisted last-granted day for the daily challenge reward.
+///
+/// The affection bonus is granted at most once per day, so a rebuild, a retry
+/// or a double tap can never pay it out twice.
+class DailyChallengeLedger {
+  DailyChallengeLedger._();
+
+  static const String lastGrantedKey = 'daily_challenge_granted_v1';
+
+  static bool alreadyGranted(SharedPreferences prefs, DateTime now) =>
+      prefs.getString(lastGrantedKey) == StreakService.isoDate(now);
+
+  static Future<bool> markGranted(SharedPreferences prefs, DateTime now) =>
+      prefs.setString(lastGrantedKey, StreakService.isoDate(now));
 }
 
 extension _DateExt on DateTime {

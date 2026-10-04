@@ -7,6 +7,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as path;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/utilities_core/image_gen_service.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class AiImageJournalPage extends StatefulWidget {
   const AiImageJournalPage({super.key});
@@ -55,7 +56,10 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
         ''');
       },
     );
-    _loadEntries();
+    safeUnawaited(
+      () => _loadEntries(),
+      context: 'ai_image_journal_page.reloadAfterInit',
+    );
   }
 
   Future<void> _loadEntries() async {
@@ -88,8 +92,11 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
         'timestamp': DateTime.now().millisecondsSinceEpoch,
       });
       _promptCtrl.clear();
-      _loadEntries();
-    } catch (e, st) {
+      safeUnawaited(
+        () => _loadEntries(),
+        context: 'ai_image_journal_page.reloadAfterGenerate',
+      );
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AiImageJournal] _generate failed: $e');
       if (mounted) {

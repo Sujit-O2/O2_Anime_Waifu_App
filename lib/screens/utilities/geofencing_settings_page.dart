@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
@@ -105,7 +104,7 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
         );
       }
       await _loadData();
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

@@ -73,7 +73,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
               .map((e) => _Note.fromJson(e as Map<String, dynamic>))
               .toList(),
         );
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) AppLogger.debug('Auto', '[NotesPad] _load failed: $e');
       }
     }

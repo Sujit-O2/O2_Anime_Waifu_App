@@ -94,7 +94,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
         _cacheStats = stats;
         _tempStorageBytes = totalBytes;
       });
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', 'Storage metrics refresh failed: $e');
     }
@@ -109,7 +109,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
           total += entity.lengthSync();
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -148,7 +148,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
       for (final entity in entities) {
         try {
           entity.deleteSync(recursive: true);
-        } catch (e, st) {
+        } catch (e) {
           if (kDebugMode)
             AppLogger.debug(
               'Auto',

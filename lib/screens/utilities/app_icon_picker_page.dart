@@ -63,7 +63,7 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
       }
       if (!mounted) return;
       setState(() => _currentVariant = variant ?? 'old');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AppIconPicker] _loadCurrent failed: $e');
     }
@@ -92,7 +92,7 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
         context,
         'App icon updated. Your launcher may take a moment to refresh.',
       );
-    } catch (_, st) {
+    } catch (_) {
       if (!mounted) {
         return;
       }

@@ -13,6 +13,7 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 /// Dream Mode v2 — AI-generated dream journal with emotion tracking,
 /// animated starfield, dream categories, save/archive, and ambient effects.
@@ -90,7 +91,7 @@ class _DreamModePageState extends State<DreamModePage>
           () =>
               _dreams = (jsonDecode(raw) as List).cast<Map<String, dynamic>>(),
         );
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[DreamMode] _loadDreams failed: $e');
       }
@@ -137,9 +138,12 @@ class _DreamModePageState extends State<DreamModePage>
           'saved': false,
         });
       });
-      AffectionService.instance.addPoints(3);
-      _saveDreams();
-    } catch (e, st) {
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(3),
+        context: 'dream_mode_page.addPoints',
+      );
+      await _saveDreams();
+    } catch (e) {
       if (mounted)
         setState(() {
           _dreams.insert(0, {
@@ -152,7 +156,7 @@ class _DreamModePageState extends State<DreamModePage>
             'saved': false,
           });
         });
-      _saveDreams();
+      await _saveDreams();
     }
     if (mounted) setState(() => _generating = false);
   }

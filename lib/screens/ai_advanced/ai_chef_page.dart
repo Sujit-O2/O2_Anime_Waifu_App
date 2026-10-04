@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -208,7 +207,7 @@ class _AiChefPageState extends State<AiChefPage>
       final recent = await _chefService.recentRecipes();
       if (!mounted) return;
       setState(() => _recent = recent);
-    } on AiChefException catch (e, st) {
+    } on AiChefException catch (e) {
       if (!mounted || generation != _generationId) return;
       setState(() => _loading = false);
       if (e.isCancelled) {
@@ -225,7 +224,7 @@ class _AiChefPageState extends State<AiChefPage>
       } else {
         setState(() => _generatedRecipe = 'Error: ${e.message}');
       }
-    } catch (e, st) {
+    } catch (e) {
       if (!mounted || generation != _generationId) return;
       setState(() {
         _loading = false;
@@ -262,7 +261,7 @@ class _AiChefPageState extends State<AiChefPage>
           _dishError = 'Dish image unavailable — the recipe still works.';
         }
       });
-    } catch (_, st) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         _dishLoading = false;

@@ -63,7 +63,7 @@ class _DreamJournalPageState extends State<DreamJournalPage>
             }
           }
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[DreamJournal] Firestore load failed: $e');
       }
@@ -73,7 +73,7 @@ class _DreamJournalPageState extends State<DreamJournalPage>
       _entries = (jsonDecode(p.getString('dreams') ?? '[]') as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -96,7 +96,7 @@ class _DreamJournalPageState extends State<DreamJournalPage>
           'entries': encoded,
           'updatedAt': FieldValue.serverTimestamp(),
         });
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[DreamJournal] Firestore sync failed: $e');
       }

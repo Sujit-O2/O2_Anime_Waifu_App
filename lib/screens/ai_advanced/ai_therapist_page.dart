@@ -4,12 +4,12 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/widgets/ai_disclaimer_banner.dart';
 
 class AiTherapistPage extends StatefulWidget {
   const AiTherapistPage({super.key});
@@ -169,6 +169,14 @@ class _AiTherapistPageState extends State<AiTherapistPage>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: AiDisclaimerBanner(
+                  kind: AiDisclaimerKind.mentalHealth,
+                  dense: true,
+                ),
+              ),
+              const SizedBox(height: 8),
               _buildMoodSelector(tokens, theme),
               Expanded(child: _buildMessages(tokens, theme)),
               if (_messages.isEmpty) _buildQuickPrompts(tokens, theme),

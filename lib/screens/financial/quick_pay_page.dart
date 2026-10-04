@@ -288,7 +288,7 @@ class _QuickPayPageState extends State<QuickPayPage>
 
       final amount = amountStr != null ? double.tryParse(amountStr) : null;
       _showPayWithUpiId(upiId, name, amount, note: note);
-    } catch (_, st) {
+    } catch (_) {
       _showSnackBar('Invalid QR code format.');
     }
   }

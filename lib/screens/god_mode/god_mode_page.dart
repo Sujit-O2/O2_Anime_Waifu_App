@@ -462,7 +462,7 @@ class _GodModePageState extends State<GodModePage>
                                   await GodEngine.instance.handleGodCommand(
                                     'leak',
                                   );
-                                  _refresh();
+                                  await _refresh();
                                 },
                               ),
                             ],

@@ -13,6 +13,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class ImagePack {
   final String name;
@@ -134,7 +135,7 @@ class _ImagePackPageState extends State<ImagePackPage>
       _currentBgUrl = pathOrUrl;
     });
     if (mounted) {
-      context.read<ThemeProvider>().setCustomBackgroundUrl(pathOrUrl);
+      await context.read<ThemeProvider>().setCustomBackgroundUrl(pathOrUrl);
     }
   }
 
@@ -161,11 +162,14 @@ class _ImagePackPageState extends State<ImagePackPage>
     setState(() {
       pack.usage++;
     });
-    _savePacks();
+    safeUnawaited(
+      () => _savePacks(),
+      context: 'image_pack_page.savePacks',
+    );
     _showAICommentary(pack);
   }
 
-  void _savePacks() async {
+  Future<void> _savePacks() async {
     final prefs = PrefsCache.instance;
     final packsJson = json.encode(_allPacks.map((e) => e.toJson()).toList());
     await prefs.setString('image_packs', packsJson);

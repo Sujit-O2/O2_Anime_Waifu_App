@@ -7,6 +7,7 @@ import 'package:anime_waifu/services/memory_context/smart_photo_memory_service.d
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/widgets/optimized_image.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 /// 💕 Photo Memory Album Screen
 ///
@@ -101,7 +102,10 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
               if (value == 'insights') {
                 _showInsightsDialog();
               } else if (value == 'slideshow') {
-                _generateSlideshow();
+                safeUnawaited(
+                  () => _generateSlideshow(),
+                  context: 'photo_memory_album_page.slideshow',
+                );
               } else if (value == 'clear') {
                 _confirmClearAll();
               }

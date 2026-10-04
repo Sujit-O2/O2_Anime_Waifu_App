@@ -113,7 +113,7 @@ class _WordAssociationPageState extends State<WordAssociationPage>
   Future<void> _playerWord() async {
     final word = _ctrl.text.trim();
     if (word.isEmpty || _waitingAI || _gameOver) return;
-    HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     final lastWord = _chain.last['word']!;
 
     if (lastWord.isEmpty) return;

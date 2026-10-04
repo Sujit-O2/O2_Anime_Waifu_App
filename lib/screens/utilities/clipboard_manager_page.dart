@@ -40,7 +40,7 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
       _clips =
           (jsonDecode(p.getString('clipboard_history_data') ?? '[]') as List)
               .cast<Map<String, dynamic>>();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[Clipboard] _load failed: $e');
     }
     if (!mounted) return;
@@ -88,7 +88,7 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
     }
   }
 
-  void _addFromClipboard() async {
+  Future<void> _addFromClipboard() async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     if (data?.text == null || data!.text!.isEmpty) {
       _snack('📋 Clipboard is empty', Colors.white.withValues(alpha: 0.38));

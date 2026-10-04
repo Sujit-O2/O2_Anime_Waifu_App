@@ -67,7 +67,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
           _loading = false;
         });
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[VoiceNotes] Load failed: $e');
       if (mounted) setState(() => _loading = false);
     }
@@ -97,7 +97,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
         'content': content,
         'ts': FieldValue.serverTimestamp(),
       });
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[VoiceNotes] Save failed: $e');
     }
   }
@@ -107,7 +107,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
     setState(() => _notes.removeAt(i));
     try {
       await _col.doc(note['id']?.toString() ?? '').delete();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[VoiceNotes] Delete failed: $e');
     }
   }

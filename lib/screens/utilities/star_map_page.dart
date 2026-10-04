@@ -1,6 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
@@ -391,7 +390,7 @@ class _StarMapPageState extends State<StarMapPage>
       // Keep prefs in sync for legacy readers
       await prefs.setInt('total_message_count', _totalMessages);
       await prefs.setInt('flutter.total_message_count', _totalMessages);
-    } catch (_, st) {
+    } catch (_) {
       _totalMessages =
           prefs.getInt('total_message_count') ??
           prefs.getInt('flutter.total_message_count') ??
@@ -444,16 +443,18 @@ class _StarMapPageState extends State<StarMapPage>
 
     // Save combined unlocked set back to Firestore
     if (_uid != null && auto.isNotEmpty) {
-      _db
-          .collection('star_map')
-          .doc(_uid)
-          .set({
-            'unlocked': allUnlocked.toList(),
-            'updatedAt': FieldValue.serverTimestamp(),
-          }, SetOptions(merge: true))
-          .catchError(
-            (e, st) => AppLogger.warn('StarMap', 'CatchError: $e', e, st),
-          );
+      unawaited(
+        _db
+            .collection('star_map')
+            .doc(_uid)
+            .set({
+              'unlocked': allUnlocked.toList(),
+              'updatedAt': FieldValue.serverTimestamp(),
+            }, SetOptions(merge: true))
+            .catchError(
+              (e, st) => AppLogger.warn('StarMap', 'CatchError: $e', e, st),
+            ),
+      );
     }
 
     if (mounted) {

@@ -44,7 +44,7 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
         setState(
           () => _nodes = (jsonDecode(d) as List).cast<Map<String, dynamic>>(),
         );
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[KnowledgeGraph] _load failed: $e');
       }

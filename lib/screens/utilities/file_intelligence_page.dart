@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
@@ -50,7 +49,7 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
     );
   }
 
-  void _pickAndAnalyze() async {
+  Future<void> _pickAndAnalyze() async {
     try {
       final picked = await FilePicker.pickFile(type: FileType.any);
       if (picked == null || picked.path == null) return;
@@ -113,8 +112,8 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
         _analysis = res;
         _history.insert(0, {...res, 'time': DateTime.now().toIso8601String()});
       });
-      _save();
-    } catch (e, st) {
+      await _save();
+    } catch (e) {
       if (mounted)
         setState(() {
           _analyzing = false;

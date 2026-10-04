@@ -16,6 +16,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class RecipeRecommenderPage extends StatefulWidget {
   // TODO: Ensure TextEditingController is disposed
@@ -313,7 +314,10 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
       if (mounted) {
         setState(() => _meal = meal);
         _fadeCtrl.forward();
-        AffectionService.instance.addPoints(1);
+        safeUnawaited(
+          () => AffectionService.instance.addPoints(1),
+          context: 'recipe_recommender_page.addPoints',
+        );
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -504,7 +508,10 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                                 );
                                 if (v != null)
                                   setState(() => _selectedDiet = v);
-                                _savePrefs();
+                                                                safeUnawaited(
+                                  () => _savePrefs(),
+                                  context: 'recipe_recommender_page.savePrefs',
+                                );
                               },
                             ),
                             const SizedBox(width: 8),
@@ -520,7 +527,10 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                                 );
                                 if (v != null)
                                   setState(() => _selectedCuisine = v);
-                                _savePrefs();
+                                                                safeUnawaited(
+                                  () => _savePrefs(),
+                                  context: 'recipe_recommender_page.savePrefs',
+                                );
                               },
                             ),
                             const SizedBox(width: 8),
@@ -536,7 +546,10 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                                 );
                                 if (v != null)
                                   setState(() => _selectedTime = v);
-                                _savePrefs();
+                                                                safeUnawaited(
+                                  () => _savePrefs(),
+                                  context: 'recipe_recommender_page.savePrefs',
+                                );
                               },
                             ),
                           ],

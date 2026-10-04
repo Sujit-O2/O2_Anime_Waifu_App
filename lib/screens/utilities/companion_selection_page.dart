@@ -10,6 +10,7 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/waifu_profile_applier.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/screens/utilities/companion_builder_page.dart';
+import 'package:anime_waifu/screens/utilities/onboarding_copy.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/models/custom_persona.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
@@ -111,7 +112,7 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
     }
   }
 
-  void _save() async {
+  Future<void> _save() async {
     setState(() => _saving = true);
     // Full re-skin: theme + outfit + avatar + backgrounds + prompt + history.
     // Selecting Rem → arctic-blue theme + all Rem pics. Selecting Zero Two
@@ -144,9 +145,20 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
     }
   }
 
+  /// Keeps the currently selected companion (the default when the user picked
+  /// nothing) and finishes setup, so the first run can never stall here.
+  void _skip() {
+    if (widget.isStandalone) {
+      Navigator.pop(context, _selectedId);
+      return;
+    }
+    widget.onComplete?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final profileAccent = WaifuProfiles.getById(_selectedId).accentColor;
+    final copy = OnboardingCopy.of(context);
     
     final content = SafeArea(
       child: Padding(
@@ -160,9 +172,9 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
               const SizedBox(height: 12),
             ] else const SizedBox(height: 40),
             
-            /* TODO(i18n) */ Text('Choose Your AI', style: GoogleFonts.outfit(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800)),
+            Text(copy.t('companion.title'), style: GoogleFonts.outfit(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            /* TODO(i18n) */ Text('Select an archetype or build your own.', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 16)),
+            Text(copy.t('companion.sub'), style: GoogleFonts.outfit(color: Colors.white70, fontSize: 16)),
             const SizedBox(height: 24),
             
             Expanded(
@@ -172,7 +184,7 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
                   ...CompanionPresets.presets.map((p) => _buildCard(p.id, p.name, p.description, p.imageAsset)),
                   if (_customPersonas.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    /* TODO(i18n) */ Text('Custom Companions', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(copy.t('companion.customCompanions'), style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     ..._customPersonas.map((c) => _buildCard(c.id, c.name, 'Gender: ${c.gender} \u2022 Relationship: ${c.relationship}', c.avatarPath ?? WaifuProfiles.zeroTwo.avatar, isCustom: true)),
                   ],
@@ -189,9 +201,27 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: profileAccent, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                 onPressed: _saving ? null : _save,
-                child: _saving ? const CircularProgressIndicator(color: Colors.white) : Text(widget.isStandalone ? 'Save Companion' : 'Complete Setup', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold)),
+                child: _saving ? const CircularProgressIndicator(color: Colors.white) : Text(widget.isStandalone ? copy.t('companion.save') : copy.t('companion.complete'), style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold)),
               ),
             ),
+            if (!widget.isStandalone) ...[
+              const SizedBox(height: 4),
+              // Honest skip: a companion is already selected, so finishing
+              // early is a real choice and is labelled as one (P1/T3).
+              TextButton(
+                onPressed: _saving ? null : _skip,
+                child: Text(
+                  copy.t('companion.skip'),
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.45), fontSize: 13.5),
+                ),
+              ),
+              Text(
+                copy.t('companion.skipHint'),
+                textAlign: TextAlign.center,
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.35), fontSize: 12),
+              ),
+            ],
             const SizedBox(height: 24),
           ],
         ),
@@ -274,6 +304,7 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
   }
 
   Widget _buildCustomCard() {
+    final copy = OnboardingCopy.of(context);
     return GestureDetector(
       onTap: () async {
         final newId = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const CompanionBuilderPage()));
@@ -297,7 +328,9 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  /* TODO(i18n) */ Text('Create Custom AI', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),                  Text('Build your own persona from scratch.', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14)),
+                  Text(copy.t('companion.customTitle'), style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(copy.t('companion.customSub'), style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14)),
                 ],
               ),
             ),

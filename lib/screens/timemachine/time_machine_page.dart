@@ -1,4 +1,5 @@
 import 'package:anime_waifu/widgets/list_skeleton.dart';
+import 'dart:async';
 // ignore_for_file: prefer_const_constructors, prefer_const_declarations
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -49,58 +50,60 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
     );
     if (mounted) setState(() => _diff = d as Map<String, dynamic>?);
     if (_diff != null && mounted) {
-      showModalBottomSheet(
-        context: context,
-        backgroundColor: Colors.transparent,
-        builder: (_) => Container(
-          margin: const EdgeInsets.all(16),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                LauncherColors.surface.withValues(alpha: 0.96),
-                Theme.of(
-                  context,
-                ).scaffoldBackgroundColor.withValues(alpha: 0.98),
+      unawaited(
+        showModalBottomSheet(
+          context: context,
+          backgroundColor: Colors.transparent,
+          builder: (_) => Container(
+            margin: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  LauncherColors.surface.withValues(alpha: 0.96),
+                  Theme.of(
+                    context,
+                  ).scaffoldBackgroundColor.withValues(alpha: 0.98),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'What changed?',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _diffRow(
+                  '+ Apps',
+                  '${_diff?['added'] ?? _diff?['addedApps'] ?? 0}',
+                  Colors.greenAccent,
+                ),
+                _diffRow(
+                  '- Apps',
+                  '${_diff?['removed'] ?? _diff?['removedApps'] ?? 0}',
+                  Colors.redAccent,
+                ),
+                _diffRow(
+                  'Storage Δ',
+                  '${_diff?['storageDelta'] ?? '—'}',
+                  Colors.cyanAccent,
+                ),
+                _diffRow(
+                  'Perm Δ',
+                  '${_diff?['permDelta'] ?? _diff?['permChanges'] ?? '—'}',
+                  Colors.orangeAccent,
+                ),
               ],
             ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'What changed?',
-                style: GoogleFonts.outfit(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 12),
-              _diffRow(
-                '+ Apps',
-                '${_diff?['added'] ?? _diff?['addedApps'] ?? 0}',
-                Colors.greenAccent,
-              ),
-              _diffRow(
-                '- Apps',
-                '${_diff?['removed'] ?? _diff?['removedApps'] ?? 0}',
-                Colors.redAccent,
-              ),
-              _diffRow(
-                'Storage Δ',
-                '${_diff?['storageDelta'] ?? '—'}',
-                Colors.cyanAccent,
-              ),
-              _diffRow(
-                'Perm Δ',
-                '${_diff?['permDelta'] ?? _diff?['permChanges'] ?? '—'}',
-                Colors.orangeAccent,
-              ),
-            ],
           ),
         ),
       );

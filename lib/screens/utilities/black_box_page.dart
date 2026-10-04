@@ -96,7 +96,7 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
     for (final s in _recent) {
       if (s.memPct > 85 || s.cpu > 80 || s.low) target = s.t;
     }
-    _investigate(
+    await _investigate(
       target ??
           await BlackBoxService.instance.suggestIncidentTarget(windowHrs: 6),
     );
@@ -475,7 +475,7 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
                     onPressed: () async {
                       final t = await BlackBoxService.instance
                           .suggestIncidentTarget(windowHrs: 6);
-                      _investigate(t);
+                      await _investigate(t);
                     },
                     icon: const Icon(Icons.auto_awesome),
                     label: const Text('Last slowness'),

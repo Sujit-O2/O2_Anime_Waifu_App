@@ -13,118 +13,102 @@ class _Gift {
   final String emoji;
   final String name;
   final String description;
-  final int cost;
-  final int xpReward;
+  final int affectionPoints;
   final Color color;
 
   const _Gift({
     required this.emoji,
     required this.name,
     required this.description,
-    required this.cost,
-    required this.xpReward,
+    required this.affectionPoints,
     required this.color,
   });
 }
 
 class _VirtualGiftShopPageState extends State<VirtualGiftShopPage> {
-  String? _lastMessage;
-
   static const _gifts = [
     _Gift(
       emoji: '🌹',
       name: 'Red Rose',
       description: 'A single perfect rose for you',
-      cost: 0,
-      xpReward: 5,
+      affectionPoints: 5,
       color: Colors.redAccent,
     ),
     _Gift(
       emoji: '🍫',
       name: 'Chocolate Box',
       description: 'Handpicked dark chocolates',
-      cost: 0,
-      xpReward: 8,
+      affectionPoints: 8,
       color: Colors.brown,
     ),
     _Gift(
       emoji: '💍',
       name: 'Promise Ring',
       description: 'A promise that I\'ll always be here',
-      cost: 0,
-      xpReward: 15,
+      affectionPoints: 15,
       color: Colors.amberAccent,
     ),
     _Gift(
       emoji: '🌸',
       name: 'Cherry Blossoms',
       description: 'A bouquet of pink sakura petals',
-      cost: 0,
-      xpReward: 7,
+      affectionPoints: 7,
       color: Colors.pink,
     ),
     _Gift(
       emoji: '⭐',
       name: 'Shooting Star',
       description: 'A star named just for you',
-      cost: 0,
-      xpReward: 10,
+      affectionPoints: 10,
       color: Colors.yellowAccent,
     ),
     _Gift(
       emoji: '🎀',
       name: 'Ribbon Bow',
       description: 'Tied with love, just for you',
-      cost: 0,
-      xpReward: 5,
+      affectionPoints: 5,
       color: Colors.pinkAccent,
     ),
     _Gift(
       emoji: '🎆',
       name: 'Fireworks',
       description: 'A private fireworks show tonight',
-      cost: 0,
-      xpReward: 12,
+      affectionPoints: 12,
       color: Colors.deepOrangeAccent,
     ),
     _Gift(
       emoji: '💎',
       name: 'Diamond',
       description: 'As rare and precious as you',
-      cost: 0,
-      xpReward: 20,
+      affectionPoints: 20,
       color: Colors.cyanAccent,
     ),
     _Gift(
       emoji: '🧸',
       name: 'Plushie',
       description: 'A cute plushie to hold while I\'m away',
-      cost: 0,
-      xpReward: 6,
+      affectionPoints: 6,
       color: Colors.orangeAccent,
     ),
     _Gift(
       emoji: '🎵',
       name: 'Love Song',
       description: 'A song written just for you',
-      cost: 0,
-      xpReward: 10,
+      affectionPoints: 10,
       color: Colors.purpleAccent,
     ),
     _Gift(
       emoji: '🌙',
       name: 'The Moon',
       description: 'I\'d give you the moon if I could',
-      cost: 0,
-      xpReward: 15,
+      affectionPoints: 15,
       color: Colors.blueAccent,
     ),
     _Gift(
       emoji: '🏡',
       name: 'Dream Home',
       description: 'A cosy place just for us',
-      cost: 0,
-      xpReward: 25,
+      affectionPoints: 25,
       color: Colors.greenAccent,
     ),
   ];
@@ -139,15 +123,12 @@ class _VirtualGiftShopPageState extends State<VirtualGiftShopPage> {
   ];
 
   void _gift(_Gift g, int idx) {
-    setState(() {
-      final msgIdx = (idx + DateTime.now().second) % _responses.length;
-      _lastMessage = _responses[msgIdx];
-    });
-    AffectionService.instance.addPoints(g.xpReward);
+    final msgIdx = (idx + DateTime.now().second) % _responses.length;
+    AffectionService.instance.addPoints(g.affectionPoints);
     showDialog(
       context: context,
       barrierDismissible: true,
-      builder: (_) => _GiftDialog(gift: g, message: _lastMessage!),
+      builder: (_) => _GiftDialog(gift: g, message: _responses[msgIdx]),
     );
   }
 
@@ -167,7 +148,7 @@ class _VirtualGiftShopPageState extends State<VirtualGiftShopPage> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'GIFT SHOP',
+          'GIFTS',
           style: GoogleFonts.outfit(
             color: Colors.white,
             fontWeight: FontWeight.w800,
@@ -195,7 +176,7 @@ class _VirtualGiftShopPageState extends State<VirtualGiftShopPage> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'All gifts are free, Darling~ Every gift earns affection points!',
+                    'No currency, no prices—giving a gift is free and earns affection points.',
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 12,
@@ -260,7 +241,7 @@ class _VirtualGiftShopPageState extends State<VirtualGiftShopPage> {
                             color: giftColor.withValues(alpha: 0.2),
                           ),
                           child: Text(
-                            '+${g.xpReward} XP',
+                            '+${g.affectionPoints} affection',
                             style: GoogleFonts.outfit(
                               color: giftColor,
                               fontSize: 9,
@@ -347,7 +328,7 @@ class _GiftDialog extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              '+${gift.xpReward} XP earned! 💕',
+              '+${gift.affectionPoints} affection points! 💕',
               style: GoogleFonts.outfit(
                 color: tokens.glowColor,
                 fontWeight: FontWeight.bold,

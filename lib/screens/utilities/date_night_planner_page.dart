@@ -13,6 +13,7 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 /// Date Night Planner v2 — AI-powered date planning with vibe/setting/budget
 /// selectors, history persistence, copy, staggered animations, and FeaturePageV2.
@@ -79,7 +80,7 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
           () =>
               _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>(),
         );
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[DateNight] _loadHistory parse failed: $e');
       }
@@ -121,7 +122,10 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
       ]);
       if (!mounted) return;
       setState(() => _plan = reply);
-      AffectionService.instance.addPoints(5);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(5),
+        context: 'date_night_planner_page.addPoints',
+      );
       _history.insert(0, {
         'vibe': vibe['label'],
         'setting': setting['label'],
@@ -129,8 +133,8 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
         'preview': reply.length > 120 ? '${reply.substring(0, 120)}...' : reply,
         'time': DateTime.now().toIso8601String(),
       });
-      _saveHistory();
-    } catch (_, st) {
+      await _saveHistory();
+    } catch (_) {
       if (!mounted) return;
       setState(
         () => _plan = 'Something went wrong~ Let me think of something else!',

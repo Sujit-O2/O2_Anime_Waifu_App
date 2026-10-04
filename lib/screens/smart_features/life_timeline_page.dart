@@ -1,10 +1,10 @@
 import 'dart:async' show unawaited;
-import 'package:flutter/foundation.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/smart_features/life_timeline_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class LifeTimelinePage extends StatefulWidget {
   const LifeTimelinePage({super.key});
@@ -46,7 +46,10 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
       duration: const Duration(milliseconds: 800),
     );
     _fadeAnim = CurvedAnimation(parent: _animCtrl, curve: Curves.easeInOut);
-    _loadData();
+    safeUnawaited(
+      () => _loadData(),
+      context: 'life_timeline_page.initialLoad',
+    );
   }
 
   @override
@@ -441,7 +444,10 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
               onTap: () async {
                 Navigator.pop(context);
                 await _service.deleteActivity(activity.id);
-                _loadData();
+                safeUnawaited(
+                  () => _loadData(),
+                  context: 'life_timeline_page.reloadAfterDelete',
+                );
               },
             ),
             ListTile(

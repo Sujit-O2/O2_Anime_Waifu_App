@@ -11,6 +11,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class AiStoryGamePage extends StatefulWidget {
   const AiStoryGamePage({super.key});
@@ -144,7 +145,10 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
       final String response = await api.sendConversation(messages);
       _storyLog.add(<String, dynamic>{'role': 'ai', 'text': response});
       _turnCount++;
-      AffectionService.instance.addPoints(2);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(2),
+        context: 'ai_story_game_page.addPoints',
+      );
     } catch (e, st) {
       if (kDebugMode) AppLogger.error('Auto', '', e, st);
       _storyLog.add(<String, dynamic>{

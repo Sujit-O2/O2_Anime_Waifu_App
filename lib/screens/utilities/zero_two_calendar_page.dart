@@ -41,7 +41,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
             .map((e) => _CalendarEvent.fromJson(e as Map<String, dynamic>))
             .toList();
       });
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[Calendar] Events load failed: $e');
     }

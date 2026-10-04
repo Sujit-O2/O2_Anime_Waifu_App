@@ -104,7 +104,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
         events = list
             .map((e) => _TimelineEvent.fromJson(e as Map<String, dynamic>))
             .toList();
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[Timeline] _load decode failed: $e');
       }
@@ -264,7 +264,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
     events.sort((a, b) => b.date.compareTo(a.date));
     if (!mounted) return;
     setState(() => _events = events);
-    _save(); // Persist auto-milestones
+    await _save(); // Persist auto-milestones
   }
 
   // ── Auto-Generated Story ──────────────────────────────────────────────
@@ -326,7 +326,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
       } else {
         if (mounted) setState(() => _storyLoading = false);
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', 'Our Story generation failed: $e');
       if (mounted) setState(() => _storyLoading = false);

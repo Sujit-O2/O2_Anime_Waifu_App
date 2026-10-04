@@ -44,7 +44,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final d = DateTime.parse(isoDate);
       final diff = DateTime.now().difference(d).inDays;
       return '${d.day}/${d.month}/${d.year} ($diff days together)';
-    } catch (_, st) {
+    } catch (_) {
       return isoDate;
     }
   }
@@ -358,7 +358,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         if (confirm == true) {
                           try {
                             await FirebaseAuth.instance.signOut();
-                          } catch (e, st) {
+                          } catch (e) {
                             if (kDebugMode)
                               AppLogger.debug(
                                 'Auto',
@@ -376,7 +376,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 '[Profile] partial wipe: ${result.failedSteps}',
                               );
                             }
-                          } catch (e, st) {
+                          } catch (e) {
                             if (kDebugMode)
                               AppLogger.debug(
                                 'Auto',

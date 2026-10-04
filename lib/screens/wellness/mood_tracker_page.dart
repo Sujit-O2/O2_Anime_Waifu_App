@@ -279,7 +279,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
     if (diff.inDays < 7) return '${diff.inDays}d ago';
     try {
       return DateFormat.yMMMd().format(d);
-    } catch (_, st) {
+    } catch (_) {
       return '${d.day}/${d.month}/${d.year}';
     }
   }

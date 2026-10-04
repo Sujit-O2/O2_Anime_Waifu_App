@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:glassmorphism/glassmorphism.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class ConversationSummaryPage extends StatefulWidget {
   const ConversationSummaryPage({super.key});
@@ -73,7 +74,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
               .toList();
         });
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[ConvSummary] _loadHistory failed: $e');
     }
@@ -97,7 +98,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
     });
     try {
       await doc.set(data);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[ConvSummary] _saveSummary failed: $e');
     }
@@ -174,8 +175,11 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
         reply,
         topics,
       );
-      AffectionService.instance.addPoints(2);
-    } catch (e, st) {
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(2),
+        context: 'conversation_summary_page.addPoints',
+      );
+    } catch (e) {
       if (!mounted) return;
       setState(
         () => _summary = 'Something went wrong, Darling~ Please try again!',

@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
 import 'package:flutter/material.dart';
 
@@ -31,7 +30,7 @@ class _AiContentPageState extends State<AiContentPage> {
         _ => await AiContentService.getAffirmations(),
       };
       if (mounted) setState(() => _items = result.cast<String>());
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _items = const [];

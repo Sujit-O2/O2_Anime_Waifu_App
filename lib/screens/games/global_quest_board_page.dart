@@ -8,6 +8,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 class GlobalQuestBoardPage extends StatefulWidget {
@@ -20,18 +21,41 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
   List<Map<String, dynamic>> _globalQuests = [];
   List<String> _completedIds = [];
   bool _loading = true;
+  bool _signedIn = false;
 
   @override
   void initState() {
     super.initState();
     unawaited(AppDB.instance.recordUsage('global_quest_board'));
-    _load();
+    unawaited(_load());
+  }
+
+  /// `null` when Firebase is unavailable or nobody is signed in — every
+  /// Firestore touch is skipped in that case instead of throwing.
+  String? get _uid {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'QuestBoard auth unavailable: $e');
+      return null;
+    }
   }
 
   Future<void> _load() async {
     try {
       final prefs = PrefsCache.instance;
       _completedIds = prefs.getStringList('global_quests_done') ?? [];
+
+      final uid = _uid;
+      if (uid == null) {
+        if (!mounted) return;
+        setState(() {
+          _signedIn = false;
+          _loading = false;
+        });
+        return;
+      }
 
       // Create default global quests if none
       final snap = await FirebaseFirestore.instance
@@ -44,7 +68,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
         await _seedDefaultQuests();
         if (!mounted) return;
         setState(() => _loading = false);
-        _load();
+        unawaited(_load());
         return;
       }
 
@@ -55,6 +79,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
           data['docId'] = d.id;
           return data;
         }).toList();
+        _signedIn = true;
         _loading = false;
       });
     } catch (e, st) {
@@ -133,40 +158,48 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
 
   Future<void> _complete(Map<String, dynamic> quest) async {
     final id = quest['docId']?.toString() ?? '';
-    if (_completedIds.contains(id)) return;
+    if (id.isEmpty || _completedIds.contains(id)) return;
 
     setState(() => _completedIds.add(id));
     final prefs = PrefsCache.instance;
     await prefs.setStringList('global_quests_done', _completedIds);
 
-    // Update global completion count
-    try {
-      await FirebaseFirestore.instance
-          .collection('global_quests')
-          .doc(id)
-          .update({'completions': FieldValue.increment(1)});
-      // Record this user completed it
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
+    final uid = _uid;
+    var synced = false;
+    if (uid != null) {
+      try {
+        // Update global completion count
+        await FirebaseFirestore.instance
+            .collection('global_quests')
+            .doc(id)
+            .update({'completions': FieldValue.increment(1)});
+        // Record this user completed it
         await FirebaseFirestore.instance
             .collection('quest_completions')
-            .doc('${user.uid}_$id')
+            .doc('${uid}_$id')
             .set({
-              'uid': user.uid,
+              'uid': uid,
               'questId': id,
               'questTitle': quest['title'],
               'xp': quest['xp'],
               'completedAt': FieldValue.serverTimestamp(),
             });
+        synced = true;
+      } catch (e, st) {
+        if (kDebugMode) AppLogger.error('Auto', '', e, st);
+        AppLogger.error('GlobalQuestBoardPageState._complete', '', e, st);
       }
-      AffectionService.instance.addPoints((quest['xp'] as int?) ?? 30);
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', '', e, st);
-      AppLogger.error('GlobalQuestBoardPageState._complete', '', e, st);
     }
 
+    final xp = (quest['xp'] as int?) ?? 30;
+    await AffectionService.instance.addPoints(xp);
+
     if (mounted) {
-      _snack('Quest complete! +${quest['xp']} XP 🎉');
+      _snack(
+        synced
+            ? 'Quest complete! +$xp XP 🎉'
+            : 'Quest complete! +$xp XP — sign in to share it with everyone 🎉',
+      );
     }
   }
 
@@ -208,6 +241,13 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
         ),
         centerTitle: true,
         actions: [
+          IconButton(
+            tooltip: 'Daily challenge',
+            icon: const Icon(Icons.emoji_events_rounded),
+            color: Colors.white.withValues(alpha: 0.7),
+            onPressed: () =>
+                Navigator.pushNamed(context, AppRouter.dailyChallenge),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(
@@ -227,6 +267,14 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
               child: CircularProgressIndicator(
                 color: Theme.of(context).colorScheme.primary,
               ),
+            )
+          : !_signedIn
+          ? const EmptyState(
+              icon: Icons.cloud_off_rounded,
+              title: 'Sign in to see the global board',
+              subtitle:
+                  'The shared quest board lives in your account. Sign in to '
+                  'join the quests everyone else is completing.',
             )
           : Column(
               children: [

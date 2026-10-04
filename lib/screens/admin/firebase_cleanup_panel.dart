@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -114,7 +113,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
       // Auto close after 3 seconds
       await Future.delayed(const Duration(seconds: 3));
       if (mounted) Navigator.pop(context);
-    } catch (e, st) {
+    } catch (e) {
       if (!mounted) return;
       setState(
         () => _deletionStatus = '❌ Error: ${e.toString().substring(0, 50)}...',
@@ -144,7 +143,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
       await Future.delayed(const Duration(seconds: 2));
       if (!mounted) return;
       setState(() => _deletionStatus = null);
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) setState(() => _deletionStatus = '❌ Export failed: $e');
     }
   }

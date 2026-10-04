@@ -71,7 +71,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
     try {
       setState(() => _affectionLevel = AffectionService.instance.points);
       _initializeUnlocks();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[ZeroTwoFacts] Affection load failed: $e');
     }
@@ -95,7 +95,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
         });
         _slideCtrl.forward();
       }
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _loading = false);
     }
   }

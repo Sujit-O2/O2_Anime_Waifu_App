@@ -32,7 +32,7 @@ class _AdminPanelPageState extends State<AdminPanelPage>
     // AO11: non-admins must never reach cleanup/destructive actions.
     try {
       AdminGate.ensureAdmin();
-    } catch (_, st) {
+    } catch (_) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) Navigator.of(context).maybePop();
       });
@@ -63,7 +63,7 @@ class _AdminPanelPageState extends State<AdminPanelPage>
             .limit(1)
             .get()
             .timeout(const Duration(seconds: 5));
-      } catch (e, st) {
+      } catch (e) {
         dbStatus = 'Unavailable';
         status = 'degraded';
         if (kDebugMode)
@@ -81,7 +81,7 @@ class _AdminPanelPageState extends State<AdminPanelPage>
         _loading = false;
         _hadLoadError = false;
       });
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error loading dashboard: $e');
       if (mounted) {
         setState(() {

@@ -89,7 +89,7 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
       _history = (jsonDecode(raw) as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[WritingCoach] Load failed: $e');
     }
     if (mounted) setState(() {});
@@ -118,7 +118,7 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
     try {
       analysis = await _callAiApi(text, _selectedMode);
       _usedAi = true;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[WritingCoach] API failed, using local: $e');
       analysis = _performLocalAnalysis(text, _selectedMode);
@@ -141,7 +141,7 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
       'time': DateTime.now().millisecondsSinceEpoch,
     });
     if (_history.length > 50) _history = _history.sublist(0, 50);
-    _saveHistory();
+    await _saveHistory();
   }
 
   // ── Groq API call ────────────────────────────────────────────────────────

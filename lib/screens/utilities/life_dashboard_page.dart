@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/prefs_keys.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -71,9 +72,9 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
     _sleepHours = prefs.getDouble('health_sleep') ?? 7;
     _steps = prefs.getInt('health_steps') ?? 0;
 
-    // ── Streak data from DailyStreakRewardsPage ───────────────────────
-    _streak = prefs.getInt('streak_current') ?? 0;
-    _totalCheckins = prefs.getInt('streak_total') ?? 0;
+    // ── Streak data from StreakService (canonical owner) ──────────────
+    _streak = prefs.getInt(PrefsKeys.streakCurrentDays) ?? 0;
+    _totalCheckins = prefs.getInt(PrefsKeys.streakTotalDays) ?? 0;
 
     // ── Mood data from MoodTrackerPage ───────────────────────────────
     final moodRaw = prefs.getString('mood_entries') ?? '[]';

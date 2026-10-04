@@ -13,6 +13,10 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/widgets/ai_disclaimer_banner.dart';
+import 'package:anime_waifu/widgets/ai_provenance_badge.dart';
+import 'package:anime_waifu/models/chat_message.dart' show MessageSource;
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 /// Life Advice v2 — AI-powered life counsel with style selector,
 /// history persistence, copy, staggered animations, and WaifuBackground.
@@ -121,14 +125,17 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
       ]);
       if (!mounted) return;
       setState(() => _advice = reply);
-      AffectionService.instance.addPoints(2);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(2),
+        context: 'life_advice_page.addPoints',
+      );
       _history.insert(0, {
         'question': q,
         'mode': mode['label'],
         'answer': reply.length > 150 ? '${reply.substring(0, 150)}...' : reply,
         'time': DateTime.now().toIso8601String(),
       });
-      _saveHistory();
+      await _saveHistory();
     } catch (e, st) {
       AppLogger.error('Error', 'Exception caught', e, st);
       if (!mounted) return;
@@ -189,6 +196,9 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // ── Boundary of competence (P13/SAFETY-009) ──
+              const AiDisclaimerBanner(kind: AiDisclaimerKind.generalAdvice),
+
               // ── Intro Card ──
               Container(
                 padding: const EdgeInsets.all(14),
@@ -378,6 +388,9 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      const AiProvenanceBadge(
+                        source: MessageSource.aiGenerated,
+                      ),
                       Row(
                         children: [
                           Text(

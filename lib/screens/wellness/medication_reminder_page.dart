@@ -63,7 +63,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
       final decoded =
           jsonDecode(p.getString('medication_data') ?? '[]') as List;
       _meds = decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[MedReminder] _load decode failed: $e');
     }

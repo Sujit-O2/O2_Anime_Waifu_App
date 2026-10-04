@@ -60,7 +60,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
     try {
       _waterGoalMl = _service.getWaterGoalMl();
       _calorieGoalKcal = _service.getCalorieGoalKcal();
-    } catch (_, st) {
+    } catch (_) {
       _waterGoalMl = _kDefaultWaterGoalMl;
       _calorieGoalKcal = _kDefaultCalorieGoalKcal;
     }

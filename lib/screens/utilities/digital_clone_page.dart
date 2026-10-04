@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
@@ -100,7 +99,7 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
         _cloneChat.removeLast(); // remove thinking message
         _cloneChat.add({'role': 'clone', 'text': response});
       });
-    } catch (e, st) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _cloneChat.removeLast();

@@ -106,7 +106,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
         _parseStoryNode(content);
         if (_storyNodes.isNotEmpty) _startTypewriter(_storyNodes.length - 1);
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[StoryBrancher] _startStory failed: $e');
       _storyNodes.add({
@@ -188,7 +188,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
         _parseStoryNode(data['choices']?[0]?['message']?['content'] ?? '');
         if (_storyNodes.isNotEmpty) _startTypewriter(_storyNodes.length - 1);
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[StoryBrancher] _makeChoice failed: $e');
       setState(

@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/utilities_core/secret_notes_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
@@ -60,7 +59,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
         _unlocked = true;
         await _loadNotes();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _loadError =
@@ -79,7 +78,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
         _notes = notes.reversed.toList();
         _loadError = null;
       });
-    } catch (e, st) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _loadError = 'Failed to load notes. Please try again.';
@@ -106,7 +105,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
           ); // TODO(i18n): extract string
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
           context,

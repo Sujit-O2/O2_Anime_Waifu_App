@@ -142,7 +142,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
           }
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[NotifSettings] _load failed: $e');
     }
@@ -174,7 +174,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
       if (mounted) {
         showSuccessSnackbar(context, 'Notification settings saved.');
       }
-    } catch (error, st) {
+    } catch (error) {
       if (mounted) {
         showSuccessSnackbar(context, 'Save failed: $error');
       }

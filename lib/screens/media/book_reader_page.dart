@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -101,7 +102,13 @@ class _BookReaderPageState extends State<BookReaderPage> {
             children: [
               Expanded(
                 child: _btn(Icons.arrow_back_rounded, 'Back', () async {
-                  if (await _ctrl!.canGoBack()) _ctrl!.goBack();
+                  final ctrl = _ctrl;
+                  if (ctrl != null && await ctrl.canGoBack()) {
+                    safeUnawaited(
+                      () => ctrl.goBack(),
+                      context: 'book_reader_page.goBack',
+                    );
+                  }
                 }),
               ),
               const SizedBox(width: 8),

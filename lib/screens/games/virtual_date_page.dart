@@ -6,6 +6,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class VirtualDatePage extends StatefulWidget {
   const VirtualDatePage({super.key});
@@ -205,7 +206,7 @@ class _VirtualDatePageState extends State<VirtualDatePage>
     });
   }
 
-  void _nextDialog() async {
+  Future<void> _nextDialog() async {
     final scene = _scenes[_selectedScene];
     final dialogs = scene['dialogs'] as List<String>;
     if (_dialogIndex < dialogs.length - 1) {
@@ -217,7 +218,10 @@ class _VirtualDatePageState extends State<VirtualDatePage>
       // End of date
       if (!mounted) return;
       setState(() => _dateEnded = true);
-      AffectionService.instance.addPoints(10);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(10),
+        context: 'virtual_date_page.addPoints',
+      );
     }
   }
 

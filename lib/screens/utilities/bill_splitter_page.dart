@@ -86,7 +86,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
           _people.add('You');
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[BillSplitter] _load failed: $e');
     }

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:audioplayers/audioplayers.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -164,7 +164,7 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
 
     if (_player != null) {
       // Already have a player — just resume
-      await _player!.resume();
+      await _player!.play();
       return;
     }
 
@@ -174,20 +174,23 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
 
     try {
       final scene = ambientScenes[_selectedScene!];
-      await player.setReleaseMode(ReleaseMode.loop);
+      await player.setLoopMode(LoopMode.one);
       await player.setVolume(_volume);
       // Try remote URL first, fall back to local asset on failure
       if (scene.audioUrl != null) {
         try {
-          await player.play(UrlSource(scene.audioUrl!));
-        } catch (_, st) {
+          await player.setUrl(scene.audioUrl!);
+          player.play();
+        } catch (_) {
           // URL failed — fall back to local asset
-          await player.play(AssetSource(scene.audioAsset));
+          await player.setAsset('assets/${scene.audioAsset}');
+          player.play();
         }
       } else {
-        await player.play(AssetSource(scene.audioAsset));
+        await player.setAsset('assets/${scene.audioAsset}');
+        player.play();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isPlaying = false);
         ScaffoldMessenger.of(context).showSnackBar(

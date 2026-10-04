@@ -54,7 +54,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
       setState(
         () => _spots = (jsonDecode(raw) as List).cast<Map<String, dynamic>>(),
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[ParkingSaver] _load failed: $e');
     }
@@ -86,7 +86,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
         ),
       );
       if (mounted) setState(() => _currentPos = pos);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -160,7 +160,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
           imageQuality: 70,
         );
         if (img != null) photoPath = img.path;
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[ParkingSaver] pickImage failed: $e');
       }
@@ -181,11 +181,11 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
       _saving = false;
     });
     _noteCtrl.clear();
-    _save();
+    await _save();
     _snack('✅ Parking spot saved!', Colors.lightBlueAccent);
   }
 
-  void _navigateTo(Map<String, dynamic> spot) async {
+  Future<void> _navigateTo(Map<String, dynamic> spot) async {
     final lat = spot['lat'];
     final lng = spot['lng'];
     final url =

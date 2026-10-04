@@ -12,6 +12,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class AnimeRecommenderPage extends StatefulWidget {
   const AnimeRecommenderPage({super.key});
@@ -104,7 +105,10 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
       if (mounted) {
         setState(() => _animeList = results);
         _fadeCtrl.forward();
-        AffectionService.instance.addPoints(1);
+        safeUnawaited(
+          () => AffectionService.instance.addPoints(1),
+          context: 'anime_recommender_page.addPoints',
+        );
       }
     } catch (e, st) {
       AppLogger.error('Error in anime_recommender_page.dart', '', e, st);

@@ -99,7 +99,7 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
               .map((e) => _Memory.fromJson(e as Map<String, dynamic>))
               .toList(),
         );
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[MemoryBook] _load decode failed: $e');
       }

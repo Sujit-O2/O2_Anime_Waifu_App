@@ -76,7 +76,10 @@ class _SmartReplyPageState extends State<SmartReplyPage> {
                   child: const Padding(
                     padding: EdgeInsets.all(16),
                     child: Text(
-                      'Replies are ranked by context, sentiment, time, and your selected style.',
+                      'Replies are template suggestions ranked by keyword '
+                      'context, sentiment, time and your chosen style. The '
+                      'match score below is that ranking, not a model '
+                      'confidence — nothing was generated or sent anywhere.',
                     ),
                   ),
                 ),
@@ -109,8 +112,12 @@ class _SmartReplyPageState extends State<SmartReplyPage> {
                   (suggestion) => Card(
                     child: ListTile(
                       title: Text(suggestion.text),
+                      // P13: `SmartReplySuggestion.confidence` is a template
+                      // base score plus keyword/sentiment bonuses used for
+                      // sorting — calling it "confidence" overstated it.
                       subtitle: Text(
-                        '${suggestion.type.name} • ${(suggestion.confidence * 100).round()}%',
+                        '${suggestion.type.name} • match '
+                        '${(suggestion.confidence * 100).round()}%',
                       ),
                       trailing: IconButton(
                         tooltip: 'Use and learn',

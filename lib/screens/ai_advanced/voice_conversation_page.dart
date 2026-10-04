@@ -107,7 +107,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
         }
       }
       return '';
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Auto', '[VoiceConversation] API call failed: $e');
       return '';
     }

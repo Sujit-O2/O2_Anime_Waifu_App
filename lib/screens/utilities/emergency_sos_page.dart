@@ -65,7 +65,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
           (jsonDecode(p.getString('sos_contacts_data') ?? '[]')
                   as List<dynamic>)
               .cast<Map<String, dynamic>>();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[SOS] _load contacts failed: $e');
     }
@@ -73,7 +73,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
       _medInfo = Map<String, String>.from(
         jsonDecode(p.getString('sos_medical_info') ?? '{}'),
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[SOS] _load medInfo failed: $e');
     }
     _shakeEnabled = p.getBool('sos_shake_enabled') ?? false;
@@ -175,7 +175,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
             timeLimit: Duration(seconds: 5),
           ),
         );
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[SOS] getCurrentPosition failed: $e');
       }
@@ -201,7 +201,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
         );
         try {
           await launchUrl(smsUri);
-        } catch (e, st) {
+        } catch (e) {
           if (kDebugMode) AppLogger.debug('Auto', '[SOS] launchUrl failed: $e');
         }
       }
@@ -212,7 +212,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
         _countdown = 0;
       });
       _snack('🆘 SOS sent to ${_contacts.length} contacts!', Colors.redAccent);
-    } catch (e, st) {
+    } catch (e) {
       if (mounted)
         setState(() {
           _sendingSos = false;

@@ -1339,7 +1339,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                           );
                           if (newId != null && mounted) {
-                            _setPersona(newId);
+                            await _setPersona(newId);
                           }
                         },
                         child: Container(
@@ -2796,7 +2796,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           if (confirmed == true) {
                             try {
                               await FirebaseAuth.instance.signOut();
-                            } catch (e, st) {
+                            } catch (e) {
                               if (kDebugMode)
                                 AppLogger.debug(
                                   'Auto',
@@ -2811,7 +2811,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               await prefs.remove(PrefsKeys.selectedPersona);
                               await prefs.remove(PrefsKeys.sleepModeEnabled);
                               await prefs.remove(PrefsKeys.proactiveEnabled);
-                            } catch (e, st) {
+                            } catch (e) {
                               if (kDebugMode)
                                 AppLogger.debug(
                                   'Auto',
@@ -3190,7 +3190,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -3224,7 +3224,7 @@ class _SettingsPageState extends State<SettingsPage> {
           duration: Duration(seconds: 3),
         ),
       );
-    } catch (e, st) {
+    } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -5229,7 +5229,7 @@ class _SettingsPageState extends State<SettingsPage> {
       final data = _sp.exportSettings();
       final json = const JsonEncoder.withIndent('  ').convert(data);
       _saveFile(json);
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -5241,7 +5241,7 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  void _importBackup() async {
+  Future<void> _importBackup() async {
     try {
       final picked = await FilePicker.pickFile(type: FileType.any);
       if (picked == null || picked.path == null) return;
@@ -5261,7 +5261,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -5273,7 +5273,7 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  void _saveFile(String content) async {
+  Future<void> _saveFile(String content) async {
     try {
       final dir = await getApplicationDocumentsDirectory();
       final timestamp = DateTime.now().millisecondsSinceEpoch;
@@ -5291,7 +5291,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

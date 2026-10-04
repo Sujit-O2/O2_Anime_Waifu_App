@@ -12,6 +12,7 @@ import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 /// Writing Helper v2 — AI-powered writing assistant with type/tone selection,
 /// history persistence, copy-to-clipboard, word stats, and Zero Two voice.
@@ -135,7 +136,10 @@ class _WritingHelperPageState extends State<WritingHelperPage>
       ]);
       if (!mounted) return;
       setState(() => _result = reply);
-      AffectionService.instance.addPoints(3);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(3),
+        context: 'writing_helper_page.addPoints',
+      );
       _history.insert(0, {
         'topic': topic,
         'type': type['label'],
@@ -143,7 +147,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
         'result': reply.length > 200 ? '${reply.substring(0, 200)}...' : reply,
         'time': DateTime.now().toIso8601String(),
       });
-      _saveHistory();
+      await _saveHistory();
     } catch (e, st) {
       AppLogger.error('Error', 'Exception caught', e, st);
       if (!mounted) return;

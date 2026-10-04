@@ -49,7 +49,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
     });
 
     if (mounted) {
-      context.read<ThemeProvider>().setAccentColor(color);
+      await context.read<ThemeProvider>().setAccentColor(color);
     }
     if (!mounted) return;
     showSuccessSnackbar(

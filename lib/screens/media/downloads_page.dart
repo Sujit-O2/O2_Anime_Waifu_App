@@ -10,6 +10,7 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 /// Downloads v2 — Offline content manager with storage stats, grid/list toggle,
 /// animated cards, search, and storage visualization.
@@ -43,7 +44,7 @@ class _DownloadsPageState extends State<DownloadsPage>
     _searchCtrl.addListener(
       () => setState(() => _searchQuery = _searchCtrl.text.toLowerCase()),
     );
-    _load();
+    safeUnawaited(() => _load(), context: 'downloads_page.initialLoad');
   }
 
   @override
@@ -77,7 +78,7 @@ class _DownloadsPageState extends State<DownloadsPage>
     if (mounted) {
       showSuccessSnackbar(context, 'Download removed');
     }
-    _load();
+    safeUnawaited(() => _load(), context: 'downloads_page.loadAfterDelete');
   }
 
   Future<void> _saveViewPrefs() async {

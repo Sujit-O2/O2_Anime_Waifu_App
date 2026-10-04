@@ -108,7 +108,7 @@ class _BucketListPageState extends State<BucketListPage>
             return;
           }
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[BucketList] Firestore load failed: $e');
       }
@@ -130,7 +130,7 @@ class _BucketListPageState extends State<BucketListPage>
       return decoded
           .map((entry) => Map<String, dynamic>.from(entry as Map))
           .toList();
-    } catch (_, st) {
+    } catch (_) {
       return <Map<String, dynamic>>[];
     }
   }
@@ -145,7 +145,7 @@ class _BucketListPageState extends State<BucketListPage>
           'items': encoded,
           'updatedAt': FieldValue.serverTimestamp(),
         });
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[BucketList] Firestore sync failed: $e');
       }

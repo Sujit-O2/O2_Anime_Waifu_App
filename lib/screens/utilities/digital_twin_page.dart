@@ -91,7 +91,7 @@ class _DigitalTwinPageState extends State<DigitalTwinPage> {
     setState(() => _training = false);
   }
 
-  void _toggleTwin() async {
+  Future<void> _toggleTwin() async {
     setState(() => _twinActive = !_twinActive);
     final p = PrefsCache.instance;
     await p.setBool('twin_active', _twinActive);

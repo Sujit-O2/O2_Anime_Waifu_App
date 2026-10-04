@@ -41,7 +41,6 @@ import 'package:anime_waifu/utils/tts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
@@ -177,7 +176,7 @@ class _DebugPanelState extends State<DebugPanel> {
     }
     final key = _devApiKeyOverride.trim().isNotEmpty
         ? _devApiKeyOverride
-        : (dotenv.env['API_KEY'] ?? '');
+        : ((const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? '');
     final nextStatus = key.isNotEmpty ? 'Systems Online' : 'API Key Error';
     if (_apiKeyStatus == nextStatus) return;
     _cp.apiKeyStatus = nextStatus;
@@ -760,7 +759,7 @@ class _DebugPanelState extends State<DebugPanel> {
                             await const MethodChannel(
                               'anime_waifu/assistant_mode',
                             ).invokeMethod('triggerBatteryIntent');
-                          } catch (e, st) {
+                          } catch (e) {
                             if (mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -1549,7 +1548,7 @@ class _DebugPanelState extends State<DebugPanel> {
     for (final entity in entities) {
       try {
         entity.deleteSync(recursive: true);
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[Debug] Temp cleanup delete failed: $e');
       }

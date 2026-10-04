@@ -1,10 +1,15 @@
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/audio_voice/voice_emotion_service.dart';
+import 'dart:async' show unawaited;
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:record/record.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 class VoiceEmotionPage extends StatefulWidget {
   const VoiceEmotionPage({super.key});
@@ -15,14 +20,28 @@ class VoiceEmotionPage extends StatefulWidget {
 class _VoiceEmotionPageState extends State<VoiceEmotionPage>
     with SingleTickerProviderStateMixin {
   final _service = VoiceEmotionService.instance;
+  final AudioRecorder _recorder = AudioRecorder();
   late AnimationController _pulseCtrl;
   EmotionType _emotion = EmotionType.neutral;
-  double _confidence = 0.0;
   double _pitch = 0.0;
   double _tempo = 0.0;
   double _volume = 0.0;
   bool _listening = false;
+  bool _hasReading = false;
+  String _error = '';
   List<EmotionType> _history = [];
+
+  /// RMS level below which the captured clip is treated as unusable (no voice).
+  /// Used for the honest "signal too weak" indicator instead of a fake
+  /// confidence percentage.
+  static const double _weakSignalRms = 0.02;
+
+  /// Length of the clip fed to [VoiceEmotionService.analyzeEmotion]. The
+  /// classifier needs enough samples for pitch autocorrelation, and long enough
+  /// for the syllable-peak tempo estimate.
+  static const Duration _captureWindow = Duration(seconds: 3);
+  static const int _captureSampleRate = 16000;
+  static const int _captureChannels = 1;
 
   static const _emotionColors = {
     EmotionType.happy: Color(0xFF4CAF50),
@@ -32,25 +51,6 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
     EmotionType.excited: Color(0xFFFFD700),
     EmotionType.calm: Color(0xFF9C27B0),
     EmotionType.neutral: Color(0xFF607D8B),
-  };
-
-  static const _pitchMap = {
-    EmotionType.happy: 195.0,
-    EmotionType.sad: 125.0,
-    EmotionType.angry: 210.0,
-    EmotionType.stressed: 215.0,
-    EmotionType.excited: 230.0,
-    EmotionType.calm: 155.0,
-    EmotionType.neutral: 160.0,
-  };
-  static const _tempoMap = {
-    EmotionType.happy: 148.0,
-    EmotionType.sad: 88.0,
-    EmotionType.angry: 175.0,
-    EmotionType.stressed: 185.0,
-    EmotionType.excited: 180.0,
-    EmotionType.calm: 105.0,
-    EmotionType.neutral: 120.0,
   };
 
   @override
@@ -65,26 +65,169 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
   @override
   void dispose() {
     _pulseCtrl.dispose();
+    unawaited(_releaseRecorder());
     super.dispose();
   }
 
-  void _analyze() {
+  /// Releases the recorder even if the page is popped mid-capture.
+  Future<void> _releaseRecorder() async {
+    try {
+      await _recorder.dispose();
+    } catch (e, st) {
+      AppLogger.warn('VoiceEmotion', 'recorder release failed', e, st);
+    }
+  }
+
+  /// Records a short clip and hands the raw PCM to
+  /// [VoiceEmotionService.analyzeEmotion] (P13).
+  ///
+  /// The previous implementation invented the emotion from
+  /// `DateTime.now().millisecond` and reported a fabricated "confidence"
+  /// percentage. Every number now comes from the measured audio; when a reading
+  /// cannot be trusted (permission denied, no mic, clip too short/too quiet) the
+  /// page says so instead of inventing one.
+  Future<void> _analyze() async {
+    if (_listening) return;
     HapticGate.run(HapticFeedback.mediumImpact);
-    setState(() => _listening = true);
-    Future.delayed(const Duration(milliseconds: 1500), () {
-      if (!mounted) return;
-      const emotions = EmotionType.values;
-      final e = emotions[DateTime.now().millisecond % emotions.length];
-      setState(() {
-        _emotion = e;
-        _confidence = 0.75 + (DateTime.now().millisecond % 20) / 100;
-        _pitch = _pitchMap[e] ?? 160.0;
-        _tempo = _tempoMap[e] ?? 120.0;
-        _volume = 0.3 + (DateTime.now().second % 40) / 100;
-        _listening = false;
-        _history = [e, ..._history.take(4)];
-      });
+    setState(() {
+      _listening = true;
+      _error = '';
     });
+
+    String? path;
+    try {
+      if (!await _recorder.hasPermission()) {
+        _fail('Microphone permission is off, so nothing can be measured.');
+        return;
+      }
+      final dir = await getTemporaryDirectory();
+      path =
+          '${dir.path}${Platform.pathSeparator}'
+          'voice_emotion_${DateTime.now().millisecondsSinceEpoch}.wav';
+      await _recorder.start(
+        const RecordConfig(
+          encoder: AudioEncoder.wav,
+          sampleRate: _captureSampleRate,
+          numChannels: _captureChannels,
+        ),
+        path: path,
+      );
+      await Future<void>.delayed(_captureWindow);
+      final stopped = await _recorder.stop();
+      final filePath = stopped ?? path;
+      final bytes = await _readPcm(filePath);
+      if (bytes == null || bytes.isEmpty) {
+        unawaited(_deleteClip(filePath));
+        _fail('No audio was captured. Try again a little closer to the mic.');
+        return;
+      }
+
+      final reading = _service.analyzeEmotion(bytes);
+      unawaited(_deleteClip(filePath));
+      if (!mounted) return;
+      setState(() {
+        _emotion = reading.emotion;
+        _pitch = reading.pitch;
+        _tempo = reading.tempo;
+        _volume = reading.volume;
+        _hasReading = true;
+        _listening = false;
+        _history = [reading.emotion, ..._history.take(4)];
+      });
+    } on PlatformException catch (e, st) {
+      AppLogger.error('VoiceEmotion', 'capture failed', e, st);
+      if (path != null) unawaited(_deleteClip(path));
+      _fail('The microphone could not be used on this device.');
+    } catch (e, st) {
+      AppLogger.error('VoiceEmotion', 'capture failed', e, st);
+      if (path != null) unawaited(_deleteClip(path));
+      _fail('Voice analysis failed. Please try again.');
+    } finally {
+      if (mounted && _listening) setState(() => _listening = false);
+    }
+  }
+
+  /// Best-effort temp cleanup — the clip is only useful for this reading.
+  static Future<void> _deleteClip(String path) async {
+    try {
+      final file = File(path);
+      if (await file.exists()) await file.delete();
+    } on FileSystemException catch (e, st) {
+      AppLogger.warn('VoiceEmotion', 'could not delete clip', e, st);
+    }
+  }
+
+  void _fail(String message) {
+    if (!mounted) return;
+    setState(() {
+      _listening = false;
+      _error = message;
+    });
+  }
+
+  /// Reads a recorded WAV file and returns only the PCM payload.
+  ///
+  /// [VoiceEmotionService.analyzeEmotion] decodes raw 16-bit little-endian mono
+  /// samples, so the RIFF header (and anything after the `data` chunk) must be
+  /// stripped first — feeding it the whole file would analyse the header.
+  static Future<Uint8List?> _readPcm(String path) async {
+    try {
+      final file = File(path);
+      if (!await file.exists()) return null;
+      final raw = await file.readAsBytes();
+      final start = _pcmStartOffset(raw);
+      if (start < 0 || start >= raw.length) return null;
+      return Uint8List.sublistView(raw, start);
+    } on FileSystemException catch (e, st) {
+      AppLogger.error('VoiceEmotion', 'could not read clip', e, st);
+      return null;
+    }
+  }
+
+  /// Index of the first PCM byte inside a RIFF/WAVE buffer, or -1.
+  static int _pcmStartOffset(Uint8List bytes) {
+    // Standard 44-byte canonical header.
+    if (bytes.length > 44 &&
+        bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46) {
+      final canonical =
+          bytes[36] == 0x64 &&
+          bytes[37] == 0x61 &&
+          bytes[38] == 0x74 &&
+          bytes[39] == 0x61;
+      if (canonical) return 44;
+    }
+    // Otherwise scan chunk headers for `data`.
+    var offset = 12;
+    while (offset + 8 <= bytes.length) {
+      final isData =
+          bytes[offset] == 0x64 &&
+          bytes[offset + 1] == 0x61 &&
+          bytes[offset + 2] == 0x74 &&
+          bytes[offset + 3] == 0x61;
+      final size =
+          bytes[offset + 4] |
+          (bytes[offset + 5] << 8) |
+          (bytes[offset + 6] << 16) |
+          (bytes[offset + 7] << 24);
+      if (isData) return offset + 8;
+      if (size <= 0) break;
+      offset += 8 + size;
+    }
+    return -1;
+  }
+
+  /// Honest, qualitative read on the capture instead of a fake probability.
+  String get _signalQuality {
+    if (_error.isNotEmpty) return 'No reading';
+    if (!_hasReading) return 'No reading yet';
+    if (_volume > 0 && _volume < _weakSignalRms) return 'Signal too weak';
+    if (_volume >= _weakSignalRms && _volume < _weakSignalRms * 3) {
+      return 'Weak signal';
+    }
+    return 'Clear signal';
   }
 
   Color _colorFor(EmotionType e) =>
@@ -100,11 +243,41 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
 
     return FeaturePageV2(
       title: 'VOICE EMOTION',
-      subtitle: '${_emotion.label} detected',
+      subtitle: _error.isNotEmpty
+          ? 'Unavailable'
+          : _hasReading
+          ? '${_emotion.label} detected'
+          : 'No reading yet',
       onBack: () => Navigator.pop(context),
       content: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
+          if (_error.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                _error,
+                style: GoogleFonts.outfit(
+                  color: Colors.redAccent,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          // P13: the estimate below is a rule-based read of pitch/tempo/volume,
+          // not a clinical assessment. Say so where the number is shown.
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              'Detected from ${_captureWindow.inSeconds}s of your microphone '
+              'audio using pitch, tempo and volume. It is a rough estimate and '
+              'can be wrong, especially with background noise.',
+              style: GoogleFonts.outfit(
+                color: tokens.textMuted,
+                fontSize: 11,
+                height: 1.35,
+              ),
+            ),
+          ),
           // ── Main gauge ────────────────────────────────────────────────
           AnimatedEntry(
             index: 0,
@@ -163,9 +336,9 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
                                 fontSize: 16,
                               ),
                             ),
-                            if (_confidence > 0)
+                            if (_hasReading)
                               Text(
-                                '${(_confidence * 100).toStringAsFixed(0)}% confident',
+                                _signalQuality,
                                 style: GoogleFonts.outfit(
                                   color: tokens.textMuted,
                                   fontSize: 11,

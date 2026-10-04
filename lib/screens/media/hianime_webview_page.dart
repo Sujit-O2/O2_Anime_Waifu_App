@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -252,7 +253,9 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
                         urlString.contains('click')) {
                       return false;
                     }
-                    controller.loadUrl(urlRequest: URLRequest(url: popupUrl));
+                    unawaited(
+                      controller.loadUrl(urlRequest: URLRequest(url: popupUrl)),
+                    );
                     return true;
                   },
                 ),

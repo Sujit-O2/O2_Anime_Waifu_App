@@ -108,7 +108,7 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
           );
         if (mounted) _resultRevealCtrl.forward();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[FashionStylist] _getStyleAdvice failed: $e');
       if (mounted)

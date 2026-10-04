@@ -6,7 +6,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -117,7 +116,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
 
   Future<void> _sync() async {
     final encoded = jsonEncode(_entries);
-    (PrefsCache.instance).setString('gratitude', encoded);
+    await (PrefsCache.instance).setString('gratitude', encoded);
     if (_uid != null) {
       try {
         await _db.collection('gratitude').doc(_uid).set({

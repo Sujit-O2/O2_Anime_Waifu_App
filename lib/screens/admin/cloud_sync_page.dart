@@ -246,7 +246,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
       setState(() => _lastSync = syncedAt);
       HapticGate.run(HapticFeedback.heavyImpact);
       _showResult('Synced successfully', success: true);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Cloud Sync Page', 'Sync failed: $e');
       _showResult('Sync failed — please try again', success: false);
     } finally {
@@ -272,7 +272,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
       } else {
         _showResult('Restored ${restored.length} settings', success: true);
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Cloud Sync Page', 'Restore failed: $e');
       _showResult('Restore failed — please try again', success: false);
     } finally {

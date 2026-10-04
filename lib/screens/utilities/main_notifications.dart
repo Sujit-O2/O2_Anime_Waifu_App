@@ -11,7 +11,6 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
@@ -223,7 +222,7 @@ class _NotificationsPageState extends State<NotificationsPage>
                           final d = DateTime.parse(ts);
                           final now = DateTime.now();
                           return d.year == now.year && d.month == now.month && d.day == now.day;
-                        } catch (e, st) {
+                        } catch (e) {
                           if (kDebugMode) AppLogger.debug('Auto', '[Notifications] Date parse failed: $e');
                           return false;
                         }
@@ -300,7 +299,7 @@ class _NotificationsPageState extends State<NotificationsPage>
                           DateTime? time;
                           try {
                             time = ts.isNotEmpty ? DateTime.parse(ts) : null;
-                          } catch (e, st) {
+                          } catch (e) {
                             if (kDebugMode)
                               AppLogger.debug(
                                 'Auto',
@@ -498,33 +497,33 @@ class _NotificationsPageState extends State<NotificationsPage>
   }
 
   String _resolveCloudinaryCloudName() {
-    final fromEnv = (dotenv.env['CLOUDINARY_CLOUD_NAME'] ?? '').trim();
+    final fromEnv = ((const bool.hasEnvironment('CLOUDINARY_CLOUD_NAME') ? const String.fromEnvironment('CLOUDINARY_CLOUD_NAME') : null) ?? '').trim();
     if (fromEnv.isNotEmpty) return fromEnv;
     return 'dqj7dm5h2';
   }
 
   String _resolveCloudinaryPrefix() {
-    final fromEnv = (dotenv.env['CLOUDINARY_VIDEO_PREFIX'] ?? '').trim();
+    final fromEnv = ((const bool.hasEnvironment('CLOUDINARY_VIDEO_PREFIX') ? const String.fromEnvironment('CLOUDINARY_VIDEO_PREFIX') : null) ?? '').trim();
     if (fromEnv.isNotEmpty) return fromEnv;
     return 'zero_two/episode_';
   }
 
   String _resolveCloudinaryApiKey() {
-    final fromEnv = (dotenv.env['CLOUDINARY_API_KEY'] ?? '').trim();
+    final fromEnv = ((const bool.hasEnvironment('CLOUDINARY_API_KEY') ? const String.fromEnvironment('CLOUDINARY_API_KEY') : null) ?? '').trim();
     if (fromEnv.isNotEmpty) return fromEnv;
     return '';
   }
 
   String _resolveCloudinaryApiSecret() {
-    final fromEnv = (dotenv.env['CLOUDINARY_API_SECRET'] ?? '').trim();
+    final fromEnv = ((const bool.hasEnvironment('CLOUDINARY_API_SECRET') ? const String.fromEnvironment('CLOUDINARY_API_SECRET') : null) ?? '').trim();
     if (fromEnv.isNotEmpty) return fromEnv;
     return '';
   }
 
   String _resolveCloudinaryVideoFolder() {
     final envFolder =
-        (dotenv.env['CLOUDINARY_VIDEO_FOLDER'] ??
-                dotenv.env['CLOUDINARY_FOLDER'] ??
+        ((const bool.hasEnvironment('CLOUDINARY_VIDEO_FOLDER') ? const String.fromEnvironment('CLOUDINARY_VIDEO_FOLDER') : null) ??
+                (const bool.hasEnvironment('CLOUDINARY_FOLDER') ? const String.fromEnvironment('CLOUDINARY_FOLDER') : null) ??
                 '')
             .trim();
     if (envFolder.isNotEmpty) {
@@ -655,7 +654,7 @@ class _NotificationsPageState extends State<NotificationsPage>
   }
 
   List<String> _resolveCloudinaryVideoIds() {
-    final raw = (dotenv.env['CLOUDINARY_VIDEO_PUBLIC_IDS'] ?? '').trim();
+    final raw = ((const bool.hasEnvironment('CLOUDINARY_VIDEO_PUBLIC_IDS') ? const String.fromEnvironment('CLOUDINARY_VIDEO_PUBLIC_IDS') : null) ?? '').trim();
     if (raw.isEmpty) return const [];
     return raw
         .split(RegExp(r'[\n,]'))
@@ -665,7 +664,7 @@ class _NotificationsPageState extends State<NotificationsPage>
   }
 
   List<String> _resolveCloudinaryVideoUrls() {
-    final raw = (dotenv.env['CLOUDINARY_VIDEO_URLS'] ?? '').trim();
+    final raw = ((const bool.hasEnvironment('CLOUDINARY_VIDEO_URLS') ? const String.fromEnvironment('CLOUDINARY_VIDEO_URLS') : null) ?? '').trim();
     if (raw.isEmpty) return const [];
     return raw
         .split(RegExp(r'[\n,]'))
@@ -916,7 +915,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
           sourceError =
               'Cloudinary folder is empty: ${widget.cloudinaryFolder}';
         }
-      } catch (e, st) {
+      } catch (e) {
         sourceError = 'Cloudinary API error: $e';
       }
     }
@@ -1128,7 +1127,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
         workingController = c;
         workingUrl = url;
         break;
-      } catch (_, st) {
+      } catch (_) {
         await c.dispose();
       }
     }
@@ -1759,7 +1758,7 @@ class _LandscapeEpisodePlayerPageState
         _loading = false;
       });
       _showControlsTemporarily();
-    } catch (_, st) {
+    } catch (_) {
       await controller.dispose();
       if (!mounted) return;
       setState(() {

@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'dart:convert';
@@ -70,7 +69,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
         subject: 'O2-Waifu Export',
         text: 'My waifu data export 💕',
       );
-    } catch (e, st) {
+    } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

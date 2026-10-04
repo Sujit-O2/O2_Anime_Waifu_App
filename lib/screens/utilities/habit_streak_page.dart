@@ -98,7 +98,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
       _habits = (jsonDecode(raw) as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[HabitStreak] _loadHabits failed: $e');
     }

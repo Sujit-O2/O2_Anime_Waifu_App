@@ -1,5 +1,6 @@
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/wellness/stress_detection_service.dart';
+import 'package:anime_waifu/widgets/ai_disclaimer_banner.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
@@ -103,6 +104,10 @@ class _StressDetectionPageState extends State<StressDetectionPage> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
+                const AiDisclaimerBanner(
+                  kind: AiDisclaimerKind.mentalHealth,
+                  margin: EdgeInsets.only(bottom: 12),
+                ),
                 // ── Hero gauge ────────────────────────────────────────────
                 AnimatedEntry(
                   index: 0,

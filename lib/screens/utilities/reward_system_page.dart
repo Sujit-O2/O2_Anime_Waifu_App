@@ -1,9 +1,15 @@
 import 'dart:async' show unawaited;
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/games_gamification/streak_service.dart';
+import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 class RewardSystemPage extends StatefulWidget {
@@ -18,10 +24,9 @@ class _RewardSystemPageState extends State<RewardSystemPage>
   late AnimationController _headerController;
   late Animation<double> _headerAnimation;
   List<Reward> _rewards = [];
-  int _userPoints = 0;
-  int _totalEarned = 0;
+  final Set<String> _claimedToday = {};
   bool _isLoading = true;
-  final Set<String> _redeemedRewards = {};
+  String? _claimingId;
 
   @override
   void initState() {
@@ -36,7 +41,16 @@ class _RewardSystemPageState extends State<RewardSystemPage>
       curve: Curves.easeOutCubic,
     );
     _headerController.forward();
-    _loadData();
+    unawaited(_loadClaims());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_rewards.isEmpty) {
+      final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+      _rewards = _generateRewards(tokens.glowColor);
+    }
   }
 
   @override
@@ -45,148 +59,119 @@ class _RewardSystemPageState extends State<RewardSystemPage>
     super.dispose();
   }
 
-  Future<void> _loadData() async {
-    await V2Storage.init();
+  Future<void> _loadClaims() async {
+    final claimed = RewardClaimLedger.claimedToday(
+      PrefsCache.instance,
+      DateTime.now(),
+    );
     if (!mounted) return;
     setState(() {
-      _userPoints = V2Storage.prefs.getInt('user_points') ?? 500;
-      _totalEarned = V2Storage.prefs.getInt('total_points_earned') ?? 850;
-      _redeemedRewards.addAll(V2Storage.getList('redeemed_rewards'));
+      _claimedToday.addAll(claimed);
       _isLoading = false;
     });
   }
 
-  List<Reward> _generateRewards(Color glowColor) {
-    return [
+  /// Every entry here grants affection through [AffectionService] — nothing the
+  /// app cannot actually deliver (themes, premium toggles, voice packs, friend
+  /// slots, 2x EXP timers) is offered here.
+  List<Reward> _generateRewards(Color accent) {
+    const boosts = <Reward>[
       Reward(
-        id: '1',
-        title: 'Extra Life Boost',
-        description: '+50 XP for your waifu',
-        points: 100,
+        id: 'warmup',
+        title: 'Warm-Up Boost',
+        description: 'Adds 25 affection to your balance',
+        points: 25,
         icon: Icons.favorite,
-        color: glowColor,
       ),
       Reward(
-        id: '2',
-        title: 'Theme Unlock',
-        description: 'Access exclusive themes',
-        points: 200,
-        icon: Icons.palette,
-        color: Colors.purple,
+        id: 'good_morning',
+        title: 'Good Morning Boost',
+        description: 'Adds 50 affection to your balance',
+        points: 50,
+        icon: Icons.wb_sunny_outlined,
       ),
       Reward(
-        id: '3',
-        title: 'Premium Feature',
-        description: 'Unlock a premium feature',
-        points: 300,
-        icon: Icons.star,
-        color: Colors.amber,
+        id: 'sweet_spot',
+        title: 'Sweet Spot',
+        description: 'Adds 100 affection to your balance',
+        points: 100,
+        icon: Icons.favorite_border,
       ),
       Reward(
-        id: '4',
-        title: 'Achievement Badge',
-        description: 'Display rare badge',
-        points: 150,
-        icon: Icons.military_tech,
-        color: Colors.blue,
-      ),
-      Reward(
-        id: '5',
-        title: 'Custom Voice',
-        description: 'Set custom waifu voice',
-        points: 500,
-        icon: Icons.record_voice_over,
-        color: Colors.teal,
-      ),
-      Reward(
-        id: '6',
-        title: 'Background Pack',
-        description: '3 new animated backgrounds',
+        id: 'devotion',
+        title: 'Devotion Surge',
+        description: 'Adds 250 affection to your balance',
         points: 250,
-        icon: Icons.image,
-        color: Colors.orange,
-      ),
-      Reward(
-        id: '7',
-        title: 'Double EXP',
-        description: '2x EXP for 24 hours',
-        points: 75,
-        icon: Icons.bolt,
-        color: Colors.yellow,
-      ),
-      Reward(
-        id: '8',
-        title: 'Friend Slots',
-        description: '+5 friend capacity',
-        points: 350,
-        icon: Icons.group_add,
-        color: Colors.green,
+        icon: Icons.local_fire_department,
       ),
     ];
+    return [for (final boost in boosts) boost.withColor(accent)];
   }
 
-  Future<void> _redeemReward(Reward reward) async {
-    if (_userPoints < reward.points) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Not enough points! Need ${reward.points - _userPoints} more',
-          ),
-        ),
-      );
-      return;
-    }
+  Future<void> _claimReward(Reward reward) async {
+    if (_claimingId != null || _claimedToday.contains(reward.id)) return;
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         backgroundColor: V2Theme.surfaceLight,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text(
-          'Redeem Reward?',
+          'Claim Reward?',
           style: TextStyle(color: Colors.white),
         ),
         content: Text(
-          'Use ${reward.points} points for "${reward.title}"?',
+          'Adds ${reward.points} affection to your balance. Once per day.',
           style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: V2Theme.primaryColor,
             ),
-            child: const Text('Redeem'),
+            child: const Text('Claim'),
           ),
         ],
       ),
     );
+    if (confirmed != true || !mounted) return;
 
-    if (confirmed == true) {
-      HapticGate.run(HapticFeedback.heavyImpact);
-      if (!mounted) return;
-      setState(() {
-        _userPoints -= reward.points;
-        _redeemedRewards.add(reward.id);
-      });
-      await V2Storage.prefs.setInt('user_points', _userPoints);
-      await V2Storage.setList('redeemed_rewards', _redeemedRewards.toList());
-      if (mounted) {
-        showSuccessSnackbar(context, 'Reward redeemed successfully! 🎉');
-      }
+    final prefs = PrefsCache.instance;
+    final now = DateTime.now();
+    if (RewardClaimLedger.isClaimed(prefs, reward.id, now)) {
+      await _loadClaims();
+      return;
     }
+
+    setState(() => _claimingId = reward.id);
+    // Recorded before the grant, so a retry can never pay it out twice.
+    await RewardClaimLedger.markClaimed(prefs, reward.id, now);
+    final before = AffectionService.instance.points;
+    await AffectionService.instance.addPoints(reward.points);
+    final granted = AffectionService.instance.points - before;
+
+    if (!mounted) return;
+    setState(() {
+      _claimingId = null;
+      _claimedToday.add(reward.id);
+    });
+    HapticGate.run(HapticFeedback.mediumImpact);
+    final balance = AffectionService.instance.points;
+    showSuccessSnackbar(
+      context,
+      granted > 0
+          ? '+$granted affection claimed · balance $balance 🎉'
+          : 'Already claimed today · balance $balance',
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    if (_rewards.isEmpty && !_isLoading) {
-      _rewards = _generateRewards(tokens.glowColor);
-    }
     return Scaffold(
       backgroundColor: V2Theme.surfaceDark,
       body: CustomScrollView(
@@ -209,7 +194,7 @@ class _RewardSystemPageState extends State<RewardSystemPage>
         title: FadeTransition(
           opacity: _headerAnimation,
           child: const Text(
-            'Reward System',
+            'Daily Boosts',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
@@ -230,12 +215,11 @@ class _RewardSystemPageState extends State<RewardSystemPage>
         icon: const Icon(Icons.arrow_back),
         onPressed: () => Navigator.pop(context),
       ),
-      actions: [
-        IconButton(icon: const Icon(Icons.leaderboard), onPressed: () {}),
-      ],
     );
   }
 
+  /// The balance is the real affection economy: `AffectionService` is the only
+  /// writer, so there is no second currency to drift out of sync with it.
   Widget _buildPointsCard() {
     return SliverToBoxAdapter(
       child: AnimatedEntry(
@@ -243,58 +227,69 @@ class _RewardSystemPageState extends State<RewardSystemPage>
         child: GlassCard(
           glow: true,
           margin: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(
-                  gradient: V2Theme.primaryGradient,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.stars, color: Colors.white, size: 32),
-              ),
-              const SizedBox(width: 20),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '$_userPoints',
-                      style: const TextStyle(
-                        fontSize: 36,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                    Text(
-                      'Available Points',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.7),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
+          child: AnimatedBuilder(
+            animation: AffectionService.instance,
+            builder: (context, _) {
+              final service = AffectionService.instance;
+              return Row(
                 children: [
-                  Text(
-                    '$_totalEarned',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: const BoxDecoration(
+                      gradient: V2Theme.primaryGradient,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.stars,
                       color: Colors.white,
+                      size: 32,
                     ),
                   ),
-                  Text(
-                    'Total Earned',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.white.withValues(alpha: 0.7),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${service.points}',
+                          style: const TextStyle(
+                            fontSize: 36,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          'Affection · ${service.levelName}',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.7),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ),
+                  ),
+                  Column(
+                    children: [
+                      Text(
+                        '${service.streakDays}',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        'Day streak',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),
@@ -302,15 +297,14 @@ class _RewardSystemPageState extends State<RewardSystemPage>
   }
 
   Widget _buildWaifuCommentary() {
-    final mood = _rewards.where((r) => !_redeemedRewards.contains(r.id)).isEmpty
-        ? 'achievement'
-        : 'neutral';
     return SliverToBoxAdapter(
       child: AnimatedEntry(
         index: 1,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: WaifuCommentary(mood: mood),
+          child: WaifuCommentary(
+            mood: _claimedToday.isEmpty ? 'neutral' : 'achievement',
+          ),
         ),
       ),
     );
@@ -329,8 +323,8 @@ class _RewardSystemPageState extends State<RewardSystemPage>
       return const SliverFillRemaining(
         child: EmptyState(
           icon: Icons.card_giftcard,
-          title: 'No Rewards Yet',
-          subtitle: 'Check back later for exciting rewards!',
+          title: 'No Boosts Yet',
+          subtitle: 'Check back later for new affection boosts!',
         ),
       );
     }
@@ -340,21 +334,21 @@ class _RewardSystemPageState extends State<RewardSystemPage>
       sliver: SliverList(
         delegate: SliverChildBuilderDelegate((context, index) {
           final reward = _rewards[index];
-          final isRedeemed = _redeemedRewards.contains(reward.id);
           return AnimatedEntry(
             index: index + 2,
-            child: _buildRewardCard(reward, isRedeemed),
+            child: _buildRewardCard(reward, _claimedToday.contains(reward.id)),
           );
         }, childCount: _rewards.length),
       ),
     );
   }
 
-  Widget _buildRewardCard(Reward reward, bool isRedeemed) {
+  Widget _buildRewardCard(Reward reward, bool isClaimed) {
+    final isBusy = _claimingId == reward.id;
     return GlassCard(
-      onTap: isRedeemed ? null : () => _redeemReward(reward),
+      onTap: isClaimed || isBusy ? null : () => _claimReward(reward),
       child: Opacity(
-        opacity: isRedeemed ? 0.5 : 1.0,
+        opacity: isClaimed ? 0.5 : 1.0,
         child: Row(
           children: [
             Container(
@@ -370,34 +364,13 @@ class _RewardSystemPageState extends State<RewardSystemPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        reward.title,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                      if (isRedeemed) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.green.withValues(alpha: 0.3),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Text(
-                            '✓',
-                            style: TextStyle(color: Colors.green),
-                          ),
-                        ),
-                      ],
-                    ],
+                  Text(
+                    reward.title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -413,18 +386,18 @@ class _RewardSystemPageState extends State<RewardSystemPage>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                gradient: isRedeemed
+                gradient: isClaimed
                     ? null
                     : const LinearGradient(
                         colors: [V2Theme.primaryColor, V2Theme.secondaryColor],
                       ),
-                color: isRedeemed ? Colors.grey.withValues(alpha: 0.3) : null,
+                color: isClaimed ? Colors.grey.withValues(alpha: 0.3) : null,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                isRedeemed ? 'Redeemed' : '${reward.points} pts',
+                isClaimed ? '✓ Claimed' : '+${reward.points}',
                 style: TextStyle(
-                  color: isRedeemed
+                  color: isClaimed
                       ? Colors.white.withValues(alpha: 0.54)
                       : Colors.white,
                   fontWeight: FontWeight.bold,
@@ -439,6 +412,57 @@ class _RewardSystemPageState extends State<RewardSystemPage>
   }
 }
 
+/// Records which boosts were already claimed, per reward and per day, so a
+/// rebuild or a double tap cannot grant the same boost twice.
+class RewardClaimLedger {
+  RewardClaimLedger._();
+
+  static const String claimsKey = 'reward_system_claims_v1';
+
+  static Map<String, String> readClaims(SharedPreferences prefs) {
+    final raw = prefs.getString(claimsKey);
+    if (raw == null || raw.isEmpty) return <String, String>{};
+    try {
+      final value = jsonDecode(raw);
+      if (value is! Map) return <String, String>{};
+      return value.map(
+        (key, value) => MapEntry(key.toString(), value.toString()),
+      );
+    } on FormatException {
+      return <String, String>{};
+    }
+  }
+
+  static Set<String> claimedToday(SharedPreferences prefs, DateTime now) {
+    final today = StreakService.isoDate(now);
+    return readClaims(prefs).entries
+        .where((entry) => entry.value == today)
+        .map((entry) => entry.key)
+        .toSet();
+  }
+
+  static bool isClaimed(
+    SharedPreferences prefs,
+    String rewardId,
+    DateTime now,
+  ) => claimedToday(prefs, now).contains(rewardId);
+
+  /// Drops every other day's claim so the ledger cannot grow without bound.
+  static Future<bool> markClaimed(
+    SharedPreferences prefs,
+    String rewardId,
+    DateTime now,
+  ) {
+    final today = StreakService.isoDate(now);
+    final claims = <String, String>{
+      for (final entry in readClaims(prefs).entries)
+        if (entry.value == today) entry.key: entry.value,
+    };
+    claims[rewardId] = today;
+    return prefs.setString(claimsKey, jsonEncode(claims));
+  }
+}
+
 class Reward {
   final String id;
   final String title;
@@ -447,12 +471,21 @@ class Reward {
   final IconData icon;
   final Color color;
 
-  Reward({
+  const Reward({
     required this.id,
     required this.title,
     required this.description,
     required this.points,
     required this.icon,
-    required this.color,
+    this.color = Colors.white,
   });
+
+  Reward withColor(Color value) => Reward(
+    id: id,
+    title: title,
+    description: description,
+    points: points,
+    icon: icon,
+    color: value,
+  );
 }

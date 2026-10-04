@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
@@ -118,7 +117,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
         setState(() => _lastSync = now);
         showSuccessSnackbar(context, 'All selected data synced to the cloud.');
       }
-    } catch (error, st) {
+    } catch (error) {
       _snack('Sync failed: $error');
     } finally {
       if (mounted) {
@@ -194,7 +193,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
           'Backup restored from ${synced?.split('T').first ?? 'the cloud'}.',
         );
       }
-    } catch (error, st) {
+    } catch (error) {
       _snack('Restore failed: $error');
     } finally {
       if (mounted) {
