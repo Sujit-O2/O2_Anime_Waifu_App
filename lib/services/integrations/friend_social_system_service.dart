@@ -4,11 +4,11 @@ import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 /// Friend & Social System Service
 /// Multiplayer features, leaderboards, achievements, friend interactions
 class FriendSocialSystemService {
-  static final FriendSocialSystemService _instance = FriendSocialSystemService._internal();
+  static final FriendSocialSystemService _instance =
+      FriendSocialSystemService._internal();
 
   factory FriendSocialSystemService() {
     return _instance;
@@ -131,8 +131,15 @@ class FriendSocialSystemService {
     final activity = _socialFeed.firstWhere(
       (a) => a.id == activityId,
       orElse: () => SocialActivity(
-        id: '', userId: '', username: '', activityType: '', description: '', timestamp: DateTime.now(),
-        likes: [], comments: [], metadata: {},
+        id: '',
+        userId: '',
+        username: '',
+        activityType: '',
+        description: '',
+        timestamp: DateTime.now(),
+        likes: [],
+        comments: [],
+        metadata: {},
       ),
     );
 
@@ -164,7 +171,7 @@ class FriendSocialSystemService {
     String? avatarUrl,
   }) async {
     final key = '$leaderboardId:$userId';
-    
+
     _leaderboards[key] = LeaderboardEntry(
       userId: userId,
       username: username,
@@ -181,13 +188,22 @@ class FriendSocialSystemService {
   }
 
   /// Get leaderboard
-  Future<List<LeaderboardEntry>> getLeaderboard(String leaderboardId, {int limit = 50}) async {
-    final entries = _leaderboards.values
-        .where((e) => _leaderboards.keys
-            .firstWhere((k) => k == '$leaderboardId:${e.userId}', orElse: () => '')
-            .isNotEmpty)
-        .toList()
-      ..sort((a, b) => b.score.compareTo(a.score));
+  Future<List<LeaderboardEntry>> getLeaderboard(
+    String leaderboardId, {
+    int limit = 50,
+  }) async {
+    final entries =
+        _leaderboards.values
+            .where(
+              (e) => _leaderboards.keys
+                  .firstWhere(
+                    (k) => k == '$leaderboardId:${e.userId}',
+                    orElse: () => '',
+                  )
+                  .isNotEmpty,
+            )
+            .toList()
+          ..sort((a, b) => b.score.compareTo(a.score));
 
     return entries.take(limit).toList();
   }
@@ -200,7 +216,13 @@ class FriendSocialSystemService {
 
   /// Get available leaderboards
   Future<List<String>> getAvailableLeaderboards() async {
-    return ['anime_lovers', 'top_chatters', 'achievement_hunters', 'theme_collectors', 'waifu_enthusiasts'];
+    return [
+      'anime_lovers',
+      'top_chatters',
+      'achievement_hunters',
+      'theme_collectors',
+      'waifu_enthusiasts',
+    ];
   }
 
   // ===== CHALLENGES & EVENTS =====
@@ -234,9 +256,15 @@ class FriendSocialSystemService {
     final challenge = _activeChallenges.firstWhere(
       (c) => c.id == challengeId,
       orElse: () => Challenge(
-        id: '', title: '', description: '', startDate: DateTime.now(),
-        endDate: DateTime.now(), type: '', participants: [],
-        rewardCoins: 0, isActive: false,
+        id: '',
+        title: '',
+        description: '',
+        startDate: DateTime.now(),
+        endDate: DateTime.now(),
+        type: '',
+        participants: [],
+        rewardCoins: 0,
+        isActive: false,
       ),
     );
 
@@ -258,11 +286,19 @@ class FriendSocialSystemService {
 
   /// Complete challenge
   Future<void> completeChallengeTask(String challengeId, String userId) async {
-    AppLogger.debug('Social', 'Challenge task completed: $challengeId by $userId');
+    AppLogger.debug(
+      'Social',
+      'Challenge task completed: $challengeId by $userId',
+    );
   }
 
   // ===== NOTIFICATIONS =====
-  Future<void> _addNotification(String recipientId, String title, String message, String type) async {
+  Future<void> _addNotification(
+    String recipientId,
+    String title,
+    String message,
+    String type,
+  ) async {
     final notification = Notification(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       recipientId: recipientId,
@@ -278,11 +314,13 @@ class FriendSocialSystemService {
   }
 
   /// Get notifications
-  Future<List<Notification>> getNotifications(String userId, {bool unreadOnly = false}) async {
-    var notifs = _notifications.values
-        .where((n) => n.recipientId == userId)
-        .toList()
-      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+  Future<List<Notification>> getNotifications(
+    String userId, {
+    bool unreadOnly = false,
+  }) async {
+    var notifs =
+        _notifications.values.where((n) => n.recipientId == userId).toList()
+          ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
 
     if (unreadOnly) {
       notifs = notifs.where((n) => !n.isRead).toList();
@@ -301,7 +339,9 @@ class FriendSocialSystemService {
   // ===== STATISTICS =====
   Future<SocialStatistics> getSocialStatistics(String userId) async {
     final userFriends = await getFriends();
-    final userActivities = _socialFeed.where((a) => a.userId == userId).toList();
+    final userActivities = _socialFeed
+        .where((a) => a.userId == userId)
+        .toList();
     final likes = userActivities.fold<int>(0, (sum, a) => sum + a.likes.length);
 
     return SocialStatistics(
@@ -316,12 +356,18 @@ class FriendSocialSystemService {
 
   // ===== INTERNAL HELPERS =====
   Future<void> _recalculateRanks(String leaderboardId) async {
-    final entries = _leaderboards.values
-        .where((e) => _leaderboards.keys
-            .firstWhere((k) => k == '$leaderboardId:${e.userId}', orElse: () => '')
-            .isNotEmpty)
-        .toList()
-      ..sort((a, b) => b.score.compareTo(a.score));
+    final entries =
+        _leaderboards.values
+            .where(
+              (e) => _leaderboards.keys
+                  .firstWhere(
+                    (k) => k == '$leaderboardId:${e.userId}',
+                    orElse: () => '',
+                  )
+                  .isNotEmpty,
+            )
+            .toList()
+          ..sort((a, b) => b.score.compareTo(a.score));
 
     for (int i = 0; i < entries.length; i++) {
       entries[i].rank = i + 1;
@@ -351,7 +397,9 @@ class FriendSocialSystemService {
   }
 
   Future<void> _saveLeaderboards() async {
-    final data = _leaderboards.values.map((e) => jsonEncode(e.toJson())).toList();
+    final data = _leaderboards.values
+        .map((e) => jsonEncode(e.toJson()))
+        .toList();
     await _prefs.setStringList('leaderboards', data);
   }
 
@@ -596,5 +644,3 @@ class SocialStatistics {
     required this.generatedAt,
   });
 }
-
-

@@ -73,34 +73,34 @@ class WhySnapshot {
   DateTime get timestamp => DateTime.fromMillisecondsSinceEpoch(timestampMs);
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'id': id,
-        'timestampMs': timestampMs,
-        'batteryLevel': batteryLevel,
-        'isCharging': isCharging ? 1 : 0,
-        'cpuPercent': cpuPercent,
-        'networkType': networkType,
-        'isConnected': isConnected ? 1 : 0,
-        'screenTimeMs': screenTimeMs,
-        'bgProcessCount': bgProcessCount,
-        'bluetoothEnabled': bluetoothEnabled ? 1 : 0,
-        'gpsEnabled': gpsEnabled ? 1 : 0,
-        'temperatureC': temperatureC,
-      };
+    'id': id,
+    'timestampMs': timestampMs,
+    'batteryLevel': batteryLevel,
+    'isCharging': isCharging ? 1 : 0,
+    'cpuPercent': cpuPercent,
+    'networkType': networkType,
+    'isConnected': isConnected ? 1 : 0,
+    'screenTimeMs': screenTimeMs,
+    'bgProcessCount': bgProcessCount,
+    'bluetoothEnabled': bluetoothEnabled ? 1 : 0,
+    'gpsEnabled': gpsEnabled ? 1 : 0,
+    'temperatureC': temperatureC,
+  };
 
   factory WhySnapshot.fromMap(Map<String, dynamic> m) => WhySnapshot(
-        id: m['id'] as int?,
-        timestampMs: (m['timestampMs'] as num).toInt(),
-        batteryLevel: (m['batteryLevel'] as num).toInt(),
-        isCharging: (m['isCharging'] as num).toInt() == 1,
-        cpuPercent: (m['cpuPercent'] as num).toDouble(),
-        networkType: m['networkType'] as String? ?? 'unknown',
-        isConnected: (m['isConnected'] as num).toInt() == 1,
-        screenTimeMs: (m['screenTimeMs'] as num).toInt(),
-        bgProcessCount: (m['bgProcessCount'] as num).toInt(),
-        bluetoothEnabled: (m['bluetoothEnabled'] as num).toInt() == 1,
-        gpsEnabled: (m['gpsEnabled'] as num).toInt() == 1,
-        temperatureC: (m['temperatureC'] as num).toDouble(),
-      );
+    id: m['id'] as int?,
+    timestampMs: (m['timestampMs'] as num).toInt(),
+    batteryLevel: (m['batteryLevel'] as num).toInt(),
+    isCharging: (m['isCharging'] as num).toInt() == 1,
+    cpuPercent: (m['cpuPercent'] as num).toDouble(),
+    networkType: m['networkType'] as String? ?? 'unknown',
+    isConnected: (m['isConnected'] as num).toInt() == 1,
+    screenTimeMs: (m['screenTimeMs'] as num).toInt(),
+    bgProcessCount: (m['bgProcessCount'] as num).toInt(),
+    bluetoothEnabled: (m['bluetoothEnabled'] as num).toInt() == 1,
+    gpsEnabled: (m['gpsEnabled'] as num).toInt() == 1,
+    temperatureC: (m['temperatureC'] as num).toDouble(),
+  );
 }
 
 /// Single correlated cause.
@@ -126,26 +126,26 @@ class WhyCause {
   });
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'signal': signal,
-        'label': label,
-        'correlation': correlation,
-        'severity': severity,
-        'rankScore': rankScore,
-        'contributionPercent': contributionPercent,
-        'slope': slope,
-        'intercept': intercept,
-      };
+    'signal': signal,
+    'label': label,
+    'correlation': correlation,
+    'severity': severity,
+    'rankScore': rankScore,
+    'contributionPercent': contributionPercent,
+    'slope': slope,
+    'intercept': intercept,
+  };
 
   factory WhyCause.fromMap(Map<String, dynamic> m) => WhyCause(
-        signal: m['signal'] as String,
-        label: m['label'] as String? ?? m['signal'] as String,
-        correlation: (m['correlation'] as num).toDouble(),
-        severity: (m['severity'] as num).toDouble(),
-        rankScore: (m['rankScore'] as num).toDouble(),
-        contributionPercent: (m['contributionPercent'] as num).toDouble(),
-        slope: (m['slope'] as num).toDouble(),
-        intercept: (m['intercept'] as num).toDouble(),
-      );
+    signal: m['signal'] as String,
+    label: m['label'] as String? ?? m['signal'] as String,
+    correlation: (m['correlation'] as num).toDouble(),
+    severity: (m['severity'] as num).toDouble(),
+    rankScore: (m['rankScore'] as num).toDouble(),
+    contributionPercent: (m['contributionPercent'] as num).toDouble(),
+    slope: (m['slope'] as num).toDouble(),
+    intercept: (m['intercept'] as num).toDouble(),
+  );
 }
 
 /// Full explanation for a drain window.
@@ -168,19 +168,20 @@ class WhyExplanation {
 
   String get summary {
     if (!hasDrain) return 'No battery drain in the last hour.';
-    if (causes.isEmpty) return 'Battery dropped $totalBatteryDrop% — not enough data to explain.';
+    if (causes.isEmpty)
+      return 'Battery dropped $totalBatteryDrop% — not enough data to explain.';
     final top = causes.first;
     return '${top.label} caused ~${top.contributionPercent.toStringAsFixed(0)}% of the $totalBatteryDrop% drop (r=${top.correlation.toStringAsFixed(2)})';
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'totalBatteryDrop': totalBatteryDrop,
-        'windowMs': window.inMilliseconds,
-        'causes': causes.map((c) => c.toMap()).toList(),
-        'generatedAt': generatedAt.toIso8601String(),
-        'snapshotCount': snapshotCount,
-        'summary': summary,
-      };
+    'totalBatteryDrop': totalBatteryDrop,
+    'windowMs': window.inMilliseconds,
+    'causes': causes.map((c) => c.toMap()).toList(),
+    'generatedAt': generatedAt.toIso8601String(),
+    'snapshotCount': snapshotCount,
+    'summary': summary,
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -307,22 +308,27 @@ double _valueFor(WhySnapshot s, String signal, int prevScreenMs) {
 @pragma('vm:entry-point')
 List<Map<String, dynamic>> _computeCausesIsolate(Map<String, dynamic> args) {
   final List<dynamic> raw = args['snapshots'] as List<dynamic>;
-  final snaps = raw
-      .map((e) => WhySnapshot.fromMap(Map<String, dynamic>.from(e as Map)))
-      .toList()
-    ..sort((a, b) => a.timestampMs.compareTo(b.timestampMs));
+  final snaps =
+      raw
+          .map((e) => WhySnapshot.fromMap(Map<String, dynamic>.from(e as Map)))
+          .toList()
+        ..sort((a, b) => a.timestampMs.compareTo(b.timestampMs));
 
   if (snaps.length < _kMinSnapshotsForExplain) return <Map<String, dynamic>>[];
 
   // Build battery deltas (negative = drain). Align with signal at i.
   final List<double> batteryDeltas = <double>[];
   for (int i = 1; i < snaps.length; i++) {
-    batteryDeltas.add((snaps[i].batteryLevel - snaps[i - 1].batteryLevel).toDouble());
+    batteryDeltas.add(
+      (snaps[i].batteryLevel - snaps[i - 1].batteryLevel).toDouble(),
+    );
   }
   if (batteryDeltas.isEmpty) return <Map<String, dynamic>>[];
 
-  final double totalDrop = (snaps.first.batteryLevel - snaps.last.batteryLevel).toDouble();
-  final double meanDelta = batteryDeltas.reduce((a, b) => a + b) / batteryDeltas.length;
+  final double totalDrop = (snaps.first.batteryLevel - snaps.last.batteryLevel)
+      .toDouble();
+  final double meanDelta =
+      batteryDeltas.reduce((a, b) => a + b) / batteryDeltas.length;
 
   const signals = <String>[
     'cpu',
@@ -340,7 +346,8 @@ List<Map<String, dynamic>> _computeCausesIsolate(Map<String, dynamic> args) {
     final List<double> xs = <double>[];
     for (int i = 1; i < snaps.length; i++) {
       if (sig == 'screenTime') {
-        final delta = (snaps[i].screenTimeMs - snaps[i - 1].screenTimeMs).toDouble();
+        final delta = (snaps[i].screenTimeMs - snaps[i - 1].screenTimeMs)
+            .toDouble();
         // clamp negative (midnight reset) to 0
         xs.add(delta < 0 ? 0.0 : delta);
       } else {
@@ -362,7 +369,8 @@ List<Map<String, dynamic>> _computeCausesIsolate(Map<String, dynamic> args) {
     final predictedAtMean = slope * meanX;
     double contrib = 0;
     if (meanDelta.abs() > 1e-9 && totalDrop > 0) {
-      contrib = (predictedAtMean.abs() / (meanDelta.abs() + 1e-9) * 100.0).clamp(0.0, 100.0);
+      contrib = (predictedAtMean.abs() / (meanDelta.abs() + 1e-9) * 100.0)
+          .clamp(0.0, 100.0);
       // Scale by severity so low-severity signals don't dominate via spurious slope
       contrib *= (0.5 + severity * 0.5);
       // If correlation is weak, dampen
@@ -385,7 +393,9 @@ List<Map<String, dynamic>> _computeCausesIsolate(Map<String, dynamic> args) {
     });
   }
 
-  out.sort((a, b) => (b['rankScore'] as double).compareTo(a['rankScore'] as double));
+  out.sort(
+    (a, b) => (b['rankScore'] as double).compareTo(a['rankScore'] as double),
+  );
   return out;
 }
 
@@ -417,8 +427,7 @@ class WhyEngine {
     final cached = _liteModeCache;
     if (cached != null) return cached;
     try {
-      final v = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool(_kLiteModeKey) ?? false;
+      final v = PrefsCache.instance.getBool(_kLiteModeKey) ?? false;
       _liteModeCache = v;
       return v;
     } catch (_, st) {
@@ -475,20 +484,23 @@ PrefsCache.instance.getBool(_kLiteModeKey) ?? false;
           )
         ''');
           await db.execute(
-              'CREATE INDEX IF NOT EXISTS $_kIdxTs ON $_kTable(timestampMs)');
+            'CREATE INDEX IF NOT EXISTS $_kIdxTs ON $_kTable(timestampMs)',
+          );
         },
         onUpgrade: (Database db, int oldVersion, int newVersion) async {
           // AB55: v1 databases predate the timestamp index — backfill it.
           if (oldVersion < 2) {
             await db.execute(
-                'CREATE INDEX IF NOT EXISTS $_kIdxTs ON $_kTable(timestampMs)');
+              'CREATE INDEX IF NOT EXISTS $_kIdxTs ON $_kTable(timestampMs)',
+            );
           }
         },
       );
       // AB55: belt-and-braces for any DB that missed both callbacks.
       try {
         await db.execute(
-            'CREATE INDEX IF NOT EXISTS $_kIdxTs ON $_kTable(timestampMs)');
+          'CREATE INDEX IF NOT EXISTS $_kIdxTs ON $_kTable(timestampMs)',
+        );
       } catch (e, st) {
         AppLogger.debug(_kTag, 'ensure timestamp index skipped: $e');
       }
@@ -660,30 +672,35 @@ PrefsCache.instance.getBool(_kLiteModeKey) ?? false;
     if (Platform.isIOS) {
       try {
         final plus = Battery();
-        final level = await plus.batteryLevel
-            .timeout(const Duration(seconds: 3));
+        final level = await plus.batteryLevel.timeout(
+          const Duration(seconds: 3),
+        );
         BatteryState state = BatteryState.unknown;
         try {
-          state = await plus.onBatteryStateChanged.first
-              .timeout(const Duration(seconds: 2));
-        } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+          state = await plus.onBatteryStateChanged.first.timeout(
+            const Duration(seconds: 2),
+          );
+        } catch (e, st) {
+          AppLogger.error("Error", '', e, st);
+        }
         if (level < 0) {
-          AppLogger.warn(_kTag,
-              'iOS battery monitoring disabled (UIDevice.batteryMonitoringEnabled=NO) — level unknown');
+          AppLogger.warn(
+            _kTag,
+            'iOS battery monitoring disabled (UIDevice.batteryMonitoringEnabled=NO) — level unknown',
+          );
           return const BatteryInfo(level: -1, isCharging: false);
         }
         return BatteryInfo(
           level: level.clamp(0, 100),
-          isCharging: state == BatteryState.charging ||
-              state == BatteryState.full,
+          isCharging:
+              state == BatteryState.charging || state == BatteryState.full,
         );
       } catch (e, st) {
         AppLogger.warn(_kTag, 'iOS battery read failed: $e');
       }
     }
     try {
-      return await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getBatteryInfo();
+      return await AndroidBridge.instance.getBatteryInfo();
     } catch (e, st) {
       AppLogger.warn(_kTag, 'battery unavailable: $e');
       return const BatteryInfo(level: -1, isCharging: false);
@@ -692,8 +709,7 @@ AndroidBridge.instance.getBatteryInfo();
 
   Future<double> _safeCpu() async {
     try {
-      final info = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getRamInfo();
+      final info = await AndroidBridge.instance.getRamInfo();
       final v = info['usedPercent'];
       if (v is num) return v.toDouble();
       final avail = info['availableMb'];
@@ -714,14 +730,10 @@ AndroidBridge.instance.getRamInfo();
 
   Future<Map<String, dynamic>> _safeNetwork() async {
     try {
-      final c = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getConnectivityInfo();
+      final c = await AndroidBridge.instance.getConnectivityInfo();
       // Bridge returns isConnected/type in different shapes across builds
       // Normalize to {connected: bool, type: String}
-      return <String, dynamic>{
-        'connected': c.isConnected,
-        'type': c.type,
-      };
+      return <String, dynamic>{'connected': c.isConnected, 'type': c.type};
     } catch (e, st) {
       AppLogger.warn(_kTag, 'network unavailable: $e');
       return <String, dynamic>{'connected': false, 'type': 'unknown'};
@@ -730,8 +742,7 @@ AndroidBridge.instance.getConnectivityInfo();
 
   Future<int> _safeScreenTime() async {
     try {
-      final data = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getUsageStats();
+      final data = await AndroidBridge.instance.getUsageStats();
       if (!data.hasPermission) {
         AppLogger.debug(_kTag, 'usage stats permission not granted');
         return 0;
@@ -745,8 +756,7 @@ AndroidBridge.instance.getUsageStats();
 
   Future<int> _safeBgProcesses() async {
     try {
-      final apps = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getRecentApps(limit: 20);
+      final apps = await AndroidBridge.instance.getRecentApps(limit: 20);
       return apps.length;
     } catch (e, st) {
       AppLogger.warn(_kTag, 'bg processes unavailable: $e');
@@ -756,8 +766,7 @@ AndroidBridge.instance.getRecentApps(limit: 20);
 
   Future<bool> _safeBluetooth() async {
     try {
-      return await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.isBluetoothEnabled();
+      return await AndroidBridge.instance.isBluetoothEnabled();
     } catch (e, st) {
       AppLogger.warn(_kTag, 'bluetooth check failed: $e');
       return false;
@@ -816,7 +825,8 @@ AndroidBridge.instance.isBluetoothEnabled();
   }) async {
     try {
       final db = await _database;
-      final since = DateTime.now().millisecondsSinceEpoch - window.inMilliseconds;
+      final since =
+          DateTime.now().millisecondsSinceEpoch - window.inMilliseconds;
       final rows = await db.query(
         _kTable,
         where: 'timestampMs >= ?',
@@ -866,7 +876,10 @@ AndroidBridge.instance.isBluetoothEnabled();
   }) async {
     try {
       if (_isLiteMode) {
-        AppLogger.debug(_kTag, 'explainBatteryDrop in liteMode — still computing');
+        AppLogger.debug(
+          _kTag,
+          'explainBatteryDrop in liteMode — still computing',
+        );
       }
       final snaps = await getRecentSnapshots(window: window);
       if (snaps.length < _kMinSnapshotsForExplain) {
@@ -892,8 +905,10 @@ AndroidBridge.instance.isBluetoothEnabled();
         'snapshots': snaps.map((s) => s.toMap()).toList(),
       };
 
-      final List<Map<String, dynamic>> rawCauses =
-          await compute(_computeCausesIsolate, payload);
+      final List<Map<String, dynamic>> rawCauses = await compute(
+        _computeCausesIsolate,
+        payload,
+      );
 
       final causes = rawCauses.map(WhyCause.fromMap).toList();
 
@@ -940,7 +955,9 @@ AndroidBridge.instance.isBluetoothEnabled();
       // Fallback: still try prune once if check fails.
       try {
         await pruneOldSnapshots();
-      } catch (e, st) { AppLogger.warn('WhyEngine', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('WhyEngine', 'Caught: $e', e, st);
+      }
     }
   }
 
@@ -948,7 +965,8 @@ AndroidBridge.instance.isBluetoothEnabled();
   Future<int> pruneOldSnapshots() async {
     try {
       final db = await _database;
-      final cutoff = DateTime.now().millisecondsSinceEpoch - _kPruneKeep.inMilliseconds;
+      final cutoff =
+          DateTime.now().millisecondsSinceEpoch - _kPruneKeep.inMilliseconds;
       final n = await db.delete(
         _kTable,
         where: 'timestampMs < ?',
@@ -963,7 +981,8 @@ AndroidBridge.instance.isBluetoothEnabled();
         final toDelete = count - 3000;
         await db.delete(
           _kTable,
-          where: 'id IN (SELECT id FROM $_kTable ORDER BY timestampMs ASC LIMIT ?)',
+          where:
+              'id IN (SELECT id FROM $_kTable ORDER BY timestampMs ASC LIMIT ?)',
           whereArgs: <Object?>[toDelete],
         );
         AppLogger.info(_kTag, 'capped at 3000, removed $toDelete oldest');
@@ -993,9 +1012,12 @@ AndroidBridge.instance.isBluetoothEnabled();
     if (refreshCache) {
       try {
         _liteModeCache =
-            // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool(_kLiteModeKey) ?? _liteModeCache ?? false;
-      } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+            PrefsCache.instance.getBool(_kLiteModeKey) ??
+            _liteModeCache ??
+            false;
+      } catch (e, st) {
+        AppLogger.error("Error", '', e, st);
+      }
     }
     if (_isLiteMode) {
       _pollTimer?.cancel();

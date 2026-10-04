@@ -10,7 +10,8 @@ class TravelPlannerPage extends StatefulWidget {
   State<TravelPlannerPage> createState() => _TravelPlannerPageState();
 }
 
-class _TravelPlannerPageState extends State<TravelPlannerPage> with SingleTickerProviderStateMixin {
+class _TravelPlannerPageState extends State<TravelPlannerPage>
+    with SingleTickerProviderStateMixin {
   final _service = TravelPlannerService.instance;
   late TabController _tabController;
   final _formKey = GlobalKey<FormState>();
@@ -24,8 +25,7 @@ class _TravelPlannerPageState extends State<TravelPlannerPage> with SingleTicker
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('travel_planner'));
+    unawaited(AppDB.instance.recordUsage('travel_planner'));
     _tabController = TabController(length: 3, vsync: this);
     unawaited(_service.initialize());
   }
@@ -53,10 +53,9 @@ AppDB.instance.recordUsage('travel_planner'));
     );
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: // TODO(i18n):
- Text('Trip created! ✈️')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Trip created! ✈️')));
       _titleController.clear();
       _destController.clear();
       _budgetController.clear();
@@ -68,8 +67,7 @@ AppDB.instance.recordUsage('travel_planner'));
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const // TODO(i18n):
- Text('✈️ Travel Planner'),
+        title: const Text('✈️ Travel Planner'),
         backgroundColor: Colors.blue.shade700,
         bottom: TabBar(
           controller: _tabController,
@@ -82,11 +80,7 @@ AppDB.instance.recordUsage('travel_planner'));
       ),
       body: TabBarView(
         controller: _tabController,
-        children: [
-          _buildPlanTab(),
-          _buildTripsTab(),
-          _buildDestinationsTab(),
-        ],
+        children: [_buildPlanTab(), _buildTripsTab(), _buildDestinationsTab()],
       ),
     );
   }
@@ -134,8 +128,7 @@ AppDB.instance.recordUsage('travel_planner'));
                     const SizedBox(height: 16),
                     ListTile(
                       leading: const Icon(Icons.people),
-                      title: const // TODO(i18n):
- Text('Travelers'),
+                      title: const Text('Travelers'),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -147,8 +140,6 @@ AppDB.instance.recordUsage('travel_planner'));
                               }
                             },
                           ),
-                          // TODO(i18n):
-
                           Text('$_travelers'),
                           IconButton(
                             icon: const Icon(Icons.add),
@@ -159,8 +150,7 @@ AppDB.instance.recordUsage('travel_planner'));
                     ),
                     ListTile(
                       leading: const Icon(Icons.calendar_today),
-                      title: const // TODO(i18n):
- Text('Start Date'),
+                      title: const Text('Start Date'),
                       subtitle: Text(_startDate.toString().substring(0, 10)),
                       trailing: const Icon(Icons.edit),
                       onTap: () async {
@@ -168,7 +158,9 @@ AppDB.instance.recordUsage('travel_planner'));
                           context: context,
                           initialDate: _startDate,
                           firstDate: DateTime.now(),
-                          lastDate: DateTime.now().add(const Duration(days: 730)),
+                          lastDate: DateTime.now().add(
+                            const Duration(days: 730),
+                          ),
                         );
                         if (date != null) {
                           setState(() => _startDate = date);
@@ -177,8 +169,7 @@ AppDB.instance.recordUsage('travel_planner'));
                     ),
                     ListTile(
                       leading: const Icon(Icons.calendar_today),
-                      title: const // TODO(i18n):
- Text('End Date'),
+                      title: const Text('End Date'),
                       subtitle: Text(_endDate.toString().substring(0, 10)),
                       trailing: const Icon(Icons.edit),
                       onTap: () async {
@@ -186,7 +177,9 @@ AppDB.instance.recordUsage('travel_planner'));
                           context: context,
                           initialDate: _endDate,
                           firstDate: _startDate,
-                          lastDate: DateTime.now().add(const Duration(days: 730)),
+                          lastDate: DateTime.now().add(
+                            const Duration(days: 730),
+                          ),
                         );
                         if (date != null) {
                           setState(() => _endDate = date);
@@ -197,8 +190,7 @@ AppDB.instance.recordUsage('travel_planner'));
                     ElevatedButton.icon(
                       onPressed: _createTrip,
                       icon: const Icon(Icons.add),
-                      label: const // TODO(i18n):
- Text('Create Trip'),
+                      label: const Text('Create Trip'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blue.shade700,
                         foregroundColor: Colors.white,
@@ -231,66 +223,58 @@ AppDB.instance.recordUsage('travel_planner'));
         ),
         const SizedBox(height: 16),
         if (upcoming.isNotEmpty) ...[
-          Text(
-            'Upcoming Trips',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          Text('Upcoming Trips', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
-          ...upcoming.map((trip) => Card(
-            child: ExpansionTile(
-              leading: CircleAvatar(
-                backgroundColor: Colors.blue.shade700,
-                child: const Icon(Icons.flight, color: Colors.white),
-              ),
-              title: Text(trip.title),
-              subtitle: Text(
-                '${trip.destination} • ${trip.startDate.toString().substring(0, 10)}',
-              ),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // TODO(i18n):
-
-                      Text('📍 ${trip.destination}'),
-                      // TODO(i18n):
-
-                      Text('📅 ${trip.startDate.toString().substring(0, 10)} - ${trip.endDate.toString().substring(0, 10)}'),
-                      // TODO(i18n):
-
-                      Text('👥 ${trip.travelers} traveler(s)'),
-                      // TODO(i18n):
-
-                      Text('💰 Budget: \$${trip.budget.toStringAsFixed(2)}'),
-                      // TODO(i18n):
-
-                      Text('📊 Status: ${trip.status.label}'),
-                    ],
-                  ),
+          ...upcoming.map(
+            (trip) => Card(
+              child: ExpansionTile(
+                leading: CircleAvatar(
+                  backgroundColor: Colors.blue.shade700,
+                  child: const Icon(Icons.flight, color: Colors.white),
                 ),
-              ],
+                title: Text(trip.title),
+                subtitle: Text(
+                  '${trip.destination} • ${trip.startDate.toString().substring(0, 10)}',
+                ),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('📍 ${trip.destination}'),
+                        Text(
+                          '📅 ${trip.startDate.toString().substring(0, 10)} - ${trip.endDate.toString().substring(0, 10)}',
+                        ),
+                        Text('👥 ${trip.travelers} traveler(s)'),
+                        Text('💰 Budget: \$${trip.budget.toStringAsFixed(2)}'),
+                        Text('📊 Status: ${trip.status.label}'),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          )),
+          ),
         ],
         if (past.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text(
-            'Past Trips',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          Text('Past Trips', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
-          ...past.take(5).map((trip) => Card(
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: Colors.grey.shade400,
-                child: const Icon(Icons.check, color: Colors.white),
+          ...past
+              .take(5)
+              .map(
+                (trip) => Card(
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: Colors.grey.shade400,
+                      child: const Icon(Icons.check, color: Colors.white),
+                    ),
+                    title: Text(trip.title),
+                    subtitle: Text(trip.destination),
+                  ),
+                ),
               ),
-              title: Text(trip.title),
-              subtitle: Text(trip.destination),
-            ),
-          )),
         ],
         if (upcoming.isEmpty && past.isEmpty)
           Center(
@@ -327,19 +311,26 @@ AppDB.instance.recordUsage('travel_planner'));
         ...DestinationType.values.map((type) {
           final destinations = _service.getDestinationsByType(type);
           if (destinations.isEmpty) return const SizedBox.shrink();
-          
+
           return Card(
             child: ExpansionTile(
-              leading: Icon(_getDestinationIcon(type), color: Colors.blue.shade700),
+              leading: Icon(
+                _getDestinationIcon(type),
+                color: Colors.blue.shade700,
+              ),
               title: Text(type.label),
-              children: destinations.map((dest) => ListTile(
-                title: Text(dest.name),
-                subtitle: Text(dest.description),
-                trailing: Chip(
-                  label: Text(dest.budget.label),
-                  backgroundColor: _getBudgetColor(dest.budget),
-                ),
-              )).toList(),
+              children: destinations
+                  .map(
+                    (dest) => ListTile(
+                      title: Text(dest.name),
+                      subtitle: Text(dest.description),
+                      trailing: Chip(
+                        label: Text(dest.budget.label),
+                        backgroundColor: _getBudgetColor(dest.budget),
+                      ),
+                    ),
+                  )
+                  .toList(),
             ),
           );
         }),

@@ -23,8 +23,7 @@ class _WhyDetailsPageState extends State<WhyDetailsPage> {
   }
 
   Future<void> _load() async {
-    final exp = await // TODO(Architecture): Migrate WhyEngine.instance to DI
-WhyEngine.instance.explainBatteryDrop();
+    final exp = await WhyEngine.instance.explainBatteryDrop();
     if (!mounted) return;
     setState(() {
       _explanation = exp;
@@ -40,37 +39,38 @@ WhyEngine.instance.explainBatteryDrop();
       body: _loading
           ? const ListSkeleton()
           : causes.isEmpty
-              ? Center(
-                  child: Text(_explanation?.summary ?? 'Collecting data…'),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: causes.length,
-                  itemBuilder: (_, i) {
-                    final c = causes[i];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: PremiumGlassCard(
-                        accentColor: LauncherColors.accent,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(c.label,
-                                style: Theme.of(context).textTheme.titleMedium),
-                            const SizedBox(height: 8),
-                            LinearProgressIndicator(
-                              value: c.contributionPercent / 100,
-                              color: LauncherColors.accent,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                                '${c.contributionPercent.toStringAsFixed(0)}% · r=${c.correlation.toStringAsFixed(2)}'),
-                          ],
+          ? Center(child: Text(_explanation?.summary ?? 'Collecting data…'))
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: causes.length,
+              itemBuilder: (_, i) {
+                final c = causes[i];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: PremiumGlassCard(
+                    accentColor: LauncherColors.accent,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          c.label,
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
-                      ),
-                    );
-                  },
-                ),
+                        const SizedBox(height: 8),
+                        LinearProgressIndicator(
+                          value: c.contributionPercent / 100,
+                          color: LauncherColors.accent,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${c.contributionPercent.toStringAsFixed(0)}% · r=${c.correlation.toStringAsFixed(2)}',
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }

@@ -55,8 +55,10 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: // TODO(i18n): Discord Integration
-Text('Discord Integration', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        title: Text(
+          'Discord Integration',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+        ),
       ),
       body: _loading
           ? const ListSkeleton()
@@ -78,11 +80,18 @@ Text('Discord Integration', style: GoogleFonts.outfit(fontWeight: FontWeight.w70
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [_webhookEnabled ? const Color(0xFF5865F2).withValues(alpha: 0.1) : Colors.white.withValues(alpha: 0.03), Colors.transparent],
+          colors: [
+            _webhookEnabled
+                ? const Color(0xFF5865F2).withValues(alpha: 0.1)
+                : Colors.white.withValues(alpha: 0.03),
+            Colors.transparent,
+          ],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: _webhookEnabled ? const Color(0xFF5865F2).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.06),
+          color: _webhookEnabled
+              ? const Color(0xFF5865F2).withValues(alpha: 0.2)
+              : Colors.white.withValues(alpha: 0.06),
         ),
       ),
       child: Row(
@@ -94,23 +103,43 @@ Text('Discord Integration', style: GoogleFonts.outfit(fontWeight: FontWeight.w70
               color: const Color(0xFF5865F2).withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.discord, color: Color(0xFF5865F2), size: 24),
+            child: const Icon(
+              Icons.discord,
+              color: Color(0xFF5865F2),
+              size: 24,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // TODO(i18n): Discord
-Text('Discord', style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)),
+                Text(
+                  'Discord',
+                  style: GoogleFonts.outfit(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
                 Text(
                   _webhookEnabled ? 'Webhook connected' : 'Not connected',
-                  style: GoogleFonts.outfit(fontSize: 11, color: _webhookEnabled ? const Color(0xFF22C55E) : Colors.white.withValues(alpha: 0.38)),
+                  style: GoogleFonts.outfit(
+                    fontSize: 11,
+                    color: _webhookEnabled
+                        ? const Color(0xFF22C55E)
+                        : Colors.white.withValues(alpha: 0.38),
+                  ),
                 ),
               ],
             ),
           ),
-          Icon(Icons.check_circle_rounded, color: _webhookEnabled ? const Color(0xFF22C55E) : Colors.white.withValues(alpha: 0.24)),
+          Icon(
+            Icons.check_circle_rounded,
+            color: _webhookEnabled
+                ? const Color(0xFF22C55E)
+                : Colors.white.withValues(alpha: 0.24),
+          ),
         ],
       ),
     );
@@ -127,19 +156,34 @@ Text('Discord', style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.w
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // TODO(i18n): Webhook URL
-Text('Webhook URL', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+          Text(
+            'Webhook URL',
+            style: GoogleFonts.outfit(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Colors.white.withValues(alpha: 0.7),
+            ),
+          ),
           const SizedBox(height: 8),
           TextField(
             controller: _webhookCtrl,
             style: GoogleFonts.outfit(fontSize: 12, color: Colors.white),
             decoration: InputDecoration(
               hintText: 'https://discord.com/api/webhooks/...',
-              hintStyle: GoogleFonts.outfit(fontSize: 12, color: Colors.white.withValues(alpha: 0.24)),
+              hintStyle: GoogleFonts.outfit(
+                fontSize: 12,
+                color: Colors.white.withValues(alpha: 0.24),
+              ),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.05),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -155,11 +199,21 @@ Text('Webhook URL', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeig
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Color(0xFF5865F2), Color(0xFF7983F5)]),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF5865F2), Color(0xFF7983F5)],
+                      ),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Center(child: // TODO(i18n): Connect
-Text('Connect', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white))),
+                    child: Center(
+                      child: Text(
+                        'Connect',
+                        style: GoogleFonts.outfit(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -174,11 +228,21 @@ Text('Connect', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     decoration: BoxDecoration(
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.1),
+                      ),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Center(child: // TODO(i18n): Disconnect
-Text('Disconnect', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.54)))),
+                    child: Center(
+                      child: Text(
+                        'Disconnect',
+                        style: GoogleFonts.outfit(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white.withValues(alpha: 0.54),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -200,25 +264,59 @@ Text('Disconnect', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeigh
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // TODO(i18n): Stream Events
-Text('Stream Events', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+          Text(
+            'Stream Events',
+            style: GoogleFonts.outfit(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Colors.white.withValues(alpha: 0.7),
+            ),
+          ),
           const SizedBox(height: 12),
-          _toggleTile('Achievements', Icons.emoji_events_rounded, _streamAchievements, (v) => setState(() => _streamAchievements = v)),
-          _toggleTile('Game Victories', Icons.sports_esports_rounded, _streamGameVictories, (v) => setState(() => _streamGameVictories = v)),
-          _toggleTile('Milestones', Icons.trending_up_rounded, _streamMilestones, (v) => setState(() => _streamMilestones = v)),
+          _toggleTile(
+            'Achievements',
+            Icons.emoji_events_rounded,
+            _streamAchievements,
+            (v) => setState(() => _streamAchievements = v),
+          ),
+          _toggleTile(
+            'Game Victories',
+            Icons.sports_esports_rounded,
+            _streamGameVictories,
+            (v) => setState(() => _streamGameVictories = v),
+          ),
+          _toggleTile(
+            'Milestones',
+            Icons.trending_up_rounded,
+            _streamMilestones,
+            (v) => setState(() => _streamMilestones = v),
+          ),
         ],
       ),
     );
   }
 
-  Widget _toggleTile(String label, IconData icon, bool value, ValueChanged<bool> onChanged) {
+  Widget _toggleTile(
+    String label,
+    IconData icon,
+    bool value,
+    ValueChanged<bool> onChanged,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
           Icon(icon, size: 16, color: Colors.white.withValues(alpha: 0.38)),
           const SizedBox(width: 10),
-          Expanded(child: Text(label, style: GoogleFonts.outfit(fontSize: 12, color: Colors.white.withValues(alpha: 0.60)))),
+          Expanded(
+            child: Text(
+              label,
+              style: GoogleFonts.outfit(
+                fontSize: 12,
+                color: Colors.white.withValues(alpha: 0.60),
+              ),
+            ),
+          ),
           Switch(
             value: value,
             activeColor: const Color(0xFF5865F2),

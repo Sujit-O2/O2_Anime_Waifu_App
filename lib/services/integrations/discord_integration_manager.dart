@@ -4,11 +4,11 @@ import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 /// Discord Integration Manager with Webhook Support
 /// Share achievements, stats, notifications, rich presence
 class DiscordIntegrationManager {
-  static final DiscordIntegrationManager _instance = DiscordIntegrationManager._internal();
+  static final DiscordIntegrationManager _instance =
+      DiscordIntegrationManager._internal();
 
   factory DiscordIntegrationManager() {
     return _instance;
@@ -28,7 +28,10 @@ class DiscordIntegrationManager {
     await _loadLinkedUsers();
     _webhookUrl = _prefs.getString('discord_webhook_url');
     _webhookEnabled = _webhookUrl != null && _webhookUrl!.isNotEmpty;
-    AppLogger.debug('Discord Integration', 'Initialized (Webhooks: $_webhookEnabled)');
+    AppLogger.debug(
+      'Discord Integration',
+      'Initialized (Webhooks: $_webhookEnabled)',
+    );
   }
 
   // ===== WEBHOOK MANAGEMENT =====
@@ -56,7 +59,11 @@ class DiscordIntegrationManager {
   bool get isWebhookEnabled => _webhookEnabled && _webhookUrl != null;
 
   // ===== LINKING & AUTH =====
-  Future<DiscordLinkResult> linkDiscordAccount(String userId, String discordUserId, String discordTag) async {
+  Future<DiscordLinkResult> linkDiscordAccount(
+    String userId,
+    String discordUserId,
+    String discordTag,
+  ) async {
     final link = DiscordUser(
       discordUserId: discordUserId,
       appUserId: userId,
@@ -99,7 +106,7 @@ class DiscordIntegrationManager {
     }
 
     final embedColor = _getRarityColor(rarity);
-    
+
     final message = DiscordMessage(
       messageId: 'msg_${DateTime.now().millisecondsSinceEpoch}',
       discordUserId: linkedUser.discordUserId,
@@ -112,11 +119,19 @@ class DiscordIntegrationManager {
           description: achievementDescription,
           color: embedColor,
           fields: [
-            DiscordField(name: 'Rarity', value: rarity.toUpperCase(), inline: true),
-            DiscordField(name: 'Time', value: DateTime.now().toString(), inline: true),
+            DiscordField(
+              name: 'Rarity',
+              value: rarity.toUpperCase(),
+              inline: true,
+            ),
+            DiscordField(
+              name: 'Time',
+              value: DateTime.now().toString(),
+              inline: true,
+            ),
           ],
           timestamp: DateTime.now(),
-        )
+        ),
       ],
       sentAt: DateTime.now(),
       status: 'queued',
@@ -154,14 +169,16 @@ class DiscordIntegrationManager {
           description: 'Latest gameplay statistics',
           color: 3447003, // Blue
           fields: stats.entries
-              .map((e) => DiscordField(
-                name: e.key.toString(),
-                value: e.value.toString(),
-                inline: true,
-              ))
+              .map(
+                (e) => DiscordField(
+                  name: e.key.toString(),
+                  value: e.value.toString(),
+                  inline: true,
+                ),
+              )
               .toList(),
           timestamp: DateTime.now(),
-        )
+        ),
       ],
       sentAt: DateTime.now(),
       status: 'queued',
@@ -213,25 +230,35 @@ class DiscordIntegrationManager {
               'title': embed.title,
               'description': embed.description,
               'color': embed.color,
-              'fields': embed.fields.map((f) => {
-                'name': f.name,
-                'value': f.value,
-                'inline': f.inline,
-              }).toList(),
+              'fields': embed.fields
+                  .map(
+                    (f) => {
+                      'name': f.name,
+                      'value': f.value,
+                      'inline': f.inline,
+                    },
+                  )
+                  .toList(),
               'timestamp': embed.timestamp.toIso8601String(),
-            }
-          ]
+            },
+          ],
       };
 
       // Simulate webhook send (in production, use http package)
-      AppLogger.debug('General', '📤 Discord webhook payload prepared: ${message.messageType}');
+      AppLogger.debug(
+        'General',
+        '📤 Discord webhook payload prepared: ${message.messageType}',
+      );
       await Future.delayed(const Duration(milliseconds: 100)); // Simulate send
-      
+
       message.status = 'sent';
       message.sentAt = DateTime.now();
       _addEventLog('message_sent', message.messageType);
 
-      AppLogger.debug('General', '✅ Message sent via webhook: ${message.messageType}');
+      AppLogger.debug(
+        'General',
+        '✅ Message sent via webhook: ${message.messageType}',
+      );
     } catch (e, st) {
       AppLogger.debug('Discord', 'Webhook send error: $e');
       _addEventLog('webhook_error', e.toString());
@@ -266,18 +293,18 @@ class DiscordIntegrationManager {
             'title': embed.title,
             'description': embed.description,
             'color': embed.color,
-            'fields': embed.fields.map((f) => {
-              'name': f.name,
-              'value': f.value,
-              'inline': f.inline,
-            }).toList(),
+            'fields': embed.fields
+                .map(
+                  (f) => {'name': f.name, 'value': f.value, 'inline': f.inline},
+                )
+                .toList(),
             'timestamp': embed.timestamp.toIso8601String(),
             'footer': {
               'text': 'Anime Waifu',
               'icon_url': 'https://i.imgur.com/placeholder.png',
-            }
-          }
-        ]
+            },
+          },
+        ],
     };
 
     return jsonEncode(payload);
@@ -307,7 +334,7 @@ class DiscordIntegrationManager {
             color: color,
             fields: _buildEventFields(eventData),
             timestamp: DateTime.now(),
-          )
+          ),
         ],
         sentAt: DateTime.now(),
         status: 'queued',
@@ -323,7 +350,11 @@ class DiscordIntegrationManager {
     }
   }
 
-  Future<void> streamAchievementEvent(String userId, String achievementName, String tier) async {
+  Future<void> streamAchievementEvent(
+    String userId,
+    String achievementName,
+    String tier,
+  ) async {
     await streamGameEvent(
       userId: userId,
       eventType: 'achievement_unlocked',
@@ -335,7 +366,11 @@ class DiscordIntegrationManager {
     );
   }
 
-  Future<void> streamGameWinEvent(String userId, String gameName, {int? score}) async {
+  Future<void> streamGameWinEvent(
+    String userId,
+    String gameName, {
+    int? score,
+  }) async {
     await streamGameEvent(
       userId: userId,
       eventType: 'game_victory',
@@ -347,7 +382,11 @@ class DiscordIntegrationManager {
     );
   }
 
-  Future<void> streamMilestoneEvent(String userId, String milestone, int value) async {
+  Future<void> streamMilestoneEvent(
+    String userId,
+    String milestone,
+    int value,
+  ) async {
     await streamGameEvent(
       userId: userId,
       eventType: 'milestone_reached',
@@ -365,7 +404,7 @@ class DiscordIntegrationManager {
   void _addEventLog(String type, String details) {
     final entry = '${DateTime.now().toIso8601String()} | $type | $details';
     _eventLog.add(entry);
-    
+
     // Keep only last 100 events
     if (_eventLog.length > 100) {
       _eventLog.removeAt(0);
@@ -401,7 +440,10 @@ class DiscordIntegrationManager {
       lastUpdated: DateTime.now(),
     );
 
-    await _prefs.setString('discord_presence:$userId', jsonEncode(presence.toJson()));
+    await _prefs.setString(
+      'discord_presence:$userId',
+      jsonEncode(presence.toJson()),
+    );
   }
 
   // ===== SYNC & QUEUE =====
@@ -422,7 +464,9 @@ class DiscordIntegrationManager {
   }
 
   Future<int> getSyncStatus(String userId) async {
-    return _messageQueue.where((m) => m.appUserId == userId && m.status == 'queued').length;
+    return _messageQueue
+        .where((m) => m.appUserId == userId && m.status == 'queued')
+        .length;
   }
 
   // ===== INTERNAL HELPERS =====
@@ -472,16 +516,20 @@ class DiscordIntegrationManager {
   }
 
   String _formatEventData(Map<String, dynamic> data) {
-    return data.entries.map((e) => '**${e.key.replaceAll('_', ' ')}:** ${e.value}').join('\n');
+    return data.entries
+        .map((e) => '**${e.key.replaceAll('_', ' ')}:** ${e.value}')
+        .join('\n');
   }
 
   List<DiscordField> _buildEventFields(Map<String, dynamic> data) {
     return data.entries
-        .map((e) => DiscordField(
-          name: e.key.replaceAll('_', ' ').toUpperCase(),
-          value: e.value.toString(),
-          inline: true,
-        ))
+        .map(
+          (e) => DiscordField(
+            name: e.key.replaceAll('_', ' ').toUpperCase(),
+            value: e.value.toString(),
+            inline: true,
+          ),
+        )
         .toList();
   }
 
@@ -491,7 +539,9 @@ class DiscordIntegrationManager {
   }
 
   Future<void> _loadLinkedUsers() async {
-    final allKeys = _prefs.getKeys().where((k) => k.startsWith('discord_user:'));
+    final allKeys = _prefs.getKeys().where(
+      (k) => k.startsWith('discord_user:'),
+    );
     for (final key in allKeys) {
       final stored = _prefs.getString(key);
       if (stored != null) {
@@ -673,5 +723,3 @@ class DiscordLinkResult {
     required this.linkedUser,
   });
 }
-
-
