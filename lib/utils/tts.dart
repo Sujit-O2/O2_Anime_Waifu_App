@@ -1,6 +1,7 @@
 import 'package:anime_waifu/core/constants.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 // ignore: file_names
 import 'dart:typed_data';
 
@@ -8,14 +9,15 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:http/http.dart' as http;
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class TtsService {
   final AudioPlayer _player = AudioPlayer();
   final FlutterTts _flutterTts = FlutterTts();
-  StreamSubscription? _playerCompleteSub;
+  StreamSubscription<dynamic>? _playerCompleteSub;
   double _speedMultiplier = 1.0;
 
   /// Set playback speed multiplier (0.5 - 2.0)
@@ -161,7 +163,7 @@ class TtsService {
     for (int i = 0; i < shuffledKeys.length; i++) {
       final key = shuffledKeys[i];
       try {
-        final response = await http
+        final response = await secureHttpClient
             .post(
               url,
               headers: {
@@ -181,10 +183,17 @@ class TtsService {
                 : response.body;
             AppLogger.warn('TTS', 'API Error (Key ${i + 1}/${shuffledKeys.length}): ${response.statusCode} - $bodyPreview');
         }
-      } on TimeoutException catch (_) {
+      } on TimeoutException catch (e, st) {
         AppLogger.warn('TTS', 'API request timeout (Key ${i + 1}/${shuffledKeys.length})');
-      } catch (e) {
-        AppLogger.error('TTS', 'API Exception (Key ${i + 1}/${shuffledKeys.length})', e);
+        AppLogger.error('TTS', 'API timeout', e, st);
+      } on SocketException catch (e, st) {
+        AppLogger.error('TTS', 'API SocketException (Key ${i + 1}/${shuffledKeys.length})', e, st);
+      } on HttpException catch (e, st) {
+        AppLogger.error('TTS', 'API HttpException (Key ${i + 1}/${shuffledKeys.length})', e, st);
+      } on FormatException catch (e, st) {
+        AppLogger.error('TTS', 'API FormatException (Key ${i + 1}/${shuffledKeys.length})', e, st);
+      } catch (e, st) {
+        AppLogger.error('TTS', 'API Exception (Key ${i + 1}/${shuffledKeys.length})', e, st);
       }
     }
 
@@ -231,8 +240,11 @@ class TtsService {
         await _player.setPlaybackRate(_speedMultiplier);
       }
       await _player.play(BytesSource(audioBytes));
-    } catch (e) {
-      AppLogger.error('TTS', 'speak error', e);
+    } on PlatformException catch (e, st) {
+      AppLogger.error('TTS', 'speak PlatformException', e, st);
+      await _speakWithFallbackTts(cleanText, sessionId);
+    } catch (e, st) {
+      AppLogger.error('TTS', 'speak error', e, st);
       await _speakWithFallbackTts(cleanText, sessionId);
     }
   }
@@ -252,8 +264,11 @@ class TtsService {
         AppLogger.debug('TTS', 'Fallback speak returned: $result');
         _notifyComplete(sessionId);
       }
-    } catch (e) {
-      AppLogger.error('TTS', 'Fallback Exception', e);
+    } on PlatformException catch (e, st) {
+      AppLogger.error('TTS', 'Fallback PlatformException', e, st);
+      _notifyComplete(sessionId);
+    } catch (e, st) {
+      AppLogger.error('TTS', 'Fallback Exception', e, st);
       _notifyComplete(sessionId);
     }
   }
@@ -269,14 +284,18 @@ class TtsService {
 
     try {
       await _player.stop();
-    } catch (e) {
-      AppLogger.error('TTS', 'Player stop error', e);
+    } on PlatformException catch (e, st) {
+      AppLogger.error('TTS', 'Player stop PlatformException', e, st);
+    } catch (e, st) {
+      AppLogger.error('TTS', 'Player stop error', e, st);
     }
 
     try {
       await _flutterTts.stop();
-    } catch (e) {
-      AppLogger.error('TTS', 'FlutterTTS stop error', e);
+    } on PlatformException catch (e, st) {
+      AppLogger.error('TTS', 'FlutterTTS stop PlatformException', e, st);
+    } catch (e, st) {
+      AppLogger.error('TTS', 'FlutterTTS stop error', e, st);
     }
 
     if (previous != 0) {
@@ -309,17 +328,19 @@ class TtsService {
         }
         return;
       }
-    } catch (e) {
-      AppLogger.error('TTS', 'Fallback voice discovery failed', e);
+    } on PlatformException catch (e, st) {
+      AppLogger.error('TTS', 'Fallback voice discovery PlatformException', e, st);
+    } catch (e, st) {
+      AppLogger.error('TTS', 'Fallback voice discovery failed', e, st);
     }
 
     await _flutterTts.setLanguage('en-US');
   }
 
   List<Map<String, dynamic>> _normalizeVoices(dynamic voicesRaw) {
-    if (voicesRaw is! List) return const [];
+    if (voicesRaw is! List<dynamic>) return const [];
     return voicesRaw
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .map(
           (v) => v.map(
             (k, value) => MapEntry(
@@ -395,13 +416,17 @@ class TtsService {
     _playerCompleteSub = null;
     try {
       await _player.dispose();
-    } catch (e) {
-      AppLogger.error('TTS', 'Player dispose error', e);
+    } on PlatformException catch (e, st) {
+      AppLogger.error('TTS', 'Player dispose PlatformException', e, st);
+    } catch (e, st) {
+      AppLogger.error('TTS', 'Player dispose error', e, st);
     }
     try {
       await _flutterTts.stop();
-    } catch (e) {
-      AppLogger.error('TTS', 'flutterTts stop error', e);
+    } on PlatformException catch (e, st) {
+      AppLogger.error('TTS', 'flutterTts stop PlatformException', e, st);
+    } catch (e, st) {
+      AppLogger.error('TTS', 'flutterTts stop error', e, st);
     }
   }
 }

@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';

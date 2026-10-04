@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,7 +32,7 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
   Future<void> _loadExpenses() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('split_expenses') ?? '[]';
-    try { _expenses = (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList(); } catch (e) { if (kDebugMode) debugPrint('[ExpenseSplit] loadExpenses failed: $e'); }
+    try { _expenses = await Isolate.run(() => (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList()); } catch (e) { if (kDebugMode) debugPrint('[ExpenseSplit] loadExpenses failed: $e'); }
     if (mounted) setState(() {});
   }
 

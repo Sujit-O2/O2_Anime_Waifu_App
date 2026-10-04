@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/utilities_core/image_gen_service.dart';
 
 /// AI Anime Art Generator — Generate custom waifu art via AI.

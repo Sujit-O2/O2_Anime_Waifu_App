@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 import 'premium_glass_card.dart';
 import 'launcher_widget_spacing.dart';
 

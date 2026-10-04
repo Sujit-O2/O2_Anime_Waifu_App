@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 class SectionHeader extends StatelessWidget {
   final String label;

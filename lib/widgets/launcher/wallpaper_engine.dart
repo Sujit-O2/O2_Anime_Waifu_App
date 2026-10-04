@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 /// WallpaperEngine — Manages dynamic/animated wallpapers for the O2 Launcher.
 ///

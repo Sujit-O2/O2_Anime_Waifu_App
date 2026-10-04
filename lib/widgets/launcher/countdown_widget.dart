@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/constants.dart' show PrefsCache;
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 /// CountdownWidget — counts down to a user-set event.
 ///

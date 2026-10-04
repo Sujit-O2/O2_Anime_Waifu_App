@@ -1,4 +1,4 @@
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/wellness/hydration_nutrition_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';

@@ -7,9 +7,10 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class AnimeWordlePage extends StatefulWidget {
   const AnimeWordlePage({super.key});
@@ -99,7 +100,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
       final DateTime today = DateTime.now();
       final int seed = today.year * 10000 + today.month * 100 + today.day;
       final Random rng = Random(seed);
-      final http.Response resp = await http.get(Uri.parse(
+      final http.Response resp = await secureHttpClient.get(Uri.parse(
           'https://api.jikan.moe/v4/top/anime?page=${rng.nextInt(5) + 1}&limit=25')).timeout(const Duration(seconds: 15));
       if (resp.statusCode == 200) {
         final List<dynamic> list =
@@ -147,7 +148,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
       return;
     }
     try {
-      final http.Response resp = await http.get(Uri.parse(
+      final http.Response resp = await secureHttpClient.get(Uri.parse(
           'https://api.jikan.moe/v4/anime?q=${Uri.encodeComponent(q)}&limit=5')).timeout(const Duration(seconds: 15));
       if (resp.statusCode == 200) {
         final List<dynamic> list =

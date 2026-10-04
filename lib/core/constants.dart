@@ -5,6 +5,7 @@ library;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SHARED PREFERENCES KEYS
@@ -200,14 +201,18 @@ class Defaults {
     try {
       final stored = PrefsCache.instance.getString(PrefsKeys.defaultCityPrefs);
       if (stored != null && stored.trim().isNotEmpty) return stored.trim();
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.warn('Defaults', 'Failed to read default city, using fallback: $e');
+    }
     return _fallbackCity;
   }
 
   static Future<void> setDefaultCity(String city) async {
     try {
       await PrefsCache.instance.setString(PrefsKeys.defaultCityPrefs, city.trim());
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.warn('Defaults', 'Failed to persist default city: $e');
+    }
   }
 
   static const String defaultPersona = 'Default';

@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class ImageUnderstandingService {
   static final ImageUnderstandingService _instance = ImageUnderstandingService._();
@@ -51,7 +52,7 @@ class ImageUnderstandingService {
           }
         ]);
       
-      final response = await request.send();
+      final response = await secureHttpClient.send(request);
       
       if (response.statusCode == 200) {
         final data = await response.stream.bytesToString();

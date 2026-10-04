@@ -8,7 +8,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_card.dart';
 import 'package:anime_waifu/widgets/launcher/section_header.dart';
 import 'package:anime_waifu/widgets/launcher/now_card.dart';
@@ -62,7 +62,7 @@ import 'package:anime_waifu/services/launcher/suggestion_engine.dart';
 // Extracted LauncherGreetingHero to lib/widgets/launcher/launcher_greeting_hero.dart.
 // Next: split _buildAiOrb*, _buildQuickActionsBento, _buildTodaySection,
 // _buildWidgetGrid, _LauncherCustomizeSheet into standalone widget files
-// and move business logic to LauncherViewModel. See also lib/core/launcher_colors.dart
+// and move business logic to LauncherViewModel. See also lib/config/launcher_colors.dart
 // for centralized colors (#295) and lib/core/storage_migration.dart for prefs migration (#299).
 
 /// O2 Launcher Home — ZERO TWO OS — BEAST premium AI-first Android home screen.
@@ -587,7 +587,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           children: [
             // Customize icon — LEFT side
             Tooltip(
-              message: 'Hold & drag any section to rearrange. Tap to customize.',
+              message:
+                  'Hold & drag any section to rearrange. Tap to customize.',
               waitDuration: const Duration(milliseconds: 600),
               child: GestureDetector(
                 onTap: _openCustomizeSheet,
@@ -1685,7 +1686,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       'smart_search': () => const SmartSearchWidget(),
     };
 
-    final sp = context.read<SettingsProvider>();
+    // Watch the configuration so add/remove/resize actions immediately
+    // reflow the dashboard instead of leaving a stale, uneven grid behind.
+    final sp = context.watch<SettingsProvider>();
     final enabled = sp.launcherWidgetsEnabled;
     final order = sp.launcherWidgetOrder
         .where((k) => enabled[k] != false)
@@ -1886,12 +1889,10 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     Map<String, Widget Function()> registry,
     SettingsProvider sp,
   ) {
-    Widget tile(String key, {double? height}) {
+    Widget tile(String key) {
       final builder = registry[key];
       if (builder == null) return const SizedBox.shrink();
-      final content = height != null
-          ? SizedBox(height: height, child: builder())
-          : builder();
+      final content = builder();
       final accent =
           _catalogAccents[order.indexOf(key) % _catalogAccents.length];
       return LongPressDraggable<String>(
@@ -1953,13 +1954,17 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         rows.add(
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: tile(pendingSmall[0])),
-                const SizedBox(width: 12),
-                Expanded(child: tile(pendingSmall[1])),
-              ],
+            // Match the height of paired cards. This keeps adjacent widgets
+            // visually aligned even when one has a longer title or more data.
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: tile(pendingSmall[0])),
+                  const SizedBox(width: 12),
+                  Expanded(child: tile(pendingSmall[1])),
+                ],
+              ),
             ),
           ),
         );
@@ -1980,7 +1985,10 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             padding: const EdgeInsets.only(bottom: 12),
             child: SizedBox(
               width: double.infinity,
-              child: tile(key, height: size == 'large' ? 280 : null),
+              // A large widget is wide, not artificially padded to a fixed
+              // height. Its content determines its height, avoiding dead
+              // space in compact states and when data is unavailable.
+              child: tile(key),
             ),
           ),
         );

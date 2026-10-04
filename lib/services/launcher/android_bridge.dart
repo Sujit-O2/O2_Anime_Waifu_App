@@ -88,7 +88,7 @@ class AndroidBridge {
     bool includeSystem = true,
   }) async {
     try {
-      final result = await _channel.invokeMethod<List>('getInstalledApps', {
+      final result = await _channel.invokeMethod<List<dynamic>>('getInstalledApps', {
         'includeSystem': includeSystem,
       });
       if (result == null) return [];
@@ -208,7 +208,7 @@ class AndroidBridge {
   /// Get battery status info.
   Future<BatteryInfo> getBatteryInfo() async {
     try {
-      final result = await _channel.invokeMethod<Map>('getBatteryInfo');
+      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>('getBatteryInfo');
       if (result == null) return const BatteryInfo(level: -1, isCharging: false);
       return BatteryInfo.fromMap(Map<String, dynamic>.from(result));
     } catch (_) {
@@ -240,7 +240,7 @@ class AndroidBridge {
   /// Get today's calendar events.
   Future<List<CalendarEvent>> getTodayEvents() async {
     try {
-      final result = await _channel.invokeMethod<List>('getTodayEvents');
+      final result = await _channel.invokeMethod<List<dynamic>>('getTodayEvents');
       if (result == null) return [];
       return result
           .map((e) => CalendarEvent.fromMap(Map<String, dynamic>.from(e)))
@@ -275,7 +275,7 @@ class AndroidBridge {
   /// Look up a contact by name.
   Future<List<ContactInfo>> lookupContact(String name) async {
     try {
-      final result = await _channel.invokeMethod<List>('lookupContact', {
+      final result = await _channel.invokeMethod<List<dynamic>>('lookupContact', {
         'name': name,
       });
       if (result == null) return [];
@@ -292,7 +292,7 @@ class AndroidBridge {
   /// Read recent notifications.
   Future<List<NotificationInfo>> getRecentNotifications({int limit = 20}) async {
     try {
-      final result = await _channel.invokeMethod<List>('getRecentNotifications', {
+      final result = await _channel.invokeMethod<List<dynamic>>('getRecentNotifications', {
         'limit': limit,
       });
       if (result == null) return [];
@@ -582,7 +582,7 @@ class AndroidBridge {
   /// Get RAM usage info.
   Future<Map<String, dynamic>> getRamInfo() async {
     try {
-      final result = await _channel.invokeMethod<Map>('getRamInfo');
+      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>('getRamInfo');
       return Map<String, dynamic>.from(result ?? {'totalMb': 0, 'usedMb': 0, 'usedPercent': 0.0});
     } catch (_) {
       return {'totalMb': 0, 'usedMb': 0, 'usedPercent': 0.0};
@@ -592,7 +592,7 @@ class AndroidBridge {
   /// Get storage usage info.
   Future<Map<String, dynamic>> getStorageInfo() async {
     try {
-      final result = await _channel.invokeMethod<Map>('getStorageInfo');
+      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>('getStorageInfo');
       return Map<String, dynamic>.from(result ?? {'totalGb': 0, 'usedGb': 0.0, 'usedPercent': 0.0});
     } catch (_) {
       return {'totalGb': 0, 'usedGb': 0.0, 'usedPercent': 0.0};
@@ -604,7 +604,7 @@ class AndroidBridge {
   /// Check WiFi/internet connectivity.
   Future<ConnectivityInfo> getConnectivityInfo() async {
     try {
-      final result = await _channel.invokeMethod<Map>('getConnectivityInfo');
+      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>('getConnectivityInfo');
       if (result == null) {
         return const ConnectivityInfo(isConnected: false, type: 'unknown');
       }
@@ -638,7 +638,7 @@ class AndroidBridge {
   /// Returns the current list of blocked app packages.
   Future<List<String>> getFocusModeBlockedApps() async {
     try {
-      final result = await _channel.invokeMethod<List>('getFocusModeBlockedApps');
+      final result = await _channel.invokeMethod<List<dynamic>>('getFocusModeBlockedApps');
       return result?.cast<String>() ?? [];
     } catch (_) {
       return [];
@@ -668,7 +668,7 @@ class AndroidBridge {
   /// sorted most-used first). Returns [UsageStatsData.empty] on failure.
   Future<UsageStatsData> getUsageStats() async {
     try {
-      final result = await _channel.invokeMethod<Map>('getUsageStats');
+      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>('getUsageStats');
       if (result == null) return UsageStatsData.empty();
       return UsageStatsData.fromMap(Map<String, dynamic>.from(result));
     } catch (_) {
@@ -680,7 +680,7 @@ class AndroidBridge {
   /// Returns an empty list when usage access isn't granted.
   Future<List<RecentAppInfo>> getRecentApps({int limit = 8}) async {
     try {
-      final result = await _channel.invokeMethod<List>('getRecentApps', {
+      final result = await _channel.invokeMethod<List<dynamic>>('getRecentApps', {
         'limit': limit,
       });
       if (result == null) return [];
@@ -762,7 +762,7 @@ class AndroidBridge {
     int maxPoints = 600,
   }) async {
     try {
-      final r = await _channel.invokeMethod<List>('queryBlackBox', {
+      final r = await _channel.invokeMethod<List<dynamic>>('queryBlackBox', {
         'from': fromMs,
         'to': toMs,
         'maxPoints': maxPoints,

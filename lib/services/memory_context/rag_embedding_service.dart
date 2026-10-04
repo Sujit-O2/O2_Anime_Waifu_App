@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// RagEmbeddingService — True Vector Embedding RAG for AI Chat
@@ -197,7 +197,7 @@ class RagEmbeddingService {
   // ── EMBEDDING API CALL ─────────────────────────────────────────────────────
   Future<List<double>?> _embed(String text, String apiKey) async {
     try {
-      final resp = await http.post(
+      final resp = await secureHttpClient.post(
         Uri.parse('https://api.openai.com/v1/embeddings'),
         headers: {
           'Authorization': 'Bearer $apiKey',

@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class DailyBriefingService {
   DailyBriefingService._();
@@ -23,7 +23,7 @@ class DailyBriefingService {
         final uri = Uri.parse(
           'https://api.openweathermap.org/data/2.5/weather?q=${Uri.encodeQueryComponent(city)}&appid=$apiKey&units=metric&lang=en',
         );
-        final res = await http.get(uri).timeout(const Duration(seconds: 10));
+        final res = await secureHttpClient.get(uri).timeout(const Duration(seconds: 10));
         if (res.statusCode == 200) {
           final data = jsonDecode(res.body) as Map<String, dynamic>;
           final name = data['name']?.toString() ?? city;
@@ -48,7 +48,7 @@ class DailyBriefingService {
       }
 
       final wttrUri = Uri.parse('https://wttr.in/${Uri.encodeQueryComponent(city)}?format=j1');
-      final wttrRes = await http.get(wttrUri).timeout(const Duration(seconds: 10));
+      final wttrRes = await secureHttpClient.get(wttrUri).timeout(const Duration(seconds: 10));
       if (wttrRes.statusCode == 200) {
         final data = jsonDecode(wttrRes.body) as Map<String, dynamic>;
         final current = (data['current_condition'] as List?)?.first as Map<String, dynamic>? ?? const {};

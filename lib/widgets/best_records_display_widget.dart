@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 /// Displays lifetime records and high scores across the app.
 class BestRecordsDisplay extends StatefulWidget {

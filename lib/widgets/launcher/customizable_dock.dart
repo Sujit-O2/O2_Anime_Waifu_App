@@ -6,7 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/app_icon.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 /// CustomizableDock — Interactive dock at the bottom of launcher with editable shortcuts.
 ///

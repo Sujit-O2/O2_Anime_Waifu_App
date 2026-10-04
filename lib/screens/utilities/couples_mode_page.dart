@@ -8,7 +8,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════

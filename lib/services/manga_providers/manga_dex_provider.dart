@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:http/http.dart' as http;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class MangaDexProvider implements MangaProvider {
   static const String _base = 'https://api.mangadex.org';
@@ -90,7 +90,7 @@ class MangaDexProvider implements MangaProvider {
           arrays: {
             'translatedLanguage': [lang],
           });
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 12));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final data = json['data'] as List<dynamic>? ?? [];
@@ -108,7 +108,7 @@ class MangaDexProvider implements MangaProvider {
       {bool dataSaver = false}) async {
     try {
       final uri = Uri.parse('$_base/at-home/server/$chapterId');
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 12));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return null;
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final baseUrl = json['baseUrl'] as String;
@@ -130,7 +130,7 @@ class MangaDexProvider implements MangaProvider {
   Future<List<TagItem>> getTags() async {
     try {
       final uri = Uri.parse('$_base/manga/tag');
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 10));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 10));
       if (resp.statusCode != 200) return [];
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final data = json['data'] as List<dynamic>? ?? [];
@@ -147,7 +147,7 @@ class MangaDexProvider implements MangaProvider {
 
   Future<List<MangaItem>> _fetchMangaList(Uri uri) async {
     try {
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final data = json['data'] as List<dynamic>? ?? [];

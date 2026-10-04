@@ -2,13 +2,13 @@ import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:shimmer/shimmer.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// Character Database — view characters and voice actors for any anime.
 /// Uses Jikan API anime/{id}/characters endpoint.
@@ -77,7 +77,7 @@ class _CharacterDatabasePageState extends State<CharacterDatabasePage>
     }
 
     try {
-      final resp = await http.get(
+      final resp = await secureHttpClient.get(
         Uri.parse('https://api.jikan.moe/v4/anime/${widget.animeId}/characters'),
         headers: {'User-Agent': 'AnimeWaifuApp/3.0'},
       ).timeout(const Duration(seconds: 12));

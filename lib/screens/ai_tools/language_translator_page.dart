@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/widgets/waifu_background.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class LanguageTranslatorPage extends StatefulWidget {
   const LanguageTranslatorPage({super.key});
@@ -85,7 +85,7 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
     });
     try {
       // Try LibreTranslate (free, no key)
-      final res = await http
+      final res = await secureHttpClient
           .post(
             Uri.parse('https://libretranslate.de/translate'),
             headers: {'Content-Type': 'application/json'},
@@ -110,7 +110,7 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
       } else {
         // Fallback: MyMemory API (free)
         final encoded = Uri.encodeComponent(text);
-        final mmRes = await http
+        final mmRes = await secureHttpClient
             .get(
               Uri.parse(
                   'https://api.mymemory.translated.net/get?q=$encoded&langpair=$_fromLang|$_toLang'),
@@ -136,7 +136,7 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
       // Try MyMemory as absolute fallback
       try {
         final encoded = Uri.encodeComponent(text);
-        final mmRes = await http
+        final mmRes = await secureHttpClient
             .get(
               Uri.parse(
                   'https://api.mymemory.translated.net/get?q=$encoded&langpair=$_fromLang|$_toLang'),

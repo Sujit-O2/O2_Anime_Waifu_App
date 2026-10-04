@@ -753,7 +753,8 @@ class LifeSearchService {
           {'sinceMs': sinceMs},
         );
         if (raw != null && raw.isNotEmpty) {
-          final decoded = jsonDecode(raw) as List;
+          // AQ29: Offload heavy list parsing to isolate
+          final decoded = await Isolate.run(() => jsonDecode(raw) as List);
           return decoded.map((e) {
             final m = (e as Map).cast<String, dynamic>();
             return _RawLifeItem(
@@ -811,7 +812,8 @@ class LifeSearchService {
           {'sinceMs': sinceMs},
         );
         if (raw != null && raw.isNotEmpty) {
-          final decoded = jsonDecode(raw) as List;
+          // AQ29: Offload heavy list parsing to isolate
+          final decoded = await Isolate.run(() => jsonDecode(raw) as List);
           return decoded.map((e) {
             final m = (e as Map).cast<String, dynamic>();
             return _RawLifeItem(
@@ -848,7 +850,8 @@ class LifeSearchService {
           {'sinceMs': sinceMs},
         );
         if (raw != null && raw.isNotEmpty) {
-          final decoded = jsonDecode(raw) as List;
+          // AQ29: Offload heavy list parsing to isolate
+          final decoded = await Isolate.run(() => jsonDecode(raw) as List);
           return decoded.map((e) {
             final m = (e as Map).cast<String, dynamic>();
             return _RawLifeItem(
@@ -888,7 +891,8 @@ class LifeSearchService {
           {'sinceMs': sinceMs},
         );
         if (raw != null && raw.isNotEmpty) {
-          final decoded = jsonDecode(raw) as List;
+          // AQ29: Offload heavy list parsing to isolate
+          final decoded = await Isolate.run(() => jsonDecode(raw) as List);
           return decoded.map((e) {
             final m = (e as Map).cast<String, dynamic>();
             return _RawLifeItem(
@@ -924,7 +928,8 @@ class LifeSearchService {
           {'sinceMs': sinceMs},
         );
         if (raw != null && raw.isNotEmpty) {
-          final decoded = jsonDecode(raw) as List;
+          // AQ29: Offload heavy list parsing to isolate
+          final decoded = await Isolate.run(() => jsonDecode(raw) as List);
           return decoded.map((e) {
             final m = (e as Map).cast<String, dynamic>();
             final body = (m['body'] as String?) ?? '';
@@ -990,7 +995,8 @@ class LifeSearchService {
           {'sinceMs': sinceMs},
         );
         if (raw != null && raw.isNotEmpty) {
-          final decoded = jsonDecode(raw) as List;
+          // AQ29: Offload heavy list parsing to isolate
+          final decoded = await Isolate.run(() => jsonDecode(raw) as List);
           return decoded.map((e) {
             final m = (e as Map).cast<String, dynamic>();
             return _RawLifeItem(
@@ -1028,7 +1034,8 @@ class LifeSearchService {
           {'sinceMs': sinceMs},
         );
         if (raw != null && raw.isNotEmpty) {
-          final decoded = jsonDecode(raw) as List;
+          // AQ29: Offload heavy list parsing to isolate
+          final decoded = await Isolate.run(() => jsonDecode(raw) as List);
           return decoded.map((e) {
             final m = (e as Map).cast<String, dynamic>();
             return _RawLifeItem(

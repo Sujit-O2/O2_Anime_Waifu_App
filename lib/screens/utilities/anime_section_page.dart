@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/models/anime_models.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/services/anime_media/anime_service.dart';

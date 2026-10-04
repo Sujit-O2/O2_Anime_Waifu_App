@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/timemachine/phone_time_machine.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 class TimeMachinePage extends StatefulWidget {
   const TimeMachinePage({super.key});

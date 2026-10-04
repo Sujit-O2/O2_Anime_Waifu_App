@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
-import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 const String _zeroTwoSystemExtra = '';
 
@@ -130,7 +130,7 @@ Speak directly to me as "${WaifuProfiles.currentPetName}". You are possessive, l
 Keep your response under 25 words. Do not use asterisks or actions.
 $_zeroTwoSystemExtra''';
 
-      final resp = await http.post(
+      final resp = await secureHttpClient.post(
         Uri.parse(ApiConfig.groqChatUrl),
         headers: {'Authorization': 'Bearer $apiKey', 'Content-Type': 'application/json'},
         body: jsonEncode({

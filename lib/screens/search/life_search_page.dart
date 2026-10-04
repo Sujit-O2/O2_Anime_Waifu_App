@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/search/life_search_service.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 class LifeSearchPage extends StatefulWidget {
   const LifeSearchPage({super.key});

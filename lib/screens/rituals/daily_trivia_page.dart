@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 
 class DailyTriviaPage extends StatefulWidget {
   const DailyTriviaPage({super.key});

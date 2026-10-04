@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'package:http/http.dart' as http;
 
 import 'package:anime_waifu/models/anime_models.dart';
 import 'package:anime_waifu/services/anime_providers/anime_provider.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class HiAnimeProvider implements AnimeProvider {
   static const List<String> _apiHosts = [
@@ -28,7 +28,7 @@ class HiAnimeProvider implements AnimeProvider {
     try {
       final q = Uri.encodeQueryComponent(title);
       final uri = Uri.parse('$_jikanBase/anime?q=$q&limit=$limit&sfw=false');
-      final resp = await http
+      final resp = await secureHttpClient
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
@@ -48,7 +48,7 @@ class HiAnimeProvider implements AnimeProvider {
       final uri = Uri.parse(
         '$_jikanBase/top/anime?filter=airing&limit=$limit&sfw=false',
       );
-      final resp = await http
+      final resp = await secureHttpClient
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
@@ -68,7 +68,7 @@ class HiAnimeProvider implements AnimeProvider {
       final uri = Uri.parse(
         '$_jikanBase/top/anime?filter=bypopularity&limit=$limit&sfw=false',
       );
-      final resp = await http
+      final resp = await secureHttpClient
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
@@ -110,7 +110,7 @@ class HiAnimeProvider implements AnimeProvider {
     for (final host in _apiHosts) {
       try {
         final q = Uri.encodeQueryComponent(title);
-        final resp = await http
+        final resp = await secureHttpClient
             .get(
               Uri.parse('$host/anime/search?q=$q'),
               headers: _headers,
@@ -143,7 +143,7 @@ class HiAnimeProvider implements AnimeProvider {
       String providerAnimeId) async {
     for (final host in _apiHosts) {
       try {
-        final resp = await http
+        final resp = await secureHttpClient
             .get(
               Uri.parse('$host/anime/episodes/$providerAnimeId'),
               headers: _headers,
@@ -179,7 +179,7 @@ class HiAnimeProvider implements AnimeProvider {
     final episodes = <AnimeEpisode>[];
     try {
       final uri = Uri.parse('$_jikanBase/anime/$animeId/episodes?page=1');
-      final resp = await http
+      final resp = await secureHttpClient
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return episodes;
@@ -218,7 +218,7 @@ class HiAnimeProvider implements AnimeProvider {
 
     for (final host in _apiHosts) {
       try {
-        final serversResp = await http
+        final serversResp = await secureHttpClient
             .get(
               Uri.parse('$host/anime/servers?episodeId=$episodeId'),
               headers: _headers,
@@ -239,7 +239,7 @@ class HiAnimeProvider implements AnimeProvider {
             }
 
             try {
-              final linksResp = await http
+              final linksResp = await secureHttpClient
                   .get(
                     Uri.parse(
                       '$host/anime/episode-srcs?id=$episodeId&server=$serverName&category=$category',
@@ -313,7 +313,7 @@ class HiAnimeProvider implements AnimeProvider {
   }
 
   Future<List<String>> _fetchJikanTitles(String animeId) async {
-    final resp = await http
+    final resp = await secureHttpClient
         .get(
           Uri.parse('$_jikanBase/anime/$animeId'),
           headers: _headers,

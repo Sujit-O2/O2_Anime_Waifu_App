@@ -3,6 +3,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/custom_persona.dart';
 import 'package:anime_waifu/models/companion_presets.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 
 /// Builds the system prompt for the LLM API call.
@@ -44,7 +45,11 @@ class SystemPromptBuilder {
             personaBase = 'You are ${custom.name}, my ${custom.relationship}. Your gender is ${custom.gender}. Your core personality traits are: ${custom.traits.join(", ")}. ${custom.backstory} Always stay in character. Never break the fourth wall. 10-20 words.';
           }
         }
-      } catch (_) {}
+      } on FormatException catch (e) {
+        AppLogger.warn('SystemPrompt', 'Failed to parse custom personas: $e');
+      } catch (e) {
+        AppLogger.warn('SystemPrompt', 'Failed to load custom personas: $e');
+      }
     }
 
     // 3. Fallbacks (Legacy)

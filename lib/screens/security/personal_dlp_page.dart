@@ -6,7 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/security/personal_dlp_service.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 class PersonalDlpPage extends StatefulWidget {
   const PersonalDlpPage({super.key});

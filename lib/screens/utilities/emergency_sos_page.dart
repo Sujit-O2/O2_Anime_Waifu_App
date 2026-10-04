@@ -7,7 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -30,7 +30,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
   int _countdown = 0;
   Timer? _timer;
   late AnimationController _pulseCtrl;
-  StreamSubscription? _accelSub;
+  StreamSubscription<dynamic>? _accelSub;
   DateTime? _lastShake;
   final _nameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
@@ -58,7 +58,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
   Future<void> _load() async {
     final p = PrefsCache.instance;
     try {
-      _contacts = (jsonDecode(p.getString('sos_contacts_data') ?? '[]') as List)
+      _contacts = (jsonDecode(p.getString('sos_contacts_data') ?? '[]') as List<dynamic>)
           .cast<Map<String, dynamic>>();
     } catch (e) {
       if (kDebugMode) debugPrint('[SOS] _load contacts failed: $e');

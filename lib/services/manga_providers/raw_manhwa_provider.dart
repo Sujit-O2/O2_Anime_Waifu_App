@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:http/http.dart' as http;
 import 'package:html/parser.dart' show parse;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class RawManhwaProvider implements MangaProvider {
   static const String _baseUrl = 'https://toonily.com';
@@ -20,7 +20,7 @@ class RawManhwaProvider implements MangaProvider {
   Future<List<MangaItem>> searchManga(String title, {int limit = 20}) async {
     try {
       final uri = Uri.parse('$_baseUrl/?s=${Uri.encodeComponent(title)}&post_type=wp-manga');
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return await _parseMadaraList(resp.body);
     } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] failed: $e'); return []; }
@@ -30,7 +30,7 @@ class RawManhwaProvider implements MangaProvider {
   Future<List<MangaItem>> getTrending({int limit = 20, int offset = 0}) async {
     try {
       final uri = Uri.parse('$_baseUrl/webtoon/'); // Main listing page
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return await _parseMadaraList(resp.body);
     } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] failed: $e'); return []; }
@@ -41,7 +41,7 @@ class RawManhwaProvider implements MangaProvider {
     try {
       // Toonily uses /webtoon-genre/slug/
       final uri = Uri.parse('$_baseUrl/webtoon-genre/\$tagId/');
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return await _parseMadaraList(resp.body);
     } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] failed: $e'); return []; }
@@ -54,7 +54,7 @@ class RawManhwaProvider implements MangaProvider {
       // For Madara themes, mangaId is usually the URL path like 'webtoon/secret-class'
       // Or we can just send a POST to admin-ajax.php if needed, but often chapters are in the DOM.
       final uri = Uri.parse(mangaId.startsWith('http') ? mangaId : '$_baseUrl/$mangaId');
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       
       final doc = parse(resp.body);
@@ -91,7 +91,7 @@ class RawManhwaProvider implements MangaProvider {
     try {
       // chapterId is the direct URL to the chapter page
       final uri = Uri.parse(chapterId);
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return null;
       
       final doc = parse(resp.body);

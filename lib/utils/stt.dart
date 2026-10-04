@@ -6,10 +6,12 @@ import 'dart:math';
 
 import 'package:anime_waifu/services/audio_voice/gladia_stt_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// Silent STT using [AudioRecorder] → Groq Whisper transcription.
 /// No system beeps. Silence-based auto-stop. Random API key rotation.
@@ -260,7 +262,20 @@ class SpeechService {
       });
 
       return true;
-    } catch (e) {
+    } on PlatformException catch (e, st) {
+      AppLogger.error('STT', 'record start PlatformException', e, st);
+      listening = false;
+      _starting = false;
+      if (onError != null) onError!('record_start_failed: $e');
+      return false;
+    } on FileSystemException catch (e, st) {
+      AppLogger.error('STT', 'record start FileSystemException', e, st);
+      listening = false;
+      _starting = false;
+      if (onError != null) onError!('record_start_failed: $e');
+      return false;
+    } catch (e, st) {
+      AppLogger.error('STT', 'record start failed', e, st);
       listening = false;
       _starting = false;
       if (onError != null) onError!('record_start_failed: $e');
@@ -439,7 +454,7 @@ class SpeechService {
         request.fields['language'] = _effectiveLang;
         request.files.add(await http.MultipartFile.fromPath('file', path));
 
-        final streamed = await request.send().timeout(_transcriptionTimeout);
+        final streamed = await secureHttpClient.send(request).timeout(_transcriptionTimeout);
         final response = await http.Response.fromStream(streamed);
 
         if (response.statusCode == 429 || response.statusCode == 401) {

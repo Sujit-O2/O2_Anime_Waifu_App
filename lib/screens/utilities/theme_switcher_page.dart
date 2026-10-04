@@ -3,9 +3,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/providers/theme_provider.dart';
+import 'package:provider/provider.dart';
 
 class AppThemeNotifier extends ChangeNotifier {
   static final AppThemeNotifier instance = AppThemeNotifier._();
@@ -40,6 +42,24 @@ class AppThemeNotifier extends ChangeNotifier {
 enum AppThemeVariant { zerTwo, night, sakura, darling, cyber }
 
 extension AppThemeExt on AppThemeVariant {
+  /// Maps the quick-pick cards to the real app-wide theme engine.
+  /// Keeping this in one place means a theme tap changes every feature page,
+  /// not only this selector's preview.
+  AppThemeMode get themeMode {
+    switch (this) {
+      case AppThemeVariant.zerTwo:
+        return AppThemeMode.zeroTwo;
+      case AppThemeVariant.night:
+        return AppThemeMode.cyberPhantom;
+      case AppThemeVariant.sakura:
+        return AppThemeMode.astralDream;
+      case AppThemeVariant.darling:
+        return AppThemeMode.velvetNoir;
+      case AppThemeVariant.cyber:
+        return AppThemeMode.toxicVenom;
+    }
+  }
+
   String get displayName {
     switch (this) {
       case AppThemeVariant.zerTwo:
@@ -157,7 +177,11 @@ class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
 
   Future<void> _applyTheme(AppThemeVariant variant) async {
     setState(() => _selected = variant);
-    await AppThemeNotifier.instance.set(variant);
+    final themeProvider = context.read<ThemeProvider>();
+    await Future.wait([
+      AppThemeNotifier.instance.set(variant),
+      themeProvider.setMode(variant.themeMode),
+    ]);
     if (!mounted) {
       return;
     }
@@ -255,7 +279,8 @@ class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
                     ),
                     const SizedBox(width: 16),
                     ProgressRing(
-                      progress: (AppThemeVariant.values.indexOf(_selected) + 1) /
+                      progress:
+                          (AppThemeVariant.values.indexOf(_selected) + 1) /
                           AppThemeVariant.values.length,
                       foreground: _resolvePrimary(_selected, tokens),
                       child: Container(
@@ -296,8 +321,8 @@ class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
                     color: V2Theme.primaryColor,
                   ),
                 ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                const SizedBox(width: 8),
+                Expanded(
                   child: StatCard(
                     title: 'Active',
                     value: _selected.displayName,
@@ -318,8 +343,8 @@ class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
                     color: _selected.secondary,
                   ),
                 ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                const SizedBox(width: 8),
+                Expanded(
                   child: StatCard(
                     title: 'Mood',
                     value: _selected == AppThemeVariant.cyber ? 'Bold' : 'Soft',
@@ -363,7 +388,9 @@ class _ThemeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    final resolvedPrimary = variant.primary == const Color(0xFFFF4081) ? tokens.glowColor : variant.primary;
+    final resolvedPrimary = variant.primary == const Color(0xFFFF4081)
+        ? tokens.glowColor
+        : variant.primary;
     return GlassCard(
       margin: const EdgeInsets.only(bottom: 12),
       onTap: onTap,
@@ -421,16 +448,9 @@ class _ThemeCard extends StatelessWidget {
             ),
           ),
           if (selected)
-            Icon(
-              Icons.check_circle_rounded,
-              color: resolvedPrimary,
-              size: 26,
-            ),
+            Icon(Icons.check_circle_rounded, color: resolvedPrimary, size: 26),
         ],
       ),
     );
   }
 }
-
-
-

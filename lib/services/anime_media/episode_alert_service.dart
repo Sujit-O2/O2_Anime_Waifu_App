@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// Episode Alert Service — checks for new episodes of followed anime.
 /// Uses Jikan API to poll for newly aired episodes.
@@ -57,7 +57,7 @@ class EpisodeAlertService {
         bool localIsAiring = anime.isAiring;
         EpisodeAlert? localAlert;
         try {
-          final resp = await http.get(
+          final resp = await secureHttpClient.get(
             Uri.parse('https://api.jikan.moe/v4/anime/${anime.malId}'),
             headers: {'User-Agent': 'AnimeWaifuApp/3.0'},
           ).timeout(const Duration(seconds: 10));

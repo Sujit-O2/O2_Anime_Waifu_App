@@ -5,10 +5,10 @@ import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:http/http.dart' as http;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// On-device "AI Receptionist" — robust half-duplex loop.
 ///
@@ -327,7 +327,7 @@ Never mention you are a text AI.''';
         .toList();
 
     try {
-      final resp = await http
+      final resp = await secureHttpClient
           .post(
             Uri.parse('https://api.anthropic.com/v1/messages'),
             headers: {

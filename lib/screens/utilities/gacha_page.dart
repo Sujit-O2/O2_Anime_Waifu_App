@@ -2,7 +2,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/utilities_core/quote_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 // ─── Public widget (replaces the old _buildGachaPage extension) ─────────────
 class GachaPage extends StatelessWidget {

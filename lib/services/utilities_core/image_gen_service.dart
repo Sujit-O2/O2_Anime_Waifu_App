@@ -2,7 +2,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'package:http/http.dart' as http;
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class ImageGenService {
   static final Random _random = Random();
@@ -37,7 +37,7 @@ class ImageGenService {
       final seed = _random.nextInt(999999);
       final url = _buildUrl(enhancedPrompt, model, seed);
       try {
-        final response = await http.get(
+        final response = await secureHttpClient.get(
           Uri.parse(url),
           headers: const {
             'User-Agent': 'AnimeWaifuApp/5.0',

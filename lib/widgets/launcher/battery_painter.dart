@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 class BatteryPainter extends CustomPainter {
   final double level;

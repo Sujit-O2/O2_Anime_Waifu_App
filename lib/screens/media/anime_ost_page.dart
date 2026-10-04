@@ -1,16 +1,16 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
 
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
 import 'package:anime_waifu/core/constants.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class AnimeOstPage extends StatefulWidget {
   const AnimeOstPage({super.key});
@@ -89,7 +89,7 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
     setState(() => _loading = true);
     try {
       final q = Uri.encodeQueryComponent(query);
-      final resp = await http.get(
+      final resp = await secureHttpClient.get(
         Uri.parse('https://api.jikan.moe/v4/anime?q=$q&limit=10'),
         headers: <String, String>{'User-Agent': 'AnimeWaifuApp/3.0'},
       ).timeout(const Duration(seconds: 10));
@@ -121,7 +121,7 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
       _selectedTitle = title;
     });
     try {
-      final resp = await http.get(
+      final resp = await secureHttpClient.get(
         Uri.parse('https://api.jikan.moe/v4/anime/$malId/themes'),
         headers: <String, String>{'User-Agent': 'AnimeWaifuApp/3.0'},
       ).timeout(const Duration(seconds: 10));

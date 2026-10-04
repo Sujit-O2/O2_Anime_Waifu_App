@@ -1,5 +1,6 @@
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 class CompanionPreset {
   final String id;
@@ -65,7 +66,8 @@ class CompanionPresets {
   static CompanionPreset? getPreset(String id) {
     try {
       return presets.firstWhere((p) => p.id == id);
-    } catch (_) {
+    } catch (e) {
+      AppLogger.warn('CompanionPresets', 'Preset not found for id=$id: $e');
       return null;
     }
   }

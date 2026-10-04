@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint;
-import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'budget_coach_service.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// 🏦 Salt Edge Service
 /// 
@@ -24,7 +24,7 @@ class SaltEdgeService {
   /// 1. Create a Customer (required for linking)
   Future<String?> createCustomer(String email) async {
     try {
-      final response = await http.post(
+      final response = await secureHttpClient.post(
         Uri.parse('$_baseUrl/customers'),
         headers: _headers,
         body: jsonEncode({
@@ -45,7 +45,7 @@ class SaltEdgeService {
   /// 2. Create a Connect Session to Link a Bank
   Future<String?> createConnectSession(String customerId) async {
     try {
-      final response = await http.post(
+      final response = await secureHttpClient.post(
         Uri.parse('$_baseUrl/connect_sessions/create'),
         headers: _headers,
         body: jsonEncode({
@@ -79,7 +79,7 @@ class SaltEdgeService {
   Future<List<Transaction>> fetchTransactions(String customerId) async {
     try {
       // First get connections
-      final connectionsResponse = await http.get(
+      final connectionsResponse = await secureHttpClient.get(
         Uri.parse('$_baseUrl/connections?customer_id=$customerId'),
         headers: _headers,
       ).timeout(const Duration(seconds: 15));
@@ -93,7 +93,7 @@ class SaltEdgeService {
         final connectionId = conn['id'];
         
         // Then get accounts for this connection
-        final accountsResponse = await http.get(
+        final accountsResponse = await secureHttpClient.get(
           Uri.parse('$_baseUrl/accounts?connection_id=$connectionId'),
           headers: _headers,
         ).timeout(const Duration(seconds: 15));
@@ -105,7 +105,7 @@ class SaltEdgeService {
           final accountId = account['id'];
           
           // Finally get transactions
-          final txnsResponse = await http.get(
+          final txnsResponse = await secureHttpClient.get(
             Uri.parse('$_baseUrl/transactions?account_id=$accountId'),
             headers: _headers,
           ).timeout(const Duration(seconds: 15));

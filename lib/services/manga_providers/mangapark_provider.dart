@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:http/http.dart' as http;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// MangaPark v5 GraphQL API — massive raw & translated scan library.
 /// GraphQL endpoint: https://mangapark.net/api/query
@@ -22,7 +22,7 @@ class MangaParkProvider implements MangaProvider {
 
   Future<dynamic> _query(String gql, Map<String, dynamic> variables) async {
     final body = jsonEncode({'query': gql, 'variables': variables});
-    final resp = await http.post(Uri.parse(_endpoint),
+    final resp = await secureHttpClient.post(Uri.parse(_endpoint),
         headers: _headers, body: body).timeout(const Duration(seconds: 15));
     if (resp.statusCode != 200) return null;
     final decoded = jsonDecode(resp.body);

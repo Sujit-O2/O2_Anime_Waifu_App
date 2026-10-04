@@ -2,7 +2,7 @@ import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/analytics_monitoring/advanced_performance_monitoring.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
 class PerformanceMonitoringPage extends StatefulWidget {
   const PerformanceMonitoringPage({super.key});

@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// Download Service — saves manga chapters and anime episodes for offline use.
 class DownloadService {
@@ -39,7 +39,7 @@ class DownloadService {
         final ext = urlParts.length > 1 ? urlParts.last : 'bin';
         final filePath = '${chapterDir.path}/page_${i + 1}.$ext';
 
-        final resp = await http.get(Uri.parse(imgUrl), headers: {
+        final resp = await secureHttpClient.get(Uri.parse(imgUrl), headers: {
           'User-Agent': 'Mozilla/5.0',
           'Referer': 'https://mangadex.org/',
         }).timeout(const Duration(seconds: 30));
@@ -87,7 +87,7 @@ class DownloadService {
       // For M3U8 streaming, save the manifest + download TS segments
       if (streamUrl.contains('.m3u8')) {
         // Save the M3U8 manifest
-        final manifestResp = await http.get(Uri.parse(streamUrl), headers: {
+        final manifestResp = await secureHttpClient.get(Uri.parse(streamUrl), headers: {
           'User-Agent': 'Mozilla/5.0',
           'Referer': 'https://gogocdn.net/',
         }).timeout(const Duration(seconds: 15));
@@ -107,7 +107,7 @@ class DownloadService {
           // Download each TS segment
           for (int i = 0; i < tsUrls.length; i++) {
             try {
-              final tsResp = await http.get(Uri.parse(tsUrls[i].trim()), headers: {
+              final tsResp = await secureHttpClient.get(Uri.parse(tsUrls[i].trim()), headers: {
                 'User-Agent': 'Mozilla/5.0',
                 'Referer': 'https://gogocdn.net/',
               }).timeout(const Duration(seconds: 30));
@@ -122,7 +122,7 @@ class DownloadService {
         }
       } else {
         // Direct MP4 download
-        final resp = await http.get(Uri.parse(streamUrl), headers: {
+        final resp = await secureHttpClient.get(Uri.parse(streamUrl), headers: {
           'User-Agent': 'Mozilla/5.0',
         }).timeout(const Duration(minutes: 5));
 

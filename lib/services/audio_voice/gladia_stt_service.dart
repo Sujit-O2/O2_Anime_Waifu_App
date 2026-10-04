@@ -7,6 +7,7 @@ import 'package:record/record.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'dart:io';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// Gladia streaming STT service.
 ///
@@ -30,7 +31,7 @@ class GladiaSttService {
   bool _stopping = false;
 
   WebSocketChannel? _ws;
-  StreamSubscription? _wsSub;
+  StreamSubscription<dynamic>? _wsSub;
   Timer? _maxDurationTimer;
   Timer? _silenceTimer;
   String? _currentPath;
@@ -169,11 +170,7 @@ class GladiaSttService {
   /// Initialise a Gladia live session and return the WebSocket URL.
   Future<String?> _initSession(String apiKey) async {
     try {
-      final client = HttpClient();
-      final request = await client.postUrl(Uri.parse(_gladiaLiveUrl));
-      request.headers.set('Content-Type', 'application/json');
-      request.headers.set('x-gladia-key', apiKey);
-      request.write(jsonEncode({
+      final requestBody = jsonEncode({
         'encoding': 'wav/pcm',
         'sample_rate': 16000,
         'bit_depth': 16,
@@ -182,11 +179,19 @@ class GladiaSttService {
         'language_config': {
           'languages': ['en'],
         },
-      }));
+      });
 
-      final response = await request.close().timeout(const Duration(seconds: 8));
-      final body = await response.transform(utf8.decoder).join();
-      client.close(force: false);
+      final response = await secureHttpClient
+          .post(
+            Uri.parse(_gladiaLiveUrl),
+            headers: {
+              'Content-Type': 'application/json',
+              'x-gladia-key': apiKey,
+            },
+            body: requestBody,
+          )
+          .timeout(const Duration(seconds: 8));
+      final body = response.body;
 
       if (response.statusCode == 201 || response.statusCode == 200) {
         final json = jsonDecode(body) as Map<String, dynamic>;

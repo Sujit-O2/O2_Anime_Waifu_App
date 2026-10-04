@@ -1,4 +1,4 @@
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/memory_context/enhanced_memory_service.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:flutter/material.dart';

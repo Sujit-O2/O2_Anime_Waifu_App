@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/utils/api_call.dart';
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -72,9 +72,9 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
     try {
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
       _history = decoded
-          .whereType<Map>()
+          .whereType<Map<dynamic, dynamic>>()
           .map(
-            (Map entry) => entry.map(
+            (Map<dynamic, dynamic> entry) => entry.map(
               (dynamic key, dynamic value) =>
                   MapEntry(key.toString(), value.toString()),
             ),

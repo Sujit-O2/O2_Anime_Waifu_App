@@ -1,10 +1,7 @@
-// TODO(#133): Service layer should not contain widget code. This file is pure
-// service (no StatelessWidget) — keep it in services/. If UI helpers are
-// added in future, move them to lib/widgets/smart_reply_widgets.dart.
-// See ALL_ISSUES.md #133 and lib/services/accessibility/accessibility_service.dart.
-// TODO(#150) Duplicate SmartReplyService — canonical context-aware singleton
-// (this file) vs lightweight Groq variant in lib/services/ai/smart_reply_service.dart.
-// Consolidate; this file is preferred for learned/personality replies.
+// Service layer stays free of widget code (see #133). This file is pure
+// service (no widget classes) — keep it in services/. If UI helpers are
+// added in future, put them in lib/widgets/smart_reply_widgets.dart.
+// Canonical SmartReplyService singleton (learned/personality replies).
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;

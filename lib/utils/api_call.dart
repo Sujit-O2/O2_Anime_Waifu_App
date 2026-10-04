@@ -41,7 +41,10 @@ class _HttpClientManager {
     AppLogger.debug('HttpClient', 'Refreshing HTTP client — $reason');
     try {
       _client.close();
-    } catch (_) {}
+    } catch (e, st) {
+      AppLogger.debug('HttpClient', 'Client close failed: $e');
+      AppLogger.error('HttpClient', 'Client close failed', e, st);
+    }
     _client = CertificatePinningClient();
     _createdAt = DateTime.now();
   }
@@ -294,13 +297,50 @@ class ApiService {
       } on TimeoutException catch (e) {
         if (kDebugMode)
           AppLogger.warn('API', 'Key ${idx + 1}/${keys.length} timeout: $e');
+        AppLogger.error('API', 'Key ${idx + 1}/${keys.length} timeout', e);
         // Timeout can leave socket in bad state — refresh to reconnect
         _clientManager.refresh();
         errors.add(Exception('Timeout with key ${idx + 1}'));
-      } catch (e) {
-        if (kDebugMode)
-          AppLogger.warn('API',
-              'Key ${idx + 1}/${keys.length} failed: ${e.runtimeType}: $e');
+      } on SocketException catch (e, st) {
+        AppLogger.warn(
+            'API', 'Key ${idx + 1}/${keys.length} SocketException: $e');
+        AppLogger.error('API', 'Socket error', e, st);
+        // If it's a socket/connection error, refresh the client so the next
+        // attempt or the next user message gets a clean TCP connection.
+        if (_isConnectionError(e)) {
+          AppLogger.debug('API',
+              'Connection error detected — refreshing HTTP client for reconnect');
+          _clientManager.refresh();
+        }
+        errors.add(e);
+      } on HttpException catch (e, st) {
+        AppLogger.warn(
+            'API', 'Key ${idx + 1}/${keys.length} HttpException: $e');
+        AppLogger.error('API', 'HTTP error', e, st);
+        // If it's a socket/connection error, refresh the client so the next
+        // attempt or the next user message gets a clean TCP connection.
+        if (_isConnectionError(e)) {
+          AppLogger.debug('API',
+              'Connection error detected — refreshing HTTP client for reconnect');
+          _clientManager.refresh();
+        }
+        errors.add(e);
+      } on FormatException catch (e, st) {
+        AppLogger.warn(
+            'API', 'Key ${idx + 1}/${keys.length} FormatException: $e');
+        AppLogger.error('API', 'Response format error', e, st);
+        // If it's a socket/connection error, refresh the client so the next
+        // attempt or the next user message gets a clean TCP connection.
+        if (_isConnectionError(e)) {
+          AppLogger.debug('API',
+              'Connection error detected — refreshing HTTP client for reconnect');
+          _clientManager.refresh();
+        }
+        errors.add(e);
+      } catch (e, st) {
+        AppLogger.warn('API',
+            'Key ${idx + 1}/${keys.length} failed: ${e.runtimeType}: $e');
+        AppLogger.error('API', 'Request failed', e, st);
         // If it's a socket/connection error, refresh the client so the next
         // attempt or the next user message gets a clean TCP connection.
         if (_isConnectionError(e)) {
@@ -368,9 +408,21 @@ class ApiService {
             }
           }
         }
-      } catch (e) {
+      } on TimeoutException catch (e, st) {
         if (_isConnectionError(e)) _clientManager.refresh();
-        AppLogger.error('API', 'Fallback model $fallback failed', e);
+        AppLogger.error(
+            'API', 'Fallback model $fallback TimeoutException', e, st);
+      } on SocketException catch (e, st) {
+        if (_isConnectionError(e)) _clientManager.refresh();
+        AppLogger.error(
+            'API', 'Fallback model $fallback SocketException', e, st);
+      } on FormatException catch (e, st) {
+        if (_isConnectionError(e)) _clientManager.refresh();
+        AppLogger.error(
+            'API', 'Fallback model $fallback FormatException', e, st);
+      } catch (e, st) {
+        if (_isConnectionError(e)) _clientManager.refresh();
+        AppLogger.error('API', 'Fallback model $fallback failed', e, st);
       }
     }
 
@@ -385,7 +437,8 @@ class ApiService {
           messages.isNotEmpty ? messages.last['content'].toString() : '';
       return await OfflineAiService.instance
           .generateLocalResponse(lastUserMsg, 'Normal');
-    } catch (fallbackErr) {
+    } catch (fallbackErr, st) {
+      AppLogger.error('API', 'Offline fallback failed', fallbackErr, st);
       throw Exception(
           'All ${keys.length} API keys failed. Last error: ${errors.last}. Offline fallback also failed: $fallbackErr');
     }
@@ -434,10 +487,14 @@ class ApiService {
               }
             }
           }
-        } catch (_) {
+        } on FormatException catch (e, st) {
           // Corrupt stored JSON — reset gracefully
-          if (kDebugMode)
-            AppLogger.warn('BrainArch', 'Corrupt memory data, resetting.');
+          AppLogger.warn('BrainArch', 'Corrupt memory data, resetting: $e');
+          AppLogger.error('BrainArch', 'Memory JSON FormatException', e, st);
+        } catch (e, st) {
+          // Corrupt stored JSON — reset gracefully
+          AppLogger.warn('BrainArch', 'Corrupt memory data, resetting: $e');
+          AppLogger.error('BrainArch', 'Memory decode error', e, st);
         }
       }
 
@@ -454,8 +511,8 @@ class ApiService {
         memories['short'] = shortMem.sublist(0, 20);
       }
       await prefs.setString(PrefsKeys.memoryStackData, jsonEncode(memories));
-    } catch (e) {
-      AppLogger.error('BrainArch', 'Sync Error', e);
+    } catch (e, st) {
+      AppLogger.error('BrainArch', 'Sync Error', e, st);
     }
   }
 }

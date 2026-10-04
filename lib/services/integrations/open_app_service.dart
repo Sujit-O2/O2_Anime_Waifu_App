@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -12,11 +11,12 @@ import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/services/memory_context/memory_service.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
 import 'package:anime_waifu/services/utilities_core/quote_service.dart';
-import 'package:anime_waifu/services/notifications_email/reminder_service.dart';
+import 'package:anime_waifu/services/utilities_core/reminder_service.dart';
 import 'package:anime_waifu/services/utilities_core/news_service.dart';
 import 'package:anime_waifu/services/integrations/contacts_lookup_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class OpenAppActionResult {
   final bool launched;
@@ -928,7 +928,7 @@ $reminderText''';
       final encoded = Uri.encodeQueryComponent(text);
       final uri = Uri.parse(
           'https://api.mymemory.translated.net/get?q=$encoded&langpair=auto|${Uri.encodeQueryComponent(lang)}');
-      final res = await http.get(uri).timeout(const Duration(seconds: 8));
+      final res = await secureHttpClient.get(uri).timeout(const Duration(seconds: 8));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         final translated =

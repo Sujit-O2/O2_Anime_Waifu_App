@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:http/http.dart' as http;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// ComicK.io — Free public API. Strong on manhwa, manhua & manga.
 /// ComicK.io — Free public API. Strong on manhwa, manhua & manga.
@@ -18,7 +18,7 @@ class ComickProvider implements MangaProvider {
     try {
       final q = Uri.encodeQueryComponent(title);
       final uri = Uri.parse('$_base/v1.0/search?q=$q&limit=$limit&page=1');
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 12));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
       final List<dynamic> data = jsonDecode(resp.body);
       return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
@@ -33,7 +33,7 @@ class ComickProvider implements MangaProvider {
     try {
       final page = (offset ~/ limit) + 1;
       final uri = Uri.parse('$_base/v1.0/search?sort=follow&limit=$limit&page=$page');
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 12));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
       final List<dynamic> data = jsonDecode(resp.body);
       return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
@@ -48,7 +48,7 @@ class ComickProvider implements MangaProvider {
     try {
       final page = (offset ~/ limit) + 1;
       final uri = Uri.parse('$_base/v1.0/search?genres=$tagId&sort=follow&limit=$limit&page=$page');
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 12));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
       final List<dynamic> data = jsonDecode(resp.body);
       return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
@@ -68,7 +68,7 @@ class ComickProvider implements MangaProvider {
         'limit': limit.toString(),
         'page': (offset ~/ limit + 1).toString(),
       });
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 12));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final chapters = json['chapters'] as List<dynamic>? ?? [];
@@ -96,7 +96,7 @@ class ComickProvider implements MangaProvider {
       {bool dataSaver = false}) async {
     try {
       final uri = Uri.parse('$_base/chapter/$chapterId');
-      final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 12));
+      final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return null;
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final chapter = json['chapter'] as Map<String, dynamic>? ?? {};

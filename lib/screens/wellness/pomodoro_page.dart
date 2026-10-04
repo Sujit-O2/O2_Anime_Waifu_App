@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -89,9 +90,9 @@ class _PomodoroPageState extends State<PomodoroPage>
     try {
       final raw = p.getString('pomodoro_log') ?? '[]';
       if (!mounted) return;
-      final decoded = (jsonDecode(raw) as List)
+      final decoded = await Isolate.run(() => (jsonDecode(raw) as List)
           .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
+          .toList());
       if (!mounted) return;
       setState(() {
         _log = decoded;

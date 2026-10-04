@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 enum ThemeVisualMode { system, light, dark }
 
@@ -19,7 +20,7 @@ class ThemeProvider extends ChangeNotifier {
   static const String _customBgUrlPrefKey = 'flutter.custom_bg_url';
   static const String _themeVisualModePrefKey = 'app_theme_visual_mode';
 
-  /// The 10 active premium themes shown in the picker.
+  /// Every curated premium palette is selectable in the app-wide theme picker.
   static const Set<AppThemeMode> activeThemeModes = {
     AppThemeMode.zeroTwo,
     AppThemeMode.cyberPhantom,
@@ -31,6 +32,11 @@ class ThemeProvider extends ChangeNotifier {
     AppThemeMode.goldenEmperor,
     AppThemeMode.phantomViolet,
     AppThemeMode.oceanAbyss,
+    AppThemeMode.neonPulse,
+    AppThemeMode.moonlitMagic,
+    AppThemeMode.solsticeBlaze,
+    AppThemeMode.auroraBorealis,
+    AppThemeMode.midnightEclipse,
   };
 
   AppThemeMode _mode = defaultThemeMode;
@@ -87,14 +93,18 @@ class ThemeProvider extends ChangeNotifier {
           AppThemeMode.values[index % AppThemeMode.values.length];
 
       // If saved theme is an active theme, use it; otherwise use default.
-      _mode =
-          activeThemeModes.contains(savedTheme) ? savedTheme : defaultThemeMode;
+      _mode = activeThemeModes.contains(savedTheme)
+          ? savedTheme
+          : defaultThemeMode;
 
       if (!activeThemeModes.contains(savedTheme)) {
         await prefs.setInt(
-            _themeIndexPrefKey, AppThemeMode.values.indexOf(defaultThemeMode));
+          _themeIndexPrefKey,
+          AppThemeMode.values.indexOf(defaultThemeMode),
+        );
       }
     } catch (e) {
+      AppLogger.warn('ThemeProvider', 'Failed to restore theme preferences: $e');
       if (kDebugMode) debugPrint('Failed to restore theme preferences: $e');
     }
     notifyListeners();
@@ -106,7 +116,9 @@ class ThemeProvider extends ChangeNotifier {
     notifyListeners();
     final prefs = await _prefs();
     await prefs.setInt(
-        _themeIndexPrefKey, AppThemeMode.values.indexOf(newMode));
+      _themeIndexPrefKey,
+      AppThemeMode.values.indexOf(newMode),
+    );
   }
 
   Future<void> setVisualMode(ThemeVisualMode newMode) async {
@@ -132,8 +144,9 @@ class ThemeProvider extends ChangeNotifier {
   }
 
   Future<void> setCustomBackgroundUrl(String? url) async {
-    final normalizedUrl =
-        (url == null || url.trim().isEmpty) ? null : url.trim();
+    final normalizedUrl = (url == null || url.trim().isEmpty)
+        ? null
+        : url.trim();
     if (_customBackgroundUrl == normalizedUrl) return;
     _customBackgroundUrl = normalizedUrl;
     notifyListeners();

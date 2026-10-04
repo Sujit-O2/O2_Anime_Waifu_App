@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 const String proactiveTaskName = 'proactiveAiCheckinTask';
 const String proactiveTaskUniqueName = 'proactive-ai-checkin';
@@ -88,7 +89,7 @@ void callbackDispatcher() {
       http.Response? resp;
       for (int attempt = 0; attempt < _maxApiRetries; attempt++) {
         try {
-          resp = await http
+          resp = await secureHttpClient
               .post(
                 Uri.parse(apiUrl),
                 headers: {

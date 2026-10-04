@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:anime_waifu/config/app_themes.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
+import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 
+/// Compact, interactive month view styled for the launcher dashboard.
 class CalendarPreviewWidget extends StatefulWidget {
   const CalendarPreviewWidget({super.key});
 
@@ -9,89 +13,196 @@ class CalendarPreviewWidget extends StatefulWidget {
 }
 
 class _CalendarPreviewWidgetState extends State<CalendarPreviewWidget> {
-  DateTime _focusedDay = DateTime.now();
-  final Set<DateTime> _events = {};
+  DateTime _focusedMonth = DateTime(DateTime.now().year, DateTime.now().month);
+  DateTime? _selectedDay;
 
-  List<List<DateTime>> _getDaysInMonth(DateTime month) {
-    final List<List<DateTime>> weeks = [];
-    final firstDay = DateTime(month.year, month.month, 1);
-    final lastDay = DateTime(month.year, month.month + 1, 0);
-    final firstWeekday = firstDay.weekday;
-    final daysBefore = firstWeekday - 1;
-    final totalDays = lastDay.day;
-
-    DateTime start = firstDay.subtract(Duration(days: daysBefore));
-    for (int i = 0; i < (totalDays + daysBefore + 6) ~/ 7; i++) {
-      weeks.add([
-        for (int j = 0; j < 7; j++)
-          start.add(Duration(days: i * 7 + j))
-      ]);
-    }
-    return weeks;
+  List<DateTime> _daysForMonth() {
+    final first = DateTime(_focusedMonth.year, _focusedMonth.month);
+    final start = first.subtract(Duration(days: first.weekday % 7));
+    return List.generate(42, (index) => start.add(Duration(days: index)));
   }
+
+  bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  String get _monthLabel =>
+      '${_monthNames[_focusedMonth.month - 1]} ${_focusedMonth.year}';
+
+  static const _monthNames = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    final weeks = _getDaysInMonth(_focusedDay);
-    const monthName = TextStyle(fontSize: 16, fontWeight: FontWeight.bold);
+    final today = DateTime.now();
+    final days = _daysForMonth();
 
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: LinearGradient(
-          colors: [Colors.indigo.withAlpha(50), Colors.blue.withAlpha(30)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+    return PremiumGlassCard(
+      accentColor: LauncherColors.secondary,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            
             children: [
-              IconButton(icon: const Icon(Icons.chevron_left), onPressed: () {
-                setState(() => _focusedDay = DateTime(_focusedDay.year, _focusedDay.month - 1, 1));
-              }),
-              Text('${DateTime.now().month}/${DateTime.now().year}', style: monthName),
-              IconButton(icon: const Icon(Icons.chevron_right), onPressed: () {
-                setState(() => _focusedDay = DateTime(_focusedDay.year, _focusedDay.month + 1, 1));
-              }),
+              const Expanded(
+                child: GlassCardHeader(
+                  title: 'Calendar',
+                  icon: Icons.calendar_month_rounded,
+                  accentColor: LauncherColors.secondary,
+                ),
+              ),
+              _MonthButton(
+                icon: Icons.chevron_left_rounded,
+                onTap: () => setState(() {
+                  _focusedMonth = DateTime(
+                    _focusedMonth.year,
+                    _focusedMonth.month - 1,
+                  );
+                }),
+              ),
+              const SizedBox(width: 4),
+              _MonthButton(
+                icon: Icons.chevron_right_rounded,
+                onTap: () => setState(() {
+                  _focusedMonth = DateTime(
+                    _focusedMonth.year,
+                    _focusedMonth.month + 1,
+                  );
+                }),
+              ),
             ],
           ),
-          Table(
+          const SizedBox(height: LauncherWidgetSpacing.small),
+          Text(
+            _monthLabel,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.88),
+              fontSize: LauncherWidgetSpacing.fontTitle,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: LauncherWidgetSpacing.small),
+          Row(
             children: [
-              const TableRow(children: [
-                TableCell(child: Center(child: Text('Su', style: TextStyle(fontWeight: FontWeight.bold)))),
-                TableCell(child: Center(child: Text('M', style: TextStyle(fontWeight: FontWeight.bold)))),
-                TableCell(child: Center(child: Text('T', style: TextStyle(fontWeight: FontWeight.bold)))),
-                TableCell(child: Center(child: Text('W', style: TextStyle(fontWeight: FontWeight.bold)))),
-                TableCell(child: Center(child: Text('T', style: TextStyle(fontWeight: FontWeight.bold)))),
-                TableCell(child: Center(child: Text('F', style: TextStyle(fontWeight: FontWeight.bold)))),
-                TableCell(child: Center(child: Text('S', style: TextStyle(fontWeight: FontWeight.bold)))),
-              ]),
-              ...weeks.map((week) => TableRow(
-                children: week.map((day) => TableCell(
-                  child: Center(
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: _events.contains(day) ? tokens.glowColor : null,
+              for (final label in ['S', 'M', 'T', 'W', 'T', 'F', 'S'])
+                Expanded(child: _WeekdayLabel(label)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: days.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 7,
+              mainAxisSpacing: 3,
+              crossAxisSpacing: 3,
+            ),
+            itemBuilder: (context, index) {
+              final day = days[index];
+              final inMonth = day.month == _focusedMonth.month;
+              final selected =
+                  _selectedDay != null && _sameDay(day, _selectedDay!);
+              final isToday = _sameDay(day, today);
+              return Semantics(
+                button: true,
+                label: '${day.day} ${_monthNames[day.month - 1]}',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(9),
+                  onTap: () => setState(() => _selectedDay = day),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? LauncherColors.secondary
+                          : isToday
+                          ? LauncherColors.accent.withValues(alpha: 0.22)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(9),
+                      border: isToday && !selected
+                          ? Border.all(
+                              color: LauncherColors.accent.withValues(
+                                alpha: 0.52,
+                              ),
+                            )
+                          : null,
+                    ),
+                    child: Text(
+                      '${day.day}',
+                      style: GoogleFonts.outfit(
+                        fontSize: LauncherWidgetSpacing.fontSmall,
+                        fontWeight: selected || isToday
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: !inMonth
+                            ? Colors.white.withValues(alpha: 0.18)
+                            : selected
+                            ? Colors.white
+                            : Colors.white.withValues(alpha: 0.68),
                       ),
-                      child: Center(child: Text('${day.day}')),
                     ),
                   ),
-                )).toList(),
-              )),
-            ],
+                ),
+              );
+            },
           ),
-          const SizedBox(height: 8),
-          const Text('Tap + to add events', style: TextStyle(color: Colors.grey)),
         ],
       ),
     );
   }
+}
+
+class _MonthButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _MonthButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.white.withValues(alpha: 0.06),
+    borderRadius: BorderRadius.circular(9),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(9),
+      child: SizedBox(
+        height: 28,
+        width: 28,
+        child: Icon(
+          icon,
+          size: 17,
+          color: Colors.white.withValues(alpha: 0.72),
+        ),
+      ),
+    ),
+  );
+}
+
+class _WeekdayLabel extends StatelessWidget {
+  final String label;
+  const _WeekdayLabel(this.label);
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Text(
+      label,
+      style: GoogleFonts.outfit(
+        fontSize: 9,
+        fontWeight: FontWeight.w700,
+        color: Colors.white.withValues(alpha: 0.35),
+      ),
+    ),
+  );
 }

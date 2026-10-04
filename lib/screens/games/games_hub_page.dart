@@ -11,8 +11,8 @@ import 'package:anime_waifu/screens/games/anime_wordle_page.dart';
 import 'package:anime_waifu/screens/games/anime_quiz_page.dart';
 import 'package:anime_waifu/screens/games/block_blast_page.dart';
 import 'package:anime_waifu/screens/games/block_breaker_page.dart';
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 
 class GamesHubPage extends StatefulWidget {

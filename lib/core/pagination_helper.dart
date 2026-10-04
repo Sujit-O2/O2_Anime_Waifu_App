@@ -1,5 +1,6 @@
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/error_handler.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 
@@ -151,7 +152,11 @@ class PaginationHelper<T> {
         try {
           final item = converter(snapshot.docs[i]);
           _currentPage.add(item);
+        } on FormatException catch (e) {
+          AppLogger.warn('Pagination', 'Skipping doc with bad format: $e');
+          if (kDebugMode) debugPrint('⚠️ Error converting document: $e');
         } catch (e) {
+          AppLogger.warn('Pagination', 'Skipping doc convert failed: $e');
           if (kDebugMode) debugPrint('⚠️ Error converting document: $e');
         }
       }
