@@ -104,7 +104,7 @@ abstract final class LocationGuard {
   static Future<void> saveEncrypted(double lat, double lng) async {
     final sealed = await EncryptedStore.seal('$lat,$lng');
     // Stored via EncryptedStore envelope (caller holds opaque blob only).
-    debugPrint('LocationGuard sealed len=${sealed.length}');
+    AppLogger.debug('Console', ''LocationGuard sealed len=${sealed.length}'');
   }
 
   /// AO42 — rejects mock/emulator fixes before geofence evaluation.

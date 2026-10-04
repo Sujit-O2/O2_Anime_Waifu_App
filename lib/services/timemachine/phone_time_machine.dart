@@ -430,11 +430,11 @@ class TimeMachineTimeline {
 /// Usage:
 /// ```dart
 /// await // TODO(Architecture): Migrate PhoneTimeMachine.instance to DI
-PhoneTimeMachine.instance.init();
+/// PhoneTimeMachine.instance.init();
 /// await // TODO(Architecture): Migrate PhoneTimeMachine.instance to DI
-PhoneTimeMachine.instance.takeSnapshot(manual: true);
+/// PhoneTimeMachine.instance.takeSnapshot(manual: true);
 /// final Map<String,dynamic> d = await // TODO(Architecture): Migrate PhoneTimeMachine.instance to DI
-PhoneTimeMachine.instance.getDiff(since: yesterday);
+/// PhoneTimeMachine.instance.getDiff(since: yesterday);
 /// ```
 class PhoneTimeMachine {
   PhoneTimeMachine._();
