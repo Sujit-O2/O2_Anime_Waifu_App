@@ -116,7 +116,7 @@ WidgetsBinding.instance.removeObserver(this);
       children: [
         Positioned.fill(
           child: Image.asset(
-            WaifuProfiles.current.id == 'zero_two' ? WaifuProfiles.current.sleepGif : WaifuProfiles.current.sidebarBg,
+            WaifuProfiles.current.id == 'zero_two' ? WaifuProfiles.current.sleepGif : WaifuProfiles.current.sidebarBg, cacheWidth: 300,
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.low,
@@ -850,7 +850,7 @@ PersonalityEngine.instance.mood;
                     border: Border.all(color: profile.accentColor, width: 2),
                   ),
                   child: ClipOval(
-                    child: Image.asset(profile.avatar, fit: BoxFit.cover),
+                    child: Image.asset(profile.avatar, cacheWidth: 300, fit: BoxFit.cover),
                   ),
                 ),
                 const SizedBox(width: 12),

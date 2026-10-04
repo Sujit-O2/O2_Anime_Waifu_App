@@ -175,7 +175,7 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
                         ),
                         child: ClipOval(
                           child: Image.asset(
-                            WaifuProfiles.current.greetingGif,
+                            WaifuProfiles.current.greetingGif, cacheWidth: 300,
                             fit: BoxFit.cover,
                             filterQuality: FilterQuality.low,
                             errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -235,7 +235,7 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
                       width: 56,
                       height: 56,
                         child: Image.asset(
-                          WaifuProfiles.current.greetingGif,
+                          WaifuProfiles.current.greetingGif, cacheWidth: 300,
                         fit: BoxFit.cover,
                         filterQuality: FilterQuality.low,
                         errorBuilder: (_, _, _) => const SizedBox.shrink(),
