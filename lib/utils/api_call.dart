@@ -168,7 +168,7 @@ EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
       if (connectivityResult.contains(ConnectivityResult.none) || connectivityResult.isEmpty) {
         if (kDebugMode) AppLogger.warn('API', 'No network detected. Circuit breaker tripped -> OfflineAiService');
         final lastUserMsg = messages.isNotEmpty ? messages.last['content']?.toString() ?? '' : '';
-        return awaitOfflineAiService.instance.generateLocalResponse(lastUserMsg, 'Normal');
+        return await OfflineAiService.instance.generateLocalResponse(lastUserMsg, 'Normal');
       }
     } catch (e, st) { AppLogger.warn('ApiCall', 'Caught: $e', e, st); }
 
@@ -207,7 +207,7 @@ EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
     if (keys.isEmpty) {
       final lastUserMsg = messages.last['content']?.toString() ?? '';
       AppLogger.debug('API', 'No API keys configured — using offline fallback');
-      returnOfflineAiService.instance.generateLocalResponse(
+      return OfflineAiService.instance.generateLocalResponse(
         lastUserMsg,
         'Normal',
       );
@@ -546,7 +546,7 @@ EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
       final lastUserMsg = messages.isNotEmpty
           ? messages.last['content'].toString()
           : '';
-      return awaitOfflineAiService.instance.generateLocalResponse(
+      return await OfflineAiService.instance.generateLocalResponse(
         lastUserMsg,
         'Normal',
       );
@@ -561,7 +561,7 @@ EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
   /// Sends a styled email notification via Brevo.
   /// Delegates to [EmailService] which handles the provider fallback chain.
   Future<String> sendMail(String mailId, String body, String head) async {
-    final result = awaitEmailService.instance.sendMail(
+    final result = await EmailService.instance.sendMail(
       to: mailId,
       subject: head,
       body: body,
@@ -571,7 +571,7 @@ EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
 
   /// Sends a test email to verify the email service is working.
   Future<String> sendTestMail() async {
-    final result = awaitEmailService.instance.sendTestMail();
+    final result = await EmailService.instance.sendTestMail();
     return result.message;
   }
 

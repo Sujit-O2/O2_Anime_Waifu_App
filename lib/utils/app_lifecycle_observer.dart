@@ -12,7 +12,7 @@ import 'package:flutter/widgets.dart';
 ///   onPause: () => saveCurrentState(),
 /// );
 /// // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(lifecycleObserver);
+/// WidgetsBinding.instance.addObserver(lifecycleObserver);
 /// ```
 class AppLifecycleObserver extends WidgetsBindingObserver {
   final VoidCallback? onResume;
