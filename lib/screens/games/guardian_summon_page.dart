@@ -33,7 +33,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
   static const int _lifespan = 20;
   static const int _cooldown = 120;
 
-  final List<Map<String, dynamic>> _guardians = [
+  final List<Map<String, Object>> _guardians = [
     {'name': 'Steel Golem', 'hp': 1000, 'dmg': '80-120', 'icon': Icons.shield, 'color': 0xFF888888},
     {'name': 'Spirit Wolf', 'hp': 600, 'dmg': '60-90', 'icon': Icons.pets, 'color': 0xFF8888FF},
     {'name': 'Fire Drake', 'hp': 800, 'dmg': '100-150', 'icon': Icons.local_fire_department, 'color': 0xFFFF4400},
@@ -144,6 +144,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        // TODO(i18n): Localize string
         title: Text('🛡️ Guardian Summon',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFF8844FF), fontWeight: FontWeight.bold)),
@@ -168,7 +169,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
     );
   }
 
-  Widget _buildSummonDisplay(Map<String, dynamic> guardian, Color color) {
+  Widget _buildSummonDisplay(Map<String, Object> guardian, Color color) {
     return AnimatedBuilder(
       animation: _glowAnim,
       builder: (_, _) => Container(
@@ -200,9 +201,11 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
             ),
             if (_summonActive) ...[
               const SizedBox(height: 6),
+              // TODO(i18n): Localize string
               Text('HP: $_summonHp  |  ${_lifespanSec}s left',
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
               const SizedBox(height: 4),
+              // TODO(i18n): Localize string
               Text('⚔️ Attacking enemies... +$_totalDamageDealt dmg total',
                   style: TextStyle(color: color, fontSize: 11)),
             ],
@@ -221,6 +224,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
         border: Border.all(color: Colors.white12),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // TODO(i18n): Localize string
         Text('SELECT GUARDIAN',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFF8844FF), fontSize: 11)),
@@ -244,6 +248,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(g['icon'] as IconData, color: selected ? c : Colors.white.withValues(alpha: 0.38), size: 16),
                   const SizedBox(width: 6),
+                  // TODO(i18n): Localize string
                   Text(g['name'] as String,
                       style: TextStyle(
                           color: selected ? Colors.white : Colors.white.withValues(alpha: 0.38),
@@ -267,9 +272,11 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          // TODO(i18n): Localize string
           Text('SUMMON METER',
               style: GoogleFonts.orbitron(
                   color: const Color(0xFF8844FF), fontSize: 12)),
+          // TODO(i18n): Localize string
           Text('$_ultimateMeter / $_maxMeter',
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         ]),
@@ -285,6 +292,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
         ),
         if (_onCooldown) ...[
           const SizedBox(height: 8),
+          // TODO(i18n): Localize string
           Text('Cooldown: $_cooldownSec s',
               style: const TextStyle(color: Colors.grey, fontSize: 12)),
         ],
@@ -298,6 +306,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
         child: ElevatedButton.icon(
           onPressed: _onCooldown || _summonActive ? null : _chargeMeter,
           icon: const Icon(Icons.add_circle),
+          // TODO(i18n): Localize string
           label: const Text('CHARGE'),
           style: ElevatedButton.styleFrom(
             backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -313,6 +322,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
               ? _summonGuardian
               : null,
           icon: const Icon(Icons.auto_awesome),
+          // TODO(i18n): Localize string
           label: const Text('SUMMON!'),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF8844FF),
@@ -360,6 +370,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
         border: Border.all(color: Colors.white10),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // TODO(i18n): Localize string
         Text('ABILITY INFO',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFF8844FF), fontSize: 11)),

@@ -102,7 +102,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
         setState(() => _prompts = list);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[NHIE] bg refresh failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
   }
 

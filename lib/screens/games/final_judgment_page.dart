@@ -27,7 +27,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
   static const int _cooldownDuration = 30;
   static const double _executeThreshold = 0.2;
 
-  final List<Map<String, dynamic>> _targets = [
+  final List<Map<String, Object>> _targets = [
     {'name': 'KLAXOSAUR α', 'hp': 15, 'maxHp': 100, 'icon': Icons.bug_report, 'dead': false},
     {'name': 'KLAXOSAUR β', 'hp': 55, 'maxHp': 100, 'icon': Icons.bug_report, 'dead': false},
     {'name': 'KLAXOSAUR γ', 'hp': 8, 'maxHp': 100, 'icon': Icons.bug_report, 'dead': false},
@@ -58,7 +58,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
     super.dispose();
   }
 
-  bool _isExecutable(Map<String, dynamic> target) {
+  bool _isExecutable(Map<String, Object> target) {
     if (target['dead'] == true) return false;
     final hp = target['hp'] as int;
     final maxHp = target['maxHp'] as int;
@@ -116,6 +116,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        // TODO(i18n): Localize string
         title: Text('⚔️ Final Judgment',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFF2244), fontWeight: FontWeight.bold)),
@@ -200,6 +201,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
         border: Border.all(color: Colors.white12),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // TODO(i18n): Localize string
         Text('TARGETS',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFF2244), fontSize: 11)),
@@ -226,6 +228,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    // TODO(i18n): Localize string
                     Text(t['name'] as String,
                         style: TextStyle(
                             color: dead
@@ -236,6 +239,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                             decoration: dead ? TextDecoration.lineThrough : null)),
+                    // TODO(i18n): Localize string
                     Text(dead ? 'DEAD' : '$hp/$maxHp',
                         style: TextStyle(
                             color: dead
@@ -273,6 +277,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
                       color: Colors.white12,
                       borderRadius: BorderRadius.circular(6),
                     ),
+                    // TODO(i18n): Localize string
                     child: Text('HIT',
                         style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 10)),
                   ),
@@ -308,6 +313,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
           );
         }),
         const SizedBox(height: 4),
+        // TODO(i18n): Localize string
         Text('Tap HIT to damage enemies. EXECUTE appears when HP \u226420%',
             style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
       ]),
@@ -377,6 +383,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
         border: Border.all(color: Colors.white10),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // TODO(i18n): Localize string
         Text('ABILITY INFO',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFF2244), fontSize: 11)),

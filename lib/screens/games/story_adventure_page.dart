@@ -118,7 +118,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
           });
         }
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[StoryAdventure] _loadStory failed: $e');
+        if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
       }
     }
   }

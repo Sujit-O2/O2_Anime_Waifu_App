@@ -121,6 +121,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
         Center(
             child: Padding(
           padding: const EdgeInsets.only(right: 16),
+          // TODO(i18n): Localize string
           child: Text('${_collection.length} cards',
               style: TextStyle(color: Colors.grey.shade400, fontSize: 12)),
         )),
@@ -155,6 +156,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
                             ],
                           ),
                           child: const Center(
+                              // TODO(i18n): Localize string
                               child: Text('✨', style: TextStyle(fontSize: 40))),
                         ),
                       ),
@@ -164,8 +166,10 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
                       : Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            // TODO(i18n): Localize string
                             const Text('🎴', style: TextStyle(fontSize: 64)),
                             const SizedBox(height: 12),
+                            // TODO(i18n): Localize string
                             Text('Tap to pull!',
                                 style: TextStyle(
                                     color: Colors.grey.shade500, fontSize: 16)),
@@ -196,6 +200,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
                     ],
                   ),
                   child: const Center(
+                      // TODO(i18n): Localize string
                       child: Text('✨ PULL ✨',
                           style: TextStyle(
                               color: Colors.white,
@@ -210,6 +215,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
           // Rates info
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
+            // TODO(i18n): Localize string
             child: Text('SSR 3% • SR 12% • R 35% • N 50%',
                 style: TextStyle(color: Colors.grey.shade700, fontSize: 10)),
           ),
@@ -224,6 +230,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   child: Align(
                     alignment: Alignment.centerLeft,
+                    // TODO(i18n): Localize string
                     child: Text('📦 Collection',
                         style: TextStyle(
                             color: Colors.grey.shade300,
@@ -234,6 +241,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
                 Expanded(
                   child: _collection.isEmpty
                       ? Center(
+                          // TODO(i18n): Localize string
                           child: Text('No cards yet',
                               style: TextStyle(color: Colors.grey.shade700)))
                       : GridView.builder(

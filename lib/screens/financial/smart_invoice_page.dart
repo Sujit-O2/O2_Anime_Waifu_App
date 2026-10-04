@@ -70,7 +70,7 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
 
     Clipboard.setData(ClipboardData(text: buffer.toString()));
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Invoice copied!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)),
+      SnackBar(content: Text(/* TODO(i18n) */ 'Invoice copied!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)),
     );
   }
 
@@ -138,7 +138,7 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
             child: Icon(Icons.receipt_long, color: theme.colorScheme.primary, size: 20),
           ),
           const SizedBox(width: 10),
-          Text('Smart Invoice', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(/* TODO(i18n) */ 'Smart Invoice', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
         ],
       ),
     );
@@ -236,7 +236,7 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
                   Expanded(
                     child: Text(item['desc'], style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 13)),
                   ),
-                  Text('$_currency${(item['amount'] as double).toStringAsFixed(2)}',
+                  Text(/* TODO(i18n) */ '$_currency${(item['amount'] as double).toStringAsFixed(2)}',
                       style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontWeight: FontWeight.w700, fontSize: 13)),
                   IconButton(
                     onPressed: () => _removeItem(i),
@@ -257,7 +257,7 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text('Tax Rate', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14)),
+          Text(/* TODO(i18n) */ 'Tax Rate', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14)),
           Row(
             children: [
               IconButton(
@@ -267,7 +267,7 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
               Container(
                 width: 48,
                 alignment: Alignment.center,
-                child: Text('$_taxPercent%', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 16)),
+                child: Text(/* TODO(i18n) */ '$_taxPercent%', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 16)),
               ),
               IconButton(
                 onPressed: () => setState(() => _taxPercent = (_taxPercent + 1).clamp(0, 50)),

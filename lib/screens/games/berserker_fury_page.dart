@@ -139,7 +139,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
       backgroundColor: _berserkActive ? const Color(0xFF1A0000) : const Color(0xFF0A0A0A),
       appBar: AppBar(
         backgroundColor: _berserkActive ? const Color(0xFF1A0000) : const Color(0xFF0A0A0A),
-        title: Text('🔥 Berserker Fury',
+        title: Text(/* TODO(i18n) */ '🔥 Berserker Fury',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFF4400), fontWeight: FontWeight.bold)),
         iconTheme: const IconThemeData(color: Color(0xFFFF4400)),
@@ -196,10 +196,10 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
                   fontWeight: FontWeight.bold),
             ),
             if (_berserkActive)
-              Text('$_berserkSec s remaining',
+              Text(/* TODO(i18n) */ '$_berserkSec s remaining',
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
             if (_exhausted)
-              Text('Exhausted: $_exhaustSec s',
+              Text(/* TODO(i18n) */ 'Exhausted: $_exhaustSec s',
                   style: const TextStyle(color: Colors.grey, fontSize: 12)),
           ]),
         ),
@@ -229,7 +229,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
-        Text('${value.toInt()}',
+        Text(/* TODO(i18n) */ '${value.toInt()}',
             style: TextStyle(
                 color: color, fontWeight: FontWeight.bold, fontSize: 13)),
       ]),
@@ -331,12 +331,11 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
         border: Border.all(color: Colors.white10),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('ABILITY INFO',
+        Text(/* TODO(i18n) */ 'ABILITY INFO',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFF4400), fontSize: 11)),
         const SizedBox(height: 8),
-        Text(
-          '• Transforms into a raging berserker for 8 seconds\n'
+        Text(/* TODO(i18n) */ '• Transforms into a raging berserker for 8 seconds\n'
           '• Attack power ×2, Move speed ×1.3\n'
           '• Defense reduced — high risk, high reward!\n'
           '• 3-second exhaustion phase after berserk ends\n'

@@ -99,7 +99,7 @@ class _BattleCryPageState extends State<BattleCryPage>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text('📯 Battle Cry',
+        title: Text(/* TODO(i18n) */ '📯 Battle Cry',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFF00FF88), fontWeight: FontWeight.bold)),
         iconTheme: const IconThemeData(color: Color(0xFF00FF88)),
@@ -160,7 +160,7 @@ class _BattleCryPageState extends State<BattleCryPage>
               ),
             ),
             if (_buffActive)
-              Text('$_buffSec s remaining',
+              Text(/* TODO(i18n) */ '$_buffSec s remaining',
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
           ]),
         ),
@@ -235,7 +235,7 @@ class _BattleCryPageState extends State<BattleCryPage>
           Row(children: [
             const Icon(Icons.timer, color: Colors.grey, size: 14),
             const SizedBox(width: 6),
-            Text('Cooldown: $_cooldownSec s',
+            Text(/* TODO(i18n) */ 'Cooldown: $_cooldownSec s',
                 style: const TextStyle(color: Colors.grey, fontSize: 12)),
           ]),
         ],
@@ -327,12 +327,11 @@ class _BattleCryPageState extends State<BattleCryPage>
         border: Border.all(color: Colors.white10),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('ABILITY INFO',
+        Text(/* TODO(i18n) */ 'ABILITY INFO',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFF00FF88), fontSize: 11)),
         const SizedBox(height: 8),
-        Text(
-          '• Rallies all nearby allies with a powerful war cry\n'
+        Text(/* TODO(i18n) */ '• Rallies all nearby allies with a powerful war cry\n'
           '• Grants +30% damage, armor buff, and +15% speed\n'
           '• Lasts 8 seconds — coordinate your team push!\n'
           '• 45-second cooldown after buff expires\n'

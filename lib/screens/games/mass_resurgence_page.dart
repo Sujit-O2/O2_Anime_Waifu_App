@@ -24,7 +24,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
 
   static const int _cooldownDuration = 120;
 
-  final List<Map<String, dynamic>> _team = [
+  final List<Map<String, Object>> _team = [
     {'name': WaifuProfiles.current.name, 'role': 'Striker', 'hp': 0, 'maxHp': 100, 'dead': true, 'icon': Icons.favorite},
     {'name': 'Ichigo', 'role': 'Support', 'hp': 45, 'maxHp': 100, 'dead': false, 'icon': Icons.shield},
     {'name': 'Hiro', 'role': 'Pilot', 'hp': 0, 'maxHp': 100, 'dead': true, 'icon': Icons.flight},
@@ -104,6 +104,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        // TODO(i18n): Localize string
         title: Text('✨ Mass Resurgence',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFFDD44), fontWeight: FontWeight.bold)),
@@ -178,6 +179,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
         border: Border.all(color: Colors.white12),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // TODO(i18n): Localize string
         Text('TEAM STATUS',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFFDD44), fontSize: 11)),
@@ -196,11 +198,13 @@ class _MassResurgencePageState extends State<MassResurgencePage>
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    // TODO(i18n): Localize string
                     Text(m['name'] as String,
                         style: TextStyle(
                             color: dead ? Colors.red : Colors.white,
                             fontSize: 13,
                             fontWeight: FontWeight.bold)),
+                    // TODO(i18n): Localize string
                     Text(dead ? 'DEAD' : '$hp/$maxHp HP',
                         style: TextStyle(
                             color: dead ? Colors.red : Colors.white.withValues(alpha: 0.54),
@@ -229,6 +233,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
           );
         }),
         const SizedBox(height: 4),
+        // TODO(i18n): Localize string
         Text('Tap ✕ to simulate a team member dying',
             style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
       ]),
@@ -318,6 +323,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
         border: Border.all(color: Colors.white10),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // TODO(i18n): Localize string
         Text('ABILITY INFO',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFFDD44), fontSize: 11)),

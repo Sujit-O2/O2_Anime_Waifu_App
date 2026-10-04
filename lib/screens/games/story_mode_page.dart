@@ -67,7 +67,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
         });
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[StoryMode] _loadLastStory failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
   }
 
@@ -93,7 +93,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
         if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[StoryMode] _continueStory failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -113,7 +113,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
         _docId = ref.id;
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[StoryMode] _saveStory failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
   }
 

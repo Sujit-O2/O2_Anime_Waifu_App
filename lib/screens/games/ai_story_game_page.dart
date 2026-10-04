@@ -98,7 +98,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
         setState(() {});
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[StoryGame] _loadHistory decode failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
   }
 
@@ -151,7 +151,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
       _turnCount++;
       AffectionService.instance.addPoints(2);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[StoryGame] _sendAction failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
       _storyLog.add(<String, dynamic>{
         'role': 'ai',
         'text': 'The story pauses. Something went wrong. Try again when ready.',
@@ -190,16 +190,14 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'AI STORY GAME',
+                  Text(/* TODO(i18n) */ 'AI STORY GAME',
                     style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.5,
                     ),
                   ),
-                  Text(
-                    'Pick a scenario to begin',
+                  Text(/* TODO(i18n) */ 'Pick a scenario to begin',
                     style: GoogleFonts.outfit(
                       color: V2Theme.secondaryColor,
                       fontSize: 11,
@@ -222,8 +220,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Choose your adventure',
+                      Text(/* TODO(i18n) */ 'Choose your adventure',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.7),
                           fontSize: 12,
@@ -231,8 +228,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
-                        'Start a new story run',
+                      Text(/* TODO(i18n) */ 'Start a new story run',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 20,
@@ -240,8 +236,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        'Each choice changes the story. Pick a setting and dive in.',
+                      Text(/* TODO(i18n) */ 'Each choice changes the story. Pick a setting and dive in.',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.60),
                           fontSize: 12,
@@ -355,8 +350,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                 ),
               ),
               Expanded(
-                child: Text(
-                  'Story run in progress',
+                child: Text(/* TODO(i18n) */ 'Story run in progress',
                   style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
@@ -442,8 +436,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  'Writing story...',
+                Text(/* TODO(i18n) */ 'Writing story...',
                   style: GoogleFonts.outfit(
                     color: V2Theme.primaryColor,
                     fontSize: 12,
@@ -483,8 +476,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                     color: V2Theme.primaryColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(
-                    'Turn $_turnCount',
+                  child: Text(/* TODO(i18n) */ 'Turn $_turnCount',
                     style: GoogleFonts.outfit(
                       color: V2Theme.primaryColor,
                       fontSize: 10,

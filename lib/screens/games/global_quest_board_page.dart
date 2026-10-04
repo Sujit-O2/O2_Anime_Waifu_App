@@ -18,7 +18,7 @@ class GlobalQuestBoardPage extends StatefulWidget {
 }
 
 class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
-  List<Map<String, dynamic>> _globalQuests = [];
+  List<Map<String, Object>> _globalQuests = [];
   List<String> _completedIds = [];
   bool _loading = true;
 
@@ -59,10 +59,12 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
         _loading = false;
       });
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'GlobalQuest load error: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      AppLogger.error('GlobalQuestBoardPageState._load', error: e, stackTrace: st);
       if (mounted) setState(() => _loading = false);
       if (mounted) {
         _snack(
+            // TODO(i18n): Localize string
             'Failed to load quests: ${e.toString().length > 60 ? e.toString().substring(0, 60) : e}');
       }
     }
@@ -135,7 +137,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
     await batch.commit();
   }
 
-  Future<void> _complete(Map<String, dynamic> quest) async {
+  Future<void> _complete(Map<String, Object> quest) async {
     final id = quest['docId']?.toString() ?? '';
     if (_completedIds.contains(id)) return;
 
@@ -167,10 +169,12 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
       }
       AffectionService.instance.addPoints((quest['xp'] as int?) ?? 30);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'GlobalQuest complete error: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      AppLogger.error('GlobalQuestBoardPageState._complete', error: e, stackTrace: st);
     }
 
     if (mounted) {
+      // TODO(i18n): Localize string
       _snack('Quest complete! +${quest['xp']} XP 🎉');
     }
   }
@@ -198,6 +202,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
           icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
+        // TODO(i18n): Localize string
         title: Text('GLOBAL QUEST BOARD',
             style: GoogleFonts.outfit(
                 color: Colors.white,
@@ -208,6 +213,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(
+              // TODO(i18n): Localize string
               child: Text('$done/$total',
                   style: GoogleFonts.outfit(
                       color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold)),
@@ -269,6 +275,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                // TODO(i18n): Localize string
                                 Text(q['title'] as String? ?? '',
                                     style: GoogleFonts.outfit(
                                         color: done
@@ -281,12 +288,14 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
                                             : null)),
                                 const SizedBox(height: 4),
                                 Row(children: [
+                                  // TODO(i18n): Localize string
                                   Text('+${q['xp']} XP',
                                       style: GoogleFonts.outfit(
                                           color: Theme.of(context).colorScheme.primary,
                                           fontSize: 11,
                                           fontWeight: FontWeight.bold)),
                                   const SizedBox(width: 8),
+                                  // TODO(i18n): Localize string
                                   Text('$completions completed globally',
                                       style: GoogleFonts.outfit(
                                           color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
@@ -310,6 +319,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
                                         color: Theme.of(context).colorScheme.primary
                                             .withValues(alpha: 0.4)),
                                   ),
+                                  // TODO(i18n): Localize string
                                   child: Text('Done',
                                       style: GoogleFonts.outfit(
                                           color: Theme.of(context).colorScheme.primary,
