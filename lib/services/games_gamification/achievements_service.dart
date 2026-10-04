@@ -1,8 +1,8 @@
-// TODO(#133): Widget code in services — AchievementBadge is a StatelessWidget.
-// Move to lib/widgets/achievement_badge.dart. Keep service pure.
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show ChangeNotifier, kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
+
+export 'package:anime_waifu/widgets/achievement_badge.dart'
+    show AchievementBadge;
 
 /// Achievement definitions — all badge IDs that can be unlocked.
 class AchievementDef {
@@ -130,66 +130,3 @@ class AchievementsService extends ChangeNotifier {
     }
   }
 }
-
-/// Widget to display achievement badges on the achievements page
-// TODO(#133): Move to lib/widgets/ — see file header.
-class AchievementBadge extends StatelessWidget {
-  final AchievementDef def;
-  final bool unlocked;
-
-  const AchievementBadge(
-      {super.key, required this.def, required this.unlocked});
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      opacity: unlocked ? 1.0 : 0.35,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          gradient: unlocked
-              ? LinearGradient(colors: [
-                  Colors.pinkAccent.withValues(alpha: 0.2),
-                  Colors.deepPurple.withValues(alpha: 0.15),
-                ])
-              : null,
-          color: unlocked ? Colors.transparent : Colors.white.withValues(alpha: 0.05),
-          border: Border.all(
-            color: unlocked
-                ? Colors.pinkAccent.withValues(alpha: 0.5)
-                : Colors.white12,
-            width: unlocked ? 1.5 : 1,
-          ),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(def.emoji, style: const TextStyle(fontSize: 30)),
-            const SizedBox(height: 6),
-            Text(
-              def.title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: unlocked ? Colors.white : Colors.white38,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              def.description,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: unlocked ? Colors.white54 : Colors.white24,
-                fontSize: 9,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-

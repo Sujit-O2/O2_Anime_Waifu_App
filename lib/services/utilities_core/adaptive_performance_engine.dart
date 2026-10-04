@@ -1,13 +1,12 @@
-// TODO(#133): Widget code in services — AdaptiveWidget/BatteryAwareParticles
-// are StatelessWidgets and belong in lib/widgets/. Keep service pure; move
-// widgets to lib/widgets/adaptive_widgets.dart. See ALL_ISSUES.md #133.
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+
+export 'package:anime_waifu/widgets/adaptive_widgets.dart'
+    show AdaptiveWidget, BatteryAwareParticles;
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// ADAPTIVE PERFORMANCE ENGINE — v15.02
@@ -297,49 +296,5 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
     _monitorTimer?.cancel();
     _accelSub?.cancel();
     super.dispose();
-  }
-}
-
-// ─── AdaptiveWidget ──────────────────────────────────────────────────────────
-/// Wraps a widget and rebuilds when the performance tier changes.
-// TODO(#133): Move to lib/widgets/ — see file header.
-class AdaptiveWidget extends StatelessWidget {
-  final Widget Function(BuildContext context, PerformanceProfile profile) builder;
-
-  const AdaptiveWidget({super.key, required this.builder});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: AdaptivePerformanceEngine(),
-      builder: (ctx, _) =>
-          builder(ctx, AdaptivePerformanceEngine().profile),
-    );
-  }
-}
-
-// ─── BatteryAwareParticles ────────────────────────────────────────────────────
-/// Renders particles only when performance tier allows it.
-// TODO(#133): Move to lib/widgets/ — see file header.
-class BatteryAwareParticles extends StatelessWidget {
-  final Widget Function(int count) builder;
-  final Widget? fallback;
-
-  const BatteryAwareParticles({
-    super.key,
-    required this.builder,
-    this.fallback,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AdaptiveWidget(
-      builder: (ctx, profile) {
-        if (!profile.enableParticles || profile.particleCount == 0) {
-          return fallback ?? const SizedBox.shrink();
-        }
-        return builder(profile.particleCount);
-      },
-    );
   }
 }

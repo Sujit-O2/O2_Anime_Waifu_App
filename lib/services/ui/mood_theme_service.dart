@@ -1,10 +1,11 @@
-// TODO(#133): Widget code in services — AdaptiveThemeWrapper is a StatelessWidget.
-// Move to lib/widgets/adaptive_theme_wrapper.dart and re-export. Keep service
-// pure per architecture boundary.
-import 'package:flutter/material.dart';
+import 'dart:ui' show Color;
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
+
+export 'package:anime_waifu/widgets/adaptive_theme_wrapper.dart'
+    show AdaptiveThemeWrapper;
 
 class MoodThemeService {
   static final MoodThemeService _instance = MoodThemeService._();
@@ -86,36 +87,5 @@ class MoodThemeService {
   WaifuMood? getCachedMood() {
     final moodName = PrefsCache.instance.getString('last_mood') ?? '';
     return WaifuMood.values.where((m) => m.name == moodName).firstOrNull;
-  }
-}
-
-// TODO(#133): Move to lib/widgets/ — see file header.
-class AdaptiveThemeWrapper extends StatelessWidget {
-  final Widget child;
-  const AdaptiveThemeWrapper({super.key, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<Color>(
-      valueListenable: MoodThemeService().primaryColor,
-      builder: (_, primary, _) {
-        return ValueListenableBuilder<Color>(
-          valueListenable: MoodThemeService().backgroundColor,
-          builder: (_, bg, _) {
-            return AnimatedTheme(
-              duration: const Duration(milliseconds: 500),
-              curve: Curves.easeOut,
-              data: Theme.of(context).copyWith(
-                colorScheme: ColorScheme.fromSeed(
-                  seedColor: primary,
-                  surface: bg,
-                ),
-              ),
-              child: child,
-            );
-          },
-        );
-      },
-    );
   }
 }
