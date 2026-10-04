@@ -771,7 +771,7 @@ class _AvatarWidget extends StatelessWidget {
             child: avatarUrl != null
                 ? ClipOval(
                     child: Image.network(
-                      avatarUrl!,
+                      avatarUrl!, cacheWidth: 300,
                       fit: BoxFit.cover,
                       // AQ59: the avatar is `inner` logical px; decoding a
                       // remote 2000px portrait at full size is pure waste.

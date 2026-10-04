@@ -154,7 +154,7 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
                         ),
                         child: ClipOval(
                           child: Image.asset(
-                            // #221: verified, centrally declared asset path.
+                            // #221: verified, cacheWidth: 300, centrally declared asset path.
                             AppAssets.waifuPortrait(),
                             cacheWidth: 240,
                             fit: BoxFit.cover,
