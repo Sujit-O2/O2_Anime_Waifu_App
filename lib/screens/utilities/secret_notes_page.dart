@@ -101,7 +101,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Wrong PIN, Darling 😤')));
+              const SnackBar(content: Text('Wrong PIN, Darling 😤'))); // TODO(i18n): extract string
         }
       }
     } catch (e, st) {
@@ -223,7 +223,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                   Navigator.of(ctx).pop();
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('PIN set! 🔒')));
+                        const SnackBar(content: Text('PIN set! 🔒'))); // TODO(i18n): extract string
                   }
                 }
               },
@@ -398,7 +398,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                 await SecretNotesService.clearPin();
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Notes deleted & PIN removed 🗑️')));
+                      const SnackBar(content: Text('Notes deleted & PIN removed 🗑️'))); // TODO(i18n): extract string
                   await _checkPinRequired();
                 }
               },

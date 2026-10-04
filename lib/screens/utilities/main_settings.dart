@@ -2784,7 +2784,7 @@ AndroidBridge.instance.openNotificationListenerSettings();
           children: [
             Positioned.fill(
               child: Image.asset(
-                WaifuProfiles.current.outfit,
+                WaifuProfiles.current.outfit, cacheWidth: 300,
                 fit: BoxFit.cover,
                 alignment: Alignment.center,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),

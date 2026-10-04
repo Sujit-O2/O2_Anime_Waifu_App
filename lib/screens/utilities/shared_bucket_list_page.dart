@@ -61,7 +61,7 @@ FirebaseFirestore.instance.collection('users').doc(_uid).collection('bucketList'
         });
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SharedBucket] _loadItems failed: $e');
+      AppLogger.error('shared_bucket_list_page', error: e, stackTrace: st);
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -76,7 +76,7 @@ FirebaseFirestore.instance.collection('users').doc(_uid).collection('bucketList'
     try {
       await doc.set({'text': text.trim(), 'done': false, 'ts': FieldValue.serverTimestamp()});
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SharedBucket] _addItem failed: $e');
+      AppLogger.error('shared_bucket_list_page', error: e, stackTrace: st);
     }
   }
 
@@ -88,7 +88,7 @@ FirebaseFirestore.instance.collection('users').doc(_uid).collection('bucketList'
     try {
       await _col.doc(item['id']?.toString() ?? '').update({'done': newDone});
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SharedBucket] _toggle failed: $e');
+      AppLogger.error('shared_bucket_list_page', error: e, stackTrace: st);
     }
   }
 
@@ -98,7 +98,7 @@ FirebaseFirestore.instance.collection('users').doc(_uid).collection('bucketList'
     try {
       await _col.doc(item['id']?.toString() ?? '').delete();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[SharedBucket] _delete failed: $e');
+      AppLogger.error('shared_bucket_list_page', error: e, stackTrace: st);
     }
   }
 

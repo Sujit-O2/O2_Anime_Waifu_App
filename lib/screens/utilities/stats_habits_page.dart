@@ -32,7 +32,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
       unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
 AppDB.instance.recordUsage('stats_habits'));
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[StatsHabits] recordUsage failed: $e');
+      AppLogger.error('stats_habits_page', error: e, stackTrace: st);
     }
     _tabController = TabController(length: 2, vsync: this);
     _loadStats();
@@ -93,7 +93,7 @@ AppDB.instance.recordUsage('stats_habits'));
           }
         }
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[StatsHabits] Topic parse failed: $e');
+        AppLogger.error('stats_habits_page', error: e, stackTrace: st);
       }
     }
 
@@ -120,7 +120,7 @@ AppDB.instance.recordUsage('stats_habits'));
         });
         _checkHabitResets();
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', 'Error loading habits: $e');
+        AppLogger.error('stats_habits_page', error: e, stackTrace: st);
       }
     }
   }
