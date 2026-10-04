@@ -24,8 +24,7 @@ class UserDataWipeService {
   Future<WipeResult> wipeOnLogout({Set<String> preserveKeys = const {}}) async {
     final steps = <String, Future<void> Function()>{
       'prefs': () => _wipePrefs(preserveKeys),
-      'appdb_kv': () => // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.clearAll(),
+      'appdb_kv': () => AppDB.instance.clearAll(),
       'large_blobs': () => _wipeLargeBlobs(),
       'local_chat_cache': () => _wipeLocalChatCache(),
       'long_term_memory': () => LongTermMemoryDb.clearAll(),
@@ -37,7 +36,11 @@ AppDB.instance.clearAll(),
       } catch (e, st) {
         failures.add(entry.key);
         AppLogger.warn(
-            'DataWipe', 'logout wipe step ${entry.key} failed: $e', e, st);
+          'DataWipe',
+          'logout wipe step ${entry.key} failed: $e',
+          e,
+          st,
+        );
       }
     }
     try {
@@ -46,10 +49,16 @@ AppDB.instance.clearAll(),
       AppLogger.warn('DataWipe', 'memory db close failed: $e', e, st);
     }
     final ok = failures.isEmpty;
-    AppLogger.debug('DataWipe',
-        ok ? 'logout wipe complete (${steps.length} steps)' : 'logout wipe partial — failed: $failures');
+    AppLogger.debug(
+      'DataWipe',
+      ok
+          ? 'logout wipe complete (${steps.length} steps)'
+          : 'logout wipe partial — failed: $failures',
+    );
     return WipeResult(
-        totalSteps: steps.length, failedSteps: List.unmodifiable(failures));
+      totalSteps: steps.length,
+      failedSteps: List.unmodifiable(failures),
+    );
   }
 
   Future<void> _wipePrefs(Set<String> preserveKeys) async {
@@ -83,8 +92,7 @@ AppDB.instance.clearAll(),
   Future<void> _wipeLargeBlobs() async {
     for (final key in LargeBlobStore.logoutWipeKeys) {
       try {
-        await // TODO(Architecture): Migrate LargeBlobStore.instance to DI
-LargeBlobStore.instance.delete(key);
+        await LargeBlobStore.instance.delete(key);
       } catch (e, st) {
         AppLogger.warn('DataWipe', 'blob delete $key failed: $e', e, st);
       }
@@ -95,7 +103,11 @@ LargeBlobStore.instance.delete(key);
     final prefs = await SharedPreferences.getInstance();
     final targets = prefs
         .getKeys()
-        .where((k) => k == 'local_chat_cache_v1' || k.startsWith('local_chat_cache_v1_'))
+        .where(
+          (k) =>
+              k == 'local_chat_cache_v1' ||
+              k.startsWith('local_chat_cache_v1_'),
+        )
         .toList();
     for (final key in targets) {
       try {

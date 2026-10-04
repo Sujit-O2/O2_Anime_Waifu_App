@@ -51,11 +51,9 @@ class CertificatePinningClient extends http.BaseClient {
   /// falls back to trusting it. Pass `enforcePinning: false` only in local
   /// tests with a self-signed fixture, never in shipped code.
   /// AO26: fingerprints use package:crypto SHA-256 ([_computeSha256Fingerprint]).
-  CertificatePinningClient({
-    http.Client? inner,
-    bool enforcePinning = true,
-  })  : _inner = inner ?? http.Client(),
-        _enforcePinning = enforcePinning;
+  CertificatePinningClient({http.Client? inner, bool enforcePinning = true})
+    : _inner = inner ?? http.Client(),
+      _enforcePinning = enforcePinning;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) {
@@ -92,7 +90,10 @@ class CertificatePinningClient extends http.BaseClient {
         // Log (debug only, no secret material) and reject.
         assert(() {
           if (!_enforcePinning) {
-            AppLogger.warn('CertPin', 'non-enforce mode requested but ignored (AO27 fail-closed)');
+            AppLogger.warn(
+              'CertPin',
+              'non-enforce mode requested but ignored (AO27 fail-closed)',
+            );
           }
           return true;
         }());
@@ -131,14 +132,14 @@ class CertificatePinningClient extends http.BaseClient {
         httpRequest.headers.set(name, value);
       });
 
-       // Write request body. Use the raw pre-encoded bodyBytes instead of
-       // request.body / httpRequest.write(...):
-       //  - httpRequest.write(String) re-encodes with latin1 (dart:io's
-       //    default), which throws "Contains invalid characters." on any
-       //    non-ASCII content (emojis in prompts).
-       //  - request.body decodes + re-encodes, a pointless round trip.
-       // bodyBytes are already final UTF-8 bytes; HttpClientRequest.add()
-       // sends them verbatim.
+      // Write request body. Use the raw pre-encoded bodyBytes instead of
+      // request.body / httpRequest.write(...):
+      //  - httpRequest.write(String) re-encodes with latin1 (dart:io's
+      //    default), which throws "Contains invalid characters." on any
+      //    non-ASCII content (emojis in prompts).
+      //  - request.body decodes + re-encodes, a pointless round trip.
+      // bodyBytes are already final UTF-8 bytes; HttpClientRequest.add()
+      // sends them verbatim.
       if (request is http.Request) {
         final bodyBytes = request.bodyBytes;
         if (bodyBytes.isNotEmpty) {
@@ -166,14 +167,10 @@ class CertificatePinningClient extends http.BaseClient {
       // tears down the socket and causes "Connection closed / no network"
       // errors on every message after the first.
       // Instead, close it lazily once the response stream is fully drained.
-      final stream = response.handleError(
-        (error) {
-          AppLogger.error(
-              'CertPin', 'Stream error for ${request.url}', error);
-          throw error;
-        },
-        test: (error) => error is Exception,
-      );
+      final stream = response.handleError((error) {
+        AppLogger.error('CertPin', 'Stream error for ${request.url}', error);
+        throw error;
+      }, test: (error) => error is Exception);
 
       // Wrap the response stream so that httpClient is closed after the
       // last byte is delivered, not before.
@@ -193,8 +190,9 @@ class CertificatePinningClient extends http.BaseClient {
         response.statusCode,
         // Dart's HttpClientResponse.contentLength returns -1 when unknown;
         // http.StreamedResponse rejects negative values.
-        contentLength:
-            response.contentLength >= 0 ? response.contentLength : null,
+        contentLength: response.contentLength >= 0
+            ? response.contentLength
+            : null,
         headers: responseHeaders,
         reasonPhrase: response.reasonPhrase,
       );
@@ -203,7 +201,11 @@ class CertificatePinningClient extends http.BaseClient {
       // any response stream.
       httpClient.close(force: true);
       AppLogger.error(
-          'CertPin', 'Request failed for ${request.url}', e, stackTrace);
+        'CertPin',
+        'Request failed for ${request.url}',
+        e,
+        stackTrace,
+      );
       rethrow;
     }
   }

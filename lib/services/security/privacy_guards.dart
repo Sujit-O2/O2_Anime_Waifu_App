@@ -104,14 +104,21 @@ abstract final class LocationGuard {
   static Future<void> saveEncrypted(double lat, double lng) async {
     final sealed = await EncryptedStore.seal('$lat,$lng');
     // Stored via EncryptedStore envelope (caller holds opaque blob only).
-    AppLogger.debug('Console', ''LocationGuard sealed len=${sealed.length}'');
+    AppLogger.debug('Console', 'LocationGuard sealed len=${sealed.length}');
   }
 
   /// AO42 — rejects mock/emulator fixes before geofence evaluation.
   static Future<bool> isMock(Position position) async {
     try {
       if (position.isMocked) return true;
-    } catch (_, st) {/* older plugin without flag */}
+    } catch (error, stackTrace) {
+      AppLogger.warn(
+        'LocationGuard',
+        'Mock-location detection unavailable: $error',
+        error,
+        stackTrace,
+      );
+    }
     return false;
   }
 

@@ -29,8 +29,12 @@ abstract final class DlpHardening {
       buf.write(_leet[ch] ?? ch);
     }
     // Strip intra-word separators attackers use: p_a_s_s, p-a-s-s, p a s s.
-    return buf.toString().replaceAll(RegExp(r'(?<=[a-z])[\s_\-.]+(?=[a-z])'), '');
+    return buf.toString().replaceAll(
+      RegExp(r'(?<=[a-z])[\s_\-.]+(?=[a-z])'),
+      '',
+    );
   }
+
   /// Heuristic: high-entropy token of length ≥20 (possible key material).
   static bool looksLikeSecretToken(String candidate) {
     final s = candidate.trim();
@@ -52,8 +56,7 @@ abstract final class DlpHardening {
     required String type,
     required String shortHash,
     required String severity,
-  }) =>
-      'dlp type=$type severity=$severity ref=$shortHash';
+  }) => 'dlp type=$type severity=$severity ref=$shortHash';
 }
 
 // Fast log2 for the entropy heuristic (avoids dart:math import at call sites).
