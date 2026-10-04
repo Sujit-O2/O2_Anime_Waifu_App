@@ -31,10 +31,10 @@ class LocalCacheService {
       // Best-effort removal of any legacy plaintext blob for this persona.
       try {
         await prefs.remove(_getKey(personaId));
-      } catch (_, st) {
+      } catch (_) {
         /* ignore */
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.info('LocalCacheService', 'Failed to save messages: $e');
     }
   }
@@ -54,7 +54,7 @@ class LocalCacheService {
         try {
           await EncryptedStore.saveChatJson(legacy, personaId: personaId);
           await prefs.remove(_getKey(personaId));
-        } catch (_, st) {
+        } catch (_) {
           /* ignore */
         }
       }
@@ -63,7 +63,7 @@ class LocalCacheService {
       return decoded
           .map((m) => ChatMessage.fromJson(m as Map<String, dynamic>))
           .toList();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.info('LocalCacheService', 'Failed to load messages: $e');
       return [];
     }

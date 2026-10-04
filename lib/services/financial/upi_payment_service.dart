@@ -40,7 +40,7 @@ class UpiPaymentService {
           list.map((e) => UpiPaymentRecord.fromJson(e as Map<String, dynamic>)),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('UpiPayment', 'Load error: $e');
     }
   }
@@ -50,17 +50,19 @@ class UpiPaymentService {
       final prefs = PrefsCache.instance;
       final data = _paymentHistory.map((r) => r.toJson()).toList();
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('UpiPayment', 'Save error: $e');
     }
   }
 
   String? getSavedUpiId() {
     PrefsCache.instance.getString(_upiIdKey);
+    return null;
   }
 
   String? getSavedUserName() {
     PrefsCache.instance.getString(_userNameKey);
+    return null;
   }
 
   Future<void> saveUpiId(String upiId) async {
@@ -115,7 +117,7 @@ class UpiPaymentService {
         );
         return launched;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('UpiPayment', 'Launch error: $e');
       return false;
     }

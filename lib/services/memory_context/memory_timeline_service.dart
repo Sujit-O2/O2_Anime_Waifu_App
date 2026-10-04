@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -54,22 +53,34 @@ class MemoryTimelineService {
 
   List<TimelineEvent> _events = [];
 
+  /// Clock seam so tests can supply a fixed timestamp instead of racing the
+  /// wall clock. Production leaves it null and gets `DateTime.now()`.
+  static DateTime Function()? _nowOverride;
+
+  @visibleForTesting
+  static void debugSetNowOverride(DateTime Function()? fn) {
+    _nowOverride = fn;
+  }
+
+  static DateTime _now() => _nowOverride?.call() ?? DateTime.now();
+
   Future<void> load() async {
-    final prefs = PrefsCache.instance;
-    final raw = prefs.getString(_eventsKey) ?? '[]';
+    // Null-safe accessor: when PrefsCache has not been initialised yet this
+    // yields null instead of throwing StateError, so the timeline starts
+    // empty rather than taking down the caller.
+    final raw = PrefsCache.getString(_eventsKey) ?? '[]';
     try {
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
       _events = decoded
           .map((e) => TimelineEvent.fromJson(e as Map<String, dynamic>))
           .toList();
-    } catch (_, st) {
+    } catch (_) {
       _events = [];
     }
   }
 
   Future<void> _saveEvents() async {
-    final prefs = PrefsCache.instance;
-    await prefs.setString(
+    await PrefsCache.setString(
       _eventsKey,
       jsonEncode(_events.map((e) => e.toJson()).toList()),
     );
@@ -93,7 +104,7 @@ class MemoryTimelineService {
   }) async {
     _events.add(
       TimelineEvent(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        id: _now().millisecondsSinceEpoch.toString(),
         type: type,
         title: title,
         detail: detail,
@@ -110,15 +121,14 @@ class MemoryTimelineService {
   }
 
   static Future<List<RelationshipMilestone>> loadMilestones() async {
-    final prefs = PrefsCache.instance;
-    final raw = prefs.getString(_timelineKey) ?? '[]';
+    final raw = PrefsCache.getString(_timelineKey) ?? '[]';
     try {
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
       return decoded
           .map((e) => RelationshipMilestone.fromJson(e as Map<String, dynamic>))
           .toList()
         ..sort((a, b) => a.date.compareTo(b.date));
-    } catch (e, st) {
+    } catch (e) {
       return [];
     }
   }
@@ -126,16 +136,14 @@ class MemoryTimelineService {
   static Future<void> addMilestone(RelationshipMilestone milestone) async {
     final milestones = await loadMilestones();
     milestones.add(milestone);
-    final prefs = PrefsCache.instance;
-    await prefs.setString(
+    await PrefsCache.setString(
       _timelineKey,
       jsonEncode(milestones.map((m) => m.toJson()).toList()),
     );
   }
 
   static Future<void> clearMilestones() async {
-    final prefs = PrefsCache.instance;
-    await prefs.remove(_timelineKey);
+    await PrefsCache.remove(_timelineKey);
   }
 
   static List<BarChartGroupData> generateBarGroups(

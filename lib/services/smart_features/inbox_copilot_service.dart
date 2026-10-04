@@ -73,7 +73,7 @@ class InboxCopilotService {
 
       _parseAIResponse(response, emailsToSummarize);
       await _saveToStorage();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[InboxCopilot] Summarization error: $e');
       for (final email in emailsToSummarize) {
@@ -295,7 +295,7 @@ Format:
         email.suggestedReply =
             (entry['suggestedReply'] as String?)?.trim() ?? '';
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[InboxCopilot] JSON parse error: $e');
       final lines = response.split('\n');
@@ -355,7 +355,7 @@ Format:
           .map((s) => jsonEncode(s.toJson()))
           .toList();
       await _prefs.setStringList('inbox_copilot_emails', summariesData);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[InboxCopilot] Save error: $e');
     }
   }
@@ -369,12 +369,12 @@ Format:
           _summaries.add(
             EmailSummary.fromJson(jsonDecode(item) as Map<String, dynamic>),
           );
-        } catch (e, st) {
+        } catch (e) {
           if (kDebugMode)
             AppLogger.debug('Auto', '[InboxCopilot] Load error: $e');
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[InboxCopilot] Load error: $e');
     }
   }

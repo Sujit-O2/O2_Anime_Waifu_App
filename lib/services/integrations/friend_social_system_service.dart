@@ -385,7 +385,7 @@ class FriendSocialSystemService {
       try {
         final friend = Friend.fromJson(jsonDecode(item));
         _friends[friend.userId] = friend;
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug('Social', 'Error loading friend: $e');
       }
     }
@@ -409,7 +409,7 @@ class FriendSocialSystemService {
       try {
         final entry = LeaderboardEntry.fromJson(jsonDecode(item));
         _leaderboards[entry.userId] = entry;
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug('Social', 'Error loading leaderboard: $e');
       }
     }

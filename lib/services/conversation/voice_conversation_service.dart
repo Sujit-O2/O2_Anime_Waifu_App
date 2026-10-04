@@ -108,7 +108,7 @@ class VoiceConversationService extends ChangeNotifier {
 
     try {
       _lastResponse = await onTranscriptionReady!(transcript);
-    } catch (e, st) {
+    } catch (e) {
       _lastResponse = 'Error: $e';
     }
 

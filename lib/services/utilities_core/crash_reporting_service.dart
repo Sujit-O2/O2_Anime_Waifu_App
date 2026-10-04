@@ -1,6 +1,8 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/security/privacy_guard.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/services/security/secure_log.dart';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,12 +25,17 @@ class CrashReportingService {
   final Map<String, ErrorFrequency> _errorFrequency = {};
   final List<String> _sessionEvents = [];
   bool _isEnabled = true;
-  bool get isEnabled => _isEnabled;
+  bool get isEnabled =>
+      _isEnabled &&
+      PrivacyGuard.instance.isConsentGiven(PrivacyFeature.crashReporting);
 
   Future<void> initialize() async {
     _prefs = PrefsCache.instance;
+    await PrivacyGuard.instance.init();
     await _loadCrashHistory();
+    await _loadErrorLogs();
     _isEnabled = true;
+    if (!isEnabled) await applyConsentChange();
     if (kDebugMode)
       AppLogger.debug('Auto', '[CrashReporting] Service initialized');
   }
@@ -40,15 +47,20 @@ class CrashReportingService {
     required String stackTrace,
     Map<String, dynamic>? additionalInfo,
   }) async {
-    if (!_isEnabled) return;
+    if (!isEnabled) return;
+
+    final safeException = _safeExceptionType(exception);
+    final safeStackTrace = SecureLog.redact(stackTrace);
 
     final report = CrashReport(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
-      exception: exception,
-      stackTrace: stackTrace,
+      exception: safeException,
+      stackTrace: safeStackTrace,
       timestamp: DateTime.now(),
-      severity: _calculateSeverity(exception),
-      additionalInfo: additionalInfo ?? {},
+      severity: _calculateSeverity(safeException),
+      additionalInfo: SecureLog.redactFields(
+        Map<String, Object?>.from(additionalInfo ?? const <String, dynamic>{}),
+      ),
       sessionId: _generateSessionId(),
       sessionEvents: List.from(_sessionEvents),
     );
@@ -62,7 +74,7 @@ class CrashReportingService {
 
     await _saveCrashReports();
     if (kDebugMode)
-      AppLogger.debug('Auto', '[CrashReporting] Crash reported: $exception');
+      AppLogger.debug('Auto', '[CrashReporting] Crash reported: ${report.severity}');
 
     // Send to backend (simulated)
     await _sendToBackend(report);
@@ -77,7 +89,7 @@ class CrashReportingService {
   Future<CrashReport?> getCrashReport(String id) async {
     try {
       return _crashReports.firstWhere((c) => c.id == id);
-    } catch (e, st) {
+    } catch (e) {
       return null;
     }
   }
@@ -88,7 +100,7 @@ class CrashReportingService {
       final crash = _crashReports.firstWhere((c) => c.id == id);
       crash.isIgnored = true;
       await _saveCrashReports();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[CrashReporting] Error ignoring crash: $e');
     }
@@ -101,18 +113,21 @@ class CrashReportingService {
     String? category,
     Map<String, dynamic>? context,
   }) async {
-    if (!_isEnabled) return;
+    if (!isEnabled) return;
 
     final error = ErrorLog(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
-      message: message,
+      message: SecureLog.redact(message),
       category: category ?? 'general',
       timestamp: DateTime.now(),
-      context: context ?? {},
+      context: SecureLog.redactFields(
+        Map<String, Object?>.from(context ?? const <String, dynamic>{}),
+      ),
       level: 'error',
     );
 
     _errorLogs.add(error);
+    _purgeExpiredReports();
 
     // Update frequency
     final key = error.category;
@@ -129,16 +144,16 @@ class CrashReportingService {
 
     await _saveErrorLogs();
     if (kDebugMode)
-      AppLogger.debug('Auto', '[CrashReporting] Error logged: $message');
+      AppLogger.debug('Auto', '[CrashReporting] Error logged: ${error.category}');
   }
 
   /// Log warning
   Future<void> logWarning(String message, {String? category}) async {
-    if (!_isEnabled) return;
+    if (!isEnabled) return;
 
     final error = ErrorLog(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
-      message: message,
+      message: SecureLog.redact(message),
       category: category ?? 'general',
       timestamp: DateTime.now(),
       context: {},
@@ -169,10 +184,13 @@ class CrashReportingService {
     String event, {
     Map<String, dynamic>? data,
   }) async {
-    _sessionEvents.add('[${DateTime.now()}] $event');
+    if (!isEnabled) return;
+    _sessionEvents.add('[${DateTime.now().toUtc().toIso8601String()}] ${SecureLog.redact(event)}');
 
     if (data != null) {
-      _sessionEvents.add('  Data: ${jsonEncode(data)}');
+      _sessionEvents.add(
+        '  Data: ${jsonEncode(SecureLog.redactFields(Map<String, Object?>.from(data)))}',
+      );
     }
 
     // Keep last 1000 events
@@ -230,7 +248,7 @@ class CrashReportingService {
         unit: 'ms',
       );
       return result;
-    } catch (e, st) {
+    } catch (e) {
       await logError(
         message: 'Method execution error: $e',
         category: 'performance',
@@ -325,14 +343,35 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
     _isEnabled = false;
   }
 
+  /// Applies a consent change immediately, purging persisted diagnostics on
+  /// revocation even if the service has not been initialized this session.
+  Future<void> applyConsentChange() async {
+    _isEnabled = true;
+    if (PrivacyGuard.instance.isConsentGiven(PrivacyFeature.crashReporting)) {
+      return;
+    }
+    _crashReports.clear();
+    _errorLogs.clear();
+    _errorFrequency.clear();
+    _sessionEvents.clear();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('crash_reports');
+      await prefs.remove('error_logs');
+    } catch (_) {
+      // Revocation must not trigger a second diagnostics failure.
+    }
+  }
+
   /// Clear all crash data
   Future<void> clearAllData() async {
     _crashReports.clear();
     _errorLogs.clear();
     _errorFrequency.clear();
     _sessionEvents.clear();
-    await _prefs.remove('crash_reports');
-    await _prefs.remove('error_logs');
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('crash_reports');
+    await prefs.remove('error_logs');
     if (kDebugMode)
       AppLogger.debug('Auto', '[CrashReporting] All data cleared');
   }
@@ -349,6 +388,14 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
       return 'medium';
     }
     return 'low';
+  }
+
+  String _safeExceptionType(String exception) {
+    final firstLine = exception.split('\n').first.trim();
+    final match = RegExp(
+      r'^([A-Za-z_][A-Za-z0-9_]*(?:Exception|Error))\b',
+    ).firstMatch(firstLine);
+    return match?.group(1) ?? 'ReportedException';
   }
 
   String _generateSessionId() {
@@ -421,23 +468,59 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
   }
 
   Future<void> _saveCrashReports() async {
+    _purgeExpiredReports();
     final data = _crashReports.map((c) => jsonEncode(c.toJson())).toList();
     await _prefs.setStringList('crash_reports', data);
   }
 
   Future<void> _loadCrashHistory() async {
+    _crashReports.clear();
     final data = _prefs.getStringList('crash_reports') ?? [];
     for (final item in data) {
       try {
         _crashReports.add(CrashReport.fromJson(jsonDecode(item)));
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[CrashReporting] Error loading crash: $e');
       }
     }
+    _purgeExpiredReports();
+    await _saveCrashReports();
+  }
+
+  Future<void> _loadErrorLogs() async {
+    _errorLogs.clear();
+    final data = _prefs.getStringList('error_logs') ?? [];
+    for (final item in data) {
+      try {
+        final decoded = jsonDecode(item);
+        if (decoded is Map<String, dynamic>) {
+          _errorLogs.add(ErrorLog.fromJson(decoded));
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          AppLogger.debug('CrashReporting', 'Skipped malformed persisted error log: $e');
+        }
+      }
+    }
+    _purgeExpiredReports();
+    await _saveErrorLogs();
+  }
+
+  void _purgeExpiredReports({DateTime? now}) {
+    final cutoff = (now ?? DateTime.now()).subtract(const Duration(days: 7));
+    _crashReports.removeWhere((report) => report.timestamp.isBefore(cutoff));
+    _errorLogs.removeWhere((entry) => entry.timestamp.isBefore(cutoff));
+    if (_crashReports.length > 100) {
+      _crashReports.removeRange(0, _crashReports.length - 100);
+    }
+    if (_errorLogs.length > 500) {
+      _errorLogs.removeRange(0, _errorLogs.length - 500);
+    }
   }
 
   Future<void> _saveErrorLogs() async {
+    _purgeExpiredReports();
     final data = _errorLogs.map((e) => jsonEncode(e.toJson())).toList();
     await _prefs.setStringList('error_logs', data);
   }

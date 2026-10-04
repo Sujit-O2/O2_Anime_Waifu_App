@@ -5,7 +5,6 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
@@ -96,18 +95,18 @@ class EmailService {
   String get _brevoApiKey {
     if (_brevoApiKeyOverride.trim().isNotEmpty)
       return _brevoApiKeyOverride.trim();
-    return dotenv.env['BREVO_API_KEY'] ?? '';
+    return (const bool.hasEnvironment('BREVO_API_KEY') ? const String.fromEnvironment('BREVO_API_KEY') : null) ?? '';
   }
 
   String get _senderEmail {
     if (_senderEmailOverride.trim().isNotEmpty)
       return _senderEmailOverride.trim();
-    return dotenv.env['SENDER_EMAIL'] ?? '';
+    return (const bool.hasEnvironment('SENDER_EMAIL') ? const String.fromEnvironment('SENDER_EMAIL') : null) ?? '';
   }
 
   String get _senderName {
     if (_senderNameOverride.isNotEmpty) return _senderNameOverride;
-    return dotenv.env['SENDER_NAME'] ?? WaifuProfiles.current.name;
+    return (const bool.hasEnvironment('SENDER_NAME') ? const String.fromEnvironment('SENDER_NAME') : null) ?? WaifuProfiles.current.name;
   }
 
   // ── Configured checks ───────────────────────────────────────────────────
@@ -209,7 +208,7 @@ class EmailService {
             queuedAt: DateTime.now(),
           ),
         );
-        return EmailSendResult(
+        return const EmailSendResult(
           success: false,
           message:
               '📥 No connection — email queued and will retry automatically.',
@@ -258,7 +257,7 @@ class EmailService {
       return list
           .map((e) => _EmailOutboxItem.fromJson(e as Map<String, dynamic>))
           .toList();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn('Email', 'Failed to read outbox queue: $e');
       return <_EmailOutboxItem>[];
     }
@@ -270,7 +269,7 @@ class EmailService {
         _outboxKey,
         jsonEncode(items.map((e) => e.toJson()).toList()),
       );
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn('Email', 'Failed to persist outbox queue: $e');
     }
   }
@@ -370,7 +369,7 @@ class EmailService {
       try {
         final errBody = jsonDecode(res.body) as Map<String, dynamic>;
         errMsg = errBody['message'] ?? errMsg;
-      } catch (_, st) {
+      } catch (_) {
         if (kDebugMode)
           AppLogger.warn('Email', 'Failed to parse Brevo error body');
       }
@@ -412,7 +411,7 @@ class EmailService {
         message: '❌ Brevo request timed out.',
         provider: EmailProvider.brevo,
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.error('Email', 'Brevo exception', e);
       return EmailSendResult(
         success: false,
@@ -444,7 +443,7 @@ class EmailService {
       return htmlTemplate
           .replaceAll('{{body}}', body)
           .replaceAll('{{year}}', DateTime.now().year.toString());
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.warn('Email', 'Template not found, using plain HTML: $e');
       final safeBody = body

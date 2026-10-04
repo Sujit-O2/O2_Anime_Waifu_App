@@ -36,7 +36,7 @@ class SmartPhotoMemoryService {
         'PhotoMemory',
         'Initialized with ${_memories.length} memories',
       );
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('PhotoMemory', 'Init error: $e');
     }
   }
@@ -493,7 +493,7 @@ class SmartPhotoMemoryService {
       final prefs = PrefsCache.instance;
       final jsonList = _memories.map((m) => m.toJson()).toList();
       await prefs.setString(_storageKey, jsonEncode(jsonList));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('PhotoMemory', 'Save error: $e');
     }
   }
@@ -513,7 +513,7 @@ class SmartPhotoMemoryService {
           ),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('PhotoMemory', 'Load error: $e');
     }
   }

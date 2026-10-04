@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'budget_coach_service.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
@@ -17,8 +16,8 @@ class SaltEdgeService {
   Map<String, String> get _headers => {
     'Accept': 'application/json',
     'Content-Type': 'application/json',
-    'App-id': dotenv.env['SALTEDGE_APP_ID'] ?? '',
-    'Secret': dotenv.env['SALTEDGE_SECRET'] ?? '',
+    'App-id': (const bool.hasEnvironment('SALTEDGE_APP_ID') ? const String.fromEnvironment('SALTEDGE_APP_ID') : null) ?? '',
+    'Secret': (const bool.hasEnvironment('SALTEDGE_SECRET') ? const String.fromEnvironment('SALTEDGE_SECRET') : null) ?? '',
   };
 
   /// 1. Create a Customer (required for linking)
@@ -38,7 +37,7 @@ class SaltEdgeService {
         return jsonDecode(response.body)['data']['id'];
       }
       return null;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Auto', 'SaltEdge Error (Customer): $e');
       return null;
     }
@@ -71,7 +70,7 @@ class SaltEdgeService {
         }
       }
       return null;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Auto', 'SaltEdge Error (Session): $e');
       return null;
     }
@@ -125,7 +124,7 @@ class SaltEdgeService {
         }
       }
       return allTxns;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Auto', 'SaltEdge Error (Transactions): $e');
       return [];
     }

@@ -308,7 +308,7 @@ class EnhancedDreamJournalService {
   DreamEntry? getDream(String id) {
     try {
       return _dreams.firstWhere((d) => d.id == id);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('DreamJournal', 'getDream failed: $e');
       return null;
     }
@@ -357,7 +357,7 @@ class EnhancedDreamJournalService {
       final prefs = PrefsCache.instance;
       final jsonList = _dreams.map((d) => d.toJson()).toList();
       await prefs.setString(_storageKey, jsonEncode(jsonList));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('DreamJournal', 'Save error: $e');
     }
   }
@@ -376,7 +376,7 @@ class EnhancedDreamJournalService {
           ),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('DreamJournal', 'Load error: $e');
     }
   }

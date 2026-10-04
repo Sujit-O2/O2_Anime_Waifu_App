@@ -152,7 +152,7 @@ class ChefRecipeResponse {
             );
           }
         }
-      } catch (_, st) {
+      } catch (_) {
         // Not JSON — fall through and treat as markdown.
       }
     }
@@ -175,7 +175,7 @@ class ChefRecipeResponse {
             );
           }
         }
-      } catch (_, st) {
+      } catch (_) {
         // fall through
       }
     }
@@ -202,7 +202,7 @@ class ChefRecipeResponse {
       if (message is! Map) return null;
       final content = message['content'];
       return content is String ? content : null;
-    } catch (_, st) {
+    } catch (_) {
       return null;
     }
   }
@@ -222,7 +222,7 @@ class ChefCancelToken {
       try {
         l();
       } catch (e, st) {
-        AppLogger.error("Error", '', e, st);
+        AppLogger.error('Error', '', e, st);
       }
     }
   }
@@ -480,7 +480,7 @@ class AiChefService {
       final when = HttpDate.parse(raw);
       final delta = when.difference(DateTime.now().toUtc()).inSeconds;
       return delta < 0 ? 0 : delta;
-    } catch (_, st) {
+    } catch (_) {
       return null;
     }
   }
@@ -531,7 +531,7 @@ class AiChefService {
               return AiChefCachedRecipe.fromJson(
                 jsonDecode(item) as Map<String, dynamic>,
               );
-            } catch (_, st) {
+            } catch (_) {
               return null;
             }
           })
@@ -561,7 +561,7 @@ class AiChefService {
         cuisine: prefs.getString(_kCuisineKey) ?? fallback.cuisine,
         diet: prefs.getString(_kDietKey) ?? fallback.diet,
       );
-    } catch (_, st) {
+    } catch (_) {
       return fallback;
     }
   }

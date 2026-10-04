@@ -83,7 +83,7 @@ Respond with ONLY the JSON array, no other text.''';
       _flashcards.addAll(cards);
       await _saveData();
       return cards;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[SmartStudy] Flashcard generation error: $e');
       return [];
@@ -134,7 +134,7 @@ Respond with ONLY the JSON array, no other text.''';
       _quizzes.insert(0, quiz);
       await _saveData();
       return quiz;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[SmartStudy] Quiz generation error: $e');
       return null;
@@ -155,7 +155,7 @@ Respond with ONLY the summary, no other text.''';
         {'role': 'user', 'content': prompt},
       ]);
       return response;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[SmartStudy] Summary generation error: $e');
       return 'Unable to generate summary at this time, ${WaifuProfiles.currentPetName}~';
@@ -246,7 +246,7 @@ Respond with ONLY the summary, no other text.''';
         return 0;
       }
       return streak;
-    } catch (e, st) {
+    } catch (e) {
       return 0;
     }
   }
@@ -270,7 +270,7 @@ Respond with ONLY the summary, no other text.''';
       }
       await prefs.setString(_lastStudyDateKey, today);
       await prefs.setInt(_streakKey, streak);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[SmartStudy] Streak update error: $e');
     }
@@ -334,7 +334,7 @@ Respond with ONLY the summary, no other text.''';
         _quizResultsKey,
         jsonEncode(_quizResults.take(50).map((r) => r.toJson()).toList()),
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Save error: $e');
     }
   }
@@ -366,7 +366,7 @@ Respond with ONLY the summary, no other text.''';
           (r) => QuizResult.fromJson(r as Map<String, dynamic>),
         ),
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Load error: $e');
     }
   }

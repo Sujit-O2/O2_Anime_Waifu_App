@@ -42,7 +42,7 @@ class NewsService {
             .where((m) => (m['title'] as String).isNotEmpty)
             .toList();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[NewsService] getTopHeadlinesData failed: $e');
     }
@@ -77,7 +77,7 @@ class NewsService {
 
         return top5;
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[NewsService] getTopHeadlines failed: $e');
     }

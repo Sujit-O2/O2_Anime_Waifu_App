@@ -380,7 +380,7 @@ ACCOUNT AGE:
     if (stored != null) {
       try {
         _profile = UserProfile.fromJson(jsonDecode(stored));
-      } catch (e, st) {
+      } catch (e) {
         _profile = UserProfile.empty();
       }
     } else {
@@ -406,7 +406,7 @@ ACCOUNT AGE:
           decoded['value'] as Map<String, dynamic>,
         );
         _personaTraining[decoded['key'] as String] = trait;
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[UserProfile] Error loading persona: $e');
       }

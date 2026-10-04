@@ -71,7 +71,7 @@ class DocumentScannerService {
       return decoded
           .map((e) => ScannedDocument.fromJson(e as Map<String, dynamic>))
           .toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[DocScanner] _loadDocuments failed: $e');
       return [];
@@ -110,7 +110,7 @@ class DocumentScannerService {
         {'role': 'user', 'content': prompt},
       ]);
       return summary;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[DocScanner] summarizeDocument failed: $e');
       return 'Unable to generate summary. Please try again.';
@@ -125,7 +125,7 @@ class DocumentScannerService {
         {'role': 'user', 'content': prompt},
       ]);
       return result;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[DocScanner] extractKeyInfo failed: $e');
       return 'Unable to extract key information. Please try again.';
@@ -148,7 +148,7 @@ class DocumentScannerService {
       final results = await Future.wait([summaryFuture, keyInfoFuture]);
       summary = results[0];
       keyInfo = results[1];
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -181,7 +181,7 @@ class DocumentScannerService {
     final documents = await _loadDocuments();
     try {
       return documents.firstWhere((d) => d.id == id);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[DocScanner] getDocumentById failed: $e');
       return null;
@@ -246,7 +246,7 @@ class DocumentScannerService {
         },
       ]);
       return result;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[DocScanner] scanImageFromBytes failed: $e');
       return 'Failed to scan image. Please try again.';

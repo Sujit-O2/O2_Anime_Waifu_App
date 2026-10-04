@@ -39,7 +39,7 @@ class AmvstrmProvider implements AnimeProvider {
           return parsed;
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[Amvstrm] searchAnime failed: $e');
     }
@@ -64,7 +64,7 @@ class AmvstrmProvider implements AnimeProvider {
           return parsed;
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[Amvstrm] getTrending failed: $e');
     }
@@ -89,7 +89,7 @@ class AmvstrmProvider implements AnimeProvider {
           return parsed;
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[Amvstrm] getPopular failed: $e');
     }
@@ -119,7 +119,7 @@ class AmvstrmProvider implements AnimeProvider {
           return parsed.reversed.toList();
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[Amvstrm] getEpisodes failed: $e');
     }
@@ -146,7 +146,7 @@ class AmvstrmProvider implements AnimeProvider {
           ];
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[Amvstrm] getVideoSources failed: $e');
     }

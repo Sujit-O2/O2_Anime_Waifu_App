@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 
 import 'package:anime_waifu/config/app_themes.dart' show MoodColors;

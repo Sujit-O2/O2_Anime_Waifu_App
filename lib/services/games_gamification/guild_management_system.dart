@@ -248,7 +248,7 @@ class GuildManagementSystem {
           if (post.guildId == guildId) {
             posts.add(post);
           }
-        } catch (e, st) {
+        } catch (e) {
           AppLogger.debug(
             'GuildSystem',
             'getGuildAnnouncements decode failed: $e',

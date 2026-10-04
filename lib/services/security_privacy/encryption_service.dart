@@ -38,7 +38,7 @@ class EncryptionService {
     // Delegate to SecureEncryption for security
     try {
       return SecureEncryption.encryptData(plainText, customKey ?? _getKey());
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', 'Error delegating encryption: $e');
       return plainText;
@@ -56,7 +56,7 @@ class EncryptionService {
     try {
       return SecureEncryption.decrypt(encryptedText, customKey ?? _getKey()) ??
           '';
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', 'Error delegating decryption: $e');
       return '';
@@ -68,7 +68,7 @@ class EncryptionService {
       final hash = sha256.convert(utf8.encode(data + _getKey()));
       if (kDebugMode) AppLogger.debug('Auto', 'Data hashed');
       return hash.toString();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error hashing data: $e');
       return '';
     }
@@ -105,7 +105,7 @@ class EncryptionService {
   String generateSecureToken({int length = 32}) {
     try {
       return SecureEncryption.generateRandomKey(length);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error generating token: $e');
       return '';
     }

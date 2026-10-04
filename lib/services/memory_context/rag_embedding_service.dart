@@ -2,7 +2,6 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
@@ -126,7 +125,7 @@ class RagEmbeddingService {
       }
       buf.writeln();
       return buf.toString();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('General', 'RAG context build failed: $e');
       return '';
     }
@@ -163,7 +162,7 @@ class RagEmbeddingService {
       }
       await _saveStore(store);
       _cache = store;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('General', 'RAG assistant ingest failed: $e');
     }
   }
@@ -200,7 +199,7 @@ class RagEmbeddingService {
         _cache = store;
 
         await Future.delayed(const Duration(milliseconds: 300));
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug('General', 'RAG bulk ingest error: $e');
       }
     }
@@ -235,7 +234,7 @@ class RagEmbeddingService {
         AppLogger.debug('General', 'Embedding API ${resp.statusCode}');
       }
       return null;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('General', 'Embedding API failed: $e');
       return null;
     }
@@ -266,7 +265,7 @@ class RagEmbeddingService {
           .map((j) => RagChunk.fromJson(j as Map<String, dynamic>))
           .toList();
       return _cache!;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('General', 'RAG store load failed: $e');
       return [];
     }
@@ -277,14 +276,14 @@ class RagEmbeddingService {
       final prefs = PrefsCache.instance;
       final json = jsonEncode(store.map((c) => c.toJson()).toList());
       await prefs.setString(_storageKey, json);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('General', 'RAG store save failed: $e');
     }
   }
 
   Future<String?> _getApiKey() async {
     // Try dotenv first (primary source)
-    final envKey = dotenv.env['API_KEY'];
+    final envKey = (const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null);
     if (envKey != null && envKey.isNotEmpty) return envKey;
     // Fallback to SharedPreferences dev override
     final prefs = PrefsCache.instance;

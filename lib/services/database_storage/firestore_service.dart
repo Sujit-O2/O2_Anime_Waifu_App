@@ -16,6 +16,7 @@ import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/security_privacy/secure_encryption_service.dart';
 import 'package:anime_waifu/services/database_storage/local_cache_service.dart';
+import 'package:anime_waifu/services/games_gamification/achievements_service.dart';
 
 /// Single cloud-storage service. All per-user data lives here.
 /// Collections:
@@ -217,7 +218,7 @@ class FirestoreService {
     if (value is Enum) return value.name;
     try {
       return jsonDecode(jsonEncode(value));
-    } catch (_, st) {
+    } catch (_) {
       return value.toString();
     }
   }
@@ -257,7 +258,7 @@ class FirestoreService {
   static int _estimateJsonBytes(Object value) {
     try {
       return utf8.encode(jsonEncode(value)).length;
-    } catch (_, st) {
+    } catch (_) {
       return 1 << 30; // unserializable ⇒ treat as oversized (AB9/AB10 path)
     }
   }
@@ -271,7 +272,7 @@ class FirestoreService {
     if (raw is Map) {
       try {
         return Map<String, dynamic>.from(raw);
-      } catch (_, st) {
+      } catch (_) {
         return null;
       }
     }
@@ -313,7 +314,7 @@ class FirestoreService {
       try {
         await PrefsCache.instance.setBool(_authEverSignedInKey, true);
       } catch (e, st) {
-        AppLogger.error("Error", '', e, st);
+        AppLogger.error('Error', '', e, st);
       }
       return current.uid;
     }
@@ -321,7 +322,7 @@ class FirestoreService {
     try {
       everSignedIn = PrefsCache.instance.getBool(_authEverSignedInKey) ?? false;
     } catch (e, st) {
-      AppLogger.error("Error", '', e, st);
+      AppLogger.error('Error', '', e, st);
     }
     if (everSignedIn) {
       AppLogger.error(
@@ -337,7 +338,7 @@ class FirestoreService {
         try {
           await PrefsCache.instance.setBool(_authEverSignedInKey, true);
         } catch (e, st) {
-          AppLogger.error("Error", '', e, st);
+          AppLogger.error('Error', '', e, st);
         }
         AppLogger.info(
           'Firestore',
@@ -424,6 +425,25 @@ class FirestoreService {
   final List<_QueuedChatSave> _saveQueue = [];
   bool _isSaving = false;
 
+  /// Fire-and-forget badge grant. Never allowed to fail or delay the write path
+  /// that triggered it — a missed grant is picked up by the next evaluation of
+  /// the same threshold.
+  void _grantBadge(String badge) {
+    unawaited(() async {
+      try {
+        await unlockAchievement(badge);
+      } catch (e, st) {
+        AppLogger.warn('Firestore', 'badge grant $badge failed: $e', e, st);
+      }
+    }());
+  }
+
+  /// Number of messages the *user* actually sent in [messages]. Role-tagged on
+  /// the persisted record, so it is a real count rather than a guess, and it
+  /// survives relaunches because the snapshot comes from the cloud doc.
+  static int userMessageCount(Iterable<ChatMessage> messages) =>
+      messages.where((m) => m.role == 'user').length;
+
   /// AB2: enqueue a chat save; concurrent callers queue instead of hitting
   /// the old silent `if (_isSaving) return;` drop.
   Future<void> saveChatHistory(
@@ -442,6 +462,15 @@ class FirestoreService {
       return;
     }
     await _drainSaveQueue();
+    await _syncChatBadges(messages);
+  }
+
+  /// Real trigger for the chat badges: the count of user messages that just
+  /// reached the cloud, not a prefs counter nobody maintains.
+  Future<void> _syncChatBadges(List<ChatMessage> messages) async {
+    final sent = userMessageCount(messages);
+    if (sent >= 1) _grantBadge('first_message');
+    if (sent >= 100) _grantBadge('chat_100');
   }
 
   Future<void> _drainSaveQueue() async {
@@ -975,7 +1004,7 @@ class FirestoreService {
   static int _estimateJsonBytesStatic(Object value) {
     try {
       return utf8.encode(jsonEncode(value)).length;
-    } catch (_, st) {
+    } catch (_) {
       return 1 << 30;
     }
   }
@@ -1723,6 +1752,7 @@ class FirestoreService {
           'keyVersion': vaultKeyVersion,
         }, SetOptions(merge: true));
         await _logAuditEvent('secret_note_created', {'uid': uid});
+        _grantBadge('first_secret_note');
       } catch (e, st) {
         AppLogger.error('Firestore', 'saveSecretNote write failed', e, st);
         rethrow;
@@ -2137,7 +2167,7 @@ class FirestoreService {
       await _withBackoff(
         'saveMemoryFacts',
         () => _doc('memory').set({
-          'facts': jsonEncode(facts),
+          'facts': facts,
           'updatedAt': FieldValue.serverTimestamp(),
           ..._localTs(), // AB16
         }),
@@ -2333,6 +2363,9 @@ class FirestoreService {
           ..._localTs(), // AB16
         }),
       );
+      // Real trigger: entries that actually reached the cloud, counted from the
+      // same trimmed slice that was persisted.
+      if (trimmed.length >= 7) _grantBadge('mood_7_entries');
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveMoodEntries failed', e, st);
     }
@@ -2473,29 +2506,135 @@ class FirestoreService {
   // ACHIEVEMENTS / BADGES
   // ─────────────────────────────────────────────────────────────────────────
 
+  /// Canonical field on `achievements/{uid}` holding the unlocked badge ids.
+  ///
+  /// `badges` wins because every production read *and* write goes through this
+  /// service, it is what `loadAchievements` already projected (AL40), and it is
+  /// the field name the guard's recommended Cloud-Function rules reconcile
+  /// against. `unlocked` was written by exactly one page and never read back
+  /// here, which is how the two drifted apart (FIREBASE-007).
+  static const String achievementsField = 'badges';
+
+  /// Pre-v19 field written by the old gallery page. Folded into
+  /// [achievementsField] on read, then deleted — see [_migrateAchievementDoc].
+  static const String legacyAchievementsField = 'unlocked';
+
+  /// Union of the canonical and legacy badge lists, canonical order first and
+  /// de-duplicated. Pure so the migration can be unit tested without Firestore.
+  static List<String> mergeAchievementBadges(Map<String, dynamic>? data) {
+    if (data == null) return const <String>[];
+    final merged = <String>[];
+    final seen = <String>{};
+    for (final field in const [achievementsField, legacyAchievementsField]) {
+      final raw = data[field];
+      if (raw is! List) continue;
+      for (final entry in raw) {
+        if (entry == null) continue;
+        final id = entry.toString();
+        if (id.isEmpty) continue;
+        if (seen.add(id)) merged.add(id);
+      }
+    }
+    return merged;
+  }
+
+  /// True while [legacyAchievementsField] still holds ids the canonical field
+  /// is missing — the exact condition that makes gallery counts disagree.
+  static bool needsAchievementMigration(Map<String, dynamic>? data) {
+    if (data == null) return false;
+    final legacy = data[legacyAchievementsField];
+    if (legacy is! List || legacy.isEmpty) return false;
+    final raw = data[achievementsField];
+    final canonicalIds = <String>{
+      if (raw is List) ...raw.map((e) => e.toString()),
+    };
+    return legacy.any((e) => !canonicalIds.contains(e.toString()));
+  }
+
   Future<List<String>> loadAchievements() async {
     await init();
     try {
       final snap = await _doc('achievements').get();
-      if (snap.exists) {
-        final data = _safeStringMap(snap.data());
-        if (data == null) return [];
-        // AL40: read only the `badges` key instead of pulling the whole
-        // achievements map (updatedAt, progress, …) into memory.
-        final projected = FirestoreProjection.project(data, const {'badges'});
-        final list = projected['badges'];
-        if (list is List) {
-          return list.map((e) => e.toString()).toList();
-        }
-        return [];
-      }
+      if (!snap.exists) return [];
+      final data = _safeStringMap(snap.data());
+      if (data == null) return [];
+      final projected = FirestoreProjection.project(
+        data,
+        const {achievementsField, legacyAchievementsField},
+      );
+      final merged = mergeAchievementBadges(projected);
+      unawaited(_migrateAchievementDoc(projected, merged));
+      return merged;
     } catch (e, st) {
       AppLogger.error('Firestore', 'loadAchievements failed', e, st);
     }
     return [];
   }
 
-  Future<bool> unlockAchievement(String badge) async {
+  /// Idempotently unions [legacyAchievementsField] into [achievementsField].
+  ///
+  /// Order matters: the canonical field is written *first* and the legacy field
+  /// is only deleted once that write has landed, so a crash or a rejected write
+  /// can never lose a badge. Re-running is a no-op because the union is
+  /// computed from the union.
+  Future<void> _migrateAchievementDoc(
+    Map<String, dynamic> data,
+    List<String> merged,
+  ) async {
+    if (!needsAchievementMigration(data)) return;
+    try {
+      await _withBackoff(
+        'migrateAchievementBadges',
+        () => _doc('achievements').set({
+          achievementsField: FieldValue.arrayUnion(merged),
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(), // AB16
+        }, SetOptions(merge: true)),
+      );
+    } catch (e, st) {
+      AppLogger.warn(
+        'Firestore',
+        'achievement migration deferred, legacy `$legacyAchievementsField` '
+        'kept: $e',
+        e,
+        st,
+      );
+      return;
+    }
+    try {
+      await _withBackoff(
+        'dropLegacyAchievementField',
+        () => _doc('achievements').update({
+          legacyAchievementsField: FieldValue.delete(),
+        }),
+      );
+      AppLogger.info(
+        'Firestore',
+        'migrated `$legacyAchievementsField` into `$achievementsField` '
+        '(${merged.length} badges)',
+      );
+    } catch (e, st) {
+      AppLogger.warn(
+        'Firestore',
+        'legacy `$legacyAchievementsField` not removed yet: $e',
+        e,
+        st,
+      );
+    }
+  }
+
+  /// The single choke point for badge unlocks (AL10).
+  ///
+  /// Delegates to [AchievementsService.unlock] so the allow-list and the
+  /// burst throttle always apply, no matter which of the many call sites asks
+  /// and no matter how a future sixth call site is written.
+  Future<bool> unlockAchievement(String badge) =>
+      AchievementsService.instance.unlock(badge);
+
+  /// Raw `badges` write. Bypasses [AchievementGuard] on purpose — only
+  /// [AchievementsService.unlock] may call this; every other unlock path goes
+  /// through [unlockAchievement].
+  Future<bool> writeAchievementUnlock(String badge) async {
     await init();
     try {
       final existing = await loadAchievements();
@@ -2503,7 +2642,7 @@ class FirestoreService {
       await _withBackoff(
         'unlockAchievement',
         () => _doc('achievements').set({
-          'badges': FieldValue.arrayUnion([badge]),
+          achievementsField: FieldValue.arrayUnion([badge]),
           'updatedAt': FieldValue.serverTimestamp(),
           ..._localTs(), // AB16
         }, SetOptions(merge: true)),

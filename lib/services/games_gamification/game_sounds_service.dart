@@ -1,4 +1,4 @@
-import 'package:audioplayers/audioplayers.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
@@ -21,13 +21,12 @@ class GameSoundsService {
   Future<void> initialize() async {
     if (_isInitialized) return;
     try {
-      await _player.setReleaseMode(ReleaseMode.stop);
-      await _bgmPlayer.setReleaseMode(ReleaseMode.loop);
+      await _bgmPlayer.setLoopMode(LoopMode.one);
       await _bgmPlayer.setVolume(0.6);
       await _player.setVolume(0.8);
       _isInitialized = true;
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] ✅ Initialized');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] ❌ Init error: $e');
     }
   }
@@ -279,29 +278,32 @@ class GameSoundsService {
 
     try {
       await _bgmPlayer.stop();
-      await _bgmPlayer.setReleaseMode(ReleaseMode.loop);
+      await _bgmPlayer.setLoopMode(LoopMode.one);
 
       // Try the provided path first
       try {
-        await _bgmPlayer.play(AssetSource(bgmAsset));
+        await _bgmPlayer.setAsset('assets/$bgmAsset');
+        await _bgmPlayer.play();
         _currentBgm = bgmAsset;
         if (kDebugMode)
           AppLogger.debug('Auto', '[GameSounds] 🎵 Playing BGM: $bgmAsset');
-      } catch (e, st) {
+      } catch (e) {
         // If it fails and was .mp3, try .wav
         if (bgmAsset.endsWith('.mp3')) {
           final wavAsset = bgmAsset.replaceAll('.mp3', '.wav');
-          await _bgmPlayer.play(AssetSource(wavAsset));
+          await _bgmPlayer.setAsset('assets/$wavAsset');
+          await _bgmPlayer.play();
           _currentBgm = bgmAsset;
         } else if (bgmAsset.endsWith('.wav')) {
           final mp3Asset = bgmAsset.replaceAll('.wav', '.mp3');
-          await _bgmPlayer.play(AssetSource(mp3Asset));
+          await _bgmPlayer.setAsset('assets/$mp3Asset');
+          await _bgmPlayer.play();
           _currentBgm = bgmAsset;
         } else {
           rethrow;
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -316,7 +318,7 @@ class GameSoundsService {
       await _bgmPlayer.stop();
       _currentBgm = null;
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] ⏹️ Stopped BGM');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GameSounds] Failed to stop BGM: $e');
     }
@@ -326,7 +328,7 @@ class GameSoundsService {
   Future<void> pauseBackgroundMusic() async {
     try {
       await _bgmPlayer.pause();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GameSounds] Failed to pause BGM: $e');
     }
@@ -335,8 +337,8 @@ class GameSoundsService {
   /// Resume background music
   Future<void> resumeBackgroundMusic() async {
     try {
-      await _bgmPlayer.resume();
-    } catch (e, st) {
+      await _bgmPlayer.play();
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GameSounds] Failed to resume BGM: $e');
     }
@@ -352,7 +354,9 @@ class GameSoundsService {
     }
   }
 
-  /// Internal: Try to play audio asset with fallback (.wav then .mp3)
+  /// Internal: Play an audio asset by name (bundled sounds are `.ogg` only —
+  /// `tool/asset_manifest.dart audit` enforces the shipped audio formats, so
+  /// there is no second extension to fall back to).
   Future<void> _tryPlay(String name) async {
     if (!_soundEnabled) return;
 
@@ -360,13 +364,11 @@ class GameSoundsService {
     if (!_isInitialized) await initialize();
 
     try {
-      await _player.play(AssetSource('sounds/$name.ogg'));
-    } catch (e1, st) {
-      try {
-        await _player.play(AssetSource('sounds/$name.mp3'));
-      } catch (e2, st) {
-        if (kDebugMode)
-          AppLogger.debug('Auto', '[GameSounds] Failed to play $name: $e2');
+      await _player.setAsset('assets/sounds/$name.ogg');
+      await _player.play();
+    } catch (e) {
+      if (kDebugMode) {
+        AppLogger.debug('Auto', '[GameSounds] Failed to play $name: $e');
       }
     }
   }
@@ -377,8 +379,9 @@ class GameSoundsService {
     if (!_isInitialized) await initialize();
 
     try {
-      await _player.play(AssetSource(assetPath));
-    } catch (e, st) {
+      await _player.setAsset('assets/$assetPath');
+      await _player.play();
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GameSounds] Failed to play custom sound: $e');
     }
@@ -388,7 +391,7 @@ class GameSoundsService {
   Future<void> stop() async {
     try {
       await _player.stop();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GameSounds] Failed to stop sound: $e');
     }
@@ -401,7 +404,7 @@ class GameSoundsService {
       await _bgmPlayer.dispose();
       _isInitialized = false;
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] 🗑️ Disposed');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Dispose error: $e');
     }
   }

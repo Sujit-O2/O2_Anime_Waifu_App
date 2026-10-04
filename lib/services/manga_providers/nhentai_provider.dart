@@ -38,7 +38,7 @@ class NhentaiProvider implements MangaProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final results = (json['result'] as List?) ?? [];
       return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[NHentai] searchManga failed: $e');
       return [];
@@ -65,7 +65,7 @@ class NhentaiProvider implements MangaProvider {
       final results = (json['result'] as List?) ?? [];
       if (results.isEmpty) return await _fallbackPopular();
       return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[NHentai] getTrending failed: $e');
       return await _fallbackPopular();
@@ -89,7 +89,7 @@ class NhentaiProvider implements MangaProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final results = (json['result'] as List?) ?? [];
       return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[NHentai] _fallbackPopular failed: $e');
       return [];
@@ -117,7 +117,7 @@ class NhentaiProvider implements MangaProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final results = (json['result'] as List?) ?? [];
       return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[NHentai] getByTag failed: $e');
       return [];
     }
@@ -166,7 +166,7 @@ class NhentaiProvider implements MangaProvider {
         return '$_cdnImg/$mediaId/${entry.key + 1}.$ext';
       }).toList();
       return ChapterPages(chapterId: chapterId, pageUrls: urls);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[NHentai] getChapterPages failed: $e');
       return null;

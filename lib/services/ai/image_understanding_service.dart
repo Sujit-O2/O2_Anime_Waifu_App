@@ -8,7 +8,6 @@ import 'package:anime_waifu/core/error_handler.dart' as app_errors;
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
@@ -77,8 +76,8 @@ class ImageUnderstandingService {
     if (override != null && override.trim().isNotEmpty) {
       return override.trim();
     }
-    if (dotenv.isInitialized) {
-      final env = dotenv.env[visionModelEnvKey]?.trim() ?? '';
+    if (true) {
+      final env = const bool.hasEnvironment('VISION_MODEL') ? const String.fromEnvironment('VISION_MODEL').trim() : '';
       if (env.isNotEmpty) return env;
     }
     return defaultVisionModel;

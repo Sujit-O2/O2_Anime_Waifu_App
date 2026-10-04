@@ -5,6 +5,7 @@ import 'package:anime_waifu/core/db_clock.dart';
 import 'package:anime_waifu/core/storage_migration.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 
 /// 🧬 Personality Evolution System
 ///
@@ -15,7 +16,7 @@ class PersonalityEvolutionService {
   static final PersonalityEvolutionService instance =
       PersonalityEvolutionService._();
 
-  final Map<PersonalityTrait, double> _traits = {};
+  final Map<EvolutionTrait, double> _traits = {};
   final List<InteractionRecord> _interactionHistory = [];
   final Map<String, int> _behaviorPatterns = {};
 
@@ -42,16 +43,15 @@ class PersonalityEvolutionService {
 
   void _initializeTraits() {
     if (_traits.isEmpty) {
-      _traits[PersonalityTrait.playfulness] = 0.5;
-      _traits[PersonalityTrait.affection] = 0.7;
-      _traits[PersonalityTrait.jealousy] = 0.3;
-      _traits[PersonalityTrait.confidence] = 0.6;
-      _traits[PersonalityTrait.curiosity] = 0.5;
-      _traits[PersonalityTrait.protectiveness] = 0.4;
-      _traits[PersonalityTrait.sassiness] = 0.5;
-      _traits[PersonalityTrait.vulnerability] = 0.3;
-      _traits[PersonalityTrait.independence] = 0.5;
-      _traits[PersonalityTrait.empathy] = 0.6;
+      _traits[EvolutionTrait.playfulness] = 0.5;
+      _traits[EvolutionTrait.affection] = 0.7;
+      _traits[EvolutionTrait.confidence] = 0.6;
+      _traits[EvolutionTrait.curiosity] = 0.5;
+      _traits[EvolutionTrait.protectiveness] = 0.4;
+      _traits[EvolutionTrait.sassiness] = 0.5;
+      _traits[EvolutionTrait.vulnerability] = 0.3;
+      _traits[EvolutionTrait.independence] = 0.5;
+      _traits[EvolutionTrait.empathy] = 0.6;
     }
   }
 
@@ -128,23 +128,23 @@ class PersonalityEvolutionService {
         (_behaviorPatterns['playful'] ?? 0) / _totalInteractions;
 
     if (humorRate > 0.3) {
-      _adjustTrait(PersonalityTrait.playfulness, 0.05);
-      _adjustTrait(PersonalityTrait.sassiness, 0.03);
+      await PersonalityEngine.instance.setTrait(playfulness: PersonalityEngine.instance.playfulness + 5.0);
+      _adjustTrait(EvolutionTrait.sassiness, 0.03);
     }
 
     if (romanticRate > 0.4) {
-      _adjustTrait(PersonalityTrait.affection, 0.05);
-      _adjustTrait(PersonalityTrait.vulnerability, 0.02);
+      await PersonalityEngine.instance.setTrait(affection: PersonalityEngine.instance.affection + 5.0);
+      _adjustTrait(EvolutionTrait.vulnerability, 0.02);
     }
 
     if (supportRate > 0.3) {
-      _adjustTrait(PersonalityTrait.empathy, 0.05);
-      _adjustTrait(PersonalityTrait.protectiveness, 0.03);
+      _adjustTrait(EvolutionTrait.empathy, 0.05);
+      _adjustTrait(EvolutionTrait.protectiveness, 0.03);
     }
 
     if (playfulRate > 0.25) {
-      _adjustTrait(PersonalityTrait.playfulness, 0.04);
-      _adjustTrait(PersonalityTrait.curiosity, 0.02);
+      await PersonalityEngine.instance.setTrait(playfulness: PersonalityEngine.instance.playfulness + 4.0);
+      _adjustTrait(EvolutionTrait.curiosity, 0.02);
     }
 
     final avgEmotionalIntensity =
@@ -154,13 +154,13 @@ class PersonalityEvolutionService {
         ) /
         recentInteractions.length;
     if (avgEmotionalIntensity > 0.7) {
-      _adjustTrait(PersonalityTrait.affection, 0.03);
-      _adjustTrait(PersonalityTrait.empathy, 0.03);
+      await PersonalityEngine.instance.setTrait(affection: PersonalityEngine.instance.affection + 3.0);
+      _adjustTrait(EvolutionTrait.empathy, 0.03);
     }
 
     if (_totalInteractions > 500) {
-      _adjustTrait(PersonalityTrait.confidence, 0.02);
-      _adjustTrait(PersonalityTrait.independence, -0.01);
+      _adjustTrait(EvolutionTrait.confidence, 0.02);
+      _adjustTrait(EvolutionTrait.independence, -0.01);
     }
 
     AppLogger.debug(
@@ -169,22 +169,22 @@ class PersonalityEvolutionService {
     );
     AppLogger.debug(
       'PersonalityEvolution',
-      'Playfulness: ${_traits[PersonalityTrait.playfulness]?.toStringAsFixed(2)}',
+      'Playfulness: ${PersonalityEngine.instance.playfulness.toStringAsFixed(2)}',
     );
     AppLogger.debug(
       'PersonalityEvolution',
-      'Affection: ${_traits[PersonalityTrait.affection]?.toStringAsFixed(2)}',
+      'Affection: ${PersonalityEngine.instance.affection.toStringAsFixed(2)}',
     );
   }
 
-  void _adjustTrait(PersonalityTrait trait, double delta) {
+  void _adjustTrait(EvolutionTrait trait, double delta) {
     final current = _traits[trait] ?? 0.5;
     _traits[trait] = (current + delta).clamp(0.0, 1.0);
   }
 
-  double getTrait(PersonalityTrait trait) => _traits[trait] ?? 0.5;
+  double getTrait(EvolutionTrait trait) => _traits[trait] ?? 0.5;
 
-  Map<PersonalityTrait, double> getAllTraits() => Map.unmodifiable(_traits);
+  Map<EvolutionTrait, double> getAllTraits() => Map.unmodifiable(_traits);
 
   int get totalInteractions => _totalInteractions;
 
@@ -215,9 +215,9 @@ class PersonalityEvolutionService {
   }
 
   String _generateInsights() {
-    final playfulness = _traits[PersonalityTrait.playfulness] ?? 0.5;
-    final affection = _traits[PersonalityTrait.affection] ?? 0.5;
-    final empathy = _traits[PersonalityTrait.empathy] ?? 0.5;
+    final playfulness = PersonalityEngine.instance.playfulness / 100.0;
+    final affection = PersonalityEngine.instance.affection / 100.0;
+    final empathy = _traits[EvolutionTrait.empathy] ?? 0.5;
 
     if (playfulness > 0.7 && affection > 0.7) {
       return 'I\'ve become more playful and loving with you~ Our bond has made me this way! 💕';
@@ -233,10 +233,10 @@ class PersonalityEvolutionService {
   }
 
   String getSystemPromptModifier() {
-    final playfulness = _traits[PersonalityTrait.playfulness] ?? 0.5;
-    final affection = _traits[PersonalityTrait.affection] ?? 0.5;
-    final sassiness = _traits[PersonalityTrait.sassiness] ?? 0.5;
-    final empathy = _traits[PersonalityTrait.empathy] ?? 0.5;
+    final playfulness = PersonalityEngine.instance.playfulness / 100.0;
+    final affection = PersonalityEngine.instance.affection / 100.0;
+    final sassiness = _traits[EvolutionTrait.sassiness] ?? 0.5;
+    final empathy = _traits[EvolutionTrait.empathy] ?? 0.5;
 
     final modifiers = <String>[];
 
@@ -294,7 +294,7 @@ class PersonalityEvolutionService {
       // SQLite-backed; falls back to legacy SharedPreferences when SQLite
       // is unavailable. Payload format and key are unchanged.
       await StorageMigration.writeLargeString(_storageKey, json);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('PersonalityEvolution', 'Save error: $e');
     }
   }
@@ -309,9 +309,9 @@ class PersonalityEvolutionService {
 
         _traits.clear();
         (data['traits'] as Map<String, dynamic>).forEach((k, v) {
-          final trait = PersonalityTrait.values.firstWhere(
+          final trait = EvolutionTrait.values.firstWhere(
             (t) => t.name == k,
-            orElse: () => PersonalityTrait.playfulness,
+            orElse: () => EvolutionTrait.confidence,
           );
           _traits[trait] = (v as num).toDouble();
         });
@@ -343,7 +343,7 @@ class PersonalityEvolutionService {
           _lastEvolution = DateTime.parse(data['lastEvolution'] as String);
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('PersonalityEvolution', 'Load error: $e');
     }
   }
@@ -397,11 +397,10 @@ class EvolutionMilestone {
   });
 }
 
-enum PersonalityTrait {
+enum EvolutionTrait {
   playfulness,
   affection,
-  jealousy,
-  confidence,
+    confidence,
   curiosity,
   protectiveness,
   sassiness,
@@ -411,50 +410,46 @@ enum PersonalityTrait {
 
   String get label {
     switch (this) {
-      case PersonalityTrait.playfulness:
+      case EvolutionTrait.playfulness:
         return 'Playfulness';
-      case PersonalityTrait.affection:
+      case EvolutionTrait.affection:
         return 'Affection';
-      case PersonalityTrait.jealousy:
-        return 'Jealousy';
-      case PersonalityTrait.confidence:
+      case EvolutionTrait.confidence:
         return 'Confidence';
-      case PersonalityTrait.curiosity:
+      case EvolutionTrait.curiosity:
         return 'Curiosity';
-      case PersonalityTrait.protectiveness:
+      case EvolutionTrait.protectiveness:
         return 'Protectiveness';
-      case PersonalityTrait.sassiness:
+      case EvolutionTrait.sassiness:
         return 'Sassiness';
-      case PersonalityTrait.vulnerability:
+      case EvolutionTrait.vulnerability:
         return 'Vulnerability';
-      case PersonalityTrait.independence:
+      case EvolutionTrait.independence:
         return 'Independence';
-      case PersonalityTrait.empathy:
+      case EvolutionTrait.empathy:
         return 'Empathy';
     }
   }
 
   String get emoji {
     switch (this) {
-      case PersonalityTrait.playfulness:
+      case EvolutionTrait.playfulness:
         return '😄';
-      case PersonalityTrait.affection:
+      case EvolutionTrait.affection:
         return '💕';
-      case PersonalityTrait.jealousy:
-        return '😤';
-      case PersonalityTrait.confidence:
+      case EvolutionTrait.confidence:
         return '💪';
-      case PersonalityTrait.curiosity:
+      case EvolutionTrait.curiosity:
         return '🤔';
-      case PersonalityTrait.protectiveness:
+      case EvolutionTrait.protectiveness:
         return '🛡️';
-      case PersonalityTrait.sassiness:
+      case EvolutionTrait.sassiness:
         return '😏';
-      case PersonalityTrait.vulnerability:
+      case EvolutionTrait.vulnerability:
         return '🥺';
-      case PersonalityTrait.independence:
+      case EvolutionTrait.independence:
         return '🦋';
-      case PersonalityTrait.empathy:
+      case EvolutionTrait.empathy:
         return '🤗';
     }
   }

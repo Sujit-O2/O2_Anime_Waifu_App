@@ -5,7 +5,7 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:anime_waifu/core/observability/crashlytics_reporter.dart';
 import 'package:flutter/material.dart';
 
 /// V6 — Mood config as const enum (low memory footprint, no per-build maps).
@@ -76,13 +76,13 @@ class MoodRepository {
   void _report(Object e, StackTrace st, String op) {
     AppLogger.error('MoodRepository', '$op failed: $e', e, st);
     try {
-      FirebaseCrashlytics.instance.recordError(
+      CrashlyticsReporter.recordError(
         e,
         st,
         reason: 'MoodRepository.$op',
         fatal: false,
       );
-    } catch (_, st) {
+    } catch (_) {
       // Crashlytics unavailable (tests / uninitialized) — AppLogger already kept it.
     }
   }

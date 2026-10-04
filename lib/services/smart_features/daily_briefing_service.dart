@@ -2,7 +2,6 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 
@@ -17,8 +16,8 @@ class DailyBriefingService {
 
   Future<Map<String, String>> _fetchWeather() async {
     try {
-      final apiKey = dotenv.env['OPENWEATHER_API_KEY'] ?? '';
-      final city = dotenv.env['DEFAULT_CITY'] ?? 'Bhubaneswar';
+      final apiKey = (const bool.hasEnvironment('OPENWEATHER_API_KEY') ? const String.fromEnvironment('OPENWEATHER_API_KEY') : null) ?? '';
+      final city = (const bool.hasEnvironment('DEFAULT_CITY') ? const String.fromEnvironment('DEFAULT_CITY') : null) ?? 'Bhubaneswar';
 
       if (apiKey.isNotEmpty) {
         final uri = Uri.parse(
@@ -92,7 +91,7 @@ class DailyBriefingService {
           'icon': '',
         };
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[DailyBriefing] Weather error: $e');
     }
@@ -121,7 +120,7 @@ class DailyBriefingService {
         final triggerAt = DateTime.parse(r['triggerAt'] as String);
         return triggerAt.isAfter(todayStart) && triggerAt.isBefore(todayEnd);
       }).toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[DailyBriefing] Reminders error: $e');
       return [];
@@ -152,7 +151,7 @@ class DailyBriefingService {
         }
       }
       return todayMemories.take(5).toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[DailyBriefing] Memories error: $e');
       return [];
@@ -180,7 +179,7 @@ Respond with ONLY the tip, nothing else.''';
         {'role': 'user', 'content': prompt},
       ]);
       return response;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[DailyBriefing] AI tip error: $e');
       final petName = WaifuProfiles.currentPetName;
@@ -274,7 +273,7 @@ Respond with ONLY the tip, nothing else.''';
         DateTime.now().toIso8601String(),
       );
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Briefing saved');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Save error: $e');
     }
   }
@@ -296,7 +295,7 @@ Respond with ONLY the tip, nothing else.''';
       }
 
       return data;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Get error: $e');
       return null;
     }
@@ -309,7 +308,7 @@ Respond with ONLY the tip, nothing else.''';
       await prefs.remove(_lastGeneratedKey);
       if (kDebugMode)
         AppLogger.debug('Auto', '[DailyBriefing] Briefing cleared');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[DailyBriefing] Clear error: $e');
     }
@@ -321,7 +320,7 @@ Respond with ONLY the tip, nothing else.''';
       final raw = prefs.getString(_lastGeneratedKey);
       if (raw == null || raw.isEmpty) return null;
       return DateTime.parse(raw);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[DailyBriefing] Last generated error: $e');
       return null;

@@ -87,7 +87,7 @@ class MalSyncService {
           score: entry['score'] as int? ?? 0,
         );
       }).toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', 'MAL list fetch failed: $e');
       return [];
     }

@@ -7,7 +7,6 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/models/waifu_profile.dart';
 
 /// System-level music player using just_audio + audio_service.
@@ -232,10 +231,12 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
         await _player.play();
 
         // Push current song to home screen widget
-        HomeWidgetService.updateMusicWidget(
-          title: song.title,
-          artist: song.artist ?? 'Unknown',
-          isPlaying: true,
+        unawaited(
+          HomeWidgetService.updateMusicWidget(
+            title: song.title,
+            artist: song.artist ?? 'Unknown',
+            isPlaying: true,
+          ),
         );
       }
     } catch (e, st) {
@@ -276,10 +277,12 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
     await _player.play();
     final song = currentSong.value;
     if (song != null) {
-      HomeWidgetService.updateMusicWidget(
-        title: song.title,
-        artist: song.artist ?? 'Unknown',
-        isPlaying: true,
+      unawaited(
+        HomeWidgetService.updateMusicWidget(
+          title: song.title,
+          artist: song.artist ?? 'Unknown',
+          isPlaying: true,
+        ),
       );
     }
   }
@@ -289,10 +292,12 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
     await _player.pause();
     final song = currentSong.value;
     if (song != null) {
-      HomeWidgetService.updateMusicWidget(
-        title: song.title,
-        artist: song.artist ?? 'Unknown',
-        isPlaying: false,
+      unawaited(
+        HomeWidgetService.updateMusicWidget(
+          title: song.title,
+          artist: song.artist ?? 'Unknown',
+          isPlaying: false,
+        ),
       );
     }
   }

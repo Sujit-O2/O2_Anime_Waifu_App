@@ -52,7 +52,7 @@ abstract final class EncryptedStore {
       final iv = enc.IV.fromSecureRandom(12);
       final out = (await _enc()).encrypt(plaintext, iv: iv);
       return base64Encode(<int>[...iv.bytes, ...out.bytes]);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('EncryptedStore', 'seal failed: $e');
       rethrow;
     }
@@ -66,7 +66,7 @@ abstract final class EncryptedStore {
       final iv = enc.IV(raw.sublist(0, 12));
       final cipher = enc.Encrypted(raw.sublist(12));
       return (await _enc()).decrypt(cipher, iv: iv);
-    } catch (_, st) {
+    } catch (_) {
       return null;
     }
   }
@@ -101,7 +101,7 @@ abstract final class EncryptedStore {
         return null;
       }
       return await open(env['data'] as String? ?? '');
-    } catch (_, st) {
+    } catch (_) {
       await prefs.remove(_chatKey(personaId));
       return null;
     }
@@ -113,7 +113,7 @@ abstract final class EncryptedStore {
       if (list.length > chatMaxPerPersona) {
         return jsonEncode(list.sublist(list.length - chatMaxPerPersona));
       }
-    } catch (_, st) {
+    } catch (_) {
       /* keep original on shape skew */
     }
     return jsonList;
@@ -137,7 +137,7 @@ abstract final class EncryptedStore {
         }
         await prefs.remove(k);
         if (prefs.containsKey(k)) leftover.add(k);
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('EncryptedStore', 'migrate $k failed: $e');
         leftover.add(k);
@@ -185,7 +185,7 @@ abstract final class EncryptedStore {
         persistAcrossBackgrounding: true,
       );
       return ok;
-    } catch (_, st) {
+    } catch (_) {
       return false; // AO35 fail-closed: no auth → no data.
     }
   }

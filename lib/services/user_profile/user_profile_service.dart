@@ -4,11 +4,34 @@ import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+/// Three-way answer to "has this account finished profile setup?".
+///
+/// [unknown] exists so an unreachable Firestore is never mistaken for a yes —
+/// the app must ask for a profile rather than silently skipping onboarding.
+enum ProfileSetupStatus {
+  /// Positively identified as complete (flag for this account, or a real
+  /// profile found locally/remotely).
+  complete,
+
+  /// Positively identified as never completed.
+  incomplete,
+
+  /// Nothing conclusive: no local signal and the remote check failed.
+  unknown,
+}
+
 /// User profile data stored in Firestore and cached locally.
 /// Populated on first login via ProfileSetupPage, editable via ProfilePage.
 class UserProfileService {
   static final UserProfileService instance = UserProfileService._();
   UserProfileService._();
+
+  /// Wizard-completion marker. Device-scoped (survives logout) but scoped to
+  /// one account by [_setupOwnerKey].
+  static const String _setupCompleteKey = 'profile_setup_complete';
+
+  /// The account [_setupCompleteKey] was earned by.
+  static const String _setupOwnerKey = 'profile_setup_owner_uid';
 
   String _name = '';
   String _gender = '';
@@ -80,10 +103,10 @@ class UserProfileService {
           }
           await _saveLocal();
         }
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug('Auto', 'UserProfileService.load Firestore error: $e');
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Auto', 'UserProfileService.load error: $e');
     }
   }
@@ -119,7 +142,7 @@ class UserProfileService {
             }, SetOptions(merge: true));
       }
       _isDirty = false;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Auto', 'UserProfileService.save error: $e');
     }
   }
@@ -168,63 +191,141 @@ class UserProfileService {
   }
 
   /// Check if profile setup has been completed.
+  ///
+  /// Fails CLOSED (APP-005). The previous version treated "any non-empty name"
+  /// as proof of setup and called [markSetupComplete] on every Firestore
+  /// timeout / permission error, so a flaky network teleported the user past
+  /// onboarding permanently. Resolution order is local-first, remote only as a
+  /// fallback, and an undeterminable remote leaves the local answer in place
+  /// instead of upgrading it to "complete".
   Future<bool> isSetupComplete() async {
-    final prefs = PrefsCache.instance;
-    // Already completed via flag
-    if (prefs.getBool('profile_setup_complete') == true) return true;
-    // Already loaded with a name (from Firestore or local cache)
-    if (_name.isNotEmpty) {
-      await markSetupComplete();
-      return true;
-    }
-    // Check Firestore with a SHORT timeout — if it hangs, assume existing user
-    try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        var docExists = false;
-        Map<String, dynamic>? docData;
-        try {
-          final doc = await FirebaseFirestore.instance
-              .collection('profiles')
-              .doc(user.uid)
-              .get()
-              .timeout(const Duration(seconds: 5));
-          docExists = doc.exists;
-          docData = doc.data();
-        } catch (_, st) {
-          // Timeout or permission error — assume existing user
-          await markSetupComplete();
-          return true;
-        }
-        if (docExists) {
-          if (docData != null) {
-            _name = docData['name']?.toString() ?? '';
-            _gender = docData['gender']?.toString() ?? '';
-            _location = docData['location']?.toString() ?? '';
-            _email = docData['email']?.toString() ?? '';
-            _bio = docData['bio']?.toString() ?? '';
-            _avatarUrl = docData['avatarUrl']?.toString() ?? '';
-            final dobStr = docData['dob']?.toString();
-            if (dobStr != null && dobStr.isNotEmpty) {
-              _dob = DateTime.tryParse(dobStr);
-            }
-            await _saveLocal();
-          }
-          await markSetupComplete();
-          return true;
-        }
-      }
-    } catch (e, st) {
-      AppLogger.debug('Auto', 'UserProfileService.isSetupComplete error: $e');
-      await markSetupComplete();
-      return true;
-    }
-    return false;
+    final status = await resolveSetupStatus();
+    return status == ProfileSetupStatus.complete;
   }
 
+  /// Full three-way resolution of the profile-setup state.
+  ///
+  /// `unknown` is returned when the remote read fails *and* there is no local
+  /// evidence either. Callers must treat it as "not complete" — the wizard is
+  /// cheap to re-run, skipping it silently is not recoverable.
+  Future<ProfileSetupStatus> resolveSetupStatus() async {
+    final prefs = PrefsCache.instance;
+
+    if (prefs.getBool(_setupCompleteKey) == true) {
+      final owner = _setupOwnerUid;
+      if (owner == null) {
+        // Legacy install written before the owner stamp existed — trust it
+        // once and backfill the stamp so the next logout can scope it.
+        AppLogger.debug(
+          'Profile',
+          'isSetupComplete: legacy flag without owner stamp — backfilling',
+        );
+        await markSetupComplete();
+        return ProfileSetupStatus.complete;
+      }
+      if (owner == _currentUid()) return ProfileSetupStatus.complete;
+      AppLogger.debug(
+        'Profile',
+        'isSetupComplete: setup flag belongs to another account — '
+        'treating this account as not set up',
+      );
+      return ProfileSetupStatus.incomplete;
+    }
+
+    // Local mirror first: the prefs copy of the profile is written only by
+    // save()/load(), so a non-blank name there is real evidence. The mirror is
+    // read rather than the in-memory copy because logout wipes the mirror — an
+    // in-memory name left over from the previous session must never be evidence.
+    final cachedName = prefs.getString('user_profile_name') ?? '';
+    if (cachedName.trim().isNotEmpty) {
+      _name = cachedName;
+      await markSetupComplete();
+      return ProfileSetupStatus.complete;
+    }
+
+    final uid = _currentUid();
+    if (uid == null) {
+      return ProfileSetupStatus.incomplete;
+    }
+
+    // Remote fallback. Any failure here is `unknown`, never `complete`.
+    DocumentSnapshot<Map<String, dynamic>> doc;
+    try {
+      doc = await FirebaseFirestore.instance
+          .collection('profiles')
+          .doc(uid)
+          .get()
+          .timeout(const Duration(seconds: 5));
+    } catch (e, st) {
+      AppLogger.warn(
+        'Profile',
+        'isSetupComplete: remote check failed for $uid — no local profile to '
+        'fall back on, leaving setup unfinished: $e',
+        e,
+        st,
+      );
+      return ProfileSetupStatus.unknown;
+    }
+
+    if (!doc.exists) return ProfileSetupStatus.incomplete;
+    final docData = doc.data();
+    if (docData == null) return ProfileSetupStatus.incomplete;
+
+    final remoteName = docData['name']?.toString() ?? '';
+    _name = remoteName;
+    _gender = docData['gender']?.toString() ?? '';
+    _location = docData['location']?.toString() ?? '';
+    _email = docData['email']?.toString() ?? '';
+    _bio = docData['bio']?.toString() ?? '';
+    _avatarUrl = docData['avatarUrl']?.toString() ?? '';
+    final dobStr = docData['dob']?.toString();
+    if (dobStr != null && dobStr.isNotEmpty) {
+      _dob = DateTime.tryParse(dobStr);
+    }
+    if (remoteName.trim().isEmpty) return ProfileSetupStatus.incomplete;
+    await _saveLocal();
+    await markSetupComplete();
+    return ProfileSetupStatus.complete;
+  }
+
+  /// Records that the wizard finished. The owner stamp scopes the boolean to
+  /// one account so it can be preserved across a logout without letting the
+  /// next account skip setup (see `UserDataWipeService.deviceScopedKeys`).
   Future<void> markSetupComplete() async {
     final prefs = PrefsCache.instance;
-    await prefs.setBool('profile_setup_complete', true);
+    await prefs.setBool(_setupCompleteKey, true);
+    final uid = _currentUid();
+    if (uid != null && _setupOwnerUid != uid) {
+      await prefs.setString(_setupOwnerKey, uid);
+    }
+  }
+
+  /// Clears the local setup markers. Used when the profile is deliberately
+  /// reset so the wizard runs again for the current account.
+  Future<void> resetSetupComplete() async {
+    final prefs = PrefsCache.instance;
+    await prefs.remove(_setupCompleteKey);
+    await prefs.remove(_setupOwnerKey);
+  }
+
+  String? get _setupOwnerUid {
+    try {
+      final raw = PrefsCache.instance.getString(_setupOwnerKey);
+      if (raw == null || raw.isEmpty) return null;
+      return raw;
+    } catch (e, st) {
+      AppLogger.warn('Profile', 'Caught: $e', e, st);
+      return null;
+    }
+  }
+
+  String? _currentUid() {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (e, st) {
+      AppLogger.warn('Profile', 'Caught: $e', e, st);
+      return null;
+    }
   }
 
   /// Build the user info block for the AI system prompt.

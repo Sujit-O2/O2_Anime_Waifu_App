@@ -32,7 +32,7 @@ class HydrationNutritionService {
     try {
       return PrefsCache.instance.getInt(PrefsKeys.hydrationGoalMl) ??
           defaultWaterGoalMl;
-    } catch (_, st) {
+    } catch (_) {
       return defaultWaterGoalMl;
     }
   }
@@ -42,7 +42,7 @@ class HydrationNutritionService {
     try {
       return PrefsCache.instance.getInt(PrefsKeys.calorieGoalKcal) ??
           defaultCalorieGoalKcal;
-    } catch (_, st) {
+    } catch (_) {
       return defaultCalorieGoalKcal;
     }
   }
@@ -62,7 +62,7 @@ class HydrationNutritionService {
           calorieKcal.clamp(800, 5000),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[HydrationNutrition] Goal save error: $e');
     }
@@ -327,7 +327,7 @@ class HydrationNutritionService {
         'lastAnalysis': _lastAnalysis?.toIso8601String(),
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[HydrationNutrition] Save error: $e');
     }
@@ -363,7 +363,7 @@ class HydrationNutritionService {
           _lastAnalysis = DateTime.parse(data['lastAnalysis'] as String);
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[HydrationNutrition] Load error: $e');
     }

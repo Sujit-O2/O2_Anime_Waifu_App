@@ -37,7 +37,7 @@ class BattleAndRaidSystem {
     if (stored != null) {
       try {
         return PlayerBattleStats.fromJson(jsonDecode(stored));
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug('BattleSystem', 'getPlayerStats decode failed: $e');
       }
     }

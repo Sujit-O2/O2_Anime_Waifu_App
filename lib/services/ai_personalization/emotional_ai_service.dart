@@ -583,7 +583,7 @@ ${trend.emotionalStability > 0.7 ? '✓ Your emotional state is stable and healt
           decoded['state'] as Map<String, dynamic>,
         );
         _emotionalHistory[date] = state;
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug('EmotionalAI', 'Error loading state: $e');
       }
     }

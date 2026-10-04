@@ -38,7 +38,7 @@ class HabitLifeService {
     if (raw != null) {
       try {
         _model = HabitModel.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) AppLogger.debug('Auto', '[HabitLife] _load failed: $e');
       }
     }

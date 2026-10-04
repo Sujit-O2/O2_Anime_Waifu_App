@@ -266,7 +266,7 @@ class EmotionMemoryTimelineService {
         _storageKey,
         jsonEncode(_memories.map((m) => m.toJson()).toList()),
       );
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('EmotionTimeline', 'Save error: $e');
     }
   }
@@ -281,7 +281,7 @@ class EmotionMemoryTimelineService {
           (jsonDecode(data) as List).map((m) => EmotionalMemory.fromJson(m)),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('EmotionTimeline', 'Load error: $e');
     }
   }

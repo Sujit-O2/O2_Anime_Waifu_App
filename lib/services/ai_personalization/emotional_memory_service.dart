@@ -52,7 +52,7 @@ class EmotionalMemoryService {
         'pinned': false,
       });
       await _pruneIfNeeded();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[EmotionalMem] saveMemory failed: $e');
     }
@@ -62,7 +62,7 @@ class EmotionalMemoryService {
   Future<void> setImportance(String docId, double importance) async {
     try {
       await _col?.doc(docId).update({'importance': importance.clamp(0.0, 1.0)});
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[EmotionalMem] setImportance failed: $e');
     }
@@ -72,7 +72,7 @@ class EmotionalMemoryService {
   Future<void> pinMemory(String docId) async {
     try {
       await _col?.doc(docId).update({'importance': 1.0, 'pinned': true});
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[EmotionalMem] pinMemory failed: $e');
     }
@@ -82,7 +82,7 @@ class EmotionalMemoryService {
   Future<void> forgetMemory(String docId) async {
     try {
       await _col?.doc(docId).delete();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[EmotionalMem] forgetMemory failed: $e');
     }
@@ -103,7 +103,7 @@ class EmotionalMemoryService {
           snap?.docs.map((d) => EmotionalMemory.fromDoc(d)).toList() ?? [];
       // Enforce hard cap; future: migrate paginated history to SQLite (#135/#299).
       return StorageMigration.capList(list, cap: _maxMemories);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[EmotionalMem] getAllMemories failed: $e');
       return [];
@@ -118,7 +118,7 @@ class EmotionalMemoryService {
           .limit(_contextLimit)
           .get();
       return snap?.docs.map((d) => EmotionalMemory.fromDoc(d)).toList() ?? [];
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[EmotionalMem] getTopMemories failed: $e');
       return [];
@@ -141,7 +141,7 @@ class EmotionalMemoryService {
       }
       buf.writeln();
       return buf.toString();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -235,7 +235,7 @@ class EmotionalMemoryService {
       }
       _lastPruneTime = now;
       if (!_pruneCompleter!.isCompleted) _pruneCompleter!.complete();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[EmotionalMem] _pruneIfNeeded failed: $e');
       if (!_pruneCompleter!.isCompleted) _pruneCompleter!.completeError(e);

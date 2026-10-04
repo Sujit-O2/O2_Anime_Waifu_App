@@ -2,6 +2,8 @@ import 'dart:io' show Platform;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/core/security/privacy_guard.dart';
+import 'package:anime_waifu/services/security/secure_log.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
@@ -12,10 +14,26 @@ class PerformanceMonitoringService {
   factory PerformanceMonitoringService() => _instance;
   PerformanceMonitoringService._internal();
 
+  static bool get _analyticsAllowed => PrivacyGuard.instance.isConsentGiven(
+    PrivacyFeature.analytics,
+  );
+
+  static bool get _crashReportingAllowed =>
+      PrivacyGuard.instance.isConsentGiven(PrivacyFeature.crashReporting);
+
+  static String _pseudonymousUserId(String uid) =>
+      PrivacyGuard.instance.hashValue(uid);
+
+  static String _safeEndpoint(String endpoint) {
+    final parsed = Uri.tryParse(endpoint);
+    return SecureLog.redact(parsed?.path ?? endpoint.split('?').first);
+  }
+
   // ── Firebase Analytics Events ────────────────────────────────────────────
 
   /// Log app launch event
   static Future<void> logAppLaunch() async {
+    if (!_analyticsAllowed) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -23,7 +41,7 @@ class PerformanceMonitoringService {
         'event': 'app_launch',
         'timestamp': FieldValue.serverTimestamp(),
         'platform': Platform.operatingSystem,
-        'userId': uid,
+        'userIdHash': _pseudonymousUserId(uid),
       });
     } catch (e, st) {
       if (kDebugMode)
@@ -36,6 +54,7 @@ class PerformanceMonitoringService {
     required String? characterId,
     required int messageLength,
   }) async {
+    if (!_analyticsAllowed) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -44,7 +63,7 @@ class PerformanceMonitoringService {
         'characterId': characterId,
         'messageLength': messageLength,
         'timestamp': FieldValue.serverTimestamp(),
-        'userId': uid,
+        'userIdHash': _pseudonymousUserId(uid),
       });
     } catch (e, st) {
       if (kDebugMode)
@@ -57,15 +76,16 @@ class PerformanceMonitoringService {
     required String featureName,
     required String screen,
   }) async {
+    if (!_analyticsAllowed) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('analytics_events').add({
         'event': 'feature_accessed',
-        'featureName': featureName,
-        'screen': screen,
+        'featureName': SecureLog.redact(featureName),
+        'screen': SecureLog.redact(screen),
         'timestamp': FieldValue.serverTimestamp(),
-        'userId': uid,
+        'userIdHash': _pseudonymousUserId(uid),
       });
     } catch (e, st) {
       if (kDebugMode)
@@ -79,16 +99,15 @@ class PerformanceMonitoringService {
     required String errorMessage,
     String? stackTrace,
   }) async {
+    if (!_analyticsAllowed) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('analytics_events').add({
         'event': 'error_occurred',
-        'errorType': errorType,
-        'errorMessage': errorMessage,
-        'stackTrace': stackTrace,
+        'errorType': SecureLog.redact(errorType),
         'timestamp': FieldValue.serverTimestamp(),
-        'userId': uid,
+        'userIdHash': _pseudonymousUserId(uid),
         'platform': Platform.operatingSystem,
       });
     } catch (e, st) {
@@ -102,14 +121,17 @@ class PerformanceMonitoringService {
     required String eventName,
     Map<String, dynamic>? metadata,
   }) async {
+    if (!_analyticsAllowed) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('analytics_events').add({
         'event': eventName,
-        'metadata': metadata ?? {},
+        'metadata': SecureLog.redactFields(
+          Map<String, Object?>.from(metadata ?? const <String, dynamic>{}),
+        ),
         'timestamp': FieldValue.serverTimestamp(),
-        'userId': uid,
+        'userIdHash': _pseudonymousUserId(uid),
       });
     } catch (e, st) {
       if (kDebugMode)
@@ -126,16 +148,14 @@ class PerformanceMonitoringService {
     required String stackTrace,
     String? context,
   }) async {
+    if (!_crashReportingAllowed) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('crash_reports').add({
-        'exceptionType': exceptionType,
-        'message': message,
-        'stackTrace': stackTrace,
-        'context': context,
+        'exceptionType': SecureLog.redact(exceptionType),
         'timestamp': FieldValue.serverTimestamp(),
-        'userId': uid,
+        'userIdHash': _pseudonymousUserId(uid),
         'platform': Platform.operatingSystem,
         'severity': 'HIGH',
       });
@@ -176,7 +196,7 @@ class PerformanceMonitoringService {
     try {
       final snapshot = await FirebaseFirestore.instance
           .collection('crash_reports')
-          .where('userId', isEqualTo: uid)
+          .where('userIdHash', isEqualTo: _pseudonymousUserId(uid))
           .get();
 
       final crashes = snapshot.docs;
@@ -221,16 +241,16 @@ class PerformanceMonitoringService {
     required int statusCode,
     String? error,
   }) async {
+    if (!_analyticsAllowed) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('performance_metrics').add({
-        'endpoint': endpoint,
+        'endpoint': _safeEndpoint(endpoint),
         'responseTimeMs': responseTimeMs,
         'statusCode': statusCode,
-        'error': error,
         'timestamp': FieldValue.serverTimestamp(),
-        'userId': uid,
+        'userIdHash': _pseudonymousUserId(uid),
       });
 
       // Alert if response time is slow (> 5 seconds)
@@ -238,7 +258,7 @@ class PerformanceMonitoringService {
         await _logPerformanceAlert(
           metric: 'slow_api_response',
           value: responseTimeMs,
-          endpoint: endpoint,
+          endpoint: _safeEndpoint(endpoint),
         );
       }
     } catch (e, st) {
@@ -252,6 +272,7 @@ class PerformanceMonitoringService {
     required double fps,
     required String screen,
   }) async {
+    if (!_analyticsAllowed) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -260,9 +281,9 @@ class PerformanceMonitoringService {
         await FirebaseFirestore.instance.collection('performance_metrics').add({
           'metric': 'frame_rate',
           'value': fps,
-          'screen': screen,
+          'screen': SecureLog.redact(screen),
           'timestamp': FieldValue.serverTimestamp(),
-          'userId': uid,
+          'userIdHash': _pseudonymousUserId(uid),
         });
       }
     } catch (e, st) {
@@ -276,6 +297,7 @@ class PerformanceMonitoringService {
     required int usedMemoryMb,
     required int totalMemoryMb,
   }) async {
+    if (!_analyticsAllowed) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -290,7 +312,7 @@ class PerformanceMonitoringService {
           'totalMb': totalMemoryMb,
           'percentage': percentage,
           'timestamp': FieldValue.serverTimestamp(),
-          'userId': uid,
+          'userIdHash': _pseudonymousUserId(uid),
         });
 
         if (percentage > 80) {
@@ -311,6 +333,7 @@ class PerformanceMonitoringService {
     required int batteryPercentage,
     required int drainedPercent,
   }) async {
+    if (!_analyticsAllowed) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -321,7 +344,7 @@ class PerformanceMonitoringService {
           'currentBattery': batteryPercentage,
           'drainedRecently': drainedPercent,
           'timestamp': FieldValue.serverTimestamp(),
-          'userId': uid,
+          'userIdHash': _pseudonymousUserId(uid),
         });
       }
     } catch (e, st) {
@@ -332,10 +355,11 @@ class PerformanceMonitoringService {
 
   /// Get performance summary for user
   static Future<Map<String, dynamic>> getPerformanceSummary(String uid) async {
+    if (!_analyticsAllowed) return {};
     try {
       final metricsSnapshot = await FirebaseFirestore.instance
           .collection('performance_metrics')
-          .where('userId', isEqualTo: uid)
+        .where('userIdHash', isEqualTo: _pseudonymousUserId(uid))
           .orderBy('timestamp', descending: true)
           .limit(100)
           .get();
@@ -381,15 +405,16 @@ class PerformanceMonitoringService {
     required dynamic value,
     String? endpoint,
   }) async {
+    if (!_analyticsAllowed) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('performance_alerts').add({
         'metric': metric,
         'value': value,
-        'endpoint': endpoint,
+        'endpoint': endpoint == null ? null : _safeEndpoint(endpoint),
         'timestamp': FieldValue.serverTimestamp(),
-        'userId': uid,
+        'userIdHash': _pseudonymousUserId(uid),
         'severity': 'MEDIUM',
       });
     } catch (e, st) {
@@ -402,12 +427,13 @@ class PerformanceMonitoringService {
 
   /// Log user session start
   static Future<void> logSessionStart() async {
+    if (!_analyticsAllowed) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('user_sessions').add({
         'event': 'session_start',
-        'userId': uid,
+        'userIdHash': _pseudonymousUserId(uid),
         'startTime': FieldValue.serverTimestamp(),
         'platform': Platform.operatingSystem,
       });
@@ -419,12 +445,13 @@ class PerformanceMonitoringService {
 
   /// Log user session end
   static Future<void> logSessionEnd({int? sessionDurationSeconds}) async {
+    if (!_analyticsAllowed) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('user_sessions').add({
         'event': 'session_end',
-        'userId': uid,
+        'userIdHash': _pseudonymousUserId(uid),
         'endTime': FieldValue.serverTimestamp(),
         'sessionDurationSeconds': sessionDurationSeconds,
       });
@@ -439,7 +466,7 @@ class PerformanceMonitoringService {
     try {
       final snapshot = await FirebaseFirestore.instance
           .collection('user_sessions')
-          .where('userId', isEqualTo: uid)
+          .where('userIdHash', isEqualTo: _pseudonymousUserId(uid))
           .orderBy('startTime', descending: true)
           .limit(30)
           .get();

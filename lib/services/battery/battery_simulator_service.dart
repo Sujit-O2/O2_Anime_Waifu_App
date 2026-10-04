@@ -584,7 +584,7 @@ Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
     } else {
       r2 = (1 - ssRes / ssTot).clamp(0.0, 1.0);
     }
-  } catch (_, st) {
+  } catch (_) {
     r2 = 0.0;
   }
 
@@ -756,7 +756,7 @@ class BatterySimulatorService {
       final v = PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? false;
       _liteModeCache = v;
       return v;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -805,7 +805,7 @@ class BatterySimulatorService {
           if (_disposed || _isLiteMode || _isTraining) return;
           try {
             await trainModel();
-          } catch (e, st) {
+          } catch (e) {
             AppLogger.debug(_kTag, 'periodic train failed: $e');
           }
         });
@@ -852,7 +852,7 @@ class BatterySimulatorService {
 
       _cachedCoeffs = coeffs;
       AppLogger.debug(_kTag, 'loaded cached coeffs: $_cachedCoeffs');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'load cached coeffs failed: $e');
       _cachedCoeffs = null;
     }
@@ -873,7 +873,7 @@ class BatterySimulatorService {
         try {
           if (_coeffsController?.isClosed == false) _coeffsController!.add(c);
         } catch (e, st) {
-          AppLogger.error("Error", '', e, st);
+          AppLogger.error('Error', '', e, st);
         }
         return; // Success, exit
       } catch (e, st) {
@@ -904,7 +904,7 @@ class BatterySimulatorService {
           _liteModeCache ??
           false;
     } catch (e, st) {
-      AppLogger.error("Error", '', e, st);
+      AppLogger.error('Error', '', e, st);
     }
     await _applyLiteModeChanged();
   }
@@ -943,7 +943,7 @@ class BatterySimulatorService {
         backoffPolicyDelay: const Duration(minutes: 15),
       );
       AppLogger.info(_kTag, 'background training scheduled via Workmanager');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(
         _kTag,
         'Workmanager schedule failed — foreground Timer remains: $e',
@@ -955,7 +955,7 @@ class BatterySimulatorService {
   Future<void> cancelBackgroundTraining() async {
     try {
       await Workmanager().cancelByUniqueName(_kBgTrainUniqueName);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'cancel background training failed: $e');
     }
   }
@@ -975,7 +975,7 @@ class BatterySimulatorService {
     try {
       await _coeffsController?.close();
     } catch (e, st) {
-      AppLogger.error("Error", '', e, st);
+      AppLogger.error('Error', '', e, st);
     }
     _coeffsController = null;
     AppLogger.debug(_kTag, 'disposed');
@@ -994,7 +994,7 @@ class BatterySimulatorService {
       // Usage stats (screen time) — via AndroidBridge
       try {
         out['usageAccess'] = await AndroidBridge.instance.hasUsageAccess();
-      } catch (_, st) {
+      } catch (_) {
         out['usageAccess'] = false;
       }
 
@@ -1002,7 +1002,7 @@ class BatterySimulatorService {
       try {
         final s = await Permission.locationWhenInUse.status;
         out['location'] = s.isGranted || s.isLimited;
-      } catch (_, st) {
+      } catch (_) {
         out['location'] = false;
       }
 
@@ -1011,19 +1011,19 @@ class BatterySimulatorService {
         // permission_handler exposes bluetoothConnect on Android
         final s = await Permission.bluetoothConnect.status;
         out['bluetooth'] = s.isGranted || s.isLimited;
-      } catch (_, st) {
+      } catch (_) {
         // Fallback: try bluetooth permission name via AndroidBridge check
         try {
           out['bluetooth'] = await AndroidBridge.instance
               .isBluetoothEnabled()
               .then((_) => true);
-        } catch (_, st) {
+        } catch (_) {
           out['bluetooth'] = true; // best-effort, don't block model
         }
       }
 
       // Notifications not needed for this service — skip.
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'checkPermissions failed: $e');
     }
     AppLogger.debug(_kTag, 'permissions: $out');
@@ -1041,7 +1041,7 @@ class BatterySimulatorService {
         try {
           final s = await Permission.locationWhenInUse.request();
           result['location'] = s.isGranted || s.isLimited;
-        } catch (e, st) {
+        } catch (e) {
           // AB39: warn instead of swallowing — caller/UI can react.
           AppLogger.warn(_kTag, 'location permission request failed: $e');
         }
@@ -1051,7 +1051,7 @@ class BatterySimulatorService {
         try {
           final s = await Permission.bluetoothConnect.request();
           result['bluetooth'] = s.isGranted || s.isLimited;
-        } catch (e, st) {
+        } catch (e) {
           // AB39: warn instead of swallowing.
           AppLogger.warn(_kTag, 'bluetooth permission request failed: $e');
         }
@@ -1085,7 +1085,7 @@ class BatterySimulatorService {
   Future<void> openUsageAccessSettings() async {
     try {
       await AndroidBridge.instance.openUsageAccessSettings();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'openUsageAccessSettings failed: $e');
     }
   }
@@ -1104,7 +1104,7 @@ class BatterySimulatorService {
         AppLogger.warn('BatterySimulator', 'Caught: $e', e, st);
       }
       return await _directSnapshotCount();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'getSnapshotCount failed: $e');
       return 0;
     }
@@ -1125,7 +1125,7 @@ class BatterySimulatorService {
       } finally {
         await db.close();
       }
-    } catch (_, st) {
+    } catch (_) {
       return 0;
     }
   }
@@ -1139,7 +1139,7 @@ class BatterySimulatorService {
         );
         if (snaps.isNotEmpty) return snaps;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'WhyEngine fetch failed, trying direct DB: $e');
     }
     // Direct DB fallback
@@ -1164,7 +1164,7 @@ class BatterySimulatorService {
       } finally {
         await db.close();
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'direct DB fetch failed: $e');
       return <WhySnapshot>[];
     }
@@ -1183,7 +1183,7 @@ class BatterySimulatorService {
       final isAccurate =
           span >= _kRequiredHistory && snaps.length >= _kMinSamplesForAccurate;
       return (count: snaps.length, span: span, isAccurate: isAccurate);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'getHistoryInfo failed: $e');
       return (count: 0, span: Duration.zero, isAccurate: false);
     }
@@ -1266,7 +1266,7 @@ class BatterySimulatorService {
           _regressionIsolate,
           payload,
         ).timeout(_kIsolateTimeout);
-      } on TimeoutException catch (e, st) {
+      } on TimeoutException catch (e) {
         _noteTrainFailure();
         return await _fallbackHeuristic(
           snaps,
@@ -1336,7 +1336,7 @@ class BatterySimulatorService {
       );
       try {
         await _saveCachedCoeffs(h);
-      } catch (saveErr, st) {
+      } catch (saveErr) {
         AppLogger.warn(_kTag, 'fallback heuristic cache save failed: $saveErr');
       }
       return h;
@@ -1361,7 +1361,7 @@ class BatterySimulatorService {
     );
     try {
       await _saveCachedCoeffs(h);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'fallback heuristic cache save failed: $e');
     }
     return h;
@@ -1415,7 +1415,7 @@ class BatterySimulatorService {
       );
       AppLogger.info(_kTag, 'applied remote heuristic overrides');
       return out;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(
         _kTag,
         'remote heuristic overrides ignored (bad JSON): $e',
@@ -1749,7 +1749,7 @@ class BatterySimulatorService {
       final src = r.isAccurate ? 'model' : 'heuristic';
       if (r.deltaHours.abs() < 0.01) return 'No measurable BT saving ($src)';
       return 'BT off: +$mins min ($lo–$hi min) • $src';
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'getQuickSummary failed: $e');
       return 'Battery simulator unavailable';
     }

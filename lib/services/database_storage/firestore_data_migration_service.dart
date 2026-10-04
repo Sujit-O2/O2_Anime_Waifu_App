@@ -163,7 +163,7 @@ class FirestoreDataMigrationService {
     try {
       final prefs = _prefsOverride ?? await SharedPreferences.getInstance();
       return prefs.getInt(versionKey) ?? 0;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Migration', 'version read failed: $e');
       return 0;
     }
@@ -173,7 +173,7 @@ class FirestoreDataMigrationService {
     try {
       final prefs = _prefsOverride ?? await SharedPreferences.getInstance();
       await prefs.setInt(versionKey, version);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Migration', 'version write failed: $e');
     }
   }

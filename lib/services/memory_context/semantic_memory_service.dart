@@ -425,7 +425,7 @@ class SemanticMemoryService {
         selected.map((s) => s.memory).toList(),
         scored: selected,
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -569,7 +569,7 @@ class SemanticMemoryService {
           wasNice: wasNice && !wasFlirty,
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -593,7 +593,7 @@ class SemanticMemoryService {
           }
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -643,7 +643,7 @@ class SemanticMemoryService {
       for (final id in toDelete.take(10)) {
         await EmotionalMemoryService.instance.forgetMemory(id);
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -666,7 +666,7 @@ class SemanticMemoryService {
       return Map.fromEntries(
         freq.entries.toList()..sort((a, b) => b.value.compareTo(a.value)),
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -688,7 +688,7 @@ class SemanticMemoryService {
       buf.write('Right now I feel ${pe.mood.label}. ');
       buf.write(pe.personalitySummary);
       return buf.toString();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',

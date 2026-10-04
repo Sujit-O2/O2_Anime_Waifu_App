@@ -6,23 +6,32 @@ import 'package:anime_waifu/utils/app_logger.dart';
 // ============================================================================
 // CONFIGURATION SEAM: VoiceCloneBackend
 // ----------------------------------------------------------------------------
-// Plug a real training backend in later WITHOUT touching call sites:
+// Plug a real training backend in WITHOUT touching call sites:
 //
-//VoiceCloneTrainingService.instance.backend = MyRealVoiceCloneBackend();
+// VoiceCloneTrainingService.instance.backend = MyRealVoiceCloneBackend();
 //
-// The default ([SimulatedVoiceCloneBackend]) preserves the existing simulated
-// behavior exactly, so no call-site changes are required today.
+// The default ([SimulatedVoiceCloneBackend]) trains nothing. It exists so the
+// sample-collection and profile flows stay testable, and every result it
+// produces is labelled [TrainingStatus.simulated] with no model id, so a
+// caller cannot mistake it for a usable voice.
 // ============================================================================
 
 /// Abstraction over the voice-clone model-training pipeline.
 ///
 /// Implementations must report normalized progress (0.0 → 1.0) via
-/// [onProgress]. The service owns persisting [VoiceProfile.trainingProgress],
-/// generating [VoiceProfile.modelId], and error handling — backends only
-/// perform the training work (upload samples with [apiKey], submit/poll the
-/// remote job, etc.).
+/// [onProgress] and return the provider's model id — or null when no model
+/// exists. The service owns persisting [VoiceProfile.trainingProgress] and
+/// [VoiceProfile.isSimulated], and error handling; backends only perform the
+/// training work (upload samples with [apiKey], submit/poll the remote job,
+/// etc.).
 abstract class VoiceCloneBackend {
-  Future<void> trainModel(
+  /// True when [trainModel] produces no real model. The service marks the
+  /// profile [TrainingStatus.simulated] and never mints a model id.
+  bool get isSimulated;
+
+  /// Runs the training work and returns the trained model id, or null when
+  /// nothing was trained.
+  Future<String?> trainModel(
     VoiceProfile profile,
     String apiKey, {
     required Future<void> Function(double progress) onProgress,
@@ -31,12 +40,15 @@ abstract class VoiceCloneBackend {
 
 /// Default [VoiceCloneBackend]: the historical in-app simulation.
 ///
-/// Produces the same timing/progress steps as the original `_trainModel`
-/// (10 steps of 500ms). Replace via the configuration seam above when a real
-/// provider pipeline (see TODO(#180) below) is available.
+/// Walks 0 → 100% over 5s and returns no model id. Replace via the
+/// configuration seam above when a real provider pipeline
+/// (see TODO(#180) below) is available.
 class SimulatedVoiceCloneBackend implements VoiceCloneBackend {
   @override
-  Future<void> trainModel(
+  bool get isSimulated => true;
+
+  @override
+  Future<String?> trainModel(
     VoiceProfile profile,
     String apiKey, {
     required Future<void> Function(double progress) onProgress,
@@ -45,14 +57,18 @@ class SimulatedVoiceCloneBackend implements VoiceCloneBackend {
       await Future.delayed(const Duration(milliseconds: 500));
       await onProgress(i / 100.0);
     }
+    return null;
   }
 }
 
 /// 🎙️ Voice Clone Training Service
 ///
-/// Train Zero Two to sound EXACTLY like your favorite character.
-/// Upload 5-10 voice samples → custom TTS model.
-/// Uses Groq/OpenAI voice fine-tuning API.
+/// Collects voice samples into profiles. **This build has no voice-cloning
+/// provider**: [startTraining] runs [backend], which by default is
+/// [SimulatedVoiceCloneBackend] and trains nothing. Profiles produced that way
+/// end up in [TrainingStatus.simulated] with a null [VoiceProfile.modelId], and
+/// [isProfileReady] reports false. Only a real [VoiceCloneBackend] can produce
+/// [TrainingStatus.completed].
 class VoiceCloneTrainingService {
   VoiceCloneTrainingService._();
   static final VoiceCloneTrainingService instance =
@@ -60,12 +76,15 @@ class VoiceCloneTrainingService {
 
   // --- Configuration seam wiring (default: simulation) ---
   // Swap this at startup/tests to plug in a real training backend.
-  // Example:VoiceCloneTrainingService.instance.backend = MyRealBackend();
-  // Defaults to [SimulatedVoiceCloneBackend] so existing behavior is unchanged.
+  // Defaults to [SimulatedVoiceCloneBackend]: nothing is trained, so any
+  // profile it touches is reported as [TrainingStatus.simulated].
   VoiceCloneBackend backend = SimulatedVoiceCloneBackend();
 
   /// Explicit alternative to assigning [backend] directly.
   void configureBackend(VoiceCloneBackend backend) => this.backend = backend;
+
+  /// Whether the configured [backend] can actually produce a voice model.
+  bool get trainingIsSimulated => backend.isSimulated;
 
   final List<VoiceProfile> _profiles = [];
   String? _activeProfileId;
@@ -166,7 +185,11 @@ class VoiceCloneTrainingService {
     await _saveProfiles();
   }
 
-  /// Start training the voice model
+  /// Start training the voice model.
+  ///
+  /// Returns true only when [backend] produced a real model id. The simulated
+  /// backend returns false and leaves the profile in [TrainingStatus.simulated]
+  /// with no model id.
   Future<bool> startTraining(String profileId, String apiKey) async {
     final profileIndex = _profiles.indexWhere((p) => p.id == profileId);
     if (profileIndex == -1) return false;
@@ -191,20 +214,34 @@ class VoiceCloneTrainingService {
     await _saveProfiles();
 
     try {
-      await _trainModel(profile, apiKey);
+      final modelId = await _trainModel(profile, apiKey);
+
+      profile.trainingProgress = 1.0;
+      _profiles[profileIndex] = profile;
+
+      if (modelId == null) {
+        profile.status = TrainingStatus.simulated;
+        profile.modelId = null;
+        profile.isSimulated = true;
+        await _saveProfiles();
+        AppLogger.debug(
+          'VoiceClone',
+          'No real voice-cloning pipeline configured — nothing was trained',
+        );
+        return false;
+      }
 
       profile.status = TrainingStatus.completed;
-      profile.trainingProgress = 1.0;
-      profile.modelId =
-          'model_${profile.id}_${DateTime.now().millisecondsSinceEpoch}';
-      _profiles[profileIndex] = profile;
+      profile.isSimulated = false;
+      profile.modelId = modelId;
       await _saveProfiles();
 
       AppLogger.debug('VoiceClone', 'Training completed: ${profile.modelId}');
       return true;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('VoiceClone', 'Training failed: $e');
       profile.status = TrainingStatus.failed;
+      profile.isSimulated = false;
       profile.errorMessage = e.toString();
       _profiles[profileIndex] = profile;
       await _saveProfiles();
@@ -214,25 +251,23 @@ class VoiceCloneTrainingService {
     }
   }
 
-  /// Simulated training loop.
+  /// Training run delegated to the configured [VoiceCloneBackend].
   ///
-  /// TODO(#180): Replace this mock with the real voice-cloning pipeline:
-  ///   1. Upload the recorded samples in [profile.samplePaths] using [apiKey]
+  /// Returns the trained model id, or null when the backend trained nothing.
+  ///
+  /// TODO(#180): the default [SimulatedVoiceCloneBackend] has no provider
+  /// behind it. A real backend must:
+  ///   1. Upload the recorded samples using [apiKey]
   ///   2. Submit the training job to the provider
   ///   3. Poll the job until it reports completion, mapping remote progress
   ///      onto [VoiceProfile.trainingProgress]
-  ///   4. Persist the returned model id in [VoiceProfile.modelId]
-  /// Until then [trainVoiceModel] only *appears* to train and produces a
-  /// locally generated placeholder model id.
-  ///
-  /// Delegates to the configured [VoiceCloneBackend] (defaults to
-  /// [SimulatedVoiceCloneBackend], preserving the original simulation).
-  /// Call sites ([startTraining]) are unchanged when swapping backends.
-  Future<void> _trainModel(VoiceProfile profile, String apiKey) async {
+  ///   4. Return the provider's model id so it can be stored in
+  ///      [VoiceProfile.modelId]
+  Future<String?> _trainModel(VoiceProfile profile, String apiKey) async {
     // Batch SharedPreferences writes to at most once every 5 seconds to
     // avoid excessive I/O during training.
     DateTime lastSave = DateTime.now();
-    await backend.trainModel(
+    return backend.trainModel(
       profile,
       apiKey,
       onProgress: (double progress) async {
@@ -266,7 +301,7 @@ class VoiceCloneTrainingService {
     if (_activeProfileId == null) return null;
     try {
       return _profiles.firstWhere((p) => p.id == _activeProfileId);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('VoiceClone', 'getActiveProfile failed: $e');
       return null;
     }
@@ -279,7 +314,7 @@ class VoiceCloneTrainingService {
   VoiceProfile? getProfile(String id) {
     try {
       return _profiles.firstWhere((p) => p.id == id);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('VoiceClone', 'getProfile failed: $e');
       return null;
     }
@@ -294,11 +329,15 @@ class VoiceCloneTrainingService {
     await _saveProfiles();
   }
 
-  /// Check if profile is ready for use
+  /// Whether a profile has a usable voice model.
+  ///
+  /// False for [TrainingStatus.simulated]: a simulated run trains nothing, so
+  /// there is no model to use.
   bool isProfileReady(String profileId) {
     final profile = getProfile(profileId);
     return profile?.status == TrainingStatus.completed &&
-        profile?.modelId != null;
+        !profile!.isSimulated &&
+        profile.modelId != null;
   }
 
   /// Get training requirements
@@ -318,16 +357,21 @@ class VoiceCloneTrainingService {
       final prefs = PrefsCache.instance;
       final jsonList = _profiles.map((p) => p.toJson()).toList();
       await prefs.setString(_storageKey, jsonEncode(jsonList));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('VoiceClone', 'Save error: $e');
     }
   }
+
+  /// Model ids minted locally by the old in-app simulation, which trained
+  /// nothing. They must not survive as if they were provider model ids.
+  static final RegExp _simulatedModelId = RegExp(r'^model_\d+_\d+$');
 
   Future<void> _loadProfiles() async {
     try {
       final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
+      var migrated = false;
       if (jsonString != null && jsonString.isNotEmpty) {
         final jsonList = jsonDecode(jsonString) as List<dynamic>;
         _profiles.clear();
@@ -336,10 +380,22 @@ class VoiceCloneTrainingService {
             (json) => VoiceProfile.fromJson(json as Map<String, dynamic>),
           ),
         );
+        for (final profile in _profiles) {
+          final id = profile.modelId;
+          if (id != null && _simulatedModelId.hasMatch(id)) {
+            profile.modelId = null;
+            profile.isSimulated = true;
+            if (profile.status == TrainingStatus.completed) {
+              profile.status = TrainingStatus.simulated;
+            }
+            migrated = true;
+          }
+        }
       }
+      if (migrated) await _saveProfiles();
 
       _activeProfileId = prefs.getString('active_voice_profile');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('VoiceClone', 'Load error: $e');
     }
   }
@@ -354,6 +410,10 @@ class VoiceProfile {
   final List<VoiceSample> samples;
   TrainingStatus status;
   double trainingProgress;
+
+  /// True when the run that produced this profile trained no real model.
+  /// [modelId] is always null for such a profile.
+  bool isSimulated;
   String? modelId;
   String? errorMessage;
   final DateTime createdAt;
@@ -366,6 +426,7 @@ class VoiceProfile {
     required this.samples,
     required this.status,
     this.trainingProgress = 0.0,
+    this.isSimulated = false,
     this.modelId,
     this.errorMessage,
     required this.createdAt,
@@ -380,6 +441,7 @@ class VoiceProfile {
       'samples': samples.map((s) => s.toJson()).toList(),
       'status': status.name,
       'trainingProgress': trainingProgress,
+      'isSimulated': isSimulated,
       'modelId': modelId,
       'errorMessage': errorMessage,
       'createdAt': createdAt.toIso8601String(),
@@ -400,6 +462,7 @@ class VoiceProfile {
         orElse: () => TrainingStatus.pending,
       ),
       trainingProgress: (json['trainingProgress'] as num?)?.toDouble() ?? 0.0,
+      isSimulated: json['isSimulated'] as bool? ?? false,
       modelId: json['modelId'] as String?,
       errorMessage: json['errorMessage'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
@@ -444,5 +507,9 @@ class VoiceSample {
   }
 }
 
-/// Training status enum
-enum TrainingStatus { pending, training, completed, failed }
+/// Training status enum.
+///
+/// [simulated] means a run completed without a real voice-cloning pipeline,
+/// so no model exists. It is deliberately distinct from [completed], which
+/// requires a model id from a real [VoiceCloneBackend].
+enum TrainingStatus { pending, training, completed, simulated, failed }

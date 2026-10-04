@@ -539,7 +539,7 @@ class CodeReviewService {
         'languageStats': _languageStats,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[CodeReview] Save error: $e');
     }
   }
@@ -567,7 +567,7 @@ class CodeReviewService {
           Map<String, int>.from(data['languageStats'] ?? {}),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[CodeReview] Load error: $e');
     }
   }

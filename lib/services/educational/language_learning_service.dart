@@ -557,7 +557,7 @@ class LanguageLearningService {
         'totalWordsLearned': _totalWordsLearned,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('LanguageLearning', 'Save error: $e');
     }
   }
@@ -595,7 +595,7 @@ class LanguageLearningService {
         _totalConversations = data['totalConversations'] as int;
         _totalWordsLearned = data['totalWordsLearned'] as int;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('LanguageLearning', 'Load error: $e');
     }
   }

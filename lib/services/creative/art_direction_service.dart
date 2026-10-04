@@ -155,7 +155,7 @@ class ArtDirectionService {
           .toInt();
 
       return '#${r.toRadixString(16).padLeft(2, '0')}${g.toRadixString(16).padLeft(2, '0')}${b.toRadixString(16).padLeft(2, '0')}';
-    } catch (e, st) {
+    } catch (e) {
       return color;
     }
   }
@@ -177,7 +177,7 @@ class ArtDirectionService {
       b = (b + degrees / 360).clamp(0.0, 1.0);
 
       return '#${(r * 255).toInt().toRadixString(16).padLeft(2, '0')}${(g * 255).toInt().toRadixString(16).padLeft(2, '0')}${(b * 255).toInt().toRadixString(16).padLeft(2, '0')}';
-    } catch (e, st) {
+    } catch (e) {
       return color;
     }
   }
@@ -466,7 +466,7 @@ class ArtDirectionService {
         'totalPalettes': _totalPalettes,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('ArtDirection', 'Save error: $e');
     }
   }
@@ -503,7 +503,7 @@ class ArtDirectionService {
         _totalProjects = data['totalProjects'] as int? ?? 0;
         _totalPalettes = data['totalPalettes'] as int? ?? 0;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('ArtDirection', 'Load error: $e');
     }
   }

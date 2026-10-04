@@ -1,7 +1,6 @@
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/models/anime_models.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/anime_providers/anime_provider.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
 

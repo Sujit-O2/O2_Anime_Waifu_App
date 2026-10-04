@@ -199,7 +199,7 @@ class MeditationGuideService {
   MeditationSession? getActiveSession() {
     try {
       return _meditationHistory.firstWhere((session) => !session.completed);
-    } catch (_, st) {
+    } catch (_) {
       return null;
     }
   }
@@ -222,7 +222,7 @@ class MeditationGuideService {
         'lastSession': _lastSession?.toIso8601String(),
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[MeditationGuide] Save error: $e');
     }
@@ -255,7 +255,7 @@ class MeditationGuideService {
           _lastSession = DateTime.parse(data['lastSession'] as String);
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[MeditationGuide] Load error: $e');
     }

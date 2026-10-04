@@ -34,7 +34,7 @@ class DataOrchestrator {
       _monetization.initialize(),
     ]);
 
-    _track('Monetization', 'Monetization', 'Coins, Premium & Subscriptions');
+    _track('Monetization', 'Monetization', 'Subscription lookup (no billing SDK)');
     _track('Offline-First DB', 'Data', 'Progressive Sync Architecture');
     _track('User Profile', 'Data', 'AI Persona Training');
   }
@@ -51,11 +51,12 @@ class DataOrchestrator {
   }
 
   /// `monetization` slice of `generateMegaDashboard`.
+  ///
+  /// The app has no wallet, no currency and no purchasable plan, so this reports
+  /// only what is actually knowable rather than a hardcoded zero balance that
+  /// reads as "you have spent nothing".
   Map<String, dynamic> buildMonetizationSection() {
-    return {
-      'wallet': {'coins': 0, 'premium': 0},
-      'subscription': 'Free',
-    };
+    return {'billing': 'not configured in this build'};
   }
 
   void _track(String name, String category, String description) {

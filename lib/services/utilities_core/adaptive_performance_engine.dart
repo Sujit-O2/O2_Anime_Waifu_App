@@ -286,7 +286,7 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
       } else {
         await prefs.remove('perf_override');
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PerfEngine] _savePrefs failed: $e');
     }
@@ -300,7 +300,7 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
         _userOverride = true;
         _overrideTier = PerformanceTier.values[idx];
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PerfEngine] _loadPrefs failed: $e');
     }

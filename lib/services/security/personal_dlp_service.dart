@@ -100,7 +100,7 @@ class _DlpVault {
       // Store: base64(nonce || ciphertext+tag). Tag is appended by pointycastle.
       final combined = Uint8List.fromList([...iv.bytes, ...encrypted.bytes]);
       return base64Encode(combined);
-    } catch (e, st) {
+    } catch (e) {
       // Fallback: not GCM-capable build → use SecureEncryption CBC+HMAC layer
       // Imported lazily to avoid cycle; fall back to plain base64 redacted marker
       AppLogger.warn(
@@ -128,7 +128,7 @@ class _DlpVault {
       final encrypter = enc.Encrypter(enc.AES(key, mode: enc.AESMode.gcm));
       final decrypted = encrypter.decrypt(enc.Encrypted(cipherBytes), iv: iv);
       return decrypted;
-    } catch (_, st) {
+    } catch (_) {
       return null;
     }
   }
@@ -392,7 +392,7 @@ class PersonalDlpService with WidgetsBindingObserver {
   bool get isOptIn {
     try {
       return PrefsCache.instance.getBool(_kPrefsOptIn) ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -545,7 +545,7 @@ class PersonalDlpService with WidgetsBindingObserver {
       try {
         photos = await Permission.photos.status;
         if (photos.isGranted || photos.isLimited) return true;
-      } catch (_, st) {
+      } catch (_) {
         photos = PermissionStatus.denied;
       }
 
@@ -553,7 +553,7 @@ class PersonalDlpService with WidgetsBindingObserver {
       try {
         storage = await Permission.storage.status;
         if (storage.isGranted || storage.isLimited) return true;
-      } catch (_, st) {
+      } catch (_) {
         storage = PermissionStatus.denied;
       }
 
@@ -561,7 +561,7 @@ class PersonalDlpService with WidgetsBindingObserver {
       try {
         mediaLib = await Permission.mediaLibrary.status;
         if (mediaLib.isGranted || mediaLib.isLimited) return true;
-      } catch (_, st) {
+      } catch (_) {
         mediaLib = PermissionStatus.denied;
       }
 
@@ -572,7 +572,7 @@ class PersonalDlpService with WidgetsBindingObserver {
           try {
             final req = await Permission.photos.request();
             if (req.isGranted || req.isLimited) return true;
-          } catch (e, st) {
+          } catch (e) {
             AppLogger.debug(_kTag, 'photos request failed: $e');
           }
         }
@@ -580,7 +580,7 @@ class PersonalDlpService with WidgetsBindingObserver {
           try {
             final req = await Permission.storage.request();
             if (req.isGranted || req.isLimited) return true;
-          } catch (e, st) {
+          } catch (e) {
             AppLogger.debug(_kTag, 'storage request failed: $e');
           }
         }
@@ -600,7 +600,7 @@ class PersonalDlpService with WidgetsBindingObserver {
         );
       }
       return false;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'permission check failed gracefully: $e');
       return false;
     }
@@ -756,7 +756,7 @@ class PersonalDlpService with WidgetsBindingObserver {
               AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
             }
           }
-        } catch (e, st) {
+        } catch (e) {
           AppLogger.debug(_kTag, 'list ${dir.path} failed: $e');
         }
         if (files.length >= _kMaxFilesPerScan * 2) break;
@@ -774,7 +774,7 @@ class PersonalDlpService with WidgetsBindingObserver {
       files.sort((a, b) {
         try {
           return b.statSync().modified.compareTo(a.statSync().modified);
-        } catch (_, st) {
+        } catch (_) {
           return 0;
         }
       });
@@ -786,7 +786,7 @@ class PersonalDlpService with WidgetsBindingObserver {
         try {
           final count = await _scanFile(f, source: 'poll');
           findingsThisTick += count;
-        } catch (e, st) {
+        } catch (e) {
           AppLogger.debug(
             _kTag,
             'scan ${p.basename(f.path)} failed gracefully: $e',
@@ -851,7 +851,7 @@ class PersonalDlpService with WidgetsBindingObserver {
               : text;
           buf.write('\n');
           buf.write(truncated);
-        } catch (_, st) {
+        } catch (_) {
           // Binary or unreadable — gracefully skip content, keep filename
         }
       } else {
@@ -870,7 +870,7 @@ class PersonalDlpService with WidgetsBindingObserver {
 
       final corpus = buf.toString();
       return await _scanText(corpus, source: source, path: pathForHash);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'scanFile ${file.path} error: $e');
       return 0;
     }
@@ -920,7 +920,7 @@ class PersonalDlpService with WidgetsBindingObserver {
           }
           matchedTypes[pat.type] = pat;
         }
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug(_kTag, 'pattern ${pat.type} failed: $e');
       }
     }
@@ -1007,7 +1007,7 @@ class PersonalDlpService with WidgetsBindingObserver {
         limit: 1,
       );
       return rows.isNotEmpty;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -1065,7 +1065,7 @@ class PersonalDlpService with WidgetsBindingObserver {
           'capped findings at $_kMaxFindings, removed $toDelete oldest',
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'enforceCap failed: $e');
     }
   }
@@ -1121,12 +1121,12 @@ class PersonalDlpService with WidgetsBindingObserver {
               if (f.message != null && f.message!.isNotEmpty) {
                 await _scanText(f.message!, source: 'share_media', path: path);
               }
-            } catch (e, st) {
+            } catch (e) {
               AppLogger.debug(_kTag, 'share media scan failed: $e');
             }
           }
           try {
-            ReceiveSharingIntent.instance.reset();
+            await ReceiveSharingIntent.instance.reset();
           } catch (e, st) {
             AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
           }
@@ -1134,7 +1134,7 @@ class PersonalDlpService with WidgetsBindingObserver {
         onError: (Object e) =>
             AppLogger.debug(_kTag, 'share media stream error: $e'),
       );
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'share media observer failed gracefully: $e');
     }
 
@@ -1176,12 +1176,12 @@ class PersonalDlpService with WidgetsBindingObserver {
           }
         }
         try {
-          ReceiveSharingIntent.instance.reset();
+          await ReceiveSharingIntent.instance.reset();
         } catch (e, st) {
           AppLogger.warn('PersonalDLP', 'Caught: $e', e, st);
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'getInitialMedia failed: $e');
     }
 
@@ -1231,7 +1231,7 @@ class PersonalDlpService with WidgetsBindingObserver {
             const <String>[],
       );
     } catch (e, st) {
-      AppLogger.error("Error", '', e, st);
+      AppLogger.error('Error', '', e, st);
     }
   }
 
@@ -1296,7 +1296,7 @@ class PersonalDlpService with WidgetsBindingObserver {
       final where = unacknowledgedOnly ? 'WHERE acknowledged = 0' : '';
       final r = await db.rawQuery('SELECT COUNT(*) as c FROM $_kTable $where');
       return (r.first['c'] as num?)?.toInt() ?? 0;
-    } catch (_, st) {
+    } catch (_) {
       return 0;
     }
   }
@@ -1357,7 +1357,7 @@ class PersonalDlpService with WidgetsBindingObserver {
         'disposed': _disposed,
         'hasMediaPermission': await _hasMediaPermission(silent: true),
       };
-    } catch (e, st) {
+    } catch (e) {
       return <String, dynamic>{'error': e.toString()};
     }
   }
@@ -1369,7 +1369,7 @@ class PersonalDlpService with WidgetsBindingObserver {
     if (plain == null) return null;
     try {
       return jsonDecode(plain) as Map<String, dynamic>;
-    } catch (_, st) {
+    } catch (_) {
       return <String, dynamic>{'raw': plain};
     }
   }
@@ -1460,7 +1460,7 @@ class PersonalDlpService with WidgetsBindingObserver {
         _db = null;
         _dbCompleter = null;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'dispose db close failed: $e');
     }
 

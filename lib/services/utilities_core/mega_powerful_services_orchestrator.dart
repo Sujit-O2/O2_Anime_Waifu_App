@@ -5,7 +5,6 @@ import 'package:anime_waifu/services/ai_personalization/emotional_ai_service.dar
 import 'package:anime_waifu/services/analytics_monitoring/advanced_performance_monitoring.dart';
 import 'package:anime_waifu/services/database_storage/cloud_settings_sync_service.dart';
 import 'package:anime_waifu/services/database_storage/offline_first_database_service.dart';
-import 'package:anime_waifu/services/games_gamification/achievement_system_manager.dart';
 import 'package:anime_waifu/services/games_gamification/battle_and_raid_system.dart';
 import 'package:anime_waifu/services/games_gamification/guild_management_system.dart';
 import 'package:anime_waifu/services/games_gamification/seasonal_events_manager.dart';
@@ -31,7 +30,7 @@ export 'orchestrator_service_status.dart' show ServiceStatus;
 /// Active Enterprise-Grade Services with AI, Data, Gaming, and DevOps Tools
 /// Status: ✅ PRODUCTION READY
 ///
-/// Thin facade (A11): the 17 services are owned and initialized by smaller
+/// Thin facade (A11): the 16 services are owned and initialized by smaller
 /// domain-specific orchestrators ([AiOrchestrator], [DataOrchestrator],
 /// [GamingOrchestrator], [SocialIntegrationOrchestrator],
 /// [DevOpsOrchestrator]). This class keeps the exact same public API and
@@ -69,7 +68,7 @@ class MegaPowerfulServicesOrchestrator {
   Map<String, ServiceStatus> get serviceStatuses =>
       Map.unmodifiable(_serviceStatus);
 
-  /// Original 17-service startup order, used to merge sub-orchestrator
+  /// Original 16-service startup order, used to merge sub-orchestrator
   /// statuses (and replay debug logs) deterministically.
   static const List<String> _startupOrder = [
     'AI Copilot',
@@ -85,7 +84,6 @@ class MegaPowerfulServicesOrchestrator {
     'Guild System',
     'Crash Reporting',
     'Performance Monitor',
-    'Achievement System',
     'Discord Integration',
     'Cloud Settings Sync',
     'A/B Testing',
@@ -99,7 +97,7 @@ class MegaPowerfulServicesOrchestrator {
         AppLogger.debug('Auto', '''
 ╔══════════════════════════════════════════════════════════╗
 ║  🚀 MEGA POWERFUL SERVICES ORCHESTRATOR                  ║
-║  9 Active Services | Production Ready                    ║
+║  ${_startupOrder.length} Services | Initializing                            ║
 ║  Status: ✅ INITIALIZING                                 ║
 ╚══════════════════════════════════════════════════════════╝
 ''');
@@ -131,10 +129,10 @@ class MegaPowerfulServicesOrchestrator {
       if (kDebugMode) {
         AppLogger.debug(
           'Auto',
-          '\n✅ ALL 17 SERVICES INITIALIZED SUCCESSFULLY!',
+          '\n✅ ALL ${_startupOrder.length} SERVICES INITIALIZED SUCCESSFULLY!',
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '❌ Initialization error: $e');
       rethrow;
     }
@@ -171,7 +169,6 @@ class MegaPowerfulServicesOrchestrator {
   TournamentManagementSystem getTournamentManager() =>
       _gaming.tournamentManager;
   GuildManagementSystem getGuildSystem() => _gaming.guildSystem;
-  AchievementSystemManager getAchievementSystem() => _gaming.achievementSystem;
   DiscordIntegrationManager getDiscordIntegration() =>
       _socialIntegration.discordIntegration;
   CloudSettingsSyncService getCloudSettingsSync() =>
@@ -251,7 +248,7 @@ class MegaPowerfulServicesOrchestrator {
           '[Orchestrator] Mega interaction processed: $interactionType',
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       await _devops.logOrchestrationError(e);
     }
   }
@@ -275,12 +272,12 @@ class MegaPowerfulServicesOrchestrator {
 
     return '''
 ╔══════════════════════════════════════════════════════════════════╗
-║            🚀 MEGA POWERFUL ORCHESTRATOR REPORT                  ║║            17 Active Services | Full System Analysis             ║
+║            🚀 MEGA POWERFUL ORCHESTRATOR REPORT                  ║║            ${_startupOrder.length} Active Services | Full Analysis             ║
 ╚══════════════════════════════════════════════════════════════════╝
 
 ⏱️  INITIALIZATION STATUS: ${_isFullyInitialized ? '✅ COMPLETE' : '⏳ IN PROGRESS'}
 └─ Time: ${DateTime.now().difference(_initializationTime).inMilliseconds}ms
-└─ Services Active: ${_serviceStatus.length}/17
+└─ Services Active: ${_serviceStatus.length}/${_startupOrder.length}
 
 ═══════════════════════════════════════════════════════════════════
 
@@ -299,7 +296,6 @@ ${_serviceStatus.entries.map((e) => '✅ ${e.value.name} (${e.value.category}) -
 - Coins: ${dashboard['monetization']?['wallet']?['coins'] ?? 0}
 - Premium Currency: ${dashboard['monetization']?['wallet']?['premium'] ?? 0}
 - Subscription: ${dashboard['monetization']?['subscription']}
-- Battle Pass: Level ${dashboard['monetization']?['battle_pass_level'] ?? 0}
 
 👥 SOCIAL:
 - Friends Online: ${dashboard['social']?['friends_online']}

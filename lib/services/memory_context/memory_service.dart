@@ -1,7 +1,8 @@
+import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
-import 'package:anime_waifu/services/utilities_core/monetization_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Persistent key-value memory for the AI assistant.
@@ -10,8 +11,8 @@ import 'package:anime_waifu/utils/app_logger.dart';
 /// Behaviour added for ENHANCEMENT_PLAN section I:
 ///  * **I1** — LRU eviction driven by per-fact [DateTime] access stamps
 ///    instead of dropping whatever key happens to be first.
-///  * **I2** — the cap is resolved from the user's subscription tier
-///    ([MonetizationService]) rather than being hardcoded.
+///  * **I2** — the cap is a single constant: this build ships no billing SDK,
+///    so no subscription tier can ever be granted client-side.
 ///  * **I3** — writes that can't be confirmed (offline / throwing) land in an
 ///    in-memory pending-sync queue, flushed on the next online save. No
 ///    permanent connectivity stream is kept, so there is nothing to dispose.
@@ -23,61 +24,63 @@ class MemoryService {
 
   // ── Capacity (I2) ──────────────────────────────────────────────────────────
 
-  /// Free-tier cap — same budget the service shipped with.
-  static const int _freeMaxFacts = 30;
+  /// Facts retained. Single cap: the app ships no billing SDK and no client code
+  /// ever writes a `subscriptions` entry, so a premium tier could never be
+  /// granted. A tier branch here would be unreachable code implying a paid
+  /// upgrade path that does not exist.
+  static const int _maxFacts = 30;
 
-  /// Premium-tier cap (`premium` or `pro` subscription).
-  static const int _premiumMaxFacts = 120;
+  /// Facts retained for a given tier. [isPremium] is accepted for call-site
+  /// compatibility but cannot currently change the result.
+  static int maxFactsFor() => _maxFacts;
 
-  /// Facts retained for a given tier. Premium subscribers get a deeper memory
-  /// so LRU eviction bites far less often.
-  static int maxFactsFor({bool isPremium = false}) =>
-      isPremium ? _premiumMaxFacts : _freeMaxFacts;
-
-  /// Cap for the current user, read from the active subscription.
-  ///
-  /// Falls back to the free tier when monetization has not been initialized
-  /// yet (nothing is stored in prefs) or the lookup throws — the previous
-  /// fixed behaviour is the safe default.
-  static Future<int> _resolveMaxFacts() async {
-    try {
-      final monetization = MonetizationService();
-      final premium = await monetization.getActiveSubscription('premium');
-      final pro = await monetization.getActiveSubscription('pro');
-      return maxFactsFor(isPremium: premium != null || pro != null);
-    } catch (e, st) {
-      AppLogger.debug(
-        _kTag,
-        'premium lookup failed, using free cap: $e',
-        e,
-        st,
-      );
-      return maxFactsFor();
-    }
-  }
+  /// Cap for the current user.
+  static Future<int> _resolveMaxFacts() async => maxFactsFor();
 
   // ── LRU bookkeeping (I1) ───────────────────────────────────────────────────
 
   /// Last-access stamp per fact key. Unknown keys are treated as oldest.
   static final Map<String, DateTime> _lastAccessed = <String, DateTime>{};
+  static bool _lruLoaded = false;
+
+  static void _loadLruIfNeeded() {
+    if (_lruLoaded) return;
+    _lruLoaded = true;
+    final str = PrefsCache.instance.getString('memory_lru_stamps');
+    if (str != null && str.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(str) as Map<String, dynamic>;
+        for (final entry in decoded.entries) {
+          _lastAccessed[entry.key] = DateTime.parse(entry.value.toString());
+        }
+      } catch (_) {}
+    }
+  }
+
+  static void _saveLru() {
+    final encoded = _lastAccessed.map((k, v) => MapEntry(k, v.toIso8601String()));
+    PrefsCache.instance.setString('memory_lru_stamps', jsonEncode(encoded));
+  }
 
   /// Sentinel for facts with no recorded access history.
   static final DateTime _unknownAccess = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// Marks [key] as used right now.
-  static void _touch(String key) => _lastAccessed[key] = DateTime.now();
+  static void _touch(String key) {
+    _loadLruIfNeeded();
+    _lastAccessed[key] = DateTime.now();
+    _saveLru();
+  }
 
   /// Access stamp of [key], oldest-possible when unknown.
-  static DateTime _accessTimeOf(String key) =>
-      _lastAccessed[key] ?? _unknownAccess;
+  static DateTime _accessTimeOf(String key) {
+    _loadLruIfNeeded();
+    return _lastAccessed[key] ?? _unknownAccess;
+  }
 
   /// Reconciles [lastAccessed] with the facts just read from the cloud.
-  ///
-  /// Stamps for keys that no longer exist are dropped (no unbounded growth),
-  /// and facts without history get monotonically increasing stamps in write
-  /// order so the first eviction after a cold start still drops the fact that
-  /// has gone untouched the longest.
   static void _seedAccessTimes(Map<String, String> facts) {
+    _loadLruIfNeeded();
     _lastAccessed.removeWhere((key, _) => !facts.containsKey(key));
     var seed = _unknownAccess;
     for (final key in facts.keys) {
@@ -85,10 +88,12 @@ class MemoryService {
       _lastAccessed[key] = seed;
       seed = seed.add(const Duration(seconds: 1));
     }
+    _saveLru();
   }
 
   /// Drops least-recently-accessed facts until [cap] is respected.
   static void _evictLeastRecentlyUsed(Map<String, String> facts, int cap) {
+    _loadLruIfNeeded();
     if (cap < 1 || facts.length <= cap) return;
     final writeOrder = <String, int>{};
     var index = 0;
@@ -106,12 +111,32 @@ class MemoryService {
       _lastAccessed.remove(key);
       AppLogger.debug(_kTag, 'LRU evicted fact "$key"');
     }
+    _saveLru();
   }
 
   // ── Pending-sync queue (I3) ───────────────────────────────────────────────
 
   /// Facts written while the device was offline, in insertion order.
   static final Map<String, String> _pendingFacts = <String, String>{};
+  static bool _pendingLoaded = false;
+
+  static void _loadPendingIfNeeded() {
+    if (_pendingLoaded) return;
+    _pendingLoaded = true;
+    final str = PrefsCache.instance.getString('memory_pending_queue');
+    if (str != null && str.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(str) as Map<String, dynamic>;
+        for (final entry in decoded.entries) {
+          _pendingFacts[entry.key] = entry.value.toString();
+        }
+      } catch (_) {}
+    }
+  }
+
+  static void _savePending() {
+    PrefsCache.instance.setString('memory_pending_queue', jsonEncode(_pendingFacts));
+  }
 
   /// Upper bound so a long offline stretch can't grow the queue without end.
   static const int _maxPendingFacts = 200;
@@ -157,18 +182,21 @@ class MemoryService {
 
   /// Queues [facts] for a later retry, newest value per key winning.
   static void _queuePending(Map<String, String> facts) {
+    _loadPendingIfNeeded();
     for (final entry in facts.entries) {
       _pendingFacts[entry.key] = entry.value;
     }
     while (_pendingFacts.length > _maxPendingFacts) {
       _pendingFacts.remove(_pendingFacts.keys.first);
     }
+    _savePending();
   }
 
   /// Flushes the pending queue. Runs automatically on the next online
   /// [saveFact]; safe to call directly when connectivity comes back. Never
   /// overlaps itself, and keeps the queue intact if the flush fails.
   static Future<void> flushPending() async {
+    _loadPendingIfNeeded();
     if (_flushing || _pendingFacts.isEmpty) return;
     if (!await _isOnline()) return;
     _flushing = true;
@@ -179,6 +207,7 @@ class MemoryService {
       if (!await _tryWrite(facts)) return;
       final flushed = _pendingFacts.length;
       _pendingFacts.clear();
+      _savePending();
       AppLogger.debug(_kTag, 'flushed $flushed queued memory facts');
     } finally {
       _flushing = false;
@@ -350,6 +379,18 @@ class MemoryService {
     return shared / (a.length + b.length - shared);
   }
 
+  static final Map<String, Set<String>> _tokenCache = {};
+
+  static Set<String> _getCachedTokens(String key, String value) {
+    final cacheKey = '$key $value';
+    if (_tokenCache.containsKey(cacheKey)) {
+      return _tokenCache[cacheKey]!;
+    }
+    final tokens = _contentTokens(cacheKey);
+    _tokenCache[cacheKey] = tokens;
+    return tokens;
+  }
+
   /// Stores [value] under [key], or merges it into an existing fact that says
   /// the same thing. Returns the key that now holds the value.
   static String _mergeIntoExisting(
@@ -357,10 +398,10 @@ class MemoryService {
     String key,
     String value,
   ) {
-    final candidate = _contentTokens('$key $value');
+    final candidate = _getCachedTokens(key, value);
     if (candidate.isNotEmpty) {
       for (final entry in facts.entries.toList()) {
-        final existing = _contentTokens('${entry.key} ${entry.value}');
+        final existing = _getCachedTokens(entry.key, entry.value);
         final similarity = _jaccard(candidate, existing);
         if (similarity < _similarityThreshold) continue;
         facts[entry.key] = value;
@@ -386,10 +427,18 @@ class MemoryService {
     return facts;
   }
 
+  static Future<void> _saveQueue = Future<void>.value();
+
   /// Stores a fact. The value is sanitized, semantically duplicate facts are
   /// merged, and the least-recently-accessed fact is dropped once the tier cap
-  /// is exceeded.
-  static Future<void> saveFact(String key, String value) async {
+  /// is exceeded. Concurrency locks prevent race conditions during rapid saves.
+  static Future<void> saveFact(String key, String value) {
+    final result = _saveQueue.then((_) => _saveFactInternal(key, value));
+    _saveQueue = result.catchError((_) {});
+    return result;
+  }
+
+  static Future<void> _saveFactInternal(String key, String value) async {
     final normalizedKey = _normalizeKey(key);
     if (normalizedKey.isEmpty) {
       AppLogger.warn(_kTag, 'ignored fact with empty key');
@@ -417,6 +466,7 @@ class MemoryService {
   /// memories as used.
   static Future<Map<String, String>> getAllFacts() async {
     final facts = await _loadStoredFacts();
+    _loadPendingIfNeeded();
     facts.addAll(_pendingFacts);
     return facts;
   }
@@ -444,15 +494,20 @@ class MemoryService {
         ..write(': ')
         ..write(_sanitize(entry.value))
         ..write('\n');
-      _touch(entry.key);
+      // INV-MEMORY-002: Do not call _touch(entry.key) here to preserve LRU order.
     }
     buffer.write('\n');
-    return buffer.toString();
+    final result = buffer.toString();
+    return result.length > 4000 ? result.substring(0, 4000) : result;
   }
 
   static Future<void> clearAll() async {
+    _loadPendingIfNeeded();
     _pendingFacts.clear();
+    _savePending();
+    _loadLruIfNeeded();
     _lastAccessed.clear();
+    _saveLru();
     await FirestoreService().clearMemoryFacts();
   }
 
@@ -460,8 +515,14 @@ class MemoryService {
     final normalizedKey = _normalizeKey(key);
     final facts = await _loadStoredFacts();
     facts.remove(normalizedKey);
+    _loadLruIfNeeded();
     _lastAccessed.remove(normalizedKey);
-    _pendingFacts.remove(normalizedKey);
+    _saveLru();
+    _loadPendingIfNeeded();
+    if (_pendingFacts.containsKey(normalizedKey)) {
+      _pendingFacts.remove(normalizedKey);
+      _savePending();
+    }
     try {
       await FirestoreService().saveMemoryFacts(facts);
     } catch (e, st) {

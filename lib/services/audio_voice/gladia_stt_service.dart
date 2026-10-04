@@ -3,7 +3,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:record/record.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -48,7 +47,7 @@ class GladiaSttService {
 
   /// Returns all Gladia API keys from .env (comma-separated).
   List<String> get _allKeys {
-    final raw = dotenv.env['GladiaSTT'] ?? '';
+    final raw = (const bool.hasEnvironment('GladiaSTT') ? const String.fromEnvironment('GladiaSTT') : null) ?? '';
     return raw
         .split(',')
         .map((k) => k.trim())
@@ -165,7 +164,7 @@ class GladiaSttService {
       });
 
       return true;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Start error: $e');
       listening = false;
       _starting = false;
@@ -223,7 +222,7 @@ class GladiaSttService {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GladiaSTT] Session init timed out');
       return null;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GladiaSTT] Session init error: $e');
       return null;
@@ -265,7 +264,7 @@ class GladiaSttService {
           );
           bytesSent = length;
         }
-      } catch (e, st) {
+      } catch (e) {
         // File might be locked by recorder — just retry next cycle
       }
     });
@@ -317,7 +316,7 @@ class GladiaSttService {
           AppLogger.debug('Auto', '[GladiaSTT] Server error: $errorMsg');
         if (onError != null) onError!('gladia_server_error: $errorMsg');
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Parse error: $e');
     }
   }
@@ -333,7 +332,7 @@ class GladiaSttService {
     try {
       _ws?.sink.add(jsonEncode({'type': 'stop_recording'}));
       // Give server a moment to send final transcript          await Future.delayed(const Duration(milliseconds: 500));
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GladiaSTT] stop signal failed: $e');
     }
@@ -341,7 +340,7 @@ class GladiaSttService {
     // Stop recording
     try {
       await _recorder.stop();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GladiaSTT] Recorder stop error: $e');
     }
@@ -360,7 +359,7 @@ class GladiaSttService {
     _wsSub = null;
     try {
       _ws?.sink.close();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GladiaSTT] finalize ws close failed: $e');
     }
@@ -383,12 +382,12 @@ class GladiaSttService {
   Future<void> cancel() async {
     _silenceTimer?.cancel();
     _maxDurationTimer?.cancel();
-    _wsSub?.cancel();
+    unawaited(_wsSub?.cancel());
     _wsSub = null;
 
     try {
-      _ws?.sink.close();
-    } catch (e, st) {
+      unawaited(_ws?.sink.close());
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GladiaSTT] cancel ws close failed: $e');
     }
@@ -396,7 +395,7 @@ class GladiaSttService {
 
     try {
       if (listening) await _recorder.stop();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GladiaSTT] cancel recorder stop failed: $e');
     }
@@ -427,7 +426,7 @@ class GladiaSttService {
       try {
         final f = File(path);
         if (await f.exists()) await f.delete();
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[GladiaSTT] _deleteFile failed: $e');
       }

@@ -53,7 +53,7 @@ class AgentManager {
     try {
       final response = await agent.handle(intent);
       return response;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.info('AgentManager', 'Agent ${intent.agentType} failed: $e');
       return null;
     }

@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:convert';
 
+import 'package:anime_waifu/services/notifications/notification_policy.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -20,7 +20,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 enum NotifCategory { chat, system, reminder, achievement, social, media, alert }
 
 extension NotifCategoryX on NotifCategory {
-  String get channelId => 'cat_${name}';
+  String get channelId => 'cat_$name';
   String get channelName => switch (this) {
     NotifCategory.chat => 'Chat',
     NotifCategory.system => 'System',
@@ -30,7 +30,7 @@ extension NotifCategoryX on NotifCategory {
     NotifCategory.media => 'Media',
     NotifCategory.alert => 'Alerts',
   };
-  String get groupKey => 'group_${name}';
+  String get groupKey => 'group_$name';
 
   /// Android notification ID reserved for this category's group summary.
   int get summaryId => 9000 + index;
@@ -135,10 +135,27 @@ class NotificationGroupingService {
   /// - Individual notification uses **BigTextStyle** for the full body (AF3).
   /// - Group summary uses **InboxStyle** listing the last [_maxLinesPerGroup]
   ///   messages in this category (AF2).
+  ///
+  /// Quiet hours, sleep mode and the master notification switch are honoured
+  /// (NOTIF-020); a category notification is not treated as a companion nudge,
+  /// so it does not require the separate proactive opt-in.
   Future<void> show(GroupedNotifPayload payload) async {
     assert(_plugin != null, 'Call initialize() before show()');
     if (_plugin == null) {
       AppLogger.warn(_tag, 'Plugin not initialized — dropping notification');
+      return;
+    }
+
+    final decision = await NotificationPolicy.resolve(
+      NotificationKind.proactive,
+      requireConsent: false,
+    );
+    if (decision.isBlocked) {
+      AppLogger.info(
+        _tag,
+        'Suppressed ${payload.category.name} notification: '
+        '${decision.reason.name}',
+      );
       return;
     }
 

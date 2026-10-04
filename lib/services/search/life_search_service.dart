@@ -74,7 +74,7 @@ void lifeSearchCallbackDispatcher() {
       try {
         try {
           await WakelockPlus.enable();
-        } catch (e, st) {
+        } catch (e) {
           AppLogger.debug(_tag, 'wakelock enable failed: $e');
         }
         await LifeSearchService.instance.indexAll(incremental: true);
@@ -85,7 +85,7 @@ void lifeSearchCallbackDispatcher() {
       } finally {
         try {
           await WakelockPlus.disable();
-        } catch (e, st) {
+        } catch (e) {
           AppLogger.debug(_tag, 'wakelock disable failed: $e');
         }
       }
@@ -582,7 +582,7 @@ class LifeSearchService {
           }
         },
       );
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_tag, 'FTS5 unavailable, falling back to LIKE table: $e');
       return openDatabase(
         path,
@@ -683,12 +683,12 @@ class LifeSearchService {
     _disposed = true;
     try {
       await Workmanager().cancelByUniqueName(_lifeSearchUniqueName);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'cancel WorkManager on dispose failed: $e');
     }
     try {
       await _db?.close();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'DB close failed: $e');
     }
     _db = null;
@@ -718,7 +718,7 @@ class LifeSearchService {
         backoffPolicyDelay: const Duration(minutes: 15),
       );
       AppLogger.info(_tag, 'WorkManager 6h incremental scheduled');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'WorkManager schedule failed (graceful): $e');
     }
   }
@@ -731,7 +731,7 @@ class LifeSearchService {
     try {
       await Workmanager().cancelByUniqueName(_lifeSearchUniqueName);
       AppLogger.info(_tag, 'Periodic sync cancelled');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'cancelPeriodicSync failed: $e');
     }
   }
@@ -762,7 +762,7 @@ class LifeSearchService {
         AppLogger.debug(_tag, 'Permission $permission denied: $result');
       }
       return granted;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'Permission check $permission failed: $e');
       return false;
     }
@@ -850,7 +850,7 @@ class LifeSearchService {
       try {
         final prefs = PrefsCache.instance;
         await prefs.setBool(_isIndexedKey, true);
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug(_tag, 'PrefsCache set indexed flag failed: $e');
       }
 
@@ -881,7 +881,7 @@ class LifeSearchService {
       final v = prefs.getInt(_lastIndexedKey);
       if (v != null && v > 0) return v;
       return null;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'read lastIndexed failed: $e');
       return null;
     }
@@ -891,7 +891,7 @@ class LifeSearchService {
     try {
       final prefs = PrefsCache.instance;
       await prefs.setInt(_lastIndexedKey, ms);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'set lastIndexed failed: $e');
     }
   }
@@ -900,7 +900,7 @@ class LifeSearchService {
     try {
       final prefs = PrefsCache.instance;
       await prefs.setInt(_lastIndexCountKey, count);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'set lastIndexCount failed: $e');
     }
   }
@@ -912,7 +912,7 @@ class LifeSearchService {
     try {
       final prefs = PrefsCache.instance;
       await prefs.setInt(_lastSkippedKey, count);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'set lastSkippedFiles failed: $e');
     }
   }
@@ -974,7 +974,7 @@ class LifeSearchService {
           items.add(
             _RawLifeItem.fromJson((decoded as Map).cast<String, dynamic>()),
           );
-        } catch (e, st) {
+        } catch (e) {
           undecodable++;
           AppLogger.debug(_tag, 'isolate payload line decode failed: $e');
         }
@@ -1191,7 +1191,7 @@ class LifeSearchService {
       } finally {
         raf.closeSync();
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'mime sniff failed for ${f.path}: $e');
       return false;
     }
@@ -1242,7 +1242,7 @@ class LifeSearchService {
         if (out.length >= _kMaxCollectedItems) break;
         scanDir(pth, 'download');
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_tag, 'isolate mirrors scan failed: $e');
     }
 
@@ -1279,7 +1279,7 @@ class LifeSearchService {
     try {
       final docs = await getApplicationDocumentsDirectory();
       return await _scanDirectory(docs, 'file', sinceMs);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'collectFiles failed: $e');
       return _RawScan.empty;
     }
@@ -1354,7 +1354,7 @@ class LifeSearchService {
         AppLogger.warn(_tag, 'getDownloadsPath channel failed: $e', e, st);
       }
       return _RawScan(items, skipped);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'collectDownloads failed: $e');
       return _RawScan.empty;
     }
@@ -1399,7 +1399,7 @@ class LifeSearchService {
             0,
           );
         }
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug(_tag, 'MediaStore channel not available: $e');
       }
 
@@ -1428,7 +1428,7 @@ class LifeSearchService {
         skipped += scan.skipped;
       }
       return _RawScan(items, skipped);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'collectMediaStore failed: $e');
       return _RawScan.empty;
     }
@@ -1458,11 +1458,11 @@ class LifeSearchService {
             );
           }).toList();
         }
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug(_tag, 'Browser bookmarks query skipped: $e');
       }
       return [];
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'collectBrowserBookmarks failed: $e');
       return [];
     }
@@ -1504,11 +1504,11 @@ class LifeSearchService {
             );
           }).toList();
         }
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug(_tag, 'Calendar channel unavailable: $e');
       }
       return [];
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'collectCalendar failed: $e');
       return [];
     }
@@ -1542,11 +1542,11 @@ class LifeSearchService {
             );
           }).toList();
         }
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug(_tag, 'Contacts channel unavailable: $e');
       }
       return [];
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'collectContacts failed: $e');
       return [];
     }
@@ -1583,11 +1583,11 @@ class LifeSearchService {
             );
           }).toList();
         }
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug(_tag, 'SMS channel unavailable: $e');
       }
       return [];
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'collectSms failed: $e');
       return [];
     }
@@ -1614,7 +1614,7 @@ class LifeSearchService {
         );
       }
       return out;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'collectLongTermMemory failed: $e');
       return [];
     }
@@ -1652,11 +1652,11 @@ class LifeSearchService {
             );
           }).toList();
         }
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug(_tag, 'Location channel unavailable: $e');
       }
       return [];
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'collectLocation failed: $e');
       return [];
     }
@@ -1691,11 +1691,11 @@ class LifeSearchService {
             );
           }).toList();
         }
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug(_tag, 'Notifications channel unavailable: $e');
       }
       return [];
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'collectNotifications failed: $e');
       return [];
     }
@@ -1778,7 +1778,7 @@ class LifeSearchService {
         await batch2.commit(noResult: true, continueOnError: true);
         inserted = items.length;
       });
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.error(_tag, 'bulkInsert transaction failed', e);
       // Fallback: row-by-row best-effort
       inserted = 0;
@@ -1885,7 +1885,7 @@ class LifeSearchService {
             offset,
           ];
           rows = await db.rawQuery(sql, args);
-        } catch (e, st) {
+        } catch (e) {
           AppLogger.debug(_tag, 'FTS MATCH failed, falling back to LIKE: $e');
           rows = [];
         }
@@ -1917,7 +1917,7 @@ class LifeSearchService {
             offset,
           ];
           rows = await db.rawQuery(sql, args);
-        } catch (e, st) {
+        } catch (e) {
           AppLogger.debug(_tag, 'LIKE fallback query failed: $e');
           return [];
         }
@@ -2077,7 +2077,7 @@ class LifeSearchService {
     if (context == null || !context.mounted) return null;
     try {
       return ScaffoldMessenger.of(context);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'ScaffoldMessenger unavailable: $e');
       return null;
     }
@@ -2088,7 +2088,7 @@ class LifeSearchService {
       messenger
         ?..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(message)));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'failure snackbar failed: $e');
     }
   }
@@ -2238,7 +2238,7 @@ class LifeSearchService {
         args,
       );
       return (res.first['c'] as int?) ?? 0;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'count failed: $e');
       return 0;
     }
@@ -2249,7 +2249,7 @@ class LifeSearchService {
     try {
       final db = await _database;
       await db.delete(_table, where: 'uri = ?', whereArgs: [uri]);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'deleteByUri failed: $e');
     }
   }
@@ -2267,7 +2267,7 @@ class LifeSearchService {
         await prefs.remove(_lastIndexCountKey);
         await prefs.remove(_lastSkippedKey);
         await prefs.setBool(_isIndexedKey, false);
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug(_tag, 'clearAll prefs reset failed: $e');
       }
       AppLogger.info(_tag, 'Cleared all life_search rows');
@@ -2287,7 +2287,7 @@ class LifeSearchService {
         args,
       );
       return rows.map((r) => LifeSearchResult.fromMap(r)).toList();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_tag, 'recent failed: $e');
       return [];
     }
@@ -2306,7 +2306,7 @@ class LifeSearchService {
         'indexedOnce': prefs.getBool(_isIndexedKey) ?? false,
         'disposed': _disposed,
       };
-    } catch (e, st) {
+    } catch (e) {
       return {'error': e.toString()};
     }
   }

@@ -36,7 +36,7 @@ class MadaraGenericProvider implements MangaProvider {
       final resp = await RobustHttpClient.get(uri, headers: _headers);
       if (resp.statusCode != 200) return [];
       return _regexScrapeMangaList(resp.body);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[$providerName] searchManga failed: $e');
       return [];
@@ -50,7 +50,7 @@ class MadaraGenericProvider implements MangaProvider {
       final resp = await RobustHttpClient.get(uri, headers: _headers);
       if (resp.statusCode != 200) return [];
       return _regexScrapeMangaList(resp.body);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[$providerName] getTrending failed: $e');
       return [];
@@ -68,7 +68,7 @@ class MadaraGenericProvider implements MangaProvider {
       final resp = await RobustHttpClient.get(uri, headers: _headers);
       if (resp.statusCode != 200) return [];
       return _regexScrapeMangaList(resp.body);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[$providerName] getByTag failed: $e');
       return [];
@@ -106,7 +106,7 @@ class MadaraGenericProvider implements MangaProvider {
           pageCount: 0,
         );
       }).toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[$providerName] getChapters failed: $e');
       return [];
@@ -152,7 +152,7 @@ class MadaraGenericProvider implements MangaProvider {
         }
       }
       return ChapterPages(chapterId: chapterId, pageUrls: urls);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[$providerName] getChapterPages failed: $e');
       return null;

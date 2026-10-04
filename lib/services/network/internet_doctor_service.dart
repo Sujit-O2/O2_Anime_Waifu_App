@@ -767,7 +767,7 @@ class InternetDoctorService {
           wifiSignal = await _getWifiSignal().timeout(timeoutPerHop);
         }
         gatewayIp = wifiSignal.gatewayIp;
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn(_kTag, 'Wi-Fi signal fetch failed after retry: $e');
         wifiSignal = const WifiSignalInfo(quality: 'unknown');
       }
@@ -971,7 +971,7 @@ class InternetDoctorService {
     try {
       final d = await diagnose(timeoutPerHop: timeout);
       return d.isOnline || d.overall == DiagnosisStatus.degraded;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'isInternetReachable failed: $e');
       return false;
     }
@@ -1011,13 +1011,13 @@ class InternetDoctorService {
     try {
       // Covers the seeded pool member too — double close is harmless.
       _httpClient.close();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'httpClient close failed: $e');
     }
     _closeTlsPool();
     try {
       await _diagnosisController.close();
-    } catch (_, st) {
+    } catch (_) {
       // Already closed — ignore.
     }
     AppLogger.debug(_kTag, 'disposed');
@@ -1049,7 +1049,7 @@ class InternetDoctorService {
     for (final c in _tlsPool) {
       try {
         c.close();
-      } catch (_, st) {
+      } catch (_) {
         // Ignore close errors during teardown.
       }
     }
@@ -1132,7 +1132,7 @@ class InternetDoctorService {
         error: 'Phone connectivity check timed out after ${timeout.inSeconds}s',
         details: 'ConnectivityManager not responding',
       );
-    } on MissingPluginException catch (e, st) {
+    } on MissingPluginException catch (e) {
       sw.stop();
       // AB74: remember so subsequent checks skip the doomed platform call.
       _connectivityPluginMissing = true;
@@ -1308,7 +1308,7 @@ class InternetDoctorService {
         lastError = 'No TCP response from $host:80/53';
         bestStats = stats;
         bestHost = host;
-      } catch (e, st) {
+      } catch (e) {
         lastError = e.toString();
       }
     }
@@ -1411,14 +1411,14 @@ class InternetDoctorService {
         dnsSw.stop();
         systemError =
             'System DNS timeout for $host after ${timeout.inSeconds}s';
-      } on SocketException catch (e, st) {
+      } on SocketException catch (e) {
         // AB58-adjacent: keep the OS error code — refused vs unreachable differ.
         final code = e.osError != null
             ? ' (osError ${e.osError!.errorCode}: ${e.osError!.message})'
             : '';
         dnsSw.stop();
         systemError = 'System DNS failed for $host: ${e.message}$code';
-      } catch (e, st) {
+      } catch (e) {
         dnsSw.stop();
         systemError = 'System DNS failed for $host: $e';
       }
@@ -1440,7 +1440,7 @@ class InternetDoctorService {
         dnsServerStats = stats;
         probedDnsServer = '$server:$_kDnsPort';
         if (!stats.allFailed) break;
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn(_kTag, 'DNS server $server ping failed: $e');
       }
     }
@@ -1534,7 +1534,7 @@ class InternetDoctorService {
         count: pingCount,
         timeout: timeout,
       );
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'ISP 1.1.1.1:53 ping error: $e');
     }
 
@@ -1547,7 +1547,7 @@ class InternetDoctorService {
           count: pingCount,
           timeout: timeout,
         );
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn(_kTag, 'ISP 1.1.1.1:443 ping error: $e');
       }
     }
@@ -1640,17 +1640,17 @@ class InternetDoctorService {
     } on TimeoutException {
       error = 'GET $_kInternetUrl timed out after ${timeout.inSeconds}s';
       AppLogger.warn(_kTag, error);
-    } on SocketException catch (e, st) {
+    } on SocketException catch (e) {
       // AB58: refused vs unreachable carry different fixes — keep the code.
       error = 'Socket error: ${_socketErrorLabel(e)}';
-    } on HandshakeException catch (e, st) {
+    } on HandshakeException catch (e) {
       error = 'TLS handshake failed: ${e.message}';
-    } on StateError catch (e, st) {
+    } on StateError catch (e) {
       // AB56: dispose() raced diagnose() and the client was closed mid-flight.
       // Report a failed hop — never let a StateError escape diagnose().
       error = 'HTTP client closed mid-diagnosis (dispose raced diagnose): $e';
       AppLogger.warn(_kTag, error);
-    } catch (e, st) {
+    } catch (e) {
       error = e.toString();
     }
 
@@ -1676,10 +1676,10 @@ class InternetDoctorService {
             _kTag,
             'Internet fallback succeeded via $_kInternetFallbackUrl in ${latencyMs}ms',
           );
-        } on StateError catch (e, st) {
+        } on StateError catch (e) {
           // AB56: closed during the fallback itself — keep the primary error.
           AppLogger.warn(_kTag, 'fallback GET raced dispose: $e');
-        } catch (e, st) {
+        } catch (e) {
           error = error ?? e.toString();
         }
       }
@@ -1839,7 +1839,7 @@ class InternetDoctorService {
       // Expected on desktop/tests — fall through.
     } on TimeoutException {
       AppLogger.debug(_kTag, 'getDnsServers bridge timed out — using fallback');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'getDnsServers bridge failed: $e');
     }
     // 2) Hardcoded well-known fallbacks (reachable almost everywhere).
@@ -2069,7 +2069,7 @@ class InternetDoctorService {
         latencyMs: sw.elapsedMilliseconds,
         error: 'timeout after ${timeout.inSeconds}s',
       );
-    } on SocketException catch (e, st) {
+    } on SocketException catch (e) {
       sw.stop();
       return PingAttempt(
         index: index,
@@ -2077,7 +2077,7 @@ class InternetDoctorService {
         latencyMs: sw.elapsedMilliseconds,
         error: _socketErrorLabel(e),
       );
-    } catch (e, st) {
+    } catch (e) {
       sw.stop();
       return PingAttempt(
         index: index,
@@ -2088,7 +2088,7 @@ class InternetDoctorService {
     } finally {
       try {
         socket?.destroy();
-      } catch (_, st) {
+      } catch (_) {
         // Ignore destroy errors — socket already closed.
       }
     }
@@ -2110,13 +2110,13 @@ class InternetDoctorService {
           timeout: const Duration(seconds: 2),
         );
         s.destroy();
-      } catch (_, st) {
+      } catch (_) {
         // Refused/timeout both fine — we only time the attempt itself.
       }
       sw.stop();
       final ms = sw.elapsedMilliseconds;
       _socketOverheadMs = ms <= 50 ? ms : 0;
-    } catch (_, st) {
+    } catch (_) {
       _socketOverheadMs = 0;
     }
     return _socketOverheadMs ?? 0;
@@ -2148,43 +2148,43 @@ class InternetDoctorService {
         _kTag,
         'NetworkInfo plugin not registered (tests/desktop)',
       );
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'getWifiName failed: $e');
     }
 
     try {
       bssid = await _networkInfo.getWifiBSSID();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'getWifiBSSID failed: $e');
     }
 
     try {
       ip = await _networkInfo.getWifiIP();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'getWifiIP failed: $e');
     }
 
     try {
       ipv6 = await _networkInfo.getWifiIPv6();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'getWifiIPv6 failed: $e');
     }
 
     try {
       gateway = await _networkInfo.getWifiGatewayIP();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'getWifiGatewayIP failed: $e');
     }
 
     try {
       submask = await _networkInfo.getWifiSubmask();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'getWifiSubmask failed: $e');
     }
 
     try {
       broadcast = await _networkInfo.getWifiBroadcast();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'getWifiBroadcast failed: $e');
     }
 
@@ -2245,12 +2245,12 @@ class InternetDoctorService {
       if (r is String) return int.tryParse(r);
     } on MissingPluginException {
       // Native bridge not registered — expected on iOS/desktop/tests.
-    } on PlatformException catch (e, st) {
+    } on PlatformException catch (e) {
       AppLogger.debug(
         _kTag,
         'getWifiRssi bridge failed: ${e.code} ${e.message}',
       );
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'getWifiRssi unexpected: $e');
     }
     return null;
@@ -2270,9 +2270,9 @@ class InternetDoctorService {
       if (r is String) return int.tryParse(r);
     } on MissingPluginException {
       // Expected on desktop / tests where plugin not registered.
-    } on PlatformException catch (e, st) {
+    } on PlatformException catch (e) {
       AppLogger.debug(_kTag, 'getWifiSignalStrength failed: ${e.code}');
-    } catch (_, st) {
+    } catch (_) {
       // Ignore unexpected errors — treat as no RSSI.
     }
     return null;
@@ -2285,7 +2285,7 @@ class InternetDoctorService {
       if (r is int) return r;
       if (r is num) return r.toInt();
       if (r is String) return int.tryParse(r);
-    } catch (_, st) {
+    } catch (_) {
       // Bridge not implemented — no link speed available.
     }
     return null;

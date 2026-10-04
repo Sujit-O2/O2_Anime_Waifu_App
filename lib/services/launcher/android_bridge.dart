@@ -43,7 +43,7 @@ class AndroidBridge {
           // Event channel not available — non-critical
         },
       );
-    } catch (_, st) {
+    } catch (_) {
       // Event channel not registered in Kotlin side yet
     }
   }
@@ -75,7 +75,7 @@ class AndroidBridge {
         'packageName': packageName,
       });
       return result ?? false;
-    } catch (e, st) {
+    } catch (e) {
       return false;
     }
   }
@@ -94,7 +94,7 @@ class AndroidBridge {
       return result
           .map((e) => InstalledApp.fromMap(Map<String, dynamic>.from(e)))
           .toList();
-    } catch (_, st) {
+    } catch (_) {
       return [];
     }
   }
@@ -106,7 +106,7 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<bool>('toggleFlashlight');
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -125,7 +125,7 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<bool>('isWifiEnabled');
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -135,7 +135,7 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<bool>('toggleWifi');
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -145,7 +145,7 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<bool>('isBluetoothEnabled');
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -155,7 +155,7 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<bool>('toggleBluetooth');
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -165,7 +165,7 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<int>('getVolume');
       return result ?? 50;
-    } catch (_, st) {
+    } catch (_) {
       return 50;
     }
   }
@@ -184,7 +184,7 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<double>('getBrightness');
       return result ?? 0.5;
-    } catch (_, st) {
+    } catch (_) {
       return 0.5;
     }
   }
@@ -205,7 +205,7 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<int>('getBatteryLevel');
       return result ?? -1;
-    } catch (_, st) {
+    } catch (_) {
       return -1;
     }
   }
@@ -219,7 +219,7 @@ class AndroidBridge {
       if (result == null)
         return const BatteryInfo(level: -1, isCharging: false);
       return BatteryInfo.fromMap(Map<String, dynamic>.from(result));
-    } catch (_, st) {
+    } catch (_) {
       return const BatteryInfo(level: -1, isCharging: false);
     }
   }
@@ -231,7 +231,7 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<String>('getClipboard');
       return result ?? '';
-    } catch (_, st) {
+    } catch (_) {
       return '';
     }
   }
@@ -257,7 +257,7 @@ class AndroidBridge {
       return result
           .map((e) => CalendarEvent.fromMap(Map<String, dynamic>.from(e)))
           .toList();
-    } catch (_, st) {
+    } catch (_) {
       return [];
     }
   }
@@ -277,7 +277,7 @@ class AndroidBridge {
         'description': description ?? '',
       });
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -295,7 +295,7 @@ class AndroidBridge {
       return result
           .map((e) => ContactInfo.fromMap(Map<String, dynamic>.from(e)))
           .toList();
-    } catch (_, st) {
+    } catch (_) {
       return [];
     }
   }
@@ -315,7 +315,7 @@ class AndroidBridge {
       return result
           .map((e) => NotificationInfo.fromMap(Map<String, dynamic>.from(e)))
           .toList();
-    } catch (_, st) {
+    } catch (_) {
       return [];
     }
   }
@@ -335,7 +335,7 @@ class AndroidBridge {
         'label': label ?? '',
       });
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -388,7 +388,7 @@ class AndroidBridge {
         'body': body,
       });
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -400,7 +400,7 @@ class AndroidBridge {
         'number': number,
       });
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -428,7 +428,7 @@ class AndroidBridge {
         'requestCallMonitorPermissions',
       );
       return result?.map((k, v) => MapEntry(k.toString(), v == true)) ?? {};
-    } catch (_, st) {
+    } catch (_) {
       return {};
     }
   }
@@ -440,7 +440,7 @@ class AndroidBridge {
         'checkCallMonitorPermissions',
       );
       return result?.map((k, v) => MapEntry(k.toString(), v == true)) ?? {};
-    } catch (_, st) {
+    } catch (_) {
       return {};
     }
   }
@@ -450,7 +450,7 @@ class AndroidBridge {
   Future<bool> restartCallMonitor() async {
     try {
       return await _channel.invokeMethod<bool>('restartCallMonitor') ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -461,7 +461,7 @@ class AndroidBridge {
     try {
       return await _channel.invokeMethod<bool>('openCallMonitorSettings') ??
           false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -474,7 +474,7 @@ class AndroidBridge {
             'isNotificationListenerEnabled',
           ) ??
           false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -486,7 +486,7 @@ class AndroidBridge {
             'openNotificationListenerSettings',
           ) ??
           false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -498,7 +498,7 @@ class AndroidBridge {
             'isAccessibilityServiceEnabled',
           ) ??
           false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -508,7 +508,7 @@ class AndroidBridge {
     try {
       return await _channel.invokeMethod<bool>('openAccessibilitySettings') ??
           false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -521,7 +521,7 @@ class AndroidBridge {
             'enabled': enabled,
           }) ??
           false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -533,7 +533,7 @@ class AndroidBridge {
             'ms': ms,
           }) ??
           false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -545,7 +545,7 @@ class AndroidBridge {
             'enabled': enabled,
           }) ??
           false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -558,7 +558,7 @@ class AndroidBridge {
         'requestAutoAnswerPermissions',
       );
       return result?.map((k, v) => MapEntry(k.toString(), v == true)) ?? {};
-    } catch (_, st) {
+    } catch (_) {
       return {};
     }
   }
@@ -576,7 +576,7 @@ class AndroidBridge {
         {'nodes': nodes},
       );
       return result?.map((k, v) => MapEntry(k.toString(), v)) ?? {};
-    } catch (_, st) {
+    } catch (_) {
       return {};
     }
   }
@@ -588,7 +588,7 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<bool>('isDndActive');
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -598,7 +598,7 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<bool>('toggleDnd');
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -608,7 +608,7 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<bool>('toggleAirplaneMode');
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -624,7 +624,7 @@ class AndroidBridge {
       return Map<String, dynamic>.from(
         result ?? {'totalMb': 0, 'usedMb': 0, 'usedPercent': 0.0},
       );
-    } catch (_, st) {
+    } catch (_) {
       return {'totalMb': 0, 'usedMb': 0, 'usedPercent': 0.0};
     }
   }
@@ -638,7 +638,7 @@ class AndroidBridge {
       return Map<String, dynamic>.from(
         result ?? {'totalGb': 0, 'usedGb': 0.0, 'usedPercent': 0.0},
       );
-    } catch (_, st) {
+    } catch (_) {
       return {'totalGb': 0, 'usedGb': 0.0, 'usedPercent': 0.0};
     }
   }
@@ -655,7 +655,7 @@ class AndroidBridge {
         return const ConnectivityInfo(isConnected: false, type: 'unknown');
       }
       return ConnectivityInfo.fromMap(Map<String, dynamic>.from(result));
-    } catch (_, st) {
+    } catch (_) {
       return const ConnectivityInfo(isConnected: false, type: 'unknown');
     }
   }
@@ -680,7 +680,7 @@ class AndroidBridge {
         'packageName': packageName,
       });
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -692,7 +692,7 @@ class AndroidBridge {
         'getFocusModeBlockedApps',
       );
       return result?.cast<String>() ?? [];
-    } catch (_, st) {
+    } catch (_) {
       return [];
     }
   }
@@ -704,7 +704,7 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<bool>('hasUsageAccess');
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -727,7 +727,7 @@ class AndroidBridge {
       );
       if (result == null) return UsageStatsData.empty();
       return UsageStatsData.fromMap(Map<String, dynamic>.from(result));
-    } catch (_, st) {
+    } catch (_) {
       return UsageStatsData.empty();
     }
   }
@@ -744,7 +744,7 @@ class AndroidBridge {
       return result
           .map((e) => RecentAppInfo.fromMap(Map<String, dynamic>.from(e)))
           .toList();
-    } catch (_, st) {
+    } catch (_) {
       return [];
     }
   }
@@ -756,7 +756,7 @@ class AndroidBridge {
         'packageName': packageName,
       });
       return result;
-    } catch (_, st) {
+    } catch (_) {
       return null;
     }
   }
@@ -767,7 +767,7 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<int>('getStepCount');
       return result ?? -1;
-    } catch (_, st) {
+    } catch (_) {
       return -1;
     }
   }
@@ -778,7 +778,7 @@ class AndroidBridge {
   Future<bool> startBlackBox() async {
     try {
       return await _channel.invokeMethod<bool>('startBlackBox') ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -788,7 +788,7 @@ class AndroidBridge {
     try {
       await _channel.invokeMethod('stopBlackBox');
       return true;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -797,7 +797,7 @@ class AndroidBridge {
   Future<bool> isBlackBoxRunning() async {
     try {
       return await _channel.invokeMethod<bool>('isBlackBoxRunning') ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -807,7 +807,7 @@ class AndroidBridge {
     try {
       final r = await _channel.invokeMethod('getBlackBoxLast');
       return Map<String, dynamic>.from(r ?? {});
-    } catch (_, st) {
+    } catch (_) {
       return {};
     }
   }
@@ -826,7 +826,7 @@ class AndroidBridge {
       });
       if (r == null) return [];
       return r.map((e) => Map<String, dynamic>.from(e)).toList();
-    } catch (_, st) {
+    } catch (_) {
       return [];
     }
   }
@@ -836,7 +836,7 @@ class AndroidBridge {
     try {
       await _channel.invokeMethod('clearBlackBox');
       return true;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -846,7 +846,7 @@ class AndroidBridge {
     try {
       return await _channel.invokeMethod<int>('getAutoAnswerAnsweredCount') ??
           0;
-    } catch (_, st) {
+    } catch (_) {
       return 0;
     }
   }

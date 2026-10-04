@@ -27,7 +27,7 @@ class CustomThemeService {
       final json = themes.map((t) => t.toJson()).toList();
       await _prefs.setString(_customThemesKey, jsonEncode(json));
       return true;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '❌ Error creating custom theme: $e');
       return false;
@@ -41,7 +41,7 @@ class CustomThemeService {
       if (json == null || json.isEmpty) return [];
       final list = jsonDecode(json) as List;
       return list.map((e) => CustomTheme.fromJson(e)).toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '❌ Error loading custom themes: $e');
       return [];
@@ -53,7 +53,7 @@ class CustomThemeService {
     final themes = await getAllCustomThemes();
     try {
       return themes.firstWhere((t) => t.id == id);
-    } catch (e, st) {
+    } catch (e) {
       return null;
     }
   }
@@ -68,7 +68,7 @@ class CustomThemeService {
       final json = themes.map((t) => t.toJson()).toList();
       await _prefs.setString(_customThemesKey, jsonEncode(json));
       return true;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '❌ Error updating custom theme: $e');
       return false;
@@ -83,7 +83,7 @@ class CustomThemeService {
       final json = themes.map((t) => t.toJson()).toList();
       await _prefs.setString(_customThemesKey, jsonEncode(json));
       return true;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '❌ Error deleting custom theme: $e');
       return false;

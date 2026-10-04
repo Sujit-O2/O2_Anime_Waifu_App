@@ -192,7 +192,7 @@ class GeoIntelligenceService {
     bool serviceEnabled = false;
     try {
       serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GeoInt] location service check failed: $e');
       return false;
@@ -202,7 +202,7 @@ class GeoIntelligenceService {
     LocationPermission permission;
     try {
       permission = await Geolocator.checkPermission();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GeoInt] checkPermission failed: $e');
       return false;
@@ -221,7 +221,7 @@ class GeoIntelligenceService {
     if (permission == LocationPermission.denied) {
       try {
         permission = await Geolocator.requestPermission();
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Auto', '[GeoInt] requestPermission failed: $e');
         return false;
@@ -511,7 +511,7 @@ class GeoIntelligenceService {
         'geo_history',
         jsonEncode(recent.map((p) => p.toJson()).toList()),
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GeoInt] _saveHistory failed: $e');
     }
@@ -524,7 +524,7 @@ class GeoIntelligenceService {
         'geo_fences',
         jsonEncode(_fences.map((f) => f.toJson()).toList()),
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GeoInt] _saveFences failed: $e');
     }
@@ -551,7 +551,7 @@ class GeoIntelligenceService {
       }
 
       _recluster();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[GeoInt] _loadFromPrefs failed: $e');
     }

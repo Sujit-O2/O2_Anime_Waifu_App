@@ -303,7 +303,7 @@ class SeasonalEventsManager {
         return List<Mission>.from(
           (jsonDecode(stored) as List).map((m) => Mission.fromJson(m)),
         );
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug('SeasonalEvents', 'getDailyMissions decode failed: $e');
       }
     }

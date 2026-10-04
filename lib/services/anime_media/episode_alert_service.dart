@@ -84,7 +84,7 @@ class EpisodeAlertService {
             }
             localIsAiring = status == 'Currently Airing';
           }
-        } catch (e, st) {
+        } catch (e) {
           if (kDebugMode)
             AppLogger.debug(
               'Auto',

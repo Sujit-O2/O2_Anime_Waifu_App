@@ -57,7 +57,7 @@ class WatchHistoryService {
       entry = list.firstWhere(
         (e) => e.animeId == animeId && e.episodeId == episodeId,
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[WatchHistory] getLastPosition failed: $e');
       entry = null;

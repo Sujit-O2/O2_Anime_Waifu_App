@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/prefs_keys.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 
@@ -27,15 +28,38 @@ class AffectionService extends ChangeNotifier {
   int _lastStreakDateMs = 0;
 
   final _bonusStreamController = StreamController<int>.broadcast();
+  final _milestoneStreamController = StreamController<int>.broadcast();
+  final _levelUpStreamController = StreamController<int>.broadcast();
   late final StreamSubscription<User?> _authSubscription;
 
   Future<void> _operationQueue = Future<void>.value();
+
+  /// Point totals that earn a one-off celebration, ascending.
+  static const List<int> celebrationMilestones = <int>[
+    100,
+    500,
+    1000,
+    2500,
+    5000,
+    7500,
+    10000,
+  ];
 
   int get points => _affectionPoints;
   int get affection => _affectionPoints;
   int get streakDays => _streakDays;
   int get level => (_affectionPoints / 100).floor() + 1;
   Stream<int> get onDailyLoginBonus => _bonusStreamController.stream;
+
+  /// Emits the milestone total the first time the user crosses it.
+  ///
+  /// Fired at most once per milestone for the lifetime of the install — the
+  /// "already celebrated" markers are persisted, so relaunching the app cannot
+  /// replay a celebration the user has already seen.
+  Stream<int> get onPointsMilestone => _milestoneStreamController.stream;
+
+  /// Emits the new level number when the user levels up.
+  Stream<int> get onLevelUp => _levelUpStreamController.stream;
 
   AffectionService._internal() {
     try {
@@ -47,7 +71,7 @@ class AffectionService extends ChangeNotifier {
       unawaited(
         _enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser)),
       );
-    } catch (_, st) {
+    } catch (_) {
       // Firebase not available (e.g. in tests) — run without auth sync
     }
   }
@@ -56,6 +80,8 @@ class AffectionService extends ChangeNotifier {
   void dispose() {
     _authSubscription.cancel();
     _bonusStreamController.close();
+    _milestoneStreamController.close();
+    _levelUpStreamController.close();
     super.dispose();
   }
 
@@ -96,14 +122,57 @@ class AffectionService extends ChangeNotifier {
     _lastStreakDateMs = 0;
   }
 
+  /// Fires [onPointsMilestone] / [onLevelUp] when a crossing is genuinely new.
+  ///
+  /// Both markers are persisted *before* the event is emitted, so a crash, a
+  /// rebuild or a second `addPoints` in the same frame cannot replay a
+  /// celebration. Events are only emitted for a strictly forward move: decay and
+  /// point removal never re-trigger an already-seen milestone.
+  Future<void> _emitMilestoneIfNew(int previousPoints, int previousLevel) async {
+    if (_affectionPoints <= previousPoints) return;
+
+    final currentLevel = level;
+    final prefs = PrefsCache.instance;
+
+    try {
+      for (final milestone in celebrationMilestones) {
+        if (_affectionPoints < milestone || previousPoints >= milestone) {
+          continue;
+        }
+        final seen = prefs.getStringList(PrefsKeys.lastCelebratedMilestone) ??
+            const <String>[];
+        if (seen.contains('$milestone')) continue;
+        await prefs.setStringList(PrefsKeys.lastCelebratedMilestone, <String>[
+          ...seen,
+          '$milestone',
+        ]);
+        _milestoneStreamController.add(milestone);
+        break;
+      }
+
+      if (currentLevel > previousLevel) {
+        final lastLevel = prefs.getInt(PrefsKeys.lastCelebratedLevel) ?? 0;
+        if (lastLevel < currentLevel) {
+          await prefs.setInt(PrefsKeys.lastCelebratedLevel, currentLevel);
+          _levelUpStreamController.add(currentLevel);
+        }
+      }
+    } catch (e, st) {
+      AppLogger.warn('AffectionService', 'Caught: $e', e, st);
+    }
+  }
+
   Future<void> addPoints(int amount) {
     return _enqueue(() async {
+      final previousPoints = _affectionPoints;
+      final previousLevel = (previousPoints / 100).floor() + 1;
       _affectionPoints += amount;
       _updateLastInteraction();
       await _saveCurrentState();
       await _checkAchievements();
       await HomeWidgetService.updateAffectionWidget();
       notifyListeners();
+      await _emitMilestoneIfNew(previousPoints, previousLevel);
     });
   }
 
@@ -235,7 +304,7 @@ class AffectionService extends ChangeNotifier {
       } catch (e, st) {
         AppLogger.warn('AffectionService', 'Caught: $e', e, st);
       }
-    } catch (_, st) {
+    } catch (_) {
       // Save failed — in-memory state is still updated
     }
   }

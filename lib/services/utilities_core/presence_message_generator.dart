@@ -92,7 +92,7 @@ class PresenceMessageGenerator {
         _addToCache(result);
         return result;
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[PresenceGenerator] generate failed: $e');
     }
