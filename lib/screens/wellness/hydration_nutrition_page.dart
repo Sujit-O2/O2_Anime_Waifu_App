@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/wellness/hydration_nutrition_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,6 +23,10 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
   // _waterGoalMl/_calorieGoalKcal into SettingsProvider with notifyListeners.
   static const int _kDefaultWaterGoalMl = 2500;
   static const int _kDefaultCalorieGoalKcal = 2000;
+  static const int _kMinWaterGoalMl = 500;
+  static const int _kMaxWaterGoalMl = 5000;
+  static const int _kMinCalorieGoalKcal = 800;
+  static const int _kMaxCalorieGoalKcal = 5000;
   final _service = HydrationNutritionService.instance;
   final _mealCtrl = TextEditingController();
   final _calCtrl = TextEditingController();
@@ -65,7 +69,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
   }
 
   Future<void> _saveWaterGoal(int ml) async {
-    final v = ml.clamp(500, 5000);
+    final v = ml.clamp(_kMinWaterGoalMl, _kMaxWaterGoalMl);
     _waterGoalMl = v;
     try {
       await PrefsCache.instance.setInt(PrefsKeys.hydrationGoalMl, v);
@@ -74,7 +78,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
   }
 
   Future<void> _saveCalorieGoal(int kcal) async {
-    final v = kcal.clamp(800, 5000);
+    final v = kcal.clamp(_kMinCalorieGoalKcal, _kMaxCalorieGoalKcal);
     _calorieGoalKcal = v;
     try {
       await PrefsCache.instance.setInt(PrefsKeys.calorieGoalKcal, v);

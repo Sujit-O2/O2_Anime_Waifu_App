@@ -13,6 +13,7 @@ class SleepStoryPage extends StatefulWidget {
 
 class _SleepStoryPageState extends State<SleepStoryPage>
     with SingleTickerProviderStateMixin {
+  static const Duration _kStoryStepInterval = Duration(seconds: 8);
   bool _playing = false;
   int _currentStep = 0;
   Timer? _storyTimer;
@@ -105,8 +106,8 @@ class _SleepStoryPageState extends State<SleepStoryPage>
     });
 
     _storyTimer?.cancel();
-    // TODO(#96): Calculate interval from story metadata instead of hardcoding 8s.
-    _storyTimer = Timer.periodic(const Duration(seconds: 8), (t) {
+    // TODO(#96): Calculate interval from story metadata instead of using _kStoryStepInterval.
+    _storyTimer = Timer.periodic(_kStoryStepInterval, (t) {
       if (!mounted) { t.cancel(); return; }
       final steps = _stories[_selectedStory]['steps'] as List;
       if (_currentStep < steps.length - 1) {
