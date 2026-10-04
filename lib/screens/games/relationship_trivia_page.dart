@@ -21,11 +21,12 @@ class _TQ {
   final List<String> opts;
   final int correct;
   final String explanation;
-  const _TQ(
-      {required this.q,
-      required this.opts,
-      required this.correct,
-      required this.explanation});
+  const _TQ({
+    required this.q,
+    required this.opts,
+    required this.correct,
+    required this.explanation,
+  });
 }
 
 const _questions = [
@@ -70,7 +71,7 @@ const _questions = [
       'The Little Mermaid',
       'Alice in Wonderland',
       'The Little Prince',
-      'Beauty and the Beast'
+      'Beauty and the Beast',
     ],
     correct: 2,
     explanation:
@@ -96,7 +97,7 @@ const _questions = [
       'Her strength level',
       'Her Klaxosaur heritage',
       'Her rank in APE',
-      'Her FranXX sync rate'
+      'Her FranXX sync rate',
     ],
     correct: 1,
     explanation:
@@ -108,7 +109,7 @@ const _questions = [
       'They gain power',
       'They become FranXX pilots',
       'They die',
-      'They evolve'
+      'They evolve',
     ],
     correct: 2,
     explanation:
@@ -157,7 +158,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
         setState(() => _highScore = (doc['score'] as int? ?? 0));
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      if (kDebugMode) AppLogger.error('Auto', '', e, st);
     }
   }
 
@@ -197,7 +198,14 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
         _score++;
         _level++;
         if (_score > _bestScore) _bestScore = _score;
-        unawaited(GameProgressDB.instance.save('rel_trivia', level: _level, bestScore: _bestScore, totalPlayed: _score));
+        unawaited(
+          GameProgressDB.instance.save(
+            'rel_trivia',
+            level: _level,
+            bestScore: _bestScore,
+            totalPlayed: _score,
+          ),
+        );
       }
     });
   }
@@ -218,12 +226,12 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
   }
 
   void _restart() => setState(() {
-        _qIdx = 0;
-        _chosen = null;
-        _answered = false;
-        _score = 0;
-        _done = false;
-      });
+    _qIdx = 0;
+    _chosen = null;
+    _answered = false;
+    _score = 0;
+    _done = false;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -233,22 +241,34 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('DARLING TRIVIA',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1) /* TODO(i18n) */),
+        title: Text(
+          'DARLING TRIVIA',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1,
+          ) /* TODO(i18n) */,
+        ),
         centerTitle: true,
         actions: [
           Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: Center(
-                  child: Text(_done ? '✅' : '${_qIdx + 1}/${_questions.length}',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.54), fontSize: 12)))),
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(
+              child: Text(
+                _done ? '✅' : '${_qIdx + 1}/${_questions.length}',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.54),
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
       body: _done ? _buildResult() : _buildQuestion(),
@@ -277,43 +297,69 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text(emoji, style: const TextStyle(fontSize: 60)),
-          const SizedBox(height: 20),
-          Text('$_score / ${_questions.length}',
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(emoji, style: const TextStyle(fontSize: 60)),
+            const SizedBox(height: 20),
+            Text(
+              '$_score / ${_questions.length}',
               style: GoogleFonts.outfit(
-                  color: tokens.glowColor,
-                  fontSize: 52,
-                  fontWeight: FontWeight.w900) /* TODO(i18n) */),
-          const SizedBox(height: 4),
-          Text('Best: $_highScore/${_questions.length}',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */, fontSize: 12)),
-          const SizedBox(height: 8),
-          Text(msg,
-              style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.7),
-                  fontSize: 15,
-                  fontStyle: FontStyle.italic),
-              textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          Text('+${_score * 5} XP earned!',
-              style: GoogleFonts.outfit(
-                  color: Colors.amberAccent, fontWeight: FontWeight.bold) /* TODO(i18n) */),
-          const SizedBox(height: 28),
-          ElevatedButton.icon(
-            onPressed: _restart,
-            icon: const Icon(Icons.refresh_rounded),
-            label: Text('Play Again',
-                style: GoogleFonts.outfit(fontWeight: FontWeight.bold) /* TODO(i18n) */),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: tokens.glowColor,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                color: tokens.glowColor,
+                fontSize: 52,
+                fontWeight: FontWeight.w900,
+              ) /* TODO(i18n) */,
             ),
-          ),
-        ]),
+            const SizedBox(height: 4),
+            Text(
+              'Best: $_highScore/${_questions.length}',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              msg,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.7),
+                fontSize: 15,
+                fontStyle: FontStyle.italic,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '+${_score * 5} XP earned!',
+              style: GoogleFonts.outfit(
+                color: Colors.amberAccent,
+                fontWeight: FontWeight.bold,
+              ) /* TODO(i18n) */,
+            ),
+            const SizedBox(height: 28),
+            ElevatedButton.icon(
+              onPressed: _restart,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(
+                'Play Again',
+                style: GoogleFonts.outfit(
+                  fontWeight: FontWeight.bold,
+                ) /* TODO(i18n) */,
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: tokens.glowColor,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -323,155 +369,198 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
     final q = _questions[_qIdx];
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        // Progress
-        LinearProgressIndicator(
-          value: (_questions.isEmpty ? 0 : (_qIdx + 1) / _questions.length),
-          backgroundColor: Colors.white12,
-          valueColor: AlwaysStoppedAnimation(tokens.glowColor),
-          borderRadius: BorderRadius.circular(4),
-        ),
-        const SizedBox(height: 24),
-        // Question card
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            gradient: const LinearGradient(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Progress
+          LinearProgressIndicator(
+            value: (_questions.isEmpty ? 0 : (_qIdx + 1) / _questions.length),
+            backgroundColor: Colors.white12,
+            valueColor: AlwaysStoppedAnimation(tokens.glowColor),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          const SizedBox(height: 24),
+          // Question card
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              gradient: const LinearGradient(
                 colors: [Color(0xFF1A0A2E), Color(0xFF0A1020)],
                 begin: Alignment.topLeft,
-                end: Alignment.bottomRight),
-            border:
-                Border.all(color: tokens.glowColor.withValues(alpha: 0.25)),
-          ),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('🌸', style: TextStyle(fontSize: 24) /* TODO(i18n) */),
-            const SizedBox(height: 10),
-            Text(q.q,
-                style: GoogleFonts.outfit(
+                end: Alignment.bottomRight,
+              ),
+              border: Border.all(
+                color: tokens.glowColor.withValues(alpha: 0.25),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '🌸',
+                  style: TextStyle(fontSize: 24) /* TODO(i18n) */,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  q.q,
+                  style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    height: 1.4)),
-          ]),
-        ),
-        const SizedBox(height: 20),
-        // Options
-        ...q.opts.asMap().entries.map((e) {
-          final idx = e.key;
-          final text = e.value;
-          Color borderColor = Colors.white.withValues(alpha: 0.12);
-          Color bgColor = Colors.white.withValues(alpha: 0.04);
-          Color textColor = Colors.white.withValues(alpha: 0.7);
-          if (_answered) {
-            if (idx == q.correct) {
-              borderColor = Colors.greenAccent;
-              bgColor = Colors.greenAccent.withValues(alpha: 0.12);
-              textColor = Colors.greenAccent;
-            } else if (idx == _chosen) {
-              borderColor = Colors.redAccent;
-              bgColor = Colors.redAccent.withValues(alpha: 0.12);
-              textColor = Colors.redAccent;
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          // Options
+          ...q.opts.asMap().entries.map((e) {
+            final idx = e.key;
+            final text = e.value;
+            Color borderColor = Colors.white.withValues(alpha: 0.12);
+            Color bgColor = Colors.white.withValues(alpha: 0.04);
+            Color textColor = Colors.white.withValues(alpha: 0.7);
+            if (_answered) {
+              if (idx == q.correct) {
+                borderColor = Colors.greenAccent;
+                bgColor = Colors.greenAccent.withValues(alpha: 0.12);
+                textColor = Colors.greenAccent;
+              } else if (idx == _chosen) {
+                borderColor = Colors.redAccent;
+                bgColor = Colors.redAccent.withValues(alpha: 0.12);
+                textColor = Colors.redAccent;
+              }
+            } else if (_chosen == idx) {
+              borderColor = tokens.glowColor;
+              bgColor = tokens.glowColor.withValues(alpha: 0.12);
+              textColor = tokens.glowColor;
             }
-          } else if (_chosen == idx) {
-            borderColor = tokens.glowColor;
-            bgColor = tokens.glowColor.withValues(alpha: 0.12);
-            textColor = tokens.glowColor;
-          }
-          return GestureDetector(
-            onTap: () => _choose(idx),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              width: double.infinity,
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            return GestureDetector(
+              onTap: () => _choose(idx),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: bgColor,
+                  border: Border.all(color: borderColor),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      margin: const EdgeInsets.only(
+                        top: 2,
+                      ), // Align with first line of text
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: borderColor),
+                        color: bgColor,
+                      ),
+                      child: Center(
+                        child: Text(
+                          ['A', 'B', 'C', 'D'][idx],
+                          style: GoogleFonts.outfit(
+                            color: textColor,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        text,
+                        style: GoogleFonts.outfit(
+                          color: textColor,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                    if (_answered && idx == q.correct)
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: Colors.greenAccent,
+                        size: 20,
+                      ),
+                    if (_answered && idx == _chosen && idx != q.correct)
+                      const Icon(
+                        Icons.cancel_rounded,
+                        color: Colors.redAccent,
+                        size: 20,
+                      ),
+                  ],
+                ),
+              ),
+            );
+          }),
+          // Explanation
+          if (_answered) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: bgColor,
-                border: Border.all(color: borderColor),
+                borderRadius: BorderRadius.circular(12),
+                color: Colors.amberAccent.withValues(alpha: 0.07),
+                border: Border.all(
+                  color: Colors.amberAccent.withValues(alpha: 0.3),
+                ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  margin: const EdgeInsets.only(top: 2), // Align with first line of text
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: borderColor),
-                    color: bgColor,
+                  const Text(
+                    '💡',
+                    style: TextStyle(fontSize: 16) /* TODO(i18n) */,
                   ),
-                  child: Center(
-                      child: Text(['A', 'B', 'C', 'D'][idx],
-                          style: GoogleFonts.outfit(
-                              color: textColor,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 11))),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                    child: Text(text,
-                        style: GoogleFonts.outfit(
-                            color: textColor, fontSize: 14))),
-                if (_answered && idx == q.correct)
-                  const Icon(Icons.check_circle_rounded,
-                      color: Colors.greenAccent, size: 20),
-                if (_answered && idx == _chosen && idx != q.correct)
-                  const Icon(Icons.cancel_rounded,
-                      color: Colors.redAccent, size: 20),
-              ]),
-            ),
-          );
-        }),
-        // Explanation
-        if (_answered) ...[
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              color: Colors.amberAccent.withValues(alpha: 0.07),
-              border:
-                  Border.all(color: Colors.amberAccent.withValues(alpha: 0.3)),
-            ),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('💡', style: TextStyle(fontSize: 16) /* TODO(i18n) */),
-              const SizedBox(width: 8),
-              Expanded(
-                  child: Text(q.explanation,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      q.explanation,
                       style: GoogleFonts.outfit(
-                          color: Colors.amberAccent,
-                          fontSize: 13,
-                          height: 1.4))),
-            ]),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _next,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: tokens.glowColor,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-                padding: const EdgeInsets.symmetric(vertical: 14),
+                        color: Colors.amberAccent,
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              child: Text(
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _next,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: tokens.glowColor,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                child: Text(
                   _qIdx < _questions.length - 1
                       ? 'Next Question →'
                       : 'See Results',
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+                  style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+                ),
+              ),
             ),
-          ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }
-
-
-
-

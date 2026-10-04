@@ -6,7 +6,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:anime_waifu/services/games_gamification/game_sounds_service.dart';
 
-
 /// Handles Rock, Paper, Scissors and Anime Trivia mini-games in chat.
 /// 🎮 Features: Game win/lose sounds, correct/wrong answer audio feedback, persistent stats
 class MiniGameService {
@@ -110,22 +109,22 @@ class MiniGameService {
     {
       'q': 'What squad does Zero Two belong to?',
       'a': 'Squad 13',
-      'options': ['Squad 13', 'Squad 9', 'APE Force', 'Squad 26']
+      'options': ['Squad 13', 'Squad 9', 'APE Force', 'Squad 26'],
     },
     {
       'q': 'What is the name of Zero Two\'s FranXX (mech)?',
       'a': 'Strelizia',
-      'options': ['Genista', 'Argentea', 'Strelizia', 'Chlorophytum']
+      'options': ['Genista', 'Argentea', 'Strelizia', 'Chlorophytum'],
     },
     {
       'q': 'What animal does Zero Two\'s appearance resemble?',
       'a': 'Dinosaur / Oni',
-      'options': ['Cat', 'Fox', 'Dinosaur / Oni', 'Wolf']
+      'options': ['Cat', 'Fox', 'Dinosaur / Oni', 'Wolf'],
     },
     {
       'q': 'What is Hiro\'s real codename?',
       'a': '016',
-      'options': ['015', '016', '002', '026']
+      'options': ['015', '016', '002', '026'],
     },
     {
       'q': 'What does FRANXX stand for in DARLING in the FranXX?',
@@ -134,33 +133,33 @@ class MiniGameService {
         'Future Robot ANXd XX',
         'It\'s a mech name inspired by Franxx de Nico',
         'Frontline ANXX Robot',
-        'Freedom Robot X'
-      ]
+        'Freedom Robot X',
+      ],
     },
     {
       'q': 'In which anime does Rem appear as a maid?',
       'a': 'Re:Zero',
-      'options': ['Sword Art Online', 'Re:Zero', 'Black Clover', 'Overlord']
+      'options': ['Sword Art Online', 'Re:Zero', 'Black Clover', 'Overlord'],
     },
     {
       'q': 'What color are Rem\'s eyes and hair?',
       'a': 'Blue',
-      'options': ['Pink', 'Red', 'Blue', 'Purple']
+      'options': ['Pink', 'Red', 'Blue', 'Purple'],
     },
     {
       'q': 'What is Nezuko\'s family name in Demon Slayer?',
       'a': 'Kamado',
-      'options': ['Tomioka', 'Kamado', 'Rengoku', 'Himejima']
+      'options': ['Tomioka', 'Kamado', 'Rengoku', 'Himejima'],
     },
     {
       'q': 'What item does Nezuko always have in her mouth?',
       'a': 'A bamboo muzzle',
-      'options': ['A flower', 'A kunai', 'A bamboo muzzle', 'A candy']
+      'options': ['A flower', 'A kunai', 'A bamboo muzzle', 'A candy'],
     },
     {
       'q': 'Which studio made Attack on Titan?',
       'a': 'MAPPA',
-      'options': ['Ufotable', 'KyotoAni', 'MAPPA', 'Wit Studio']
+      'options': ['Ufotable', 'KyotoAni', 'MAPPA', 'Wit Studio'],
     },
   ];
 
@@ -215,7 +214,7 @@ class MiniGameService {
       [1, 4, 7],
       [2, 5, 8],
       [0, 4, 8],
-      [2, 4, 6]
+      [2, 4, 6],
     ];
     for (final l in lines) {
       if (b[l[0]].isNotEmpty && b[l[0]] == b[l[1]] && b[l[1]] == b[l[2]]) {
@@ -236,8 +235,7 @@ class MiniGameService {
   static String playTTT(String input) {
     if (_tttBoard == null) return "Say 'tic tac toe' to start!";
     final cleaned = input.trim().replaceAll(RegExp(r'[^0-9]'), '');
-    final move = int.tryParse(
-        cleaned.isNotEmpty ? cleaned[0] : '');
+    final move = int.tryParse(cleaned.isNotEmpty ? cleaned[0] : '');
     if (move == null || move < 1 || move > 9) {
       return 'Say a number between 1 and 9 for your move! 😤';
     }
@@ -265,16 +263,25 @@ class MiniGameService {
     }
     // AI move (smart: check for winning, blocking, then strategy)
     const lines = [
-      [0, 1, 2], [3, 4, 5], [6, 7, 8],
-      [0, 3, 6], [1, 4, 7], [2, 5, 8],
-      [0, 4, 8], [2, 4, 6]
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6],
     ];
     int aiIdx = -1;
 
     // 1. Check if AI can win (2 O's + 1 empty)
     for (final l in lines) {
       final cells = [l[0], l[1], l[2]].map((i) => _tttBoard![i]).toList();
-      final empties = [l[0], l[1], l[2]].where((i) => _tttBoard![i].isEmpty).toList();
+      final empties = [
+        l[0],
+        l[1],
+        l[2],
+      ].where((i) => _tttBoard![i].isEmpty).toList();
       if (empties.length == 1 && cells.where((c) => c == 'O').length == 2) {
         aiIdx = empties.first;
         break;
@@ -285,7 +292,11 @@ class MiniGameService {
     if (aiIdx == -1) {
       for (final l in lines) {
         final cells = [l[0], l[1], l[2]].map((i) => _tttBoard![i]).toList();
-        final empties = [l[0], l[1], l[2]].where((i) => _tttBoard![i].isEmpty).toList();
+        final empties = [
+          l[0],
+          l[1],
+          l[2],
+        ].where((i) => _tttBoard![i].isEmpty).toList();
         if (empties.length == 1 && cells.where((c) => c == 'X').length == 2) {
           aiIdx = empties.first;
           break;
@@ -300,7 +311,10 @@ class MiniGameService {
     if (aiIdx == -1) {
       final corners = [0, 2, 6, 8]..shuffle(_rng);
       for (final c in corners) {
-        if (_tttBoard![c].isEmpty) { aiIdx = c; break; }
+        if (_tttBoard![c].isEmpty) {
+          aiIdx = c;
+          break;
+        }
       }
     }
 
@@ -324,5 +338,3 @@ class MiniGameService {
     return 'I played **${aiIdx + 1}**. Your turn!\n$board';
   }
 }
-
-

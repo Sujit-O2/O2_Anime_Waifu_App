@@ -5,7 +5,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 /// Achievement Tier System
 enum AchievementTier { common, rare, epic, legendary, hidden }
 
@@ -14,7 +13,8 @@ enum AchievementCategory { gameplay, social, milestones, events, challenges }
 
 /// Comprehensive Achievement System with Tiers & Quest Lines
 class AchievementSystemManager {
-  static final AchievementSystemManager _instance = AchievementSystemManager._internal();
+  static final AchievementSystemManager _instance =
+      AchievementSystemManager._internal();
 
   factory AchievementSystemManager() => _instance;
   AchievementSystemManager._internal();
@@ -33,7 +33,10 @@ class AchievementSystemManager {
       await _loadUnlockedAchievements();
       await _initializeAchievements();
       await _initializeQuestLines();
-      AppLogger.debug('Achievement System', 'Initialized with ${_achievements.length} achievements');
+      AppLogger.debug(
+        'Achievement System',
+        'Initialized with ${_achievements.length} achievements',
+      );
     } catch (e, st) {
       AppLogger.debug('Achievement System', 'Error: $e');
     }
@@ -203,14 +206,18 @@ class AchievementSystemManager {
           title: 'Build Trust',
           description: 'Reach 100 affection points',
           rewardPoints: 25,
-          completed: _achievementProgress['affection_100'] != null && _achievementProgress['affection_100']! >= 100,
+          completed:
+              _achievementProgress['affection_100'] != null &&
+              _achievementProgress['affection_100']! >= 100,
         ),
         Quest(
           id: 'true_bond',
           title: 'True Soul Bond',
           description: 'Reach 1,000 affection points',
           rewardPoints: 50,
-          completed: _achievementProgress['affection_1000'] != null && _achievementProgress['affection_1000']! >= 1000,
+          completed:
+              _achievementProgress['affection_1000'] != null &&
+              _achievementProgress['affection_1000']! >= 1000,
         ),
       ],
       progress: 0.33,
@@ -251,8 +258,12 @@ class AchievementSystemManager {
   }
 
   // ===== ACHIEVEMENT UNLOCKING =====
-  Future<void> unlockAchievement(String achievementId, {Map<String, dynamic>? metadata}) async {
-    if (!_achievements.containsKey(achievementId) || _unlockedAchievements.contains(achievementId)) {
+  Future<void> unlockAchievement(
+    String achievementId, {
+    Map<String, dynamic>? metadata,
+  }) async {
+    if (!_achievements.containsKey(achievementId) ||
+        _unlockedAchievements.contains(achievementId)) {
       return;
     }
 
@@ -273,7 +284,10 @@ class AchievementSystemManager {
         'metadata': metadata ?? {},
       }, SetOptions(merge: true));
 
-      AppLogger.debug('General', '✅ Achievement unlocked: ${achievement.title}');
+      AppLogger.debug(
+        'General',
+        '✅ Achievement unlocked: ${achievement.title}',
+      );
     } catch (e, st) {
       AppLogger.debug('Achievement System', 'Unlock error: $e');
     }
@@ -284,11 +298,15 @@ class AchievementSystemManager {
     _achievementProgress[achievementId] = progress;
     await _prefs.setString(
       'achievement_progress:$achievementId',
-      jsonEncode({'progress': progress, 'updatedAt': DateTime.now().toIso8601String()}),
+      jsonEncode({
+        'progress': progress,
+        'updatedAt': DateTime.now().toIso8601String(),
+      }),
     );
   }
 
-  int getProgress(String achievementId) => _achievementProgress[achievementId] ?? 0;
+  int getProgress(String achievementId) =>
+      _achievementProgress[achievementId] ?? 0;
 
   // ===== GETTERS =====
   Achievement? getAchievement(String id) => _achievements[id];
@@ -299,16 +317,19 @@ class AchievementSystemManager {
   List<Achievement> getAchievementsByCategory(AchievementCategory category) =>
       _achievements.values.where((a) => a.category == category).toList();
 
-  List<Achievement> getUnlockedAchievements() =>
-      _achievements.values.where((a) => _unlockedAchievements.contains(a.id)).toList();
+  List<Achievement> getUnlockedAchievements() => _achievements.values
+      .where((a) => _unlockedAchievements.contains(a.id))
+      .toList();
 
-  int getTotalPoints() => getUnlockedAchievements().fold(0, (total, a) => total + a.points);
+  int getTotalPoints() =>
+      getUnlockedAchievements().fold(0, (total, a) => total + a.points);
 
   int getUnlockedCount() => _unlockedAchievements.length;
 
   int getTotalCount() => _achievements.length;
 
-  double getCompletionPercentage() => (getUnlockedCount() / getTotalCount() * 100);
+  double getCompletionPercentage() =>
+      (getUnlockedCount() / getTotalCount() * 100);
 
   QuestLine? getQuestLine(String id) => _questLines[id];
 
@@ -326,7 +347,9 @@ class AchievementSystemManager {
       'totalCount': getTotalCount(),
       'completionPercentage': getCompletionPercentage(),
       'totalPoints': getTotalPoints(),
-      'achievements': getUnlockedAchievements().map((a) => {'id': a.id, 'title': a.title, 'tier': a.tier.toString()}).toList(),
+      'achievements': getUnlockedAchievements()
+          .map((a) => {'id': a.id, 'title': a.title, 'tier': a.tier.toString()})
+          .toList(),
       'exportedAt': DateTime.now().toIso8601String(),
     };
   }
@@ -408,5 +431,3 @@ class Quest {
     this.completed = false,
   });
 }
-
-

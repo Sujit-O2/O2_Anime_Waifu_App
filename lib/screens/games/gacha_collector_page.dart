@@ -25,33 +25,131 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
 
   static final List<_WaifuCard> _pool = [
     // SSR (3% chance)
-    _WaifuCard(WaifuProfiles.current.name, '02', _Rarity.ssr, '💗', const Color(0xFFE91E63),
-        'Darling in the FRANXX'),
-    const _WaifuCard('Rem', 'レム', _Rarity.ssr, '💙', Color(0xFF2196F3), 'Re:Zero'),
-    const _WaifuCard('Miku', '初音', _Rarity.ssr, '🩵', Color(0xFF00BCD4), 'Vocaloid'),
+    _WaifuCard(
+      WaifuProfiles.current.name,
+      '02',
+      _Rarity.ssr,
+      '💗',
+      const Color(0xFFE91E63),
+      'Darling in the FRANXX',
+    ),
+    const _WaifuCard(
+      'Rem',
+      'レム',
+      _Rarity.ssr,
+      '💙',
+      Color(0xFF2196F3),
+      'Re:Zero',
+    ),
+    const _WaifuCard(
+      'Miku',
+      '初音',
+      _Rarity.ssr,
+      '🩵',
+      Color(0xFF00BCD4),
+      'Vocaloid',
+    ),
     // SR (12% chance)
     const _WaifuCard(
-        'Makima', '鎖', _Rarity.sr, '🔴', Color(0xFFD32F2F), 'Chainsaw Man'),
+      'Makima',
+      '鎖',
+      _Rarity.sr,
+      '🔴',
+      Color(0xFFD32F2F),
+      'Chainsaw Man',
+    ),
     const _WaifuCard(
-        'Yor Forger', '殺', _Rarity.sr, '🖤', Color(0xFF424242), 'Spy x Family'),
+      'Yor Forger',
+      '殺',
+      _Rarity.sr,
+      '🖤',
+      Color(0xFF424242),
+      'Spy x Family',
+    ),
     const _WaifuCard(
-        'Nezuko', '禰', _Rarity.sr, '🌸', Color(0xFFFF9800), 'Demon Slayer'),
-    const _WaifuCard('Mai Sakurajima', '桜', _Rarity.sr, '💜', Color(0xFF9C27B0),
-        'Bunny Girl Senpai'),
+      'Nezuko',
+      '禰',
+      _Rarity.sr,
+      '🌸',
+      Color(0xFFFF9800),
+      'Demon Slayer',
+    ),
     const _WaifuCard(
-        'Power', '力', _Rarity.sr, '🧡', Color(0xFFFF5722), 'Chainsaw Man'),
+      'Mai Sakurajima',
+      '桜',
+      _Rarity.sr,
+      '💜',
+      Color(0xFF9C27B0),
+      'Bunny Girl Senpai',
+    ),
+    const _WaifuCard(
+      'Power',
+      '力',
+      _Rarity.sr,
+      '🧡',
+      Color(0xFFFF5722),
+      'Chainsaw Man',
+    ),
     // R (35% chance)
-    const _WaifuCard('Hinata', '日', _Rarity.r, '🤍', Color(0xFF7986CB), 'Naruto'),
     const _WaifuCard(
-        'Mikasa', '巨', _Rarity.r, '⚔️', Color(0xFF455A64), 'Attack on Titan'),
+      'Hinata',
+      '日',
+      _Rarity.r,
+      '🤍',
+      Color(0xFF7986CB),
+      'Naruto',
+    ),
+    const _WaifuCard(
+      'Mikasa',
+      '巨',
+      _Rarity.r,
+      '⚔️',
+      Color(0xFF455A64),
+      'Attack on Titan',
+    ),
     const _WaifuCard('Asuna', '剣', _Rarity.r, '🧡', Color(0xFFFF7043), 'SAO'),
-    const _WaifuCard('Nami', '海', _Rarity.r, '🍊', Color(0xFFFFA726), 'One Piece'),
-    const _WaifuCard('Erza', '鎧', _Rarity.r, '❤️', Color(0xFFC62828), 'Fairy Tail'),
+    const _WaifuCard(
+      'Nami',
+      '海',
+      _Rarity.r,
+      '🍊',
+      Color(0xFFFFA726),
+      'One Piece',
+    ),
+    const _WaifuCard(
+      'Erza',
+      '鎧',
+      _Rarity.r,
+      '❤️',
+      Color(0xFFC62828),
+      'Fairy Tail',
+    ),
     // N (50% chance)
-    const _WaifuCard('Sakura', '桜', _Rarity.n, '🌸', Color(0xFFF48FB1), 'Naruto'),
+    const _WaifuCard(
+      'Sakura',
+      '桜',
+      _Rarity.n,
+      '🌸',
+      Color(0xFFF48FB1),
+      'Naruto',
+    ),
     const _WaifuCard('Ochako', '∞', _Rarity.n, '🤎', Color(0xFF8D6E63), 'MHA'),
-    const _WaifuCard('Tohru', '竜', _Rarity.n, '💛', Color(0xFFFDD835), 'Dragon Maid'),
-    const _WaifuCard('Emilia', '氷', _Rarity.n, '🤍', Color(0xFFE0E0E0), 'Re:Zero'),
+    const _WaifuCard(
+      'Tohru',
+      '竜',
+      _Rarity.n,
+      '💛',
+      Color(0xFFFDD835),
+      'Dragon Maid',
+    ),
+    const _WaifuCard(
+      'Emilia',
+      '氷',
+      _Rarity.n,
+      '🤍',
+      Color(0xFFE0E0E0),
+      'Re:Zero',
+    ),
   ];
 
   @override
@@ -59,11 +157,14 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
     super.initState();
     unawaited(AppDB.instance.recordUsage('gacha_collector'));
     _spinCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 2000));
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    );
     _spinAnim = CurvedAnimation(parent: _spinCtrl, curve: Curves.easeOutExpo);
     _glowCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 800))
-      ..repeat(reverse: true);
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    )..repeat(reverse: true);
   }
 
   @override
@@ -119,12 +220,14 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       onBack: () => Navigator.pop(context),
       actions: [
         Center(
-            child: Padding(
-          padding: const EdgeInsets.only(right: 16),
-          // TODO(i18n): Localize string
-          child: Text('${_collection.length} cards',
-              style: TextStyle(color: Colors.grey.shade400, fontSize: 12)),
-        )),
+          child: Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Text(
+              '${_collection.length} cards',
+              style: TextStyle(color: Colors.grey.shade400, fontSize: 12),
+            ),
+          ),
+        ),
       ],
       content: Column(
         children: [
@@ -143,38 +246,43 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
                           height: 120,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: LinearGradient(colors: [
-                              Colors.amber,
-                              Theme.of(context).colorScheme.secondary,
-                              Theme.of(context).colorScheme.primary
-                            ]),
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.amber,
+                                Theme.of(context).colorScheme.secondary,
+                                Theme.of(context).colorScheme.primary,
+                              ],
+                            ),
                             boxShadow: [
                               BoxShadow(
-                                  color: Colors.amber.withValues(alpha: 0.5),
-                                  blurRadius: 30,
-                                  spreadRadius: 5)
+                                color: Colors.amber.withValues(alpha: 0.5),
+                                blurRadius: 30,
+                                spreadRadius: 5,
+                              ),
                             ],
                           ),
                           child: const Center(
-                              // TODO(i18n): Localize string
-                              child: Text('✨', style: TextStyle(fontSize: 40))),
+                            child: Text('✨', style: TextStyle(fontSize: 40)),
+                          ),
                         ),
                       ),
                     )
                   : _lastPull != null
-                      ? _buildRevealCard(_lastPull!)
-                      : Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // TODO(i18n): Localize string
-                            const Text('🎴', style: TextStyle(fontSize: 64)),
-                            const SizedBox(height: 12),
-                            // TODO(i18n): Localize string
-                            Text('Tap to pull!',
-                                style: TextStyle(
-                                    color: Colors.grey.shade500, fontSize: 16)),
-                          ],
+                  ? _buildRevealCard(_lastPull!)
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('🎴', style: TextStyle(fontSize: 64)),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Tap to pull!',
+                          style: TextStyle(
+                            color: Colors.grey.shade500,
+                            fontSize: 16,
+                          ),
                         ),
+                      ],
+                    ),
             ),
           ),
 
@@ -190,23 +298,32 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(28),
                     gradient: LinearGradient(
-                        colors: [Colors.amber.shade700, Theme.of(context).colorScheme.secondary]),
+                      colors: [
+                        Colors.amber.shade700,
+                        Theme.of(context).colorScheme.secondary,
+                      ],
+                    ),
                     boxShadow: [
                       BoxShadow(
-                          color: Colors.amber
-                              .withValues(alpha: 0.2 + _glowCtrl.value * 0.3),
-                          blurRadius: 20,
-                          spreadRadius: -4)
+                        color: Colors.amber.withValues(
+                          alpha: 0.2 + _glowCtrl.value * 0.3,
+                        ),
+                        blurRadius: 20,
+                        spreadRadius: -4,
+                      ),
                     ],
                   ),
                   child: const Center(
-                      // TODO(i18n): Localize string
-                      child: Text('✨ PULL ✨',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 3))),
+                    child: Text(
+                      '✨ PULL ✨',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 3,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -215,9 +332,10 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
           // Rates info
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            // TODO(i18n): Localize string
-            child: Text('SSR 3% • SR 12% • R 35% • N 50%',
-                style: TextStyle(color: Colors.grey.shade700, fontSize: 10)),
+            child: Text(
+              'SSR 3% • SR 12% • R 35% • N 50%',
+              style: TextStyle(color: Colors.grey.shade700, fontSize: 10),
+            ),
           ),
 
           // Collection
@@ -226,32 +344,39 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
             child: Column(
               children: [
                 Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    // TODO(i18n): Localize string
-                    child: Text('📦 Collection',
-                        style: TextStyle(
-                            color: Colors.grey.shade300,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14)),
+                    child: Text(
+                      '📦 Collection',
+                      style: TextStyle(
+                        color: Colors.grey.shade300,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
                   ),
                 ),
                 Expanded(
                   child: _collection.isEmpty
                       ? Center(
-                          // TODO(i18n): Localize string
-                          child: Text('No cards yet',
-                              style: TextStyle(color: Colors.grey.shade700)))
+                          child: Text(
+                            'No cards yet',
+                            style: TextStyle(color: Colors.grey.shade700),
+                          ),
+                        )
                       : GridView.builder(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 4,
-                                  childAspectRatio: 0.7,
-                                  crossAxisSpacing: 8,
-                                  mainAxisSpacing: 8),
+                                crossAxisCount: 4,
+                                childAspectRatio: 0.7,
+                                crossAxisSpacing: 8,
+                                mainAxisSpacing: 8,
+                              ),
                           itemCount: _collection.length,
                           itemBuilder: (_, i) => _buildMiniCard(_collection[i]),
                         ),
@@ -276,46 +401,65 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           gradient: LinearGradient(
-              colors: [card.color, card.color.withValues(alpha: 0.4)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight),
+            colors: [card.color, card.color.withValues(alpha: 0.4)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
           border: Border.all(color: card.rarity.borderColor, width: 3),
           boxShadow: [
             BoxShadow(
-                color: card.color.withValues(alpha: 0.5),
-                blurRadius: 25,
-                spreadRadius: -5)
+              color: card.color.withValues(alpha: 0.5),
+              blurRadius: 25,
+              spreadRadius: -5,
+            ),
           ],
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
             Text(card.emoji, style: const TextStyle(fontSize: 36)),
-            Text(card.kanji,
-                style: TextStyle(
-                    fontSize: 48,
-                    fontWeight: FontWeight.w100,
-                    color: Colors.white.withValues(alpha: 0.3))),
+            Text(
+              card.kanji,
+              style: TextStyle(
+                fontSize: 48,
+                fontWeight: FontWeight.w100,
+                color: Colors.white.withValues(alpha: 0.3),
+              ),
+            ),
             const SizedBox(height: 8),
-            Text(card.name,
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 18)),
-            Text(card.anime,
-                style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7), fontSize: 11)),
+            Text(
+              card.name,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 18,
+              ),
+            ),
+            Text(
+              card.anime,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.7),
+                fontSize: 11,
+              ),
+            ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
               decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: card.rarity.borderColor.withValues(alpha: 0.3),
-                  border: Border.all(color: card.rarity.borderColor)),
-              child: Text(card.rarity.label,
-                  style: TextStyle(
-                      color: card.rarity.borderColor,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 2)),
+                borderRadius: BorderRadius.circular(12),
+                color: card.rarity.borderColor.withValues(alpha: 0.3),
+                border: Border.all(color: card.rarity.borderColor),
+              ),
+              child: Text(
+                card.rarity.label,
+                style: TextStyle(
+                  color: card.rarity.borderColor,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 2,
+                ),
+              ),
             ),
           ],
         ),
@@ -327,27 +471,40 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
-        gradient: LinearGradient(colors: [
-          card.color.withValues(alpha: 0.3),
-          card.color.withValues(alpha: 0.1)
-        ]),
+        gradient: LinearGradient(
+          colors: [
+            card.color.withValues(alpha: 0.3),
+            card.color.withValues(alpha: 0.1),
+          ],
+        ),
         border: Border.all(
-            color: card.rarity.borderColor.withValues(alpha: 0.5), width: 1),
+          color: card.rarity.borderColor.withValues(alpha: 0.5),
+          width: 1,
+        ),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
           Text(card.emoji, style: const TextStyle(fontSize: 20)),
           const SizedBox(height: 2),
-          Text(card.name,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700),
-              textAlign: TextAlign.center),
-          Text(card.rarity.label,
-              style: TextStyle(
-                  color: card.rarity.borderColor,
-                  fontSize: 8,
-                  fontWeight: FontWeight.bold)),
+          Text(
+            card.name,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          Text(
+            card.rarity.label,
+            style: TextStyle(
+              color: card.rarity.borderColor,
+              fontSize: 8,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ],
       ),
     );
@@ -373,8 +530,11 @@ class _WaifuCard {
   final Color color;
   final String anime;
   const _WaifuCard(
-      this.name, this.kanji, this.rarity, this.emoji, this.color, this.anime);
+    this.name,
+    this.kanji,
+    this.rarity,
+    this.emoji,
+    this.color,
+    this.anime,
+  );
 }
-
-
-

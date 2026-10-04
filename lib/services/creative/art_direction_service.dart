@@ -2,7 +2,6 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// 🎨 Art Direction Assistant Service
 ///
 /// Suggest visual concepts, color palettes, or design elements.
@@ -21,7 +20,10 @@ class ArtDirectionService {
 
   Future<void> initialize() async {
     await _loadData();
-    AppLogger.debug('ArtDirection', 'Initialized with $_totalProjects projects');
+    AppLogger.debug(
+      'ArtDirection',
+      'Initialized with $_totalProjects projects',
+    );
   }
 
   Future<DesignProject> createDesignProject({
@@ -87,7 +89,10 @@ class ArtDirectionService {
   }
 
   List<String> _generateColors(
-      String baseColor, PaletteType type, String mood) {
+    String baseColor,
+    PaletteType type,
+    String mood,
+  ) {
     // Simplified color generation - in reality would use color theory
     final colors = <String>[];
 
@@ -247,7 +252,9 @@ class ArtDirectionService {
   }
 
   Future<void> updateProjectStatus(
-      String projectId, DesignStatus status) async {
+    String projectId,
+    DesignStatus status,
+  ) async {
     final projectIndex = _projects.indexWhere((p) => p.id == projectId);
     if (projectIndex == -1) return;
 
@@ -256,7 +263,10 @@ class ArtDirectionService {
 
     await _saveData();
 
-    AppLogger.debug('ArtDirection', 'Updated project status: $projectId -> $status');
+    AppLogger.debug(
+      'ArtDirection',
+      'Updated project status: $projectId -> $status',
+    );
   }
 
   String getColorSuggestions({
@@ -314,7 +324,8 @@ class ArtDirectionService {
     switch (type) {
       case DesignType.branding:
         suggestions.add(
-            '🎯 Consider how colors will look across all brand touchpoints');
+          '🎯 Consider how colors will look across all brand touchpoints',
+        );
         suggestions.add('📱 Test colors on different screens and devices');
         break;
       case DesignType.web:
@@ -337,7 +348,8 @@ class ArtDirectionService {
 
     if (targetAudience != null) {
       suggestions.add(
-          '👥 Consider color preferences and cultural meanings for $targetAudience');
+        '👥 Consider color preferences and cultural meanings for $targetAudience',
+      );
     }
 
     return '🎨 Color Suggestions for $mood mood (${type.label}):\n${suggestions.map((s) => '• $s').join('\n')}';
@@ -468,16 +480,25 @@ class ArtDirectionService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _projects.clear();
-        _projects.addAll((data['projects'] as List<dynamic>? ?? [])
-            .map((p) => DesignProject.fromJson(p as Map<String, dynamic>)));
+        _projects.addAll(
+          (data['projects'] as List<dynamic>? ?? []).map(
+            (p) => DesignProject.fromJson(p as Map<String, dynamic>),
+          ),
+        );
 
         _palettes.clear();
-        _palettes.addAll((data['palettes'] as List<dynamic>? ?? [])
-            .map((p) => ColorPalette.fromJson(p as Map<String, dynamic>)));
+        _palettes.addAll(
+          (data['palettes'] as List<dynamic>? ?? []).map(
+            (p) => ColorPalette.fromJson(p as Map<String, dynamic>),
+          ),
+        );
 
         _concepts.clear();
-        _concepts.addAll((data['concepts'] as List<dynamic>? ?? [])
-            .map((c) => VisualConcept.fromJson(c as Map<String, dynamic>)));
+        _concepts.addAll(
+          (data['concepts'] as List<dynamic>? ?? []).map(
+            (c) => VisualConcept.fromJson(c as Map<String, dynamic>),
+          ),
+        );
 
         _totalProjects = data['totalProjects'] as int? ?? 0;
         _totalPalettes = data['totalPalettes'] as int? ?? 0;
@@ -545,42 +566,42 @@ class DesignProject {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'type': type.name,
-        'description': description,
-        'targetAudience': targetAudience,
-        'mood': mood,
-        'status': status.name,
-        'palettes': palettes,
-        'concepts': concepts,
-        'elements': elements,
-        'inspiration': inspiration,
-        'notes': notes,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'type': type.name,
+    'description': description,
+    'targetAudience': targetAudience,
+    'mood': mood,
+    'status': status.name,
+    'palettes': palettes,
+    'concepts': concepts,
+    'elements': elements,
+    'inspiration': inspiration,
+    'notes': notes,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory DesignProject.fromJson(Map<String, dynamic> json) => DesignProject(
-        id: json['id'],
-        title: json['title'],
-        type: DesignType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => DesignType.branding,
-        ),
-        description: json['description'],
-        targetAudience: json['targetAudience'],
-        mood: json['mood'],
-        status: DesignStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => DesignStatus.planning,
-        ),
-        palettes: List<String>.from(json['palettes'] ?? []),
-        concepts: List<String>.from(json['concepts'] ?? []),
-        elements: List<String>.from(json['elements'] ?? []),
-        inspiration: json['inspiration'] ?? '',
-        notes: json['notes'] ?? '',
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    type: DesignType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => DesignType.branding,
+    ),
+    description: json['description'],
+    targetAudience: json['targetAudience'],
+    mood: json['mood'],
+    status: DesignStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => DesignStatus.planning,
+    ),
+    palettes: List<String>.from(json['palettes'] ?? []),
+    concepts: List<String>.from(json['concepts'] ?? []),
+    elements: List<String>.from(json['elements'] ?? []),
+    inspiration: json['inspiration'] ?? '',
+    notes: json['notes'] ?? '',
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class ColorPalette {
@@ -607,31 +628,31 @@ class ColorPalette {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'baseColor': baseColor,
-        'type': type.name,
-        'mood': mood,
-        'colors': colors,
-        'description': description,
-        'usage': usage,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'baseColor': baseColor,
+    'type': type.name,
+    'mood': mood,
+    'colors': colors,
+    'description': description,
+    'usage': usage,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory ColorPalette.fromJson(Map<String, dynamic> json) => ColorPalette(
-        id: json['id'],
-        name: json['name'],
-        baseColor: json['baseColor'],
-        type: PaletteType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => PaletteType.analogous,
-        ),
-        mood: json['mood'],
-        colors: List<String>.from(json['colors'] ?? []),
-        description: json['description'] ?? '',
-        usage: List<String>.from(json['usage'] ?? []),
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    name: json['name'],
+    baseColor: json['baseColor'],
+    type: PaletteType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => PaletteType.analogous,
+    ),
+    mood: json['mood'],
+    colors: List<String>.from(json['colors'] ?? []),
+    description: json['description'] ?? '',
+    usage: List<String>.from(json['usage'] ?? []),
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class VisualConcept {
@@ -658,34 +679,34 @@ class VisualConcept {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'type': type.name,
-        'elements': elements,
-        'style': style,
-        'referenceImages': referenceImages,
-        'status': status.name,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'type': type.name,
+    'elements': elements,
+    'style': style,
+    'referenceImages': referenceImages,
+    'status': status.name,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory VisualConcept.fromJson(Map<String, dynamic> json) => VisualConcept(
-        id: json['id'],
-        title: json['title'],
-        description: json['description'],
-        type: ConceptType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => ConceptType.moodboard,
-        ),
-        elements: List<String>.from(json['elements'] ?? []),
-        style: json['style'],
-        referenceImages: json['referenceImages'],
-        status: ConceptStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => ConceptStatus.draft,
-        ),
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    description: json['description'],
+    type: ConceptType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => ConceptType.moodboard,
+    ),
+    elements: List<String>.from(json['elements'] ?? []),
+    style: json['style'],
+    referenceImages: json['referenceImages'],
+    status: ConceptStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => ConceptStatus.draft,
+    ),
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 enum DesignType {

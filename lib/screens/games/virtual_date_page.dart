@@ -184,7 +184,9 @@ class _VirtualDatePageState extends State<VirtualDatePage>
     super.initState();
     unawaited(AppDB.instance.recordUsage('virtual_date'));
     _fadeCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 400));
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
     _fade = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeInOut);
     _fadeCtrl.forward();
   }
@@ -234,71 +236,106 @@ class _VirtualDatePageState extends State<VirtualDatePage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('VIRTUAL DATE',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 2)),
-        centerTitle: true,
-      ),
-      body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          child: Text('Choose a date scene with ${WaifuProfiles.current.name} 💕',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 14),
-              textAlign: TextAlign.center),
-        ),
-        Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            itemCount: _scenes.length,
-            itemBuilder: (ctx, i) {
-              final s = _scenes[i];
-              return GestureDetector(
-                onTap: () => _selectScene(i),
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    gradient: LinearGradient(colors: [
-                      (s['color'] as Color).withValues(alpha: 0.8),
-                      Colors.black.withValues(alpha: 0.6),
-                    ], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                    border:
-                        Border.all(color: Colors.white.withValues(alpha: 0.1)),
-                  ),
-                  child: Row(children: [
-                    Text(s['icon']?.toString() ?? '',
-                        style: const TextStyle(fontSize: 36)),
-                    const SizedBox(width: 16),
-                    Expanded(
-                        child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(s['name']?.toString() ?? '',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 4),
-                        Text((s['desc']?.toString() ?? '').replaceAll('Zero Two', WaifuProfiles.current.name),
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
-                      ],
-                    )),
-                    Icon(Icons.chevron_right_rounded,
-                        color: Colors.white.withValues(alpha: 0.30)),
-                  ]),
-                ),
-              );
-            },
+        title: Text(
+          'VIRTUAL DATE',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 2,
           ),
         ),
-      ]),
+        centerTitle: true,
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+            child: Text(
+              'Choose a date scene with ${WaifuProfiles.current.name} 💕',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.60),
+                fontSize: 14,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemCount: _scenes.length,
+              itemBuilder: (ctx, i) {
+                final s = _scenes[i];
+                return GestureDetector(
+                  onTap: () => _selectScene(i),
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      gradient: LinearGradient(
+                        colors: [
+                          (s['color'] as Color).withValues(alpha: 0.8),
+                          Colors.black.withValues(alpha: 0.6),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.1),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Text(
+                          s['icon']?.toString() ?? '',
+                          style: const TextStyle(fontSize: 36),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                s['name']?.toString() ?? '',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                (s['desc']?.toString() ?? '').replaceAll(
+                                  'Zero Two',
+                                  WaifuProfiles.current.name,
+                                ),
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.54),
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: Colors.white.withValues(alpha: 0.30),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -316,166 +353,208 @@ class _VirtualDatePageState extends State<VirtualDatePage>
 
     return Scaffold(
       backgroundColor: scene['color'] as Color,
-      body: Stack(children: [
-        // Background gradient
-        Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                (scene['color'] as Color).withValues(alpha: 0.5),
-                Colors.black.withValues(alpha: 0.9),
-              ],
+      body: Stack(
+        children: [
+          // Background gradient
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  (scene['color'] as Color).withValues(alpha: 0.5),
+                  Colors.black.withValues(alpha: 0.9),
+                ],
+              ),
             ),
           ),
-        ),
 
-        SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-            // Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Row(children: [
-                IconButton(
-                  icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.7)),
-                  onPressed: () => setState(() => _selectedScene = -1),
+          SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Header
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: Icon(
+                          Icons.close,
+                          color: Colors.white.withValues(alpha: 0.7),
+                        ),
+                        onPressed: () => setState(() => _selectedScene = -1),
+                      ),
+                      const Spacer(),
+                      Text(
+                        scene['name']?.toString() ?? '',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const Spacer(),
+                      const SizedBox(width: 48),
+                    ],
+                  ),
                 ),
-                const Spacer(),
-                Text(scene['name']?.toString() ?? '',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white, fontWeight: FontWeight.w700)),
-                const Spacer(),
-                const SizedBox(width: 48),
-              ]),
-            ),
 
-            // Progress bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: LinearProgressIndicator(
-                value: progress,
-                backgroundColor: Colors.white12,
-                valueColor: AlwaysStoppedAnimation(primary),
-                borderRadius: BorderRadius.circular(4),
-                minHeight: 4,
-              ),
-            ),
+                // Progress bar
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    backgroundColor: Colors.white12,
+                    valueColor: AlwaysStoppedAnimation(primary),
+                    borderRadius: BorderRadius.circular(4),
+                    minHeight: 4,
+                  ),
+                ),
 
-            // Scene emoji
-            Expanded(
-              child: Center(
-                child: Text(scene['icon']?.toString() ?? '',
-                    style: const TextStyle(fontSize: 80)),
-              ),
-            ),
-
-            // Dialog box
-            if (!_dateEnded) ...[
-              FadeTransition(
-                opacity: _fade,
-                child: GestureDetector(
-                  onTap: _nextDialog,
-                  child: Container(
-                    margin: const EdgeInsets.all(20),
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      color: isWaifu
-                          ? primary.withValues(alpha: 0.15)
-                          : Colors.white.withValues(alpha: 0.07),
-                      border: Border.all(
-                          color: isWaifu
-                              ? primary.withValues(alpha: 0.4)
-                              : Colors.white.withValues(alpha: 0.1)),
+                // Scene emoji
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      scene['icon']?.toString() ?? '',
+                      style: const TextStyle(fontSize: 80),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(currentDialog,
-                            style: GoogleFonts.outfit(
+                  ),
+                ),
+
+                // Dialog box
+                if (!_dateEnded) ...[
+                  FadeTransition(
+                    opacity: _fade,
+                    child: GestureDetector(
+                      onTap: _nextDialog,
+                      child: Container(
+                        margin: const EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          color: isWaifu
+                              ? primary.withValues(alpha: 0.15)
+                              : Colors.white.withValues(alpha: 0.07),
+                          border: Border.all(
+                            color: isWaifu
+                                ? primary.withValues(alpha: 0.4)
+                                : Colors.white.withValues(alpha: 0.1),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              currentDialog,
+                              style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontSize: 15,
-                                height: 1.5)),
+                                height: 1.5,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                _dialogIndex < dialogs.length - 1
+                                    ? 'Tap to continue ▶'
+                                    : 'Tap to end date 💕',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.38),
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ] else ...[
+                  // Date ended
+                  Container(
+                    margin: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      gradient: LinearGradient(
+                        colors: [
+                          primary.withValues(alpha: 0.2),
+                          tokens.tertiary.withValues(alpha: 0.15),
+                        ],
+                      ),
+                      border: Border.all(color: primary.withValues(alpha: 0.4)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text('💕', style: TextStyle(fontSize: 40)),
                         const SizedBox(height: 12),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Text(
-                            _dialogIndex < dialogs.length - 1
-                                ? 'Tap to continue ▶'
-                                : 'Tap to end date 💕',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
+                        Text(
+                          'Date Complete!',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
                           ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '+10 Affection Points earned 💖',
+                          style: GoogleFonts.outfit(
+                            color: primary,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            ElevatedButton(
+                              onPressed: () => setState(() {
+                                _selectedScene = -1;
+                                _dateEnded = false;
+                              }),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white12,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: Text(
+                                'More Dates',
+                                style: GoogleFonts.outfit(),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            ElevatedButton(
+                              onPressed: () => Navigator.pop(context),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: primary,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: Text('Done', style: GoogleFonts.outfit()),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                ),
-              ),
-            ] else ...[
-              // Date ended
-              Container(
-                margin: const EdgeInsets.all(20),
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  gradient: LinearGradient(colors: [
-                    primary.withValues(alpha: 0.2),
-                    tokens.tertiary.withValues(alpha: 0.15),
-                  ]),
-                  border: Border.all(
-                      color: primary.withValues(alpha: 0.4)),
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-                  const Text('💕', style: TextStyle(fontSize: 40)),
-                  const SizedBox(height: 12),
-                  Text('Date Complete!',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 6),
-                  Text('+10 Affection Points earned 💖',
-                      style: GoogleFonts.outfit(
-                          color: primary, fontSize: 13)),
-                  const SizedBox(height: 16),
-                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    ElevatedButton(
-                      onPressed: () => setState(() {
-                        _selectedScene = -1;
-                        _dateEnded = false;
-                      }),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white12,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: Text('More Dates', style: GoogleFonts.outfit()),
-                    ),
-                    const SizedBox(width: 12),
-                    ElevatedButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: primary,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: Text('Done', style: GoogleFonts.outfit()),
-                    ),
-                  ]),
-                ]),
-              ),
-            ],
-          ]),
-        ),
-      ]),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
-
-
-
-

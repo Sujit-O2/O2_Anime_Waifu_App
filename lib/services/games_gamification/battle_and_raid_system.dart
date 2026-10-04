@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/services/games_gamification/game_sounds_service.dart';
 
-
 /// Battle & Raid Combat System
 /// Player vs Enemy (PvE), Raids, Co-op challenges, Enemy AI
 /// 🎮 Features: Combat sounds, victory fanfares, reward audio feedback
@@ -46,16 +45,22 @@ class BattleAndRaidSystem {
   }
 
   Future<void> updatePlayerStats(String userId, PlayerBattleStats stats) async {
-    await _prefs.setString('player_battle_stats:$userId', jsonEncode(stats.toJson()));
+    await _prefs.setString(
+      'player_battle_stats:$userId',
+      jsonEncode(stats.toJson()),
+    );
   }
 
   // ===== QUICK BATTLE MODE =====
-  Future<BattleSession> startQuickBattle(String userId, String difficulty) async {
+  Future<BattleSession> startQuickBattle(
+    String userId,
+    String difficulty,
+  ) async {
     final playerStats = await getPlayerStats(userId);
     // Reset HP to max at start of each battle
     playerStats.hp = playerStats.maxHp;
     final enemy = _generateEnemy(difficulty, playerStats.level);
-    
+
     final battle = BattleSession(
       battleId: 'battle_${DateTime.now().millisecondsSinceEpoch}',
       playerId: userId,
@@ -72,12 +77,22 @@ class BattleAndRaidSystem {
   }
 
   /// Execute turn in battle
-  Future<BattleTurnResult> executeTurn(String battleId, String action, int targetHp) async {
+  Future<BattleTurnResult> executeTurn(
+    String battleId,
+    String action,
+    int targetHp,
+  ) async {
     final battle = _activeBattles[battleId];
     if (battle == null) throw Exception('Battle not found');
 
-    final playerDamage = _calculateDamage(battle.playerStats.attack, battle.enemy.defense);
-    final enemyDamage = _calculateEnemyDamage(battle.enemyAI, battle.playerStats.defense);
+    final playerDamage = _calculateDamage(
+      battle.playerStats.attack,
+      battle.enemy.defense,
+    );
+    final enemyDamage = _calculateEnemyDamage(
+      battle.enemyAI,
+      battle.playerStats.defense,
+    );
 
     // 🎮 SOUND EFFECTS
     // Player attack sound
@@ -90,7 +105,7 @@ class BattleAndRaidSystem {
     }
 
     battle.enemy.hp -= playerDamage;
-    
+
     // Enemy counter-attack sound
     if (enemyDamage > 0) {
       await GameSoundsService.instance.playEnemyAttack();
@@ -157,34 +172,45 @@ class BattleAndRaidSystem {
   }
 
   Future<void> joinRaid(String userId, String raidId) async {
-    final raid = _raids.firstWhere((r) => r.raidId == raidId, orElse: () => RaidCampaign.default_());
-    
+    final raid = _raids.firstWhere(
+      (r) => r.raidId == raidId,
+      orElse: () => RaidCampaign.default_(),
+    );
+
     if (!raid.participants.contains(userId)) {
       raid.participants.add(userId);
       raid.totalDamage += 0;
-      
+
       // 🎮 SOUND: Raid start / player joined
       await GameSoundsService.instance.playRaidStart();
     }
 
-    await _prefs.setString('raid_progress:$userId:$raidId', jsonEncode(raid.toJson()));
+    await _prefs.setString(
+      'raid_progress:$userId:$raidId',
+      jsonEncode(raid.toJson()),
+    );
   }
 
-  Future<void> contributeRaidDamage(String userId, String raidId, int damage) async {
+  Future<void> contributeRaidDamage(
+    String userId,
+    String raidId,
+    int damage,
+  ) async {
     final raid = _raids.firstWhere((r) => r.raidId == raidId);
-    
+
     // 🎮 SOUND: Damage hit in raid
     await GameSoundsService.instance.playBattleHit();
-    
+
     raid.totalDamage += damage;
-    raid.participantDamage[userId] = (raid.participantDamage[userId] ?? 0) + damage;
+    raid.participantDamage[userId] =
+        (raid.participantDamage[userId] ?? 0) + damage;
 
     if (raid.totalDamage >= raid.healthRequired) {
       raid.isCompleted = true;
-      
+
       // 🎮 SOUND: Raid completed - victory!
       await GameSoundsService.instance.playRaidComplete();
-      
+
       await _distributeRaidRewards(raid);
     }
   }
@@ -195,7 +221,9 @@ class BattleAndRaidSystem {
     final totalDamage = raid.totalDamage;
 
     const baseReward = 5000;
-    final contributionPercentage = totalDamage > 0 ? contribution / totalDamage : 0.0;
+    final contributionPercentage = totalDamage > 0
+        ? contribution / totalDamage
+        : 0.0;
     final reward = (baseReward * contributionPercentage).toInt();
 
     // 🎮 SOUND: Treasure found!
@@ -211,7 +239,11 @@ class BattleAndRaidSystem {
   }
 
   // ===== CO-OP CHALLENGES =====
-  Future<CoopChallenge> createCoopChallenge(String playerId, String challengeName, int maxPlayers) async {
+  Future<CoopChallenge> createCoopChallenge(
+    String playerId,
+    String challengeName,
+    int maxPlayers,
+  ) async {
     final challenge = CoopChallenge(
       challengeId: 'coop_${DateTime.now().millisecondsSinceEpoch}',
       name: challengeName,
@@ -224,7 +256,10 @@ class BattleAndRaidSystem {
       createdAt: DateTime.now(),
     );
 
-    await _prefs.setString('coop_challenge:${challenge.challengeId}', jsonEncode(challenge.toJson()));
+    await _prefs.setString(
+      'coop_challenge:${challenge.challengeId}',
+      jsonEncode(challenge.toJson()),
+    );
     return challenge;
   }
 
@@ -234,7 +269,10 @@ class BattleAndRaidSystem {
       final challenge = CoopChallenge.fromJson(jsonDecode(stored));
       if (challenge.players.length < challenge.maxPlayers) {
         challenge.players.add(playerId);
-        await _prefs.setString('coop_challenge:$challengeId', jsonEncode(challenge.toJson()));
+        await _prefs.setString(
+          'coop_challenge:$challengeId',
+          jsonEncode(challenge.toJson()),
+        );
       }
     }
   }
@@ -262,7 +300,13 @@ class BattleAndRaidSystem {
   }
 
   Enemy _generateEnemy(String difficulty, int playerLevel) {
-    final baseLvl = playerLevel + (difficulty == 'hard' ? 5 : difficulty == 'medium' ? 2 : 0);
+    final baseLvl =
+        playerLevel +
+        (difficulty == 'hard'
+            ? 5
+            : difficulty == 'medium'
+            ? 2
+            : 0);
     return Enemy(
       name: 'Enemy Lv$baseLvl',
       level: baseLvl,
@@ -278,7 +322,10 @@ class BattleAndRaidSystem {
   int _calculateDamage(int attack, int defense) {
     final baseDamage = attack - (defense ~/ 2);
     final variance = (baseDamage * 0.2).toInt();
-    return (baseDamage + (variance * (0.5 - _rng.nextDouble()))).toInt().clamp(1, 9999);
+    return (baseDamage + (variance * (0.5 - _rng.nextDouble()))).toInt().clamp(
+      1,
+      9999,
+    );
   }
 
   int _calculateEnemyDamage(EnemyAI ai, int playerDefense) {
@@ -302,7 +349,7 @@ class BattleAndRaidSystem {
       stats.defense += 3;
       stats.hp += 20;
       stats.nextLevelExperience = (stats.nextLevelExperience * 1.1).toInt();
-      
+
       // 🎮 SOUND: Level up!
       await GameSoundsService.instance.playLevelUp();
     }
@@ -314,11 +361,15 @@ class BattleAndRaidSystem {
     const baseCoins = 500;
     final levelBonus = battle.enemy.level * 50;
     final difficultyMultiplier = battle.turns.length < 5 ? 2.0 : 1.0;
-    
+
     return BattleReward(
       coins: ((baseCoins + levelBonus) * difficultyMultiplier).toInt(),
       experience: battle.enemy.experience * 2,
-      rarity: battle.turns.length < 3 ? 'legendary' : battle.turns.length < 5 ? 'rare' : 'common',
+      rarity: battle.turns.length < 3
+          ? 'legendary'
+          : battle.turns.length < 5
+          ? 'rare'
+          : 'common',
     );
   }
 
@@ -414,20 +465,21 @@ class PlayerBattleStats {
     'wr': winRate,
   };
 
-  factory PlayerBattleStats.fromJson(Map<String, dynamic> json) => PlayerBattleStats(
-    userId: json['userId'],
-    level: json['level'],
-    experience: json['exp'],
-    nextLevelExperience: json['nextLvlExp'],
-    hp: json['hp'],
-    maxHp: json['maxHp'],
-    attack: json['atk'],
-    defense: json['def'],
-    coins: json['coins'],
-    wins: json['wins'],
-    losses: json['losses'],
-    winRate: (json['wr'] as num).toDouble(),
-  );
+  factory PlayerBattleStats.fromJson(Map<String, dynamic> json) =>
+      PlayerBattleStats(
+        userId: json['userId'],
+        level: json['level'],
+        experience: json['exp'],
+        nextLevelExperience: json['nextLvlExp'],
+        hp: json['hp'],
+        maxHp: json['maxHp'],
+        attack: json['atk'],
+        defense: json['def'],
+        coins: json['coins'],
+        wins: json['wins'],
+        losses: json['losses'],
+        winRate: (json['wr'] as num).toDouble(),
+      );
 }
 
 class BattleSession {
@@ -662,5 +714,3 @@ class CoopChallenge {
     createdAt: DateTime.parse(json['createdAt']),
   );
 }
-
-
