@@ -71,6 +71,7 @@ AppDB.instance.recordUsage('daily_briefing'));
         setState(() => _loading = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Failed to generate briefing',
               style: GoogleFonts.outfit(color: Colors.white)),
           backgroundColor: Colors.redAccent,
@@ -169,6 +170,7 @@ AppDB.instance.recordUsage('daily_briefing'));
                   ),
                   const SizedBox(height: 20),
                   // TODO(i18n): wrap with AppLocalizations
+                  // TODO(i18n): wrap with AppLocalizations
                   Text('Generating your briefing...',
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.7),
@@ -224,6 +226,7 @@ AppDB.instance.recordUsage('daily_briefing'));
                   fontSize: 22)),
           const SizedBox(height: 8),
           // TODO(i18n): wrap with AppLocalizations
+          // TODO(i18n): wrap with AppLocalizations
           Text('Tap the button below to generate your daily briefing',
               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
               textAlign: TextAlign.center),
@@ -278,6 +281,7 @@ AppDB.instance.recordUsage('daily_briefing'));
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Today',
                     style: GoogleFonts.outfit(
                         color: _accent,
@@ -322,6 +326,7 @@ AppDB.instance.recordUsage('daily_briefing'));
  Text('🌤️', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
               // TODO(i18n): wrap with AppLocalizations
+              // TODO(i18n): wrap with AppLocalizations
               Text('Weather',
                   style: GoogleFonts.outfit(
                       color: Colors.white,
@@ -358,6 +363,7 @@ AppDB.instance.recordUsage('daily_briefing'));
                             color: Colors.white.withValues(alpha: 0.7),
                             fontWeight: FontWeight.w500,
                             fontSize: 13)),
+                    // TODO(i18n): wrap with AppLocalizations
                     // TODO(i18n): wrap with AppLocalizations
                     Text('Feels like $feelsLike°C',
                         style: GoogleFonts.outfit(
@@ -430,6 +436,7 @@ AppDB.instance.recordUsage('daily_briefing'));
  Text('📅', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
               // TODO(i18n): wrap with AppLocalizations
+              // TODO(i18n): wrap with AppLocalizations
               Text('Today\'s Schedule',
                   style: GoogleFonts.outfit(
                       color: Colors.white,
@@ -497,6 +504,7 @@ AppDB.instance.recordUsage('daily_briefing'));
               const // TODO(i18n): wrap with AppLocalizations
  Text('✅', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
+              // TODO(i18n): wrap with AppLocalizations
               // TODO(i18n): wrap with AppLocalizations
               Text('Tasks',
                   style: GoogleFonts.outfit(
@@ -571,6 +579,7 @@ AppDB.instance.recordUsage('daily_briefing'));
  Text('🔔', style: TextStyle(fontSize: 18)),
                 const SizedBox(width: 8),
                 // TODO(i18n): wrap with AppLocalizations
+                // TODO(i18n): wrap with AppLocalizations
                 Text('Reminders',
                     style: GoogleFonts.outfit(
                         color: Colors.white,
@@ -585,6 +594,7 @@ AppDB.instance.recordUsage('daily_briefing'));
                   const // TODO(i18n): wrap with AppLocalizations
  Text('🎉', style: TextStyle(fontSize: 32)),
                   const SizedBox(height: 8),
+                  // TODO(i18n): wrap with AppLocalizations
                   // TODO(i18n): wrap with AppLocalizations
                   Text('No reminders for today!',
                       style: GoogleFonts.outfit(
@@ -614,6 +624,7 @@ AppDB.instance.recordUsage('daily_briefing'));
               const // TODO(i18n): wrap with AppLocalizations
  Text('🔔', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
+              // TODO(i18n): wrap with AppLocalizations
               // TODO(i18n): wrap with AppLocalizations
               Text('Reminders',
                   style: GoogleFonts.outfit(
@@ -679,6 +690,7 @@ AppDB.instance.recordUsage('daily_briefing'));
  Text('💭', style: TextStyle(fontSize: 18)),
                 const SizedBox(width: 8),
                 // TODO(i18n): wrap with AppLocalizations
+                // TODO(i18n): wrap with AppLocalizations
                 Text('Memories',
                     style: GoogleFonts.outfit(
                         color: Colors.white,
@@ -693,6 +705,7 @@ AppDB.instance.recordUsage('daily_briefing'));
                   const // TODO(i18n): wrap with AppLocalizations
  Text('📝', style: TextStyle(fontSize: 32)),
                   const SizedBox(height: 8),
+                  // TODO(i18n): wrap with AppLocalizations
                   // TODO(i18n): wrap with AppLocalizations
                   Text('No recent memories',
                       style: GoogleFonts.outfit(
@@ -722,6 +735,7 @@ AppDB.instance.recordUsage('daily_briefing'));
               const // TODO(i18n): wrap with AppLocalizations
  Text('💭', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
+              // TODO(i18n): wrap with AppLocalizations
               // TODO(i18n): wrap with AppLocalizations
               Text('Memories',
                   style: GoogleFonts.outfit(
@@ -821,6 +835,7 @@ AppDB.instance.recordUsage('daily_briefing'));
         onPressed: _generateBriefing,
         icon: const Icon(Icons.refresh_rounded, size: 18),
         label: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Generate Briefing',
             style: GoogleFonts.outfit(
                 fontWeight: FontWeight.w700, fontSize: 15)),

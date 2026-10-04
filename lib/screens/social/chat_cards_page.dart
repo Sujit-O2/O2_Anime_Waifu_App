@@ -81,6 +81,7 @@ class _ChatCardsPageState extends State<ChatCardsPage>
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Cancel', style: TextStyle(color: Colors.white.withValues(alpha: 0.54)))),
           TextButton(
             onPressed: () {
@@ -101,6 +102,7 @@ class _ChatCardsPageState extends State<ChatCardsPage>
             },
             child: // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Create', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
           ),
         ],
@@ -113,6 +115,7 @@ class _ChatCardsPageState extends State<ChatCardsPage>
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
  Text('Card copied to clipboard!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)),
     );
@@ -144,6 +147,7 @@ class _ChatCardsPageState extends State<ChatCardsPage>
                   alignment: Alignment.centerLeft,
                   child: // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Your Cards', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
                 ),
               ),
@@ -168,6 +172,7 @@ class _ChatCardsPageState extends State<ChatCardsPage>
           const SizedBox(width: 8),
           Icon(Icons.style, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
+          // TODO(i18n): wrap with AppLocalizations
           Text(
             'Shareable Chat Cards',
             style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800),
@@ -242,7 +247,9 @@ class _ChatCardsPageState extends State<ChatCardsPage>
             const SizedBox(height: 8),
             // TODO(i18n): wrap with AppLocalizations
             // TODO(i18n): wrap with AppLocalizations
+            // TODO(i18n): wrap with AppLocalizations
             Text('No cards yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14)),
+            // TODO(i18n): wrap with AppLocalizations
             // TODO(i18n): wrap with AppLocalizations
             // TODO(i18n): wrap with AppLocalizations
             Text('Tap a template above to create one!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
@@ -282,6 +289,7 @@ class _ChatCardsPageState extends State<ChatCardsPage>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(card['title'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 16)),
+                          // TODO(i18n): wrap with AppLocalizations
                           // TODO(i18n): wrap with AppLocalizations
                           // TODO(i18n): wrap with AppLocalizations
                           Text('From: ${card['from']}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),

@@ -125,7 +125,7 @@ AppDB.instance.recordUsage('quote_of_day'));
         final pick = _ztQuotes[DateTime.now().millisecond % _ztQuotes.length];
         result = {'quote': pick.$1, 'author': pick.$2};
       } else {
-        result = awaitFreeApisService.instance.getRandomQuote();
+        result = await FreeApisService.instance.getRandomQuote();
       }
       final today = DateTime.now().toIso8601String().substring(0, 10);
       await prefs.setString('quote_today', result['quote']!);

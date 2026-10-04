@@ -90,16 +90,16 @@ AppDB.instance.recordUsage('gratitude_journal'));
           }
         }
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[Gratitude] _load Firestore failed: $e');
+        AppLogger.error('GratitudeJournalPage._load: Firestore failed', error: e, stackTrace: st);
       }
     }
     final p = PrefsCache.instance;
     try {
       _entries = (jsonDecode(p.getString('gratitude') ?? '[]') as List)
-          .map((e) => Map<String, dynamic>.from(e))
+          .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Gratitude] _load local decode failed: $e');
+      AppLogger.error('GratitudeJournalPage._load: local decode failed', error: e, stackTrace: st);
     }
     if (mounted) {
       setState(() => _loading = false);
@@ -115,7 +115,7 @@ AppDB.instance.recordUsage('gratitude_journal'));
         await _db.collection('gratitude').doc(_uid).set(
             {'entries': encoded, 'updatedAt': FieldValue.serverTimestamp()});
       } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[Gratitude] _sync Firestore failed: $e');
+        AppLogger.error('GratitudeJournalPage._sync: Firestore failed', error: e, stackTrace: st);
       }
     }
   }

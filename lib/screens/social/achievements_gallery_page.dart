@@ -48,7 +48,7 @@ FirebaseFirestore.instance
   }
 
   Future<void> _refresh() async {
-    awaitAchievementsService.instance.load();
+    await AchievementsService.instance.load();
     await _syncToCloud();
     if (mounted) {
       setState(() {});
@@ -98,6 +98,7 @@ FirebaseFirestore.instance
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // TODO(i18n): wrap with AppLocalizations
                           Text(
                             'ACHIEVEMENTS',
                             style: GoogleFonts.outfit(
@@ -107,6 +108,7 @@ FirebaseFirestore.instance
                               letterSpacing: 1.4,
                             ),
                           ),
+                          // TODO(i18n): wrap with AppLocalizations
                           Text(
                             'Badges, milestones, and bond progress',
                             style: GoogleFonts.outfit(
@@ -137,6 +139,7 @@ FirebaseFirestore.instance
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  // TODO(i18n): wrap with AppLocalizations
                                   Text(
                                     'Badge progress',
                                     style: GoogleFonts.outfit(
@@ -189,6 +192,7 @@ FirebaseFirestore.instance
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
+                                  // TODO(i18n): wrap with AppLocalizations
                                   Text(
                                     'Complete',
                                     style: GoogleFonts.outfit(

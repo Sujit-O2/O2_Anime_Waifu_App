@@ -122,6 +122,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
             ),
             child: const // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Close'),
           ),
         ],
@@ -174,6 +175,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: <Widget>[
+                                        // TODO(i18n): wrap with AppLocalizations
                                         Text(
                                           'Achievements',
                                           style: GoogleFonts.outfit(
@@ -182,6 +184,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                                             fontWeight: FontWeight.w800,
                                           ),
                                         ),
+                                        // TODO(i18n): wrap with AppLocalizations
                                         Text(
                                           'Your relationship milestones.',
                                           style: GoogleFonts.outfit(

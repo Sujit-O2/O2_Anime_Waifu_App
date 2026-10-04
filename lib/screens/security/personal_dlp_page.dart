@@ -52,9 +52,9 @@ class _PersonalDlpPageState extends State<PersonalDlpPage> {
 
   Future<void> _load() async {
     try {
-      awaitPersonalDlpService.instance.init();
+      await PersonalDlpService.instance.init();
       final opt =PersonalDlpService.instance.isOptIn;
-      final f = awaitPersonalDlpService.instance.getFindings(limit: _pageSize);
+      final f = await PersonalDlpService.instance.getFindings(limit: _pageSize);
       if (!mounted) return;
       setState(() {
         _optIn = opt;
@@ -95,7 +95,7 @@ class _PersonalDlpPageState extends State<PersonalDlpPage> {
 
   Future<void> _toggleOpt(bool v) async {
     HapticGate.run(HapticFeedback.mediumImpact);
-    awaitPersonalDlpService.instance.setOptIn(v);
+    await PersonalDlpService.instance.setOptIn(v);
     await _load();
   }
 
@@ -105,7 +105,7 @@ class _PersonalDlpPageState extends State<PersonalDlpPage> {
     HapticGate.run(HapticFeedback.mediumImpact);
     setState(() { _scanning = true; _loading = true; });
     try {
-      awaitPersonalDlpService.instance.scanNow().timeout(const Duration(seconds: 20));
+      await PersonalDlpService.instance.scanNow().timeout(const Duration(seconds: 20));
       await _load();
     } on TimeoutException {
       if (mounted) {
@@ -155,14 +155,14 @@ class _PersonalDlpPageState extends State<PersonalDlpPage> {
       (ctx, anim) => SizeTransition(sizeFactor: anim, child: _findingRow(removed, -1)),
     );
     final id = f.id;
-    if (id != null) awaitPersonalDlpService.instance.deleteFinding(id);
+    if (id != null) await PersonalDlpService.instance.deleteFinding(id);
     if (mounted) setState(() {});
   }
 
   // Z13: whitelist a noisy type (deletes existing + skips future matches).
   Future<void> _ignoreType(DlpFinding f) async {
     HapticGate.run(HapticFeedback.selectionClick);
-    awaitPersonalDlpService.instance.ignoreType(f.type);
+    await PersonalDlpService.instance.ignoreType(f.type);
     await _load();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
