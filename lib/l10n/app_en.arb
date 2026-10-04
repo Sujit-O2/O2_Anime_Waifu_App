@@ -166,5 +166,25 @@
   "adminToolBackupTitle": "Backup & Restore",
   "adminToolBackupSubtitle": "Cloud settings sync & backup",
   "adminToolSystemLogsTitle": "Live System Logs",
-  "adminToolSystemLogsSubtitle": "Real-time logs & diagnostic stream"
+  "adminToolSystemLogsSubtitle": "Real-time logs & diagnostic stream",
+
+  "no_connection": "No connection",
+  "recording_started": "Recording started",
+  "recording_stopped": "Recording stopped",
+  "sending": "Sending...",
+  "sent": "Sent",
+  "failed_to_send": "Failed to send",
+  "delete": "Delete",
+  "close": "Close",
+
+  "itemCount": "{count, plural, =0{No items} =1{One item} other{{count} items}}",
+  "@itemCount": {
+    "description": "Pluralized item count",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  }
 }

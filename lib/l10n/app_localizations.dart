@@ -1019,6 +1019,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Real-time logs & diagnostic stream'**
   String get adminToolSystemLogsSubtitle;
+
+  /// No connection message.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get no_connection;
+
+  /// Recording started feedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording started'**
+  String get recording_started;
+
+  /// Recording stopped feedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording stopped'**
+  String get recording_stopped;
+
+  /// Sending in-progress indicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending...'**
+  String get sending;
+
+  /// Sent confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get sent;
+
+  /// Failed to send error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send'**
+  String get failed_to_send;
+
+  /// Delete action label.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// Close action label.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// Pluralized item count using ICU syntax.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No items} =1{One item} other{{count} items}}'**
+  String itemCount(num count);
 }
 
 class _AppLocalizationsDelegate
