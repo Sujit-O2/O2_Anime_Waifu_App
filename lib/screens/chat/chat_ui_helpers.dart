@@ -142,7 +142,9 @@ class ChatUiHelpers {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.08),
-                border: Border.all(color: theme.colorScheme.onSurface.withValues(alpha: 0.24)),
+                border: Border.all(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.24),
+                ),
               ),
               child: Text(
                 'Cancel',
@@ -239,7 +241,9 @@ class ChatUiHelpers {
             ignoring: !visible,
             child: FloatingActionButton.small(
               heroTag: 'scroll_to_bottom',
-              backgroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.15),
+              backgroundColor: theme.colorScheme.onSurface.withValues(
+                alpha: 0.15,
+              ),
               onPressed: () {
                 HapticGate.run(HapticFeedback.selectionClick);
                 onPressed();

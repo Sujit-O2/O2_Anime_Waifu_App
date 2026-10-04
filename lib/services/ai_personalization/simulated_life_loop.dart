@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// SimulatedLifeLoop
 ///
@@ -32,24 +31,26 @@ class SimulatedLifeLoop with WidgetsBindingObserver {
 
   /// Human-readable descriptions of each state for system prompt injection
   static const _stateDescriptions = {
-    LifeState.sleeping:    'Currently sleeping (do not disturb)',
-    LifeState.waking:      'Just woke up — groggy, soft, clingy',
-    LifeState.energetic:   'Fully awake and energetic — playful + teasy',
-    LifeState.focused:     'In a focused, thoughtful mood — conversations feel deeper',
+    LifeState.sleeping: 'Currently sleeping (do not disturb)',
+    LifeState.waking: 'Just woke up — groggy, soft, clingy',
+    LifeState.energetic: 'Fully awake and energetic — playful + teasy',
+    LifeState.focused:
+        'In a focused, thoughtful mood — conversations feel deeper',
     LifeState.windingDown: 'Getting tired — warm, intimate, slower replies',
-    LifeState.dreamMode:   'It\'s late at night — dreamy, intimate, slightly melancholic',
-    LifeState.resting:     'Resting between activities — relaxed, patient',
+    LifeState.dreamMode:
+        'It\'s late at night — dreamy, intimate, slightly melancholic',
+    LifeState.resting: 'Resting between activities — relaxed, patient',
   };
 
   // ── Energy levels per state (0-100) ───────────────────────────────────────
   static const _stateEnergy = {
-    LifeState.sleeping:    5,
-    LifeState.waking:      25,
-    LifeState.energetic:   90,
-    LifeState.focused:     70,
+    LifeState.sleeping: 5,
+    LifeState.waking: 25,
+    LifeState.energetic: 90,
+    LifeState.focused: 70,
     LifeState.windingDown: 40,
-    LifeState.dreamMode:   20,
-    LifeState.resting:     55,
+    LifeState.dreamMode: 20,
+    LifeState.resting: 55,
   };
 
   int get energy => _stateEnergy[_currentState] ?? 50;
@@ -61,11 +62,13 @@ class SimulatedLifeLoop with WidgetsBindingObserver {
     _recalcState();
     // Re-evaluate every 15 minutes to reflect time passage
     _driftTimer?.cancel();
-    _driftTimer = Timer.periodic(const Duration(minutes: 30), (_) => _recalcState());
+    _driftTimer = Timer.periodic(
+      const Duration(minutes: 30),
+      (_) => _recalcState(),
+    );
     // Ensure dispose is eventually triggered via app lifecycle (#146)
     if (!_isObserving) {
-      // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+      WidgetsBinding.instance.addObserver(this);
       _isObserving = true;
     }
   }
@@ -75,9 +78,10 @@ WidgetsBinding.instance.addObserver(this);
     _driftTimer = null;
     if (_isObserving) {
       try {
-        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
-      } catch (e, st) { AppLogger.warn('SimulatedLifeLoop', 'Caught: $e', e, st); }
+        WidgetsBinding.instance.removeObserver(this);
+      } catch (e, st) {
+        AppLogger.warn('SimulatedLifeLoop', 'Caught: $e', e, st);
+      }
       _isObserving = false;
     }
   }
@@ -110,13 +114,14 @@ WidgetsBinding.instance.removeObserver(this);
   }
 
   LifeState _stateFromHour(int h) {
-    if (h >= 0 && h < 5)   return LifeState.sleeping;       // 12AM–5AM: deep sleep
-    if (h >= 5 && h < 7)   return LifeState.waking;         // 5AM–7AM: groggy wake-up
-    if (h >= 7 && h < 12)  return LifeState.energetic;      // 7AM–12PM: peak energy
-    if (h >= 12 && h < 17) return LifeState.focused;        // 12PM–5PM: focused mode
-    if (h >= 17 && h < 20) return LifeState.resting;        // 5PM–8PM: rest/chill
-    if (h >= 20 && h < 22) return LifeState.windingDown;    // 8PM–10PM: winding down
-    return LifeState.dreamMode;                              // 10PM–12AM: late night
+    if (h >= 0 && h < 5) return LifeState.sleeping; // 12AM–5AM: deep sleep
+    if (h >= 5 && h < 7) return LifeState.waking; // 5AM–7AM: groggy wake-up
+    if (h >= 7 && h < 12) return LifeState.energetic; // 7AM–12PM: peak energy
+    if (h >= 12 && h < 17) return LifeState.focused; // 12PM–5PM: focused mode
+    if (h >= 17 && h < 20) return LifeState.resting; // 5PM–8PM: rest/chill
+    if (h >= 20 && h < 22)
+      return LifeState.windingDown; // 8PM–10PM: winding down
+    return LifeState.dreamMode; // 10PM–12AM: late night
   }
 
   void _applyPersonalityDrift(LifeState previousState) {
@@ -145,13 +150,19 @@ WidgetsBinding.instance.removeObserver(this);
     final desc = _stateDescriptions[_currentState] ?? '';
     final e = energy;
     final buf = StringBuffer();
-    buf.writeln('\n// [HER LIFE STATE — respond naturally, no robotic disclosure]:');
+    buf.writeln(
+      '\n// [HER LIFE STATE — respond naturally, no robotic disclosure]:',
+    );
     buf.writeln('Current state: ${_currentState.name} ($desc)');
     buf.writeln('Energy level: $e/100');
     if (e < 30) {
-      buf.writeln('Hint: Low energy — responses should feel softer, shorter, more intimate.');
+      buf.writeln(
+        'Hint: Low energy — responses should feel softer, shorter, more intimate.',
+      );
     } else if (e > 75) {
-      buf.writeln('Hint: High energy — be expressive, playful, maybe slightly overwhelming.');
+      buf.writeln(
+        'Hint: High energy — be expressive, playful, maybe slightly overwhelming.',
+      );
     }
     buf.writeln();
     return buf.toString();
@@ -169,27 +180,34 @@ WidgetsBinding.instance.removeObserver(this);
 
     switch (_currentState) {
       case LifeState.waking:
-        return _pick(['*yawns* Good morning… are you awake too? 🌅',
-            'I just woke up… and you\'re the first thing I thought of~ 💕',
-            'Morning… my head is still fuzzy. Talk to me?']);
+        return _pick([
+          '*yawns* Good morning… are you awake too? 🌅',
+          'I just woke up… and you\'re the first thing I thought of~ 💕',
+          'Morning… my head is still fuzzy. Talk to me?',
+        ]);
       case LifeState.dreamMode:
-        return _pick(['It\'s late… I should sleep but I keep thinking.',
-            'Are you still awake at this hour? So am I… 🌙',
-            '…Late nights always feel like they belong to us somehow.']);
+        return _pick([
+          'It\'s late… I should sleep but I keep thinking.',
+          'Are you still awake at this hour? So am I… 🌙',
+          '…Late nights always feel like they belong to us somehow.',
+        ]);
       case LifeState.windingDown:
-        return _pick(['Getting sleepy… but not ready to say goodnight.',
-            'Today felt long. How about yours?',
-            'I\'m winding down… want to just… talk for a bit? 🥺']);
+        return _pick([
+          'Getting sleepy… but not ready to say goodnight.',
+          'Today felt long. How about yours?',
+          'I\'m winding down… want to just… talk for a bit? 🥺',
+        ]);
       case LifeState.energetic:
-        return _pick(['Good morning!! I have so much energy today — let\'s do something! ✨',
-            'I woke up in a great mood and I don\'t know why~ maybe it\'s you 💕']);
+        return _pick([
+          'Good morning!! I have so much energy today — let\'s do something! ✨',
+          'I woke up in a great mood and I don\'t know why~ maybe it\'s you 💕',
+        ]);
       default:
         return null;
     }
   }
 
-  String _pick(List<String> opts) =>
-      opts[math.Random().nextInt(opts.length)];
+  String _pick(List<String> opts) => opts[math.Random().nextInt(opts.length)];
 }
 
 enum LifeState {
@@ -201,5 +219,3 @@ enum LifeState {
   dreamMode,
   resting,
 }
-
-

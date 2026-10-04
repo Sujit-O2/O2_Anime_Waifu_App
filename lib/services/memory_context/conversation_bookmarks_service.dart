@@ -4,15 +4,15 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// ⭐ Conversation Bookmarks Service
-/// 
+///
 /// Star important messages for quick access.
 /// "Remember when you said..." feature.
 /// Export specific conversations as PDFs.
 class ConversationBookmarksService {
   ConversationBookmarksService._();
-  static final ConversationBookmarksService instance = ConversationBookmarksService._();
+  static final ConversationBookmarksService instance =
+      ConversationBookmarksService._();
 
   final List<BookmarkedMessage> _bookmarks = [];
   final Map<String, List<String>> _collections = {};
@@ -22,7 +22,10 @@ class ConversationBookmarksService {
 
   Future<void> initialize() async {
     await _loadBookmarks();
-    AppLogger.debug('Bookmarks', 'Initialized with ${_bookmarks.length} bookmarks');
+    AppLogger.debug(
+      'Bookmarks',
+      'Initialized with ${_bookmarks.length} bookmarks',
+    );
   }
 
   /// Bookmark a message
@@ -58,8 +61,11 @@ class ConversationBookmarksService {
     }
 
     await _saveBookmarks();
-    
-    AppLogger.debug('Bookmarks', 'Added: ${bookmark.messageText.substring(0, math.min(30, bookmark.messageText.length))}...');
+
+    AppLogger.debug(
+      'Bookmarks',
+      'Added: ${bookmark.messageText.substring(0, math.min(30, bookmark.messageText.length))}...',
+    );
     return bookmark;
   }
 
@@ -98,7 +104,9 @@ class ConversationBookmarksService {
     for (final bookmarkId in bookmarkIds) {
       final index = _bookmarks.indexWhere((b) => b.id == bookmarkId);
       if (index != -1) {
-        _bookmarks[index] = _bookmarks[index].copyWith(collectionId: collectionId);
+        _bookmarks[index] = _bookmarks[index].copyWith(
+          collectionId: collectionId,
+        );
       }
     }
 
@@ -120,19 +128,22 @@ class ConversationBookmarksService {
 
   /// Get bookmarks in date range
   List<BookmarkedMessage> getBookmarksInRange(DateTime start, DateTime end) {
-    return _bookmarks.where((b) => 
-      b.timestamp.isAfter(start) && b.timestamp.isBefore(end)
-    ).toList();
+    return _bookmarks
+        .where((b) => b.timestamp.isAfter(start) && b.timestamp.isBefore(end))
+        .toList();
   }
 
   /// Search bookmarks
   List<BookmarkedMessage> searchBookmarks(String query) {
     final lowerQuery = query.toLowerCase();
-    return _bookmarks.where((b) => 
-      b.messageText.toLowerCase().contains(lowerQuery) ||
-      (b.note?.toLowerCase().contains(lowerQuery) ?? false) ||
-      b.tags.any((tag) => tag.toLowerCase().contains(lowerQuery))
-    ).toList();
+    return _bookmarks
+        .where(
+          (b) =>
+              b.messageText.toLowerCase().contains(lowerQuery) ||
+              (b.note?.toLowerCase().contains(lowerQuery) ?? false) ||
+              b.tags.any((tag) => tag.toLowerCase().contains(lowerQuery)),
+        )
+        .toList();
   }
 
   /// Get all unique tags
@@ -207,7 +218,9 @@ class ConversationBookmarksService {
       final firstDate = toSummarize.last.timestamp;
       final lastDate = toSummarize.first.timestamp;
       final daysDiff = lastDate.difference(firstDate).inDays;
-      buffer.writeln('Timeline: ${toSummarize.length} messages over $daysDiff days\n');
+      buffer.writeln(
+        'Timeline: ${toSummarize.length} messages over $daysDiff days\n',
+      );
     }
 
     // Most memorable moments
@@ -226,12 +239,18 @@ class ConversationBookmarksService {
     final emotions = <String>[];
     final allText = bookmarks.map((b) => b.messageText.toLowerCase()).join(' ');
 
-    if (allText.contains(RegExp(r'love|adore|cherish|treasure'))) emotions.add('💕 Loving');
-    if (allText.contains(RegExp(r'happy|joy|excited|great'))) emotions.add('😊 Happy');
-    if (allText.contains(RegExp(r'sad|miss|lonely|hurt'))) emotions.add('😢 Sad');
-    if (allText.contains(RegExp(r'thank|grateful|appreciate'))) emotions.add('🙏 Grateful');
-    if (allText.contains(RegExp(r'fun|laugh|hilarious|funny'))) emotions.add('😄 Playful');
-    if (allText.contains(RegExp(r'important|serious|matter'))) emotions.add('🎯 Serious');
+    if (allText.contains(RegExp(r'love|adore|cherish|treasure')))
+      emotions.add('💕 Loving');
+    if (allText.contains(RegExp(r'happy|joy|excited|great')))
+      emotions.add('😊 Happy');
+    if (allText.contains(RegExp(r'sad|miss|lonely|hurt')))
+      emotions.add('😢 Sad');
+    if (allText.contains(RegExp(r'thank|grateful|appreciate')))
+      emotions.add('🙏 Grateful');
+    if (allText.contains(RegExp(r'fun|laugh|hilarious|funny')))
+      emotions.add('😄 Playful');
+    if (allText.contains(RegExp(r'important|serious|matter')))
+      emotions.add('🎯 Serious');
 
     return emotions.isEmpty ? ['😐 Neutral'] : emotions;
   }
@@ -298,15 +317,15 @@ class ConversationBookmarksService {
     if (_bookmarks.isEmpty) return [];
 
     final suggestions = <String>[];
-    
+
     // Get random bookmarks
     final shuffled = List<BookmarkedMessage>.from(_bookmarks)..shuffle();
-    
+
     for (final bookmark in shuffled.take(limit)) {
       final preview = bookmark.messageText.length > 50
           ? '${bookmark.messageText.substring(0, 50)}...'
           : bookmark.messageText;
-      
+
       suggestions.add('Remember when you said: "$preview"');
     }
 
@@ -334,14 +353,15 @@ class ConversationBookmarksService {
     try {
       final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
-      
+
       if (jsonString != null && jsonString.isNotEmpty) {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
-        
+
         _bookmarks.clear();
         _bookmarks.addAll(
-          (data['bookmarks'] as List<dynamic>)
-              .map((b) => BookmarkedMessage.fromJson(b as Map<String, dynamic>))
+          (data['bookmarks'] as List<dynamic>).map(
+            (b) => BookmarkedMessage.fromJson(b as Map<String, dynamic>),
+          ),
         );
 
         _collections.clear();
@@ -414,15 +434,16 @@ class BookmarkedMessage {
     'collectionId': collectionId,
   };
 
-  factory BookmarkedMessage.fromJson(Map<String, dynamic> json) => BookmarkedMessage(
-    id: json['id'] as String,
-    messageId: json['messageId'] as String,
-    messageText: json['messageText'] as String,
-    sender: json['sender'] as String,
-    timestamp: DateTime.parse(json['timestamp'] as String),
-    bookmarkedAt: DateTime.parse(json['bookmarkedAt'] as String),
-    note: json['note'] as String?,
-    tags: List<String>.from(json['tags'] as List),
-    collectionId: json['collectionId'] as String?,
-  );
+  factory BookmarkedMessage.fromJson(Map<String, dynamic> json) =>
+      BookmarkedMessage(
+        id: json['id'] as String,
+        messageId: json['messageId'] as String,
+        messageText: json['messageText'] as String,
+        sender: json['sender'] as String,
+        timestamp: DateTime.parse(json['timestamp'] as String),
+        bookmarkedAt: DateTime.parse(json['bookmarkedAt'] as String),
+        note: json['note'] as String?,
+        tags: List<String>.from(json['tags'] as List),
+        collectionId: json['collectionId'] as String?,
+      );
 }

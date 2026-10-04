@@ -13,6 +13,7 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+
 /// Life Advice v2 — AI-powered life counsel with style selector,
 /// history persistence, copy, staggered animations, and WaifuBackground.
 class LifeAdvicePage extends StatefulWidget {
@@ -45,9 +46,11 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('life_advice'));
-    _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..forward();
+    unawaited(AppDB.instance.recordUsage('life_advice'));
+    _fadeCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    )..forward();
     _loadHistory();
   }
 
@@ -62,40 +65,63 @@ AppDB.instance.recordUsage('life_advice'));
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('life_advice_history_v2');
     if (raw != null && mounted) {
-      try { setState(() => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>()); } catch (e, st) {
-      AppLogger.error('Error', 'Exception caught', e, st); if (kDebugMode) AppLogger.debug('Auto', '[LifeAdvice] _loadHistory parse failed: $e'); }
+      try {
+        setState(
+          () =>
+              _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>(),
+        );
+      } catch (e, st) {
+        AppLogger.error('Error', 'Exception caught', e, st);
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[LifeAdvice] _loadHistory parse failed: $e');
+      }
     }
   }
 
   Future<void> _saveHistory() async {
     final prefs = PrefsCache.instance;
-    await prefs.setString('life_advice_history_v2', jsonEncode(_history.take(20).toList()));
+    await prefs.setString(
+      'life_advice_history_v2',
+      jsonEncode(_history.take(20).toList()),
+    );
   }
 
   Future<void> _getAdvice() async {
     final q = _ctrl.text.trim();
     if (q.isEmpty) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: // TODO(i18n): Tell me what\
-      Text('Tell me what\'s on your mind, Darling~', style: GoogleFonts.outfit(color: Colors.white)),
-        backgroundColor: Colors.cyanAccent.shade700, behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Tell me what\'s on your mind, Darling~',
+            style: GoogleFonts.outfit(color: Colors.white),
+          ),
+          backgroundColor: Colors.cyanAccent.shade700,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
       return;
     }
     HapticGate.run(HapticFeedback.mediumImpact);
-    setState(() { _loading = true; _advice = ''; });
+    setState(() {
+      _loading = true;
+      _advice = '';
+    });
     try {
       final mode = _modes[_selectedMode];
       final m = mode['label'].toString().toLowerCase();
       final prompt = m == 'zero two'
           ? 'You are Zero Two from DARLING in the FRANXX giving heartfelt advice to your Darling about: "$q". Be warm, bold, and uniquely Zero Two.'
           : 'Give $m life advice about: "$q". Be insightful, actionable, and warm. 3-4 paragraphs.';
-      final reply = await ApiService().sendConversation([{'role': 'user', 'content': prompt}]);
+      final reply = await ApiService().sendConversation([
+        {'role': 'user', 'content': prompt},
+      ]);
       if (!mounted) return;
       setState(() => _advice = reply);
-AffectionService.instance.addPoints(2);
+      AffectionService.instance.addPoints(2);
       _history.insert(0, {
         'question': q,
         'mode': mode['label'],
@@ -106,7 +132,9 @@ AffectionService.instance.addPoints(2);
     } catch (e, st) {
       AppLogger.error('Error', 'Exception caught', e, st);
       if (!mounted) return;
-      setState(() => _advice = 'A moment of silence for wisdom~ Try again, Darling!');
+      setState(
+        () => _advice = 'A moment of silence for wisdom~ Try again, Darling!',
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -117,12 +145,17 @@ AffectionService.instance.addPoints(2);
     Clipboard.setData(ClipboardData(text: _advice));
     HapticGate.run(HapticFeedback.lightImpact);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: // TODO(i18n): Advice copied~ 📋
-      Text('Advice copied~ 📋', style: GoogleFonts.outfit(color: Colors.white)),
-      backgroundColor: Colors.cyanAccent.shade700, behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Advice copied~ 📋',
+          style: GoogleFonts.outfit(color: Colors.white),
+        ),
+        backgroundColor: Colors.cyanAccent.shade700,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
   }
 
   @override
@@ -136,163 +169,327 @@ AffectionService.instance.addPoints(2);
           GestureDetector(
             onTap: _copyAdvice,
             child: Container(
-              width: 36, height: 36,
-              decoration: BoxDecoration(color: Colors.cyanAccent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.3))),
-              child: const Icon(Icons.copy, color: Colors.cyanAccent, size: 16)),
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: Colors.cyanAccent.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: Colors.cyanAccent.withValues(alpha: 0.3),
+                ),
+              ),
+              child: const Icon(Icons.copy, color: Colors.cyanAccent, size: 16),
+            ),
           ),
       ],
       content: FadeTransition(
         opacity: _fadeCtrl,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  // ── Intro Card ──
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: Colors.cyanAccent.withValues(alpha: 0.06),
-                      border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.2)),
-                    ),
-                    child: Row(children: [
-                      const // TODO(i18n): 🧠
-      Text('🧠', style: TextStyle(fontSize: 22)),
-                      const SizedBox(width: 10),
-                      Expanded(child: // TODO(i18n): Share what\
-      Text('Share what\'s on your mind, Darling~ I\'m here to listen.', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12))),
-                    ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Intro Card ──
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: Colors.cyanAccent.withValues(alpha: 0.06),
+                  border: Border.all(
+                    color: Colors.cyanAccent.withValues(alpha: 0.2),
                   ),
-                  const SizedBox(height: 14),
-
-                  // ── Mode Selection ──
-                  // TODO(i18n): ADVICE STYLE
-      Text('ADVICE STYLE', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
-                  const SizedBox(height: 8),
-                  Wrap(spacing: 8, runSpacing: 6, children: _modes.asMap().entries.map((e) {
-                    final sel = e.key == _selectedMode;
-                    final color = Color(e.value['color'] as int);
-                    return GestureDetector(
-                      onTap: () { HapticGate.run(HapticFeedback.lightImpact); setState(() => _selectedMode = e.key); },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 150),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: sel ? color.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.04),
-                          border: Border.all(color: sel ? color.withValues(alpha: 0.5) : Colors.white12, width: sel ? 1.5 : 1),
+                ),
+                child: Row(
+                  children: [
+                    const Text('🧠', style: TextStyle(fontSize: 22)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Share what\'s on your mind, Darling~ I\'m here to listen.',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 12,
                         ),
-                        child: // TODO(i18n): ${e.value[
-      Text('${e.value['emoji']} ${e.value['label']}',
-                          style: GoogleFonts.outfit(color: sel ? color : Colors.white.withValues(alpha: 0.54), fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
                       ),
-                    );
-                  }).toList()),
-                  const SizedBox(height: 14),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
 
-                  // ── Input ──
-                  // TODO(i18n): YOUR QUESTION
-      Text('YOUR QUESTION', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
-                  const SizedBox(height: 8),
-                  Container(
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.04), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.15))),
-                    child: TextField(
-                      controller: _ctrl, maxLines: 5,
-                      style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                      cursorColor: Colors.cyanAccent,
-                      decoration: InputDecoration(border: InputBorder.none, contentPadding: const EdgeInsets.all(14),
-                        hintText: 'What\'s bothering you? What decision are you facing?…', hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24))),
+              // ── Mode Selection ──
+              Text(
+                'ADVICE STYLE',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.38),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.5,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: _modes.asMap().entries.map((e) {
+                  final sel = e.key == _selectedMode;
+                  final color = Color(e.value['color'] as int);
+                  return GestureDetector(
+                    onTap: () {
+                      HapticGate.run(HapticFeedback.lightImpact);
+                      setState(() => _selectedMode = e.key);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: sel
+                            ? color.withValues(alpha: 0.15)
+                            : Colors.white.withValues(alpha: 0.04),
+                        border: Border.all(
+                          color: sel
+                              ? color.withValues(alpha: 0.5)
+                              : Colors.white12,
+                          width: sel ? 1.5 : 1,
+                        ),
+                      ),
+                      child: Text(
+                        '${e.value['emoji']} ${e.value['label']}',
+                        style: GoogleFonts.outfit(
+                          color: sel
+                              ? color
+                              : Colors.white.withValues(alpha: 0.54),
+                          fontSize: 11,
+                          fontWeight: sel ? FontWeight.bold : FontWeight.normal,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 14),
+
+              // ── Input ──
+              Text(
+                'YOUR QUESTION',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.38),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.5,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.04),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: Colors.cyanAccent.withValues(alpha: 0.15),
+                  ),
+                ),
+                child: TextField(
+                  controller: _ctrl,
+                  maxLines: 5,
+                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
+                  cursorColor: Colors.cyanAccent,
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.all(14),
+                    hintText:
+                        'What\'s bothering you? What decision are you facing?…',
+                    hintStyle: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.24),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                ),
+              ),
+              const SizedBox(height: 16),
 
-                  // ── Button ──
-                  GestureDetector(
-                    onTap: _loading ? null : _getAdvice,
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        gradient: LinearGradient(colors: [Colors.cyanAccent.shade700, Colors.teal.shade600]),
-                        boxShadow: [BoxShadow(color: Colors.cyanAccent.withValues(alpha: 0.25), blurRadius: 14)],
+              // ── Button ──
+              GestureDetector(
+                onTap: _loading ? null : _getAdvice,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.cyanAccent.shade700,
+                        Colors.teal.shade600,
+                      ],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.cyanAccent.withValues(alpha: 0.25),
+                        blurRadius: 14,
                       ),
-                      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        _loading
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Icon(Icons.psychology, color: Colors.white, size: 18),
-                        const SizedBox(width: 8),
-                        Text(_loading ? 'Thinking deeply...' : 'Get Advice 🧠',
-                          style: GoogleFonts.outfit(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
-                      ]),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _loading
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.psychology,
+                              color: Colors.white,
+                              size: 18,
+                            ),
+                      const SizedBox(width: 8),
+                      Text(
+                        _loading ? 'Thinking deeply...' : 'Get Advice 🧠',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // ── Result ──
+              if (_advice.isNotEmpty) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    color: Colors.cyanAccent.withValues(alpha: 0.04),
+                    border: Border.all(
+                      color: Colors.cyanAccent.withValues(alpha: 0.2),
                     ),
                   ),
-                  const SizedBox(height: 16),
-
-                  // ── Result ──
-                  if (_advice.isNotEmpty) ...[
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        color: Colors.cyanAccent.withValues(alpha: 0.04),
-                        border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.2)),
-                      ),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Row(children: [
-                          // TODO(i18n): ${_modes[_selectedMode][
-      Text('${_modes[_selectedMode]['emoji']} ${_modes[_selectedMode]['label']} Advice', style: GoogleFonts.outfit(color: Color(_modes[_selectedMode]['color'] as int), fontSize: 12, fontWeight: FontWeight.w800)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            '${_modes[_selectedMode]['emoji']} ${_modes[_selectedMode]['label']} Advice',
+                            style: GoogleFonts.outfit(
+                              color: Color(
+                                _modes[_selectedMode]['color'] as int,
+                              ),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                           const Spacer(),
-                          // TODO(i18n): +2 XP 💕
-      Text('+2 XP 💕', style: GoogleFonts.outfit(color: Colors.cyanAccent.withValues(alpha: 0.4), fontSize: 10)),
-                        ]),
-                        const SizedBox(height: 10),
-                        Text(_advice, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14, height: 1.7)),
-                      ]),
-                    ),
-                  ],
-
-                  // ── History ──
-                  if (_history.isNotEmpty) ...[
-                    const SizedBox(height: 20),
-                    // TODO(i18n): PAST QUESTIONS
-      Text('PAST QUESTIONS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
-                    const SizedBox(height: 8),
-                    ..._history.take(5).toList().asMap().entries.map((entry) {
-                      final h = entry.value;
-                      return TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: 1),
-                        duration: Duration(milliseconds: 300 + entry.key * 60),
-                        curve: Curves.easeOut,
-                        builder: (_, val, child) => Opacity(opacity: val, child: Transform.translate(offset: Offset(0, 10 * (1 - val)), child: child)),
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 6),
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.03), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white.withValues(alpha: 0.06))),
-                          child: Row(children: [
-                            const // TODO(i18n): 🧠
-      Text('🧠', style: TextStyle(fontSize: 14)),
-                            const SizedBox(width: 8),
-                            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(h['question']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12, fontWeight: FontWeight.w600)),
-                              // TODO(i18n): ${h[
-      Text('${h['mode']} style', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 9)),
-                            ])),
-                          ]),
+                          Text(
+                            '+2 XP 💕',
+                            style: GoogleFonts.outfit(
+                              color: Colors.cyanAccent.withValues(alpha: 0.4),
+                              fontSize: 10,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        _advice,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 14,
+                          height: 1.7,
                         ),
-                      );
-                    }),
-                  ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
 
-                  const SizedBox(height: 30),
-                ]),
+              // ── History ──
+              if (_history.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                Text(
+                  'PAST QUESTIONS',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ..._history.take(5).toList().asMap().entries.map((entry) {
+                  final h = entry.value;
+                  return TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: Duration(milliseconds: 300 + entry.key * 60),
+                    curve: Curves.easeOut,
+                    builder: (_, val, child) => Opacity(
+                      opacity: val,
+                      child: Transform.translate(
+                        offset: Offset(0, 10 * (1 - val)),
+                        child: child,
+                      ),
+                    ),
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.03),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.06),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Text('🧠', style: TextStyle(fontSize: 14)),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  h['question']?.toString() ?? '',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white.withValues(alpha: 0.60),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  '${h['mode']} style',
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white.withValues(alpha: 0.30),
+                                    fontSize: 9,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              ],
+
+              const SizedBox(height: 30),
+            ],
+          ),
         ),
       ),
     );
   }
 }
-
-
-
-

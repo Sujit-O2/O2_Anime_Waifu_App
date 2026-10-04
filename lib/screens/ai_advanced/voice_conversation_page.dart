@@ -43,8 +43,9 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
 
     service.onTranscriptionReady = _handleAITranscript;
     service.addListener(_onServiceStateChanged);
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) => service.startConversation());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => service.startConversation(),
+    );
   }
 
   Future<String> _handleAITranscript(String transcript) async {
@@ -55,12 +56,14 @@ WidgetsBinding.instance.addPostFrameCallback((_) => service.startConversation())
     _scrollToBottom();
     try {
       final response = await _callGroqApi(transcript);
-      final aiText = response.isNotEmpty ? response : 'I\'m not sure how to respond to that.';
+      final aiText = response.isNotEmpty
+          ? response
+          : 'I\'m not sure how to respond to that.';
       _turns.last = _ConversationTurn(userText: transcript, aiText: aiText);
       _scrollToBottom();
       return aiText;
     } catch (e, st) {
-      AppLogger.error(\'Error in voice_conversation_page\', error: e, stackTrace: st);
+      AppLogger.error('Error in voice_conversation_page', '', e, st);
       const errText = 'Sorry, I had trouble processing that.';
       _turns.last = _ConversationTurn(userText: transcript, aiText: errText);
       _scrollToBottom();
@@ -71,7 +74,8 @@ WidgetsBinding.instance.addPostFrameCallback((_) => service.startConversation())
   Future<String> _callGroqApi(String transcript) async {
     final rawKey = sl<AppConfig>().groqApiKey;
     final apiKey = rawKey.split(',').first.trim();
-    if (apiKey.isEmpty) return 'API key not configured. Set GROQ_API_KEY in .env.';
+    if (apiKey.isEmpty)
+      return 'API key not configured. Set GROQ_API_KEY in .env.';
     try {
       final uri = Uri.parse(ApiConfig.groqChatUrl);
       final response = await secureHttpClient.post(
@@ -85,7 +89,8 @@ WidgetsBinding.instance.addPostFrameCallback((_) => service.startConversation())
           'messages': [
             {
               'role': 'system',
-              'content': 'You are a caring anime waifu AI companion. Respond to the user\'s voice message warmly and concisely (1-3 sentences). Keep responses natural and conversational.',
+              'content':
+                  'You are a caring anime waifu AI companion. Respond to the user\'s voice message warmly and concisely (1-3 sentences). Keep responses natural and conversational.',
             },
             {'role': 'user', 'content': transcript},
           ],
@@ -113,8 +118,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) => service.startConversation())
   }
 
   void _scrollToBottom() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
@@ -157,11 +161,13 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
       child: Row(
         children: [
           IconButton(
-            icon: Icon(Icons.arrow_back_rounded, color: Colors.white.withValues(alpha: 0.7)),
+            icon: Icon(
+              Icons.arrow_back_rounded,
+              color: Colors.white.withValues(alpha: 0.7),
+            ),
             onPressed: () => Navigator.pop(context),
           ),
           const Spacer(),
-          // TODO(i18n): extract string
           Text(
             'Voice Mode',
             style: GoogleFonts.outfit(
@@ -174,11 +180,12 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // TODO(i18n): extract string
               Text(
                 'Auto',
                 style: GoogleFonts.outfit(
-                  color: service.autoRelisten ? Colors.greenAccent : Colors.white.withValues(alpha: 0.38),
+                  color: service.autoRelisten
+                      ? Colors.greenAccent
+                      : Colors.white.withValues(alpha: 0.38),
                   fontSize: 11,
                 ),
               ),
@@ -240,9 +247,12 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                
                 children: [
-                  Icon(Icons.person_rounded, color: Colors.white.withValues(alpha: 0.54), size: 18),
+                  Icon(
+                    Icons.person_rounded,
+                    color: Colors.white.withValues(alpha: 0.54),
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Container(
@@ -267,7 +277,11 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.favorite_rounded, color: LauncherColors.accent, size: 18),
+                    const Icon(
+                      Icons.favorite_rounded,
+                      color: LauncherColors.accent,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Container(
@@ -296,7 +310,11 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.favorite_rounded, color: LauncherColors.accent, size: 18),
+                    const Icon(
+                      Icons.favorite_rounded,
+                      color: LauncherColors.accent,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Thinking...',
@@ -349,7 +367,8 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
           AnimatedBuilder(
             animation: _pulseAnimation,
             builder: (context, child) {
-              final active = service.state == VoiceConversationState.listening ||
+              final active =
+                  service.state == VoiceConversationState.listening ||
                   service.state == VoiceConversationState.speaking;
               return Transform.scale(
                 scale: active ? _pulseAnimation.value : 1.0,
@@ -362,7 +381,13 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                         ? LauncherColors.accent.withValues(alpha: 0.2)
                         : Colors.white.withValues(alpha: 0.05),
                   ),
-                  child: Icon(icon, color: active ? LauncherColors.accent : Colors.white.withValues(alpha: 0.38), size: 22),
+                  child: Icon(
+                    icon,
+                    color: active
+                        ? LauncherColors.accent
+                        : Colors.white.withValues(alpha: 0.38),
+                    size: 22,
+                  ),
                 ),
               );
             },

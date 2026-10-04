@@ -79,26 +79,27 @@ class AiChefRequest {
 
   /// Serializes to the Groq `/chat/completions` body.
   Map<String, Object?> toGroqBody({String? model}) => {
-        'model': model ?? ApiConfig.defaultModel,
-        'messages': [
-          {
-            'role': 'system',
-            'content':
-                'You are a professional chef. Generate detailed recipes with '
-                    'clear steps, ingredients list, cooking times, and tips. '
-                    'Format with emojis and clear sections.',
-          },
-          {
-            'role': 'user',
-            'content': 'Create a $cuisine recipe'
-                '${diet != 'None' ? ' ($diet)' : ''}'
-                '${servings != null ? ' for $servings servings' : ''} '
-                'using these ingredients: ${ingredients.trim()}',
-          },
-        ],
-        'temperature': 0.6,
-        'max_tokens': 1500,
-      };
+    'model': model ?? ApiConfig.defaultModel,
+    'messages': [
+      {
+        'role': 'system',
+        'content':
+            'You are a professional chef. Generate detailed recipes with '
+            'clear steps, ingredients list, cooking times, and tips. '
+            'Format with emojis and clear sections.',
+      },
+      {
+        'role': 'user',
+        'content':
+            'Create a $cuisine recipe'
+            '${diet != 'None' ? ' ($diet)' : ''}'
+            '${servings != null ? ' for $servings servings' : ''} '
+            'using these ingredients: ${ingredients.trim()}',
+      },
+    ],
+    'temperature': 0.6,
+    'max_tokens': 1500,
+  };
 }
 
 /// U2 — Tolerant parser for the LLM's recipe payload.
@@ -162,7 +163,8 @@ class ChefRecipeResponse {
       try {
         final decoded = jsonDecode(inner);
         if (decoded is Map) {
-          final recipeField = _asString(decoded['recipe']) ??
+          final recipeField =
+              _asString(decoded['recipe']) ??
               _asString(decoded['markdown']) ??
               _asString(decoded['content']);
           if (recipeField != null && recipeField.trim().isNotEmpty) {
@@ -219,7 +221,9 @@ class ChefCancelToken {
     for (final l in List.of(_listeners)) {
       try {
         l();
-      } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+      } catch (e, st) {
+        AppLogger.error("Error", '', e, st);
+      }
     }
   }
 
@@ -242,11 +246,11 @@ class AiChefException implements Exception {
   });
 
   const AiChefException.cancelled()
-      : message = 'Generation stopped.',
-        isRateLimited = false,
-        isCancelled = true,
-        isRetryable = false,
-        retryAfterSeconds = null;
+    : message = 'Generation stopped.',
+      isRateLimited = false,
+      isCancelled = true,
+      isRetryable = false,
+      retryAfterSeconds = null;
 
   final String message;
   final bool isRateLimited;
@@ -273,11 +277,11 @@ class AiChefCachedRecipe {
   final String diet;
 
   Map<String, String> toJson() => {
-        'title': title,
-        'recipe': recipe,
-        'cuisine': cuisine,
-        'diet': diet,
-      };
+    'title': title,
+    'recipe': recipe,
+    'cuisine': cuisine,
+    'diet': diet,
+  };
 
   static AiChefCachedRecipe? fromJson(Map<String, dynamic> json) {
     final recipe = json['recipe'];
@@ -328,7 +332,7 @@ class AiChefService {
   }
 
   /// U16 — Cheap pre-flight connectivity check via [ConnectivityService].
-  Future<bool> isOnline() =>ConnectivityService.instance.isOnline;
+  Future<bool> isOnline() => ConnectivityService.instance.isOnline;
 
   /// U4 — resolve PrefsCache or fall back to the in-memory store.
   Future<SharedPreferences?> _prefs() async {
@@ -485,7 +489,8 @@ class AiChefService {
   Future<void> saveRecipe(AiChefRequest request, String recipe) async {
     try {
       final prefs = await _prefs();
-      final raw = prefs?.getStringList(_kRecentKey) ??
+      final raw =
+          prefs?.getStringList(_kRecentKey) ??
           _memoryRecent.map((e) => jsonEncode(e.toJson())).toList();
       final entries = <AiChefCachedRecipe?>[
         AiChefCachedRecipe(
@@ -495,9 +500,7 @@ class AiChefService {
           diet: request.diet,
         ),
         for (final item in raw)
-          AiChefCachedRecipe.fromJson(
-            jsonDecode(item) as Map<String, dynamic>,
-          ),
+          AiChefCachedRecipe.fromJson(jsonDecode(item) as Map<String, dynamic>),
       ].whereType<AiChefCachedRecipe>().take(_kMaxCached).toList();
       final seen = <String>{};
       final unique = entries.where((e) => seen.add(e.recipe)).toList();

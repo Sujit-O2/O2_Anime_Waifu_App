@@ -4,11 +4,11 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// Advanced Personalization Engine
 /// AI-driven personalization, dynamic UI, predictive content
 class AdvancedPersonalizationEngine {
-  static final AdvancedPersonalizationEngine _instance = AdvancedPersonalizationEngine._internal();
+  static final AdvancedPersonalizationEngine _instance =
+      AdvancedPersonalizationEngine._internal();
 
   factory AdvancedPersonalizationEngine() {
     return _instance;
@@ -43,14 +43,16 @@ class AdvancedPersonalizationEngine {
     required int duration, // time spent in seconds
   }) async {
     final key = '$contentType:$contentId';
-    final pattern = _patterns[key] ?? InteractionPattern(
-      contentType: contentType,
-      contentId: contentId,
-      interactionCount: 0,
-      totalTimeSpent: 0,
-      lastInteracted: DateTime.now(),
-      engagement: 0.5,
-    );
+    final pattern =
+        _patterns[key] ??
+        InteractionPattern(
+          contentType: contentType,
+          contentId: contentId,
+          interactionCount: 0,
+          totalTimeSpent: 0,
+          lastInteracted: DateTime.now(),
+          engagement: 0.5,
+        );
 
     pattern.interactionCount++;
     pattern.totalTimeSpent += duration;
@@ -112,7 +114,10 @@ class AdvancedPersonalizationEngine {
     // Recommend similar content based on top interests
     for (final pattern in sorted.take(5)) {
       // In real implementation, would query backend for similar content
-      final similar = await _findSimilarContent(pattern.contentType, pattern.contentId);
+      final similar = await _findSimilarContent(
+        pattern.contentType,
+        pattern.contentId,
+      );
       for (final item in similar) {
         if (!predicted.contains(item) && predictions.length < count) {
           predictions.add(item);
@@ -146,7 +151,7 @@ class AdvancedPersonalizationEngine {
   /// Get adaptive recommendation message
   Future<String> getAdaptiveMessage(String messageType) async {
     final baseMsg = _getBaseMessage(messageType);
-    
+
     // Personalize based on profile
     if (_profile.topInterests.isNotEmpty) {
       return baseMsg.replaceFirst('{interest}', _profile.topInterests.first);
@@ -168,7 +173,7 @@ class AdvancedPersonalizationEngine {
   /// Get time-appropriate suggestion
   Future<String> getTimeAppropriateContent() async {
     final availability = await predictUserAvailability();
-    
+
     switch (availability) {
       case 'morning':
         return 'Start your day with an inspiring anime episode! 🌅';
@@ -196,18 +201,23 @@ class AdvancedPersonalizationEngine {
       );
     }
 
-    final avgDuration = _patterns.values.fold<int>(0, (a, b) => a + b.totalTimeSpent) ~/ _patterns.length;
+    final avgDuration =
+        _patterns.values.fold<int>(0, (a, b) => a + b.totalTimeSpent) ~/
+        _patterns.length;
     final byType = <String, double>{};
-    
+
     for (final pattern in _patterns.values) {
-      byType[pattern.contentType] = (byType[pattern.contentType] ?? 0) + pattern.engagement;
+      byType[pattern.contentType] =
+          (byType[pattern.contentType] ?? 0) + pattern.engagement;
     }
 
     final preferredType = byType.entries.isNotEmpty
         ? byType.entries.reduce((a, b) => a.value > b.value ? a : b).key
         : 'unknown';
 
-    final avgEngagement = _patterns.values.fold<double>(0, (a, b) => a + b.engagement) / _patterns.length;
+    final avgEngagement =
+        _patterns.values.fold<double>(0, (a, b) => a + b.engagement) /
+        _patterns.length;
 
     return BehaviorAnalysis(
       avgSessionDuration: avgDuration,
@@ -270,7 +280,11 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
 
   Future<List<String>> _findSimilarContent(String type, String id) async {
     // In real implementation, would query backend
-    return ['similar_$type:$id:1', 'similar_$type:$id:2', 'similar_$type:$id:3'];
+    return [
+      'similar_$type:$id:1',
+      'similar_$type:$id:2',
+      'similar_$type:$id:3',
+    ];
   }
 
   List<String> _generateContentOrder() {
@@ -294,13 +308,16 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
     if (_patterns.isNotEmpty) {
       final sorted = _patterns.values.toList()
         ..sort((a, b) => b.engagement.compareTo(a.engagement));
-      
+
       _profile.topInterests = sorted.take(5).map((p) => p.contentId).toList();
     }
   }
 
   Future<void> _saveProfile() async {
-    await _prefs.setString('personalization_profile', jsonEncode(_profile.toJson()));
+    await _prefs.setString(
+      'personalization_profile',
+      jsonEncode(_profile.toJson()),
+    );
   }
 
   Future<void> _loadProfile() async {
@@ -318,10 +335,7 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
 
   Future<void> _savePatterns() async {
     final data = _patterns.entries
-        .map((e) => jsonEncode({
-          'key': e.key,
-          'value': e.value.toJson(),
-        }))
+        .map((e) => jsonEncode({'key': e.key, 'value': e.value.toJson()}))
         .toList();
     await _prefs.setStringList('interaction_patterns', data);
   }
@@ -333,7 +347,9 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
       try {
         final decoded = jsonDecode(item) as Map<String, dynamic>;
         final key = decoded['key'] as String;
-        final value = InteractionPattern.fromJson(decoded['value'] as Map<String, dynamic>);
+        final value = InteractionPattern.fromJson(
+          decoded['value'] as Map<String, dynamic>,
+        );
         _patterns[key] = value;
       } catch (e, st) {
         AppLogger.debug('Personalization', 'Error loading pattern: $e');
@@ -430,7 +446,9 @@ class InteractionPattern {
       contentId: json['contentId'] as String,
       interactionCount: json['interactions'] as int? ?? 0,
       totalTimeSpent: json['timeSpent'] as int? ?? 0,
-      lastInteracted: DateTime.parse(json['lastInteracted'] as String? ?? DateTime.now().toIso8601String()),
+      lastInteracted: DateTime.parse(
+        json['lastInteracted'] as String? ?? DateTime.now().toIso8601String(),
+      ),
       engagement: (json['engagement'] as num?)?.toDouble() ?? 0.5,
     );
   }
@@ -469,5 +487,3 @@ class BehaviorAnalysis {
     required this.loyaltyScore,
   });
 }
-
-

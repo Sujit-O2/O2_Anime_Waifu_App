@@ -69,7 +69,10 @@ class MemoryTimelineService {
 
   Future<void> _saveEvents() async {
     final prefs = PrefsCache.instance;
-    await prefs.setString(_eventsKey, jsonEncode(_events.map((e) => e.toJson()).toList()));
+    await prefs.setString(
+      _eventsKey,
+      jsonEncode(_events.map((e) => e.toJson()).toList()),
+    );
   }
 
   Future<void> recordFirstMessageIfNeeded() async {
@@ -88,13 +91,15 @@ class MemoryTimelineService {
     String detail = '',
     double emotionalWeight = 0.5,
   }) async {
-    _events.add(TimelineEvent(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      type: type,
-      title: title,
-      detail: detail,
-      emotionalWeight: emotionalWeight,
-    ));
+    _events.add(
+      TimelineEvent(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        type: type,
+        title: title,
+        detail: detail,
+        emotionalWeight: emotionalWeight,
+      ),
+    );
     await _saveEvents();
   }
 
@@ -109,8 +114,10 @@ class MemoryTimelineService {
     final raw = prefs.getString(_timelineKey) ?? '[]';
     try {
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
-      return decoded.map((e) => RelationshipMilestone.fromJson(e as Map<String, dynamic>)).toList()
-          ..sort((a, b) => a.date.compareTo(b.date));
+      return decoded
+          .map((e) => RelationshipMilestone.fromJson(e as Map<String, dynamic>))
+          .toList()
+        ..sort((a, b) => a.date.compareTo(b.date));
     } catch (e, st) {
       return [];
     }
@@ -120,7 +127,10 @@ class MemoryTimelineService {
     final milestones = await loadMilestones();
     milestones.add(milestone);
     final prefs = PrefsCache.instance;
-    await prefs.setString(_timelineKey, jsonEncode(milestones.map((m) => m.toJson()).toList()));
+    await prefs.setString(
+      _timelineKey,
+      jsonEncode(milestones.map((m) => m.toJson()).toList()),
+    );
   }
 
   static Future<void> clearMilestones() async {
@@ -128,20 +138,24 @@ class MemoryTimelineService {
     await prefs.remove(_timelineKey);
   }
 
-  static List<BarChartGroupData> generateBarGroups(List<RelationshipMilestone> milestones) {
+  static List<BarChartGroupData> generateBarGroups(
+    List<RelationshipMilestone> milestones,
+  ) {
     final groups = <BarChartGroupData>[];
     for (var i = 0; i < milestones.length; i++) {
-      groups.add(BarChartGroupData(
-        x: i,
-        barRods: [
-          BarChartRodData(
-            toY: milestones[i].importance.toDouble(),
-            color: milestones[i].color,
-            width: 12,
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ],
-      ));
+      groups.add(
+        BarChartGroupData(
+          x: i,
+          barRods: [
+            BarChartRodData(
+              toY: milestones[i].importance.toDouble(),
+              color: milestones[i].color,
+              width: 12,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ],
+        ),
+      );
     }
     return groups;
   }
@@ -173,12 +187,13 @@ class RelationshipMilestone {
     'color': color.value,
   };
 
-  factory RelationshipMilestone.fromJson(Map<String, dynamic> json) => RelationshipMilestone(
-    id: json['id'] as String,
-    title: json['title'] as String,
-    description: json['description'] as String,
-    date: DateTime.parse(json['date'] as String),
-    importance: (json['importance'] as num?)?.toDouble() ?? 1.0,
-    color: Color((json['color'] as int?) ?? Colors.pink.value),
-  );
+  factory RelationshipMilestone.fromJson(Map<String, dynamic> json) =>
+      RelationshipMilestone(
+        id: json['id'] as String,
+        title: json['title'] as String,
+        description: json['description'] as String,
+        date: DateTime.parse(json['date'] as String),
+        importance: (json['importance'] as num?)?.toDouble() ?? 1.0,
+        color: Color((json['color'] as int?) ?? Colors.pink.value),
+      );
 }

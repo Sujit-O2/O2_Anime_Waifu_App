@@ -9,7 +9,6 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 class AiPersonalityModesPage extends StatefulWidget {
   // TODO: Ensure TextEditingController is disposed
 
@@ -65,8 +64,7 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
       'emoji': '🎮',
       'desc': 'Memes, jokes, and full entertainment mode.',
       'traits': <String>['Funny', 'Sarcastic', 'Chaotic', 'Wild'],
-      'prompt':
-          'Be funny and casual. Use jokes, memes, and playful energy.',
+      'prompt': 'Be funny and casual. Use jokes, memes, and playful energy.',
       'color': const Color(0xFF76FF03),
       'gradient': const <Color>[Color(0xFF76FF03), Color(0xFFB2FF59)],
     },
@@ -96,8 +94,9 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
 
   String _activeMode = 'waifu';
 
-  Map<String, dynamic> get _activeModeData =>
-      _modes.firstWhere((Map<String, dynamic> mode) => mode['id'] == _activeMode);
+  Map<String, dynamic> get _activeModeData => _modes.firstWhere(
+    (Map<String, dynamic> mode) => mode['id'] == _activeMode,
+  );
 
   String get _commentaryMood {
     switch (_activeMode) {
@@ -115,8 +114,7 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('ai_personality_modes'));
+    unawaited(AppDB.instance.recordUsage('ai_personality_modes'));
     _load();
   }
 
@@ -128,8 +126,9 @@ AppDB.instance.recordUsage('ai_personality_modes'));
 
   Future<void> _setMode(String id) async {
     final prefs = PrefsCache.instance;
-    final Map<String, dynamic> mode =
-        _modes.firstWhere((Map<String, dynamic> item) => item['id'] == id);
+    final Map<String, dynamic> mode = _modes.firstWhere(
+      (Map<String, dynamic> item) => item['id'] == id,
+    );
     HapticGate.run(HapticFeedback.mediumImpact);
     await prefs.setString(_modeKey, id);
     await prefs.setString(_promptKey, mode['prompt']?.toString() ?? '');
@@ -166,8 +165,8 @@ AppDB.instance.recordUsage('ai_personality_modes'));
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // TODO(i18n): AI PERSONALITIES
-      Text('AI PERSONALITIES',
+                      Text(
+                        'AI PERSONALITIES',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 16,
@@ -175,8 +174,8 @@ AppDB.instance.recordUsage('ai_personality_modes'));
                           letterSpacing: 1.5,
                         ),
                       ),
-                      // TODO(i18n): Switch the assistant mood
-      Text('Switch the assistant mood',
+                      Text(
+                        'Switch the assistant mood',
                         style: GoogleFonts.outfit(
                           color: activeColor,
                           fontSize: 11,
@@ -199,8 +198,8 @@ AppDB.instance.recordUsage('ai_personality_modes'));
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // TODO(i18n): Current mode
-      Text('Current mode',
+                          Text(
+                            'Current mode',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
@@ -266,8 +265,8 @@ AppDB.instance.recordUsage('ai_personality_modes'));
                     color: V2Theme.primaryColor,
                   ),
                 ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                const SizedBox(width: 8),
+                Expanded(
                   child: StatCard(
                     title: 'Active',
                     value: active['name']?.toString() ?? '',
@@ -287,8 +286,8 @@ AppDB.instance.recordUsage('ai_personality_modes'));
                     color: Colors.amberAccent,
                   ),
                 ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                const SizedBox(width: 8),
+                Expanded(
                   child: StatCard(
                     title: 'Style',
                     value: _activeMode == 'waifu' ? 'Soft' : 'Focused',
@@ -299,7 +298,9 @@ AppDB.instance.recordUsage('ai_personality_modes'));
               ],
             ),
             const SizedBox(height: 12),
-            ..._modes.asMap().entries.map((MapEntry<int, Map<String, dynamic>> entry) {
+            ..._modes.asMap().entries.map((
+              MapEntry<int, Map<String, dynamic>> entry,
+            ) {
               return AnimatedEntry(
                 index: entry.key + 2,
                 child: _buildModeCard(entry.value, tokens),
@@ -321,8 +322,8 @@ AppDB.instance.recordUsage('ai_personality_modes'));
     List<Color> gradient = gradientKey == 'glowGradient'
         ? [tokens.glowColor, tokens.glowColor.withValues(alpha: 0.6)]
         : (mode['gradient'] as List<Color>);
-    final List<String> traits =
-        (mode['traits'] as List<dynamic>).cast<String>();
+    final List<String> traits = (mode['traits'] as List<dynamic>)
+        .cast<String>();
 
     return GlassCard(
       margin: const EdgeInsets.only(bottom: 12),
@@ -385,8 +386,8 @@ AppDB.instance.recordUsage('ai_personality_modes'));
                     color: color.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: // TODO(i18n): ACTIVE
-      Text('ACTIVE',
+                  child: Text(
+                    'ACTIVE',
                     style: GoogleFonts.outfit(
                       color: color,
                       fontSize: 10,
@@ -426,6 +427,3 @@ AppDB.instance.recordUsage('ai_personality_modes'));
     );
   }
 }
-
-
-

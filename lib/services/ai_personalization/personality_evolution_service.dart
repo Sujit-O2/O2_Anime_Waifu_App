@@ -34,7 +34,10 @@ class PersonalityEvolutionService {
     await StorageMigration.migrateIfNeeded(_storageKey);
     await _loadData();
     _initializeTraits();
-    AppLogger.debug('PersonalityEvolution', 'Initialized with $_totalInteractions interactions');
+    AppLogger.debug(
+      'PersonalityEvolution',
+      'Initialized with $_totalInteractions interactions',
+    );
   }
 
   void _initializeTraits() {
@@ -144,8 +147,11 @@ class PersonalityEvolutionService {
       _adjustTrait(PersonalityTrait.curiosity, 0.02);
     }
 
-    final avgEmotionalIntensity = recentInteractions.fold<double>(
-            0, (sum, r) => sum + r.emotionalIntensity) /
+    final avgEmotionalIntensity =
+        recentInteractions.fold<double>(
+          0,
+          (sum, r) => sum + r.emotionalIntensity,
+        ) /
         recentInteractions.length;
     if (avgEmotionalIntensity > 0.7) {
       _adjustTrait(PersonalityTrait.affection, 0.03);
@@ -157,9 +163,18 @@ class PersonalityEvolutionService {
       _adjustTrait(PersonalityTrait.independence, -0.01);
     }
 
-    AppLogger.debug('PersonalityEvolution', 'Evolved after ${recentInteractions.length} interactions');
-    AppLogger.debug('PersonalityEvolution', 'Playfulness: ${_traits[PersonalityTrait.playfulness]?.toStringAsFixed(2)}');
-    AppLogger.debug('PersonalityEvolution', 'Affection: ${_traits[PersonalityTrait.affection]?.toStringAsFixed(2)}');
+    AppLogger.debug(
+      'PersonalityEvolution',
+      'Evolved after ${recentInteractions.length} interactions',
+    );
+    AppLogger.debug(
+      'PersonalityEvolution',
+      'Playfulness: ${_traits[PersonalityTrait.playfulness]?.toStringAsFixed(2)}',
+    );
+    AppLogger.debug(
+      'PersonalityEvolution',
+      'Affection: ${_traits[PersonalityTrait.affection]?.toStringAsFixed(2)}',
+    );
   }
 
   void _adjustTrait(PersonalityTrait trait, double delta) {
@@ -181,7 +196,9 @@ class PersonalityEvolutionService {
 
   String getPersonalityDescription() {
     final buffer = StringBuffer();
-    buffer.writeln('🧬 ${WaifuProfiles.current.name}\'s Evolved Personality:\n');
+    buffer.writeln(
+      '🧬 ${WaifuProfiles.current.name}\'s Evolved Personality:\n',
+    );
 
     final sortedTraits = _traits.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
@@ -267,8 +284,7 @@ class PersonalityEvolutionService {
       );
       final data = {
         'traits': _traits.map((k, v) => MapEntry(k.name, v)),
-        'interactionHistory':
-            cappedHistory.map((r) => r.toJson()).toList(),
+        'interactionHistory': cappedHistory.map((r) => r.toJson()).toList(),
         'behaviorPatterns': _behaviorPatterns,
         'totalInteractions': _totalInteractions,
         'lastEvolution': _lastEvolution?.toIso8601String(),
@@ -286,30 +302,40 @@ class PersonalityEvolutionService {
   Future<void> _loadData() async {
     try {
       // SQLite first, legacy SharedPreferences fallback (auto-migrated).
-      final jsonString =
-          await StorageMigration.readLargeString(_storageKey);
+      final jsonString = await StorageMigration.readLargeString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _traits.clear();
         (data['traits'] as Map<String, dynamic>).forEach((k, v) {
-          final trait = PersonalityTrait.values.firstWhere((t) => t.name == k, orElse: () => PersonalityTrait.playfulness);
+          final trait = PersonalityTrait.values.firstWhere(
+            (t) => t.name == k,
+            orElse: () => PersonalityTrait.playfulness,
+          );
           _traits[trait] = (v as num).toDouble();
         });
 
         _interactionHistory.clear();
-        _interactionHistory.addAll((data['interactionHistory'] as List<dynamic>)
-            .map((r) => InteractionRecord.fromJson(r as Map<String, dynamic>)));
+        _interactionHistory.addAll(
+          (data['interactionHistory'] as List<dynamic>).map(
+            (r) => InteractionRecord.fromJson(r as Map<String, dynamic>),
+          ),
+        );
         // #299: enforce 500 cap after load (legacy prefs payloads included).
         if (_interactionHistory.length > _maxHistory) {
-          _interactionHistory.removeRange(_maxHistory, _interactionHistory.length);
+          _interactionHistory.removeRange(
+            _maxHistory,
+            _interactionHistory.length,
+          );
         }
 
         _behaviorPatterns.clear();
         _behaviorPatterns.addAll(
-            (data['behaviorPatterns'] as Map<String, dynamic>)
-                .map((k, v) => MapEntry(k, (v as num).toInt())));
+          (data['behaviorPatterns'] as Map<String, dynamic>).map(
+            (k, v) => MapEntry(k, (v as num).toInt()),
+          ),
+        );
 
         _totalInteractions = (data['totalInteractions'] as num?)?.toInt() ?? 0;
 
@@ -339,13 +365,12 @@ class InteractionRecord {
   });
 
   Map<String, dynamic> toJson() => {
-        'timestamp': timestamp.toIso8601String(),
-        'userMessage':
-            userMessage.substring(0, math.min(100, userMessage.length)),
-        'aiResponse': aiResponse.substring(0, math.min(100, aiResponse.length)),
-        'type': type.name,
-        'emotionalIntensity': emotionalIntensity,
-      };
+    'timestamp': timestamp.toIso8601String(),
+    'userMessage': userMessage.substring(0, math.min(100, userMessage.length)),
+    'aiResponse': aiResponse.substring(0, math.min(100, aiResponse.length)),
+    'type': type.name,
+    'emotionalIntensity': emotionalIntensity,
+  };
 
   factory InteractionRecord.fromJson(Map<String, dynamic> json) =>
       InteractionRecord(
@@ -365,10 +390,11 @@ class EvolutionMilestone {
   final String description;
   final DateTime unlockedAt;
 
-  EvolutionMilestone(
-      {required this.title,
-      required this.description,
-      required this.unlockedAt});
+  EvolutionMilestone({
+    required this.title,
+    required this.description,
+    required this.unlockedAt,
+  });
 }
 
 enum PersonalityTrait {
@@ -441,5 +467,5 @@ enum InteractionType {
   playful,
   serious,
   question,
-  gratitude
+  gratitude,
 }
