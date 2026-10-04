@@ -174,7 +174,7 @@ class _WaifuBackgroundState extends State<WaifuBackground>
             child: Opacity(
               opacity: widget.opacity,
               child: Image.asset(
-                assetPath,
+                assetPath, cacheWidth: 300,
                 fit: BoxFit.cover,
                 alignment: const Alignment(0, -0.05),
                 filterQuality: FilterQuality.low,

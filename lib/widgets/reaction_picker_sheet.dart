@@ -67,7 +67,7 @@ Future<void> showReactionPicker(
                     } catch (e, st) { AppLogger.warn('ReactionPickerSheet', 'Caught: $e', e, st); }
                     onReactionChanged();
                     if (isHeart && isNew && msg.role == 'assistant') {
-                      awaitAffectionService.instance.addPoints(5);
+                      await AffectionService.instance.addPoints(5);
                       onAffectionGained();
                     }
                     HapticGate.run(HapticFeedback.lightImpact);
