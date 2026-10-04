@@ -68,7 +68,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
     final raw = prefs.getString('calorie_entries') ?? '[]';
     final today = DateTime.now();
     try {
-      final decoded = jsonDecode(raw) as List;
+      final decoded = /* TODO(perf): use compute for large jsonDecode */ jsonDecode(raw) as List;
       _foods = decoded
           .map((e) => Map<String, dynamic>.from(e))
           .where((f) => _isSameDay(f['date'], today))
@@ -84,7 +84,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
     final all = prefs.getString('calorie_entries') ?? '[]';
     List<Map<String, dynamic>> allFoods = [];
     try {
-      allFoods = (jsonDecode(all) as List).map((e) => Map<String, dynamic>.from(e)).toList();
+      allFoods = (/* TODO(perf): use compute for large jsonDecode */ jsonDecode(all) as List).map((e) => Map<String, dynamic>.from(e)).toList();
     } catch (e, st) {
       AppLogger.error('Catch error', error: e, stackTrace: st);
     }

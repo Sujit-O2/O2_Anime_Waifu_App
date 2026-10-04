@@ -94,7 +94,7 @@ AppDB.instance.recordUsage('habit_tracker'));
         if (doc.exists) {
           final raw = doc.data()?['habits'] as String?;
           if (raw != null && raw.isNotEmpty) {
-            final decoded = jsonDecode(raw) as List;
+            final decoded = /* TODO(perf): use compute for large jsonDecode */ jsonDecode(raw) as List;
             _habits = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
             if (mounted) {
               setState(() => _loading = false);
@@ -110,7 +110,7 @@ AppDB.instance.recordUsage('habit_tracker'));
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('habits_data') ?? '[]';
     try {
-      _habits = (jsonDecode(raw) as List)
+      _habits = (/* TODO(perf): use compute for large jsonDecode */ jsonDecode(raw) as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
     } catch (e, st) {
@@ -177,7 +177,7 @@ AppDB.instance.recordUsage('habit_tracker'));
     final cacheKey = "${habit['id']}_${completedSet.length}_${completedSet.contains(_todayKey)}";
     int streak;
     if (_streakCache.containsKey(cacheKey)) {
-      streak = _streakCache[cacheKey]!;
+      streak = _streakCache[cacheKey] ?? 0;
     } else {
       streak = 0;
       for (int i = 0; i < 365; i++) {

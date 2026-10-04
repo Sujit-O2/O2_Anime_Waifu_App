@@ -843,7 +843,7 @@ WidgetsBinding.instance.removeObserver(this);
                         VideoPlayer(controller)
                       else
                         Image.asset(
-                          WaifuProfiles.current.outfit,
+                          WaifuProfiles.current.outfit, cacheWidth: 300,
                           fit: BoxFit.cover,
                           width: double.infinity,
                           height: double.infinity,
