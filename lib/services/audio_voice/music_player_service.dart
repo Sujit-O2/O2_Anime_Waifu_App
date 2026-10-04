@@ -15,7 +15,7 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 /// — visible in notification shade, lock screen, and Android media session.
 class MusicPlayerService extends BaseAudioHandler with SeekHandler {
   static final MusicPlayerService _instance = MusicPlayerService._();
-  
+
   // This holds the wrapped AudioHandler returned by AudioService.init()
   static AudioHandler? _audioHandlerProxy;
 
@@ -51,7 +51,6 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
   OnAudioQuery? _queryInstance;
   OnAudioQuery get _query => _queryInstance ??= OnAudioQuery();
 
-
   List<SongModel> _songs = [];
   int _currentIndex = 0;
   bool _initialized = false;
@@ -82,8 +81,8 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
     if (_initialized) return;
 
     // Use permission_handler to avoid on_audio_query PluginProvider crash
-    final hasPermission = await Permission.audio.isGranted ||
-        await Permission.storage.isGranted;
+    final hasPermission =
+        await Permission.audio.isGranted || await Permission.storage.isGranted;
 
     if (!hasPermission) {
       await requestPermission();
@@ -120,20 +119,28 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
       songList.value = _songs;
       _groupSongsByFolder();
 
-      _subscriptions.add(_player.positionStream.listen((pos) => position.value = pos));
-      _subscriptions.add(_player.durationStream.listen((dur) => duration.value = dur ?? Duration.zero));
+      _subscriptions.add(
+        _player.positionStream.listen((pos) => position.value = pos),
+      );
+      _subscriptions.add(
+        _player.durationStream.listen(
+          (dur) => duration.value = dur ?? Duration.zero,
+        ),
+      );
       _subscriptions.add(_player.playbackEventStream.listen(_broadcastState));
-      _subscriptions.add(_player.playerStateStream.listen((state) {
-        isPlaying.value = state.playing;
-        if (state.processingState == ProcessingState.completed) {
-          if (isRepeat.value) {
-            _player.seek(Duration.zero);
-            _player.play();
-          } else {
-            skipToNext();
+      _subscriptions.add(
+        _player.playerStateStream.listen((state) {
+          isPlaying.value = state.playing;
+          if (state.processingState == ProcessingState.completed) {
+            if (isRepeat.value) {
+              _player.seek(Duration.zero);
+              _player.play();
+            } else {
+              skipToNext();
+            }
           }
-        }
-      }));
+        }),
+      );
     } catch (e, st) {
       AppLogger.warn('MusicPlayer', 'Init failed: $e', e, st);
       return;
@@ -143,34 +150,36 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
 
   void _broadcastState(PlaybackEvent event) {
     final playing = _player.playing;
-    playbackState.add(playbackState.value.copyWith(
-      controls: [
-        MediaControl.skipToPrevious,
-        if (playing) MediaControl.pause else MediaControl.play,
-        MediaControl.stop,
-        MediaControl.skipToNext,
-      ],
-      systemActions: const {
-        MediaAction.seek,
-        MediaAction.seekForward,
-        MediaAction.seekBackward,
-        MediaAction.skipToNext,
-        MediaAction.skipToPrevious,
-      },
-      androidCompactActionIndices: const [0, 1, 3],
-      processingState: const {
-        ProcessingState.idle: AudioProcessingState.idle,
-        ProcessingState.loading: AudioProcessingState.loading,
-        ProcessingState.buffering: AudioProcessingState.buffering,
-        ProcessingState.ready: AudioProcessingState.ready,
-        ProcessingState.completed: AudioProcessingState.completed,
-      }[_player.processingState]!,
-      playing: playing,
-      updatePosition: _player.position,
-      bufferedPosition: _player.bufferedPosition,
-      speed: _player.speed,
-      queueIndex: _currentIndex,
-    ));
+    playbackState.add(
+      playbackState.value.copyWith(
+        controls: [
+          MediaControl.skipToPrevious,
+          if (playing) MediaControl.pause else MediaControl.play,
+          MediaControl.stop,
+          MediaControl.skipToNext,
+        ],
+        systemActions: const {
+          MediaAction.seek,
+          MediaAction.seekForward,
+          MediaAction.seekBackward,
+          MediaAction.skipToNext,
+          MediaAction.skipToPrevious,
+        },
+        androidCompactActionIndices: const [0, 1, 3],
+        processingState: const {
+          ProcessingState.idle: AudioProcessingState.idle,
+          ProcessingState.loading: AudioProcessingState.loading,
+          ProcessingState.buffering: AudioProcessingState.buffering,
+          ProcessingState.ready: AudioProcessingState.ready,
+          ProcessingState.completed: AudioProcessingState.completed,
+        }[_player.processingState]!,
+        playing: playing,
+        updatePosition: _player.position,
+        bufferedPosition: _player.bufferedPosition,
+        speed: _player.speed,
+        queueIndex: _currentIndex,
+      ),
+    );
   }
 
   void _groupSongsByFolder() {
@@ -206,19 +215,19 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
 
         // Build MediaItem with album art URI for system notification
         final artUri = Uri.parse(
-            'content://media/external/audio/media/${song.id}/albumart');
-        mediaItem.add(MediaItem(
-          id: song.id.toString(),
-          album: song.album ?? 'Unknown Album',
-          title: song.title,
-          artist: song.artist ?? 'Unknown Artist',
-          duration: Duration(milliseconds: song.duration ?? 0),
-          artUri: artUri,
-          extras: {
-            'songId': song.id,
-            'path': song.data,
-          },
-        ));
+          'content://media/external/audio/media/${song.id}/albumart',
+        );
+        mediaItem.add(
+          MediaItem(
+            id: song.id.toString(),
+            album: song.album ?? 'Unknown Album',
+            title: song.title,
+            artist: song.artist ?? 'Unknown Artist',
+            duration: Duration(milliseconds: song.duration ?? 0),
+            artUri: artUri,
+            extras: {'songId': song.id, 'path': song.data},
+          ),
+        );
 
         await _player.play();
 
@@ -237,10 +246,12 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
   Future<void> playSongByName(String query) async {
     if (_songs.isEmpty) await init();
     final lq = query.toLowerCase();
-    int idx = _songs.indexWhere((s) =>
-        s.title.toLowerCase().contains(lq) ||
-        (s.artist ?? '').toLowerCase().contains(lq) ||
-        (s.album ?? '').toLowerCase().contains(lq));
+    int idx = _songs.indexWhere(
+      (s) =>
+          s.title.toLowerCase().contains(lq) ||
+          (s.artist ?? '').toLowerCase().contains(lq) ||
+          (s.album ?? '').toLowerCase().contains(lq),
+    );
     if (idx < 0) idx = 0;
     await playSongAt(idx);
   }
@@ -248,8 +259,9 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
   Future<void> playFolder(String folderName) async {
     if (_songs.isEmpty) await init();
     final lq = folderName.toLowerCase();
-    final folderSongs =
-        _songs.where((s) => s.data.toLowerCase().contains(lq)).toList();
+    final folderSongs = _songs
+        .where((s) => s.data.toLowerCase().contains(lq))
+        .toList();
     if (folderSongs.isNotEmpty) {
       _currentPlaylist = folderSongs;
       songList.value = folderSongs;
@@ -353,7 +365,9 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
   }
 
   void dispose() {
-    for (final sub in _subscriptions) { sub.cancel(); }
+    for (final sub in _subscriptions) {
+      sub.cancel();
+    }
     _subscriptions.clear();
     _player.dispose();
     currentSong.dispose();
@@ -368,5 +382,3 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
     folders.dispose();
   }
 }
-
-

@@ -77,31 +77,35 @@ class VadService {
     int silenceWindowsToSleep = _kDefaultSilenceWindows,
     int voiceWindowsToWake = _kDefaultVoiceWindows,
     bool enabled = true,
-  })  : _baseThreshold = silenceThresholdRms.clamp(
-            _kMinThreshold, _kMaxThreshold),
-        _sensitivity = sensitivityMultiplier.clamp(
-            _kMinSensitivity, _kMaxSensitivity),
-        _silenceWindowsToSleep = silenceWindowsToSleep.clamp(1, 120),
-        _voiceWindowsToWake = voiceWindowsToWake.clamp(1, 30),
-        _enabled = enabled;
+  }) : _baseThreshold = silenceThresholdRms.clamp(
+         _kMinThreshold,
+         _kMaxThreshold,
+       ),
+       _sensitivity = sensitivityMultiplier.clamp(
+         _kMinSensitivity,
+         _kMaxSensitivity,
+       ),
+       _silenceWindowsToSleep = silenceWindowsToSleep.clamp(1, 120),
+       _voiceWindowsToWake = voiceWindowsToWake.clamp(1, 30),
+       _enabled = enabled;
 
   // ── Defaults ─────────────────────────────────────────────────────────────
 
-  static const double _kDefaultThreshold    = 0.004;
-  static const double _kMinThreshold        = 0.0001;
-  static const double _kMaxThreshold        = 0.5;
-  static const double _kMinSensitivity      = 0.1;
-  static const double _kMaxSensitivity      = 10.0;
-  static const int    _kDefaultSilenceWindows = 12;
-  static const int    _kDefaultVoiceWindows   = 2;
+  static const double _kDefaultThreshold = 0.004;
+  static const double _kMinThreshold = 0.0001;
+  static const double _kMaxThreshold = 0.5;
+  static const double _kMinSensitivity = 0.1;
+  static const double _kMaxSensitivity = 10.0;
+  static const int _kDefaultSilenceWindows = 12;
+  static const int _kDefaultVoiceWindows = 2;
 
   // ── Configuration ─────────────────────────────────────────────────────────
 
   double _baseThreshold;
   double _sensitivity;
-  int    _silenceWindowsToSleep;
-  int    _voiceWindowsToWake;
-  bool   _enabled;
+  int _silenceWindowsToSleep;
+  int _voiceWindowsToWake;
+  bool _enabled;
 
   /// Base RMS threshold before sensitivity scaling.
   double get baseThreshold => _baseThreshold;
@@ -150,8 +154,8 @@ class VadService {
   // ── State ─────────────────────────────────────────────────────────────────
 
   VadState _state = VadState.active;
-  int _silentWindows  = 0;
-  int _voicedWindows  = 0;
+  int _silentWindows = 0;
+  int _voicedWindows = 0;
 
   /// Current VAD hysteresis state.
   VadState get state => _state;

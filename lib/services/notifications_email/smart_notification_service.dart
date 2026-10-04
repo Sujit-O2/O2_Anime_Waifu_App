@@ -137,7 +137,10 @@ class SmartNotificationService {
   /// Records the current time as the last app open time for streak tracking.
   Future<void> recordAppOpen() async {
     final prefs = PrefsCache.instance;
-    await prefs.setInt(_streakReminderKey, DateTime.now().millisecondsSinceEpoch);
+    await prefs.setInt(
+      _streakReminderKey,
+      DateTime.now().millisecondsSinceEpoch,
+    );
   }
 
   String _todayStr() {
@@ -163,5 +166,3 @@ class SmartNotificationService {
     };
   }
 }
-
-

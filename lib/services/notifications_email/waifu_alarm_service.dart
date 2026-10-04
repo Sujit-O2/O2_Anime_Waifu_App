@@ -4,7 +4,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:android_intent_plus/android_intent.dart';
 
-
 /// Handles setting native Android alarms through the alarm manager plugin.
 class WaifuAlarmService {
   static const int _alarmId = 42; // fixed ID for waifu alarm
@@ -12,8 +11,10 @@ class WaifuAlarmService {
   /// Parses time like "7 AM", "07:30", "7:30 PM" from user text.
   static DateTime? parseTime(String text) {
     // Match "7 AM", "7:30 AM", "07:30", "19:00"
-    final regexAmPm =
-        RegExp(r'(\d{1,2})(?::(\d{2}))?\s*(AM|PM)', caseSensitive: false);
+    final regexAmPm = RegExp(
+      r'(\d{1,2})(?::(\d{2}))?\s*(AM|PM)',
+      caseSensitive: false,
+    );
     final regex24 = RegExp(r'\b(\d{1,2}):(\d{2})\b');
 
     final now = DateTime.now();
@@ -82,9 +83,8 @@ class WaifuAlarmService {
       );
       await intent.launch();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Error launching app from alarm: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'Error launching app from alarm: $e');
     }
   }
 }
-
-
