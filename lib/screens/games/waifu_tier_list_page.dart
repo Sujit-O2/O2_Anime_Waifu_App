@@ -80,7 +80,7 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
         setState(() {});
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[TierList] _load decode failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
   }
 

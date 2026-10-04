@@ -65,7 +65,7 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
+    final tokens = Theme.of(context).extension<AppDesignTokens>() !;
     final visible = _visibleSites(tokens);
 
     return Scaffold(

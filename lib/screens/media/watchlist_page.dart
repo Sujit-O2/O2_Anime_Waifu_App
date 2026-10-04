@@ -119,7 +119,7 @@ AppDB.instance.recordUsage('watchlist'));
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
+    final tokens = Theme.of(context).extension<AppDesignTokens>() !;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
@@ -305,7 +305,7 @@ AppDB.instance.recordUsage('watchlist'));
   }
 
   Widget _buildGridCard(WatchlistItem item, int index) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
+    final tokens = Theme.of(context).extension<AppDesignTokens>() !;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: 300 + index * 50),
@@ -387,7 +387,7 @@ AppDB.instance.recordUsage('watchlist'));
   }
 
   Widget _buildListCard(WatchlistItem item, int index) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
+    final tokens = Theme.of(context).extension<AppDesignTokens>() !;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: 300 + index * 50),
@@ -459,7 +459,7 @@ AppDB.instance.recordUsage('watchlist'));
   }
 
   void _showRemoveDialog(WatchlistItem item) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
+    final tokens = Theme.of(context).extension<AppDesignTokens>() !;
     showDialog(
         context: context,
         builder: (_) => AlertDialog(

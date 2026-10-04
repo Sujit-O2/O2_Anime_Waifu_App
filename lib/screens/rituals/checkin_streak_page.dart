@@ -81,7 +81,7 @@ FirebaseFirestore.instance
   }
 
   Future<void> _checkIn() async {
-    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
+    final tokens = Theme.of(context).extension<AppDesignTokens>() !;
     final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
 FirebaseAuth.instance.currentUser;
     if (user == null) return;
@@ -174,7 +174,7 @@ AffectionService.instance.addPoints(bonus);
   }
 
   void _snack(String msg) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
+    final tokens = Theme.of(context).extension<AppDesignTokens>() !;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(msg, style: GoogleFonts.outfit()),
       backgroundColor: tokens.glowColor,
@@ -184,7 +184,7 @@ AffectionService.instance.addPoints(bonus);
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
+    final tokens = Theme.of(context).extension<AppDesignTokens>() !;
     return FeaturePageV2(
       title: 'DAILY CHECK-IN',
       onBack: () => Navigator.pop(context),
@@ -321,7 +321,7 @@ AffectionService.instance.addPoints(bonus);
       );
 
   Widget _milestonesWidget() {
-    final tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
+    final tokens = Theme.of(context).extension<AppDesignTokens>() !;
     final milestones = [3, 7, 14, 30, 60, 100];
     return GlassCard(
       margin: EdgeInsets.zero,
