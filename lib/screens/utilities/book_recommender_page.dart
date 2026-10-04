@@ -368,7 +368,7 @@ AffectionService.instance.addPoints(1);
         Row(children: [
           Expanded(child: _sheetBtn(icon: Icons.menu_book_rounded, label: 'Read Now', color: Colors.amberAccent, onTap: () { Navigator.pop(ctx); _openReader(book); })),
           const SizedBox(width: 10),
-          Expanded(child: _sheetBtn(icon: Icons.search_rounded, label: 'Gutenberg', color: Colors.tealAccent, onTap: () async { Navigator.pop(ctx); final q = book['title']?.toString() ?? ''; final res = awaitFreeApisService.instance.searchGutenbergBooks(q, limit: 5); if (res.isNotEmpty && mounted) _openReader(res.first); })),
+          Expanded(child: _sheetBtn(icon: Icons.search_rounded, label: 'Gutenberg', color: Colors.tealAccent, onTap: () async { Navigator.pop(ctx); final q = book['title']?.toString() ?? ''; final res = await FreeApisService.instance.searchGutenbergBooks(q, limit: 5); if (res.isNotEmpty && mounted) _openReader(res.first); })),
         ]),
       ]),
     ));

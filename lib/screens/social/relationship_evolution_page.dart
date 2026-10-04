@@ -65,7 +65,7 @@ AppDB.instance.recordUsage('relationship_evolution'));
     final prefs = PrefsCache.instance;
     await prefs.setString('last_daily_bonus_date_v1', _todayStr());
     final xp = 15 +AffectionService.instance.streakDays * 5;
-    awaitAffectionService.instance.addPoints(xp.clamp(15, 50));
+    await AffectionService.instance.addPoints(xp.clamp(15, 50));
     if (!mounted) return;
     setState(() { _bonusAvailable = false; _bonusClaimed = true; _bonusXp = xp.clamp(15, 50); });
     _bonusCtrl.forward(from: 0);

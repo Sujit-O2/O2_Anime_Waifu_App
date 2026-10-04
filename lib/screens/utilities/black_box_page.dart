@@ -33,15 +33,15 @@ BlackBoxService.instance.live.listen((s) {
   }
 
   Future<void> _load() async {
-    final running = awaitBlackBoxService.instance.isRunning();
-    final last = awaitBlackBoxService.instance.last();
+    final running = await BlackBoxService.instance.isRunning();
+    final last = await BlackBoxService.instance.last();
     final now = DateTime.now().millisecondsSinceEpoch;
-    final recent = awaitBlackBoxService.instance.query(
+    final recent = await BlackBoxService.instance.query(
       fromMs: now - 2 * 3600000,
       toMs: now,
       maxPoints: 240,
     );
-    final insights = awaitBlackBoxService.instance.insights();
+    final insights = await BlackBoxService.instance.insights();
     if (mounted) {
       setState(() {
         _running = running;
@@ -55,9 +55,9 @@ BlackBoxService.instance.live.listen((s) {
   Future<void> _toggle(bool on) async {
     setState(() => _busy = true);
     if (on) {
-      awaitBlackBoxService.instance.start();
+      await BlackBoxService.instance.start();
     } else {
-      awaitBlackBoxService.instance.stop();
+      await BlackBoxService.instance.stop();
     }
     await _load();
     setState(() => _busy = false);
@@ -65,7 +65,7 @@ BlackBoxService.instance.live.listen((s) {
 
   Future<void> _refreshRecent() async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    final recent = awaitBlackBoxService.instance.query(
+    final recent = await BlackBoxService.instance.query(
       fromMs: now - 2 * 3600000,
       toMs: now,
       maxPoints: 240,
@@ -74,7 +74,7 @@ BlackBoxService.instance.live.listen((s) {
   }
 
   Future<void> _clear() async {
-    awaitBlackBoxService.instance.clear();
+    await BlackBoxService.instance.clear();
     setState(() => _recent = []);
   }
 
@@ -83,7 +83,7 @@ BlackBoxService.instance.live.listen((s) {
       _analyzing = true;
       _analysis = null;
     });
-    final a = awaitBlackBoxService.instance.analyze(targetMs);
+    final a = await BlackBoxService.instance.analyze(targetMs);
     if (mounted) setState(() {
       _analyzing = false;
       _analysis = a;
@@ -96,7 +96,7 @@ BlackBoxService.instance.live.listen((s) {
       if (s.memPct > 85 || s.cpu > 80 || s.low) target = s.t;
     }
     _investigate(target ??
-        awaitBlackBoxService.instance.suggestIncidentTarget(windowHrs: 6));
+        await BlackBoxService.instance.suggestIncidentTarget(windowHrs: 6));
   }
 
   String _hhmm(int ms) {
@@ -350,7 +350,7 @@ BlackBoxService.instance.live.listen((s) {
                 ),
                 TextButton(
                   onPressed: () async {
-                    final ins = awaitBlackBoxService.instance.insights();
+                    final ins = await BlackBoxService.instance.insights();
                     if (mounted) setState(() => _insights = ins);
                   },
                   child: const Text('Refresh'),
