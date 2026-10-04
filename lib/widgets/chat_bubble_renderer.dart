@@ -359,7 +359,7 @@ class ChatBubbleRenderer extends StatelessWidget {
                     children: [
                       InteractiveViewer(
                         child: Image.network(
-                          msg.imageUrl!,
+                          msg.imageUrl!, cacheWidth: 300,
                           fit: BoxFit.contain,
                           width: double.infinity,
                           errorBuilder: (_, _, _) =>
@@ -408,7 +408,7 @@ class ChatBubbleRenderer extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: Image.network(
-                msg.imageUrl!,
+                msg.imageUrl!, cacheWidth: 300,
                 width: 240,
                 height: 240,
                 fit: BoxFit.cover,

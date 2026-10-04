@@ -42,8 +42,8 @@ class EmptyChatState extends StatelessWidget {
                 child: Container(
                   decoration: const BoxDecoration(shape: BoxShape.circle, color: LauncherColors.darkSurface),
                   clipBehavior: Clip.antiAlias,
-                  child: Image.asset(cacheWidth: 300, cacheHeight: 300, 
-                    waifu.avatar,
+                  child: Image.asset(
+                    waifu.avatar, cacheWidth: 300,
                     fit: BoxFit.cover,
                     // AQ63: the avatar renders at 132pt; without a decode hint a
                     // multi-megabyte portrait is decoded at full resolution.

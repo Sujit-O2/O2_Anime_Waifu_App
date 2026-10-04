@@ -111,7 +111,7 @@ GameSoundsService.instance.playReveal();
                               const SizedBox(height: 12),
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(12),
-                                child: Image.network(message.imageUrl!,
+                                child: Image.network(message.imageUrl!, cacheWidth: 300,
                                     height: 180, fit: BoxFit.cover,
                                     // AQ58: bound the decode to the rendered height.
                                     cacheHeight: ImageDecodeBudget.tile(

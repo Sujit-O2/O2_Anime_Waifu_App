@@ -59,7 +59,7 @@ class _CustomizableDockState extends State<CustomizableDock>
   }
 
   Future<void> _loadDockItems() async {
-    final savedJson = awaitLauncherMemoryService.instance.getPreference('dock_items');
+    final savedJson = await LauncherMemoryService.instance.getPreference('dock_items');
     if (savedJson != null && savedJson.isNotEmpty) {
       try {
         final decoded = jsonDecode(savedJson) as List;
@@ -84,7 +84,7 @@ class _CustomizableDockState extends State<CustomizableDock>
 
   Future<void> _saveDockItems() async {
     final jsonList = _dockItems.map((e) => e.toMap()).toList();
-    awaitLauncherMemoryService.instance.setPreference(
+    await LauncherMemoryService.instance.setPreference(
       'dock_items',
       jsonEncode(jsonList),
     );

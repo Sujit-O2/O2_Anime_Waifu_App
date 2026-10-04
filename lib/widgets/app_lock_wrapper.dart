@@ -249,7 +249,7 @@ WidgetsBinding.instance.removeObserver(this);
         children: [
           RepaintBoundary(
             child: Image.asset(
-              WaifuProfiles.current.outfit,
+              WaifuProfiles.current.outfit, cacheWidth: 300,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.low,
               errorBuilder: (_, _, _) => DecoratedBox(
@@ -300,7 +300,7 @@ WidgetsBinding.instance.removeObserver(this);
           curve: Curves.easeOutBack,
           builder: (_, val, child) => Transform.scale(
             scale: 0.72 + val * 0.28,
-            child: FadeTransition( // TODO: convert Opacity to FadeTransitionopacity: val.clamp(0.0, 1.0), child: child),
+            child: Opacity(opacity: val.clamp(0.0, 1.0), child: child),
           ),
           child: Semantics(
             label: 'App locked',
