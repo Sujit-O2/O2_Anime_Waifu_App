@@ -69,3 +69,8 @@ windows/
 
 # Tool state
 .autohand/
+
+# Local gradle home and build artifacts
+.gradle-user-home/
+android/build/
+build/
