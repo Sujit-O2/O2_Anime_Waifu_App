@@ -15,7 +15,7 @@ analyzer:
     - linux/**
   language:
     strict-casts: false
-    strict-raw-types: false
+    strict-raw-types: true
 
 include: package:flutter_lints/flutter.yaml
 
