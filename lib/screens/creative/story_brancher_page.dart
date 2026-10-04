@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class StoryBrancherPage extends StatefulWidget {
   const StoryBrancherPage({super.key});
@@ -58,9 +58,9 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
     setState(() { _loading = true; _storyNodes.clear(); });
 
     try {
-      final resp = await http.post(
+      final resp = await secureHttpClient.post(
         Uri.parse(ApiConfig.groqChatUrl),
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}' },
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ${AppConfig.instance.groqApiKey}' },
         body: jsonEncode({
           'model': 'openai/gpt-oss-120b',
           'messages': [
@@ -116,9 +116,9 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
 
     try {
       final storySoFar = _storyNodes.map((n) => n['text'] as String).join('\n');
-      final resp = await http.post(
+      final resp = await secureHttpClient.post(
         Uri.parse(ApiConfig.groqChatUrl),
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}' },
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ${AppConfig.instance.groqApiKey}' },
         body: jsonEncode({
           'model': 'openai/gpt-oss-120b',
           'messages': [

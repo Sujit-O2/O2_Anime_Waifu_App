@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// AI Manga Translator — Pick or capture manga panels, OCR + GPT translates.
 class MangaTranslatorPage extends StatefulWidget {
@@ -46,7 +46,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
       // First check dev override, then fall back to dotenv
       String apiKey = prefs.getString('dev_api_key_override') ?? '';
       if (apiKey.isEmpty) {
-        apiKey = dotenv.env['API_KEY'] ?? '';
+        apiKey = AppConfig.instance.primaryAiApiKey;
       }
       if (apiKey.isEmpty) {
         if (!mounted) return;
@@ -64,7 +64,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
           ? apiUrl
           : ApiConfig.groqChatUrl;
 
-      final resp = await http.post(
+      final resp = await secureHttpClient.post(
         Uri.parse(endpoint),
         headers: {
           'Authorization': 'Bearer $apiKey',

@@ -3,11 +3,11 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
 import 'package:anime_waifu/services/conversation/voice_conversation_service.dart';
-import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/core/app_config.dart';
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class VoiceConversationPage extends StatefulWidget {
   /// Callback to send user transcript to AI and return the response text.
@@ -65,12 +65,12 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
   }
 
   Future<String> _callGroqApi(String transcript) async {
-    final rawKey = dotenv.env['GROQ_API_KEY'] ?? dotenv.env['API_KEY'] ?? '';
+    final rawKey = AppConfig.instance.groqApiKey;
     final apiKey = rawKey.split(',').first.trim();
     if (apiKey.isEmpty) return 'API key not configured. Set GROQ_API_KEY in .env.';
     try {
       final uri = Uri.parse(ApiConfig.groqChatUrl);
-      final response = await http.post(
+      final response = await secureHttpClient.post(
         uri,
         headers: {
           'Content-Type': 'application/json',
