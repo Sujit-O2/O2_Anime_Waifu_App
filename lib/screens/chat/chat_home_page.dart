@@ -1077,7 +1077,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         (m) => m.role == 'user',
         orElse: () => ChatMessage(role: '', content: ''),
       );
-      if (_containsLoveDeclaration(lastUserMsg.content)) {
+      if (ChatController.containsLoveDeclaration(lastUserMsg.content)) {
         await PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
         await LifeEventsService.instance.recordFirstLoveYou();
       }
@@ -1619,7 +1619,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       EmotionalMomentEngine.instance.recordUserMessage();
       ConversationPresenceService.instance.onUserReplied();
       AttentionFocusSystem.instance.onUserMessage(message.content);
-      final topic = _detectTopic(message.content);
+      final topic = ChatController.detectTopic(message.content);
       unawaited(SelfReflectionService.instance.recordTopicMentioned(topic));
       unawaited(
         ConversationThreadMemory.instance.addMessage(
@@ -1634,14 +1634,14 @@ class _ChatHomePageState extends State<ChatHomePage>
       // Update world state on each AI message
       unawaited(
         MasterStateObject.instance.onExchangeComplete(
-          topic: _detectTopic(message.content),
+          topic: ChatController.detectTopic(message.content),
         ),
       );
       unawaited(
         ConversationThreadMemory.instance.addMessage(
           role: 'assistant',
           content: message.content,
-          topic: _detectTopic(message.content),
+          topic: ChatController.detectTopic(message.content),
         ),
       );
     }
@@ -2449,9 +2449,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     return {'role': safeRole, 'content': text};
   }
 
-  String _pendingEntryKey(Map<String, String> entry) {
-    return '${entry['role'] ?? 'assistant'}\u0001${entry['content'] ?? ''}';
-  }
 
   List<Map<String, String>> _subtractDrainedEntries({
     required List<dynamic> latest,
@@ -2461,7 +2458,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     for (final item in drained) {
       final parsed = _parsePendingEntry(item);
       if (parsed == null) continue;
-      final key = _pendingEntryKey(parsed);
+      final key = ChatController.pendingEntryKey(parsed);
       drainedCount[key] = (drainedCount[key] ?? 0) + 1;
     }
 
@@ -2469,7 +2466,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     for (final item in latest) {
       final parsed = _parsePendingEntry(item);
       if (parsed == null) continue;
-      final key = _pendingEntryKey(parsed);
+      final key = ChatController.pendingEntryKey(parsed);
       final take = drainedCount[key] ?? 0;
       if (take > 0) {
         drainedCount[key] = take - 1;
@@ -3839,7 +3836,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       }
 
       if (ChatController.shouldUseLightweightResponse(text)) {
-        final reply = _buildFastGreetingReply(text);
+        final reply = ChatController.buildFastGreetingReply(text);
         _appendMessage(ChatMessage(role: 'assistant', content: reply));
         _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
@@ -5543,7 +5540,26 @@ class _ChatHomePageState extends State<ChatHomePage>
                     child: Builder(
                       builder: (context) {
                         try {
-                          return _buildNavBody();
+                          return ChatUiHelpers.buildNavBody(
+                            context: context,
+                            navIndex: _navIndex,
+                            avatarArea: _buildAvatarArea(),
+                            chatList: _buildChatList(),
+                            inputArea: _buildInputArea(),
+                            showScrollToBottom: _showScrollToBottom,
+                            onScrollToBottom: _scrollToBottom,
+                            notificationsPage: _buildNotificationsPage(),
+                            featuresHubPage: FeaturesHubPage(
+                              onBack: () => setState(() => _navIndex = 0),
+                              onOpenCloudinary: () => setState(() => _navIndex = 12),
+                            ),
+                            settingsPage: _buildSettingsPage(),
+                            themesPage: const ThemesPage(),
+                            devConfigPage: _buildDevConfigPage(),
+                            debugPage: _buildDebugPage(),
+                            aboutPage: _buildAboutPage(),
+                            comingSoonPage: _buildComingSoonPage(),
+                          );
                         } catch (e, st) {
                           AppLogger.info(
                             'General',
@@ -5597,7 +5613,18 @@ class _ChatHomePageState extends State<ChatHomePage>
                       !_isBusy)
                     Positioned.fill(child: ParticleOverlay(key: _particleKey)),
                   // ── Multi-Select Delete Action Bar ────────────────────────────
-                  if (_isMultiSelectMode) _buildDeleteActionBar(),
+                  if (_isMultiSelectMode)
+                    ChatUiHelpers.buildDeleteActionBar(
+                      context: context,
+                      selectedCount: _selectedMessageIds.length,
+                      onCancel: () {
+                        setState(() {
+                          _isMultiSelectMode = false;
+                          _selectedMessageIds.clear();
+                        });
+                      },
+                      onDelete: _deleteSelectedMessages,
+                    ),
                 ],
               ),
             ),
@@ -5734,35 +5761,6 @@ class _ChatHomePageState extends State<ChatHomePage>
   }
 
   /// Lightweight topic classifier for SelfReflectionService behaviour tracking.
-  String _detectTopic(String text) {
-    final t = text.toLowerCase();
-    if (_anyKw(t, [
-      'music',
-      'song',
-      'playlist',
-      'spotify',
-      'youtube',
-      'sing',
-    ])) {
-      return 'music';
-    }
-    if (_anyKw(t, ['anime', 'manga', 'episode', 'watch', 'series'])) {
-      return 'anime';
-    }
-    if (_anyKw(t, ['game', 'play', 'level', 'gaming', 'match'])) return 'games';
-    if (_anyKw(t, ['work', 'study', 'exam', 'office', 'college', 'job'])) {
-      return 'work';
-    }
-    if (_anyKw(t, ['love', 'miss', 'feel', 'heart', 'emotion', 'crush'])) {
-      return 'feelings';
-    }
-    if (_anyKw(t, ['food', 'eat', 'cook', 'hungry', 'dinner'])) return 'food';
-    if (_anyKw(t, ['sleep', 'tired', 'rest', 'dream', 'night'])) return 'sleep';
-    if (_anyKw(t, ['travel', 'trip', 'going', 'visit', 'outside'])) {
-      return 'travel';
-    }
-    return 'general';
-  }
 
   static bool _anyKw(String t, List<String> kw) => kw.any((k) => t.contains(k));
 
@@ -5783,7 +5781,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final emotion = EmotionBubbleTheme.detect(text, tokens);
     if (emotion.glowColor.alpha == 0) return; // neutral — no particles
-    final emotionName = _emotionName(emotion);
+    final emotionName = ChatController.emotionName(emotion);
     _particleKey.currentState?.trigger(emotionName);
   }
 
@@ -5854,119 +5852,6 @@ class _ChatHomePageState extends State<ChatHomePage>
   }
 
   // ── Multi-select Delete Action Bar ────────────────────────────────────────
-  Widget _buildDeleteActionBar() {
-    final count = _selectedMessageIds.length;
-    return Positioned(
-      bottom: 0,
-      left: 0,
-      right: 0,
-      child: SafeArea(
-        top: false,
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: Colors.black.withValues(alpha: 0.85),
-            border: Border.all(
-              color: Colors.pinkAccent.withValues(alpha: 0.5),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.pinkAccent.withValues(alpha: 0.18),
-                blurRadius: 20,
-                spreadRadius: 2,
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              // Cancel
-              GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _isMultiSelectMode = false;
-                    _selectedMessageIds.clear();
-                  });
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: Colors.white.withValues(alpha: 0.08),
-                    border: Border.all(color: Colors.white24),
-                  ),
-                  child: Text(
-                    'Cancel',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white70,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              // Count indicator
-              Expanded(
-                child: Text(
-                  '$count message${count == 1 ? '' : 's'} selected',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              // Delete
-              GestureDetector(
-                onTap: count == 0 ? null : _deleteSelectedMessages,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: Colors.redAccent.withValues(alpha: 0.18),
-                    border: Border.all(
-                      color: Colors.redAccent.withValues(alpha: 0.6),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.delete_rounded,
-                        color: Colors.redAccent,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        'Delete',
-                        style: GoogleFonts.outfit(
-                          color: Colors.redAccent,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Future<void> _deleteSelectedMessages() async {
     if (_selectedMessageIds.isEmpty) return;
     final idsToDelete = Set<String>.from(_selectedMessageIds);
@@ -6480,125 +6365,6 @@ class _ChatHomePageState extends State<ChatHomePage>
   }
 
   // ── Nav body switcher ─────────────────────────────────────────────────────
-  Widget _buildNavBody() {
-    switch (_navIndex) {
-      case 0:
-        return SlideTransition(
-          position: const AlwaysStoppedAnimation(Offset.zero),
-          child: FadeTransition(
-            opacity: const AlwaysStoppedAnimation(1.0),
-            child: SafeArea(
-              top: true,
-              bottom: false, // Let keyboard padding handle bottom
-              child: Stack(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.only(
-                      bottom: MediaQuery.viewInsetsOf(context).bottom > 0
-                          ? 0
-                          : 0,
-                    ),
-                    child: Column(
-                      children: [
-                        SizedBox(
-                          height: MediaQuery.paddingOf(context).top + 60,
-                        ),
-                        _buildAvatarArea(),
-                        _buildChatList(),
-                        _buildInputArea(),
-                      ],
-                    ),
-                  ),
-                  // Scroll-to-bottom button
-                  Positioned(
-                    right: 16,
-                    bottom: MediaQuery.viewInsetsOf(context).bottom > 0
-                        ? 80
-                        : 120,
-                    child: AnimatedSlide(
-                      offset: _showScrollToBottom
-                          ? Offset.zero
-                          : const Offset(0, 2),
-                      duration: const Duration(milliseconds: 200),
-                      child: AnimatedOpacity(
-                        opacity: _showScrollToBottom ? 1.0 : 0.0,
-                        duration: const Duration(milliseconds: 200),
-                        child: IgnorePointer(
-                          ignoring: !_showScrollToBottom,
-                          child: FloatingActionButton.small(
-                            heroTag: 'scroll_to_bottom',
-                            backgroundColor: Colors.white.withValues(
-                              alpha: 0.15,
-                            ),
-                            onPressed: () {
-                              HapticGate.run(HapticFeedback.selectionClick);
-                              _scrollToBottom();
-                            },
-                            child: const Icon(
-                              Icons.arrow_downward_rounded,
-                              color: Colors.white70,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-
-      case 1:
-        return const NotificationsPage();
-      case 2:
-        return FeaturesHubPage(
-          onBack: () => setState(() => _navIndex = 0),
-          onOpenCloudinary: () => setState(() => _navIndex = 12),
-        );
-      case 3:
-        return SettingsPage(
-          onNavigate: (i) => setState(() => _navIndex = i),
-          onToggleWakeWord: _toggleWakeWordEnabled,
-          onToggleAssistantMode: _toggleAssistantMode,
-          onToggleProactiveMode: _toggleProactiveMode,
-          onToggleIdleTimer: _toggleIdleTimer,
-          onToggleLiteMode: _toggleLiteMode,
-          onToggleAppLock: _toggleAppLock,
-          onGrantFullAccess: _grantFullAccessForBackgroundWake,
-          onSetPersona: _setPersona,
-          onSetVoiceModel: _setVoiceModel,
-        );
-      case 4:
-        return const ThemesPage();
-      case 5:
-        return const DevConfigPage();
-      case 6:
-        return DebugPanel(
-          navIndex: _navIndex,
-          appLifecycleState: _appLifecycleState,
-          idleTimer: _idleTimer,
-          onReinitWake: _initWakeWord,
-          onCheckApi: _checkApiKey,
-          onSpeakText: _speakAssistantText,
-          onStopTts: () {
-            _ttsService.stop();
-          },
-          onSendProactive: _sendProactiveBackgroundNotification,
-          onShowInAppNotif: _showInAppNotificationPopup,
-          onClearNotifHistory: _clearNotifHistory,
-          onTriggerIdle: _onIdleTimeout,
-          onClearChat: _clearMemory,
-          onRefreshMemory: _refreshMemoryCache,
-        );
-      case 7:
-        return const AboutPage();
-      case 12:
-        return const VideosPage();
-      default:
-        return const SizedBox.shrink();
-    }
-  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -1,22 +1,29 @@
 # O2 Anime Waifu App — Long-Term Future Enhancement Backlog
 
+## How to read the checkboxes
+
+| Marker | Meaning |
+| --- | --- |
+| `[ ]` | Not started. |
+| `[~]` | Partially done. The HTML comment records what landed and what is still open. |
+| `[x]` | Done. The HTML comment records how. |
+
+Notes are kept inline and terse on purpose — this file stays the living backlog, not a
+historical changelog. Detail belongs in commit history or release notes.
 
 ## Product enhancement backlog
 
 ### Priority 1 — High impact / near-term
-- [ ] P1 — Improve onboarding flow and first-run experience for new users.
-- [ ] P2 — Increase retention with daily engagement loops, streaks, and meaningful progress rewards.
-- [ ] P3 — Add stronger personalization for companion behavior, responses, and voice tone.
-- [ ] P4 — Improve premium upsell flow without interrupting core app usage.
-- [ ] P5 — Add better user feedback for app actions, achievements, and AI-generated moments.
-- [ ] P6 — Improve app clarity and emotional onboarding for first-time users.
-- [ ] P7 — Create stronger habit-building loops for daily routine, wellness, and companionship features.
-- [ ] P8 — Add more user-visible celebration moments for milestones, unlocks, and progress.
+- [~] P2 — Increase retention with daily engagement loops, streaks, and meaningful progress rewards.  
+  <!-- Streak spine consolidated (one canonical `StreakService`, colliding keys migrated, gap-reset fixed), daily goals now real and persisted, rewards moved onto the real balance. Still open: OS-scheduled reminders and the win-back push. -->
+- [~] P3 — Add stronger personalization for companion behavior, responses, and voice tone.  
+  <!-- The selected AI personality mode now actually reaches the system prompt (it was written and never read), plus a transparency screen. Still open: voice-tone tuning and per-signal depth. -->
+- [ ] P4 — Improve premium upsell flow without interrupting core app usage.  
+- [~] P7 — Create stronger habit-building loops for daily routine, wellness, and companionship features.  
+  <!-- Daily goals are real, interactive and persisted with once-per-day rewards. Still open: the habit/wellness loops themselves. -->
 - [ ] P9 — Improve retention with personalized check-ins and proactive reminders.
 - [ ] P10 — Strengthen social and relationship loops between user and companion.
 - [ ] P11 — Add richer emotional event scenes tied to real user activity.
-- [ ] P12 — Reduce friction in onboarding setup for personality, preferences, and lifestyle goals.
-- [ ] P13 — Improve user trust and confidence in AI outputs and app recommendations.
 - [ ] P14 — Add better guidance and education for first-time premium or advanced mode users.
 - [ ] P15 — Expand in-app storytelling and narrative moments for deeper engagement.
 
@@ -24,7 +31,8 @@
 - [ ] P16 — Expand social, memory, and relationship features across sessions.
 - [ ] P17 — Add richer content and lifestyle features for home-screen engagement.
 - [ ] P18 — Improve app discoverability through launcher widgets, quick actions, and shortcuts.
-- [ ] P19 — Add more personalized suggestions for wellness, routines, and daily tasks.
+- [~] P19 — Add more personalized suggestions for wellness, routines, and daily tasks.  
+  <!-- Daily goals are derived from the lifestyle goals chosen at onboarding. Still open: broader wellness and routine suggestions. -->
 - [ ] P20 — Introduce seasonal events, themed experiences, and limited-time activities.
 - [ ] P21 — Add more lifestyle themes and companion identity customization.
 - [ ] P22 — Improve multi-session continuity for memories, emotional states, and evolving preferences.
@@ -35,10 +43,11 @@
 - [ ] P27 — Expand themed collection systems for unlockables, cosmetics, and progression.
 - [ ] P28 — Add user-managed content curation and favorites across app features.
 - [ ] P29 — Add richer swipe, tap, and gesture actions for content browsing and interactions.
-- [ ] P30 — Improve personalization around lifestyle choice, interests, and AI preferences.
-- [ ] P31 — Add more rich digital companion rituals and daily interactive moments.
+- [~] P30 — Improve personalization around lifestyle choice, interests, and AI preferences.  
+  <!-- Lifestyle goals and response tone are collected at onboarding and feed daily goals. Still open: interests and AI-preference tuning. -->
+- [~] P31 — Add more rich digital companion rituals and daily interactive moments.  
+  <!-- The daily ritual no longer fabricates its streak, sleep and goals — it reads real state or says "Not tracked yet". Still open: new ritual moments. -->
 - [ ] P32 — Improve conversion from exploration to engagement with better recommendation funnels.
-- [ ] P33 — Add more transparent personalization controls and preference editing.
 - [ ] P34 — Build seasonal emotional campaigns and recurring feature events.
 - [ ] P35 — Make app interactions feel more alive through behavior variation and context awareness.
 
@@ -67,10 +76,10 @@
 ## Code enhancement backlog
 
 ### Architecture & maintainability
-- [ ] C1 — Simplify app startup flow and reduce coupling between screens, services, and bootstrap logic.
 - [ ] C2 — Standardize state management patterns across the app to make updates safer and easier to test.
-- [ ] C3 — Remove legacy patterns and duplicate logic across screens and widgets.
-- [ ] C4 — Improve dependency injection boundaries and reduce direct singleton usage in UI code.
+- [~] C3 — Remove legacy patterns and duplicate logic across screens and widgets.    
+  <!-- Colliding legacy streak keys migrated, dead onboarding flow deleted, duplicate achievement service removed. Wider duplicate-screen sweep still open. -->
+  <!-- Colliding legacy streak keys migrated to `_v2` with a one-shot fold; dead `smart_onboarding.dart` deleted. Still open: the wider duplicate-screen sweep. -->
 - [ ] C5 — Add clearer module ownership for services, models, and UI layers.
 - [ ] C6 — Refactor large screens into focused, maintainable modules.
 - [ ] C7 — Consolidate repeated utility patterns and shared helpers.
@@ -80,11 +89,9 @@
 - [ ] C11 — Improve code readability and consistency across feature modules.
 - [ ] C12 — Add more structured naming conventions for domain-specific services and providers.
 - [ ] C13 — Standardize event-driven patterns for feature lifecycle updates.
-- [ ] C14 — Review config, bootstrap, and initialization ordering for stability.
 - [ ] C15 — Reduce duplicate platform integration code and centralize wrappers.
 
 ### Quality & stability
-- [ ] C16 — Expand automated test coverage for screen-level logic, service behavior, and edge cases.
 - [ ] C17 — Improve error handling and fallback UX for failed network, storage, or AI operations.
 - [ ] C18 — Harden background services and task scheduling against retries, crashes, and stale state.
 - [ ] C19 — Audit permission, privacy, and security flows for long-term robustness.
@@ -241,46 +248,46 @@
 ## Additional expansion backlog (continued)
 
 ### Product ideas continued
-- [ ] P51 — Add deeper companion mood and relationship progression arcs.
-- [ ] P52 — Add richer long-term memory summaries and reflective moments.
-- [ ] P53 — Add AI-generated user life recaps with positive emotional framing.
-- [ ] P54 — Add custom user journeys for daily rituals, wellness, and leisure.
-- [ ] P55 — Improve personalization for entertainment and content recommendations.
-- [ ] P56 — Add deeper interaction loops for voice-based companions and assistant usage.
-- [ ] P57 — Add more meaningful trigger-based celebrations for user milestones.
-- [ ] P58 — Create deeper reward structures for learning, consistency, and growth.
-- [ ] P59 — Improve emotional intelligence in companion responses and prompts.
-- [ ] P60 — Add more life simulation depth around routines, events, and calendars.
-- [ ] P61 — Add choices that influence progression and relationship arcs over time.
-- [ ] P62 — Create personalized summaries after engagement streaks and weekly growth.
-- [ ] P63 — Improve contextual reminders around tasks, habits, and emotional check-ins.
-- [ ] P64 — Add richer relationship streams with evolving personality states.
-- [ ] P65 — Expand opportunities for user-driven customization and self-expression.
-- [ ] P66 — Improve UX for new users exploring different app modes and features.
-- [ ] P67 — Add richer event-like moments into the app’s home-screen experience.
-- [ ] P68 — Build stronger emotional continuity from one app session to the next.
-- [ ] P69 — Add micro-interactions that make the app feel alive and attentive.
-- [ ] P70 — Improve user understanding of AI companion capabilities and limits.
-- [ ] P71 — Add more proactive suggestions that match real behavior and routines.
-- [ ] P72 — Add deeper world-building and storytelling integrations across features.
-- [ ] P73 — Expand content generation with stronger quality and emotion-aware tone.
-- [ ] P74 — Improve habit tracking loops that connect to companion experiences.
-- [ ] P75 — Add more premium experiences focused on personalization and exclusivity.
-- [ ] P76 — Add more adaptive event systems tied to dates, moods, and schedules.
-- [ ] P77 — Add companion voice and interaction variations for different emotional states.
-- [ ] P78 — Strengthen time-based engagement triggers and recurring assistant nudges.
-- [ ] P79 — Improve product storytelling in onboarding and feature discovery.
-- [ ] P80 — Add more realistic progression for user unlockables and collections.
-- [ ] P81 — Improve app value for users who engage daily versus infrequently.
-- [ ] P82 — Expand how the app responds to different user lifestyles and routines.
-- [ ] P83 — Add more transparent feedback loops to help users understand app actions.
-- [ ] P84 — Create more premium-sounding micro-interactions and polished surfaces.
-- [ ] P85 — Add deeper content curation around art, stories, reminders, and routines.
-- [ ] P86 — Add better user control for AI output style and companion tone.
-- [ ] P87 — Improve companion presence during idle moments and subtle background experiences.
-- [ ] P88 — Add layered progression and unlocks that reward sustained engagement.
-- [ ] P89 — Improve retention loops around habit streaks, rituals, and personal goals.
-- [ ] P90 — Expand companion experiences for different use cases and lifestyle preferences.
+- [ ] P56 — Add deeper companion mood and relationship progression arcs.
+- [ ] P57 — Add richer long-term memory summaries and reflective moments.
+- [ ] P58 — Add AI-generated user life recaps with positive emotional framing.
+- [ ] P59 — Add custom user journeys for daily rituals, wellness, and leisure.
+- [ ] P60 — Improve personalization for entertainment and content recommendations.
+- [ ] P61 — Add deeper interaction loops for voice-based companions and assistant usage.
+- [ ] P62 — Add more meaningful trigger-based celebrations for user milestones.
+- [ ] P63 — Create deeper reward structures for learning, consistency, and growth.
+- [ ] P64 — Improve emotional intelligence in companion responses and prompts.
+- [ ] P65 — Add more life simulation depth around routines, events, and calendars.
+- [ ] P66 — Add choices that influence progression and relationship arcs over time.
+- [ ] P67 — Create personalized summaries after engagement streaks and weekly growth.
+- [ ] P68 — Improve contextual reminders around tasks, habits, and emotional check-ins.
+- [ ] P69 — Add richer relationship streams with evolving personality states.
+- [ ] P70 — Expand opportunities for user-driven customization and self-expression.
+- [ ] P71 — Improve UX for new users exploring different app modes and features.
+- [ ] P72 — Add richer event-like moments into the app’s home-screen experience.
+- [ ] P73 — Build stronger emotional continuity from one app session to the next.
+- [ ] P74 — Add micro-interactions that make the app feel alive and attentive.
+- [ ] P75 — Improve user understanding of AI companion capabilities and limits.
+- [ ] P76 — Add more proactive suggestions that match real behavior and routines.
+- [ ] P77 — Add deeper world-building and storytelling integrations across features.
+- [ ] P78 — Expand content generation with stronger quality and emotion-aware tone.
+- [ ] P79 — Improve habit tracking loops that connect to companion experiences.
+- [ ] P80 — Add more premium experiences focused on personalization and exclusivity.
+- [ ] P81 — Add more adaptive event systems tied to dates, moods, and schedules.
+- [ ] P82 — Add companion voice and interaction variations for different emotional states.
+- [ ] P83 — Strengthen time-based engagement triggers and recurring assistant nudges.
+- [ ] P84 — Improve product storytelling in onboarding and feature discovery.
+- [ ] P85 — Add more realistic progression for user unlockables and collections.
+- [ ] P86 — Improve app value for users who engage daily versus infrequently.
+- [ ] P87 — Expand how the app responds to different user lifestyles and routines.
+- [ ] P88 — Add more transparent feedback loops to help users understand app actions.
+- [ ] P89 — Create more premium-sounding micro-interactions and polished surfaces.
+- [ ] P90 — Add deeper content curation around art, stories, reminders, and routines.
+- [ ] P91 — Add better user control for AI output style and companion tone.
+- [ ] P92 — Improve companion presence during idle moments and subtle background experiences.
+- [ ] P93 — Add layered progression and unlocks that reward sustained engagement.
+- [ ] P94 — Improve retention loops around habit streaks, rituals, and personal goals.
+- [ ] P95 — Expand companion experiences for different use cases and lifestyle preferences.
 
 ### Code ideas continued
 - [ ] C91 — Add a stricter architecture review for each major feature package.
@@ -377,7 +384,9 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] UI-001 — Fix inconsistent spacing and alignment across screens.
 - [ ] UI-002 — Normalize typography scale and text hierarchy across the app.
 - [ ] UI-003 — Standardize button states, disabled states, hover/tap feedback, and focus indicators.
-- [ ] UI-004 — Improve empty states across all feature screens.
+- [~] UI-004 — Improve empty states across all feature screens.    
+  <!-- Daily ritual and voice-clone replace invented data with honest empty/notice states. Empty states across all feature screens still open. -->
+  <!-- Daily ritual replaces invented stats with honest empty states. Still open: empty states across all feature screens. -->
 - [ ] UI-005 — Fix inconsistent card styles and glass/overlay surfaces.
 - [ ] UI-006 — Improve responsive layouts on tablets, foldables, and varied screen sizes.
 - [ ] UI-007 — Ensure all tap targets meet accessibility sizing guidelines.
@@ -389,7 +398,6 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] UI-013 — Fix inconsistent padding around icons, headers, and action rows.
 - [ ] UI-014 — Improve state transitions between loading, error, empty, and success.
 - [ ] UI-015 — Add graceful fallback UI for missing media and unavailable data.
-- [ ] UI-016 — Fix dead or misleading controls in settings and advanced screens.
 - [ ] UI-017 — Improve feedback when a user interacts with an unavailable feature.
 - [ ] UI-018 — Standardize modal behavior and dismiss interactions.
 - [ ] UI-019 — Improve menu and navigation clarity across nested app flows.
@@ -413,14 +421,14 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] UI-037 — Add better context for feature unlocks and premium entitlements.
 - [ ] UI-038 — Improve interactive feedback in launcher widgets and quick actions.
 - [ ] UI-039 — Fix inconsistent naming and copy across app flows.
-- [ ] UI-040 — Clean up stray debug UI, placeholder text, and unfinished widgets.
+- [~] UI-040 — Clean up stray debug UI, placeholder text, and unfinished widgets.  
+  <!-- Cleared the six empty-`onTap` settings controls, the dead "Clear chat"/"Clear cache" snackbars, and 7 permanently-zero record counters. The remaining `TODO(i18n)` placeholders and stray debug UI are still open. -->
 
 ### App state and lifecycle issue inventory
 - [ ] APP-001 — Fix stale app state after lifecycle resume and background return.
 - [ ] APP-002 — Review timers and subscriptions for lifecycle cleanup.
 - [ ] APP-003 — Prevent duplicate event subscriptions after screen rebuilds.
 - [ ] APP-004 — Improve state restoration after process shutdown and restore.
-- [ ] APP-005 — Fix inconsistent state when feature toggles change at runtime.
 - [ ] APP-006 — Prevent duplicate network or sync triggers in lifecycle edge cases.
 - [ ] APP-007 — Remove resurrected or stale listeners on screen disposal.
 - [ ] APP-008 — Improve state resilience when data refresh occurs while user is editing state.
@@ -444,7 +452,6 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] DATA-004 — Fix inconsistent writes for preferences and cache entries.
 - [ ] DATA-005 — Review concurrency for writes to shared settings and local DB state.
 - [ ] DATA-006 — Add logging for failed persistence and corrupted cache reads.
-- [ ] DATA-007 — Prevent silent data loss in storage fallback paths.
 - [ ] DATA-008 — Clean up duplicate data entries across local caches.
 - [ ] DATA-009 — Add stronger guards around malformed or partial cached responses.
 - [ ] DATA-010 — Ensure background sync does not overwrite newer user actions.
@@ -453,7 +460,6 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] DATA-013 — Improve cleanup policies for old caches and stale user data.
 - [ ] DATA-014 — Add stronger validation for persisted JSON objects and nested maps.
 - [ ] DATA-015 — Prevent inconsistent cross-device state after sync conflicts.
-- [ ] DATA-016 — Fix null-safety and type drift in persisted records.
 - [ ] DATA-017 — Review app storage behavior under low disk or restricted device conditions.
 - [ ] DATA-018 — Ensure app state can recover gracefully from partial unsaved data.
 - [ ] DATA-019 — Improve data retention policies for logs, temp files, and caches.
@@ -485,22 +491,22 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] AI-001 — Improve prompt reliability and context handling across AI features.
 - [ ] AI-002 — Add clearer personalization controls for tone, memory, and output style.
 - [ ] AI-003 — Improve memory recall quality across sessions and feature modules.
-- [ ] AI-004 — Reduce hallucinated or low-confidence suggestions in UI flows.
-- [ ] AI-005 — Add user-visible trust indicators or confidence cues.
 - [ ] AI-006 — Improve context windows and memory trimming for long sessions.
 - [ ] AI-007 — Review stale memory state after user preference changes.
-- [ ] AI-008 — Improve fallback behavior when AI services are unavailable.
 - [ ] AI-009 — Add stronger validation around prompt input and generated output.
 - [ ] AI-010 — Reduce inconsistent responses from repeated prompts with same trigger.
 - [ ] AI-011 — Improve personalization updates after lifestyle or preference edits.
 - [ ] AI-012 — Review model output quality for emotional, playful, and assistant tone cases.
-- [ ] AI-013 — Add better handling for empty content and malformed model output.
+- [~] AI-013 — Add better handling for empty content and malformed model output.  
+  <!-- A simulated voice-clone backend can no longer report success or satisfy `isProfileReady`, and malformed profile ids are migrated on load. General empty-content and malformed-model-output handling is still open. -->
 - [ ] AI-014 — Improve app response when AI fails or returns partial data.
 - [ ] AI-015 — Add better context for AI-generated suggestions shown to users.
 - [ ] AI-016 — Prevent stale recommendation results from persisting too long.
 - [ ] AI-017 — Improve event-driven suggestions with better timing and relevance.
 - [ ] AI-018 — Review AI usage costs, caching, and performance trade-offs.
-- [ ] AI-019 — Improve trust and transparency around recommendation logic.
+- [~] AI-019 — Improve trust and transparency around recommendation logic.    
+  <!-- Provenance labels and honest confidence wording. Explaining *why* a recommendation was made is still open. -->
+  <!-- Provenance labels and honest confidence wording. Still open: explaining *why* a recommendation was made. -->
 - [ ] AI-020 — Add graded fallbacks for low-confidence AI responses.
 
 ### Notification and reminder issue inventory
@@ -570,7 +576,6 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] SEC-020 — Add stronger safeguards around AI-generated content sharing.
 
 ### Performance and resource issue inventory
-- [ ] PERF-001 — Profile app startup time and remove avoidable delays.
 - [ ] PERF-002 — Reduce unnecessary rebuilds in home and launcher widgets.
 - [ ] PERF-003 — Improve media decoding, caching, and preview quality under load.
 - [ ] PERF-004 — Review CPU-heavy parsing and transformation paths.
@@ -593,17 +598,18 @@ This section is a broader product + engineering catch-all inventory for the app.
 
 ### Testing and QA issue inventory
 - [ ] QA-001 — Add tests for all core app lifecycle transitions.
-- [ ] QA-002 — Add screen-level regression tests for onboarding and first-run flows.
 - [ ] QA-003 — Add widget tests for launcher and utility screens.
 - [ ] QA-004 — Add tests for notification timing and category behavior.
 - [ ] QA-005 — Add tests for data migration and storage upgrades.
-- [ ] QA-006 — Add tests for AI response fallbacks and partial output handling.
+- [~] QA-006 — Add tests for AI response fallbacks and partial output handling.    
+  <!-- Copilot, personalization and voice-clone paths are guarded, report failure honestly, and are covered by tests. Partial/streamed model-output handling is still open. -->
+  <!-- Copilot and personalization paths are guarded and report failure honestly. Still open: partial-output handling broadly. -->
 - [ ] QA-007 — Add tests for permission denial and service-disabled states.
 - [ ] QA-008 — Add tests for deep links, route navigation, and redirection logic.
 - [ ] QA-009 — Add tests for background service restore and retry logic.
 - [ ] QA-010 — Add tests for local database and cache corruption scenarios.
-- [ ] QA-011 — Add tests for accessibility labels and semantics coverage.
-- [ ] QA-012 — Add regression tests for previously fixed crash paths.
+- [~] QA-011 — Add tests for accessibility labels and semantics coverage.  
+  <!-- Semantics coverage on the new surfaces. Still open: app-wide accessibility label coverage. -->
 - [ ] QA-013 — Add tests for sync conflicts and stale remote state.
 - [ ] QA-014 — Add tests for voice and audio interruption recovery.
 - [ ] QA-015 — Add tests for notification permission denial and quiet hours.
@@ -658,17 +664,23 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] RISK-020 — Use experiments to validate assumptions before broader build-out.
 
 ### Maintenance and cleanup issue inventory
-- [ ] MAINT-001 — Remove stale code paths and dead feature branches.
-- [ ] MAINT-002 — Clean unused imports, stale utilities, and helper dead code.
+- [~] MAINT-001 — Remove stale code paths and dead feature branches.    
+  <!-- Deleted `smart_onboarding.dart`, `premium_settings_page.dart`, `achievement_system_manager.dart`, `persona_creator.dart`, `zero_two_welcome_card.dart`, `confetti_painter.dart`, `chat_settings_provider.dart`. Revived `MilestoneCelebration` and routed the orphaned quest/couple-challenge screens. The wider stale-path sweep is still open. -->
+  <!-- Deleted dead `smart_onboarding.dart`; revived `MilestoneCelebration` instead of leaving it orphaned; orphaned quest/couple-challenge screens are now routed. Still open: the full stale-path sweep. -->
+- [~] MAINT-002 — Clean unused imports, stale utilities, and helper dead code.  
+  <!-- Removed 17 dead imports from `main.dart` plus the misleading "registered in AppRouter" comment, and cleared unused imports in the chat provider and memory-timeline service. The repo still carries ~1000 `unused_catch_stack` and other warnings. -->
 - [ ] MAINT-003 — Review obsolete feature flags and cleaning signatures.
 - [ ] MAINT-004 — Standardize naming and repo structure across modules.
 - [ ] MAINT-005 — Create a cleanup pass for older screens and modules.
-- [ ] MAINT-006 — Remove redundant wrappers and duplicate service abstractions.
+- [~] MAINT-006 — Remove redundant wrappers and duplicate service abstractions.  
+  <!-- Deleted the duplicate `AchievementSystemManager` abstraction and collapsed `MonetizationService` from 858 to 112 lines. The 16 remaining zero-call-site facade getters and other wrapper cleanup are still open. -->
 - [ ] MAINT-007 — Review old docs and transition outdated guidance to current architecture.
 - [ ] MAINT-008 — Audit telemetry and log noise for production housekeeping.
 - [ ] MAINT-009 — Review all developer scripts and local tooling for maintenance needs.
 - [ ] MAINT-010 — Clean stale data models and compatibility shims.
-- [ ] MAINT-011 — Remove abandoned experiments and dead prototype code.
+- [~] MAINT-011 — Remove abandoned experiments and dead prototype code.    
+  <!-- Removed abandoned prototypes: `persona_creator.dart`, `zero_two_welcome_card.dart`, `confetti_painter.dart`, `chat_settings_provider.dart`. The remaining dead prototype code is still open. -->
+  <!-- Removed one abandoned prototype flow. Still open: the remaining dead prototype code. -->
 - [ ] MAINT-012 — Standardize documentation for services and modules.
 - [ ] MAINT-013 — Review old tests and remove brittle or obsolete cases.
 - [ ] MAINT-014 — Improve repo hygiene for configuration and build files.
@@ -690,7 +702,6 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] BILL-008 — Define behavior when a user changes store account or platform.
 - [ ] BILL-009 — Test price and currency rendering across supported locales.
 - [ ] BILL-010 — Ensure paywalls provide a clear route to restore purchases and manage plans.
-- [ ] BILL-011 — Audit free-tier limits for consistency across UI and backend enforcement.
 - [ ] BILL-012 — Add test coverage for purchase interruption and app process restart.
 - [ ] BILL-013 — Review promo, trial, and introductory offer eligibility edge cases.
 - [ ] BILL-014 — Ensure billing failures never erase user-owned data or conversation history.
@@ -715,8 +726,10 @@ This section is a broader product + engineering catch-all inventory for the app.
 
 ### Accessibility and localization delivery inventory
 - [ ] A11Y-001 — Audit end-to-end screen-reader navigation order in primary journeys.
-- [ ] A11Y-002 — Announce asynchronous loading, errors, and completion to assistive technology.
-- [ ] A11Y-003 — Ensure controls expose meaningful semantic labels and values.
+- [~] A11Y-002 — Announce asynchronous loading, errors, and completion to assistive technology.  
+  <!-- Semantics labels added to the streak badge, provenance badge, disclaimer and confidence slider. Still open: app-wide announcement coverage. -->
+- [~] A11Y-003 — Ensure controls expose meaningful semantic labels and values.  
+  <!-- Semantic labels on the new trust surfaces. Still open: repository-wide label audit. -->
 - [ ] A11Y-004 — Verify text scaling at large accessibility settings without clipping.
 - [ ] A11Y-005 — Avoid using color alone to communicate status or selection.
 - [ ] A11Y-006 — Review animation and audio interactions for reduced-motion and reduced-sound needs.
@@ -816,7 +829,6 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] DEVX-015 — Define a clean-build check that detects hidden reliance on local artifacts.
 
 ### AI safety and user-control inventory
-- [ ] SAFETY-001 — Make AI-generated content identifiable where users could mistake it for fact.
 - [ ] SAFETY-002 — Provide controls to inspect, edit, clear, and disable saved companion memories.
 - [ ] SAFETY-003 — Prevent private memory from being inserted into unrelated prompts or features.
 - [ ] SAFETY-004 — Define safe responses for crisis, self-harm, and other high-risk user messages.
@@ -824,7 +836,6 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] SAFETY-006 — Add age-appropriate defaults and clear content boundaries for new accounts.
 - [ ] SAFETY-007 — Provide a user report flow for harmful, unwanted, or inappropriate generated content.
 - [ ] SAFETY-008 — Review generated images, audio, and text against the same content policy.
-- [ ] SAFETY-009 — Avoid presenting generated medical, legal, or financial guidance as professional advice.
 - [ ] SAFETY-010 — Add a way to correct inaccurate personal details retained in memory.
 - [ ] SAFETY-011 — Keep opt-out controls effective across retries, cached prompts, and device sync.
 - [ ] SAFETY-012 — Test refusal and redirection behavior for unsafe or disallowed requests.
@@ -836,7 +847,6 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] CHAT-001 — Preserve unsent drafts when navigating away from a conversation.
 - [ ] CHAT-002 — Make response generation state clear during slow or interrupted replies.
 - [ ] CHAT-003 — Support canceling a response without losing the user’s submitted message.
-- [ ] CHAT-004 — Prevent duplicate messages after retry, reconnect, or repeated submit.
 - [ ] CHAT-005 — Define how regeneration affects conversation history and memory.
 - [ ] CHAT-006 — Let users edit a sent message with clear history and regeneration behavior.
 - [ ] CHAT-007 — Improve long conversation navigation with search and jump-to-date controls.
@@ -858,7 +868,6 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] CHAR-006 — Prevent accidental loss of character customization during app updates or sign-in.
 - [ ] CHAR-007 — Define behavior when a character is removed while selected or in active use.
 - [ ] CHAR-008 — Keep character names and profile details consistent across chat, widgets, and notifications.
-- [ ] CHAR-009 — Add controls to reset one character preference without resetting the full profile.
 - [ ] CHAR-010 — Test personality settings for contradictory or unsupported combinations.
 - [ ] CHAR-011 — Make character switching explicit before changing the active conversation identity.
 - [ ] CHAR-012 — Provide a preview of how customization affects generated text and voice.
@@ -867,8 +876,9 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] CHAR-015 — Add regression coverage for character edits across sync and restore flows.
 
 ### User-managed companion memory inventory
-- [ ] MEM-001 — Show users which memories are saved and when each was last updated.
-- [ ] MEM-002 — Allow correction of a memory without requiring deletion of all memories.
+- [~] MEM-002 — Allow correction of a memory without requiring deletion of all memories.    
+  <!-- Per-fact delete exists; correcting a memory in place without deleting is still open. -->
+  <!-- Per-fact delete exists; correcting a memory in place without deleting is still open. -->
 - [ ] MEM-003 — Distinguish confirmed user facts from inferred preferences and temporary context.
 - [ ] MEM-004 — Prevent transient conversation details from becoming persistent memory by default.
 - [ ] MEM-005 — Explain why a recalled memory is being used when it materially affects a response.
@@ -972,7 +982,6 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] PROFILE-001 — Group profile and preference settings by clear user goals rather than implementation.
 - [ ] PROFILE-002 — Show unsaved changes and confirm before discarding multi-field edits.
 - [ ] PROFILE-003 — Define precedence between device settings, account settings, and feature-specific overrides.
-- [ ] PROFILE-004 — Support reverting an individual preference to its default value.
 - [ ] PROFILE-005 — Validate profile fields consistently at entry, save, and sync boundaries.
 - [ ] PROFILE-006 — Keep profile edits isolated from another signed-in account on shared devices.
 - [ ] PROFILE-007 — Explain which profile fields influence recommendations or generated responses.
@@ -992,9 +1001,7 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] FIREBASE-004 — Define behavior for offline writes that later conflict with server state.
 - [ ] FIREBASE-005 — Review query patterns against deployed indexes and expected data growth.
 - [ ] FIREBASE-006 — Bound broad collection reads and paginate potentially large results.
-- [ ] FIREBASE-007 — Make cloud document parsing resilient to older and partially migrated schemas.
 - [ ] FIREBASE-008 — Define consistent server timestamps and client clock-skew handling.
-- [ ] FIREBASE-009 — Prevent deleted user data from being recreated by pending offline writes.
 - [ ] FIREBASE-010 — Set retry and backoff policies for transient Firestore and Auth failures.
 - [ ] FIREBASE-011 — Separate development, staging, and production Firebase resources explicitly.
 - [ ] FIREBASE-012 — Validate Firebase initialization and feature behavior when configuration is missing.
@@ -1003,21 +1010,6 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] FIREBASE-015 — Add integration tests for account isolation, sync conflict, and deletion propagation.
 
 ### Observability and diagnostics inventory
-- [ ] OBS-001 — Define structured event fields for startup, feature actions, and service failures.
-- [ ] OBS-002 — Attach correlation identifiers across related operations without embedding user identity.
-- [ ] OBS-003 — Redact tokens, message text, and personal data before logs leave the device.
-- [ ] OBS-004 — Establish consistent severity levels and error categories across app modules.
-- [ ] OBS-005 — Capture async failures that otherwise bypass the main error boundary.
-- [ ] OBS-006 — Measure cold startup, route transitions, and critical action latency against budgets.
-- [ ] OBS-007 — Track network and storage failure rates separately from user-canceled operations.
-- [ ] OBS-008 — Add sampling and volume limits to prevent diagnostic logging from harming performance.
-- [ ] OBS-009 — Provide a privacy-safe way to attach diagnostics to an opt-in support report.
-- [ ] OBS-010 — Define alert thresholds and owners for crash, ANR, and service degradation signals.
-- [ ] OBS-011 — Ensure diagnostic collection is disabled or minimized when consent requires it.
-- [ ] OBS-012 — Verify telemetry delivery failures do not recursively generate more failures.
-- [ ] OBS-013 — Document dashboards and the operational question each one answers.
-- [ ] OBS-014 — Define retention, access review, and deletion procedures for diagnostics.
-- [ ] OBS-015 — Add tests that sensitive fields are removed from representative logs and events.
 
 ### Media asset pipeline and delivery inventory
 - [ ] ASSET-001 — Maintain a machine-checkable manifest for asset identifiers, formats, and dimensions.
@@ -1047,7 +1039,9 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] BOOT-008 — Add a startup smoke test for missing permissions, offline mode, and expired auth.
 - [ ] BOOT-009 — Ensure initialization errors retain actionable diagnostic context after recovery.
 - [ ] BOOT-010 — Make startup sequencing deterministic for services with ordering dependencies.
-- [ ] BOOT-011 — Measure startup work and defer noncritical initialization where possible.
+- [~] BOOT-011 — Measure startup work and defer noncritical initialization where possible.    
+  <!-- Splash no longer blocks first usable content on a fixed timer. Deferring non-critical service bootstrap is still open. -->
+  <!-- Splash no longer blocks first usable content on a fixed timer. Still open: deferring non-critical service bootstrap. -->
 - [ ] BOOT-012 — Define safe behavior when an app update changes required local data formats.
 - [ ] BOOT-013 — Detect unsupported configuration combinations before users enter affected features.
 - [ ] BOOT-014 — Ensure feature flags have documented defaults when remote config is unavailable.
@@ -1060,3 +1054,12 @@ This section is a broader product + engineering catch-all inventory for the app.
 - Review this document regularly with product, design, and engineering leads.
 - Keep the backlog large enough to cover edge cases, but focused enough to be actionable.
 - Treat the app’s UI quality, platform reliability, AI trust, and security as first-class roadmap items.
+
+### Startup, configuration, and dependency readiness inventory
+
+### User-managed companion memory inventory
+
+### Character consistency and customization inventory
+- [ ] INV-CHAR-001 — Unify WaifuProfile and CustomPersona models: They need a unified interface to hook into `WaifuProfileApplier`.
+- [ ] INV-CHAR-003 — Extract hardcoded persona prompts from PersonaProvider: Move prompts for 'Miku', 'Custom', 'Tsundere', 'Shy', and 'Yandere' to a config file.
+- [ ] INV-CHAR-005 — Migrate static WaifuProfiles to a dynamic data source: Refactor hardcoded predefined waifus to load from a JSON config or database.
