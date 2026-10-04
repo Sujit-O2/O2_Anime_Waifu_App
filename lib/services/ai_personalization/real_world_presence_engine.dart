@@ -147,7 +147,7 @@ WidgetsBinding.instance.removeObserver(this);
       final name = result?['appName'] ?? '';
       return (pkg, name);
     } catch (e, st) {
-      AppLogger.debug('PresenceEngine', '_getForegroundApp failed: $e');
+      AppLogger.error('RealWorldPresenceEngine._getForegroundApp', error: e, stackTrace: st);
       return ('', '');
     }
   }
@@ -160,7 +160,7 @@ WidgetsBinding.instance.removeObserver(this);
       final artist = result?['artist'] ?? '';
       return (title, artist);
     } catch (e, st) {
-      AppLogger.debug('PresenceEngine', '_getMusicInfo failed: $e');
+      AppLogger.error('RealWorldPresenceEngine._getMusicInfo', error: e, stackTrace: st);
       return ('', '');
     }
   }
@@ -176,7 +176,7 @@ WidgetsBinding.instance.removeObserver(this);
         default:          return MotionState.stationary;
       }
     } catch (e, st) {
-      AppLogger.debug('PresenceEngine', '_getMotionState failed: $e');
+      AppLogger.error('RealWorldPresenceEngine._getMotionState', error: e, stackTrace: st);
       return MotionState.stationary;
     }
   }
@@ -186,7 +186,7 @@ WidgetsBinding.instance.removeObserver(this);
       return await const MethodChannel('com.animewaifu/battery')
           .invokeMethod<int>('getBatteryLevel');
     } catch (e, st) {
-      AppLogger.debug('PresenceEngine', '_getBattery failed: $e');
+      AppLogger.error('RealWorldPresenceEngine._getBattery', error: e, stackTrace: st);
       return null;
     }
   }
@@ -196,7 +196,7 @@ WidgetsBinding.instance.removeObserver(this);
       return await const MethodChannel('com.animewaifu/battery')
           .invokeMethod<bool>('isCharging') ?? false;
     } catch (e, st) {
-      AppLogger.debug('PresenceEngine', '_isCharging failed: $e');
+      AppLogger.error('RealWorldPresenceEngine._isCharging', error: e, stackTrace: st);
       return false;
     }
   }
