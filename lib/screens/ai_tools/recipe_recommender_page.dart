@@ -229,7 +229,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
     if (!mounted) return;
     _fadeCtrl.reset();
     try {
-      final meal = awaitFreeApisService.instance.getRandomMeal();
+      final meal = await FreeApisService.instance.getRandomMeal();
       if (mounted) {
         setState(() => _meal = meal);
         _fadeCtrl.forward();

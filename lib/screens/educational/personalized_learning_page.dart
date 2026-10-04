@@ -111,7 +111,7 @@ class _PersonalizedLearningPageState extends State<PersonalizedLearningPage>
             flexibleSpace: FlexibleSpaceBar(
               titlePadding: const EdgeInsets.only(left: 16, bottom: 54, right: 16),
               centerTitle: false,
-              title: Text('Personalized Learning',
+              title: Text(/* TODO(i18n) */ 'Personalized Learning',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 18)),
@@ -171,7 +171,7 @@ class _PersonalizedLearningPageState extends State<PersonalizedLearningPage>
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showCreateSheet,
         icon: const Icon(Icons.add),
-        label: Text('New Path', style: GoogleFonts.outfit()),
+        label: Text(/* TODO(i18n) */ 'New Path', style: GoogleFonts.outfit()),
         backgroundColor: const Color(0xFF3949AB),
         foregroundColor: Colors.white,
       ),
@@ -196,7 +196,7 @@ class _PathsTab extends StatelessWidget {
         action: ElevatedButton.icon(
           onPressed: onGenRec,
           icon: const Icon(Icons.auto_awesome),
-          label: Text('Generate Recommendation', style: GoogleFonts.outfit()),
+          label: Text(/* TODO(i18n) */ 'Generate Recommendation', style: GoogleFonts.outfit()),
         ),
       );
     }
@@ -274,8 +274,7 @@ class _PathCard extends StatelessWidget {
                           style: GoogleFonts.outfit(
                               fontWeight: FontWeight.w700, fontSize: 14, height: 1.2)),
                       const SizedBox(height: 2),
-                      Text(
-                          '${path.category.label} • ${path.difficulty.label} • ${path.estimatedHours}h',
+                      Text(/* TODO(i18n) */ '${path.category.label} • ${path.difficulty.label} • ${path.estimatedHours}h',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.outfit(
@@ -324,7 +323,7 @@ class _PathCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${path.progress}% complete',
+                      Text(/* TODO(i18n) */ '${path.progress}% complete',
                           style: GoogleFonts.outfit(
                               fontSize: 12, color: cs.onSurfaceVariant)),
                       const SizedBox(height: 4),
@@ -338,7 +337,7 @@ class _PathCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 16),
-                Text('${path.modules.length} modules',
+                Text(/* TODO(i18n) */ '${path.modules.length} modules',
                     style: GoogleFonts.outfit(
                         fontSize: 12, color: cs.onSurfaceVariant)),
               ],
@@ -448,13 +447,13 @@ class _RecCard extends StatelessWidget {
               children: [
                 Icon(Icons.timer_outlined, size: 14, color: cs.onSurfaceVariant),
                 const SizedBox(width: 4),
-                Text('${rec.estimatedTime} min',
+                Text(/* TODO(i18n) */ '${rec.estimatedTime} min',
                     style: GoogleFonts.outfit(
                         fontSize: 12, color: cs.onSurfaceVariant)),
                 const SizedBox(width: 16),
                 const Icon(Icons.star_outline, size: 14, color: Colors.amber),
                 const SizedBox(width: 4),
-                Text('${rec.relevanceScore.toStringAsFixed(1)}/10',
+                Text(/* TODO(i18n) */ '${rec.relevanceScore.toStringAsFixed(1)}/10',
                     style: GoogleFonts.outfit(
                         fontSize: 12, color: cs.onSurfaceVariant)),
                 const Spacer(),
@@ -469,7 +468,7 @@ class _RecCard extends StatelessWidget {
               const SizedBox(height: 10),
               const Divider(height: 1),
               const SizedBox(height: 8),
-              Text('Learning Outcomes',
+              Text(/* TODO(i18n) */ 'Learning Outcomes',
                   style: GoogleFonts.outfit(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -527,10 +526,9 @@ class _SessionsTab extends StatelessWidget {
                 color: s.completed ? Colors.green : cs.primary,
               ),
             ),
-            title: Text('Session ${i + 1}',
+            title: Text(/* TODO(i18n) */ 'Session ${i + 1}',
                 style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
-            subtitle: Text(
-              '${s.progress}% • ${s.completed ? "Completed" : "In Progress"}',
+            subtitle: Text(/* TODO(i18n) */ '${s.progress}% • ${s.completed ? "Completed" : "In Progress"}',
               style: GoogleFonts.outfit(fontSize: 12),
             ),
             trailing: Text(
@@ -612,7 +610,7 @@ class _CreatePathSheetState extends State<_CreatePathSheet> {
             ),
           ),
           const SizedBox(height: 16),
-          Text('New Learning Path',
+          Text(/* TODO(i18n) */ 'New Learning Path',
               style: GoogleFonts.outfit(
                   fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 16),
@@ -709,7 +707,7 @@ class _CreatePathSheetState extends State<_CreatePathSheet> {
                 }
               },
               icon: const Icon(Icons.add),
-              label: Text('Create Path', style: GoogleFonts.outfit()),
+              label: Text(/* TODO(i18n) */ 'Create Path', style: GoogleFonts.outfit()),
             ),
           ),
         ],

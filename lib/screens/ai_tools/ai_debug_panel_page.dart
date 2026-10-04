@@ -297,7 +297,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
             child: Opacity(
               opacity: 0.10,
               child: Image.asset(
-                WaifuProfiles.current.debugGif,
+                WaifuProfiles.current.debugGif, cacheWidth: 300,
                 fit: BoxFit.cover,
                 filterQuality: FilterQuality.low,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),

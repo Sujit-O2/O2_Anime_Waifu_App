@@ -64,7 +64,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
   }
 
   Future<void> _load() async {
-    final s = awaitBatterySimulatorService.instance.getStatus();
+    final s = await BatterySimulatorService.instance.getStatus();
     if (mounted) {
       setState(() {
         _status = s;
@@ -84,7 +84,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
     // X23 (shared gate): HapticGate honors the persisted haptic preference.
     HapticGate.run(HapticFeedback.mediumImpact);
     setState(() => _loading = true);
-    final r = awaitBatterySimulatorService.instance.simulateWhatIf(feature: SimFeature.bluetooth, fromValue: _bt ? 1 : 0, toValue: 0);
+    final r = await BatterySimulatorService.instance.simulateWhatIf(feature: SimFeature.bluetooth, fromValue: _bt ? 1 : 0, toValue: 0);
     if (mounted) setState(() { _result = r; _loading = false; });
   }
 

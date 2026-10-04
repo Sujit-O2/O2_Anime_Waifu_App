@@ -103,7 +103,7 @@ class _SkillGapAnalyzerPageState extends State<SkillGapAnalyzerPage>
             ),
           ),
         ),
-        title: Text('Skill Gap Analyzer',
+        title: Text(/* TODO(i18n) */ 'Skill Gap Analyzer',
             style: GoogleFonts.outfit(
                 fontWeight: FontWeight.bold, color: cs.onSecondary)),
         iconTheme: IconThemeData(color: cs.onSecondary),
@@ -191,7 +191,7 @@ class _AssessTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('New Assessment',
+                Text(/* TODO(i18n) */ 'New Assessment',
                     style: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(height: 12),
@@ -220,7 +220,7 @@ class _AssessTab extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onCreate,
                     icon: const Icon(Icons.assignment_rounded),
-                    label: Text('Create Assessment',
+                    label: Text(/* TODO(i18n) */ 'Create Assessment',
                         style: GoogleFonts.outfit(
                             fontWeight: FontWeight.w600)),
                   ),
@@ -239,7 +239,7 @@ class _AssessTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Rate a Skill',
+                Text(/* TODO(i18n) */ 'Rate a Skill',
                     style: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(height: 12),
@@ -263,7 +263,7 @@ class _AssessTab extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Text('Score: ',
+                    Text(/* TODO(i18n) */ 'Score: ',
                         style: GoogleFonts.outfit(
                             fontWeight: FontWeight.w600)),
                     Text(score.toStringAsFixed(1),
@@ -271,7 +271,7 @@ class _AssessTab extends StatelessWidget {
                             fontWeight: FontWeight.bold,
                             fontSize: 18,
                             color: cs.primary)),
-                    Text('/10',
+                    Text(/* TODO(i18n) */ '/10',
                         style: GoogleFonts.outfit(
                             color: cs.onSurface.withAlpha(153))),
                   ],
@@ -293,7 +293,7 @@ class _AssessTab extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: active != null ? onScore : null,
                     icon: const Icon(Icons.analytics_rounded),
-                    label: Text('Submit Score',
+                    label: Text(/* TODO(i18n) */ 'Submit Score',
                         style: GoogleFonts.outfit(
                             fontWeight: FontWeight.w600)),
                   ),
@@ -319,7 +319,7 @@ class _AssessTab extends StatelessWidget {
                       Icon(Icons.bar_chart_rounded,
                           color: cs.onSecondaryContainer),
                       const SizedBox(width: 8),
-                      Text('Analysis',
+                      Text(/* TODO(i18n) */ 'Analysis',
                           style: GoogleFonts.outfit(
                               fontWeight: FontWeight.bold,
                               color: cs.onSecondaryContainer)),
@@ -377,10 +377,10 @@ class _GapsTab extends StatelessWidget {
                   const Icon(Icons.check_circle_outline_rounded,
                       size: 48, color: Colors.green),
                   const SizedBox(height: 12),
-                  Text('No gaps identified yet',
+                  Text(/* TODO(i18n) */ 'No gaps identified yet',
                       style: GoogleFonts.outfit(
                           fontSize: 16, color: Colors.grey)),
-                  Text('Complete an assessment to find areas to improve',
+                  Text(/* TODO(i18n) */ 'Complete an assessment to find areas to improve',
                       style: GoogleFonts.outfit(color: Colors.grey),
                       textAlign: TextAlign.center),
                 ],
@@ -388,7 +388,7 @@ class _GapsTab extends StatelessWidget {
             ),
           )
         else ...[
-          Text('Identified Gaps (${gaps.length})',
+          Text(/* TODO(i18n) */ 'Identified Gaps (${gaps.length})',
               style: GoogleFonts.outfit(
                   fontWeight: FontWeight.bold, fontSize: 16)),
           const SizedBox(height: 8),
@@ -437,7 +437,7 @@ class _GapsTab extends StatelessWidget {
                                 fontWeight: FontWeight.bold,
                                 fontSize: 18,
                                 color: color)),
-                        Text(' / 10  →  target: ',
+                        Text(/* TODO(i18n) */ ' / 10  →  target: ',
                             style: GoogleFonts.outfit(
                                 color: cs.onSurface.withAlpha(153))),
                         Text(
@@ -445,8 +445,7 @@ class _GapsTab extends StatelessWidget {
                             style: GoogleFonts.outfit(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.green)),
-                        Text(
-                            '  (+${gapSize.toStringAsFixed(1)})',
+                        Text(/* TODO(i18n) */ '  (+${gapSize.toStringAsFixed(1)})',
                             style: GoogleFonts.outfit(
                                 color: cs.onSurface.withAlpha(153),
                                 fontSize: 12)),
@@ -506,10 +505,10 @@ class _GoalsTab extends StatelessWidget {
                   const Icon(Icons.flag_outlined,
                       size: 48, color: Colors.grey),
                   const SizedBox(height: 12),
-                  Text('No goals yet',
+                  Text(/* TODO(i18n) */ 'No goals yet',
                       style: GoogleFonts.outfit(
                           fontSize: 16, color: Colors.grey)),
-                  Text('Goals are created automatically from skill gaps',
+                  Text(/* TODO(i18n) */ 'Goals are created automatically from skill gaps',
                       style: GoogleFonts.outfit(color: Colors.grey),
                       textAlign: TextAlign.center),
                 ],
@@ -517,7 +516,7 @@ class _GoalsTab extends StatelessWidget {
             ),
           )
         else ...[
-          Text('Learning Goals',
+          Text(/* TODO(i18n) */ 'Learning Goals',
               style: GoogleFonts.outfit(
                   fontWeight: FontWeight.bold, fontSize: 16)),
           const SizedBox(height: 8),
@@ -559,7 +558,7 @@ class _GoalsTab extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Score progress',
+                              Text(/* TODO(i18n) */ 'Score progress',
                                   style: GoogleFonts.outfit(fontSize: 11)),
                               const SizedBox(height: 4),
                               LinearProgressIndicator(
@@ -574,7 +573,7 @@ class _GoalsTab extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Steps',
+                              Text(/* TODO(i18n) */ 'Steps',
                                   style: GoogleFonts.outfit(fontSize: 11)),
                               const SizedBox(height: 4),
                               LinearProgressIndicator(
@@ -588,8 +587,7 @@ class _GoalsTab extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                        '${goal.completedSteps}/${goal.steps.length} steps • deadline ${_formatDate(goal.deadline)}',
+                    Text(/* TODO(i18n) */ '${goal.completedSteps}/${goal.steps.length} steps • deadline ${_formatDate(goal.deadline)}',
                         style: GoogleFonts.outfit(
                             fontSize: 11,
                             color: cs.onSurface.withAlpha(153))),

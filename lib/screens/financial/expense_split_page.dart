@@ -111,12 +111,12 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
             child: Icon(Icons.receipt_long, color: theme.colorScheme.primary, size: 20),
           ),
           const SizedBox(width: 10),
-          Text('Expense Split', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(/* TODO(i18n) */ 'Expense Split', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: tokens.panelElevated),
-            child: Text('${_expenses.length} items', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+            child: Text(/* TODO(i18n) */ '${_expenses.length} items', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
           ),
         ],
       ),
@@ -131,20 +131,20 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text('\$${_total.toStringAsFixed(2)}', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontSize: 24, fontWeight: FontWeight.w800)),
-            Text('Total', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+            Text(/* TODO(i18n) */ '\$${_total.toStringAsFixed(2)}', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontSize: 24, fontWeight: FontWeight.w800)),
+            Text(/* TODO(i18n) */ 'Total', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
           ]),
                           const SizedBox(width: 8),
                           Container(width: 1, height: 40, color: tokens.outline),
           Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text('$_maxPeople', style: GoogleFonts.outfit(color: const Color(0xFF4CAF50), fontSize: 24, fontWeight: FontWeight.w800)),
-            Text('People', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+            Text(/* TODO(i18n) */ '$_maxPeople', style: GoogleFonts.outfit(color: const Color(0xFF4CAF50), fontSize: 24, fontWeight: FontWeight.w800)),
+            Text(/* TODO(i18n) */ 'People', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
           ]),
                           const SizedBox(width: 8),
                           Container(width: 1, height: 40, color: tokens.outline),
           Column(children: [
             Text(_expenses.isNotEmpty ? '\$${(double.tryParse(_expenses.first['perPerson']) ?? 0).toStringAsFixed(2)}' : '\$0', style: GoogleFonts.outfit(color: const Color(0xFFFFEB3B), fontSize: 24, fontWeight: FontWeight.w800)),
-            Text('Last Split', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+            Text(/* TODO(i18n) */ 'Last Split', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
           ]),
         ],
       ),
@@ -197,7 +197,7 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
           child: Icon(Icons.receipt_long, size: 32, color: tokens.textMuted),
         ),
         const SizedBox(height: 12),
-        Text('No expenses yet', style: GoogleFonts.outfit(color: tokens.textMuted)),
+        Text(/* TODO(i18n) */ 'No expenses yet', style: GoogleFonts.outfit(color: tokens.textMuted)),
       ]));
     }
 
@@ -232,11 +232,11 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
                 const SizedBox(width: 10),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(e['desc'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w600, fontSize: 14)),
-                  Text('${e['people']} people', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+                  Text(/* TODO(i18n) */ '${e['people']} people', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
                 ])),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text('\$${(e['amount'] as double).toStringAsFixed(2)}', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontWeight: FontWeight.w700, fontSize: 14)),
-                  Text('\$${e['perPerson']}/ea', style: GoogleFonts.outfit(color: const Color(0xFF4CAF50), fontSize: 11)),
+                  Text(/* TODO(i18n) */ '\$${(e['amount'] as double).toStringAsFixed(2)}', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontWeight: FontWeight.w700, fontSize: 14)),
+                  Text(/* TODO(i18n) */ '\$${e['perPerson']}/ea', style: GoogleFonts.outfit(color: const Color(0xFF4CAF50), fontSize: 11)),
                 ]),
               ],
             ),
