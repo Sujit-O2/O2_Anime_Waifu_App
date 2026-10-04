@@ -205,16 +205,20 @@ AppDB.instance.recordUsage('hydration_tracker'));
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // TODO(i18n): Wrap with AppLocalizations
             const Text('💧', style: TextStyle(fontSize: 48)),
             const SizedBox(height: 12),
+            // TODO(i18n): Wrap with AppLocalizations
             Text('Goal Reached!',
                 style: GoogleFonts.outfit(
                     color: Colors.cyanAccent, fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
+            // TODO(i18n): Wrap with AppLocalizations
             Text('You drank ${_goalGlasses * _glassMl ~/ 1000}L today!',
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 14)),
             if (_streak > 1) ...[
               const SizedBox(height: 8),
+              // TODO(i18n): Wrap with AppLocalizations
               Text('🔥 $_streak day streak!',
                   style: GoogleFonts.outfit(
                       color: Colors.amberAccent, fontSize: 14, fontWeight: FontWeight.w700)),
@@ -224,6 +228,7 @@ AppDB.instance.recordUsage('hydration_tracker'));
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
+            // TODO(i18n): Wrap with AppLocalizations
             child: Text('OK', style: GoogleFonts.outfit(color: Colors.cyanAccent)),
           ),
         ],
@@ -238,6 +243,7 @@ AppDB.instance.recordUsage('hydration_tracker'));
       builder: (ctx) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        // TODO(i18n): Wrap with AppLocalizations
         title: Text('Daily Goal',
             style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700)),
         content: TextField(
@@ -255,6 +261,7 @@ AppDB.instance.recordUsage('hydration_tracker'));
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
+            // TODO(i18n): Wrap with AppLocalizations
             child: Text('Cancel', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
           ),
           TextButton(
@@ -268,6 +275,7 @@ AppDB.instance.recordUsage('hydration_tracker'));
               }
               Navigator.pop(ctx);
             },
+            // TODO(i18n): Wrap with AppLocalizations
             child: Text('Save', style: GoogleFonts.outfit(color: Colors.cyanAccent)),
           ),
         ],
@@ -310,7 +318,7 @@ AppDB.instance.recordUsage('hydration_tracker'));
         GestureDetector(
           onTap: () async {
             _reminderEnabled = !_reminderEnabled;
-            awaitReminderService.instance.setHydrationReminder(_reminderEnabled);
+            await ReminderService.instance.setHydrationReminder(_reminderEnabled);
             setState(() {});
           },
           child: Container(
@@ -375,6 +383,7 @@ AppDB.instance.recordUsage('hydration_tracker'));
                           Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                             
                             children: [
+                              // TODO(i18n): Wrap with AppLocalizations
                               Text(
                                 '$_todayGlasses/$_goalGlasses',
                                 style: GoogleFonts.outfit(
@@ -388,6 +397,7 @@ AppDB.instance.recordUsage('hydration_tracker'));
                                   ],
                                 ),
                               ),
+                              // TODO(i18n): Wrap with AppLocalizations
                               Text(
                                 '${(ml / 1000).toStringAsFixed(1)}L',
                                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 14),
@@ -439,6 +449,7 @@ AppDB.instance.recordUsage('hydration_tracker'));
             if (_weeklyLog.isNotEmpty) ...[
               Align(
                 alignment: Alignment.centerLeft,
+                // TODO(i18n): Wrap with AppLocalizations
                 child: Text('This Week',
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w600)),
@@ -484,6 +495,7 @@ AppDB.instance.recordUsage('hydration_tracker'));
                                   ),
                                 ),
                                 const SizedBox(height: 4),
+                                // TODO(i18n): Wrap with AppLocalizations
                                 Text(day,
                                     style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
                               ],
@@ -521,6 +533,7 @@ AppDB.instance.recordUsage('hydration_tracker'));
         ),
         child: Center(
           child: label != null
+              // TODO(i18n): Wrap with AppLocalizations
               ? Text(label,
                   style: GoogleFonts.outfit(
                       color: color, fontSize: 14, fontWeight: FontWeight.w700))
@@ -536,6 +549,7 @@ AppDB.instance.recordUsage('hydration_tracker'));
         margin: const EdgeInsets.all(4),
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+            // TODO(i18n): Wrap with AppLocalizations
             Text(value,
               textAlign: TextAlign.center,
               maxLines: 1,
@@ -543,6 +557,7 @@ AppDB.instance.recordUsage('hydration_tracker'));
                 style: GoogleFonts.outfit(
                     color: color, fontSize: 16, fontWeight: FontWeight.w800)),
             const SizedBox(height: 2),
+            // TODO(i18n): Wrap with AppLocalizations
             Text(label,
               textAlign: TextAlign.center,
               maxLines: 1,

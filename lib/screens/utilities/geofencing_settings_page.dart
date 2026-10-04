@@ -72,7 +72,9 @@ AppDB.instance.recordUsage('geofencing'));
       await prefs.setString('last_geofence_zone', 'Away');
 
       if (mounted) {
+        // TODO(i18n): Wrap with AppLocalizations
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          // TODO(i18n): Wrap with AppLocalizations
           content: Text('✅ $key location updated!', style: GoogleFonts.outfit(color: Colors.white)),
           backgroundColor: Colors.greenAccent.withValues(alpha: 0.9),
           behavior: SnackBarBehavior.floating,
@@ -82,7 +84,9 @@ AppDB.instance.recordUsage('geofencing'));
       await _loadData();
     } catch (e, st) {
       if (mounted) {
+        // TODO(i18n): Wrap with AppLocalizations
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          // TODO(i18n): Wrap with AppLocalizations
           content: Text('Error: $e', style: GoogleFonts.outfit(color: Colors.white)),
           backgroundColor: Colors.redAccent.withValues(alpha: 0.9),
           behavior: SnackBarBehavior.floating,
@@ -140,11 +144,14 @@ AppDB.instance.recordUsage('geofencing'));
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
+                        // TODO(i18n): Wrap with AppLocalizations
                         const Text('📍', style: TextStyle(fontSize: 22)),
                         const SizedBox(width: 8),
+                        // TODO(i18n): Wrap with AppLocalizations
                         Text('Location Awareness', style: GoogleFonts.outfit(color: Colors.orangeAccent, fontSize: 14, fontWeight: FontWeight.w800)),
                       ]),
                       const SizedBox(height: 8),
+                      // TODO(i18n): Wrap with AppLocalizations
                       Text(
                         'Set your zones so Zero Two can proactively greet you when you arrive at these locations. She\'ll know when you\'re home, at work, or at the gym!',
                         style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.5),
@@ -174,11 +181,14 @@ AppDB.instance.recordUsage('geofencing'));
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
+                        // TODO(i18n): Wrap with AppLocalizations
                         const Text('💕', style: TextStyle(fontSize: 18)),
                         const SizedBox(width: 8),
+                        // TODO(i18n): Wrap with AppLocalizations
                         Text('Zero Two says:', style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 12, fontWeight: FontWeight.w800)),
                       ]),
                       const SizedBox(height: 8),
+                      // TODO(i18n): Wrap with AppLocalizations
                       Text(
                         _configuredCount == 3
                           ? '"All 3 zones set! I\'ll always know where my Darling is~ Now I can greet you everywhere! 💕"'
@@ -226,6 +236,7 @@ AppDB.instance.recordUsage('geofencing'));
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
+                // TODO(i18n): Wrap with AppLocalizations
                 Text(name, style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
                 const SizedBox(width: 8),
                 Container(
@@ -234,11 +245,13 @@ AppDB.instance.recordUsage('geofencing'));
                     color: (hasData ? Colors.greenAccent : Colors.white.withValues(alpha: 0.24)).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                   ),
+                  // TODO(i18n): Wrap with AppLocalizations
                   child: Text(hasData ? '● SET' : '○ NOT SET',
                     style: GoogleFonts.outfit(color: hasData ? Colors.greenAccent : Colors.white.withValues(alpha: 0.38), fontSize: 8, fontWeight: FontWeight.w700)),
                 ),
               ]),
               const SizedBox(height: 2),
+              // TODO(i18n): Wrap with AppLocalizations
               Text(
                 hasData
                   ? '${data['lat']?.toStringAsFixed(4)}, ${data['lng']?.toStringAsFixed(4)}'
@@ -266,6 +279,7 @@ AppDB.instance.recordUsage('geofencing'));
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: color.withValues(alpha: 0.1)),
               ),
+              // TODO(i18n): Wrap with AppLocalizations
               child: Text(greeting, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11, fontStyle: FontStyle.italic)),
             ),
           ],
@@ -284,6 +298,7 @@ AppDB.instance.recordUsage('geofencing'));
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Icon(Icons.my_location_rounded, color: color, size: 16),
                 const SizedBox(width: 6),
+                // TODO(i18n): Wrap with AppLocalizations
                 Text(hasData ? 'Update Location' : 'Set Current Location',
                   style: GoogleFonts.outfit(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
               ]),

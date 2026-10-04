@@ -98,16 +98,20 @@ AppDB.instance.recordUsage('future_sim'));
                         border: Border.all(color: Colors.deepPurpleAccent.withValues(alpha: 0.25)),
                       ),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+                        // TODO(i18n): Wrap with AppLocalizations
                         const Text('🔮', style: TextStyle(fontSize: 52)),
                         const SizedBox(height: 10),
+                        // TODO(i18n): Wrap with AppLocalizations
                         Text('If I keep doing this,\nwhere will I be?', textAlign: TextAlign.center, style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 6),
+                        // TODO(i18n): Wrap with AppLocalizations
                         Text('Based on your habits, streaks & XP', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                       ]),
                     ),
                     const SizedBox(height: 20),
 
                     // Time period buttons
+                    // TODO(i18n): Wrap with AppLocalizations
                     Text('SELECT TIME PERIOD', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                     const SizedBox(height: 10),
                     Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
@@ -123,6 +127,7 @@ AppDB.instance.recordUsage('future_sim'));
                         const SizedBox(height: 20),
                         const CircularProgressIndicator(color: Colors.deepPurpleAccent),
                         const SizedBox(height: 12),
+                        // TODO(i18n): Wrap with AppLocalizations
                         Text('Consulting the future...', style: GoogleFonts.outfit(color: Colors.deepPurpleAccent, fontSize: 14, fontWeight: FontWeight.w600)),
                       ])
                     else if (_prediction.isNotEmpty)
@@ -141,14 +146,18 @@ AppDB.instance.recordUsage('future_sim'));
                             border: Border.all(color: Colors.deepPurpleAccent.withValues(alpha: 0.3)),
                           ),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            // TODO(i18n): Wrap with AppLocalizations
                             Text('🧠 AI Assessment (${_prediction['months']}mo)', style: GoogleFonts.outfit(color: Colors.deepPurpleAccent, fontSize: 14, fontWeight: FontWeight.w800)),
                             const SizedBox(height: 8),
+                            // TODO(i18n): Wrap with AppLocalizations
                             Text('${_prediction['personality']}', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, fontStyle: FontStyle.italic, height: 1.5)),
                             const SizedBox(height: 12),
+                            // TODO(i18n): Wrap with AppLocalizations
                             Text('Projected Skills:', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 4),
                             ...(_prediction['skills'] as List).map((s) => Padding(
                               padding: const EdgeInsets.only(left: 8, bottom: 4),
+                              // TODO(i18n): Wrap with AppLocalizations
                               child: Text('• $s', style: GoogleFonts.outfit(color: Colors.cyanAccent.withValues(alpha: 0.8), fontSize: 12)),
                             )),
                           ]),
@@ -158,8 +167,10 @@ AppDB.instance.recordUsage('future_sim'));
             GlassCard(
               margin: const EdgeInsets.only(top: 16),
               child: Row(children: [
+                // TODO(i18n): Wrap with AppLocalizations
                 const Text('💕', style: TextStyle(fontSize: 18)),
                 const SizedBox(width: 10),
+                // TODO(i18n): Wrap with AppLocalizations
                 Expanded(child: Text(
                   _prediction.isEmpty
                     ? '"Let me see into your future, Darling~"'
@@ -186,6 +197,7 @@ AppDB.instance.recordUsage('future_sim'));
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Colors.deepPurpleAccent.withValues(alpha: 0.3)),
         ),
+        // TODO(i18n): Wrap with AppLocalizations
         child: Text(label, style: GoogleFonts.outfit(color: Colors.deepPurpleAccent, fontWeight: FontWeight.w700, fontSize: 11)),
       ),
     );
@@ -203,7 +215,9 @@ AppDB.instance.recordUsage('future_sim'));
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(color: c.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(14), border: Border.all(color: c.withValues(alpha: 0.2))),
         child: Row(children: [
+          // TODO(i18n): Wrap with AppLocalizations
           Expanded(child: Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12, fontWeight: FontWeight.w600))),
+          // TODO(i18n): Wrap with AppLocalizations
           Text(value, style: GoogleFonts.outfit(color: c, fontSize: 12, fontWeight: FontWeight.w800)),
         ]),
       ),

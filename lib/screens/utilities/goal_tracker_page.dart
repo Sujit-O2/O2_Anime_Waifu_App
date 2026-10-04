@@ -136,6 +136,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                             color: Colors.white.withValues(alpha: 0.24),
                             borderRadius: BorderRadius.circular(2)))),
                 const SizedBox(height: 20),
+                // TODO(i18n): Wrap with AppLocalizations
                 const Text('New Goal',
                     style: TextStyle(
                         fontSize: 24,
@@ -167,6 +168,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none))),
                 const SizedBox(height: 16),
+                // TODO(i18n): Wrap with AppLocalizations
                 Text('Category', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
                 const SizedBox(height: 8),
                 Wrap(
@@ -179,6 +181,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                       'Learning'
                     ]
                         .map((c) => ChoiceChip(
+                            // TODO(i18n): Wrap with AppLocalizations
                             label: Text(c),
                             selected: category == c,
                             onSelected: (s) => setModalState(() => category = c),
@@ -190,12 +193,14 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                                     : Colors.white.withValues(alpha: 0.7))))
                         .toList()),
                 const SizedBox(height: 16),
+                // TODO(i18n): Wrap with AppLocalizations
                 Text('Priority', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
                 const SizedBox(height: 8),
                 Wrap(
                     spacing: 8,
                     children: ['Low', 'Medium', 'High']
                         .map((p) => ChoiceChip(
+                            // TODO(i18n): Wrap with AppLocalizations
                             label: Text(p),
                             selected: priority == p,
                             onSelected: (s) => setModalState(() => priority = p),
@@ -207,6 +212,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                                     : Colors.white.withValues(alpha: 0.7))))
                         .toList()),
                 const SizedBox(height: 16),
+                // TODO(i18n): Wrap with AppLocalizations
                 Text('Timeline', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
                 Slider(
                     value: days.toDouble(),
@@ -215,6 +221,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                     divisions: 51,
                     activeColor: V2Theme.primaryColor,
                     onChanged: (v) => setModalState(() => days = v.round())),
+                // TODO(i18n): Wrap with AppLocalizations
                 Text('$days days', style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
                 const Spacer(),
                 SizedBox(
@@ -244,6 +251,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16))),
+                        // TODO(i18n): Wrap with AppLocalizations
                         child: const Text('Create Goal',
                             style: TextStyle(
                                 fontSize: 16, fontWeight: FontWeight.bold)))),
@@ -367,6 +375,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                 return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: FilterChip(
+                        // TODO(i18n): Wrap with AppLocalizations
                         label: Text(f),
                         selected: isSelected,
                         onSelected: (s) {
@@ -421,6 +430,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                                   color: _getPriorityColor(goal.priority)
                                       .withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(8)),
+                              // TODO(i18n): Wrap with AppLocalizations
                               child: Text(goal.priority,
                                   style: TextStyle(
                                       fontSize: 10,
@@ -434,6 +444,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                                   color: V2Theme.primaryColor
                                       .withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(8)),
+                              // TODO(i18n): Wrap with AppLocalizations
                               child: Text(goal.category,
                                   style: const TextStyle(
                                       fontSize: 10,
@@ -446,6 +457,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                                 decoration: BoxDecoration(
                                     color: Colors.red.withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(8)),
+                                // TODO(i18n): Wrap with AppLocalizations
                                 child: const Text('OVERDUE',
                                     style: TextStyle(
                                         fontSize: 10,
@@ -453,6 +465,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                                         fontWeight: FontWeight.bold))),
                         ]),
                         const SizedBox(height: 12),
+                        // TODO(i18n): Wrap with AppLocalizations
                         Text(goal.title,
                             style: const TextStyle(
                                 fontSize: 18,
@@ -460,6 +473,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                                 color: Colors.white)),
                         if (goal.description.isNotEmpty) ...[
                           const SizedBox(height: 4),
+                          // TODO(i18n): Wrap with AppLocalizations
                           Text(goal.description,
                               style: TextStyle(
                                   color: Colors.white.withValues(alpha: 0.7),
@@ -481,6 +495,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                                               : V2Theme.primaryColor),
                                       minHeight: 8))),
                           const SizedBox(width: 12),
+                          // TODO(i18n): Wrap with AppLocalizations
                           Text('${(goal.progress * 100).round()}%',
                               style: const TextStyle(
                                   fontWeight: FontWeight.bold,
@@ -492,6 +507,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                               size: 14,
                               color: isOverdue ? Colors.red : Colors.white.withValues(alpha: 0.54)),
                           const SizedBox(width: 4),
+                          // TODO(i18n): Wrap with AppLocalizations
                           Text(
                               isOverdue
                                   ? 'Overdue by ${-goal.deadline.difference(DateTime.now()).inDays} days'
@@ -537,12 +553,14 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                                 color: Colors.white.withValues(alpha: 0.24),
                                 borderRadius: BorderRadius.circular(2)))),
                     const SizedBox(height: 24),
+                    // TODO(i18n): Wrap with AppLocalizations
                     Text(goal.title,
                         style: const TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                             color: Colors.white)),
                     const SizedBox(height: 8),
+                    // TODO(i18n): Wrap with AppLocalizations
                     Text(goal.description,
                         style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
                     const SizedBox(height: 24),
@@ -563,9 +581,11 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
 
   Widget _buildDetailItem(String label, String value, Color color) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // TODO(i18n): Wrap with AppLocalizations
         Text(label,
             style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
         const SizedBox(height: 4),
+        // TODO(i18n): Wrap with AppLocalizations
         Text(value,
             style: TextStyle(color: color, fontWeight: FontWeight.bold)),
       ]);

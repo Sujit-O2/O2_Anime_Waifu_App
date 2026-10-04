@@ -135,13 +135,16 @@ AppDB.instance.recordUsage('file_intelligence'));
       content: SingleChildScrollView(
           padding: const EdgeInsets.all(12),
           child: Column(children: [
+            // TODO(i18n): Wrap with AppLocalizations
             const Text('📂', style: TextStyle(fontSize: 40)),
             const SizedBox(height: 6),
+            // TODO(i18n): Wrap with AppLocalizations
             Text('File Intelligence System',
                 style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 18,
                     fontWeight: FontWeight.w900)),
+            // TODO(i18n): Wrap with AppLocalizations
             Text('Analyze files, folders & project structures',
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
             const SizedBox(height: 14),
@@ -164,6 +167,7 @@ AppDB.instance.recordUsage('file_intelligence'));
                       const Icon(Icons.upload_file_rounded,
                           color: Colors.amberAccent),
                     const SizedBox(width: 10),
+                    // TODO(i18n): Wrap with AppLocalizations
                     Text(
                       _analyzing
                           ? 'AI ANALYZING FILE...'
@@ -197,6 +201,7 @@ AppDB.instance.recordUsage('file_intelligence'));
                             size: 20),
                         const SizedBox(width: 8),
                         Expanded(
+                            // TODO(i18n): Wrap with AppLocalizations
                             child: Text(_analysis!['summary'] ?? '',
                                 style: GoogleFonts.outfit(
                                     color: Colors.white,
@@ -204,6 +209,7 @@ AppDB.instance.recordUsage('file_intelligence'));
                                     fontWeight: FontWeight.w700))),
                       ]),
                       const SizedBox(height: 8),
+                      // TODO(i18n): Wrap with AppLocalizations
                       Text(_analysis!['path'] ?? '',
                           style: GoogleFonts.firaCode(
                               color: Colors.amberAccent.withValues(alpha: 0.7),
@@ -229,6 +235,7 @@ AppDB.instance.recordUsage('file_intelligence'));
                       // Tech stack
                       if ((_analysis!['techStack'] as List?)?.isNotEmpty ??
                           false) ...[
+                        // TODO(i18n): Wrap with AppLocalizations
                         Text('TECH STACK',
                             style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.54),
@@ -238,6 +245,7 @@ AppDB.instance.recordUsage('file_intelligence'));
                         const SizedBox(height: 4),
                         ...(_analysis!['techStack'] as List).map((t) => Padding(
                               padding: const EdgeInsets.only(bottom: 2),
+                              // TODO(i18n): Wrap with AppLocalizations
                               child: Text(t.toString(),
                                   style: GoogleFonts.outfit(
                                       color: Colors.amberAccent
@@ -255,6 +263,7 @@ AppDB.instance.recordUsage('file_intelligence'));
                           decoration: BoxDecoration(
                               color: const Color(0xFF0D1117),
                               borderRadius: BorderRadius.circular(8)),
+                          // TODO(i18n): Wrap with AppLocalizations
                           child: Text(_analysis!['preview'],
                               style: GoogleFonts.firaCode(
                                   color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
@@ -271,6 +280,7 @@ AppDB.instance.recordUsage('file_intelligence'));
               const SizedBox(height: 14),
               Align(
                   alignment: Alignment.centerLeft,
+                  // TODO(i18n): Wrap with AppLocalizations
                   child: Text('RECENT ANALYSES',
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.38),
@@ -294,6 +304,7 @@ AppDB.instance.recordUsage('file_intelligence'));
                           size: 16),
                       const SizedBox(width: 8),
                       Expanded(
+                          // TODO(i18n): Wrap with AppLocalizations
                           child: Text(h['path'] ?? '',
                               style: GoogleFonts.firaCode(
                                   color: Colors.white.withValues(alpha: 0.54), fontSize: 10),
@@ -309,9 +320,11 @@ AppDB.instance.recordUsage('file_intelligence'));
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(children: [
+        // TODO(i18n): Wrap with AppLocalizations
         Text(label,
             style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
         const Spacer(),
+        // TODO(i18n): Wrap with AppLocalizations
         Text(value,
             style: GoogleFonts.outfit(
                 color: c, fontSize: 11, fontWeight: FontWeight.w800)),

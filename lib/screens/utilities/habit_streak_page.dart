@@ -168,12 +168,14 @@ class _HabitStreakPageState extends State<HabitStreakPage>
           const SizedBox(width: 8),
           Icon(Icons.local_fire_department, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
+          // TODO(i18n): Wrap with AppLocalizations
           Text('Habit Streaks', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
           const Spacer(),
           if (_habits.isNotEmpty)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: const Color(0xFF4CAF50).withValues(alpha: 0.2)),
+              // TODO(i18n): Wrap with AppLocalizations
               child: Text('$completed/${_habits.length} today', style: GoogleFonts.outfit(color: const Color(0xFF4CAF50), fontSize: 12, fontWeight: FontWeight.w700)),
             ),
         ],
@@ -218,8 +220,11 @@ class _HabitStreakPageState extends State<HabitStreakPage>
   Widget _sumItem(String emoji, String value, String label, AppDesignTokens tokens) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Column(children: [
+      // TODO(i18n): Wrap with AppLocalizations
       Text(emoji, style: const TextStyle(fontSize: 18)),
+      // TODO(i18n): Wrap with AppLocalizations
       Text(value, style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 18, fontWeight: FontWeight.w800)),
+      // TODO(i18n): Wrap with AppLocalizations
       Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10)),
     ]);
   }
@@ -254,7 +259,9 @@ class _HabitStreakPageState extends State<HabitStreakPage>
       return Center(child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.track_changes, size: 48, color: tokens.textMuted),
         const SizedBox(height: 8),
+        // TODO(i18n): Wrap with AppLocalizations
         Text('No habits yet', style: GoogleFonts.outfit(color: tokens.textMuted)),
+        // TODO(i18n): Wrap with AppLocalizations
         Text('Add your first habit above!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
       ]));
     }
@@ -283,7 +290,9 @@ class _HabitStreakPageState extends State<HabitStreakPage>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // TODO(i18n): Wrap with AppLocalizations
                       Text(h['name'] as String, style: GoogleFonts.outfit(color: done ? tokens.textMuted : tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 15, decoration: done ? TextDecoration.lineThrough : null)),
+                      // TODO(i18n): Wrap with AppLocalizations
                       Text('Best: ${h['bestStreak']} days • Total: ${h['totalDone']}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
                     ],
                   ),
@@ -321,6 +330,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
               ),
               child: done
                   ? Icon(Icons.check, color: color, size: 24)
+                  // TODO(i18n): Wrap with AppLocalizations
                   : Center(child: Text(h['icon'] as String, style: const TextStyle(fontSize: 24))),
             ),
           );
@@ -351,6 +361,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
                 ),
               ],
             ),
+            // TODO(i18n): Wrap with AppLocalizations
             child: Text('🔥 $streak', style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w800, fontSize: 14)),
           ),
         );

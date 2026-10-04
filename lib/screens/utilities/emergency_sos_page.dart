@@ -216,6 +216,7 @@ AppDB.instance.recordUsage('emergency_sos'));
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18)),
+              // TODO(i18n): Wrap with AppLocalizations
               title: Text('🏥 Medical Info',
                   style: GoogleFonts.outfit(
                       color: Colors.white, fontWeight: FontWeight.w800)),
@@ -229,6 +230,7 @@ AppDB.instance.recordUsage('emergency_sos'));
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(context),
+                    // TODO(i18n): Wrap with AppLocalizations
                     child: Text('Cancel',
                         style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
                 ElevatedButton(
@@ -245,6 +247,7 @@ AppDB.instance.recordUsage('emergency_sos'));
                         backgroundColor: Colors.redAccent,
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10))),
+                    // TODO(i18n): Wrap with AppLocalizations
                     child: Text('Save',
                         style:
                             GoogleFonts.outfit(fontWeight: FontWeight.w700))),
@@ -270,7 +273,9 @@ AppDB.instance.recordUsage('emergency_sos'));
 
   void _snack(String msg, Color c) {
     if (!mounted) return;
+    // TODO(i18n): Wrap with AppLocalizations
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        // TODO(i18n): Wrap with AppLocalizations
         content: Text(msg,
             style: GoogleFonts.outfit(
                 color: Colors.white, fontWeight: FontWeight.w700)),
@@ -321,6 +326,7 @@ AppDB.instance.recordUsage('emergency_sos'));
                       ),
                       child: Center(
                         child: _sendingSos
+                            // TODO(i18n): Wrap with AppLocalizations
                             ? Text('$_countdown',
                                 style: GoogleFonts.outfit(
                                     color: Colors.redAccent,
@@ -331,6 +337,7 @@ AppDB.instance.recordUsage('emergency_sos'));
                                 children: [
                                     const Icon(Icons.sos_rounded,
                                         color: Colors.redAccent, size: 48),
+                                    // TODO(i18n): Wrap with AppLocalizations
                                     Text('SOS',
                                         style: GoogleFonts.outfit(
                                             color: Colors.redAccent,
@@ -343,6 +350,7 @@ AppDB.instance.recordUsage('emergency_sos'));
           ),
           if (_sendingSos) ...[
             const SizedBox(height: 12),
+            // TODO(i18n): Wrap with AppLocalizations
             Text('Tap again to CANCEL',
                 style: GoogleFonts.outfit(
                     color: Colors.redAccent,
@@ -350,6 +358,7 @@ AppDB.instance.recordUsage('emergency_sos'));
                     fontWeight: FontWeight.w700))
           ],
           const SizedBox(height: 8),
+          // TODO(i18n): Wrap with AppLocalizations
           Text(
               _sendingSos
                   ? 'Sending SOS in $_countdown...'
@@ -381,6 +390,7 @@ AppDB.instance.recordUsage('emergency_sos'));
                                   : Colors.white.withValues(alpha: 0.30),
                               size: 20),
                           const SizedBox(width: 8),
+                          // TODO(i18n): Wrap with AppLocalizations
                           Text('Shake SOS',
                               style: GoogleFonts.outfit(
                                   color: _shakeEnabled
@@ -412,6 +422,7 @@ AppDB.instance.recordUsage('emergency_sos'));
                       Icon(Icons.medical_information_rounded,
                           color: Colors.white.withValues(alpha: 0.38), size: 20),
                       const SizedBox(width: 8),
+                      // TODO(i18n): Wrap with AppLocalizations
                       Text('Medical Info',
                           style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.38),
@@ -431,6 +442,7 @@ AppDB.instance.recordUsage('emergency_sos'));
                     Border.all(color: Colors.white.withValues(alpha: 0.08))),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // TODO(i18n): Wrap with AppLocalizations
               Text('EMERGENCY CONTACTS',
                   style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.54),
@@ -509,6 +521,7 @@ AppDB.instance.recordUsage('emergency_sos'));
                           shape: BoxShape.circle,
                           color: Colors.redAccent.withValues(alpha: 0.15)),
                       child: Center(
+                          // TODO(i18n): Wrap with AppLocalizations
                           child: Text(
                               (e.value['name'].toString().isNotEmpty
                                   ? e.value['name'].toString()[0]
@@ -522,11 +535,13 @@ AppDB.instance.recordUsage('emergency_sos'));
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                        // TODO(i18n): Wrap with AppLocalizations
                         Text(e.value['name']?.toString() ?? '',
                             style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700)),
+                        // TODO(i18n): Wrap with AppLocalizations
                         Text(e.value['phone']?.toString() ?? '',
                             style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),

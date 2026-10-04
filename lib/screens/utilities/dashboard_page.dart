@@ -56,7 +56,7 @@ class _DashboardPageState extends State<DashboardPage> {
     final cmPerms = await _cm.permissionStatus();
     final aaEnabled = _aa.enabled;
     final aaAcc = await _aa.isAccessibilityEnabled();
-    final bbRunning = awaitBlackBoxService.instance.isRunning();
+    final bbRunning = await BlackBoxService.instance.isRunning();
     final aaAnswered = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
 AndroidBridge.instance.getAutoAnswerAnsweredCount();
     if (mounted) {

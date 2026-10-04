@@ -145,7 +145,9 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
               ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                   const Text('🧠', style: TextStyle(fontSize: 40)),
                   const SizedBox(height: 6),
+                  // TODO(i18n): 'Your knowledge graph is empty'
                   Text('Your knowledge graph is empty', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 13)),
+                  // TODO(i18n): 'Add ideas, bugs, notes & link them together'
                   Text('Add ideas, bugs, notes & link them together', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
                 ]))
               : ListView.builder(
@@ -201,12 +203,14 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
               controller: _ctrl,
               style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
               cursorColor: Colors.deepPurpleAccent,
+              // TODO(i18n): 'Add to your knowledge graph...'
               decoration: InputDecoration(hintText: 'Add to your knowledge graph...', hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)), border: InputBorder.none, isDense: true),
             ),
             TextField(
               controller: _tagCtrl,
               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
               cursorColor: Colors.cyanAccent,
+              // TODO(i18n): 'Tags: startup, api, flutter (comma separated)'
               decoration: InputDecoration(hintText: 'Tags: startup, api, flutter (comma separated)', hintStyle: GoogleFonts.outfit(color: Colors.white12, fontSize: 10), border: InputBorder.none, isDense: true),
             ),
             const SizedBox(height: 6),

@@ -26,6 +26,7 @@ class FeaturesPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.black,
         appBar: AppBar(
+          // TODO(i18n): Wrap with AppLocalizations
           title: Text(
             // TODO(i18n): extract string
             'ALL FEATURES',
@@ -78,6 +79,7 @@ class FeaturesPage extends StatelessWidget {
               Icon(Icons.account_tree_rounded,
                   color: tokens.glowColor, size: 16),
               const SizedBox(width: 8),
+              // TODO(i18n): Wrap with AppLocalizations
               Text(
                 // TODO(i18n): extract string
                 'O2-WAIFU',
@@ -180,6 +182,7 @@ class FeaturesPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 7),
+                      // TODO(i18n): Wrap with AppLocalizations
                       Text(
                         title,
                         style: GoogleFonts.outfit(
@@ -242,6 +245,7 @@ class FeaturesPage extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(bottom: 6),
+              // TODO(i18n): Wrap with AppLocalizations
               child: Text(
                 text,
                 style: GoogleFonts.outfit(
@@ -274,6 +278,7 @@ class FeaturesPage extends StatelessWidget {
             children: [
               Icon(Icons.mic, color: tokens.glowColor, size: 20),
               const SizedBox(width: 8),
+              // TODO(i18n): Wrap with AppLocalizations
               Text(
                 // TODO(i18n): extract string
                 'VOICE COMMANDS',
@@ -306,6 +311,7 @@ class FeaturesPage extends StatelessWidget {
         children: [
           Expanded(
             flex: 2,
+            // TODO(i18n): Wrap with AppLocalizations
             child: Text(title,
                 style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.7),
@@ -322,6 +328,7 @@ class FeaturesPage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: Colors.white12),
               ),
+              // TODO(i18n): Wrap with AppLocalizations
               child: Text(example,
                   style: GoogleFonts.outfit(
                       color: Colors.white,
@@ -351,6 +358,7 @@ class FeaturesPage extends StatelessWidget {
               const Icon(Icons.menu_book_rounded,
                   color: Colors.amberAccent, size: 20),
               const SizedBox(width: 8),
+              // TODO(i18n): Wrap with AppLocalizations
               Text(
                 // TODO(i18n): extract string
                 'HOW TO USE & RULES',
@@ -364,6 +372,7 @@ class FeaturesPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
+          // TODO(i18n): Wrap with AppLocalizations
           Text(
             // TODO(i18n): extract string
             'The App is designed to act as your personal AI companion. Here are the core rules and guidelines to get the most out of your experience:',
@@ -382,6 +391,7 @@ class FeaturesPage extends StatelessWidget {
           _buildRuleItem('5', 'Dev Config',
               'For power users: Override the LLM model, Voice, API Keys, or System Persona live without restarting.'),
           const SizedBox(height: 12),
+          // TODO(i18n): Wrap with AppLocalizations
           Text(
             '⚠️ Note: Do not share your API keys if you set custom ones in Dev Config. The core features run on secure edge functions by default.',
             style: GoogleFonts.outfit(
@@ -406,6 +416,7 @@ class FeaturesPage extends StatelessWidget {
               color: Colors.amberAccent.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
+            // TODO(i18n): Wrap with AppLocalizations
             child: Text(
               numText,
               style: GoogleFonts.outfit(
@@ -419,12 +430,14 @@ class FeaturesPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // TODO(i18n): Wrap with AppLocalizations
                 Text(title,
                     style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 13,
                         fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
+                // TODO(i18n): Wrap with AppLocalizations
                 Text(body,
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.54), fontSize: 11, height: 1.4)),

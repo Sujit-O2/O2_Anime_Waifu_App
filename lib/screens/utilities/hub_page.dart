@@ -178,9 +178,11 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
             ),
           ),
           const SizedBox(width: 12),
+          // TODO(i18n): Wrap with AppLocalizations
           Text(widget.hubEmoji, style: const TextStyle(fontSize: 24)),
           const SizedBox(width: 8),
           Expanded(
+            // TODO(i18n): Wrap with AppLocalizations
             child: Text(
               widget.hubTitle,
               style: GoogleFonts.outfit(
@@ -199,6 +201,7 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
               border:
                   Border.all(color: widget.hubColor.withValues(alpha: 0.34)),
             ),
+            // TODO(i18n): Wrap with AppLocalizations
             child: Text(
               '$_totalFeatures Features',
               style: GoogleFonts.outfit(
@@ -304,6 +307,7 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
               color: tokens.textSoft,
               size: 13),
           const SizedBox(width: 6),
+          // TODO(i18n): Wrap with AppLocalizations
           Text(
             isSearching
                 ? '${filtered.fold<int>(0, (s, g) => s + g.features.length)} results for "$_searchQuery"'
@@ -322,12 +326,15 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          // TODO(i18n): Wrap with AppLocalizations
           const Text('??', style: TextStyle(fontSize: 48)),
           const SizedBox(height: 12),
+          // TODO(i18n): Wrap with AppLocalizations
           Text('No features found',
               style: GoogleFonts.outfit(
                   color: theme.colorScheme.onSurface, fontSize: 16)),
           const SizedBox(height: 4),
+          // TODO(i18n): Wrap with AppLocalizations
           Text('Try a different search term',
               style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12)),
           const SizedBox(height: 24),
@@ -423,6 +430,7 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
                       ],
                     ),
                     child: Center(
+                        // TODO(i18n): Wrap with AppLocalizations
                         child: Text(group.emoji,
                             style: const TextStyle(fontSize: 18))),
                   ),
@@ -431,6 +439,7 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // TODO(i18n): Wrap with AppLocalizations
                         Text(group.title,
                             style: GoogleFonts.outfit(
                               color: isOpen
@@ -440,6 +449,7 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
                             )),
+                        // TODO(i18n): Wrap with AppLocalizations
                         Text(
                           '${group.features.length} features',
                           style: GoogleFonts.outfit(
@@ -533,6 +543,7 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
             ),
             const SizedBox(width: 12),
             Expanded(
+              // TODO(i18n): Wrap with AppLocalizations
               child: Text(feature.label,
                   style: GoogleFonts.outfit(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.84),
@@ -561,6 +572,7 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
                     ),
                   ],
                 ),
+                // TODO(i18n): Wrap with AppLocalizations
                 child: Text(feature.badge!,
                     style: GoogleFonts.outfit(
                       color: feature.color,

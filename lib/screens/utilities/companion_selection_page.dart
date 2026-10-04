@@ -227,7 +227,7 @@ PrefsCache.instance.setString(
       );
     } else {
       imageWidget = Image.asset(
-        imgAsset,
+        imgAsset, cacheWidth: 300,
         width: 64, height: 64, fit: BoxFit.cover,
         errorBuilder: (c,e,s) => Container(width: 64, height: 64, color: Colors.grey.withValues(alpha: 0.3), child: const Icon(Icons.person, color: Colors.white54)),
       );

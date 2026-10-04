@@ -294,10 +294,13 @@ PrefsCache.instance.setString(
               Expanded(
                 child: filtered.isEmpty
                   ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      // TODO(i18n): Wrap with AppLocalizations
                       const Text('🐛', style: TextStyle(fontSize: 48)),
                       const SizedBox(height: 12),
+                      // TODO(i18n): Wrap with AppLocalizations
                       Text('No bugs logged yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14)),
                       const SizedBox(height: 4),
+                      // TODO(i18n): Wrap with AppLocalizations
                       Text('Tap + to log an error', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11)),
                     ]))
                   : ListView.builder(
@@ -335,6 +338,7 @@ PrefsCache.instance.setString(
           margin: const EdgeInsets.only(right: 6),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: active ? scheme.error.withValues(alpha: 0.15) : tokens.panel, border: Border.all(color: active ? scheme.error : tokens.outline)),
+          // TODO(i18n): Wrap with AppLocalizations
           child: Text('$label ($count)', style: GoogleFonts.sourceCodePro(color: active ? scheme.error : tokens.textMuted, fontSize: 10, fontWeight: FontWeight.w600)),
         ),
       ),
@@ -348,7 +352,9 @@ PrefsCache.instance.setString(
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: color.withValues(alpha: 0.05), border: Border.all(color: color.withValues(alpha: 0.15))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+          // TODO(i18n): Wrap with AppLocalizations
           Text('$emoji $value', style: GoogleFonts.outfit(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
+          // TODO(i18n): Wrap with AppLocalizations
           Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 8)),
         ]),
       ),
@@ -369,6 +375,8 @@ PrefsCache.instance.setString(
     void copyToClipboard() {
       unawaited(Clipboard.setData(ClipboardData(text: entry.error)));
       HapticGate.run(HapticFeedback.lightImpact);
+      // TODO(i18n): Wrap with AppLocalizations
+      // TODO(i18n): Wrap with AppLocalizations
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Copied to clipboard', style: GoogleFonts.outfit(color: tokens.onSurface)), duration: const Duration(seconds: 1), backgroundColor: scheme.tertiary.withValues(alpha: 0.8), behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))));
     }
 
@@ -386,7 +394,9 @@ PrefsCache.instance.setString(
           final _ErrorEntry removed = _errors.removeAt(realIndex);
           setState(() {});
           unawaited(_save());
+          // TODO(i18n): Wrap with AppLocalizations
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            // TODO(i18n): Wrap with AppLocalizations
             content: Text('Error deleted', style: GoogleFonts.outfit(color: tokens.onSurface)),
             backgroundColor: scheme.error.withValues(alpha: 0.8),
             behavior: SnackBarBehavior.floating,
@@ -414,20 +424,24 @@ PrefsCache.instance.setString(
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
+              // TODO(i18n): Wrap with AppLocalizations
               Text(style.icon, style: const TextStyle(fontSize: 14)),
               const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(color: scheme.secondary.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
+                // TODO(i18n): Wrap with AppLocalizations
                 child: Text(entry.lang, style: GoogleFonts.sourceCodePro(color: scheme.secondary, fontSize: 9, fontWeight: FontWeight.w700)),
               ),
               const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(color: sevColor.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
+                // TODO(i18n): Wrap with AppLocalizations
                 child: Text(style.label, style: GoogleFonts.outfit(color: sevColor, fontSize: 8, fontWeight: FontWeight.w700)),
               ),
               const Spacer(),
+              // TODO(i18n): Wrap with AppLocalizations
               Text(timeStr, style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 9)),
               const SizedBox(width: 4),
               if (hasSolution) Icon(Icons.check_circle, color: scheme.tertiary, size: 14),
@@ -442,6 +456,7 @@ PrefsCache.instance.setString(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: copyToClipboard,
+                // TODO(i18n): Wrap with AppLocalizations
                 child: Text(entry.error, maxLines: 4, overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.sourceCodePro(color: sevColor.withValues(alpha: 0.9), fontSize: 11, height: 1.4)),
               ),
@@ -455,6 +470,7 @@ PrefsCache.instance.setString(
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Icon(Icons.check_circle, color: scheme.tertiary, size: 14),
                   const SizedBox(width: 6),
+                  // TODO(i18n): Wrap with AppLocalizations
                   Expanded(child: Text(entry.solution, style: GoogleFonts.sourceCodePro(color: scheme.tertiary.withValues(alpha: 0.8), fontSize: 11, height: 1.4))),
                 ]),
               ),
@@ -531,6 +547,7 @@ class _AddErrorSheetState extends State<_AddErrorSheet> {
       child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
         Container(width: 40, height: 4, decoration: BoxDecoration(color: tokens.outlineStrong, borderRadius: BorderRadius.circular(2))),
         const SizedBox(height: 16),
+        // TODO(i18n): Wrap with AppLocalizations
         Text('Log Error 🐛', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 18, fontWeight: FontWeight.w800)),
         const SizedBox(height: 16),
 
@@ -561,6 +578,7 @@ class _AddErrorSheetState extends State<_AddErrorSheet> {
                       color: active ? accent.withValues(alpha: 0.15) : tokens.panel,
                       border: Border.all(color: active ? accent : tokens.outline),
                     ),
+                    // TODO(i18n): Wrap with AppLocalizations
                     child: Text(l, style: GoogleFonts.sourceCodePro(color: active ? accent : tokens.textMuted, fontSize: 11, fontWeight: FontWeight.w700)),
                   ),
                 ),
@@ -594,6 +612,7 @@ class _AddErrorSheetState extends State<_AddErrorSheet> {
                   color: active ? c.withValues(alpha: 0.15) : tokens.panel,
                   border: Border.all(color: active ? c : tokens.outline),
                 ),
+                // TODO(i18n): Wrap with AppLocalizations
                 child: Text('${e.value.icon} ${e.value.label}', style: GoogleFonts.outfit(color: active ? c : tokens.textMuted, fontSize: 9, fontWeight: FontWeight.w700)),
               ),
             ),
@@ -639,6 +658,7 @@ class _AddErrorSheetState extends State<_AddErrorSheet> {
                 color: accent,
                 borderRadius: BorderRadius.circular(14),
               ),
+              // TODO(i18n): Wrap with AppLocalizations
               child: Text('LOG ERROR', style: GoogleFonts.outfit(color: scheme.onError, fontSize: 14, fontWeight: FontWeight.w800)),
             ),
           ),
