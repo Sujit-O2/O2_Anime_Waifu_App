@@ -1,7 +1,8 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
 import 'package:flutter/foundation.dart'
-    show ChangeNotifier, debugPrint, kDebugMode;
+    show ChangeNotifier, kDebugMode;
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
@@ -126,7 +127,7 @@ class QuestsService extends ChangeNotifier {
           .toList();
       await _saveDailyQuests(todayStr);
     } catch (e) {
-      if (kDebugMode) debugPrint('AI quest generation failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'AI quest generation failed: $e');
       _dailyQuests = _fallbackQuests();
       await _saveDailyQuests(DateTime.now().toIso8601String().split('T')[0]);
     } finally {

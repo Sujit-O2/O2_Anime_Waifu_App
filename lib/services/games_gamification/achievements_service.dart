@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart' show ChangeNotifier, kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show ChangeNotifier, kDebugMode;
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 export 'package:anime_waifu/widgets/achievement_badge.dart'
     show AchievementBadge;
@@ -125,7 +126,7 @@ class AchievementsService extends ChangeNotifier {
     try {
       return all.firstWhere((a) => a.id == id);
     } catch (e) {
-      if (kDebugMode) debugPrint('[Achievements] getById failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Achievements] getById failed: $e');
       return null;
     }
   }
