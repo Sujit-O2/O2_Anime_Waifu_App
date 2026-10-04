@@ -19,7 +19,8 @@ class ConnectivityBloc extends ChangeNotifier {
 
   Future<void> _refresh() async {
     final results = await Connectivity().checkConnectivity();
-    final online = results.isNotEmpty && !results.contains(ConnectivityResult.none);
+    final online =
+        results.isNotEmpty && !results.contains(ConnectivityResult.none);
     if (online != _online) {
       _online = online;
       notifyListeners();

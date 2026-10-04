@@ -30,14 +30,15 @@ abstract final class CrashlyticsKeys {
     try {
       final crashlytics = FirebaseCrashlytics.instance;
       await crashlytics.setCustomKey(currentPersona, personaId);
-      await crashlytics.setCustomKey(
-          offlineModeActive, offlineMode.toString());
+      await crashlytics.setCustomKey(offlineModeActive, offlineMode.toString());
       if (themeModeName != null) {
         await crashlytics.setCustomKey(themeMode, themeModeName);
       }
       if (kDebugMode) {
-        AppLogger.debug('CrashlyticsKeys',
-            'context set: $personaId offline=$offlineMode');
+        AppLogger.debug(
+          'CrashlyticsKeys',
+          'context set: $personaId offline=$offlineMode',
+        );
       }
     } catch (e, st) {
       if (kDebugMode) {
@@ -49,8 +50,7 @@ abstract final class CrashlyticsKeys {
   /// Updates a single key without touching the others (AL39).
   static Future<void> setKey(String key, String value) async {
     try {
-      await // TODO(Architecture): Migrate FirebaseCrashlytics.instance to DI
-FirebaseCrashlytics.instance.setCustomKey(key, value);
+      await FirebaseCrashlytics.instance.setCustomKey(key, value);
     } catch (e, st) {
       if (kDebugMode) {
         AppLogger.debug('CrashlyticsKeys', 'setKey($key) failed: $e\n$st');

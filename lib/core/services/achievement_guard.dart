@@ -49,21 +49,21 @@ abstract final class AchievementGuard {
   /// Validates an unlock request. Returns true when the request may proceed.
   static bool check(String badgeId, {DateTime? now}) {
     if (_allowedIds.isNotEmpty && !_allowedIds.contains(badgeId)) {
-      AppLogger.warn(
-          'AchievementGuard', 'Rejected unknown badge id: $badgeId');
+      AppLogger.warn('AchievementGuard', 'Rejected unknown badge id: $badgeId');
       return false;
     }
     final at = now ?? DateTime.now();
     _recentUnlocks.removeWhere((t) => at.difference(t) > burstWindow);
     if (_recentUnlocks.length >= maxUnlocksPerWindow) {
-      AppLogger.warn('AchievementGuard',
-          'Unlock burst throttled for badge: $badgeId');
+      AppLogger.warn(
+        'AchievementGuard',
+        'Unlock burst throttled for badge: $badgeId',
+      );
       return false;
     }
     _recentUnlocks.add(at);
     _sequence++;
-    AppLogger.info(
-        'AchievementGuard', 'Unlock #$_sequence approved: $badgeId');
+    AppLogger.info('AchievementGuard', 'Unlock #$_sequence approved: $badgeId');
     return true;
   }
 

@@ -16,8 +16,7 @@ class UserSettingsRepository implements IUserSettingsRepository {
     final envCity = dotenv.env['DEFAULT_CITY']?.trim();
     if (envCity != null && envCity.isNotEmpty) return envCity;
     try {
-      final stored = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(PrefsKeys.defaultCityPrefs);
+      final stored = PrefsCache.instance.getString(PrefsKeys.defaultCityPrefs);
       if (stored != null && stored.trim().isNotEmpty) return stored.trim();
     } catch (e, st) {
       AppLogger.warn(
@@ -31,8 +30,7 @@ PrefsCache.instance.getString(PrefsKeys.defaultCityPrefs);
   @override
   Future<void> setDefaultCity(String city) async {
     try {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(
+      await PrefsCache.instance.setString(
         PrefsKeys.defaultCityPrefs,
         city.trim(),
       );

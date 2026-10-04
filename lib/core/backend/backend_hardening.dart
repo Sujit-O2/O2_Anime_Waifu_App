@@ -127,33 +127,39 @@ abstract final class ComputeService {
       return await Isolate.run(task);
     } catch (e, st) {
       AppLogger.warn(
-          'ComputeService', 'Isolate.run unavailable, running inline: $e', e, st);
+        'ComputeService',
+        'Isolate.run unavailable, running inline: $e',
+        e,
+        st,
+      );
       return await task();
     }
   }
 
   /// Encodes [items] (already `toJson`-able maps) to JSON strings off-thread.
-  static Future<List<String>> encodeJsonList(
-      List<Map<String, dynamic>> items) {
+  static Future<List<String>> encodeJsonList(List<Map<String, dynamic>> items) {
     return run(() => items.map(jsonEncode).toList());
   }
 
   /// Decodes JSON strings to maps off-thread. Corrupt entries yield null and
   /// are filtered by the caller (AB112 safe-load pattern).
   static Future<List<Map<String, dynamic>?>> decodeJsonList(
-      List<String> items) {
-    return run(() => items.map((raw) {
-          try {
-            final decoded = jsonDecode(raw);
-            if (decoded is Map<String, dynamic>) return decoded;
-            if (decoded is Map) {
-              return Map<String, dynamic>.from(decoded);
-            }
-            return null;
-          } catch (_, st) {
-            return null;
+    List<String> items,
+  ) {
+    return run(
+      () => items.map((raw) {
+        try {
+          final decoded = jsonDecode(raw);
+          if (decoded is Map<String, dynamic>) return decoded;
+          if (decoded is Map) {
+            return Map<String, dynamic>.from(decoded);
           }
-        }).toList());
+          return null;
+        } catch (_, st) {
+          return null;
+        }
+      }).toList(),
+    );
   }
 }
 
@@ -168,7 +174,7 @@ class VectorClock {
   final Map<String, int> counters;
 
   VectorClock([Map<String, int>? counters])
-      : counters = Map<String, int>.from(counters ?? const {});
+    : counters = Map<String, int>.from(counters ?? const {});
 
   void tick(String nodeId) {
     counters[nodeId] = (counters[nodeId] ?? 0) + 1;
@@ -204,9 +210,7 @@ class VectorClock {
     if (json is Map) {
       final counters = <String, int>{};
       json.forEach((key, value) {
-        final version = value is int
-            ? value
-            : int.tryParse('$value') ?? 0;
+        final version = value is int ? value : int.tryParse('$value') ?? 0;
         counters['$key'] = version;
       });
       return VectorClock(counters);
@@ -264,7 +268,8 @@ abstract final class StrictJson {
       'collection': collection,
       'docId': docId,
       'data': data,
-      'timestamp': asDateTime(raw['timestamp'])?.toIso8601String() ??
+      'timestamp':
+          asDateTime(raw['timestamp'])?.toIso8601String() ??
           DateTime.now().toIso8601String(),
       'isSynced': raw['isSynced'] is bool ? raw['isSynced'] as bool : false,
       'attempts': raw['attempts'] is int
@@ -336,7 +341,11 @@ class DisposableRegistry {
         await disposer();
       } catch (e, st) {
         AppLogger.warn(
-            'DisposableRegistry', 'Singleton dispose failed: $e', e, st);
+          'DisposableRegistry',
+          'Singleton dispose failed: $e',
+          e,
+          st,
+        );
       }
     }
     _disposers.clear();
@@ -369,8 +378,7 @@ abstract final class MemoryPressureDispatcher {
       try {
         await listener();
       } catch (e, st) {
-        AppLogger.warn(
-            'MemoryPressure', 'Pressure listener failed: $e', e, st);
+        AppLogger.warn('MemoryPressure', 'Pressure listener failed: $e', e, st);
       }
     }
   }
@@ -406,7 +414,11 @@ class DegradedModeController {
         _controller.add(next);
       } catch (e, st) {
         AppLogger.warn(
-            'DegradedMode', 'Failed to emit degraded status: $e', e, st);
+          'DegradedMode',
+          'Failed to emit degraded status: $e',
+          e,
+          st,
+        );
       }
     }
     AppLogger.info('DegradedMode', 'Status → ${next.name}');
@@ -446,8 +458,7 @@ class TaskQueue {
   final List<Map<String, dynamic>> _tasks = <Map<String, dynamic>>[];
   bool _loaded = false;
 
-  Future<void> _ensureLoaded(
-      Future<String?> Function(String key) read) async {
+  Future<void> _ensureLoaded(Future<String?> Function(String key) read) async {
     if (_loaded) return;
     _loaded = true;
     try {
@@ -482,7 +493,8 @@ class TaskQueue {
   }
 
   Future<List<Map<String, dynamic>>> pending(
-      Future<String?> Function(String key) read) async {
+    Future<String?> Function(String key) read,
+  ) async {
     await _ensureLoaded(read);
     return List<Map<String, dynamic>>.unmodifiable(_tasks);
   }
@@ -496,7 +508,8 @@ class TaskQueue {
   }
 
   Future<void> _persist(
-      Future<void> Function(String key, String value) write) async {
+    Future<void> Function(String key, String value) write,
+  ) async {
     try {
       await write(_storeKey, jsonEncode(_tasks));
     } catch (e, st) {
@@ -529,20 +542,22 @@ abstract final class PiiAudit {
     final findings = <String>[];
     for (final entry in entries.entries) {
       final keyLower = entry.key.toLowerCase();
-      final isSensitiveKey =
-          sensitiveKeyMarkers.any(keyLower.contains);
+      final isSensitiveKey = sensitiveKeyMarkers.any(keyLower.contains);
       final value = '${entry.value ?? ''}';
       if (value.isEmpty) continue;
       final sanitised = PiiSanitizer.sanitize(value);
-      final looksSecret = sanitised.contains('[REDACTED') ||
+      final looksSecret =
+          sanitised.contains('[REDACTED') ||
           RegExp(r'eyJ[A-Za-z0-9_\-]{5,}').hasMatch(value) ||
           RegExp(r'sk-[A-Za-z0-9_\-]+').hasMatch(value);
       if (isSensitiveKey && value.length > 4) {
         findings.add(
-            '${entry.key}: stored under a sensitive key — migrate to flutter_secure_storage');
+          '${entry.key}: stored under a sensitive key — migrate to flutter_secure_storage',
+        );
       } else if (looksSecret) {
         findings.add(
-            '${entry.key}: value resembles a credential/PII — verify it is not a raw token');
+          '${entry.key}: value resembles a credential/PII — verify it is not a raw token',
+        );
       }
     }
     return findings;

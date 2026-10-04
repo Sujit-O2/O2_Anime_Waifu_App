@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart'
-    show kDebugMode, visibleForTesting;
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
@@ -116,12 +115,7 @@ class WakeDisposableRegistry {
       try {
         await s.cancel();
       } on Object catch (e, st) {
-        AppLogger.error(
-          'WakeWord',
-          'subscription cancel failed',
-          e,
-          st,
-        );
+        AppLogger.error('WakeWord', 'subscription cancel failed', e, st);
       }
     }
   }
@@ -141,8 +135,8 @@ class WakeDisposableRegistry {
 /// on the platform isolate via [_inferenceInFlight].
 class FloatRingBuffer {
   FloatRingBuffer(this.capacity)
-      : assert(capacity > 0, 'capacity must be positive'),
-        _buffer = Float32List(capacity);
+    : assert(capacity > 0, 'capacity must be positive'),
+      _buffer = Float32List(capacity);
 
   /// Maximum number of samples retained.
   final int capacity;
@@ -248,9 +242,9 @@ class WakeWordService {
   WakeWordService._();
 
   // ── Model assets ─────────────────────────────────────────────────────────
-  static const String _melAsset   = 'assets/wakeword/melspectrogram.onnx';
+  static const String _melAsset = 'assets/wakeword/melspectrogram.onnx';
   static const String _embedAsset = 'assets/wakeword/embedding_model.onnx';
-  static const String _clsAsset   = 'assets/wakeword/zerotwo.onnx';
+  static const String _clsAsset = 'assets/wakeword/zerotwo.onnx';
 
   // ── ONNX sessions ─────────────────────────────────────────────────────────
   final OnnxRuntime _ort = OnnxRuntime();
@@ -259,8 +253,9 @@ class WakeWordService {
   OrtSession? _clsSession;
 
   // ── Audio channel (native Android AudioRecord @16 kHz) ─────────────────────
-  static const EventChannel _audioChannel =
-      EventChannel('com.example.anime_waifu/wake_audio');
+  static const EventChannel _audioChannel = EventChannel(
+    'com.example.anime_waifu/wake_audio',
+  );
 
   /// Owns every [StreamSubscription] and [Timer] the service allocates (AE4).
   ///
@@ -283,8 +278,8 @@ class WakeWordService {
   Stream<String> get onDetected => _detectionController.stream;
 
   // ── State ─────────────────────────────────────────────────────────────────
-  bool _running      = false;
-  bool _initialized  = false;
+  bool _running = false;
+  bool _initialized = false;
   bool _initializing = false;
   bool _inferenceInFlight = false;
   WakeWordCallback? _onDetected;
@@ -304,8 +299,7 @@ class WakeWordService {
   /// data). [FloatRingBuffer] instead writes each sample exactly once and
   /// tracks a read cursor, so per-chunk allocation and copying is O(chunk)
   /// rather than O(window).
-  final FloatRingBuffer _audioRing =
-      FloatRingBuffer(_melWindowSamples);
+  final FloatRingBuffer _audioRing = FloatRingBuffer(_melWindowSamples);
 
   int _samplesInWindow = 0;
 
@@ -351,11 +345,10 @@ class WakeWordService {
   /// when prefs are unavailable (e.g. before `PrefsCache.ensureInitialized`).
   void loadPersistedSensitivity({double fallback = 1.0}) {
     try {
-      final raw = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getDouble(PrefsKeys.wakeVadSensitivity);
+      final raw = PrefsCache.instance.getDouble(PrefsKeys.wakeVadSensitivity);
       _sensitivity = (raw ?? fallback).clamp(0.25, 4.0);
-      _vadEnabled = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool(PrefsKeys.wakeVadEnabled) ?? true;
+      _vadEnabled =
+          PrefsCache.instance.getBool(PrefsKeys.wakeVadEnabled) ?? true;
     } on Object catch (e, st) {
       _sensitivity = fallback.clamp(0.25, 4.0);
       _vadEnabled = true;
@@ -367,13 +360,11 @@ PrefsCache.instance.getBool(PrefsKeys.wakeVadEnabled) ?? true;
   /// Persists the current VAD sensitivity + enabled flag (AE3).
   Future<void> persistSensitivity() async {
     try {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setDouble(
+      await PrefsCache.instance.setDouble(
         PrefsKeys.wakeVadSensitivity,
         _sensitivity,
       );
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
+      await PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
     } on Object catch (e, st) {
       AppLogger.warn('WakeWord', 'could not persist VAD prefs: $e');
       AppLogger.error('WakeWord', 'could not persist VAD prefs', e, st);
@@ -467,10 +458,11 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
   // ── Embedding ring buffer (16 x 96) ──────────────────────────────────────
   static const int _embeddingWindowSize = 16;
   static const int _embeddingDim = 96;
-  final Float32List _embeddingRing =
-      Float32List(_embeddingWindowSize * _embeddingDim);
+  final Float32List _embeddingRing = Float32List(
+    _embeddingWindowSize * _embeddingDim,
+  );
   int _embeddingCount = 0; // 0 -> 16; stays 16 once full
-  int _embeddingHead  = 0; // write pointer
+  int _embeddingHead = 0; // write pointer
 
   // ── Energy gate ────────────────────────────────────────────────────────────
   double _energyFloor = 0.004;
@@ -479,29 +471,29 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
   static const int _recentAudioCapacity = _sampleRate * 2;
   final Float32List _recentAudioRing = Float32List(_recentAudioCapacity);
   int _recentAudioWriteIndex = 0;
-  int _recentAudioCount      = 0;
+  int _recentAudioCount = 0;
 
   // ── Detection thresholds + confirmation engine ────────────────────────────
   // Real "Zero Two" utterances score ~0.99 (verified live, screenshot proof).
   // 0.70 = high-confidence default — sits well above noise, well below real voice.
   // Raise to 0.80 via setStrictMode(true) for near-zero false wakes.
   double _detectionThreshold = 0.70;
-  double _fastPassThreshold  = 0.90;
-  int    _consecutiveNeeded  = 2;
+  double _fastPassThreshold = 0.90;
+  int _consecutiveNeeded = 2;
   Duration _cooldown = const Duration(seconds: 4);
   late WakeConfirmationEngine _engine = _buildEngine();
 
   WakeConfirmationEngine _buildEngine() => WakeConfirmationEngine(
-        threshold:         _detectionThreshold,
-        fastPassThreshold: _fastPassThreshold,
-        consecutiveNeeded: _consecutiveNeeded,
-        cooldown:          _cooldown,
-      );
+    threshold: _detectionThreshold,
+    fastPassThreshold: _fastPassThreshold,
+    consecutiveNeeded: _consecutiveNeeded,
+    cooldown: _cooldown,
+  );
 
   // ── Compat API ────────────────────────────────────────────────────────────
   static const List<String> _labels = ['zerotwo'];
   List<String> get loadedKeywords => _labels;
-  bool get isRunning    => _running;
+  bool get isRunning => _running;
   bool get isStrictMode => _isStrictMode;
   void configure({String? accessKeyOverride}) {}
   void testTriggerByIndex(int i) => _onDetected?.call(i);
@@ -524,23 +516,25 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
   void setStrictMode(bool strict) {
     _isStrictMode = strict;
     if (strict) {
-      _detectionThreshold = 0.80;   // near-zero false wakes
-      _fastPassThreshold  = 0.95;
-      _consecutiveNeeded  = 2;
+      _detectionThreshold = 0.80; // near-zero false wakes
+      _fastPassThreshold = 0.95;
+      _consecutiveNeeded = 2;
       _cooldown = const Duration(seconds: 5);
       _energyFloor = 0.006;
     } else {
-      _detectionThreshold = 0.70;   // default — real "Zero Two" scores ~0.99
-      _fastPassThreshold  = 0.90;
-      _consecutiveNeeded  = 2;
+      _detectionThreshold = 0.70; // default — real "Zero Two" scores ~0.99
+      _fastPassThreshold = 0.90;
+      _consecutiveNeeded = 2;
       _cooldown = const Duration(seconds: 4);
       _energyFloor = 0.004;
     }
     _engine = _buildEngine();
-    _log('Thresholds -> ${strict ? 'STRICT' : 'RELAXED'} '
-        '(thr=$_detectionThreshold fp=$_fastPassThreshold '
-        'consec=$_consecutiveNeeded cooldown=${_cooldown.inSeconds}s '
-        'energy=$_energyFloor)');
+    _log(
+      'Thresholds -> ${strict ? 'STRICT' : 'RELAXED'} '
+      '(thr=$_detectionThreshold fp=$_fastPassThreshold '
+      'consec=$_consecutiveNeeded cooldown=${_cooldown.inSeconds}s '
+      'energy=$_energyFloor)',
+    );
   }
 
   // ── Public API ─────────────────────────────────────────────────────────────
@@ -555,6 +549,7 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
   Future<void> init(
     WakeWordCallback onDetected, {
     bool startImmediately = true,
+
     /// AC2: optional callback invoked when microphone / storage permission is
     /// denied at the platform level.  Receives the [PlatformException] that
     /// triggered the denial.
@@ -562,16 +557,18 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
   }) async {
     _onDetected = onDetected;
     if (_initializing || _initialized) {
-      _log('init: SKIP (initializing=$_initializing initialized=$_initialized)');
+      _log(
+        'init: SKIP (initializing=$_initializing initialized=$_initialized)',
+      );
       return;
     }
     _initializing = true;
     try {
-      _melSession   = await _ort.createSessionFromAsset(_melAsset);
+      _melSession = await _ort.createSessionFromAsset(_melAsset);
       _log('melspectrogram.onnx loaded OK');
       _embedSession = await _ort.createSessionFromAsset(_embedAsset);
       _log('embedding_model.onnx loaded OK');
-      _clsSession   = await _ort.createSessionFromAsset(_clsAsset);
+      _clsSession = await _ort.createSessionFromAsset(_clsAsset);
       _log('zerotwo.onnx loaded OK  (threshold=$_detectionThreshold)');
       _initialized = true;
     } on PlatformException catch (e, st) {
@@ -579,7 +576,8 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
       _log('init FAILED PlatformException: $e');
       AppLogger.error('WakeWord', 'init FAILED PlatformException', e, st);
       // AC2: detect permission codes and route to callback instead of throw.
-      final isPermission = e.code == 'permission_denied' ||
+      final isPermission =
+          e.code == 'permission_denied' ||
           e.code == 'PERMISSION_DENIED' ||
           (e.message?.toLowerCase().contains('permission') ?? false) ||
           (e.message?.toLowerCase().contains('record_audio') ?? false);
@@ -602,7 +600,116 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
     } finally {
       _initializing = false;
     }
+    // AE5: ambient noise auto-calibration — runs once per device, before start.
+    if (_initialized) await _runAutoCalibration();
     if (startImmediately && _initialized) await start();
+  }
+
+  // ── AE5: Auto-Calibration ─────────────────────────────────────────────────
+
+  /// Measures the ambient noise floor once and persists it so [_energyFloor]
+  /// is tuned to the user's real environment instead of a fixed 0.004 default.
+  ///
+  /// Skipped on every subsequent launch once [PrefsKeys.wakeCalibrationDone]
+  /// is `true`.  If the audio channel is unavailable the method fails silently
+  /// — the service continues with the hardcoded default.
+  Future<void> _runAutoCalibration() async {
+    try {
+      final alreadyDone =
+          PrefsCache.getBool(PrefsKeys.wakeCalibrationDone) ?? false;
+      if (alreadyDone) {
+        // Restore previously measured floor so the engine benefits across
+        // launches even if calibration is skipped.
+        final saved =
+            PrefsCache.getDouble(PrefsKeys.wakeNoiseFloorRms);
+        if (saved != null && saved > 0.0) {
+          _energyFloor = saved;
+          _log('AE5 calibration: restored noise floor = '
+              '${saved.toStringAsFixed(5)}');
+        }
+        return;
+      }
+
+      _log('AE5 calibration: sampling ambient noise for 2 s…');
+
+      // Collect raw audio from the EventChannel for exactly 2 s.
+      final collectedSamples = <double>[];
+      final completer = Completer<void>();
+
+      StreamSubscription<dynamic>? sub;
+      Timer? timeout;
+
+      timeout = Timer(const Duration(seconds: 2), () {
+        sub?.cancel();
+        if (!completer.isCompleted) completer.complete();
+      });
+
+      sub = _audioChannel.receiveBroadcastStream().listen(
+        (dynamic data) {
+          try {
+            if (data is Uint8List) {
+              final bd = data.buffer.asByteData(
+                data.offsetInBytes,
+                data.lengthInBytes,
+              );
+              final n = data.lengthInBytes ~/ 2;
+              for (int i = 0; i < n; i++) {
+                collectedSamples
+                    .add(bd.getInt16(i * 2, Endian.little) / 32768.0);
+              }
+            } else if (data is List) {
+              for (final v in data) {
+                collectedSamples
+                    .add(((v as num?)?.toDouble() ?? 0.0).clamp(-1.0, 1.0));
+              }
+            }
+          } on Object catch (e, st) {
+            AppLogger.error('WakeWord', 'AE5 calibration sample error', e, st);
+          }
+        },
+        onError: (dynamic e) {
+          if (!completer.isCompleted) completer.completeError(e as Object);
+        },
+        onDone: () {
+          if (!completer.isCompleted) completer.complete();
+        },
+        cancelOnError: true,
+      );
+
+      await completer.future;
+      timeout.cancel();
+      await sub.cancel();
+
+      if (collectedSamples.isEmpty) {
+        _log('AE5 calibration: no samples collected — keeping default floor');
+        return;
+      }
+
+      // Compute RMS of all collected samples.
+      double sumSq = 0.0;
+      for (final s in collectedSamples) {
+        sumSq += s * s;
+      }
+      final noiseFloor = math.sqrt(sumSq / collectedSamples.length);
+
+      // Apply a safety margin: use 1.5× the measured noise floor so transient
+      // spikes during calibration do not permanently silence the engine.
+      final calibratedFloor = (noiseFloor * 1.5).clamp(0.002, 0.02);
+
+      _energyFloor = calibratedFloor;
+      _log(
+        'AE5 calibration: rms=${noiseFloor.toStringAsFixed(5)} '
+        'floor=${calibratedFloor.toStringAsFixed(5)} '
+        'samples=${collectedSamples.length}',
+      );
+
+      await PrefsCache.setDouble(PrefsKeys.wakeNoiseFloorRms, calibratedFloor);
+      await PrefsCache.setBool(PrefsKeys.wakeCalibrationDone, true);
+    } on Object catch (e, st) {
+      AppLogger.warn('WakeWord', 'AE5 calibration failed: $e');
+      AppLogger.error('WakeWord', 'AE5 calibration failed', e, st);
+      // Non-fatal: the engine continues with the existing _energyFloor default.
+    }
   }
 
   Future<void> start() async {
@@ -610,8 +717,10 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
       _log('start: SKIP (initializing=$_initializing running=$_running)');
       return;
     }
-    if (!_initialized || _melSession == null ||
-        _embedSession == null || _clsSession == null) {
+    if (!_initialized ||
+        _melSession == null ||
+        _embedSession == null ||
+        _clsSession == null) {
       _log('start: sessions not ready - reinitialising...');
       if (_onDetected != null) await init(_onDetected!);
       return;
@@ -620,36 +729,38 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
     _samplesInWindow = 0;
     _embeddingRing.fillRange(0, _embeddingRing.length, 0.0);
     _embeddingCount = 0;
-    _embeddingHead  = 0;
+    _embeddingHead = 0;
     _inferenceInFlight = false;
     _vadSuspended = false;
     _silentWindows = 0;
     _voicedWindows = 0;
     _engine.reset();
     _recentAudioWriteIndex = 0;
-    _recentAudioCount      = 0;
+    _recentAudioCount = 0;
     _disposables.cancelTimers();
 
     final sub = _audioChannel.receiveBroadcastStream().listen(
-          _onAudioChunk,
-          onError: (dynamic e) {
-            _log('Audio error: $e');
-            _running = false;
-            _scheduleRestart();
-          },
-          onDone: () {
-            _log('Audio stream ended unexpectedly');
-            _running = false;
-            _scheduleRestart();
-          },
-        );
+      _onAudioChunk,
+      onError: (dynamic e) {
+        _log('Audio error: $e');
+        _running = false;
+        _scheduleRestart();
+      },
+      onDone: () {
+        _log('Audio stream ended unexpectedly');
+        _running = false;
+        _scheduleRestart();
+      },
+    );
     _audioSub = sub;
     // AE4: the subscription is owned by the registry so a concurrent
     // stop()/dispose() tears it down atomically with the timers.
     _disposables.addSubscription(sub);
     _running = true;
-    _log('STARTED - listening for "Zero Two" '
-        '(thr=$_detectionThreshold consec=$_consecutiveNeeded)');
+    _log(
+      'STARTED - listening for "Zero Two" '
+      '(thr=$_detectionThreshold consec=$_consecutiveNeeded)',
+    );
   }
 
   Future<void> stop() async {
@@ -675,18 +786,23 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
     // audio callback can re-arm the engine after teardown.
     await _disposables.disposeAll();
     for (final s in [_melSession, _embedSession, _clsSession]) {
-      try { await s?.close(); } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[WakeWord] session close failed: $e');
+      try {
+        await s?.close();
+      } catch (e, st) {
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[WakeWord] session close failed: $e');
         AppLogger.error('WakeWord', 'session close failed', e, st);
       }
     }
-    _melSession   = null;
+    _melSession = null;
     _embedSession = null;
-    _clsSession   = null;
-    _initialized  = false;
-    _onDetected   = null;
-    _instance     = null;
-    try { await _detectionController.close(); } catch (e, st) {
+    _clsSession = null;
+    _initialized = false;
+    _onDetected = null;
+    _instance = null;
+    try {
+      await _detectionController.close();
+    } catch (e, st) {
       AppLogger.error('WakeWord', 'detection controller close failed', e, st);
     }
   }
@@ -700,24 +816,32 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
       Timer(const Duration(seconds: 2), () {
         if (!_running && _initialized && _onDetected != null) {
           _log('Auto-restarting...');
-          unawaited(start().catchError((Object e, StackTrace st) {
-            _log('Restart failed: $e');
-            AppLogger.error('WakeWord', 'Restart failed', e, st);
-          }));
+          unawaited(
+            start().catchError((Object e, StackTrace st) {
+              _log('Restart failed: $e');
+              AppLogger.error('WakeWord', 'Restart failed', e, st);
+            }),
+          );
         }
       }),
     );
   }
 
   void _onAudioChunk(dynamic data) {
-    if (!_running || _melSession == null ||
-        _embedSession == null || _clsSession == null) return;
+    if (!_running ||
+        _melSession == null ||
+        _embedSession == null ||
+        _clsSession == null)
+      return;
     try {
       final Float32List samples;
       if (data is Uint8List) {
-        final bd = data.buffer.asByteData(data.offsetInBytes, data.lengthInBytes);
-        final n  = data.lengthInBytes ~/ 2;
-        samples  = Float32List(n);
+        final bd = data.buffer.asByteData(
+          data.offsetInBytes,
+          data.lengthInBytes,
+        );
+        final n = data.lengthInBytes ~/ 2;
+        samples = Float32List(n);
         for (int i = 0; i < n; i++) {
           samples[i] = bd.getInt16(i * 2, Endian.little) / 32768.0;
         }
@@ -725,7 +849,8 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
         samples = Float32List(data.length);
         for (int i = 0; i < data.length; i++) {
           samples[i] = ((data[i] as num?)?.toDouble() ?? 0.0)
-              .clamp(-1.0, 1.0).toDouble();
+              .clamp(-1.0, 1.0)
+              .toDouble();
         }
       } else {
         return;
@@ -743,12 +868,17 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
 
       final rms = _audioRing.rms();
       if (enableDebugLogging) {
-        _logV('rms=${rms.toStringAsFixed(5)} embCount=$_embeddingCount '
-            'vadSuspended=$_vadSuspended');
+        _logV(
+          'rms=${rms.toStringAsFixed(5)} embCount=$_embeddingCount '
+          'vadSuspended=$_vadSuspended',
+        );
       }
 
       // Energy floor: near-digital-silence never reaches the classifier.
-      if (rms < _energyFloor) { _engine.reset(); return; }
+      if (rms < _energyFloor) {
+        _engine.reset();
+        return;
+      }
 
       // VAD hysteresis gate (AE2).
       if (!_vadShouldInfer()) return;
@@ -759,8 +889,7 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
       // #247: don't swallow inference errors — a crash inside the
       // fire-and-forget future would otherwise pass silently.
       unawaited(
-        _processAsync(copy, rms)
-            .catchError((Object e, StackTrace st) {
+        _processAsync(copy, rms).catchError((Object e, StackTrace st) {
           _log('processAsync error: $e');
           AppLogger.error('WakeWord', 'processAsync error', e, st);
         }),
@@ -780,24 +909,35 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
   void _appendRecentAudio(Float32List samples) {
     final incoming = samples.length;
     if (incoming >= _recentAudioCapacity) {
-      _recentAudioRing.setRange(0, _recentAudioCapacity, samples,
-          incoming - _recentAudioCapacity);
+      _recentAudioRing.setRange(
+        0,
+        _recentAudioCapacity,
+        samples,
+        incoming - _recentAudioCapacity,
+      );
       _recentAudioWriteIndex = 0;
       _recentAudioCount = _recentAudioCapacity;
       return;
     }
-    final firstPart =
-        math.min(incoming, _recentAudioCapacity - _recentAudioWriteIndex);
-    _recentAudioRing.setRange(_recentAudioWriteIndex,
-        _recentAudioWriteIndex + firstPart, samples);
+    final firstPart = math.min(
+      incoming,
+      _recentAudioCapacity - _recentAudioWriteIndex,
+    );
+    _recentAudioRing.setRange(
+      _recentAudioWriteIndex,
+      _recentAudioWriteIndex + firstPart,
+      samples,
+    );
     final remaining = incoming - firstPart;
     if (remaining > 0) {
       _recentAudioRing.setRange(0, remaining, samples, firstPart);
     }
     _recentAudioWriteIndex =
         (_recentAudioWriteIndex + incoming) % _recentAudioCapacity;
-    _recentAudioCount =
-        math.min(_recentAudioCapacity, _recentAudioCount + incoming);
+    _recentAudioCount = math.min(
+      _recentAudioCapacity,
+      _recentAudioCount + incoming,
+    );
   }
 
   double _computeRms(Float32List audio) {
@@ -829,8 +969,10 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
       if (score == null) return;
 
       if (enableDebugLogging) {
-        _logV('score=${score.toStringAsFixed(4)} '
-            'thr=$_detectionThreshold eng=${_engine.lastReason}');
+        _logV(
+          'score=${score.toStringAsFixed(4)} '
+          'thr=$_detectionThreshold eng=${_engine.lastReason}',
+        );
       }
 
       _processConfirmation(score);
@@ -853,7 +995,13 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
       final out = outputs['output'] ?? outputs.values.first;
       final raw = await out.asList();
       final flat = _flattenToFloat32(raw);
-      for (final v in outputs.values) { try { await v.dispose(); } catch (e, st) { AppLogger.error('WakeWord', 'OrtValue dispose failed', e, st); } }
+      for (final v in outputs.values) {
+        try {
+          await v.dispose();
+        } catch (e, st) {
+          AppLogger.error('WakeWord', 'OrtValue dispose failed', e, st);
+        }
+      }
       return flat;
     } on PlatformException catch (e, st) {
       _log('Mel stage PlatformException: $e');
@@ -864,7 +1012,11 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
       AppLogger.error('WakeWord', 'Mel stage error', e, st);
       return null;
     } finally {
-      try { await input?.dispose(); } catch (e, st) { AppLogger.error('WakeWord', 'OrtValue input dispose failed', e, st); }
+      try {
+        await input?.dispose();
+      } catch (e, st) {
+        AppLogger.error('WakeWord', 'OrtValue input dispose failed', e, st);
+      }
     }
   }
 
@@ -893,7 +1045,13 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
       final out = outputs['conv2d_19'] ?? outputs.values.first;
       final raw = await out.asList();
       final flat = _flattenToFloat32(raw);
-      for (final v in outputs.values) { try { await v.dispose(); } catch (e, st) { AppLogger.error('WakeWord', 'OrtValue dispose failed', e, st); } }
+      for (final v in outputs.values) {
+        try {
+          await v.dispose();
+        } catch (e, st) {
+          AppLogger.error('WakeWord', 'OrtValue dispose failed', e, st);
+        }
+      }
       if (flat.length < _embeddingDim) {
         _log('Embed output too short: ${flat.length}');
         return null;
@@ -909,7 +1067,11 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
       AppLogger.error('WakeWord', 'Embed stage error', e, st);
       return null;
     } finally {
-      try { await input?.dispose(); } catch (e, st) { AppLogger.error('WakeWord', 'OrtValue input dispose failed', e, st); }
+      try {
+        await input?.dispose();
+      } catch (e, st) {
+        AppLogger.error('WakeWord', 'OrtValue input dispose failed', e, st);
+      }
     }
   }
 
@@ -940,13 +1102,22 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
     final window = _buildEmbeddingWindow();
     OrtValue? input;
     try {
-      input = await OrtValue.fromList(
-          window, [1, _embeddingWindowSize, _embeddingDim]);
+      input = await OrtValue.fromList(window, [
+        1,
+        _embeddingWindowSize,
+        _embeddingDim,
+      ]);
       final outputs = await _clsSession!.run({'embeddings': input});
       final out = outputs['score'] ?? outputs.values.first;
       final raw = await out.asList();
       final flat = _flattenToFloat32(raw);
-      for (final v in outputs.values) { try { await v.dispose(); } catch (e, st) { AppLogger.error('WakeWord', 'OrtValue dispose failed', e, st); } }
+      for (final v in outputs.values) {
+        try {
+          await v.dispose();
+        } catch (e, st) {
+          AppLogger.error('WakeWord', 'OrtValue dispose failed', e, st);
+        }
+      }
       if (flat.isEmpty) return null;
       return flat[0].toDouble().clamp(0.0, 1.0);
     } on PlatformException catch (e, st) {
@@ -958,14 +1129,20 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
       AppLogger.error('WakeWord', 'Classifier stage error', e, st);
       return null;
     } finally {
-      try { await input?.dispose(); } catch (e, st) { AppLogger.error('WakeWord', 'OrtValue input dispose failed', e, st); }
+      try {
+        await input?.dispose();
+      } catch (e, st) {
+        AppLogger.error('WakeWord', 'OrtValue input dispose failed', e, st);
+      }
     }
   }
 
   void _processConfirmation(double score) {
     if (_engine.process(score)) {
-      _log('Wake word DETECTED '
-          '(score=${score.toStringAsFixed(4)} reason=${_engine.lastReason})');
+      _log(
+        'Wake word DETECTED '
+        '(score=${score.toStringAsFixed(4)} reason=${_engine.lastReason})',
+      );
       _fire();
     }
   }
@@ -978,7 +1155,8 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
     try {
       _onDetected!(0);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[WakeWord] onDetected callback failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[WakeWord] onDetected callback failed: $e');
       AppLogger.error('WakeWord', 'onDetected callback failed', e, st);
     }
   }
@@ -995,6 +1173,7 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
         values.add(v.toDouble());
       }
     }
+
     walk(raw);
     final out = Float32List(values.length);
     for (int i = 0; i < values.length; i++) out[i] = values[i];
@@ -1002,13 +1181,16 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
   }
 
   // ── Logging ────────────────────────────────────────────────────────────────
-  void _log(String msg)  => AppLogger.debug('Auto', '[WakeWord] $msg');
-  void _logV(String msg) { if (enableDebugLogging) AppLogger.debug('Auto', '[WakeWord] $msg'); }
+  void _log(String msg) => AppLogger.debug('Auto', '[WakeWord] $msg');
+  void _logV(String msg) {
+    if (enableDebugLogging) AppLogger.debug('Auto', '[WakeWord] $msg');
+  }
 
   // ── Test-only facades ──────────────────────────────────────────────────────
 
   @visibleForTesting
-  static Float32List flattenForTest(List<dynamic> raw) => _flattenToFloat32(raw);
+  static Float32List flattenForTest(List<dynamic> raw) =>
+      _flattenToFloat32(raw);
 
   @visibleForTesting
   bool testProcessProbability(double prob) => _engine.process(prob);

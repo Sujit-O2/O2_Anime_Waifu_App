@@ -49,7 +49,12 @@ class ImageCacheManager {
       AppLogger.info('ImageCache', 'Image Cache Manager initialized');
     } catch (e, st) {
       if (kDebugMode) {
-        AppLogger.error('ImageCache', 'Error initializing Image Cache Manager', error: e, stackTrace: st);
+        AppLogger.error(
+          'ImageCache',
+          'Error initializing Image Cache Manager',
+          e,
+          st,
+        );
       }
     }
   }
@@ -79,16 +84,18 @@ class ImageCacheManager {
       } else {
         // Preserve distinction: log already done in _getFromDiskOrNetworkCache;
         // fall through to generic failure below (error vs miss handled via Result)
-        if (kDebugMode) AppLogger.debug('ImageCache', 'Disk cache miss or error: ${diskResult.getErrorMessage()}');
+        if (kDebugMode)
+          AppLogger.debug(
+            'ImageCache',
+            'Disk cache miss or error: ${diskResult.getErrorMessage()}',
+          );
       }
 
       return Result.failure(
         AppException(message: 'Failed to load image: $imageUrl'),
       );
     } catch (e, stackTrace) {
-      return Result.failure(
-        ErrorHandler.handleException(e, stackTrace),
-      );
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
 
@@ -137,19 +144,31 @@ class ImageCacheManager {
   Future<Result<Uint8List>> _getFromDiskOrNetworkCache(String url) async {
     try {
       if (_cacheManager == null) {
-        return Result.failure(AppException(message: 'Cache manager not initialized'));
+        return Result.failure(
+          AppException(message: 'Cache manager not initialized'),
+        );
       }
       final file = await _cacheManager!.getSingleFile(url);
       final data = await file.readAsBytes();
       return Result.success(data);
     } on SocketException catch (e, stackTrace) {
-      AppLogger.error('ImageCache', 'Network error downloading image $url', error: e, stackTrace: stackTrace);
+      AppLogger.error(
+        'ImageCache',
+        'Network error downloading image $url',
+        e,
+        stackTrace,
+      );
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
     } on TimeoutException catch (e, stackTrace) {
-      AppLogger.error('ImageCache', 'Download timed out for $url', error: e, stackTrace: stackTrace);
+      AppLogger.error(
+        'ImageCache',
+        'Download timed out for $url',
+        e,
+        stackTrace,
+      );
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
     } catch (e, stackTrace) {
-      AppLogger.error('ImageCache', 'Error downloading image', error: e, stackTrace: stackTrace);
+      AppLogger.error('ImageCache', 'Error downloading image', e, stackTrace);
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
@@ -167,7 +186,7 @@ class ImageCacheManager {
       await _cacheManager?.emptyCache();
       AppLogger.debug('ImageCache', 'Disk cache cleared');
     } catch (e, st) {
-      AppLogger.error('ImageCache', 'Error clearing disk cache', error: e, stackTrace: st);
+      AppLogger.error('ImageCache', 'Error clearing disk cache', e, st);
     }
   }
 
@@ -196,7 +215,7 @@ class ImageCacheManager {
         totalSize: memoryCacheSize + diskCacheSize,
       );
     } catch (e, st) {
-      AppLogger.error('ImageCache', 'Error getting cache statistics', error: e, stackTrace: st);
+      AppLogger.error('ImageCache', 'Error getting cache statistics', e, st);
       return CacheStatistics(
         memoryCacheSize: 0,
         diskCacheSize: 0,
@@ -211,9 +230,7 @@ class ImageCacheManager {
       await getImage(imageUrl);
       return Result.success(null);
     } catch (e, stackTrace) {
-      return Result.failure(
-        ErrorHandler.handleException(e, stackTrace),
-      );
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
 
@@ -225,9 +242,7 @@ class ImageCacheManager {
       AppLogger.debug('ImageCache', 'Preloaded ${imageUrls.length} images');
       return Result.success(null);
     } catch (e, stackTrace) {
-      return Result.failure(
-        ErrorHandler.handleException(e, stackTrace),
-      );
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
 
@@ -241,7 +256,7 @@ class ImageCacheManager {
       await _cacheManager?.removeFile(imageUrl);
       AppLogger.debug('ImageCache', 'Image removed from cache: $imageUrl');
     } catch (e, st) {
-      AppLogger.error('ImageCache', 'Error removing image', error: e, stackTrace: st);
+      AppLogger.error('ImageCache', 'Error removing image', e, st);
     }
   }
 
@@ -273,7 +288,10 @@ class ImageCacheManager {
     }
 
     if (expiredKeys.isNotEmpty) {
-      AppLogger.debug('ImageCache', 'Cleaned up ${expiredKeys.length} expired cache entries');
+      AppLogger.debug(
+        'ImageCache',
+        'Cleaned up ${expiredKeys.length} expired cache entries',
+      );
     }
   }
 
@@ -285,7 +303,10 @@ class ImageCacheManager {
     _cleanupTimer = Timer.periodic(interval, (_) {
       if (_isInitialized) cleanupExpiredCache();
     });
-    AppLogger.debug('ImageCache', 'Auto cleanup started (interval: ${interval.inMinutes} min)');
+    AppLogger.debug(
+      'ImageCache',
+      'Auto cleanup started (interval: ${interval.inMinutes} min)',
+    );
   }
 
   void stopAutoCleanup() {
@@ -308,10 +329,7 @@ class CachedImage {
   final Uint8List data;
   final DateTime expireAt;
 
-  CachedImage({
-    required this.data,
-    required this.expireAt,
-  });
+  CachedImage({required this.data, required this.expireAt});
 }
 
 /// Cache statistics

@@ -36,8 +36,8 @@ class BoundedText extends StatelessWidget {
       alignment: textAlign == TextAlign.center
           ? Alignment.center
           : textAlign == TextAlign.end
-              ? Alignment.centerRight
-              : Alignment.centerLeft,
+          ? Alignment.centerRight
+          : Alignment.centerLeft,
       child: Text(
         text,
         style: style ?? Theme.of(context).textTheme.bodyMedium,

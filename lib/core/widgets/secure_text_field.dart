@@ -90,7 +90,9 @@ class _SecureAppTextFieldState extends State<SecureAppTextField> {
         keyboardType: TextInputType.visiblePassword,
         inputFormatters: <TextInputFormatter>[
           // AL17: drop control characters at the input boundary.
-          FilteringTextInputFormatter.deny(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]')),
+          FilteringTextInputFormatter.deny(
+            RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]'),
+          ),
         ],
         onChanged: widget.onChanged,
         onSubmitted: (_) => widget.onSubmitted?.call(),
@@ -112,8 +114,7 @@ class _SecureAppTextFieldState extends State<SecureAppTextField> {
                 ),
               IconButton(
                 tooltip: _obscured ? 'Show' : 'Hide',
-                icon: Icon(
-                    _obscured ? Icons.visibility : Icons.visibility_off),
+                icon: Icon(_obscured ? Icons.visibility : Icons.visibility_off),
                 onPressed: () => setState(() => _obscured = !_obscured),
               ),
             ],

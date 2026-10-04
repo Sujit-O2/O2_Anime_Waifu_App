@@ -1,5 +1,5 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
+
 import 'package:anime_waifu/services/app_log.dart';
 import 'package:anime_waifu/utils/pii_sanitizer.dart';
 
@@ -18,7 +18,7 @@ class AppLogger {
   AppLogger._();
 
   static bool _verbose = kDebugMode;
-  static final Set<String> _mutedTags = {};
+  static final Set<String> _mutedTags = <String>{};
 
   /// Enable/disable verbose (debug) output at runtime.
   static void setVerbose(bool value) => _verbose = value;
@@ -35,17 +35,15 @@ class AppLogger {
     Object? error,
     StackTrace? stackTrace,
   ]) {
-    // AO8/AO9/AO10: redact PII/secrets before the in-app viewer or console.
     final clean = PiiSanitizer.sanitize(message);
     final errStr = error != null ? PiiSanitizer.sanitize('$error') : null;
-    final full = errStr != null ? '$clean | $errStr' : clean;
+    final full = [clean, if (errStr != null) errStr].join(' | ');
     if (!_mutedTags.contains(tag)) {
-      // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.record(LogLevel.debug, tag, full);
+      AppLog.instance.record(LogLevel.debug, tag, full);
     }
     if (!_verbose || _mutedTags.contains(tag)) return;
-    AppLogger.debug('Console', ''[$tag] $full'');
-    if (stackTrace != null) AppLogger.debug('Console', ''[$tag] $stackTrace'');
+    debugPrint('[$tag] $full');
+    if (stackTrace != null) debugPrint('[$tag] $stackTrace');
   }
 
   static void info(
@@ -54,16 +52,15 @@ AppLog.instance.record(LogLevel.debug, tag, full);
     Object? error,
     StackTrace? stackTrace,
   ]) {
-    final clean = PiiSanitizer.sanitize(message); // AO8/AO9/AO10
+    final clean = PiiSanitizer.sanitize(message);
     final errStr = error != null ? PiiSanitizer.sanitize('$error') : null;
-    final full = errStr != null ? '$clean | $errStr' : clean;
+    final full = [clean, if (errStr != null) errStr].join(' | ');
     if (!_mutedTags.contains(tag)) {
-      // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.record(LogLevel.info, tag, full);
+      AppLog.instance.record(LogLevel.info, tag, full);
     }
     if (!kDebugMode || _mutedTags.contains(tag)) return;
-    AppLogger.debug('Console', ''[$tag] $full'');
-    if (stackTrace != null) AppLogger.debug('Console', ''[$tag] $stackTrace'');
+    debugPrint('[$tag] $full');
+    if (stackTrace != null) debugPrint('[$tag] $stackTrace');
   }
 
   static void warn(
@@ -72,16 +69,15 @@ AppLog.instance.record(LogLevel.info, tag, full);
     Object? error,
     StackTrace? stackTrace,
   ]) {
-    final clean = PiiSanitizer.sanitize(message); // AO8/AO9/AO10
+    final clean = PiiSanitizer.sanitize(message);
     final errStr = error != null ? PiiSanitizer.sanitize('$error') : null;
-    final full = errStr != null ? '$clean | $errStr' : clean;
+    final full = [clean, if (errStr != null) errStr].join(' | ');
     if (!_mutedTags.contains(tag)) {
-      // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.record(LogLevel.warn, tag, full);
+      AppLog.instance.record(LogLevel.warn, tag, full);
     }
     if (!kDebugMode || _mutedTags.contains(tag)) return;
-    AppLogger.debug('Console', ''[$tag] WARN: $full'');
-    if (stackTrace != null) AppLogger.debug('Console', ''[$tag] $stackTrace'');
+    debugPrint('[$tag] WARN: $full');
+    if (stackTrace != null) debugPrint('[$tag] $stackTrace');
   }
 
   static void error(
@@ -90,22 +86,22 @@ AppLog.instance.record(LogLevel.warn, tag, full);
     Object? error,
     StackTrace? stackTrace,
   ]) {
-    // AO8/AO9/AO10: sanitize; error objects are stringified + redacted too.
     final clean = PiiSanitizer.sanitize(message);
     final cleanErr = error != null ? PiiSanitizer.sanitize('$error') : null;
-    final full = stackTrace != null ? '$clean\n$stackTrace' : clean;
+    final full = [clean, if (cleanErr != null) cleanErr].join(' | ');
     if (!_mutedTags.contains(tag)) {
-      // TODO(Architecture): Migrate AppLog.instance to DI
-AppLog.instance.record(
+      AppLog.instance.record(
         LogLevel.error,
         tag,
-        cleanErr != null ? '$full | $cleanErr' : full,
+        stackTrace != null ? '$full\n$stackTrace' : full,
       );
     }
     if (_mutedTags.contains(tag)) return;
     if (kDebugMode) {
-      AppLogger.debug('Console', ''[$tag] ERROR: $clean${cleanErr != null ? ' | $cleanErr' : ''}'');
-      if (stackTrace != null) AppLogger.debug('Console', ''[$tag] $stackTrace'');
+      debugPrint(
+        '[$tag] ERROR: $clean${cleanErr != null ? ' | $cleanErr' : ''}',
+      );
+      if (stackTrace != null) debugPrint('[$tag] $stackTrace');
     }
   }
 }

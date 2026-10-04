@@ -60,17 +60,27 @@ class LargeBlobStore {
       return _db;
     } on TimeoutException catch (e, st) {
       AppLogger.warn(
-          'LargeBlobStore', 'open timed out, caller should use prefs fallback: $e');
+        'LargeBlobStore',
+        'open timed out, caller should use prefs fallback: $e',
+      );
       if (kDebugMode) {
-        AppLogger.debug('Auto', '[LargeBlobStore] open failed, caller should use prefs fallback: $e');
+        AppLogger.debug(
+          'Auto',
+          '[LargeBlobStore] open failed, caller should use prefs fallback: $e',
+        );
       }
       _openFuture = null;
       return null;
     } catch (e, st) {
       AppLogger.warn(
-          'LargeBlobStore', 'open failed, caller should use prefs fallback: $e');
+        'LargeBlobStore',
+        'open failed, caller should use prefs fallback: $e',
+      );
       if (kDebugMode) {
-        AppLogger.debug('Auto', '[LargeBlobStore] open failed, caller should use prefs fallback: $e');
+        AppLogger.debug(
+          'Auto',
+          '[LargeBlobStore] open failed, caller should use prefs fallback: $e',
+        );
       }
       _openFuture = null;
       return null;
@@ -137,15 +147,11 @@ class LargeBlobStore {
     if (db == null) {
       throw StateError('LargeBlobStore unavailable (no SQLite handle)');
     }
-    await db.insert(
-      _table,
-      {
-        'key': key,
-        'value': value,
-        'updated_at': DbClock.nowMsUtc(),
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert(_table, {
+      'key': key,
+      'value': value,
+      'updated_at': DbClock.nowMsUtc(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   /// Deletes the blob for [key] if present.

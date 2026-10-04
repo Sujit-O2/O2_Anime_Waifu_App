@@ -1,13 +1,14 @@
+library;
+
 import 'package:anime_waifu/utils/app_logger.dart';
+
 /// AL23 — Global haptic gate: every haptic honors the user preference.
 ///
 /// [HapticGate.enabled] mirrors `SettingsProvider.hapticFeedbackEnabled`
 /// (kept as a process-global so services without a [BuildContext] —
-///
 /// background handlers, repositories — can consult it without a Provider
 /// lookup). [SettingsProvider.toggleHapticFeedback] writes through here;
 /// [O2Haptics] and [HapticFeedbackService] read from here.
-library;
 
 /// Process-global haptic preference mirror (AL23).
 ///

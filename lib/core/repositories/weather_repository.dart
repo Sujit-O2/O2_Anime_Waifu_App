@@ -32,7 +32,10 @@ class WeatherRepository implements IWeatherRepository {
         '';
     // AO10: presence-only logging — never print the key itself.
     if (apiKey.isEmpty) {
-      AppLogger.info('Weather', 'OPENWEATHER_API_KEY ${SecureLog.presence(apiKey)}, skipping');
+      AppLogger.info(
+        'Weather',
+        'OPENWEATHER_API_KEY ${SecureLog.presence(apiKey)}, skipping',
+      );
       return null;
     }
 
@@ -41,9 +44,11 @@ class WeatherRepository implements IWeatherRepository {
       // limitation) — mitigate with forced-https + pinned client + no key
       // logging. Where a provider supports it, prefer
       // NetworkSecurity.bearerHeaders (header) or POST body instead of URL.
-      final uri = NetworkSecurity.requireHttps(Uri.parse(
-        'https://api.openweathermap.org/data/2.5/weather?q=${sl<UserSettingsRepository>().defaultCity}&appid=$apiKey&units=metric&lang=en',
-      ));
+      final uri = NetworkSecurity.requireHttps(
+        Uri.parse(
+          'https://api.openweathermap.org/data/2.5/weather?q=${sl<UserSettingsRepository>().defaultCity}&appid=$apiKey&units=metric&lang=en',
+        ),
+      );
       final res = await secureHttpClient
           .get(uri)
           .timeout(const Duration(seconds: 10));

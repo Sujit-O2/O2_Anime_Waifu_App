@@ -60,15 +60,15 @@ jobs:
           files: coverage/lcov.info
         continue-on-error: true
 
-      # AJ2: Coverage gate — fail if drops below 5%
-      - name: Enforce minimum coverage (5%)
+      # AJ2: Coverage gate — fail if drops below 15%
+      - name: Enforce minimum coverage (15%)
         run: |
           if [ -f coverage/lcov.info ]; then
             total=$(grep -c '^DA:' coverage/lcov.info)
             hit=$(grep '^DA:' coverage/lcov.info | grep -v ',0$' | wc -l)
             pct=$(( hit * 100 / (total > 0 ? total : 1) ))
             echo "Coverage: $pct%"
-            [ "$pct" -ge 5 ] || { echo "❌ Coverage dropped below 5% threshold"; exit 1; }
+            [ "$pct" -ge 15 ] || { echo "❌ Coverage dropped below 15% threshold"; exit 1; }
           else
             echo "⚠️ No coverage data found — skipping gate"
           fi

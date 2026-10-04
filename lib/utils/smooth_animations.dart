@@ -8,7 +8,7 @@ class SmoothAnimations {
   static const Duration fast = Duration(milliseconds: 200);
   static const Duration normal = Duration(milliseconds: 300);
   static const Duration slow = Duration(milliseconds: 500);
-  
+
   // Animation curves
   static const Curve smoothCurve = Curves.easeInOutCubic;
   static const Curve bounceCurve = Curves.easeOutBack;
@@ -27,7 +27,7 @@ class SmoothAnimations {
     final micros = (b.inMicroseconds * factor).round();
     return Duration(microseconds: micros.clamp(120000, b.inMicroseconds));
   }
-  
+
   /// Smooth fade-in animation
   static Widget fadeIn({
     required Widget child,
@@ -46,7 +46,7 @@ class SmoothAnimations {
       child: child,
     );
   }
-  
+
   /// Smooth slide-in animation
   static Widget slideIn({
     required Widget child,
@@ -68,7 +68,7 @@ class SmoothAnimations {
       child: child,
     );
   }
-  
+
   /// Smooth scale animation
   static Widget scale({
     required Widget child,
@@ -87,7 +87,7 @@ class SmoothAnimations {
       child: child,
     );
   }
-  
+
   /// Combined fade + slide animation
   static Widget fadeSlideIn({
     required Widget child,
@@ -106,15 +106,17 @@ class SmoothAnimations {
       ),
     );
   }
-  
+
   /// Staggered list animation
   static Widget staggeredItem({
     required Widget child,
     required int index,
     int maxStagger = 10,
   }) {
-    final delay = Duration(milliseconds: (index * 50).clamp(0, maxStagger * 50));
-    
+    final delay = Duration(
+      milliseconds: (index * 50).clamp(0, maxStagger * 50),
+    );
+
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
       duration: normal + delay,
@@ -145,7 +147,7 @@ class SmoothContainer extends StatelessWidget {
   final List<BoxShadow>? boxShadow;
   final Duration duration;
   final Curve curve;
-  
+
   const SmoothContainer({
     super.key,
     required this.child,
@@ -159,7 +161,7 @@ class SmoothContainer extends StatelessWidget {
     this.duration = SmoothAnimations.normal,
     this.curve = SmoothAnimations.smoothCurve,
   });
-  
+
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
@@ -182,33 +184,31 @@ class SmoothContainer extends StatelessWidget {
 /// Smooth page transition
 class SmoothPageRoute<T> extends PageRouteBuilder<T> {
   final Widget page;
-  
+
   SmoothPageRoute({required this.page})
-      : super(
-          pageBuilder: (context, animation, secondaryAnimation) => page,
-          transitionDuration: SmoothAnimations.normal,
-          reverseTransitionDuration: SmoothAnimations.fast,
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            const begin = Offset(0.05, 0);
-            const end = Offset.zero;
-            final tween = Tween(begin: begin, end: end).chain(
-              CurveTween(curve: SmoothAnimations.smoothCurve),
-            );
-            final offsetAnimation = animation.drive(tween);
-            final fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-              CurvedAnimation(
-                parent: animation,
-                curve: SmoothAnimations.smoothCurve,
-              ),
-            );
-            
-            return FadeTransition(
-              opacity: fadeAnimation,
-              child: SlideTransition(
-                position: offsetAnimation,
-                child: child,
-              ),
-            );
-          },
-        );
+    : super(
+        pageBuilder: (context, animation, secondaryAnimation) => page,
+        transitionDuration: SmoothAnimations.normal,
+        reverseTransitionDuration: SmoothAnimations.fast,
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          const begin = Offset(0.05, 0);
+          const end = Offset.zero;
+          final tween = Tween(
+            begin: begin,
+            end: end,
+          ).chain(CurveTween(curve: SmoothAnimations.smoothCurve));
+          final offsetAnimation = animation.drive(tween);
+          final fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+            CurvedAnimation(
+              parent: animation,
+              curve: SmoothAnimations.smoothCurve,
+            ),
+          );
+
+          return FadeTransition(
+            opacity: fadeAnimation,
+            child: SlideTransition(position: offsetAnimation, child: child),
+          );
+        },
+      );
 }

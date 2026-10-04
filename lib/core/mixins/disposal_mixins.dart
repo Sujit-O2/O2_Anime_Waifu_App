@@ -1,4 +1,7 @@
+library;
+
 import 'package:anime_waifu/utils/app_logger.dart';
+
 /// AL18 + AL22 + AL33 — Disposal mixins for subscriptions and controllers.
 ///
 /// Ownership rule: whoever *creates* a [StreamSubscription],
@@ -6,7 +9,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 /// received as constructor parameters are caller-owned and must NOT be
 /// disposed here (that is why several `*_top_bar.dart` / orb widgets hold
 /// controllers without a `dispose()` — verified intentional, AL33 audit).
-library;
 
 import 'dart:async' show StreamSubscription;
 

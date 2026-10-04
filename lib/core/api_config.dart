@@ -32,7 +32,8 @@ class ApiConfig {
   static String get brevoApiUrl =>
       dotenv.env['BREVO_API_URL'] ?? 'https://api.brevo.com/v3/smtp/email';
   static String get openWeatherApiUrl =>
-      dotenv.env['OPENWEATHER_API_URL'] ?? 'https://api.openweathermap.org/data/2.5/weather';
+      dotenv.env['OPENWEATHER_API_URL'] ??
+      'https://api.openweathermap.org/data/2.5/weather';
   static String get safebooruApiUrl =>
       dotenv.env['SAFEBOORU_API_URL'] ?? 'https://safebooru.org/index.php';
 

@@ -1,2 +1,3 @@
 import 'package:flutter/material.dart';
-class ChatSettingsProvider extends ChangeNotifier { }
+
+class ChatSettingsProvider extends ChangeNotifier {}

@@ -4,6 +4,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 class ServiceNotFoundException implements Exception {
   final String message;
   ServiceNotFoundException(this.message);
+
   @override
   String toString() => message;
 }
@@ -15,21 +16,16 @@ class ServiceNotFoundException implements Exception {
 class ServiceLocator {
   static final ServiceLocator _instance = ServiceLocator._internal();
 
-  factory ServiceLocator() {
-    return _instance;
-  }
+  factory ServiceLocator() => _instance;
 
   ServiceLocator._internal();
 
-  // Service storage — keyed by string to allow multiple registrations per type
-  final Map<String, Object> _services = {};
+  final Map<String, dynamic> _services = <String, dynamic>{};
 
-  /// Register a singleton service
   void registerSingleton<T>(T instance) {
     _services[T.toString()] = instance;
   }
 
-  /// Get a service by type
   T get<T>() {
     final service = _services[T.toString()];
     if (service == null) {
@@ -38,25 +34,18 @@ class ServiceLocator {
     return service as T;
   }
 
-  /// Check if service is registered
-  bool has<T>() {
-    return _services.containsKey(T.toString());
-  }
+  bool has<T>() => _services.containsKey(T.toString());
 
-  /// Reset all services
-  void reset() {
-    _services.clear();
-  }
+  void reset() => _services.clear();
 }
 
-/// Global service locator instance (deprecated)
 @Deprecated('Use sl from core/di/service_locator.dart instead')
 final locator = ServiceLocator();
 
-/// Initialize all services
 @Deprecated('Use initServiceLocator from core/di/service_locator.dart instead')
 Future<void> setupServiceLocator() async {
-  AppLogger.warn('ServiceLocator', 'setupServiceLocator is deprecated — use di.initServiceLocator() instead');
+  AppLogger.warn(
+    'ServiceLocator',
+    'setupServiceLocator is deprecated — use di.initServiceLocator() instead',
+  );
 }
-
-

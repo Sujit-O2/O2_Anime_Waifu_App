@@ -24,7 +24,14 @@ class CompanionPreset extends Equatable {
   WaifuProfile get waifu => WaifuProfiles.getById(id);
 
   @override
-  List<Object?> get props => [id, name, description, imageAsset, prompt, themeMode];
+  List<Object?> get props => [
+    id,
+    name,
+    description,
+    imageAsset,
+    prompt,
+    themeMode,
+  ];
 }
 
 class CompanionPresets {
@@ -59,7 +66,8 @@ class CompanionPresets {
     CompanionPreset(
       id: 'mikasa',
       name: 'Mikasa Ackerman',
-      description: 'Silent protector, scarlet scarf, deadly skill. Orange theme.',
+      description:
+          'Silent protector, scarlet scarf, deadly skill. Orange theme.',
       imageAsset: 'assets/img/mikasa/avatar.jpg',
       themeMode: AppThemeMode.infernoCore,
       prompt:

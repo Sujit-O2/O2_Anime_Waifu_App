@@ -88,8 +88,10 @@ class _DevMenuSheetState extends State<DevMenuSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Developer menu',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Developer menu',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 4),
             Text(_status, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 12),
@@ -107,8 +109,7 @@ class _DevMenuSheetState extends State<DevMenuSheet> {
             ),
             const SizedBox(height: 8),
             FilledButton.tonalIcon(
-              onPressed: () =>
-                  _run(() => QaToolsService.dumpLocalDbs()),
+              onPressed: () => _run(() => QaToolsService.dumpLocalDbs()),
               icon: const Icon(Icons.storage),
               label: const Text('Dump local DBs'),
             ),
@@ -120,7 +121,8 @@ class _DevMenuSheetState extends State<DevMenuSheet> {
                   builder: (ctx) => AlertDialog(
                     title: const Text('Wipe ephemeral DB rows?'),
                     content: const Text(
-                        'Clears feature usage counters. Cannot be undone.'),
+                      'Clears feature usage counters. Cannot be undone.',
+                    ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.of(ctx).pop(false),
@@ -134,8 +136,7 @@ class _DevMenuSheetState extends State<DevMenuSheet> {
                   ),
                 );
                 if (confirm == true) {
-                  await _run(
-                      () => QaToolsService.dumpLocalDbs(wipe: true));
+                  await _run(() => QaToolsService.dumpLocalDbs(wipe: true));
                 }
               },
               icon: const Icon(Icons.delete_outline),

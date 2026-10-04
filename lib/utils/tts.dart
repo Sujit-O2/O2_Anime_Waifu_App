@@ -71,14 +71,30 @@ class TtsService with WidgetsBindingObserver {
   }
 
   // All voices supported by Orpheus on Groq
-  static const _englishVoices = {'autumn', 'diana', 'hannah', 'austin', 'daniel', 'troy', 'english'};
-  static const _arabicVoices  = {'aisha', 'lulwa', 'noura', 'abdullah', 'fahad', 'sultan', 'arabic'};
+  static const _englishVoices = {
+    'autumn',
+    'diana',
+    'hannah',
+    'austin',
+    'daniel',
+    'troy',
+    'english',
+  };
+  static const _arabicVoices = {
+    'aisha',
+    'lulwa',
+    'noura',
+    'abdullah',
+    'fahad',
+    'sultan',
+    'arabic',
+  };
 
   String get _effectiveModel {
     if (_modelOverride.trim().isNotEmpty) return _modelOverride.trim();
     final voice = _effectiveVoice.toLowerCase();
     if (_englishVoices.contains(voice)) return 'canopylabs/orpheus-v1-english';
-    if (_arabicVoices.contains(voice))  return 'canopylabs/orpheus-arabic-saudi';
+    if (_arabicVoices.contains(voice)) return 'canopylabs/orpheus-arabic-saudi';
     return 'canopylabs/orpheus-v1-english'; // safe default
   }
 
@@ -94,14 +110,14 @@ class TtsService with WidgetsBindingObserver {
     } else {
       _apiKeyOverride = apiKeyOverride.trim();
     }
-    
+
     // Reset or set model override
     if (modelOverride == null || modelOverride.trim().isEmpty) {
       _modelOverride = ''; // Reset to default
     } else {
       _modelOverride = modelOverride.trim();
     }
-    
+
     // Always set voice override (required parameter)
     if (voiceOverride != null && voiceOverride.trim().isNotEmpty) {
       _voiceOverride = voiceOverride.trim();
@@ -114,8 +130,7 @@ class TtsService with WidgetsBindingObserver {
     });
 
     // G2: stop playback when the app backgrounds to prevent audio leaks.
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this);
 
     _flutterTts.awaitSpeakCompletion(true);
     _flutterTts.setCompletionHandler(() {
@@ -193,7 +208,10 @@ WidgetsBinding.instance.addObserver(this);
 
     if (keys.isEmpty) {
       if (kDebugMode) {
-        AppLogger.warn('TTS', 'No API key configured. Set API_KEY in .env or dev settings.');
+        AppLogger.warn(
+          'TTS',
+          'No API key configured. Set API_KEY in .env or dev settings.',
+        );
       }
       return null;
     }
@@ -208,10 +226,13 @@ WidgetsBinding.instance.addObserver(this);
       'model': _effectiveModel,
       'voice': _effectiveVoice,
       'input': text,
-      'response_format': 'wav'
+      'response_format': 'wav',
     };
 
-    AppLogger.debug('TTS', 'Calling Groq API with model: $_effectiveModel, voice: $_effectiveVoice');
+    AppLogger.debug(
+      'TTS',
+      'Calling Groq API with model: $_effectiveModel, voice: $_effectiveVoice',
+    );
 
     for (int i = 0; i < shuffledKeys.length; i++) {
       final key = shuffledKeys[i];
@@ -228,25 +249,54 @@ WidgetsBinding.instance.addObserver(this);
             .timeout(_ttsRequestTimeout);
 
         if (response.statusCode == 200) {
-          AppLogger.debug('TTS', 'API success with key ${i + 1}/${shuffledKeys.length}');
+          AppLogger.debug(
+            'TTS',
+            'API success with key ${i + 1}/${shuffledKeys.length}',
+          );
           return response.bodyBytes;
         } else {
-            final bodyPreview = response.body.length > 300
-                ? response.body.substring(0, 300)
-                : response.body;
-            AppLogger.warn('TTS', 'API Error (Key ${i + 1}/${shuffledKeys.length}): ${response.statusCode} - $bodyPreview');
+          final bodyPreview = response.body.length > 300
+              ? response.body.substring(0, 300)
+              : response.body;
+          AppLogger.warn(
+            'TTS',
+            'API Error (Key ${i + 1}/${shuffledKeys.length}): ${response.statusCode} - $bodyPreview',
+          );
         }
       } on TimeoutException catch (e, st) {
-        AppLogger.warn('TTS', 'API request timeout (Key ${i + 1}/${shuffledKeys.length})');
+        AppLogger.warn(
+          'TTS',
+          'API request timeout (Key ${i + 1}/${shuffledKeys.length})',
+        );
         AppLogger.error('TTS', 'API timeout', e, st);
       } on SocketException catch (e, st) {
-        AppLogger.error('TTS', 'API SocketException (Key ${i + 1}/${shuffledKeys.length})', e, st);
+        AppLogger.error(
+          'TTS',
+          'API SocketException (Key ${i + 1}/${shuffledKeys.length})',
+          e,
+          st,
+        );
       } on HttpException catch (e, st) {
-        AppLogger.error('TTS', 'API HttpException (Key ${i + 1}/${shuffledKeys.length})', e, st);
+        AppLogger.error(
+          'TTS',
+          'API HttpException (Key ${i + 1}/${shuffledKeys.length})',
+          e,
+          st,
+        );
       } on FormatException catch (e, st) {
-        AppLogger.error('TTS', 'API FormatException (Key ${i + 1}/${shuffledKeys.length})', e, st);
+        AppLogger.error(
+          'TTS',
+          'API FormatException (Key ${i + 1}/${shuffledKeys.length})',
+          e,
+          st,
+        );
       } catch (e, st) {
-        AppLogger.error('TTS', 'API Exception (Key ${i + 1}/${shuffledKeys.length})', e, st);
+        AppLogger.error(
+          'TTS',
+          'API Exception (Key ${i + 1}/${shuffledKeys.length})',
+          e,
+          st,
+        );
       }
     }
 
@@ -263,7 +313,10 @@ WidgetsBinding.instance.addObserver(this);
     }
 
     if (kDebugMode) {
-      AppLogger.debug('TTS', 'Starting speech: "${cleanText.substring(0, cleanText.length > 50 ? 50 : cleanText.length)}..."');
+      AppLogger.debug(
+        'TTS',
+        'Starting speech: "${cleanText.substring(0, cleanText.length > 50 ? 50 : cleanText.length)}..."',
+      );
     }
 
     final sessionId = ++_sessionCounter;
@@ -279,10 +332,10 @@ WidgetsBinding.instance.addObserver(this);
       final cacheKey = cache == null
           ? null
           : TtsAudioCache.keyFor(
-            text: cleanText,
-            voice: _effectiveVoice,
-            model: _effectiveModel,
-          );
+              text: cleanText,
+              voice: _effectiveVoice,
+              model: _effectiveModel,
+            );
       if (cache != null && cacheKey != null) {
         final hit = await cache.read(cacheKey);
         if (hit != null) {
@@ -296,13 +349,19 @@ WidgetsBinding.instance.addObserver(this);
       final audioBytes = await _fetchAudioFromApi(cleanText).timeout(
         _groqFallbackThreshold,
         onTimeout: () {
-          AppLogger.warn('TTS', 'Groq TTS exceeded ${_groqFallbackThreshold.inSeconds}s, falling back to device TTS');
+          AppLogger.warn(
+            'TTS',
+            'Groq TTS exceeded ${_groqFallbackThreshold.inSeconds}s, falling back to device TTS',
+          );
           return null;
         },
       );
 
       if (audioBytes == null || audioBytes.isEmpty) {
-        AppLogger.warn('TTS', 'No audio from Groq TTS, falling back to device TTS');
+        AppLogger.warn(
+          'TTS',
+          'No audio from Groq TTS, falling back to device TTS',
+        );
         await _speakWithFallbackTts(cleanText, sessionId);
         return;
       }
@@ -459,7 +518,12 @@ WidgetsBinding.instance.addObserver(this);
         return;
       }
     } on PlatformException catch (e, st) {
-      AppLogger.error('TTS', 'Fallback voice discovery PlatformException', e, st);
+      AppLogger.error(
+        'TTS',
+        'Fallback voice discovery PlatformException',
+        e,
+        st,
+      );
     } catch (e, st) {
       AppLogger.error('TTS', 'Fallback voice discovery failed', e, st);
     }
@@ -471,14 +535,7 @@ WidgetsBinding.instance.addObserver(this);
     if (voicesRaw is! List<dynamic>) return const [];
     return voicesRaw
         .whereType<Map<dynamic, dynamic>>()
-        .map(
-          (v) => v.map(
-            (k, value) => MapEntry(
-              k.toString(),
-              value,
-            ),
-          ),
-        )
+        .map((v) => v.map((k, value) => MapEntry(k.toString(), value)))
         .toList(growable: false);
   }
 
@@ -494,8 +551,8 @@ WidgetsBinding.instance.addObserver(this);
       final locale = (voice['locale'] ?? '').toString().toLowerCase();
       // Handle quality as either num or String
       final qualityRaw = voice['quality'];
-      final quality = qualityRaw is num 
-          ? qualityRaw.toInt() 
+      final quality = qualityRaw is num
+          ? qualityRaw.toInt()
           : (qualityRaw is String ? int.tryParse(qualityRaw) ?? 0 : 0);
       final notInstalled = voice['notInstalled'] == true;
       final networkRequired = voice['network_required'] == true;
@@ -504,7 +561,8 @@ WidgetsBinding.instance.addObserver(this);
       // G3: prefer voices matching the user's localized request instead of
       // the hardcoded aisha/en-us default. Arabic voices win for Arabic
       // requests; everything else falls back to en-*.
-      final _isArabicRequest = _arabicVoices.contains(request) ||
+      final _isArabicRequest =
+          _arabicVoices.contains(request) ||
           _effectiveVoice.toLowerCase() == 'aisha' ||
           _effectiveVoice.toLowerCase().contains('arab');
       if (_isArabicRequest) {
@@ -546,7 +604,9 @@ WidgetsBinding.instance.addObserver(this);
   /// G1: write the WAV bytes to a temp file for DeviceFileSource playback.
   Future<File> _writeTempWav(Uint8List bytes) async {
     final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/tts_${DateTime.now().millisecondsSinceEpoch}.wav');
+    final file = File(
+      '${dir.path}/tts_${DateTime.now().millisecondsSinceEpoch}.wav',
+    );
     await file.writeAsBytes(bytes, flush: true);
     return file;
   }
@@ -564,7 +624,9 @@ WidgetsBinding.instance.addObserver(this);
           await entity.delete();
         }
       }
-    } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+    } catch (e, st) {
+      AppLogger.error("Error", '', e, st);
+    }
   }
 
   /// Dispose of all resources — call when TTS is no longer needed
@@ -572,8 +634,7 @@ WidgetsBinding.instance.addObserver(this);
     _completionGuard?.cancel();
     _completionGuard = null;
     _activeSessionId = 0;
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     await _playerCompleteSub?.cancel();
     _playerCompleteSub = null;
     try {
@@ -592,5 +653,3 @@ WidgetsBinding.instance.removeObserver(this);
     }
   }
 }
-
-

@@ -1,16 +1,17 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:anime_waifu/core/di/service_locator.dart';
-import 'package:anime_waifu/core/repositories/user_settings_repository.dart';
-import 'package:anime_waifu/services/utilities_core/weather_service.dart';
-import 'package:anime_waifu/services/waifu_system/affection_service.dart';
-import 'package:anime_waifu/services/utilities_core/quote_service.dart';
-import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:anime_waifu/services/integrations/home_widget_service.dart';
+
 import 'package:anime_waifu/core/app_config.dart';
-import 'package:anime_waifu/core/async/safe_async.dart';
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/network/secure_http_client.dart';
+import 'package:anime_waifu/core/repositories/user_settings_repository.dart';
+import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
+import 'package:anime_waifu/services/utilities_core/quote_service.dart';
+import 'package:anime_waifu/services/utilities_core/weather_service.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 class WidgetRefreshCoordinator {
   /// Fetches weather directly from OpenWeatherMap and pushes to widget
@@ -20,13 +21,18 @@ class WidgetRefreshCoordinator {
       return;
     }
     try {
-      final apiKey = dotenv.env['OPENWEATHER_API_KEY']?.replaceAll('"', '').trim() ?? '';
+      final apiKey =
+          dotenv.env['OPENWEATHER_API_KEY']?.replaceAll('"', '').trim() ?? '';
       if (apiKey.isEmpty) return;
-      final baseUrl = sl<AppConfig>().openWeatherBaseUrl ?? 'https://api.openweathermap.org/data/2.5/weather';
+      final baseUrl =
+          sl<AppConfig>().openWeatherBaseUrl ??
+          'https://api.openweathermap.org/data/2.5/weather';
       final uri = Uri.parse(
         '$baseUrl?q=${sl<UserSettingsRepository>().defaultCity}&appid=$apiKey&units=metric&lang=en',
       );
-      final res = await secureHttpClient.get(uri).timeout(const Duration(seconds: 10));
+      final res = await secureHttpClient
+          .get(uri)
+          .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         final main = data['main'] as Map<String, dynamic>?;
