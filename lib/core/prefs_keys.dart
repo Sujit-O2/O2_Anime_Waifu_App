@@ -100,12 +100,40 @@ class PrefsKeys {
   static const String hydrationGoalMl = 'health_hydration_goal_v1';
   static const String calorieGoalKcal = 'health_calorie_goal_v1';
 
-  // Wake word audio pipeline (AE3)
+  // Wake word audio pipeline (AE2 / AE3)
   /// VAD sensitivity multiplier for the on-device wake-word gate.
+  ///
+  /// Stored as a `double` in [0.1, 10.0]; default 1.0.
+  /// Exposed in the Wake Word settings screen as a 0.0–1.0 UI slider that is
+  /// linearly mapped to the [0.1, 10.0] internal range before persisting.
   static const String wakeVadSensitivity = 'wake_vad_sensitivity_v1';
 
   /// Whether the VAD silence gate is enabled (AE2).
   static const String wakeVadEnabled = 'wake_vad_enabled_v1';
+
+  /// User-facing wake-word sensitivity slider value (AE3).
+  ///
+  /// Stored as a `double` in [0.0, 1.0]; default 0.7.
+  /// Higher values make the detector more sensitive (lowers the confirmation
+  /// threshold), lower values reduce false positives at the cost of needing a
+  /// clearer utterance.
+  ///
+  /// The settings UI writes this key directly.  [WakeWordService] reads it via
+  /// [PrefsCache] during [init] and maps it onto [_detectionThreshold].
+  static const String wakeWordSensitivity = 'wake_word_sensitivity_v1';
+
+  /// Whether the auto-calibration phase has run at least once (AE5).
+  ///
+  /// Set to `true` after the 2-second ambient noise measurement completes so
+  /// the calibration is skipped on subsequent launches.
+  static const String wakeCalibrationDone = 'wake_calibration_done_v1';
+
+  /// Persisted ambient noise floor RMS measured during calibration (AE5).
+  ///
+  /// Stored as a `double`.  [WakeWordService] uses this as the base for
+  /// [_energyFloor] so the engine adapts to the user's environment rather than
+  /// relying on the hardcoded 0.004 default.
+  static const String wakeNoiseFloorRms = 'wake_noise_floor_rms_v1';
+
   static const String outfitV1 = 'flutter.outfit_v1';
-  static const String appThemeIndex = 'app_theme_index';
 }
