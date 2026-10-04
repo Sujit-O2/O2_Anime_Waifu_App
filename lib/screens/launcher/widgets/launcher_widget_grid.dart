@@ -419,11 +419,7 @@ class LauncherWidgetGrid extends StatelessWidget {
 
 String _widgetDragId(String key) => 'wid:$key';
 
-void _swapWidgetDrag(
-  String dragId,
-  String targetKey,
-  SettingsProvider sp,
-) {
+void _swapWidgetDrag(String dragId, String targetKey, SettingsProvider sp) {
   if (!dragId.startsWith('wid:')) return;
   final fromKey = dragId.substring(4);
   if (fromKey == targetKey) return;

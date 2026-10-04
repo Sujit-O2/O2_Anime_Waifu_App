@@ -74,14 +74,16 @@ class AppListView extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: Text('Retry',
-                  style:
-                      GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+              label: Text(
+                'Retry',
+                style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: LauncherColors.secondary,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ],
@@ -122,8 +124,13 @@ class AppListView extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final w = constraints.maxWidth;
-        final crossAxisCount =
-            w < 340 ? 3 : w < 600 ? 4 : w < 900 ? 5 : 6;
+        final crossAxisCount = w < 340
+            ? 3
+            : w < 600
+            ? 4
+            : w < 900
+            ? 5
+            : 6;
         return GridView.builder(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -135,10 +142,7 @@ class AppListView extends StatelessWidget {
           itemCount: apps.length,
           itemBuilder: (context, index) {
             final app = apps[index];
-            return _AppTile(
-              app: app,
-              onTap: () => onAppTap(app),
-            );
+            return _AppTile(app: app, onTap: () => onAppTap(app));
           },
         );
       },

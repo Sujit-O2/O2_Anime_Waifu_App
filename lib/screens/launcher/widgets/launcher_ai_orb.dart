@@ -42,9 +42,7 @@ class LauncherAiOrbWithVisualizer extends StatelessWidget {
           ),
           if (combinedListening) ...[
             const SizedBox(height: 14),
-            LauncherAudioVisualizer5(
-              orbPulseController: orbPulseController,
-            ),
+            LauncherAudioVisualizer5(orbPulseController: orbPulseController),
             const SizedBox(height: 4),
             Text(
               'Listening… ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}',
@@ -65,10 +63,7 @@ class LauncherAiOrbWithVisualizer extends StatelessWidget {
 class LauncherAudioVisualizer5 extends StatelessWidget {
   final AnimationController orbPulseController;
 
-  const LauncherAudioVisualizer5({
-    super.key,
-    required this.orbPulseController,
-  });
+  const LauncherAudioVisualizer5({super.key, required this.orbPulseController});
 
   @override
   Widget build(BuildContext context) {

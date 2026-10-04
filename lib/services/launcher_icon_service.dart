@@ -17,10 +17,9 @@ class LauncherIconService {
   /// Returns true on success (Android only).
   static Future<bool> switchIcon(String waifuId) async {
     try {
-      final result = await _channel.invokeMethod<bool>(
-        'switchLauncherIcon',
-        {'waifuId': waifuId},
-      );
+      final result = await _channel.invokeMethod<bool>('switchLauncherIcon', {
+        'waifuId': waifuId,
+      });
       return result ?? false;
     } catch (_, st) {
       return false;
@@ -43,10 +42,9 @@ class LauncherIconService {
   /// Android only — some launchers cache the label.
   static Future<bool> setAppName(String name) async {
     try {
-      final result = await _channel.invokeMethod<bool>(
-        'setLauncherAppName',
-        {'name': name},
-      );
+      final result = await _channel.invokeMethod<bool>('setLauncherAppName', {
+        'name': name,
+      });
       return result ?? false;
     } catch (_, st) {
       return false;

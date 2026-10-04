@@ -68,7 +68,12 @@ class LauncherSelectionHelper {
           'packageName': 'com.android.settings',
         });
       } catch (e, st) {
-        AppLogger.warn('LauncherSelection', 'Fallback Settings intent failed: $e', e, st);
+        AppLogger.warn(
+          'LauncherSelection',
+          'Fallback Settings intent failed: $e',
+          e,
+          st,
+        );
       }
     }
   }

@@ -59,10 +59,7 @@ class AndroidBridge {
     switch (call.method) {
       case 'onNotificationReceived':
         final data = Map<String, dynamic>.from(call.arguments ?? {});
-        _eventController.add(BridgeEvent(
-          type: 'notification',
-          data: data,
-        ));
+        _eventController.add(BridgeEvent(type: 'notification', data: data));
         return null;
       default:
         throw MissingPluginException('Unknown method: ${call.method}');
@@ -89,9 +86,10 @@ class AndroidBridge {
     bool includeSystem = true,
   }) async {
     try {
-      final result = await _channel.invokeMethod<List<dynamic>>('getInstalledApps', {
-        'includeSystem': includeSystem,
-      });
+      final result = await _channel.invokeMethod<List<dynamic>>(
+        'getInstalledApps',
+        {'includeSystem': includeSystem},
+      );
       if (result == null) return [];
       return result
           .map((e) => InstalledApp.fromMap(Map<String, dynamic>.from(e)))
@@ -117,7 +115,9 @@ class AndroidBridge {
   Future<void> setFlashlight(bool on) async {
     try {
       await _channel.invokeMethod('setFlashlight', {'on': on});
-    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AndroidBridge', 'Caught: $e', e, st);
+    }
   }
 
   /// Get current WiFi status.
@@ -174,7 +174,9 @@ class AndroidBridge {
   Future<void> setVolume(int level) async {
     try {
       await _channel.invokeMethod('setVolume', {'level': level});
-    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AndroidBridge', 'Caught: $e', e, st);
+    }
   }
 
   /// Get current screen brightness (0.0–1.0).
@@ -191,7 +193,9 @@ class AndroidBridge {
   Future<void> setBrightness(double level) async {
     try {
       await _channel.invokeMethod('setBrightness', {'level': level});
-    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AndroidBridge', 'Caught: $e', e, st);
+    }
   }
 
   // ── Battery ─────────────────────────────────────────────────────────────
@@ -209,8 +213,11 @@ class AndroidBridge {
   /// Get battery status info.
   Future<BatteryInfo> getBatteryInfo() async {
     try {
-      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>('getBatteryInfo');
-      if (result == null) return const BatteryInfo(level: -1, isCharging: false);
+      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>(
+        'getBatteryInfo',
+      );
+      if (result == null)
+        return const BatteryInfo(level: -1, isCharging: false);
       return BatteryInfo.fromMap(Map<String, dynamic>.from(result));
     } catch (_, st) {
       return const BatteryInfo(level: -1, isCharging: false);
@@ -233,7 +240,9 @@ class AndroidBridge {
   Future<void> setClipboard(String text) async {
     try {
       await _channel.invokeMethod('setClipboard', {'text': text});
-    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AndroidBridge', 'Caught: $e', e, st);
+    }
   }
 
   // ── Calendar ────────────────────────────────────────────────────────────
@@ -241,7 +250,9 @@ class AndroidBridge {
   /// Get today's calendar events.
   Future<List<CalendarEvent>> getTodayEvents() async {
     try {
-      final result = await _channel.invokeMethod<List<dynamic>>('getTodayEvents');
+      final result = await _channel.invokeMethod<List<dynamic>>(
+        'getTodayEvents',
+      );
       if (result == null) return [];
       return result
           .map((e) => CalendarEvent.fromMap(Map<String, dynamic>.from(e)))
@@ -276,9 +287,10 @@ class AndroidBridge {
   /// Look up a contact by name.
   Future<List<ContactInfo>> lookupContact(String name) async {
     try {
-      final result = await _channel.invokeMethod<List<dynamic>>('lookupContact', {
-        'name': name,
-      });
+      final result = await _channel.invokeMethod<List<dynamic>>(
+        'lookupContact',
+        {'name': name},
+      );
       if (result == null) return [];
       return result
           .map((e) => ContactInfo.fromMap(Map<String, dynamic>.from(e)))
@@ -291,11 +303,14 @@ class AndroidBridge {
   // ── Notifications ───────────────────────────────────────────────────────
 
   /// Read recent notifications.
-  Future<List<NotificationInfo>> getRecentNotifications({int limit = 20}) async {
+  Future<List<NotificationInfo>> getRecentNotifications({
+    int limit = 20,
+  }) async {
     try {
-      final result = await _channel.invokeMethod<List<dynamic>>('getRecentNotifications', {
-        'limit': limit,
-      });
+      final result = await _channel.invokeMethod<List<dynamic>>(
+        'getRecentNotifications',
+        {'limit': limit},
+      );
       if (result == null) return [];
       return result
           .map((e) => NotificationInfo.fromMap(Map<String, dynamic>.from(e)))
@@ -331,28 +346,36 @@ class AndroidBridge {
   Future<void> mediaPlay() async {
     try {
       await _channel.invokeMethod('mediaPlay');
-    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AndroidBridge', 'Caught: $e', e, st);
+    }
   }
 
   /// Pause media.
   Future<void> mediaPause() async {
     try {
       await _channel.invokeMethod('mediaPause');
-    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AndroidBridge', 'Caught: $e', e, st);
+    }
   }
 
   /// Next track.
   Future<void> mediaNext() async {
     try {
       await _channel.invokeMethod('mediaNext');
-    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AndroidBridge', 'Caught: $e', e, st);
+    }
   }
 
   /// Previous track.
   Future<void> mediaPrevious() async {
     try {
       await _channel.invokeMethod('mediaPrevious');
-    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AndroidBridge', 'Caught: $e', e, st);
+    }
   }
 
   // ── SMS / Call ──────────────────────────────────────────────────────────
@@ -388,8 +411,12 @@ class AndroidBridge {
   /// native CallMonitorService respects user preference at boot time.
   Future<void> setCallMonitorEnabled(bool enabled) async {
     try {
-      await _channel.invokeMethod('setCallMonitorEnabled', {'enabled': enabled});
-    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
+      await _channel.invokeMethod('setCallMonitorEnabled', {
+        'enabled': enabled,
+      });
+    } catch (e, st) {
+      AppLogger.warn('AndroidBridge', 'Caught: $e', e, st);
+    }
   }
 
   /// Requests the runtime permissions required for call monitoring
@@ -432,7 +459,8 @@ class AndroidBridge {
   /// permissions (e.g. READ_CALL_LOG on Android 11+).
   Future<bool> openAppSettings() async {
     try {
-      return await _channel.invokeMethod<bool>('openCallMonitorSettings') ?? false;
+      return await _channel.invokeMethod<bool>('openCallMonitorSettings') ??
+          false;
     } catch (_, st) {
       return false;
     }
@@ -442,7 +470,10 @@ class AndroidBridge {
   /// missed-call notification fallback).
   Future<bool> isNotificationListenerEnabled() async {
     try {
-      return await _channel.invokeMethod<bool>('isNotificationListenerEnabled') ?? false;
+      return await _channel.invokeMethod<bool>(
+            'isNotificationListenerEnabled',
+          ) ??
+          false;
     } catch (_, st) {
       return false;
     }
@@ -451,7 +482,10 @@ class AndroidBridge {
   /// Opens the system Notification Access settings screen.
   Future<bool> openNotificationListenerSettings() async {
     try {
-      return await _channel.invokeMethod<bool>('openNotificationListenerSettings') ?? false;
+      return await _channel.invokeMethod<bool>(
+            'openNotificationListenerSettings',
+          ) ??
+          false;
     } catch (_, st) {
       return false;
     }
@@ -460,7 +494,10 @@ class AndroidBridge {
   /// Whether the Auto-Answer Accessibility Service is enabled in system settings.
   Future<bool> isAccessibilityServiceEnabled() async {
     try {
-      return await _channel.invokeMethod<bool>('isAccessibilityServiceEnabled') ?? false;
+      return await _channel.invokeMethod<bool>(
+            'isAccessibilityServiceEnabled',
+          ) ??
+          false;
     } catch (_, st) {
       return false;
     }
@@ -469,7 +506,8 @@ class AndroidBridge {
   /// Opens the system Accessibility settings screen.
   Future<bool> openAccessibilitySettings() async {
     try {
-      return await _channel.invokeMethod<bool>('openAccessibilitySettings') ?? false;
+      return await _channel.invokeMethod<bool>('openAccessibilitySettings') ??
+          false;
     } catch (_, st) {
       return false;
     }
@@ -479,10 +517,9 @@ class AndroidBridge {
   /// Service itself must also be enabled by the user in system settings).
   Future<bool> setAutoAnswerEnabled(bool enabled) async {
     try {
-      return await _channel.invokeMethod<bool>(
-            'setAutoAnswerEnabled',
-            {'enabled': enabled},
-          ) ??
+      return await _channel.invokeMethod<bool>('setAutoAnswerEnabled', {
+            'enabled': enabled,
+          }) ??
           false;
     } catch (_, st) {
       return false;
@@ -492,10 +529,9 @@ class AndroidBridge {
   /// Sets the auto-answer delay in milliseconds.
   Future<bool> setAutoAnswerDelayMs(int ms) async {
     try {
-      return await _channel.invokeMethod<bool>(
-            'setAutoAnswerDelayMs',
-            {'ms': ms},
-          ) ??
+      return await _channel.invokeMethod<bool>('setAutoAnswerDelayMs', {
+            'ms': ms,
+          }) ??
           false;
     } catch (_, st) {
       return false;
@@ -505,10 +541,9 @@ class AndroidBridge {
   /// Enables/disables the "contacts only" auto-answer filter.
   Future<bool> setAutoAnswerContactsOnly(bool enabled) async {
     try {
-      return await _channel.invokeMethod<bool>(
-            'setAutoAnswerContactsOnly',
-            {'enabled': enabled},
-          ) ??
+      return await _channel.invokeMethod<bool>('setAutoAnswerContactsOnly', {
+            'enabled': enabled,
+          }) ??
           false;
     } catch (_, st) {
       return false;
@@ -583,8 +618,12 @@ class AndroidBridge {
   /// Get RAM usage info.
   Future<Map<String, dynamic>> getRamInfo() async {
     try {
-      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>('getRamInfo');
-      return Map<String, dynamic>.from(result ?? {'totalMb': 0, 'usedMb': 0, 'usedPercent': 0.0});
+      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>(
+        'getRamInfo',
+      );
+      return Map<String, dynamic>.from(
+        result ?? {'totalMb': 0, 'usedMb': 0, 'usedPercent': 0.0},
+      );
     } catch (_, st) {
       return {'totalMb': 0, 'usedMb': 0, 'usedPercent': 0.0};
     }
@@ -593,8 +632,12 @@ class AndroidBridge {
   /// Get storage usage info.
   Future<Map<String, dynamic>> getStorageInfo() async {
     try {
-      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>('getStorageInfo');
-      return Map<String, dynamic>.from(result ?? {'totalGb': 0, 'usedGb': 0.0, 'usedPercent': 0.0});
+      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>(
+        'getStorageInfo',
+      );
+      return Map<String, dynamic>.from(
+        result ?? {'totalGb': 0, 'usedGb': 0.0, 'usedPercent': 0.0},
+      );
     } catch (_, st) {
       return {'totalGb': 0, 'usedGb': 0.0, 'usedPercent': 0.0};
     }
@@ -605,7 +648,9 @@ class AndroidBridge {
   /// Check WiFi/internet connectivity.
   Future<ConnectivityInfo> getConnectivityInfo() async {
     try {
-      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>('getConnectivityInfo');
+      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>(
+        'getConnectivityInfo',
+      );
       if (result == null) {
         return const ConnectivityInfo(isConnected: false, type: 'unknown');
       }
@@ -620,8 +665,12 @@ class AndroidBridge {
   /// Stores the list of packages to block during focus mode.
   Future<void> setFocusModeBlockedApps(List<String> packages) async {
     try {
-      await _channel.invokeMethod('setFocusModeBlockedApps', {'packages': packages});
-    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
+      await _channel.invokeMethod('setFocusModeBlockedApps', {
+        'packages': packages,
+      });
+    } catch (e, st) {
+      AppLogger.warn('AndroidBridge', 'Caught: $e', e, st);
+    }
   }
 
   /// Returns true if the given package is currently blocked by focus mode.
@@ -639,7 +688,9 @@ class AndroidBridge {
   /// Returns the current list of blocked app packages.
   Future<List<String>> getFocusModeBlockedApps() async {
     try {
-      final result = await _channel.invokeMethod<List<dynamic>>('getFocusModeBlockedApps');
+      final result = await _channel.invokeMethod<List<dynamic>>(
+        'getFocusModeBlockedApps',
+      );
       return result?.cast<String>() ?? [];
     } catch (_, st) {
       return [];
@@ -662,14 +713,18 @@ class AndroidBridge {
   Future<void> openUsageAccessSettings() async {
     try {
       await _channel.invokeMethod('openUsageAccessSettings');
-    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AndroidBridge', 'Caught: $e', e, st);
+    }
   }
 
   /// Get real screen-time usage stats (7-day history + per-app today,
   /// sorted most-used first). Returns [UsageStatsData.empty] on failure.
   Future<UsageStatsData> getUsageStats() async {
     try {
-      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>('getUsageStats');
+      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>(
+        'getUsageStats',
+      );
       if (result == null) return UsageStatsData.empty();
       return UsageStatsData.fromMap(Map<String, dynamic>.from(result));
     } catch (_, st) {
@@ -681,9 +736,10 @@ class AndroidBridge {
   /// Returns an empty list when usage access isn't granted.
   Future<List<RecentAppInfo>> getRecentApps({int limit = 8}) async {
     try {
-      final result = await _channel.invokeMethod<List<dynamic>>('getRecentApps', {
-        'limit': limit,
-      });
+      final result = await _channel.invokeMethod<List<dynamic>>(
+        'getRecentApps',
+        {'limit': limit},
+      );
       if (result == null) return [];
       return result
           .map((e) => RecentAppInfo.fromMap(Map<String, dynamic>.from(e)))
@@ -788,7 +844,8 @@ class AndroidBridge {
   /// Number of calls the Auto-Answer accessibility service has auto-answered.
   Future<int> getAutoAnswerAnsweredCount() async {
     try {
-      return await _channel.invokeMethod<int>('getAutoAnswerAnsweredCount') ?? 0;
+      return await _channel.invokeMethod<int>('getAutoAnswerAnsweredCount') ??
+          0;
     } catch (_, st) {
       return 0;
     }
@@ -819,11 +876,11 @@ class InstalledApp {
   });
 
   factory InstalledApp.fromMap(Map<String, dynamic> m) => InstalledApp(
-        packageName: m['packageName'] ?? '',
-        name: m['name'] ?? '',
-        version: m['version'] ?? '',
-        isSystemApp: m['isSystemApp'] ?? false,
-      );
+    packageName: m['packageName'] ?? '',
+    name: m['name'] ?? '',
+    version: m['version'] ?? '',
+    isSystemApp: m['isSystemApp'] ?? false,
+  );
 }
 
 class BatteryInfo {
@@ -833,9 +890,9 @@ class BatteryInfo {
   const BatteryInfo({required this.level, required this.isCharging});
 
   factory BatteryInfo.fromMap(Map<String, dynamic> m) => BatteryInfo(
-        level: m['level'] ?? -1,
-        isCharging: m['isCharging'] ?? false,
-      );
+    level: m['level'] ?? -1,
+    isCharging: m['isCharging'] ?? false,
+  );
 }
 
 class CalendarEvent {
@@ -852,13 +909,13 @@ class CalendarEvent {
   });
 
   factory CalendarEvent.fromMap(Map<String, dynamic> m) => CalendarEvent(
-        title: m['title'] ?? '',
-        start: DateTime.fromMillisecondsSinceEpoch(m['start'] ?? 0),
-        end: m['end'] != null
-            ? DateTime.fromMillisecondsSinceEpoch(m['end'])
-            : null,
-        description: m['description'] ?? '',
-      );
+    title: m['title'] ?? '',
+    start: DateTime.fromMillisecondsSinceEpoch(m['start'] ?? 0),
+    end: m['end'] != null
+        ? DateTime.fromMillisecondsSinceEpoch(m['end'])
+        : null,
+    description: m['description'] ?? '',
+  );
 }
 
 class ContactInfo {
@@ -866,17 +923,13 @@ class ContactInfo {
   final String phone;
   final String email;
 
-  const ContactInfo({
-    required this.name,
-    this.phone = '',
-    this.email = '',
-  });
+  const ContactInfo({required this.name, this.phone = '', this.email = ''});
 
   factory ContactInfo.fromMap(Map<String, dynamic> m) => ContactInfo(
-        name: m['name'] ?? '',
-        phone: m['phone'] ?? '',
-        email: m['email'] ?? '',
-      );
+    name: m['name'] ?? '',
+    phone: m['phone'] ?? '',
+    email: m['email'] ?? '',
+  );
 }
 
 class NotificationInfo {
@@ -893,11 +946,11 @@ class NotificationInfo {
   });
 
   factory NotificationInfo.fromMap(Map<String, dynamic> m) => NotificationInfo(
-        appName: m['appName'] ?? '',
-        title: m['title'] ?? '',
-        body: m['body'] ?? '',
-        timestamp: DateTime.fromMillisecondsSinceEpoch(m['timestamp'] ?? 0),
-      );
+    appName: m['appName'] ?? '',
+    title: m['title'] ?? '',
+    body: m['body'] ?? '',
+    timestamp: DateTime.fromMillisecondsSinceEpoch(m['timestamp'] ?? 0),
+  );
 }
 
 class ConnectivityInfo {
@@ -907,9 +960,9 @@ class ConnectivityInfo {
   const ConnectivityInfo({required this.isConnected, required this.type});
 
   factory ConnectivityInfo.fromMap(Map<String, dynamic> m) => ConnectivityInfo(
-        isConnected: m['isConnected'] ?? false,
-        type: m['type'] ?? 'unknown',
-      );
+    isConnected: m['isConnected'] ?? false,
+    type: m['type'] ?? 'unknown',
+  );
 }
 
 /// A single app's foreground usage today.
@@ -931,10 +984,10 @@ class AppUsageInfo {
   double get hours => ms / 3600000.0;
 
   factory AppUsageInfo.fromMap(Map<String, dynamic> m) => AppUsageInfo(
-        name: m['name'] ?? '',
-        packageName: m['packageName'] ?? '',
-        ms: (m['ms'] as num?)?.toInt() ?? 0,
-      );
+    name: m['name'] ?? '',
+    packageName: m['packageName'] ?? '',
+    ms: (m['ms'] as num?)?.toInt() ?? 0,
+  );
 }
 
 /// Real screen-time usage: permission state, today's total, 7-day history,
@@ -955,19 +1008,17 @@ class UsageStatsData {
   });
 
   factory UsageStatsData.empty() => UsageStatsData(
-        hasPermission: false,
-        todayMs: 0,
-        dailyMs: List<int>.filled(7, 0),
-        apps: const [],
-      );
+    hasPermission: false,
+    todayMs: 0,
+    dailyMs: List<int>.filled(7, 0),
+    apps: const [],
+  );
 
   double get todayHours => todayMs / 3600000.0;
 
-  List<double> get dailyHours =>
-      dailyMs.map((ms) => ms / 3600000.0).toList();
+  List<double> get dailyHours => dailyMs.map((ms) => ms / 3600000.0).toList();
 
-  double get weeklyHours =>
-      dailyMs.fold<int>(0, (a, b) => a + b) / 3600000.0;
+  double get weeklyHours => dailyMs.fold<int>(0, (a, b) => a + b) / 3600000.0;
 
   factory UsageStatsData.fromMap(Map<String, dynamic> m) {
     final rawDaily = (m['daily'] as List?) ?? const [];
@@ -997,8 +1048,8 @@ class RecentAppInfo {
   });
 
   factory RecentAppInfo.fromMap(Map<String, dynamic> m) => RecentAppInfo(
-        name: m['name'] ?? '',
-        packageName: m['packageName'] ?? '',
-        lastUsed: (m['lastUsed'] as num?)?.toInt() ?? 0,
-      );
+    name: m['name'] ?? '',
+    packageName: m['packageName'] ?? '',
+    lastUsed: (m['lastUsed'] as num?)?.toInt() ?? 0,
+  );
 }

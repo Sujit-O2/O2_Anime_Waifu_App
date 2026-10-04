@@ -172,8 +172,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this);
     // Hide system navigation bar for true launcher immersion
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _widgetOrder = List.from(_defaultWidgetOrder);
@@ -203,13 +202,12 @@ WidgetsBinding.instance.addObserver(this);
   }
 
   void _initMemoryService() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         await LauncherMemoryService.instance.initialize();
         if (mounted) await _loadSmartSuggestions();
       } catch (e, st) {
-      AppLogger.error('Error in o2_launcher_home.dart', error: e, stackTrace: st);
+        AppLogger.error('Error in o2_launcher_home.dart', '', e, st);
         AppLogger.warn('O2LauncherHome', '_initMemoryService failed: $e');
       }
     });
@@ -323,7 +321,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) async {
         });
       }
     } catch (e, st) {
-      AppLogger.error('Error in o2_launcher_home.dart', error: e, stackTrace: st);
+      AppLogger.error('Error in o2_launcher_home.dart', '', e, st);
       AppLogger.warn('O2LauncherHome', '_loadData failed: $e');
     } finally {
       _isLoadingData = false;
@@ -337,8 +335,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) async {
 
   @override
   void dispose() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     _clockTimer?.cancel();
     _loadDataDebounce?.cancel();
     _fadeController.dispose();
@@ -358,10 +355,8 @@ WidgetsBinding.instance.removeObserver(this);
     // #71 TickerMode: automatically mutes tickers when widget is off-screen
     // or app is backgrounded (paired with WidgetsBindingObserver above).
     final bool tickerEnabled =
-        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.lifecycleState == null ||
-        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+        WidgetsBinding.instance.lifecycleState == null ||
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     return TickerMode(
       enabled: tickerEnabled,
       child: FadeTransition(
@@ -390,7 +385,8 @@ WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
                   ).createShader(rect),
                   blendMode: BlendMode.dstIn,
                   child: Image.asset(
-                    WaifuProfiles.current.outfit, cacheWidth: 300,
+                    WaifuProfiles.current.outfit,
+                    cacheWidth: 300,
                     height: MediaQuery.of(context).size.height * 0.52,
                     width: double.infinity,
                     fit: BoxFit.cover,
@@ -684,8 +680,7 @@ WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  // TODO(i18n):
-'Ask ${WaifuProfiles.current.name}, search apps & web…',
+                  'Ask ${WaifuProfiles.current.name}, search apps & web…',
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 14,
@@ -870,8 +865,7 @@ WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
                 color: LauncherColors.cyan,
                 onTap: () {
                   Navigator.pop(context);
-                  // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openApp('com.android.camera');
+                  AndroidBridge.instance.openApp('com.android.camera');
                 },
               ),
               _orbMenuItem(
@@ -1032,8 +1026,7 @@ AndroidBridge.instance.openApp('com.android.camera');
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                // TODO(i18n):
-'${_todayEvents.length}',
+                '${_todayEvents.length}',
                 style: GoogleFonts.orbitron(
                   color: Colors.white.withValues(alpha: 0.55),
                   fontSize: 10,
@@ -1231,8 +1224,7 @@ AndroidBridge.instance.openApp('com.android.camera');
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  // TODO(i18n):
-'More widgets coming soon',
+                  'More widgets coming soon',
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontSize: 14,
@@ -1241,8 +1233,7 @@ AndroidBridge.instance.openApp('com.android.camera');
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  // TODO(i18n):
-'Customize your launcher — add Notes, Crypto, AI Insights and more from the Customize sheet. ${WaifuProfiles.currentPetName}, make it yours ♡',
+                  'Customize your launcher — add Notes, Crypto, AI Insights and more from the Customize sheet. ${WaifuProfiles.currentPetName}, make it yours ♡',
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.45),
                     fontSize: 12,
@@ -1268,8 +1259,7 @@ AndroidBridge.instance.openApp('com.android.camera');
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      // TODO(i18n):
-'Open Customize',
+                      'Open Customize',
                       style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 12,
@@ -1318,8 +1308,7 @@ AndroidBridge.instance.openApp('com.android.camera');
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                // TODO(i18n):
-'${_recentNotifs.length}',
+                '${_recentNotifs.length}',
                 style: GoogleFonts.orbitron(
                   color: Colors.white.withValues(alpha: 0.5),
                   fontSize: 10,
@@ -1343,8 +1332,7 @@ AndroidBridge.instance.openApp('com.android.camera');
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      // TODO(i18n):
-'Notification dismissed',
+                      'Notification dismissed',
                       style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 12,
@@ -1425,8 +1413,7 @@ AndroidBridge.instance.openApp('com.android.camera');
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            // TODO(i18n):
-'${notif.appName} • ${notif.title}',
+                            '${notif.appName} • ${notif.title}',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.85),
                               fontSize: 12,
@@ -1556,7 +1543,7 @@ AndroidBridge.instance.openApp('com.android.camera');
       _widgetOrder[a] = _widgetOrder[b];
       _widgetOrder[b] = tmp;
     });
-LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
+    LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
   }
 
   String _sectionDragId(String key) => 'sec:$key';
@@ -1622,7 +1609,7 @@ LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
       _widgetOrder[a] = _widgetOrder[b];
       _widgetOrder[b] = tmp;
     });
-LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
+    LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
   }
 
   void _swapWidgetDrag(String dragId, String targetKey, SettingsProvider sp) {
@@ -1688,7 +1675,7 @@ LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
 
   // ── analytics ──
   void _trackInteraction(String widgetId, [String action = 'tap']) {
-LauncherMemoryService.instance.trackWidgetInteraction(widgetId, action);
+    LauncherMemoryService.instance.trackWidgetInteraction(widgetId, action);
   }
 
   // ── actions ──
@@ -1724,7 +1711,7 @@ LauncherMemoryService.instance.trackWidgetInteraction(widgetId, action);
           setState(() {
             if (!_hiddenSections.remove(key)) _hiddenSections.add(key);
           });
-LauncherMemoryService.instance.saveHiddenSections(_hiddenSections);
+          LauncherMemoryService.instance.saveHiddenSections(_hiddenSections);
         },
         onMoveSection: (key, up) => _moveSectionRelative(key, up ? -1 : 1),
         onToggleWidget: (key) => sp.toggleLauncherWidget(key),
@@ -1768,8 +1755,7 @@ LauncherMemoryService.instance.saveHiddenSections(_hiddenSections);
   void _onScrollUpdate() {
     if (_scrollUpdatePending) return;
     _scrollUpdatePending = true;
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollUpdatePending = false;
       if (mounted) {
         final offset = _scrollController.offset;
@@ -2472,8 +2458,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        // TODO(i18n):
-'Customize Launcher',
+                        'Customize Launcher',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 17,
@@ -2481,8 +2466,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
                         ),
                       ),
                       Text(
-                        // TODO(i18n):
-'Show, hide, reorder and resize anything',
+                        'Show, hide, reorder and resize anything',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.4),
                           fontSize: 11,
@@ -2581,8 +2565,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
-              // TODO(i18n):
-'$count',
+              '$count',
               style: GoogleFonts.orbitron(
                 color: Colors.white.withValues(alpha: 0.45),
                 fontSize: 10,
@@ -2783,8 +2766,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
                   const Icon(Icons.add_rounded, color: Colors.white, size: 14),
                   const SizedBox(width: 4),
                   Text(
-                    // TODO(i18n):
-'Add back',
+                    'Add back',
                     style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontSize: 11,
@@ -2907,8 +2889,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                // TODO(i18n):
-'Widget Size',
+                'Widget Size',
                 style: GoogleFonts.outfit(
                   color: Colors.white,
                   fontSize: 16,
