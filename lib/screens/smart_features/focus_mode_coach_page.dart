@@ -251,6 +251,7 @@ AppDB.instance.recordUsage('focus_mode'));
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // TODO(i18n): wrap with AppLocalizations
                   Text(
                     'Focus Goal',
                     style: GoogleFonts.outfit(
@@ -275,6 +276,7 @@ AppDB.instance.recordUsage('focus_mode'));
                     ),
                   ),
                   const SizedBox(height: 20),
+                  // TODO(i18n): wrap with AppLocalizations
                   Text(
                     'Duration',
                     style: GoogleFonts.outfit(
@@ -323,6 +325,7 @@ AppDB.instance.recordUsage('focus_mode'));
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // TODO(i18n): wrap with AppLocalizations
                   Text(
                     'Ambient Sounds',
                     style: GoogleFonts.outfit(
@@ -387,7 +390,8 @@ AppDB.instance.recordUsage('focus_mode'));
                   ),
                   disabledBackgroundColor: Colors.white.withValues(alpha: 0.06),
                 ),
-                child: Text(
+                child: // TODO(i18n): wrap with AppLocalizations
+ Text(
                   'Start Focus',
                   style: GoogleFonts.outfit(
                     fontSize: 16,
@@ -468,7 +472,8 @@ AppDB.instance.recordUsage('focus_mode'));
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
                   ),
-                  child: Text(
+                  child: // TODO(i18n): wrap with AppLocalizations
+ Text(
                     'Resume',
                     style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
                   ),
@@ -484,7 +489,8 @@ AppDB.instance.recordUsage('focus_mode'));
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
                   ),
-                  child: Text(
+                  child: // TODO(i18n): wrap with AppLocalizations
+ Text(
                     'Pause',
                     style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
                   ),
@@ -500,7 +506,8 @@ AppDB.instance.recordUsage('focus_mode'));
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
                   ),
-                  child: Text(
+                  child: // TODO(i18n): wrap with AppLocalizations
+ Text(
                     'End',
                     style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
                   ),
@@ -574,7 +581,8 @@ AppDB.instance.recordUsage('focus_mode'));
   Widget _buildHistoryTab() {
     if (_sessionHistory.isEmpty) {
       return Center(
-        child: Text(
+        child: // TODO(i18n): wrap with AppLocalizations
+ Text(
           'No focus sessions yet',
           style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 16),
         ),
@@ -678,6 +686,7 @@ AppDB.instance.recordUsage('focus_mode'));
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // TODO(i18n): wrap with AppLocalizations
           Text(
             'This Week',
             style: GoogleFonts.outfit(
@@ -727,6 +736,7 @@ AppDB.instance.recordUsage('focus_mode'));
             ],
           ),
           const SizedBox(height: 24),
+          // TODO(i18n): wrap with AppLocalizations
           Text(
             'Daily Focus (Last 7 Days)',
             style: GoogleFonts.outfit(
@@ -746,7 +756,8 @@ AppDB.instance.recordUsage('focus_mode'));
             ),
             child: _dailyFocus.isEmpty
                 ? Center(
-                    child: Text(
+                    child: // TODO(i18n): wrap with AppLocalizations
+ Text(
                       'No data yet',
                       style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
                     ),
@@ -797,6 +808,7 @@ AppDB.instance.recordUsage('focus_mode'));
                   ),
           ),
           const SizedBox(height: 24),
+          // TODO(i18n): wrap with AppLocalizations
           Text(
             'All Time',
             style: GoogleFonts.outfit(
@@ -923,7 +935,8 @@ AppDB.instance.recordUsage('focus_mode'));
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
+        title: // TODO(i18n): wrap with AppLocalizations
+ Text(
           'Focus Mode Coach',
           style: GoogleFonts.outfit(
             fontSize: 20,

@@ -408,6 +408,7 @@ AppDB.instance.allFeatureStats();
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
+                                    // TODO(i18n): wrap with AppLocalizations
                                     Text(
                                       'ACHIEVEMENT ROOM',
                                       style: GoogleFonts.outfit(
@@ -417,6 +418,7 @@ AppDB.instance.allFeatureStats();
                                         letterSpacing: 1.4,
                                       ),
                                     ),
+                                    // TODO(i18n): wrap with AppLocalizations
                                     Text(
                                       'Milestones, rarity, and progression',
                                       style: GoogleFonts.outfit(
@@ -444,6 +446,7 @@ AppDB.instance.allFeatureStats();
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
+                                      // TODO(i18n): wrap with AppLocalizations
                                       Text(
                                         'Vault progress',
                                         style: GoogleFonts.outfit(
@@ -462,6 +465,7 @@ AppDB.instance.allFeatureStats();
                                         ),
                                       ),
                                       const SizedBox(height: 8),
+                                      // TODO(i18n): wrap with AppLocalizations
                                       Text(
                                         'Total XP: $_totalXp and $completion% completion across every tracked category.',
                                         style: GoogleFonts.outfit(
@@ -494,6 +498,7 @@ AppDB.instance.allFeatureStats();
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),
+                                      // TODO(i18n): wrap with AppLocalizations
                                       Text(
                                         'Complete',
                                         style: GoogleFonts.outfit(
@@ -753,6 +758,7 @@ AppDB.instance.allFeatureStats();
                         fontWeight: FontWeight.w800,
                       ),
                     ),
+                    // TODO(i18n): wrap with AppLocalizations
                     Text(
                       'XP',
                       style: GoogleFonts.outfit(

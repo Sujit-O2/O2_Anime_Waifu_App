@@ -211,6 +211,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
             },
           ),
           const SizedBox(width: 8),
+          // TODO(i18n): wrap with AppLocalizations
           Text(
             'AI Pen Pal',
             style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800),
@@ -276,8 +277,10 @@ class _AiPenPalPageState extends State<AiPenPalPage>
             const SizedBox(height: 12),
             // TODO(i18n): wrap with AppLocalizations
             // TODO(i18n): wrap with AppLocalizations
+            // TODO(i18n): wrap with AppLocalizations
             Text('No letters yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16)),
             const SizedBox(height: 4),
+            // TODO(i18n): wrap with AppLocalizations
             // TODO(i18n): wrap with AppLocalizations
             // TODO(i18n): wrap with AppLocalizations
             Text('Write your first letter to $_selectedCharacter!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
@@ -395,6 +398,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
         children: [
           Row(
             children: [
+              // TODO(i18n): wrap with AppLocalizations
               // TODO(i18n): wrap with AppLocalizations
               // TODO(i18n): wrap with AppLocalizations
               Text('To: $_selectedCharacter', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),

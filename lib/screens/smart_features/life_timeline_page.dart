@@ -101,6 +101,7 @@ AppDB.instance.recordUsage('life_timeline'));
       appBar: AppBar(
         title: // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Life Timeline', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
@@ -221,8 +222,10 @@ AppDB.instance.recordUsage('life_timeline'));
             const SizedBox(height: 16),
             // TODO(i18n): wrap with AppLocalizations
             // TODO(i18n): wrap with AppLocalizations
+            // TODO(i18n): wrap with AppLocalizations
             Text('No activities yet', style: GoogleFonts.outfit(color: Colors.grey[500], fontSize: 16)),
             const SizedBox(height: 8),
+            // TODO(i18n): wrap with AppLocalizations
             // TODO(i18n): wrap with AppLocalizations
             // TODO(i18n): wrap with AppLocalizations
             Text('Your life events will appear here', style: GoogleFonts.outfit(color: Colors.grey[600], fontSize: 13)),
@@ -354,6 +357,7 @@ AppDB.instance.recordUsage('life_timeline'));
             ListTile(
               leading: const Icon(Icons.delete, color: Colors.redAccent),
               title: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Delete Activity',
                   style: GoogleFonts.outfit(color: Colors.redAccent)),
               onTap: () async {
@@ -365,6 +369,7 @@ AppDB.instance.recordUsage('life_timeline'));
             ListTile(
               leading: const Icon(Icons.info, color: Colors.grey),
               title: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
  Text('Details', style: GoogleFonts.outfit(color: Colors.white)),
               onTap: () => Navigator.pop(context),

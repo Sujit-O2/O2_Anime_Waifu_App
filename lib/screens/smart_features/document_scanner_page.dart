@@ -65,7 +65,7 @@ AppDB.instance.recordUsage('document_scanner'));
   }
 
   Future<void> _loadDocuments() async {
-    final docs = awaitDocumentScannerService.instance.getDocuments();
+    final docs = await DocumentScannerService.instance.getDocuments();
     if (mounted) {
       setState(() {
         _documents = docs;
@@ -85,7 +85,7 @@ AppDB.instance.recordUsage('document_scanner'));
 
   Future<void> _filterDocuments() async {
     final results =
-        awaitDocumentScannerService.instance.searchDocuments(_searchQuery);
+        await DocumentScannerService.instance.searchDocuments(_searchQuery);
     if (mounted) {
       setState(() => _filteredDocuments = results);
     }
@@ -119,7 +119,7 @@ AppDB.instance.recordUsage('document_scanner'));
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ));
         try {
-          final result = awaitDocumentScannerService.instance.scanImageFromBytes(bytes);
+          final result = await DocumentScannerService.instance.scanImageFromBytes(bytes);
           if (mounted) {
             setState(() {
               _isScanning = false;
@@ -199,7 +199,7 @@ AppDB.instance.recordUsage('document_scanner'));
 
     try {
       final doc =
-          awaitDocumentScannerService.instance.analyzeAndSaveDocument(
+          await DocumentScannerService.instance.analyzeAndSaveDocument(
         title: title,
         text: text,
         docType: _selectedDocType,
@@ -225,7 +225,7 @@ AppDB.instance.recordUsage('document_scanner'));
       AppLogger.error('Auto', 'Error in document_scanner_page.dart', e, st);
       if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] _scanAndAnalyze AI failed: $e');
       if (mounted) {
-        awaitDocumentScannerService.instance.addDocument(
+        await DocumentScannerService.instance.addDocument(
           title: title,
           text: text,
           docType: _selectedDocType,
@@ -245,7 +245,7 @@ AppDB.instance.recordUsage('document_scanner'));
   }
 
   Future<void> _deleteDocument(String id) async {
-    final success = awaitDocumentScannerService.instance.deleteDocument(id);
+    final success = await DocumentScannerService.instance.deleteDocument(id);
     if (success && mounted) {
       setState(() {
         if (_selectedDocument?.id == id) {

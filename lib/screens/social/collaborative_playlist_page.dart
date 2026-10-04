@@ -149,6 +149,7 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
           const SizedBox(width: 8),
           Icon(Icons.queue_music, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
+          // TODO(i18n): wrap with AppLocalizations
           Text(
             'Collaborative Playlist',
             style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800),
@@ -290,7 +291,9 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
             const SizedBox(height: 8),
             // TODO(i18n): wrap with AppLocalizations
             // TODO(i18n): wrap with AppLocalizations
+            // TODO(i18n): wrap with AppLocalizations
             Text('No songs yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14)),
+            // TODO(i18n): wrap with AppLocalizations
             // TODO(i18n): wrap with AppLocalizations
             // TODO(i18n): wrap with AppLocalizations
             Text('Add songs to build your playlist!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),

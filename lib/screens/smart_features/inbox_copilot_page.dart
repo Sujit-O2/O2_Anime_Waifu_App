@@ -60,7 +60,8 @@ AppDB.instance.recordUsage('inbox_copilot'));
       if (_service.getEmailSummaries().isNotEmpty) {
         _tabs.animateTo(0);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(
+          content: // TODO(i18n): wrap with AppLocalizations
+ Text(
             'Analyzed ${_service.getEmailSummaries().length} emails',
             style: GoogleFonts.outfit(color: Colors.white),
           ),
@@ -80,15 +81,18 @@ AppDB.instance.recordUsage('inbox_copilot'));
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Clear All Emails?',
             style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700)),
         content: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('This will remove all analyzed emails, action items, and suggested replies.',
             style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Cancel',
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
           ),
@@ -100,6 +104,7 @@ AppDB.instance.recordUsage('inbox_copilot'));
                   borderRadius: BorderRadius.circular(8)),
             ),
             child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Clear',
                 style: GoogleFonts.outfit(
                     color: Colors.white, fontWeight: FontWeight.w700)),
@@ -241,6 +246,7 @@ AppDB.instance.recordUsage('inbox_copilot'));
                     color: _accent, size: 18),
                 const SizedBox(width: 8),
                 // TODO(i18n): wrap with AppLocalizations
+                // TODO(i18n): wrap with AppLocalizations
                 Text('Paste Emails',
                     style: GoogleFonts.outfit(
                         color: Colors.white,
@@ -316,10 +322,12 @@ AppDB.instance.recordUsage('inbox_copilot'));
  Text('📬', style: TextStyle(fontSize: 48)),
               const SizedBox(height: 16),
               // TODO(i18n): wrap with AppLocalizations
+              // TODO(i18n): wrap with AppLocalizations
               Text('No emails analyzed yet',
                   style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7), fontWeight: FontWeight.w600, fontSize: 16)),
               const SizedBox(height: 8),
+              // TODO(i18n): wrap with AppLocalizations
               // TODO(i18n): wrap with AppLocalizations
               Text('Paste your emails above and tap Analyze',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
@@ -327,6 +335,7 @@ AppDB.instance.recordUsage('inbox_copilot'));
           ),
 
         if (summaries.isNotEmpty)
+          // TODO(i18n): wrap with AppLocalizations
           // TODO(i18n): wrap with AppLocalizations
           Text('Email Summaries (${summaries.length})',
               style: GoogleFonts.outfit(
@@ -446,6 +455,7 @@ AppDB.instance.recordUsage('inbox_copilot'));
               if (email.actionItems.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 // TODO(i18n): wrap with AppLocalizations
+                // TODO(i18n): wrap with AppLocalizations
                 Text('Action Items:',
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.54),
@@ -474,6 +484,7 @@ AppDB.instance.recordUsage('inbox_copilot'));
               const SizedBox(height: 12),
               Center(
                 child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Tap Analyze to summarize',
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.30),
@@ -507,12 +518,14 @@ AppDB.instance.recordUsage('inbox_copilot'));
  Text('✅', style: TextStyle(fontSize: 48)),
               const SizedBox(height: 16),
               // TODO(i18n): wrap with AppLocalizations
+              // TODO(i18n): wrap with AppLocalizations
               Text('No action items',
                   style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontWeight: FontWeight.w600,
                       fontSize: 16)),
               const SizedBox(height: 8),
+              // TODO(i18n): wrap with AppLocalizations
               // TODO(i18n): wrap with AppLocalizations
               Text('Analyze emails to extract action items',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
@@ -569,6 +582,7 @@ AppDB.instance.recordUsage('inbox_copilot'));
                               fontSize: 13)),
                       const SizedBox(height: 4),
                       // TODO(i18n): wrap with AppLocalizations
+                      // TODO(i18n): wrap with AppLocalizations
                       Text('From: ${item.from}',
                           style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
@@ -618,12 +632,14 @@ AppDB.instance.recordUsage('inbox_copilot'));
  Text('💬', style: TextStyle(fontSize: 48)),
               const SizedBox(height: 16),
               // TODO(i18n): wrap with AppLocalizations
+              // TODO(i18n): wrap with AppLocalizations
               Text('No suggested replies',
                   style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontWeight: FontWeight.w600,
                       fontSize: 16)),
               const SizedBox(height: 8),
+              // TODO(i18n): wrap with AppLocalizations
               // TODO(i18n): wrap with AppLocalizations
               Text('Analyze emails to generate reply suggestions',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
@@ -684,6 +700,7 @@ AppDB.instance.recordUsage('inbox_copilot'));
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             // TODO(i18n): wrap with AppLocalizations
+                            // TODO(i18n): wrap with AppLocalizations
                             Text('To: ${reply.to}',
                                 style: GoogleFonts.outfit(
                                     color: Colors.white,
@@ -732,6 +749,7 @@ AppDB.instance.recordUsage('inbox_copilot'));
                         Clipboard.setData(ClipboardData(text: reply.body));
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                           content: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Reply copied!',
                               style: GoogleFonts.outfit(color: Colors.white)),
                           backgroundColor: _accent,
@@ -743,6 +761,7 @@ AppDB.instance.recordUsage('inbox_copilot'));
                       },
                       icon: const Icon(Icons.copy_rounded, size: 16),
                       label: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Copy Reply',
                           style: GoogleFonts.outfit(
                               fontWeight: FontWeight.w600)),

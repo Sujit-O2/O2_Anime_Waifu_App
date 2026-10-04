@@ -158,6 +158,7 @@ AppDB.instance.recordUsage('knowledge_search'));
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // TODO(i18n): wrap with AppLocalizations
+            // TODO(i18n): wrap with AppLocalizations
             Text('Add Content to Knowledge Base',
                 style: GoogleFonts.outfit(
                     color: Colors.white,
@@ -177,6 +178,7 @@ AppDB.instance.recordUsage('knowledge_search'));
                 onPressed: _saveContent,
                 icon: const Icon(Icons.save_rounded, size: 18),
                 label: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Save to Knowledge Base',
                     style: GoogleFonts.outfit(
                         fontWeight: FontWeight.w700, fontSize: 14)),
@@ -262,6 +264,7 @@ AppDB.instance.recordUsage('knowledge_search'));
     if (title.isEmpty || content.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Title and content are required',
             style: GoogleFonts.outfit(color: Colors.white)),
         backgroundColor: Colors.redAccent,
@@ -289,6 +292,7 @@ AppDB.instance.recordUsage('knowledge_search'));
     // ignore: use_build_context_synchronously
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Content indexed successfully!',
           style: GoogleFonts.outfit(color: Colors.white)),
       backgroundColor: Colors.green,
@@ -417,6 +421,7 @@ AppDB.instance.recordUsage('knowledge_search'));
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Knowledge base cleared',
                     style: GoogleFonts.outfit(color: Colors.white)),
                 backgroundColor: Colors.redAccent,
@@ -544,6 +549,7 @@ AppDB.instance.recordUsage('knowledge_search'));
                       strokeWidth: 2, color: _accent)),
               const SizedBox(width: 6),
               // TODO(i18n): wrap with AppLocalizations
+              // TODO(i18n): wrap with AppLocalizations
               Text('AI processing...',
                   style: GoogleFonts.outfit(color: _accent, fontSize: 11)),
             ],
@@ -570,6 +576,7 @@ AppDB.instance.recordUsage('knowledge_search'));
               child: CircularProgressIndicator(strokeWidth: 3, color: _accent)),
           const SizedBox(height: 16),
           // TODO(i18n): wrap with AppLocalizations
+          // TODO(i18n): wrap with AppLocalizations
           Text('Searching your knowledge base...',
               style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.7),
@@ -588,6 +595,7 @@ AppDB.instance.recordUsage('knowledge_search'));
       padding: const EdgeInsets.symmetric(horizontal: 16),
       children: [
         const SizedBox(height: 8),
+        // TODO(i18n): wrap with AppLocalizations
         // TODO(i18n): wrap with AppLocalizations
         Text('Recent Searches',
             style: GoogleFonts.outfit(
@@ -629,12 +637,14 @@ AppDB.instance.recordUsage('knowledge_search'));
  Text('🔍', style: TextStyle(fontSize: 56)),
           const SizedBox(height: 16),
           // TODO(i18n): wrap with AppLocalizations
+          // TODO(i18n): wrap with AppLocalizations
           Text('No results found',
               style: GoogleFonts.outfit(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
                   fontSize: 18)),
           const SizedBox(height: 8),
+          // TODO(i18n): wrap with AppLocalizations
           Text(
               'Try a different search term or add content\nto your knowledge base~',
               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
@@ -644,6 +654,7 @@ AppDB.instance.recordUsage('knowledge_search'));
             onPressed: _addContent,
             icon: const Icon(Icons.add_rounded, size: 18),
             label: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Add Content',
                 style: GoogleFonts.outfit(
                     fontWeight: FontWeight.w700, fontSize: 14)),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/social/gift_intelligence_service.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 class GiftIntelligencePage extends StatefulWidget {
   const GiftIntelligencePage({super.key});
@@ -36,24 +37,30 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
   Future<void> _generateIdea() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final interests = _interestsController.text.split(',').map((e) => e.trim()).toList();
-    final budget = double.tryParse(_budgetController.text) ?? 50;
+    try {
+      final interests = _interestsController.text.split(',').map((e) => e.trim()).toList();
+      final budget = double.tryParse(_budgetController.text) ?? 50;
 
-    final idea = await _service.generateGiftIdea(
-      forPerson: _personController.text,
-      occasion: _occasionController.text,
-      budget: budget,
-      interests: interests,
-    );
+      final idea = await _service.generateGiftIdea(
+        forPerson: _personController.text,
+        occasion: _occasionController.text,
+        budget: budget,
+        interests: interests,
+      );
 
-    setState(() => _lastIdea = idea);
+      if (mounted) {
+        setState(() => _lastIdea = idea);
+      }
+    } catch (e, st) {
+      AppLogger.error('GiftIntelligencePage._generateIdea', error: e, stackTrace: st);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('🎁 Gift Intelligence'),
+        title: const Text('🎁 Gift Intelligence'), // TODO(i18n): title
         backgroundColor: Theme.of(context).colorScheme.primary,
       ),
       body: SingleChildScrollView(
@@ -71,38 +78,38 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
                       TextFormField(
                         controller: _personController,
                         decoration: const InputDecoration(
-                          labelText: 'For Person',
+                          labelText: 'For Person', // TODO(i18n): For Person
                           prefixIcon: Icon(Icons.person),
                         ),
-                        validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+                        validator: (String? v) => v?.isEmpty ?? true ? 'Required' : null, // TODO(i18n): Required
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _occasionController,
                         decoration: const InputDecoration(
-                          labelText: 'Occasion',
+                          labelText: 'Occasion', // TODO(i18n): Occasion
                           prefixIcon: Icon(Icons.celebration),
-                          hintText: 'Birthday, Anniversary, etc.',
+                          hintText: 'Birthday, Anniversary, etc.', // TODO(i18n): hint
                         ),
-                        validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+                        validator: (String? v) => v?.isEmpty ?? true ? 'Required' : null, // TODO(i18n): Required
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _budgetController,
                         decoration: const InputDecoration(
-                          labelText: 'Budget (\$)',
+                          labelText: 'Budget (\$)', // TODO(i18n): Budget
                           prefixIcon: Icon(Icons.attach_money),
                         ),
                         keyboardType: TextInputType.number,
-                        validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+                        validator: (String? v) => v?.isEmpty ?? true ? 'Required' : null, // TODO(i18n): Required
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _interestsController,
                         decoration: const InputDecoration(
-                          labelText: 'Interests (comma-separated)',
+                          labelText: 'Interests (comma-separated)', // TODO(i18n): Interests
                           prefixIcon: Icon(Icons.favorite),
-                          hintText: 'music, books, gaming',
+                          hintText: 'music, books, gaming', // TODO(i18n): hint
                         ),
                         maxLines: 2,
                       ),
@@ -110,7 +117,7 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
                       ElevatedButton.icon(
                         onPressed: _generateIdea,
                         icon: const Icon(Icons.auto_awesome),
-                        label: const Text('Generate Gift Ideas'),
+                        label: const Text('Generate Gift Ideas'), // TODO(i18n): Generate Gift Ideas
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Theme.of(context).colorScheme.primary,
                           foregroundColor: Colors.white,
@@ -131,18 +138,18 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '🎁 Gift Ideas for ${_lastIdea!.forPerson}',
+                          '🎁 Gift Ideas for ${_lastIdea!.forPerson}', // TODO(i18n): Gift Ideas
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Occasion: ${_lastIdea!.occasion}',
+                          'Occasion: ${_lastIdea!.occasion}', // TODO(i18n): Occasion
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         Text(
-                          'Budget: \$${_lastIdea!.budget.toStringAsFixed(2)}',
+                          'Budget: \$${_lastIdea!.budget.toStringAsFixed(2)}', // TODO(i18n): Budget
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         const Divider(height: 24),

@@ -221,6 +221,7 @@ AppDB.instance.recordUsage('voice_automation'));
                   ),
                   const Spacer(),
                   // TODO(i18n): wrap with AppLocalizations
+                  // TODO(i18n): wrap with AppLocalizations
                   Text('VOICE AUTOMATION',
                       style: GoogleFonts.outfit(
                           color: Colors.white,
@@ -275,6 +276,7 @@ AppDB.instance.recordUsage('voice_automation'));
         children: [
           Center(
             child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Tap a command or use voice input',
                 style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
@@ -354,6 +356,7 @@ AppDB.instance.recordUsage('voice_automation'));
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // TODO(i18n): wrap with AppLocalizations
+                // TODO(i18n): wrap with AppLocalizations
                 Text('QUICK EXAMPLES',
                     style: GoogleFonts.outfit(
                         color: const Color(0xFF00BCD4),
@@ -410,10 +413,12 @@ AppDB.instance.recordUsage('voice_automation'));
                     color: Colors.white12, size: 64),
                 const SizedBox(height: 12),
                 // TODO(i18n): wrap with AppLocalizations
+                // TODO(i18n): wrap with AppLocalizations
                 Text('No commands yet',
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.38), fontSize: 16)),
                 const SizedBox(height: 4),
+                // TODO(i18n): wrap with AppLocalizations
                 // TODO(i18n): wrap with AppLocalizations
                 Text('Your voice commands will appear here',
                     style: GoogleFonts.outfit(

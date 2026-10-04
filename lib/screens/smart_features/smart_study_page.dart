@@ -292,6 +292,7 @@ AppDB.instance.recordUsage('smart_study'));
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               // TODO(i18n): wrap with AppLocalizations
+              // TODO(i18n): wrap with AppLocalizations
               Text('Card ${_currentCardIndex + 1}/${_flashcards.length}',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
               Container(
@@ -353,6 +354,7 @@ AppDB.instance.recordUsage('smart_study'));
                             const Icon(Icons.check_circle, color: Colors.green, size: 16),
                             const SizedBox(width: 8),
                             // TODO(i18n): wrap with AppLocalizations
+                            // TODO(i18n): wrap with AppLocalizations
                             Text('Deck: ${card.deck}',
                                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
                           ],
@@ -360,6 +362,7 @@ AppDB.instance.recordUsage('smart_study'));
                       ),
                     ],
                     const SizedBox(height: 16),
+                    // TODO(i18n): wrap with AppLocalizations
                     // TODO(i18n): wrap with AppLocalizations
                     Text('Tap to ${_showAnswer ? "see question" : "reveal answer"}',
                         style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
@@ -387,6 +390,7 @@ AppDB.instance.recordUsage('smart_study'));
                     ),
                     child: // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Still Learning', style: GoogleFonts.outfit(fontSize: 12)),
                   ),
                   const SizedBox(width: 8),
@@ -398,6 +402,7 @@ AppDB.instance.recordUsage('smart_study'));
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
  Text('I Know This', style: GoogleFonts.outfit(fontSize: 12)),
                   ),
@@ -465,9 +470,11 @@ AppDB.instance.recordUsage('smart_study'));
           Row(
             children: [
               // TODO(i18n): wrap with AppLocalizations
+              // TODO(i18n): wrap with AppLocalizations
               Text('Question ${_currentQuestionIndex + 1}/${_activeQuiz!.questions.length}',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
               const Spacer(),
+              // TODO(i18n): wrap with AppLocalizations
               // TODO(i18n): wrap with AppLocalizations
               Text('Score: $_quizScore',
                   style: GoogleFonts.outfit(color: const Color(0xFF00BCD4), fontSize: 13, fontWeight: FontWeight.w600)),
@@ -602,6 +609,7 @@ AppDB.instance.recordUsage('smart_study'));
         ),
         const SizedBox(height: 20),
         // TODO(i18n): wrap with AppLocalizations
+        // TODO(i18n): wrap with AppLocalizations
         Text('Quiz Performance',
             style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
         const SizedBox(height: 12),
@@ -615,6 +623,7 @@ AppDB.instance.recordUsage('smart_study'));
           ),
           child: _quizResults.isEmpty
               ? Center(child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
  Text('No quiz data yet', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))))
               : LineChart(
@@ -651,6 +660,7 @@ AppDB.instance.recordUsage('smart_study'));
         ),
         const SizedBox(height: 20),
         if (_weakTopics.isNotEmpty) ...[
+          // TODO(i18n): wrap with AppLocalizations
           // TODO(i18n): wrap with AppLocalizations
           Text('Topics Needing Revision',
               style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
@@ -702,6 +712,7 @@ AppDB.instance.recordUsage('smart_study'));
           onPressed: () => Navigator.pop(context),
         ),
         title: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('SMART STUDY',
             style: GoogleFonts.outfit(
                 color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
@@ -758,6 +769,7 @@ AppDB.instance.recordUsage('smart_study'));
         onPressed: _showAddMaterialSheet,
         icon: const Icon(Icons.add),
         label: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
  Text('Add Material', style: GoogleFonts.outfit()),
         backgroundColor: const Color(0xFF00BCD4),
@@ -816,6 +828,7 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
           ),
           const SizedBox(height: 16),
           // TODO(i18n): wrap with AppLocalizations
+          // TODO(i18n): wrap with AppLocalizations
           Text('Add Study Material',
               style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
           const SizedBox(height: 16),
@@ -859,6 +872,7 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
                   icon: const Icon(Icons.attach_file, size: 16),
                   label: // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Import File', style: GoogleFonts.outfit(fontSize: 12)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.06),
@@ -899,6 +913,7 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
                   ),
                   child: // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Flashcards', style: GoogleFonts.outfit(fontSize: 12)),
                 ),
               ),
@@ -912,6 +927,7 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
  Text('Quiz', style: GoogleFonts.outfit(fontSize: 12)),
                 ),
@@ -927,6 +943,7 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
                   ),
                   child: // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Summary', style: GoogleFonts.outfit(fontSize: 12)),
                 ),
               ),
@@ -939,6 +956,7 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
               onPressed: widget.onSubmit,
               icon: const Icon(Icons.save),
               label: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
  Text('Save Material', style: GoogleFonts.outfit()),
               style: FilledButton.styleFrom(
@@ -1052,6 +1070,7 @@ class _QuizCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Score: ${quiz.score}/${quiz.questions.length}',
                       style: GoogleFonts.outfit(
                           color: Colors.green, fontSize: 11, fontWeight: FontWeight.w600)),
@@ -1158,6 +1177,7 @@ class _QuizResultView extends StatelessWidget {
                   size: 64, color: resultColor),
               const SizedBox(height: 16),
               // TODO(i18n): wrap with AppLocalizations
+              // TODO(i18n): wrap with AppLocalizations
               Text('Quiz Complete!',
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700)),
               const SizedBox(height: 20),
@@ -1197,14 +1217,17 @@ class _QuizResultView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // TODO(i18n): wrap with AppLocalizations
+                  // TODO(i18n): wrap with AppLocalizations
                   Text('Q${e.key + 1}: ${q.question}',
                       style: GoogleFonts.outfit(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
+                  // TODO(i18n): wrap with AppLocalizations
                   // TODO(i18n): wrap with AppLocalizations
                   Text('Your answer: $userAns',
                       style: GoogleFonts.outfit(
                           color: correct ? Colors.green : Colors.red, fontSize: 12)),
                   if (!correct)
+                    // TODO(i18n): wrap with AppLocalizations
                     // TODO(i18n): wrap with AppLocalizations
                     Text('Correct: ${q.correctAnswer}',
                         style: GoogleFonts.outfit(color: Colors.green, fontSize: 12)),
@@ -1226,6 +1249,7 @@ class _QuizResultView extends StatelessWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
  Text('Back to Quizzes', style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
             ),

@@ -66,6 +66,7 @@ class _SocialFeaturesPageState extends State<SocialFeaturesPage>
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
               title: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Social Features',
                   style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
               background: Container(
@@ -94,12 +95,14 @@ class _SocialFeaturesPageState extends State<SocialFeaturesPage>
                   _StatsRow(cs: cs),
                   const SizedBox(height: 20),
                   // TODO(i18n): wrap with AppLocalizations
+                  // TODO(i18n): wrap with AppLocalizations
                   Text('Friend Suggestions',
                       style: GoogleFonts.outfit(
                           fontSize: 16, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
                   ..._friends(tokens).map((f) => _FriendCard(friend: f, cs: cs)),
                   const SizedBox(height: 20),
+                  // TODO(i18n): wrap with AppLocalizations
                   // TODO(i18n): wrap with AppLocalizations
                   Text('Activity Feed',
                       style: GoogleFonts.outfit(
@@ -147,6 +150,7 @@ class _ScoreCard extends StatelessWidget {
                   animation: anim,
                   // AA2: Static 'pts' label passed as child to skip rebuild.
                   child: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('pts',
                       style: GoogleFonts.outfit(
                           fontSize: 11, color: cs.onSurfaceVariant)),
@@ -180,10 +184,12 @@ class _ScoreCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // TODO(i18n): wrap with AppLocalizations
+                    // TODO(i18n): wrap with AppLocalizations
                     Text('Social Score',
                         style: GoogleFonts.outfit(
                             fontSize: 18, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
+                    // TODO(i18n): wrap with AppLocalizations
                     // TODO(i18n): wrap with AppLocalizations
                     Text('Level 8 — Social Butterfly',
                         style: GoogleFonts.outfit(
@@ -347,6 +353,7 @@ class _FriendCardState extends State<_FriendCard> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                             content: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
  Text('Added ${friend.name} as friend')),
                       );

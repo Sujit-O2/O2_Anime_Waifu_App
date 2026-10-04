@@ -107,6 +107,7 @@ class _ContactsLookupPageState extends State<ContactsLookupPage> {
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
               title: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Contacts Lookup',
                   style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
               background: Container(
@@ -260,6 +261,7 @@ class _ContactCard extends StatelessWidget {
                       icon: const Icon(Icons.call, size: 18),
                       label: // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Call', style: GoogleFonts.outfit()),
                       style: FilledButton.styleFrom(
                           backgroundColor: Colors.green),
@@ -274,6 +276,7 @@ class _ContactCard extends StatelessWidget {
                       icon: const Icon(Icons.message, size: 18),
                       label: // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  Text('Message', style: GoogleFonts.outfit()),
                       style: FilledButton.styleFrom(
                           backgroundColor: cs.primary),
@@ -286,6 +289,7 @@ class _ContactCard extends StatelessWidget {
                       onPressed: onEmail,
                       icon: const Icon(Icons.mail_outline, size: 18),
                       label: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
  Text('Email', style: GoogleFonts.outfit()),
                     ),
@@ -304,6 +308,7 @@ class _ContactCard extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
           content: // TODO(i18n): wrap with AppLocalizations
+ // TODO(i18n): wrap with AppLocalizations
  // TODO(i18n): wrap with AppLocalizations
  Text('Copied to clipboard', style: GoogleFonts.outfit()),
           duration: const Duration(seconds: 2)),
@@ -377,10 +382,12 @@ class _SearchHint extends StatelessWidget {
                 size: 72, color: cs.onSurfaceVariant.withAlpha(80)),
             const SizedBox(height: 16),
             // TODO(i18n): wrap with AppLocalizations
+            // TODO(i18n): wrap with AppLocalizations
             Text('Search your contacts',
                 style: GoogleFonts.outfit(
                     fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
+            // TODO(i18n): wrap with AppLocalizations
             // TODO(i18n): wrap with AppLocalizations
             Text('Type a name to find contact details,\nphone numbers and emails.',
                 textAlign: TextAlign.center,
@@ -409,6 +416,7 @@ class _NoResult extends StatelessWidget {
             Icon(Icons.person_search_outlined,
                 size: 64, color: cs.onSurfaceVariant.withAlpha(80)),
             const SizedBox(height: 16),
+            // TODO(i18n): wrap with AppLocalizations
             // TODO(i18n): wrap with AppLocalizations
             Text('No contact found for "$query"',
                 textAlign: TextAlign.center,
