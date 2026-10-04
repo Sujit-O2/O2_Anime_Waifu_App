@@ -151,15 +151,11 @@ class LauncherMemoryService {
 
   Future<void> setPreference(String key, String value) async {
     if (_db == null) return;
-    await _db!.insert(
-      'preferences',
-      {
-        'key': key,
-        'value': value,
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await _db!.insert('preferences', {
+      'key': key,
+      'value': value,
+      'updated_at': DateTime.now().millisecondsSinceEpoch,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<String?> getPreference(String key) async {
@@ -177,8 +173,7 @@ class LauncherMemoryService {
     if (_db == null) return {};
     final results = await _db!.query('preferences');
     return {
-      for (final row in results)
-        row['key'] as String: row['value'] as String,
+      for (final row in results) row['key'] as String: row['value'] as String,
     };
   }
 
@@ -254,10 +249,7 @@ class LauncherMemoryService {
     if (existing.isNotEmpty) {
       await _db!.update(
         'app_hourly',
-        {
-          'count': (existing.first['count'] as int) + 1,
-          'app_name': appName,
-        },
+        {'count': (existing.first['count'] as int) + 1, 'app_name': appName},
         where: 'package_name = ? AND hour = ?',
         whereArgs: [packageName, hour],
       );
@@ -387,18 +379,14 @@ class LauncherMemoryService {
   Future<void> completeHabit(int id) async {
     if (_db == null) return;
     final now = DateTime.now().millisecondsSinceEpoch;
-    final rows = await _db!.rawQuery(
-      'SELECT streak FROM habits WHERE id = ?',
-      [id],
-    );
+    final rows = await _db!.rawQuery('SELECT streak FROM habits WHERE id = ?', [
+      id,
+    ]);
     if (rows.isEmpty) return; // habit no longer exists
     final streak = ((rows.first['streak'] as int?) ?? 0) + 1;
     await _db!.update(
       'habits',
-      {
-        'last_completed': now,
-        'streak': streak,
-      },
+      {'last_completed': now, 'streak': streak},
       where: 'id = ?',
       whereArgs: [id],
     );
@@ -413,9 +401,9 @@ class LauncherMemoryService {
     required int iconCode,
   }) async {
     if (_db == null) return;
-    final maxOrder = await _db!.rawQuery(
-      'SELECT MAX(sort_order) as max_order FROM quick_actions',
-    ).then((r) => (r.first['max_order'] as int?) ?? 0);
+    final maxOrder = await _db!
+        .rawQuery('SELECT MAX(sort_order) as max_order FROM quick_actions')
+        .then((r) => (r.first['max_order'] as int?) ?? 0);
 
     await _db!.insert('quick_actions', {
       'label': label,
