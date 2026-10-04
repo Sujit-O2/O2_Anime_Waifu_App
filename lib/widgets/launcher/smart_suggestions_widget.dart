@@ -123,7 +123,7 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
           _loaded = true;
         });
       }
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _loaded = true);
     }
   }

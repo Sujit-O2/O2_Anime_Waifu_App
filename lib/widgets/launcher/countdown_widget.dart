@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -39,7 +38,7 @@ class _CountdownWidgetState extends State<CountdownWidget> {
       _name = p.getString(_kName) ?? '';
       final ms = p.getInt(_kDate);
       if (ms != null) _target = DateTime.fromMillisecondsSinceEpoch(ms);
-    } catch (_, st) {
+    } catch (_) {
       // Prefs unavailable — keep empty state, never throw.
     }
     if (mounted) setState(() {});

@@ -3,6 +3,8 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../config/app_themes.dart';
+import '../../models/chat_message.dart';
+import '../ai_provenance_badge.dart';
 
 /// Pure predicate: does [text] contain enough markdown syntax that running it
 /// through the markdown renderer produces a *better* result than a plain
@@ -61,12 +63,27 @@ class MarkdownMessageBody extends StatelessWidget {
   final Color textColor;
   final bool selectable;
 
+  /// Provenance of [data], used for the AI-generated badge (P13).
+  ///
+  /// Defaults to [MessageSource.aiGenerated] because this widget only ever
+  /// renders model output — the chat bubble and the AI chef both feed it
+  /// generated text. Callers that know the text came from the in-character
+  /// companion pass [MessageSource.companion] to suppress the badge; callers
+  /// that know it is a non-character utility answer pass
+  /// [MessageSource.aiGenerated] (or a `modelLabel`) to make it explicit.
+  final MessageSource? source;
+
+  /// Optional provider/model name shown on the badge when genuinely known.
+  final String? modelLabel;
+
   const MarkdownMessageBody({
     super.key,
     required this.data,
     required this.fontSize,
     required this.textColor,
     this.selectable = true,
+    this.source,
+    this.modelLabel,
   });
 
   @override
@@ -140,7 +157,7 @@ class MarkdownMessageBody extends StatelessWidget {
       listIndent: 20,
     );
 
-    return Markdown(
+    final markdown = Markdown(
       data: data,
       // `shrinkWrap` because the host is a bubble `Column`, not a scroll view —
       // the default non-shrinking viewport would throw inside an unbounded axis.
@@ -149,6 +166,18 @@ class MarkdownMessageBody extends StatelessWidget {
       padding: EdgeInsets.zero,
       selectable: selectable,
       styleSheet: sheet,
+    );
+
+    final effectiveSource = source ?? MessageSource.aiGenerated;
+    if (AiProvenanceBadge.labelFor(effectiveSource) == null) return markdown;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AiProvenanceBadge(source: effectiveSource, modelLabel: modelLabel),
+        markdown,
+      ],
     );
   }
 }

@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -75,7 +74,7 @@ class _AiQuickActionsWidgetState extends State<AiQuickActionsWidget> {
           _loading = false;
         });
       }
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) {
         setState(() {
           _suggestions = _getFallbackSuggestions();

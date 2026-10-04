@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'dart:async';
 
 /// AppIcon — renders a real Android app launcher icon for [packageName],
 /// with a colored letter-tile fallback while loading / when unavailable.
@@ -32,7 +33,7 @@ class AppIcon extends StatefulWidget {
     return _inflight.putIfAbsent(pkg, () async {
       final bytes = await AndroidBridge.instance.getAppIcon(pkg);
       _cache[pkg] = bytes;
-      _inflight.remove(pkg);
+      unawaited(_inflight.remove(pkg));
       return bytes;
     });
   }

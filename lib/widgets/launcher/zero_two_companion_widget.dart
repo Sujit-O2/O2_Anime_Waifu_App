@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -91,7 +90,7 @@ class _ZeroTwoCompanionWidgetState extends State<ZeroTwoCompanionWidget>
         p.setInt(_kStreak, _streak);
       }
       p.setInt(_kLastDay, _todayIndex);
-    } catch (_, st) {
+    } catch (_) {
       // Prefs unavailable — fall back to safe defaults, never throw.
     }
     if (mounted) setState(() {});

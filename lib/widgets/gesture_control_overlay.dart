@@ -101,7 +101,7 @@ class _GestureControlOverlayState extends State<GestureControlOverlay>
           // Sensor unavailable on this device — silently degrade
         },
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug(
           'Auto',
@@ -185,6 +185,11 @@ class _GestureControlOverlayState extends State<GestureControlOverlay>
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      // MUST be opaque: this is an app-wide overlay whose whole job is to catch
+      // swipes. The default `deferToChild` only receives pointer events where
+      // the child itself hit-tests, so swipes over spacers, transparent
+      // regions, and empty `SizedBox`es were silently dropped.
+      behavior: HitTestBehavior.opaque,
       onPanEnd: (details) => _handleSwipeOffset(details.velocity),
       child: widget.child,
     );
