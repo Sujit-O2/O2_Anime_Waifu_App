@@ -89,17 +89,17 @@ AppDB.instance.recordUsage('anime_recommender'));
       if (mode == 'Search') {
         final q = _searchCtrl.text.trim();
         results = q.isEmpty
-            ? awaitFreeApisService.instance.getTopAnime()
-            : awaitFreeApisService.instance.searchAnime(q);
+            ? await FreeApisService.instance.getTopAnime()
+            : await FreeApisService.instance.searchAnime(q);
       } else if (mode == 'Top Anime') {
-        results = awaitFreeApisService.instance.getTopAnime(limit: 12);
+        results = await FreeApisService.instance.getTopAnime(limit: 12);
       } else {
         final genre = mode == 'Romance'
             ? 'romance'
             : mode == 'Action'
                 ? 'action'
                 : 'fantasy';
-        results = awaitFreeApisService.instance.searchAnime(genre, limit: 10);
+        results = await FreeApisService.instance.searchAnime(genre, limit: 10);
       }
       if (mounted) {
         setState(() => _animeList = results);

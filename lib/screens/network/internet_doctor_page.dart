@@ -69,7 +69,7 @@ class _InternetDoctorPageState extends State<InternetDoctorPage> {
     HapticGate.run(HapticFeedback.mediumImpact);
     setState(() { _loading = true; _permDenied = false; _permMessage = null; });
     try {
-      final d = awaitInternetDoctorService.instance.diagnose(forceRefresh: forceRefresh);
+      final d = await InternetDoctorService.instance.diagnose(forceRefresh: forceRefresh);
       // X22: severe failures go to error-level logging for aggregate debugging.
       if (d.overall.isSevereFailure) {
         AppLogger.error(_tag,

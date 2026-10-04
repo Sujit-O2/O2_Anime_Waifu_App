@@ -100,7 +100,7 @@ AppDB.instance.recordUsage('watch_history').catchError((Object e) {
 
   @override
   Widget build(BuildContext context) {
-    final AppDesignTokens tokens = Theme.of(context).extension<AppDesignTokens>() ?? const AppDesignTokens();
+    final AppDesignTokens tokens = Theme.of(context).extension<AppDesignTokens>() !;
     final List<WatchHistoryEntry> filtered = _filteredHistory;
     return Scaffold(
       backgroundColor: const Color(0xFF09111A),

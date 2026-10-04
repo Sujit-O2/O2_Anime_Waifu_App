@@ -206,7 +206,7 @@ WidgetsBinding.instance.addObserver(this);
     // TODO(Architecture): Migrate WidgetsBinding.instance to DI
 WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
-        awaitLauncherMemoryService.instance.initialize();
+        await LauncherMemoryService.instance.initialize();
         if (mounted) await _loadSmartSuggestions();
       } catch (e, st) {
       AppLogger.error('Error in o2_launcher_home.dart', error: e, stackTrace: st);
@@ -216,7 +216,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) async {
   }
 
   Future<void> _loadWidgetOrder() async {
-    final saved = awaitLauncherMemoryService.instance.getWidgetOrder();
+    final saved = await LauncherMemoryService.instance.getWidgetOrder();
     if (saved.isNotEmpty && mounted) {
       setState(() {
         _widgetOrder = saved
@@ -230,7 +230,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) async {
   }
 
   Future<void> _loadHiddenSections() async {
-    final saved = awaitLauncherMemoryService.instance.getHiddenSections();
+    final saved = await LauncherMemoryService.instance.getHiddenSections();
     if (saved.isNotEmpty && mounted) {
       setState(() => _hiddenSections.addAll(saved));
     }
@@ -390,7 +390,7 @@ WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
                   ).createShader(rect),
                   blendMode: BlendMode.dstIn,
                   child: Image.asset(
-                    WaifuProfiles.current.outfit,
+                    WaifuProfiles.current.outfit, cacheWidth: 300,
                     height: MediaQuery.of(context).size.height * 0.52,
                     width: double.infinity,
                     fit: BoxFit.cover,

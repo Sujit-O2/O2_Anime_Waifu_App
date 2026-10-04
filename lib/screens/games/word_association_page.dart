@@ -56,7 +56,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
       final snap = await FirebaseFirestore.instance.collection('users').doc(_uid).collection('wordGame').doc('stats').get();
       if (snap.exists && mounted) setState(() => _longestStreak = (snap['longestStreak'] as int?) ?? 0);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[WordAssoc] _loadStreak failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
   }
 
@@ -69,7 +69,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
         setState(() => _longestStreak = streak);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[WordAssoc] _saveStreak failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
   }
 
@@ -111,7 +111,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
         return;
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Dictionary check failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
     }
 
     setState(() {
@@ -134,7 +134,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
         await _saveStreak(_chain.length);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[WordAssoc] _playerWord AI response failed: $e');
+      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
       if (mounted) setState(() { _gameOver = true; _waitingAI = false; });
     }
   }
