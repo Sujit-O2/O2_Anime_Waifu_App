@@ -1,6 +1,6 @@
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/debug/wakeword_debug.dart';
-import 'package:anime_waifu/main.dart' show ChatHomePage;
+import 'package:anime_waifu/screens/chat/chat_home_page.dart';
 
 import 'package:anime_waifu/screens/ai_tools/ai_art_generator_page.dart';
 import 'package:anime_waifu/screens/ai_tools/ai_debug_panel_page.dart';
@@ -221,7 +221,6 @@ import 'package:anime_waifu/screens/wellness/breathing_page.dart';
 import 'package:anime_waifu/screens/wellness/habit_tracker_page.dart';
 import 'package:anime_waifu/screens/wellness/medication_reminder_page.dart';
 import 'package:anime_waifu/screens/wellness/mood_tracker_page.dart';
-import 'package:anime_waifu/screens/wellness/mood_tracking_page.dart';
 import 'package:anime_waifu/screens/wellness/sleep_mode_page.dart';
 import 'package:anime_waifu/screens/wellness/study_timer_page.dart';
 import 'package:anime_waifu/screens/wellness/wellness_reminders_page.dart';
@@ -568,7 +567,7 @@ class AppRouter {
         memoryWall: (_) => const MemoryWallPage(),
         miniGames: (_) => const GamesHubPage(),
         moodTracker: (_) => const MoodTrackerPage(),
-        moodTracking: (_) => const MoodTrackingPage(),
+        moodTracking: (_) => const MoodTrackerPage(),
         movieRecommender: (_) => const MovieRecommenderPage(),
         multiplePersonas: (_) => const MultiplePersonasPage(),
         musicPlayer: (_) => const MusicPlayerPage(),

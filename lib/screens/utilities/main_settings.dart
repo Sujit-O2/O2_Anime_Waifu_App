@@ -1,8 +1,323 @@
-// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
-// Extract _MainSettingsExtension into dedicated SettingsPage widget.
-part of 'package:anime_waifu/main.dart';
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/image_cache_manager.dart';
+import 'package:anime_waifu/core/providers/chat_provider.dart';
+import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:anime_waifu/core/providers/theme_provider.dart';
+import 'package:anime_waifu/core/providers/voice_provider.dart';
+ import 'package:anime_waifu/screens/utilities/dashboard_page.dart';
+import 'package:anime_waifu/screens/utilities/advanced_settings_page.dart';
+import 'package:anime_waifu/screens/utilities/gacha_page.dart';
+import 'package:anime_waifu/screens/utilities/quests_page.dart';
+import 'package:anime_waifu/screens/wellness/mood_tracker_page.dart';
+import 'package:anime_waifu/screens/utilities/secret_notes_page.dart';
+import 'package:anime_waifu/screens/utilities/image_pack_page.dart';
+import 'package:anime_waifu/screens/utilities/companion_selection_page.dart';
+import 'package:anime_waifu/screens/utilities/music_player_page.dart';
+import 'package:anime_waifu/screens/utilities/theme_accent_page.dart';
+import 'package:anime_waifu/services/ai_personalization/assistant_mode_service.dart';
+import 'package:anime_waifu/services/database_storage/firestore_service.dart';
+import 'package:anime_waifu/services/integrations/call_monitor_service.dart';
+import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/services/memory_context/memory_service.dart';
+import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
+import 'package:anime_waifu/services/utilities_core/proactive_worker.dart' as proactive_worker;
+import 'package:anime_waifu/core/di/service_locator.dart' as di;
+import 'package:anime_waifu/utils/tts.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart';
+import 'package:anime_waifu/screens/utilities/login_screen.dart';
+import 'package:anime_waifu/services/launcher/launcher_selection_helper.dart';
+import 'package:anime_waifu/config/launcher_colors.dart';
 
-extension _MainSettingsExtension on _ChatHomePageState {
+/// Settings page extracted from `part of` anti-pattern (#306).
+///
+/// Standalone widget — reads shared state via Provider and receives navigation
+/// via constructor params instead of accessing `_ChatHomePageState` privates.
+class SettingsPage extends StatefulWidget {
+  final ValueChanged<int> onNavigate;
+  final Future<void> Function()? onToggleWakeWord;
+  final Future<void> Function()? onToggleAssistantMode;
+  final Future<void> Function()? onToggleProactiveMode;
+  final Future<void> Function()? onToggleIdleTimer;
+  final Future<void> Function()? onToggleLiteMode;
+  final Future<void> Function()? onToggleAppLock;
+  final Future<void> Function()? onGrantFullAccess;
+  final Future<void> Function(String)? onSetPersona;
+  final Future<void> Function(String)? onSetVoiceModel;
+
+  const SettingsPage({
+    super.key,
+    required this.onNavigate,
+    this.onToggleWakeWord,
+    this.onToggleAssistantMode,
+    this.onToggleProactiveMode,
+    this.onToggleIdleTimer,
+    this.onToggleLiteMode,
+    this.onToggleAppLock,
+    this.onGrantFullAccess,
+    this.onSetPersona,
+    this.onSetVoiceModel,
+  });
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  SettingsProvider get _sp => context.read<SettingsProvider>();
+  ChatProvider get _cp => context.read<ChatProvider>();
+  VoiceProvider get _vp => context.read<VoiceProvider>();
+
+  final AssistantModeService _assistantModeService = AssistantModeService();
+  TtsService get _ttsService => di.sl<TtsService>();
+
+  bool get _adultModeEnabled => _sp.adultModeEnabled;
+  bool get _appLockEnabled => _sp.appLockEnabled;
+  bool get _dailyRitualAutoShow => _sp.dailyRitualAutoShow;
+  bool get _assistantModeEnabled => _vp.assistantModeEnabled;
+  bool get _isAutoListening => _vp.isAutoListening;
+  bool get _isSpeaking => _cp.isSpeaking;
+  bool get _liteModeEnabled => _sp.liteModeEnabled;
+  bool get _proactiveEnabled => _cp.proactiveEnabled;
+  int get _proactiveIntervalSeconds => _cp.proactiveIntervalSeconds;
+  bool get _proactiveRandomEnabled => _cp.proactiveRandomEnabled;
+  List<int> get _proactiveRandomIntervalOptionsSeconds =>
+      AppLimits.proactiveRandomIntervals;
+  int get _idleDurationSeconds => _cp.idleDurationSeconds;
+  bool get _idleTimerEnabled => _cp.idleTimerEnabled;
+  List<Map<String, String>> get _notifHistory => _cp.notifHistory;
+  String get _voiceModel => _vp.voiceModel;
+  String get _selectedPersona => _cp.selectedPersona;
+  bool get _sleepModeEnabled => _cp.sleepModeEnabled;
+  String get _selectedOutfit => _sp.selectedOutfit;
+  bool get _chatImageFromSystem => _sp.chatImageFromSystem;
+  bool get _appIconFromCustom => _sp.appIconFromCustom;
+  String get _chatTextSize => _sp.chatTextSize;
+  double get _chatFontSize => _sp.chatFontSize;
+  String get _responseLengthMode => _sp.responseLengthMode;
+  bool get _showMessageTimestamps => _sp.showMessageTimestamps;
+  bool get _hapticFeedbackEnabled => _sp.hapticFeedbackEnabled;
+  bool get _autoScrollChat => _sp.autoScrollChat;
+  double get _ttsSpeed => _sp.ttsSpeed;
+  bool get _soundOnWake => _sp.soundOnWake;
+  bool get _showChatHint => _sp.showChatHint;
+  double get _wallpaperBrightness => _sp.wallpaperBrightness;
+  String get _sttProvider => _sp.sttProvider;
+  bool get _wakePopupEnabled => _sp.wakePopupEnabled;
+  bool get _wakeWordEnabledByUser => _vp.wakeWordEnabledByUser;
+  String get _customRules => _cp.customRules;
+  set _customRules(String v) => _cp.customRules = v;
+  String get _waifuPromptOverride => _cp.waifuPromptOverride;
+  set _waifuPromptOverride(String v) => _cp.waifuPromptOverride = v;
+
+  void updateState(void Function() fn) {
+    if (mounted) setState(fn);
+  }
+
+  String _formatCheckInDuration(int seconds) {
+    if (seconds % 3600 == 0) {
+      final hours = seconds ~/ 3600;
+      return hours == 1 ? '1 hour' : '$hours hours';
+    }
+    if (seconds % 60 == 0) {
+      final minutes = seconds ~/ 60;
+      return minutes == 1 ? '1 min' : '$minutes mins';
+    }
+    return '$seconds sec';
+  }
+
+  Future<void> _toggleWakeWordEnabled() async {
+    if (widget.onToggleWakeWord != null) {
+      await widget.onToggleWakeWord!();
+      return;
+    }
+    _vp.wakeWordEnabledByUser = !_vp.wakeWordEnabledByUser;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleLiteMode() async {
+    if (widget.onToggleLiteMode != null) {
+      await widget.onToggleLiteMode!();
+      return;
+    }
+    await _sp.toggleLiteMode();
+  }
+
+  Future<void> _toggleProactiveMode() async {
+    if (widget.onToggleProactiveMode != null) {
+      await widget.onToggleProactiveMode!();
+      return;
+    }
+    final next = !_proactiveEnabled;
+    _cp.proactiveEnabled = next;
+    await PrefsCache.instance.setBool('proactive_enabled', next);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleIdleTimer() async {
+    if (widget.onToggleIdleTimer != null) {
+      await widget.onToggleIdleTimer!();
+      return;
+    }
+    final next = !_idleTimerEnabled;
+    _cp.idleTimerEnabled = next;
+    await PrefsCache.instance.setBool('idle_timer_enabled', next);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleAssistantMode() async {
+    if (widget.onToggleAssistantMode != null) {
+      await widget.onToggleAssistantMode!();
+      return;
+    }
+    _vp.assistantModeEnabled = !_vp.assistantModeEnabled;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleAutoListen() async {
+    _vp.isAutoListening = !_vp.isAutoListening;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleAppLock() async {
+    if (widget.onToggleAppLock != null) {
+      await widget.onToggleAppLock!();
+      return;
+    }
+    await _sp.toggleAppLock();
+  }
+
+  Future<void> _toggleAdultMode() => _sp.toggleAdultMode();
+  Future<void> _toggleDailyRitualAutoShow() => _sp.toggleDailyRitualAutoShow();
+  Future<void> _toggleHapticFeedback() => _sp.toggleHapticFeedback();
+  Future<void> _toggleShowTimestamps() => _sp.toggleShowTimestamps();
+  Future<void> _toggleAutoScrollChat() => _sp.toggleAutoScrollChat();
+  Future<void> _toggleWakePopupEnabled() => _sp.toggleWakePopupEnabled();
+  Future<void> _toggleSoundOnWake() => _sp.toggleSoundOnWake();
+  Future<void> _toggleShowChatHint() => _sp.toggleShowChatHint();
+  Future<void> _setResponseLength(String v) => _sp.setResponseLength(v);
+  Future<void> _setChatTextSize(String v) => _sp.setChatTextSize(v);
+  Future<void> _setTtsSpeed(double v) => _sp.setTtsSpeed(v);
+  Future<void> _setWallpaperBrightness(double v, {bool persist = true}) =>
+      _sp.setWallpaperBrightness(v, persist: persist);
+
+  Future<void> _setVoiceModel(String v) async {
+    if (widget.onSetVoiceModel != null) {
+      await widget.onSetVoiceModel!(v);
+      return;
+    }
+    _vp.voiceModel = v;
+    await PrefsCache.instance.setString('voice_model', v);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _setSttProvider(String v) async {
+    _sp.sttProvider = v;
+    await PrefsCache.instance.setString('stt_provider_v1', v);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _setSleepMode(bool v) async {
+    _cp.sleepModeEnabled = v;
+    await PrefsCache.instance.setBool('sleep_mode_enabled_v1', v);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _setPersona(String v) async {
+    if (widget.onSetPersona != null) {
+      await widget.onSetPersona!(v);
+      return;
+    }
+    _cp.selectedPersona = v;
+    await PrefsCache.instance.setString('selected_persona_v1', v);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _setProactiveTimingMode(bool v) async {
+    _cp.proactiveRandomEnabled = v;
+    await PrefsCache.instance.setBool('proactive_random_enabled', v);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _setOutfit(String v) async {
+    await _sp.setOutfit(v);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _updateIdleDuration(int v) async {
+    _cp.idleDurationSeconds = v;
+    await PrefsCache.instance.setInt('idle_duration_seconds', v);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _updateProactiveInterval(int v) async {
+    _cp.proactiveIntervalSeconds = v;
+    await PrefsCache.instance.setInt('proactive_interval_seconds', v);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _grantFullAccessForBackgroundWake() async {
+    if (widget.onGrantFullAccess != null) {
+      await widget.onGrantFullAccess!();
+      return;
+    }
+  }
+
+  Future<void> _clearMemory() async {
+    _cp.clearMessages();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _clearNotifHistory() async {
+    if (!mounted) return;
+    setState(() => _notifHistory.clear());
+    await PrefsCache.instance.remove('notif_history');
+  }
+
+  Future<void> _pickImageFromGallery({required bool forChatImage}) async {
+    await _sp.pickImageFromGallery(forChatImage: forChatImage);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(forChatImage
+            ? 'Chat image updated from gallery.'
+            : 'Logo image updated from gallery.'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  Future<void> _pickImageFromFiles({required bool forChatImage}) async {
+    await _sp.pickImageFromFiles(forChatImage: forChatImage);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(forChatImage
+            ? 'Chat image updated from files.'
+            : 'Logo image updated from files.'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  Future<void> _resetCustomImages() => _sp.resetCustomImages();
+
+  @override
+  Widget build(BuildContext context) {
+    return _buildSettingsPage();
+  }
 // —— Page: Settings ————————————————————————————————————————————————————————————————
   Widget _buildVoiceOption(BuildContext context, String id, String label) {
     final colors = Theme.of(context).colorScheme;
@@ -148,7 +463,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                   ]),
                   const SizedBox(height: 16),
                   GestureDetector(
-                    onTap: () => Navigator.pushNamed(context, AppRouter.advancedSettings),
+                    onTap: () => Navigator.pushNamed(context, '/advanced-settings'),
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(16),
@@ -730,7 +1045,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           'Say "Good morning" or trigger from home screen widget',
                       color: Colors.amberAccent,
                       onTap: () {
-                        updateState(() => _navIndex = 0);
+                        widget.onNavigate(0);
                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                             content: Text(
                                 'Go to chat and say "Good morning" to start!'),
@@ -743,7 +1058,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       subtitle: 'Say "Good night" to trigger nightly wind-down',
                       color: Colors.indigoAccent,
                       onTap: () {
-                        updateState(() => _navIndex = 0);
+                        widget.onNavigate(0);
                         ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                                 content: Text(
@@ -1390,6 +1705,16 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       activeColor: tokens.glowColor,
                     ),
                     _settingsTile(
+                      icon: Icons.eighteen_up_rating_rounded,
+                      label: 'Adult Mode',
+                      subtitle: _adultModeEnabled
+                          ? 'NSFW streamers & manga sources visible'
+                          : 'NSFW streamers & manga sources hidden',
+                      value: _adultModeEnabled,
+                      onChanged: (_) => _toggleAdultMode(),
+                      activeColor: Colors.redAccent,
+                    ),
+                    _settingsTile(
                       icon: Icons.auto_awesome_rounded,
                       label: 'Daily Ritual Auto-Show',
                       subtitle: _dailyRitualAutoShow
@@ -1463,7 +1788,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           'Generate AI images from text descriptions',
                       color: tokens.glowColor,
                       onTap: () {
-                        Navigator.pushNamed(context, AppRouter.aiArtGenerator);
+                        Navigator.pushNamed(context, '/ai-art-generator');
                       },
                     ),
                     _buildToolShortcut(
@@ -1482,7 +1807,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       subtitle: 'Set voice alarms with ${WaifuProfiles.current.name}',
                       color: Colors.orangeAccent,
                       onTap: () {
-                        Navigator.pushNamed(context, AppRouter.scheduledMessages);
+                        Navigator.pushNamed(context, '/scheduled-messages');
                       },
                     ),
                     _buildToolShortcut(
@@ -2177,236 +2502,6 @@ extension _MainSettingsExtension on _ChatHomePageState {
   Widget _buildCallMonitorTestPanel(CallMonitorService cm) {
     return _CallMonitorTestPanel(cm: cm);
   }
-}
-
-class _CallMonitorTestPanel extends StatefulWidget {
-  final CallMonitorService cm;
-  const _CallMonitorTestPanel({required this.cm});
-
-  @override
-  State<_CallMonitorTestPanel> createState() => _CallMonitorTestPanelState();
-}
-
-class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
-  final _numberCtrl = TextEditingController(text: '9348720753');
-  bool _busy = false;
-
-  Future<void> _grant() async {
-    setState(() => _busy = true);
-    try {
-      final granted = await widget.cm.requestPermissions();
-      final callLogOk = granted['android.permission.READ_CALL_LOG'] == true;
-      final smsOk = granted['android.permission.SEND_SMS'] == true;
-      final nlEnabled = await AndroidBridge.instance.isNotificationListenerEnabled();
-      final needNotif = !callLogOk && !nlEnabled;
-      if ((!callLogOk || !smsOk || needNotif)) {
-        if (!mounted) return;
-        final action = await showDialog<String>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: const Text('Permissions required'),
-            content: const Text(
-              'Call Monitor needs "Phone & call logs" and "SMS" access. '
-              'On Android 11+ these are restricted. Enabling Notification Access '
-              'adds a backup that reads the missed-call notification directly.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, 'later'),
-                child: const Text('Later'),
-              ),
-              if (needNotif)
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx, 'notif'),
-                  child: const Text('Notification Access'),
-                ),
-              if (!callLogOk || !smsOk)
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx, 'app'),
-                  child: const Text('App Settings'),
-                ),
-            ],
-          ),
-        );
-        if (action == 'app') await AndroidBridge.instance.openAppSettings();
-        if (action == 'notif') {
-          await AndroidBridge.instance.openNotificationListenerSettings();
-        }
-      }
-      if (!mounted) return;
-      final allOk = callLogOk && smsOk;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(allOk
-            ? '✅ All call-monitor permissions granted'
-            : 'Restricted permission — open Settings / Notification Access, enable it, then retry'),
-        backgroundColor: allOk ? Colors.green : Colors.orange,
-      ));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _sendTest() async {
-    final number = _numberCtrl.text.trim();
-    if (number.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a phone number first')),
-      );
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      final ok = await widget.cm.sendTestSms(
-        number,
-        "📞 Hey! This is a test auto-reply from your ${WaifuProfiles.current.name} ${WaifuProfiles.currentPetName}~ I'll catch your call soon! 💕",
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(ok
-            ? '✅ Test SMS sent to $number'
-            : '❌ SMS failed — check SEND_SMS permission / number'),
-        backgroundColor: ok ? Colors.green : Colors.red,
-      ));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _simulate() async {
-    final number = _numberCtrl.text.trim();
-    if (number.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a phone number first')),
-      );
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      final ok = await widget.cm.sendTestReply(number);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(ok
-            ? '✅ Simulated missed-call reply sent to $number'
-            : '❌ Reply failed — check SEND_SMS permission / number'),
-        backgroundColor: ok ? Colors.green : Colors.red,
-      ));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  void dispose() {
-    _numberCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    final accent = Theme.of(context).colorScheme.primary;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('TEST & PERMISSIONS',
-              style: GoogleFonts.outfit(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _numberCtrl,
-            keyboardType: TextInputType.phone,
-            style: GoogleFonts.outfit(fontSize: 14),
-            decoration: InputDecoration(
-              hintText: 'Phone number (e.g. 9348720753)',
-              prefixIcon: const Icon(Icons.phone_android_outlined, size: 18),
-              filled: true,
-              fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.6),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: accent.withValues(alpha: 0.3)),
-              ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _testButton(
-                  label: 'Grant Permissions',
-                  icon: Icons.security_outlined,
-                  color: Colors.orangeAccent,
-                  onTap: _busy ? null : _grant,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _testButton(
-                  label: 'Send Test SMS',
-                  icon: Icons.sms_outlined,
-                  color: accent,
-                  onTap: _busy ? null : _sendTest,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: _testButton(
-              label: 'Simulate Missed Call',
-              icon: Icons.phone_missed_outlined,
-              color: tokens.glowColor,
-              onTap: _busy ? null : _simulate,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _testButton({
-    required String label,
-    required IconData icon,
-    required Color color,
-    required VoidCallback? onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.4)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (_busy)
-              const SizedBox(
-                width: 14,
-                height: 14,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            else
-              Icon(icon, size: 16, color: color),
-            const SizedBox(width: 8),
-            Text(label,
-                style: GoogleFonts.outfit(
-                    color: color, fontSize: 12, fontWeight: FontWeight.w700)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-extension _MainSettingsCallMonitorTest on _ChatHomePageState {
   Widget _buildAboutRow({
     required IconData icon,
     required String label,
@@ -4531,6 +4626,234 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
     );
   }
 }
+
+class _CallMonitorTestPanel extends StatefulWidget {
+  final CallMonitorService cm;
+  const _CallMonitorTestPanel({required this.cm});
+
+  @override
+  State<_CallMonitorTestPanel> createState() => _CallMonitorTestPanelState();
+}
+
+class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
+  final _numberCtrl = TextEditingController(text: '9348720753');
+  bool _busy = false;
+
+  Future<void> _grant() async {
+    setState(() => _busy = true);
+    try {
+      final granted = await widget.cm.requestPermissions();
+      final callLogOk = granted['android.permission.READ_CALL_LOG'] == true;
+      final smsOk = granted['android.permission.SEND_SMS'] == true;
+      final nlEnabled = await AndroidBridge.instance.isNotificationListenerEnabled();
+      final needNotif = !callLogOk && !nlEnabled;
+      if ((!callLogOk || !smsOk || needNotif)) {
+        if (!mounted) return;
+        final action = await showDialog<String>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Permissions required'),
+            content: const Text(
+              'Call Monitor needs "Phone & call logs" and "SMS" access. '
+              'On Android 11+ these are restricted. Enabling Notification Access '
+              'adds a backup that reads the missed-call notification directly.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, 'later'),
+                child: const Text('Later'),
+              ),
+              if (needNotif)
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, 'notif'),
+                  child: const Text('Notification Access'),
+                ),
+              if (!callLogOk || !smsOk)
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, 'app'),
+                  child: const Text('App Settings'),
+                ),
+            ],
+          ),
+        );
+        if (action == 'app') await AndroidBridge.instance.openAppSettings();
+        if (action == 'notif') {
+          await AndroidBridge.instance.openNotificationListenerSettings();
+        }
+      }
+      if (!mounted) return;
+      final allOk = callLogOk && smsOk;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(allOk
+            ? '✅ All call-monitor permissions granted'
+            : 'Restricted permission — open Settings / Notification Access, enable it, then retry'),
+        backgroundColor: allOk ? Colors.green : Colors.orange,
+      ));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _sendTest() async {
+    final number = _numberCtrl.text.trim();
+    if (number.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a phone number first')),
+      );
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final ok = await widget.cm.sendTestSms(
+        number,
+        "📞 Hey! This is a test auto-reply from your ${WaifuProfiles.current.name} ${WaifuProfiles.currentPetName}~ I'll catch your call soon! 💕",
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(ok
+            ? '✅ Test SMS sent to $number'
+            : '❌ SMS failed — check SEND_SMS permission / number'),
+        backgroundColor: ok ? Colors.green : Colors.red,
+      ));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _simulate() async {
+    final number = _numberCtrl.text.trim();
+    if (number.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a phone number first')),
+      );
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final ok = await widget.cm.sendTestReply(number);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(ok
+            ? '✅ Simulated missed-call reply sent to $number'
+            : '❌ Reply failed — check SEND_SMS permission / number'),
+        backgroundColor: ok ? Colors.green : Colors.red,
+      ));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _numberCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final accent = Theme.of(context).colorScheme.primary;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('TEST & PERMISSIONS',
+              style: GoogleFonts.outfit(
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _numberCtrl,
+            keyboardType: TextInputType.phone,
+            style: GoogleFonts.outfit(fontSize: 14),
+            decoration: InputDecoration(
+              hintText: 'Phone number (e.g. 9348720753)',
+              prefixIcon: const Icon(Icons.phone_android_outlined, size: 18),
+              filled: true,
+              fillColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.6),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: accent.withValues(alpha: 0.3)),
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _testButton(
+                  label: 'Grant Permissions',
+                  icon: Icons.security_outlined,
+                  color: Colors.orangeAccent,
+                  onTap: _busy ? null : _grant,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _testButton(
+                  label: 'Send Test SMS',
+                  icon: Icons.sms_outlined,
+                  color: accent,
+                  onTap: _busy ? null : _sendTest,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: _testButton(
+              label: 'Simulate Missed Call',
+              icon: Icons.phone_missed_outlined,
+              color: tokens.glowColor,
+              onTap: _busy ? null : _simulate,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _testButton({
+    required String label,
+    required IconData icon,
+    required Color color,
+    required VoidCallback? onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.4)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (_busy)
+              const SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            else
+              Icon(icon, size: 16, color: color),
+            const SizedBox(width: 8),
+            Text(label,
+                style: GoogleFonts.outfit(
+                    color: color, fontSize: 12, fontWeight: FontWeight.w700)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 
 class _GoogleDriveBackupWidget extends StatelessWidget {
   const _GoogleDriveBackupWidget();

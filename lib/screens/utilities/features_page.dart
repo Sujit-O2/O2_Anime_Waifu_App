@@ -1,9 +1,19 @@
-// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
-// See about_page.dart and main_drawer.dart for migration pattern.
-part of 'package:anime_waifu/main.dart';
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class FeaturesPage extends StatelessWidget {
   const FeaturesPage({super.key});
+
+  void _goBackToChat(BuildContext context) {
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    } else {
+      // Fallback to chat route (resolves to ChatHomePage via AppRouter).
+      // Avoids importing main.dart (would be a circular import).
+      Navigator.pushNamedAndRemoveUntil(context, '/chat', (r) => false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -11,14 +21,7 @@ class FeaturesPage extends StatelessWidget {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        if (Navigator.canPop(context)) {
-          Navigator.pop(context);
-        } else {
-          Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (_) => const ChatHomePage()),
-              (r) => false);
-        }
+        _goBackToChat(context);
       },
       child: Scaffold(
         backgroundColor: Colors.black,
@@ -36,16 +39,7 @@ class FeaturesPage extends StatelessWidget {
           centerTitle: true,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-            onPressed: () {
-              if (Navigator.canPop(context)) {
-                Navigator.pop(context);
-              } else {
-                Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ChatHomePage()),
-                    (r) => false);
-              }
-            },
+            onPressed: () => _goBackToChat(context),
           ),
         ),
         body: Stack(

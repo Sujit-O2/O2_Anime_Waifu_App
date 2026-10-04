@@ -1,8 +1,278 @@
-// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
-// Extract _MainDebugExtension into dedicated DebugPanel widget.
-part of 'package:anime_waifu/main.dart';
+import 'dart:async';
 
-extension _MainDebugExtension on _ChatHomePageState {
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/di/service_locator.dart' as di;
+import 'package:anime_waifu/core/providers/chat_provider.dart';
+import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:anime_waifu/core/providers/voice_provider.dart';
+import 'package:anime_waifu/core/image_cache_manager.dart';
+import 'package:anime_waifu/models/chat_message.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/screens/ai_tools/ai_art_generator_page.dart';
+import 'package:anime_waifu/screens/ai_tools/manga_translator_page.dart';
+import 'package:anime_waifu/screens/games/anime_wordle_page.dart';
+import 'package:anime_waifu/screens/games/boss_battle_page.dart';
+import 'package:anime_waifu/screens/games/games_hub_page.dart';
+import 'package:anime_waifu/screens/games/story_adventure_page.dart';
+import 'package:anime_waifu/screens/games/virtual_date_page.dart';
+import 'package:anime_waifu/screens/media/anime_recommender_page.dart';
+import 'package:anime_waifu/screens/media/hianime_webview_page.dart';
+import 'package:anime_waifu/screens/media/manga_section_page.dart';
+import 'package:anime_waifu/screens/media/web_streamers_hub_page.dart';
+import 'package:anime_waifu/screens/utilities/anime_section_page.dart';
+import 'package:anime_waifu/screens/utilities/character_database_page.dart';
+import 'package:anime_waifu/screens/utilities/gacha_page.dart';
+import 'package:anime_waifu/screens/utilities/music_player_page.dart';
+import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
+import 'package:anime_waifu/services/games_gamification/mini_game_service.dart';
+import 'package:anime_waifu/services/games_gamification/quests_service.dart';
+import 'package:anime_waifu/services/integrations/contacts_lookup_service.dart';
+import 'package:anime_waifu/services/memory_context/memory_service.dart';
+import 'package:anime_waifu/services/notifications_email/waifu_alarm_service.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
+import 'package:anime_waifu/services/utilities_core/image_gen_service.dart';
+import 'package:anime_waifu/services/utilities_core/weather_service.dart';
+import 'package:anime_waifu/utils/load_wakeword_code.dart';
+import 'package:anime_waifu/utils/stt.dart';
+import 'package:anime_waifu/utils/tts.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart';
+
+/// Debug panel extracted from `part of main.dart` (#306).
+///
+/// Standalone widget — reads shared state via Provider/DI singletons and
+/// receives complex actions via constructor callbacks instead of accessing
+/// `_ChatHomePageState` privates.
+class DebugPanel extends StatefulWidget {
+  final int navIndex;
+  final AppLifecycleState appLifecycleState;
+  final Timer? idleTimer;
+  final Future<void> Function()? onReinitWake;
+  final void Function()? onTestWake;
+  final void Function()? onCheckApi;
+  final Future<void> Function(String)? onSpeakText;
+  final void Function()? onStopTts;
+  final Future<void> Function()? onSendProactive;
+  final void Function(String)? onShowInAppNotif;
+  final Future<void> Function()? onClearNotifHistory;
+  final Future<void> Function()? onTriggerIdle;
+  final Future<void> Function()? onClearChat;
+  final Future<void> Function()? onRefreshMemory;
+
+  const DebugPanel({
+    super.key,
+    this.navIndex = 6,
+    this.appLifecycleState = AppLifecycleState.resumed,
+    this.idleTimer,
+    this.onReinitWake,
+    this.onTestWake,
+    this.onCheckApi,
+    this.onSpeakText,
+    this.onStopTts,
+    this.onSendProactive,
+    this.onShowInAppNotif,
+    this.onClearNotifHistory,
+    this.onTriggerIdle,
+    this.onClearChat,
+    this.onRefreshMemory,
+  });
+
+  @override
+  State<DebugPanel> createState() => _DebugPanelState();
+}
+
+class _DebugPanelState extends State<DebugPanel> {
+  static const int _maxConversationMessages = 50;
+  static const int _maxPayloadMessages = 20;
+
+  SettingsProvider get _sp => context.read<SettingsProvider>();
+  ChatProvider get _cp => context.read<ChatProvider>();
+  VoiceProvider get _vp => context.read<VoiceProvider>();
+
+  SpeechService get _speechService => di.sl<SpeechService>();
+  TtsService get _ttsService => di.sl<TtsService>();
+  WakeWordService get _wakeWordService => WakeWordService();
+
+  bool get _wakeWordReady => _vp.wakeWordReady;
+  bool get _wakeInitInProgress => _vp.wakeInitInProgress;
+  bool get _wakeWordEnabledByUser => _vp.wakeWordEnabledByUser;
+  bool get _isAutoListening => _vp.isAutoListening;
+  bool get _isManualMicSession => _vp.isManualMicSession;
+  bool get _assistantModeEnabled => _vp.assistantModeEnabled;
+  bool get _suspendWakeWord => _vp.suspendWakeWord;
+  bool get _pendingReplyDispatch => _vp.pendingReplyDispatch;
+  bool get _pendingReplyNeedsVoice => _vp.pendingReplyNeedsVoice;
+
+  bool get _isBusy => _cp.isBusy;
+  bool get _isSpeaking => _cp.isSpeaking;
+  String get _apiKeyStatus => _cp.apiKeyStatus;
+  String get _selectedPersona => _cp.selectedPersona;
+  bool get _sleepModeEnabled => _cp.sleepModeEnabled;
+  String get _cachedMemoryBlock => _cp.cachedMemoryBlock;
+  bool get _isChatSearchActive => _cp.isChatSearchActive;
+  List<Map<String, String>> get _notifHistory => _cp.notifHistory;
+  bool get _showInAppNotif => _cp.showInAppNotif;
+  bool get _proactiveEnabled => _cp.proactiveEnabled;
+  bool get _proactiveRandomEnabled => _cp.proactiveRandomEnabled;
+  int get _proactiveIntervalSeconds => _cp.proactiveIntervalSeconds;
+  int get _idleDurationSeconds => _cp.idleDurationSeconds;
+  bool get _idleTimerEnabled => _cp.idleTimerEnabled;
+  bool get _idleBlockedUntilUserMessage => _cp.idleBlockedUntilUserMessage;
+  int get _userMessageCount => _cp.userMessageCount;
+  List<ChatMessage> get _messages => _cp.messages;
+  dynamic get _selectedImage => _cp.selectedImage;
+  bool get _isSleepTime => _cp.isSleepTime;
+
+  bool get _liteModeEnabled => _sp.liteModeEnabled;
+  bool get _notificationsAllowed => _sp.notificationsAllowed;
+  bool get _dualVoiceEnabled => _sp.dualVoiceEnabled;
+  String get _dualVoiceSecondary => _sp.dualVoiceSecondary;
+  int get _dualVoiceTurn => _sp.dualVoiceTurn;
+  String get _selectedOutfit => _sp.selectedOutfit;
+  bool get _chatImageFromSystem => _sp.chatImageFromSystem;
+  bool get _appIconFromCustom => _sp.appIconFromCustom;
+  bool get _showMessageTimestamps => _sp.showMessageTimestamps;
+  bool get _hapticFeedbackEnabled => _sp.hapticFeedbackEnabled;
+  bool get _autoScrollChat => _sp.autoScrollChat;
+  String get _responseLengthMode => _sp.responseLengthMode;
+  String get _chatTextSize => _sp.chatTextSize;
+  String get _devApiKeyOverride => _sp.devApiKeyOverride;
+  String get _devModelOverride => _sp.devModelOverride;
+  String get _devApiUrlOverride => _sp.devApiUrlOverride;
+  String get _devSystemQuery => _sp.devSystemQuery;
+  String get _devTtsVoiceOverride => _sp.devTtsVoiceOverride;
+  String get _devWakeKeyOverride => _sp.devWakeKeyOverride;
+
+  Timer? get _idleTimer => widget.idleTimer;
+  int get _navIndex => widget.navIndex;
+  AppLifecycleState get _appLifecycleState => widget.appLifecycleState;
+  bool get _isInForeground => widget.appLifecycleState == AppLifecycleState.resumed;
+  bool get _backgroundWakeEnabled => true;
+
+  void updateState(void Function() fn) {
+    if (mounted) setState(fn);
+  }
+
+  Future<void> _initWakeWord() async {
+    if (widget.onReinitWake != null) {
+      await widget.onReinitWake!();
+      if (mounted) setState(() {});
+      return;
+    }
+  }
+
+  void _checkApiKey() {
+    if (widget.onCheckApi != null) {
+      widget.onCheckApi!();
+      return;
+    }
+    final key = _devApiKeyOverride.trim().isNotEmpty
+        ? _devApiKeyOverride
+        : (dotenv.env['API_KEY'] ?? '');
+    final nextStatus = key.isNotEmpty ? 'Systems Online' : 'API Key Error';
+    if (_apiKeyStatus == nextStatus) return;
+    _cp.apiKeyStatus = nextStatus;
+  }
+
+  Future<void> _clearMemory() async {
+    if (widget.onClearChat != null) {
+      await widget.onClearChat!();
+      return;
+    }
+    _cp.clearMessages();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _clearNotifHistory() async {
+    if (widget.onClearNotifHistory != null) {
+      await widget.onClearNotifHistory!();
+      if (mounted) setState(() {});
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _notifHistory.clear());
+    await PrefsCache.instance.remove('notif_history');
+  }
+
+  Future<void> _sendProactiveBackgroundNotification() async {
+    if (widget.onSendProactive != null) {
+      await widget.onSendProactive!();
+      return;
+    }
+  }
+
+  void _showInAppNotificationPopup(String message) {
+    if (widget.onShowInAppNotif != null) {
+      widget.onShowInAppNotif!(message);
+      return;
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+    );
+  }
+
+  Future<void> _onIdleTimeout() async {
+    if (widget.onTriggerIdle != null) {
+      await widget.onTriggerIdle!();
+      return;
+    }
+  }
+
+  Future<void> _refreshMemoryCache() async {
+    if (widget.onRefreshMemory != null) {
+      await widget.onRefreshMemory!();
+      if (mounted) setState(() {});
+      return;
+    }
+    final block = await MemoryService.buildMemoryPromptBlock();
+    if (!mounted) return;
+    setState(() => _cp.cachedMemoryBlock = block);
+  }
+
+  Future<void> _speakAssistantText(String text) async {
+    if (widget.onSpeakText != null) {
+      await widget.onSpeakText!(text);
+      return;
+    }
+    await _ttsService.speak(text);
+  }
+
+  void _stopTts() {
+    if (widget.onStopTts != null) {
+      widget.onStopTts!();
+      return;
+    }
+    _ttsService.stop();
+  }
+
+  Future<void> _toggleShowTimestamps() => _sp.toggleShowTimestamps();
+  Future<void> _toggleHapticFeedback() => _sp.toggleHapticFeedback();
+  Future<void> _toggleAutoScrollChat() => _sp.toggleAutoScrollChat();
+  Future<void> _setResponseLength(String mode) => _sp.setResponseLength(mode);
+  Future<void> _setChatTextSize(String size) => _sp.setChatTextSize(size);
+  Future<void> _setSleepMode(bool v) async {
+    _cp.sleepModeEnabled = v;
+    await PrefsCache.instance.setBool('sleep_mode_enabled_v1', v);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _setPersona(String persona) async {
+    _cp.selectedPersona = persona;
+    await PrefsCache.instance.setString('selected_persona_v1', persona);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _buildDebugPage();
+  }
 // ── Page: Debug ──────────────────────────────────────────────────────────────
 
   Widget _buildDebugPage() {
@@ -164,11 +434,11 @@ extension _MainDebugExtension on _ChatHomePageState {
                   _debugStatusCard(
                     label: 'Chat Memory',
                     status:
-                        '${_messages.length} / ${_ChatHomePageState._maxConversationMessages} msgs',
+                        '${_messages.length} / $_maxConversationMessages msgs',
                     color: _messages.isEmpty ? Colors.grey : Colors.greenAccent,
                     icon: Icons.chat_bubble_outline,
                     extra:
-                        'User msgs: $_userMessageCount | Payload cap: ${_ChatHomePageState._maxPayloadMessages}',
+                        'User msgs: $_userMessageCount | Payload cap: $_maxPayloadMessages',
                   ),
 
                   _debugStatusCard(
@@ -472,7 +742,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                           () => _speakAssistantText(
                               'Hello Darling, all systems online!')),
                       _debugActionBtn('Stop TTS', Icons.volume_off,
-                          () => _ttsService.stop()),
+                          () => _stopTts()),
 
                       // API
                       _debugActionBtn('Check API', Icons.cloud_done_outlined,
@@ -1027,6 +1297,10 @@ extension _MainDebugExtension on _ChatHomePageState {
   }
 
   void _testTriggerWakeWord() {
+    if (widget.onTestWake != null) {
+      widget.onTestWake!();
+      return;
+    }
     _wakeWordService.testTriggerByIndex(0);
   }
 
@@ -1052,6 +1326,3 @@ extension _MainDebugExtension on _ChatHomePageState {
     }
   }
 }
-
-
-

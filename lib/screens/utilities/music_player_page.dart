@@ -1,4 +1,4 @@
-import 'package:anime_waifu/main.dart'; // To access ChatHomePage
+import 'package:anime_waifu/screens/chat/chat_home_page.dart'; // To access ChatHomePage
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
 import 'package:flutter/material.dart';
