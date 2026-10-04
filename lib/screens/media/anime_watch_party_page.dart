@@ -43,8 +43,9 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
   void initState() {
     super.initState();
     _animCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 700))
-      ..forward();
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    )..forward();
     _currentUrl = widget.videoUrl;
     _currentTitle = widget.animeTitle;
     _initVideo(_currentUrl);
@@ -53,15 +54,18 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
 
   void _initVideo(String url) {
     _videoController = VideoPlayerController.networkUrl(Uri.parse(url))
-      ..initialize().then((_) {
-        if (mounted) {
-          setState(() {});
-          _videoController.play();
-          _videoController.setLooping(true);
-        }
-      }).catchError((dynamic e) {
-        if (kDebugMode) AppLogger.debug('Auto', 'Watch Party video error: $e');
-      });
+      ..initialize()
+          .then((_) {
+            if (mounted) {
+              setState(() {});
+              _videoController.play();
+              _videoController.setLooping(true);
+            }
+          })
+          .catchError((dynamic e) {
+            if (kDebugMode)
+              AppLogger.debug('Auto', 'Watch Party video error: $e');
+          });
   }
 
   void _changeVideo() {
@@ -71,16 +75,14 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
       builder: (BuildContext ctx) => AlertDialog(
         backgroundColor: V2Theme.surfaceDark.withValues(alpha: 0.95),
         title: Text(
-          // TODO(i18n):
-'Enter Video URL',
+          'Enter Video URL',
           style: GoogleFonts.outfit(color: Colors.white),
         ),
         content: TextField(
           controller: _urlInput,
           style: const TextStyle(color: Colors.white, fontSize: 13),
           decoration: InputDecoration(
-            hintText: // TODO(i18n):
-'Paste MP4 video URL...',
+            hintText: 'Paste MP4 video URL...',
             hintStyle: TextStyle(color: Colors.grey.shade600),
             filled: true,
             fillColor: Colors.white.withValues(alpha: 0.08),
@@ -93,8 +95,7 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(// TODO(i18n):
-'Cancel', style: TextStyle(color: Colors.grey)),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
           ),
           TextButton(
             onPressed: () {
@@ -106,9 +107,10 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                 _initVideo(url);
               }
             },
-            child: const Text(// TODO(i18n):
-'Play',
-                style: TextStyle(color: V2Theme.primaryColor)),
+            child: const Text(
+              'Play',
+              style: TextStyle(color: V2Theme.primaryColor),
+            ),
           ),
         ],
       ),
@@ -120,8 +122,10 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
       await Future<void>.delayed(const Duration(seconds: 45));
       if (mounted) {
         setState(() {
-          _messages.add(
-              <String, String>{'user': 'Hinata', 'msg': 'Woah look at that!'});
+          _messages.add(<String, String>{
+            'user': 'Hinata',
+            'msg': 'Woah look at that!',
+          });
         });
       }
     }
@@ -174,8 +178,7 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            // TODO(i18n):
-'🎬 Watch Party',
+                            '🎬 Watch Party',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 18,
@@ -183,8 +186,7 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                             ),
                           ),
                           Text(
-                            // TODO(i18n):
-'Syncing with $_viewersCount viewers',
+                            'Syncing with $_viewersCount viewers',
                             style: GoogleFonts.outfit(
                               color: Colors.greenAccent,
                               fontSize: 12,
@@ -194,8 +196,10 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                       ),
                     ),
                     IconButton(
-                      icon:
-                          const Icon(Icons.video_library, color: Colors.white),
+                      icon: const Icon(
+                        Icons.video_library,
+                        color: Colors.white,
+                      ),
                       tooltip: 'Change Video',
                       onPressed: _changeVideo,
                     ),
@@ -203,11 +207,10 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                       icon: const Icon(Icons.people_alt, color: Colors.white),
                       onPressed: () {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text(// TODO(i18n):
-'Inviting friends...')),
+                          const SnackBar(content: Text('Inviting friends...')),
                         );
                       },
-                    )
+                    ),
                   ],
                 ),
               ),
@@ -237,9 +240,10 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                                       iconSize: 48,
                                       color: Colors.white,
                                       icon: Icon(
-                                          _videoController.value.isPlaying
-                                              ? Icons.pause
-                                              : Icons.play_arrow),
+                                        _videoController.value.isPlaying
+                                            ? Icons.pause
+                                            : Icons.play_arrow,
+                                      ),
                                       onPressed: () {
                                         setState(() {
                                           _videoController.value.isPlaying
@@ -275,8 +279,10 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
               ),
 
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 width: double.infinity,
                 child: Text(
                   _currentTitle,
@@ -322,8 +328,9 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                                 ),
                                 decoration: BoxDecoration(
                                   color: isMe
-                                      ? V2Theme.primaryColor
-                                          .withValues(alpha: 0.2)
+                                      ? V2Theme.primaryColor.withValues(
+                                          alpha: 0.2,
+                                        )
                                       : Colors.white.withValues(alpha: 0.05),
                                   borderRadius: BorderRadius.only(
                                     topLeft: const Radius.circular(16),
@@ -337,8 +344,9 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                                   ),
                                   border: Border.all(
                                     color: isMe
-                                        ? V2Theme.primaryColor
-                                            .withValues(alpha: 0.5)
+                                        ? V2Theme.primaryColor.withValues(
+                                            alpha: 0.5,
+                                          )
                                         : Colors.white.withValues(alpha: 0.1),
                                   ),
                                 ),
@@ -377,20 +385,23 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
               // Input Section
               GlassCard(
                 margin: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
                 child: Row(
                   children: <Widget>[
-                    const Icon(Icons.emoji_emotions_outlined,
-                        color: Colors.grey),
+                    const Icon(
+                      Icons.emoji_emotions_outlined,
+                      color: Colors.grey,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: TextField(
                         controller: _chatInput,
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
-                          hintText: // TODO(i18n):
-'Say something in party chat...',
+                          hintText: 'Say something in party chat...',
                           hintStyle: TextStyle(
                             color: Colors.grey.shade600,
                             fontSize: 14,
@@ -402,8 +413,10 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.send_rounded,
-                          color: V2Theme.primaryColor),
+                      icon: const Icon(
+                        Icons.send_rounded,
+                        color: V2Theme.primaryColor,
+                      ),
                       onPressed: _sendMessage,
                     ),
                   ],

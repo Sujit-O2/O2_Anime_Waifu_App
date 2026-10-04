@@ -59,13 +59,16 @@ class EpisodeAlertService {
         bool localIsAiring = anime.isAiring;
         EpisodeAlert? localAlert;
         try {
-          final resp = await secureHttpClient.get(
-            Uri.parse('https://api.jikan.moe/v4/anime/${anime.malId}'),
-            headers: {'User-Agent': 'AnimeWaifuApp/3.0'},
-          ).timeout(const Duration(seconds: 10));
+          final resp = await secureHttpClient
+              .get(
+                Uri.parse('https://api.jikan.moe/v4/anime/${anime.malId}'),
+                headers: {'User-Agent': 'AnimeWaifuApp/3.0'},
+              )
+              .timeout(const Duration(seconds: 10));
 
           if (resp.statusCode == 200) {
-            final data = jsonDecode(resp.body)['data'] as Map<String, dynamic>? ?? {};
+            final data =
+                jsonDecode(resp.body)['data'] as Map<String, dynamic>? ?? {};
             final currentEps = data['episodes'] as int? ?? 0;
             final status = data['status'] as String? ?? '';
 
@@ -82,7 +85,11 @@ class EpisodeAlertService {
             localIsAiring = status == 'Currently Airing';
           }
         } catch (e, st) {
-          if (kDebugMode) AppLogger.debug('Auto', 'Alert check failed for ${anime.title}: $e');
+          if (kDebugMode)
+            AppLogger.debug(
+              'Auto',
+              'Alert check failed for ${anime.title}: $e',
+            );
         }
         return (
           index: i,
@@ -153,18 +160,27 @@ class FollowedAnime {
   bool isAiring;
 
   FollowedAnime({
-    required this.malId, required this.title, required this.coverUrl,
-    required this.lastKnownEpisode, this.isAiring = true,
+    required this.malId,
+    required this.title,
+    required this.coverUrl,
+    required this.lastKnownEpisode,
+    this.isAiring = true,
   });
 
   Map<String, dynamic> toJson() => {
-    'malId': malId, 'title': title, 'coverUrl': coverUrl,
-    'lastKnownEpisode': lastKnownEpisode, 'isAiring': isAiring,
+    'malId': malId,
+    'title': title,
+    'coverUrl': coverUrl,
+    'lastKnownEpisode': lastKnownEpisode,
+    'isAiring': isAiring,
   };
 
   factory FollowedAnime.fromJson(Map<String, dynamic> j) => FollowedAnime(
-    malId: j['malId'] ?? 0, title: j['title'] ?? '', coverUrl: j['coverUrl'] ?? '',
-    lastKnownEpisode: j['lastKnownEpisode'] ?? 0, isAiring: j['isAiring'] ?? true,
+    malId: j['malId'] ?? 0,
+    title: j['title'] ?? '',
+    coverUrl: j['coverUrl'] ?? '',
+    lastKnownEpisode: j['lastKnownEpisode'] ?? 0,
+    isAiring: j['isAiring'] ?? true,
   );
 }
 
@@ -177,22 +193,29 @@ class EpisodeAlert {
   final DateTime createdAt;
 
   EpisodeAlert({
-    required this.malId, required this.title, required this.coverUrl,
-    required this.newEpisode, required this.previousEpisode,
+    required this.malId,
+    required this.title,
+    required this.coverUrl,
+    required this.newEpisode,
+    required this.previousEpisode,
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
   Map<String, dynamic> toJson() => {
-    'malId': malId, 'title': title, 'coverUrl': coverUrl,
-    'newEpisode': newEpisode, 'previousEpisode': previousEpisode,
+    'malId': malId,
+    'title': title,
+    'coverUrl': coverUrl,
+    'newEpisode': newEpisode,
+    'previousEpisode': previousEpisode,
     'createdAt': createdAt.toIso8601String(),
   };
 
   factory EpisodeAlert.fromJson(Map<String, dynamic> j) => EpisodeAlert(
-    malId: j['malId'] ?? 0, title: j['title'] ?? '', coverUrl: j['coverUrl'] ?? '',
-    newEpisode: j['newEpisode'] ?? 0, previousEpisode: j['previousEpisode'] ?? 0,
+    malId: j['malId'] ?? 0,
+    title: j['title'] ?? '',
+    coverUrl: j['coverUrl'] ?? '',
+    newEpisode: j['newEpisode'] ?? 0,
+    previousEpisode: j['previousEpisode'] ?? 0,
     createdAt: DateTime.tryParse(j['createdAt'] ?? '') ?? DateTime.now(),
   );
 }
-
-

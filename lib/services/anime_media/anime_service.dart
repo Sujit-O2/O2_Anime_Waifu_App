@@ -18,10 +18,10 @@ class AnimeService {
     AmvstrmProvider? amvstrm,
     AniListProvider? anilist,
     HiAnimeProvider? legacyStreamProvider,
-  })  : currentSource = initialSource,
-        _amvstrm = amvstrm ?? AmvstrmProvider(),
-        _anilist = anilist ?? AniListProvider(),
-        _legacyStreamProvider = legacyStreamProvider ?? HiAnimeProvider();
+  }) : currentSource = initialSource,
+       _amvstrm = amvstrm ?? AmvstrmProvider(),
+       _anilist = anilist ?? AniListProvider(),
+       _legacyStreamProvider = legacyStreamProvider ?? HiAnimeProvider();
 
   final AmvstrmProvider _amvstrm;
   final AniListProvider _anilist;
@@ -31,10 +31,10 @@ class AnimeService {
   AnimeSource currentSource;
 
   Map<AnimeSource, AnimeProvider> get _providers => {
-        AnimeSource.amvstrm: _amvstrm,
-        AnimeSource.anilist: _anilist,
-        AnimeSource.jikanPopular: _amvstrm,
-      };
+    AnimeSource.amvstrm: _amvstrm,
+    AnimeSource.anilist: _anilist,
+    AnimeSource.jikanPopular: _amvstrm,
+  };
 
   AnimeProvider get _provider => _providers[currentSource]!;
 

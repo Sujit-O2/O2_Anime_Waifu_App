@@ -9,7 +9,7 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/widgets/optimized_image.dart';
 
 /// 💕 Photo Memory Album Screen
-/// 
+///
 /// Beautiful gallery view of all shared photos with AI captions,
 /// mood filtering, and anniversary slideshow generation.
 class PhotoMemoryAlbumPage extends StatefulWidget {
@@ -23,7 +23,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
     with SingleTickerProviderStateMixin {
   final _service = SmartPhotoMemoryService.instance;
   late TabController _tabController;
-  
+
   MoodType? _selectedMoodFilter;
   bool _showFavoritesOnly = false;
   bool _isLoading = true;
@@ -31,8 +31,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('photo_memory'));
+    unawaited(AppDB.instance.recordUsage('photo_memory'));
     _tabController = TabController(length: 4, vsync: this);
     _initializeService();
   }
@@ -52,15 +51,17 @@ AppDB.instance.recordUsage('photo_memory'));
 
   List<PhotoMemory> _getFilteredMemories() {
     var memories = _service.getAllMemories();
-    
+
     if (_showFavoritesOnly) {
       memories = memories.where((m) => m.isFavorite).toList();
     }
-    
+
     if (_selectedMoodFilter != null) {
-      memories = memories.where((m) => m.detectedMood == _selectedMoodFilter).toList();
+      memories = memories
+          .where((m) => m.detectedMood == _selectedMoodFilter)
+          .toList();
     }
-    
+
     return memories;
   }
 
@@ -75,8 +76,7 @@ AppDB.instance.recordUsage('photo_memory'));
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          // TODO(i18n):
-'Photo Memories',
+          'Photo Memories',
           style: GoogleFonts.outfit(
             fontWeight: FontWeight.w700,
             letterSpacing: 0.5,
@@ -86,7 +86,9 @@ AppDB.instance.recordUsage('photo_memory'));
           IconButton(
             icon: Icon(
               _showFavoritesOnly ? Icons.favorite : Icons.favorite_border,
-              color: _showFavoritesOnly ? tokens.glowColor : Colors.white.withValues(alpha: 0.54),
+              color: _showFavoritesOnly
+                  ? tokens.glowColor
+                  : Colors.white.withValues(alpha: 0.54),
             ),
             onPressed: () {
               setState(() => _showFavoritesOnly = !_showFavoritesOnly);
@@ -111,8 +113,7 @@ AppDB.instance.recordUsage('photo_memory'));
                   children: [
                     Icon(Icons.analytics_outlined),
                     SizedBox(width: 8),
-                    Text(// TODO(i18n):
-'Emotional Insights'),
+                    Text('Emotional Insights'),
                   ],
                 ),
               ),
@@ -122,8 +123,7 @@ AppDB.instance.recordUsage('photo_memory'));
                   children: [
                     Icon(Icons.slideshow),
                     SizedBox(width: 8),
-                    Text(// TODO(i18n):
-'Anniversary Slideshow'),
+                    Text('Anniversary Slideshow'),
                   ],
                 ),
               ),
@@ -133,8 +133,10 @@ AppDB.instance.recordUsage('photo_memory'));
                   children: [
                     Icon(Icons.delete_outline, color: Colors.redAccent),
                     SizedBox(width: 8),
-                    Text(// TODO(i18n):
-'Clear All', style: TextStyle(color: Colors.redAccent)),
+                    Text(
+                      'Clear All',
+                      style: TextStyle(color: Colors.redAccent),
+                    ),
                   ],
                 ),
               ),
@@ -165,7 +167,9 @@ AppDB.instance.recordUsage('photo_memory'));
         ),
         child: _isLoading
             ? const ListSkeleton()
-            : Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const SizedBox(height: 120), // AppBar spacing
                   _buildMoodFilter(context),
@@ -194,17 +198,22 @@ AppDB.instance.recordUsage('photo_memory'));
         scrollDirection: Axis.horizontal,
         children: [
           _buildMoodChip(null, 'All', '📸', context),
-          ...MoodType.values.map((mood) => 
-            _buildMoodChip(mood, mood.label, mood.emoji, context)
+          ...MoodType.values.map(
+            (mood) => _buildMoodChip(mood, mood.label, mood.emoji, context),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildMoodChip(MoodType? mood, String label, String emoji, BuildContext context) {
+  Widget _buildMoodChip(
+    MoodType? mood,
+    String label,
+    String emoji,
+    BuildContext context,
+  ) {
     final isSelected = _selectedMoodFilter == mood;
-    
+
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: FilterChip(
@@ -225,7 +234,9 @@ AppDB.instance.recordUsage('photo_memory'));
         backgroundColor: context.appTokens.panel,
         selectedColor: context.appTokens.panelElevated,
         side: BorderSide(
-          color: isSelected ? Theme.of(context).colorScheme.primary : context.appTokens.outline,
+          color: isSelected
+              ? Theme.of(context).colorScheme.primary
+              : context.appTokens.outline,
           width: isSelected ? 2 : 1,
         ),
       ),
@@ -245,21 +256,23 @@ AppDB.instance.recordUsage('photo_memory'));
             ),
             const SizedBox(height: 16),
             Text(
-              // TODO(i18n):
-'No memories yet',
+              'No memories yet',
               style: GoogleFonts.outfit(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              // TODO(i18n):
-'Share photos with Zero Two to create memories!',
+              'Share photos with Zero Two to create memories!',
               style: GoogleFonts.outfit(
                 fontSize: 14,
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.4),
               ),
             ),
           ],
@@ -285,7 +298,7 @@ AppDB.instance.recordUsage('photo_memory'));
   Widget _buildMemoryCard(PhotoMemory memory) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final theme = Theme.of(context);
-    
+
     return GestureDetector(
       onTap: () => _showMemoryDetail(memory),
       child: Hero(
@@ -313,9 +326,13 @@ AppDB.instance.recordUsage('photo_memory'));
                   // Cap the decode: album thumbs render ~150pt, source photos
                   // are frequently 12MP.
                   cacheWidth: ImageDecodeBudget.tile(
-                      150, MediaQuery.devicePixelRatioOf(context)),
+                    150,
+                    MediaQuery.devicePixelRatioOf(context),
+                  ),
                   cacheHeight: ImageDecodeBudget.tile(
-                      150, MediaQuery.devicePixelRatioOf(context)),
+                    150,
+                    MediaQuery.devicePixelRatioOf(context),
+                  ),
                   errorBuilder: (_, _, _) => Container(
                     color: theme.colorScheme.surfaceContainerHighest,
                     child: const Icon(Icons.broken_image, size: 48),
@@ -411,7 +428,7 @@ AppDB.instance.recordUsage('photo_memory'));
   String _formatTimestamp(DateTime timestamp) {
     final now = DateTime.now();
     final diff = now.difference(timestamp);
-    
+
     if (diff.inDays == 0) {
       return 'Today';
     } else if (diff.inDays == 1) {
@@ -438,20 +455,16 @@ AppDB.instance.recordUsage('photo_memory'));
 
   void _showInsightsDialog() {
     final insights = _service.getEmotionalInsights();
-    
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text(// TODO(i18n):
-'Emotional Insights'),
-        content: SingleChildScrollView(
-          child: Text(insights),
-        ),
+        title: const Text('Emotional Insights'),
+        content: SingleChildScrollView(child: Text(insights)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(// TODO(i18n):
-'Close'),
+            child: const Text('Close'),
           ),
         ],
       ),
@@ -460,13 +473,12 @@ AppDB.instance.recordUsage('photo_memory'));
 
   Future<void> _generateSlideshow() async {
     final slideshow = await _service.generateAnniversarySlideshow();
-    
+
     if (slideshow == null) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(// TODO(i18n):
-'Not enough memories to create a slideshow yet!'),
+          content: Text('Not enough memories to create a slideshow yet!'),
         ),
       );
       return;
@@ -475,9 +487,7 @@ AppDB.instance.recordUsage('photo_memory'));
     if (!mounted) return;
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => _SlideshowScreen(slideshow: slideshow),
-      ),
+      MaterialPageRoute(builder: (_) => _SlideshowScreen(slideshow: slideshow)),
     );
   }
 
@@ -485,17 +495,14 @@ AppDB.instance.recordUsage('photo_memory'));
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text(// TODO(i18n):
-'Clear All Memories?'),
+        title: const Text('Clear All Memories?'),
         content: const Text(
-          // TODO(i18n):
-'This will permanently delete all photo memories. This action cannot be undone.',
+          'This will permanently delete all photo memories. This action cannot be undone.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(// TODO(i18n):
-'Cancel'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () async {
@@ -504,13 +511,11 @@ AppDB.instance.recordUsage('photo_memory'));
               Navigator.pop(context);
               setState(() {});
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text(// TODO(i18n):
-'All memories cleared')),
+                const SnackBar(content: Text('All memories cleared')),
               );
             },
             style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
-            child: const Text(// TODO(i18n):
-'Clear All'),
+            child: const Text('Clear All'),
           ),
         ],
       ),
@@ -550,7 +555,9 @@ class _MemoryDetailSheetState extends State<_MemoryDetailSheet> {
         color: theme.colorScheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           // Handle bar
           Container(
@@ -567,11 +574,14 @@ class _MemoryDetailSheetState extends State<_MemoryDetailSheet> {
             child: Hero(
               tag: 'memory_${widget.memory.id}',
               child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
+                ),
                 child: Image.file(
                   File(widget.memory.imagePath),
                   fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => const Icon(Icons.broken_image, size: 64),
+                  errorBuilder: (_, _, _) =>
+                      const Icon(Icons.broken_image, size: 64),
                 ),
               ),
             ),
@@ -601,7 +611,9 @@ class _MemoryDetailSheetState extends State<_MemoryDetailSheet> {
                     IconButton(
                       icon: Icon(
                         _isFavorite ? Icons.favorite : Icons.favorite_border,
-                        color: _isFavorite ? tokens.glowColor : Colors.white.withValues(alpha: 0.54),
+                        color: _isFavorite
+                            ? tokens.glowColor
+                            : Colors.white.withValues(alpha: 0.54),
                       ),
                       onPressed: () async {
                         await _service.toggleFavorite(widget.memory.id);
@@ -647,9 +659,7 @@ class _SlideshowScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(slideshow.title),
-      ),
+      appBar: AppBar(title: Text(slideshow.title)),
       body: PageView.builder(
         itemCount: slideshow.memories.length,
         itemBuilder: (context, index) {

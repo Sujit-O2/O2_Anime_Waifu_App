@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-
 import 'manga_reader_page.dart';
 
 const String _tag = 'MangaDetail';
@@ -98,17 +97,21 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
   /// fails.
   Future<List<String>> _readReadingList() async {
     try {
-      return // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getStringList(_kReadingListKey) ??
+      return PrefsCache.instance.getStringList(_kReadingListKey) ??
           _inMemoryReadingList;
-    } catch (_, st) {
-      AppLogger.error('Error in manga_detail_page.dart', error: _, stackTrace: st);
+    } catch (error, stackTrace) {
+      AppLogger.error('Error in manga_detail_page.dart', '', error, stackTrace);
       // PrefsCache not initialized — try to initialize it once.
       try {
         final prefs = await PrefsCache.ensureInitialized();
         return prefs.getStringList(_kReadingListKey) ?? _inMemoryReadingList;
-      } catch (e, st) {
-        AppLogger.warn(_tag, 'prefs unavailable, using in-memory list: $e', e, st);
+      } catch (error, stackTrace) {
+        AppLogger.warn(
+          _tag,
+          'prefs unavailable, using in-memory list: $error',
+          error,
+          stackTrace,
+        );
         return _inMemoryReadingList;
       }
     }
@@ -116,18 +119,22 @@ PrefsCache.instance.getStringList(_kReadingListKey) ??
 
   Future<void> _writeReadingList(List<String> ids) async {
     try {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setStringList(_kReadingListKey, ids);
+      await PrefsCache.instance.setStringList(_kReadingListKey, ids);
       return;
-    } catch (_, st) {
-      AppLogger.error('Error in manga_detail_page.dart', error: _, stackTrace: st);
+    } catch (error, stackTrace) {
+      AppLogger.error('Error in manga_detail_page.dart', '', error, stackTrace);
       // Not initialized yet.
     }
     try {
       final prefs = await PrefsCache.ensureInitialized();
       await prefs.setStringList(_kReadingListKey, ids);
-    } catch (e, st) {
-      AppLogger.warn(_tag, 'prefs write failed, list kept in memory: $e', e, st);
+    } catch (error, stackTrace) {
+      AppLogger.warn(
+        _tag,
+        'prefs write failed, list kept in memory: $error',
+        error,
+        stackTrace,
+      );
       _inMemoryReadingList
         ..clear()
         ..addAll(ids);
@@ -156,15 +163,18 @@ PrefsCache.instance.setStringList(_kReadingListKey, ids);
     await _writeReadingList(list);
     if (!mounted) return;
     setState(() => _inReadingList = !_inReadingList);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
           _inReadingList
               ? '📚 Added to Reading List'
               : 'Removed from Reading List',
-          style: GoogleFonts.outfit()),
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      duration: const Duration(seconds: 2),
-    ));
+          style: GoogleFonts.outfit(),
+        ),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   /// Height the tag [Wrap] needs at the current width. Measured with the same
@@ -184,7 +194,10 @@ PrefsCache.instance.setStringList(_kReadingListKey, ids);
     for (final tag in items) {
       painter.text = TextSpan(
         text: tag,
-        style: GoogleFonts.outfit(color: const Color(0xFFFFFFFF), fontSize: _kTagFontSize),
+        style: GoogleFonts.outfit(
+          color: const Color(0xFFFFFFFF),
+          fontSize: _kTagFontSize,
+        ),
       );
       painter.layout();
       final w = painter.width + _kTagHPadding * 2 + _kTagBorder * 2;
@@ -281,8 +294,10 @@ PrefsCache.instance.setStringList(_kReadingListKey, ids);
                     memCacheWidth: _kBackdropDecodeWidth,
                     fadeInDuration: const Duration(milliseconds: 250),
                     fadeInCurve: Curves.easeOut,
-                    placeholder: (_, _) => ColoredBox(color: tokens.panelElevated),
-                    errorWidget: (_, _, _) => ColoredBox(color: tokens.panelElevated),
+                    placeholder: (_, _) =>
+                        ColoredBox(color: tokens.panelElevated),
+                    errorWidget: (_, _, _) =>
+                        ColoredBox(color: tokens.panelElevated),
                   ),
                   ColoredBox(color: colors.surface.withValues(alpha: 0.55)),
                 ],
@@ -313,9 +328,7 @@ PrefsCache.instance.setStringList(_kReadingListKey, ids);
                     height: 190,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: tokens.outlineStrong,
-                      ),
+                      border: Border.all(color: tokens.outlineStrong),
                       boxShadow: [
                         BoxShadow(
                           color: colors.primary.withValues(alpha: 0.28),
@@ -354,15 +367,15 @@ PrefsCache.instance.setStringList(_kReadingListKey, ids);
   }
 
   Widget _placeholder() => Container(
-        color: context.appTokens.panelElevated,
-        child: Center(
-          child: Icon(
-            Icons.menu_book_outlined,
-            color: context.appTokens.textMuted,
-            size: 48,
-          ),
-        ),
-      );
+    color: context.appTokens.panelElevated,
+    child: Center(
+      child: Icon(
+        Icons.menu_book_outlined,
+        color: context.appTokens.textMuted,
+        size: 48,
+      ),
+    ),
+  );
 
   Widget _buildInfo(MangaItem manga) {
     final colors = Theme.of(context).colorScheme;
@@ -372,23 +385,30 @@ PrefsCache.instance.setStringList(_kReadingListKey, ids);
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(manga.title,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
-                  color: colors.onSurface,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
-                  height: 1.2)),
-          const SizedBox(height: 12),
-          Wrap(spacing: 12, children: [
-            _infoBadge(
-              _statusLabel,
-              _statusColor(manga.status),
-              icon: Icons.circle,
+          Text(
+            manga.title,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(
+              color: colors.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              height: 1.2,
             ),
-            if (manga.year != null) _infoBadge('${manga.year}', tokens.textMuted),
-            _infoBadge(manga.contentRating.toUpperCase(), colors.secondary),
-          ]),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            children: [
+              _infoBadge(
+                _statusLabel,
+                _statusColor(manga.status),
+                icon: Icons.circle,
+              ),
+              if (manga.year != null)
+                _infoBadge('${manga.year}', tokens.textMuted),
+              _infoBadge(manga.contentRating.toUpperCase(), colors.secondary),
+            ],
+          ),
           const SizedBox(height: 14),
           // Start Reading button
           SizedBox(
@@ -396,26 +416,28 @@ PrefsCache.instance.setStringList(_kReadingListKey, ids);
             child: ElevatedButton.icon(
               onPressed: _chapters.isNotEmpty
                   ? () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => MangaReaderPage(
-                            chapter: _chapters.last, // first chapter (earliest)
-                            mangaTitle: manga.title,
-                          ),
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => MangaReaderPage(
+                          chapter: _chapters.last, // first chapter (earliest)
+                          mangaTitle: manga.title,
                         ),
-                      )
+                      ),
+                    )
                   : null,
               icon: const Icon(Icons.play_arrow_rounded, size: 20),
-              label: Text(// TODO(i18n):
-'Start Reading',
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+              label: Text(
+                'Start Reading',
+                style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: colors.primary,
                 foregroundColor: colors.onPrimary,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
             ),
           ),
@@ -436,16 +458,16 @@ PrefsCache.instance.setStringList(_kReadingListKey, ids);
                     Icons.menu_book_rounded,
                   ),
                 ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                const SizedBox(width: 8),
+                Expanded(
                   child: _metaStat(
                     'Status',
                     _statusPlainLabel,
                     Icons.bolt_rounded,
                   ),
                 ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                const SizedBox(width: 8),
+                Expanded(
                   child: _metaStat(
                     'Rating',
                     manga.contentRating.toUpperCase(),
@@ -530,35 +552,46 @@ PrefsCache.instance.setStringList(_kReadingListKey, ids);
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: tokens.outline),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(// TODO(i18n):
-'SYNOPSIS',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'SYNOPSIS',
               style: GoogleFonts.outfit(
-                  color: colors.primary,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.5)),
-          const SizedBox(height: 8),
-          Text(
-            _showFullDesc || !truncated ? desc : '${desc.substring(0, 200)}...',
-            style: GoogleFonts.outfit(
-                color: tokens.textSoft, fontSize: 13, height: 1.5),
-          ),
-          if (truncated)
-            GestureDetector(
-              onTap: () => setState(() => _showFullDesc = !_showFullDesc),
-              child: Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  _showFullDesc ? 'Show less ▲' : 'Read more ▼',
-                  style: GoogleFonts.outfit(
-                      color: colors.primary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600),
-                ),
+                color: colors.primary,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.5,
               ),
             ),
-        ]),
+            const SizedBox(height: 8),
+            Text(
+              _showFullDesc || !truncated
+                  ? desc
+                  : '${desc.substring(0, 200)}...',
+              style: GoogleFonts.outfit(
+                color: tokens.textSoft,
+                fontSize: 13,
+                height: 1.5,
+              ),
+            ),
+            if (truncated)
+              GestureDetector(
+                onTap: () => setState(() => _showFullDesc = !_showFullDesc),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    _showFullDesc ? 'Show less ▲' : 'Read more ▼',
+                    style: GoogleFonts.outfit(
+                      color: colors.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -567,30 +600,36 @@ PrefsCache.instance.setStringList(_kReadingListKey, ids);
     final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-      child: Row(children: [
-        Text(// TODO(i18n):
-'CHAPTERS',
+      child: Row(
+        children: [
+          Text(
+            'CHAPTERS',
             style: GoogleFonts.outfit(
-                color: colors.primary,
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.5)),
-        const SizedBox(width: 8),
-        if (!_loadingChapters)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: colors.primary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
+              color: colors.primary,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.5,
             ),
-            child: Text(// TODO(i18n):
-'${_chapters.length}',
-                style: GoogleFonts.outfit(
-                    color: colors.primary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold)),
           ),
-      ]),
+          const SizedBox(width: 8),
+          if (!_loadingChapters)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                '${_chapters.length}',
+                style: GoogleFonts.outfit(
+                  color: colors.primary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -602,7 +641,9 @@ PrefsCache.instance.setStringList(_kReadingListKey, ids);
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: CircularProgressIndicator(
-                color: tokens.tertiary, strokeWidth: 2),
+              color: tokens.tertiary,
+              strokeWidth: 2,
+            ),
           ),
         ),
       );
@@ -612,9 +653,10 @@ PrefsCache.instance.setStringList(_kReadingListKey, ids);
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text(// TODO(i18n):
-'No English chapters available',
-                style: GoogleFonts.outfit(color: context.appTokens.textMuted)),
+            child: Text(
+              'No English chapters available',
+              style: GoogleFonts.outfit(color: context.appTokens.textMuted),
+            ),
           ),
         ),
       );
@@ -682,19 +724,27 @@ class _TagsHeaderDelegate extends SliverPersistentHeaderDelegate {
   static Widget _tagChip(String tag, Color fill, Color text, Color border) {
     return Container(
       padding: const EdgeInsets.symmetric(
-          horizontal: _kTagHPadding, vertical: _kTagVPadding),
+        horizontal: _kTagHPadding,
+        vertical: _kTagVPadding,
+      ),
       decoration: BoxDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: border),
       ),
-      child: Text(tag,
-          style: GoogleFonts.outfit(color: text, fontSize: _kTagFontSize)),
+      child: Text(
+        tag,
+        style: GoogleFonts.outfit(color: text, fontSize: _kTagFontSize),
+      ),
     );
   }
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     final tokens = context.appTokens;
     return Container(
       color: backgroundColor,
@@ -713,12 +763,14 @@ class _TagsHeaderDelegate extends SliverPersistentHeaderDelegate {
           spacing: 6,
           runSpacing: 6,
           children: tags
-              .map((tag) => _tagChip(
-                    tag,
-                    tokens.panel,
-                    tokens.textMuted,
-                    tokens.outline,
-                  ))
+              .map(
+                (tag) => _tagChip(
+                  tag,
+                  tokens.panel,
+                  tokens.textMuted,
+                  tokens.outline,
+                ),
+              )
               .toList(),
         ),
       ),
@@ -731,8 +783,11 @@ class _ChapterTile extends StatelessWidget {
   final ChapterItem chapter;
   final String mangaTitle;
   final int index;
-  const _ChapterTile(
-      {required this.chapter, required this.mangaTitle, required this.index});
+  const _ChapterTile({
+    required this.chapter,
+    required this.mangaTitle,
+    required this.index,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -754,51 +809,68 @@ class _ChapterTile extends StatelessWidget {
           gradient: tokens.glassGradient,
           border: Border.all(color: tokens.outline),
         ),
-        child: Row(children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: colors.primary.withValues(alpha: 0.12),
-            ),
-            child: Center(
-              child: Text(
-                chapter.chapter ?? '?',
-                style: GoogleFonts.outfit(
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: colors.primary.withValues(alpha: 0.12),
+              ),
+              child: Center(
+                child: Text(
+                  chapter.chapter ?? '?',
+                  style: GoogleFonts.outfit(
                     color: colors.primary,
                     fontSize: 11,
-                    fontWeight: FontWeight.bold),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(chapter.displayTitle,
-                  style: GoogleFonts.outfit(
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    chapter.displayTitle,
+                    style: GoogleFonts.outfit(
                       color: colors.onSurface,
                       fontSize: 13,
-                      fontWeight: FontWeight.w600),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis),
-              if (chapter.publishedAt != null)
-                Text(
-                  _formatDate(chapter.publishedAt!),
-                  style:
-                      GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11),
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (chapter.publishedAt != null)
+                    Text(
+                      _formatDate(chapter.publishedAt!),
+                      style: GoogleFonts.outfit(
+                        color: tokens.textMuted,
+                        fontSize: 11,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (chapter.pageCount > 0)
+              Text(
+                '${chapter.pageCount}p',
+                style: GoogleFonts.outfit(
+                  color: tokens.textMuted,
+                  fontSize: 11,
                 ),
-            ]),
-          ),
-          if (chapter.pageCount > 0)
-            Text(// TODO(i18n):
-'${chapter.pageCount}p',
-                style:
-                    GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
-          const SizedBox(width: 8),
-          Icon(Icons.chevron_right_rounded, color: tokens.textMuted, size: 18),
-        ]),
+              ),
+            const SizedBox(width: 8),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: tokens.textMuted,
+              size: 18,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -813,8 +885,8 @@ class _ChapterTile extends StatelessWidget {
       if (diff.inDays < 30) return '${diff.inDays}d ago';
       if (diff.inDays < 365) return '${(diff.inDays / 30).floor()}mo ago';
       return '${(diff.inDays / 365).floor()}y ago';
-    } catch (_, st) {
-      AppLogger.error('Error in manga_detail_page.dart', error: _, stackTrace: st);
+    } catch (error, stackTrace) {
+      AppLogger.error('Error in manga_detail_page.dart', '', error, stackTrace);
       return '';
     }
   }

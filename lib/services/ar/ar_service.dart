@@ -43,18 +43,18 @@ class ArCapability {
   });
 
   const ArCapability.unsupported(this.reason)
-      : supported = false,
-        mode = ArPresentationMode.unsupported;
+    : supported = false,
+      mode = ArPresentationMode.unsupported;
 
   const ArCapability.hardware()
-      : supported = true,
-        mode = ArPresentationMode.hardwareAr,
-        reason = null;
+    : supported = true,
+      mode = ArPresentationMode.hardwareAr,
+      reason = null;
 
   const ArCapability.fallback()
-      : supported = true,
-        mode = ArPresentationMode.modelViewer,
-        reason = null;
+    : supported = true,
+      mode = ArPresentationMode.modelViewer,
+      reason = null;
 
   /// Whether any 3D presentation is possible at all.
   final bool supported;
@@ -99,8 +99,8 @@ typedef ArModelProgress = void Function(double progress);
 /// Disk-backed cache for `.glb` 3D models (AG2).
 class ArModelCache {
   ArModelCache({Directory? cacheDir, HttpClient? httpClient})
-      : _cacheDir = cacheDir,
-        _httpClient = httpClient ?? HttpClient();
+    : _cacheDir = cacheDir,
+      _httpClient = httpClient ?? HttpClient();
 
   static const String _tag = 'ArModelCache';
   static const Duration _connectTimeout = Duration(seconds: 15);
@@ -136,7 +136,8 @@ class ArModelCache {
   }
 
   static String _defaultBasePath() {
-    final dir = Platform.environment['HOME'] ??
+    final dir =
+        Platform.environment['HOME'] ??
         Platform.environment['USERPROFILE'] ??
         Directory.systemTemp.path;
     return '$dir/.o2_waifu';

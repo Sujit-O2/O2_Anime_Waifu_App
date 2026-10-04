@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-
 class MangaReaderPage extends StatefulWidget {
   const MangaReaderPage({
     super.key,
@@ -110,9 +109,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
         _currentPage = _pages.length - 1;
       }
     });
-
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _pages.isEmpty) {
         return;
       }
@@ -144,8 +141,10 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!_verticalMode || !_listController.hasClients || _pages.isEmpty) {
       return;
     }
-    final index =
-        (_listController.offset / 320).round().clamp(0, _pages.length - 1);
+    final index = (_listController.offset / 320).round().clamp(
+      0,
+      _pages.length - 1,
+    );
     if (index != _currentPage) {
       setState(() => _currentPage = index);
       _saveSettings();
@@ -178,8 +177,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
   Future<void> _toggleVerticalMode() async {
     setState(() => _verticalMode = !_verticalMode);
     await _saveSettings();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
       }
@@ -211,10 +209,10 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                         ),
                       )
                     : _pages.isEmpty
-                        ? _buildEmptyState()
-                        : (_verticalMode
-                            ? _buildVerticalReader()
-                            : _buildHorizontalReader()),
+                    ? _buildEmptyState()
+                    : (_verticalMode
+                          ? _buildVerticalReader()
+                          : _buildHorizontalReader()),
               ),
             ),
             AnimatedPositioned(
@@ -264,10 +262,8 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
         padding: EdgeInsets.zero,
         physics: const BouncingScrollPhysics(),
         itemCount: _pages.length,
-        itemBuilder: (context, index) => _buildPage(
-          _pages[index],
-          fitWidth: true,
-        ),
+        itemBuilder: (context, index) =>
+            _buildPage(_pages[index], fitWidth: true),
       ),
     );
   }
@@ -327,7 +323,9 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
             ),
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
                   Row(
                     children: <Widget>[
@@ -391,8 +389,9 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                         onPressed: _toggleDataSaver,
                         icon: Icon(
                           _dataSaver ? Icons.hd_rounded : Icons.hd_outlined,
-                          color:
-                              _dataSaver ? Colors.orangeAccent : Colors.white.withValues(alpha: 0.7),
+                          color: _dataSaver
+                              ? Colors.orangeAccent
+                              : Colors.white.withValues(alpha: 0.7),
                         ),
                         tooltip: 'Toggle data saver',
                       ),
@@ -452,7 +451,9 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
                   Row(
                     children: <Widget>[
@@ -484,8 +485,9 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                   if (!_verticalMode)
                     SliderTheme(
                       data: SliderTheme.of(context).copyWith(
-                        thumbShape:
-                            const RoundSliderThumbShape(enabledThumbRadius: 8),
+                        thumbShape: const RoundSliderThumbShape(
+                          enabledThumbRadius: 8,
+                        ),
                         trackHeight: 4,
                         activeTrackColor: V2Theme.primaryColor,
                         inactiveTrackColor: Colors.white10,
@@ -513,9 +515,9 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                         IconButton(
                           onPressed: _currentPage > 0
                               ? () => _pageController.previousPage(
-                                    duration: const Duration(milliseconds: 200),
-                                    curve: Curves.easeOutCubic,
-                                  )
+                                  duration: const Duration(milliseconds: 200),
+                                  curve: Curves.easeOutCubic,
+                                )
                               : null,
                           icon: Icon(
                             Icons.chevron_left_rounded,
@@ -542,9 +544,9 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                         IconButton(
                           onPressed: _currentPage < _pages.length - 1
                               ? () => _pageController.nextPage(
-                                    duration: const Duration(milliseconds: 200),
-                                    curve: Curves.easeOutCubic,
-                                  )
+                                  duration: const Duration(milliseconds: 200),
+                                  curve: Curves.easeOutCubic,
+                                )
                               : null,
                           icon: Icon(
                             Icons.chevron_right_rounded,

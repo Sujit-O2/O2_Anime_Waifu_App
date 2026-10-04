@@ -13,9 +13,9 @@ class AmvstrmProvider implements AnimeProvider {
   static final HiAnimeProvider _fallback = HiAnimeProvider();
 
   Map<String, String> get _headers => const {
-        'User-Agent': 'AnimeWaifuApp/5.0',
-        'Accept': 'application/json',
-      };
+    'User-Agent': 'AnimeWaifuApp/5.0',
+    'Accept': 'application/json',
+  };
 
   @override
   String get name => 'Stream Auto';
@@ -40,7 +40,8 @@ class AmvstrmProvider implements AnimeProvider {
         }
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Amvstrm] searchAnime failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[Amvstrm] searchAnime failed: $e');
     }
     return _fallback.searchAnime(title, limit: limit);
   }
@@ -64,7 +65,8 @@ class AmvstrmProvider implements AnimeProvider {
         }
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Amvstrm] getTrending failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[Amvstrm] getTrending failed: $e');
     }
     return _fallback.getTrending(limit: limit);
   }
@@ -88,7 +90,8 @@ class AmvstrmProvider implements AnimeProvider {
         }
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Amvstrm] getPopular failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[Amvstrm] getPopular failed: $e');
     }
     return _fallback.getPopular(limit: limit);
   }
@@ -102,7 +105,9 @@ class AmvstrmProvider implements AnimeProvider {
       if (resp.statusCode == 200) {
         final json = jsonDecode(resp.body) as Map<String, dynamic>;
         final episodes = json['episodes'] as List? ?? [];
-        final parsed = episodes.whereType<Map<dynamic, dynamic>>().map((episode) {
+        final parsed = episodes.whereType<Map<dynamic, dynamic>>().map((
+          episode,
+        ) {
           return AnimeEpisode(
             id: episode['id']?.toString() ?? '',
             number: int.tryParse(episode['number']?.toString() ?? '') ?? 0,
@@ -115,7 +120,8 @@ class AmvstrmProvider implements AnimeProvider {
         }
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Amvstrm] getEpisodes failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[Amvstrm] getEpisodes failed: $e');
     }
     return _fallback.getEpisodes(animeId);
   }
@@ -141,14 +147,16 @@ class AmvstrmProvider implements AnimeProvider {
         }
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Amvstrm] getVideoSources failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[Amvstrm] getVideoSources failed: $e');
     }
     return _fallback.getVideoSources(episodeId);
   }
 
   AnimeItem _fromAmv(Map<String, dynamic> value) {
     final titleInfo = value['title'] as Map<String, dynamic>? ?? {};
-    final title = titleInfo['english'] ??
+    final title =
+        titleInfo['english'] ??
         titleInfo['romaji'] ??
         titleInfo['userPreferred'] ??
         'Unknown';
@@ -157,15 +165,18 @@ class AmvstrmProvider implements AnimeProvider {
       id: value['id']?.toString() ?? '',
       title: title.toString(),
       description: _stripHtml(value['description']?.toString() ?? ''),
-      coverUrl: value['coverImage']?['large']?.toString() ??
+      coverUrl:
+          value['coverImage']?['large']?.toString() ??
           value['image']?.toString() ??
           '',
       status: value['status']?.toString() ?? 'Unknown',
-      totalEpisodes: int.tryParse(value['totalEpisodes']?.toString() ?? '') ??
+      totalEpisodes:
+          int.tryParse(value['totalEpisodes']?.toString() ?? '') ??
           value['episodes'] as int? ??
           1,
       score: double.tryParse(value['averageScore']?.toString() ?? '') ?? 0.0,
-      genres: (value['genres'] as List?)
+      genres:
+          (value['genres'] as List?)
               ?.map((genre) => genre.toString())
               .toList() ??
           const [],
@@ -176,5 +187,3 @@ class AmvstrmProvider implements AnimeProvider {
     return html.replaceAll(RegExp(r'<[^>]*>'), '').trim();
   }
 }
-
-

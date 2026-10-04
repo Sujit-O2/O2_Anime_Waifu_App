@@ -1,7 +1,6 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 
-
 /// Unified watchlist for both anime and manga.
 /// Stores locally in SharedPrefs, can sync to Firestore later.
 class WatchlistService {
@@ -95,15 +94,18 @@ class WatchlistItem {
   }) : addedAt = addedAt ?? DateTime.now();
 
   Map<String, dynamic> toJson() => {
-    'id': id, 'title': title, 'coverUrl': coverUrl,
-    'type': type, 'addedAt': addedAt.toIso8601String(),
+    'id': id,
+    'title': title,
+    'coverUrl': coverUrl,
+    'type': type,
+    'addedAt': addedAt.toIso8601String(),
   };
 
   factory WatchlistItem.fromJson(Map<String, dynamic> j) => WatchlistItem(
-    id: j['id'] ?? '', title: j['title'] ?? '',
-    coverUrl: j['coverUrl'] ?? '', type: j['type'] ?? 'anime',
+    id: j['id'] ?? '',
+    title: j['title'] ?? '',
+    coverUrl: j['coverUrl'] ?? '',
+    type: j['type'] ?? 'anime',
     addedAt: DateTime.tryParse(j['addedAt'] ?? '') ?? DateTime.now(),
   );
 }
-
-

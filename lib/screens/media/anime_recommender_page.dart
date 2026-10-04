@@ -13,7 +13,6 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 class AnimeRecommenderPage extends StatefulWidget {
   const AnimeRecommenderPage({super.key});
   @override
@@ -36,10 +35,11 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('anime_recommender'));
+    unawaited(AppDB.instance.recordUsage('anime_recommender'));
     _fadeCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 400));
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
     _restoreState();
   }
 
@@ -97,18 +97,19 @@ AppDB.instance.recordUsage('anime_recommender'));
         final genre = mode == 'Romance'
             ? 'romance'
             : mode == 'Action'
-                ? 'action'
-                : 'fantasy';
+            ? 'action'
+            : 'fantasy';
         results = await FreeApisService.instance.searchAnime(genre, limit: 10);
       }
       if (mounted) {
         setState(() => _animeList = results);
         _fadeCtrl.forward();
-AffectionService.instance.addPoints(1);
+        AffectionService.instance.addPoints(1);
       }
     } catch (e, st) {
-      AppLogger.error('Error in anime_recommender_page.dart', error: e, stackTrace: st);
-      if (kDebugMode) AppLogger.debug('Auto', '[AnimeRecommender] _load failed: $e');
+      AppLogger.error('Error in anime_recommender_page.dart', '', e, st);
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AnimeRecommender] _load failed: $e');
       if (mounted) setState(() => _animeList = []);
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -197,8 +198,11 @@ AffectionService.instance.addPoints(1);
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded,
-              color: tokens.textSoft, size: 20),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: tokens.textSoft,
+            size: 20,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Row(
@@ -209,26 +213,33 @@ AffectionService.instance.addPoints(1);
                 color: Colors.deepPurpleAccent.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.recommend_rounded,
-                  color: Colors.deepPurpleAccent, size: 20),
+              child: const Icon(
+                Icons.recommend_rounded,
+                color: Colors.deepPurpleAccent,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(// TODO(i18n):
-'Anime Discovery',
-                      style: GoogleFonts.outfit(
-                          color: theme.colorScheme.onSurface,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800)),
-                  Text(// TODO(i18n):
-'Find your next favorite',
-                      style: GoogleFonts.outfit(
-                          color: tokens.textSoft,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500)),
+                  Text(
+                    'Anime Discovery',
+                    style: GoogleFonts.outfit(
+                      color: theme.colorScheme.onSurface,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    'Find your next favorite',
+                    style: GoogleFonts.outfit(
+                      color: tokens.textSoft,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -252,15 +263,20 @@ AffectionService.instance.addPoints(1);
             ),
             child: Row(
               children: [
-                const Icon(Icons.api_rounded,
-                    color: Colors.deepPurpleAccent, size: 14),
+                const Icon(
+                  Icons.api_rounded,
+                  color: Colors.deepPurpleAccent,
+                  size: 14,
+                ),
                 const SizedBox(width: 6),
-                Text(// TODO(i18n):
-'Jikan',
-                    style: GoogleFonts.outfit(
-                        color: Colors.deepPurpleAccent,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700)),
+                Text(
+                  'Jikan',
+                  style: GoogleFonts.outfit(
+                    color: Colors.deepPurpleAccent,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ],
             ),
           ),
@@ -280,326 +296,348 @@ AffectionService.instance.addPoints(1);
         ),
         child: SafeArea(
           child: SingleChildScrollView(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
-                  children: [
-                    // Premium mode display card
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.deepPurpleAccent.withValues(alpha: 0.08),
-                            Colors.deepPurpleAccent.withValues(alpha: 0.04),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.deepPurpleAccent.withValues(alpha: 0.2),
-                          width: 1,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color:
-                                Colors.deepPurpleAccent.withValues(alpha: 0.15),
-                            blurRadius: 16,
-                            offset: const Offset(0, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Premium mode display card
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.deepPurpleAccent.withValues(alpha: 0.08),
+                              Colors.deepPurpleAccent.withValues(alpha: 0.04),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
                           ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    const Icon(Icons.explore_rounded,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.deepPurpleAccent.withValues(
+                              alpha: 0.2,
+                            ),
+                            width: 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.deepPurpleAccent.withValues(
+                                alpha: 0.15,
+                              ),
+                              blurRadius: 16,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.explore_rounded,
                                         color: Colors.deepPurpleAccent,
-                                        size: 16),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      // TODO(i18n):
-'DISCOVERY MODE',
-                                      style: GoogleFonts.outfit(
-                                        color: tokens.textSoft,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 2,
+                                        size: 16,
                                       ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        'DISCOVERY MODE',
+                                        style: GoogleFonts.outfit(
+                                          color: tokens.textSoft,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 2,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    _mode,
+                                    style: GoogleFonts.outfit(
+                                      color: theme.colorScheme.onSurface,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    _mode == 'Search'
+                                        ? 'Search by title or genre and refine your next binge.'
+                                        : 'Switch lanes to browse top lists or themed recommendation drops.',
+                                    style: GoogleFonts.outfit(
+                                      color: tokens.textSoft,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 20),
+                            Container(
+                              width: 70,
+                              height: 70,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Colors.deepPurpleAccent.withValues(
+                                      alpha: 0.2,
+                                    ),
+                                    Colors.deepPurpleAccent.withValues(
+                                      alpha: 0.1,
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  _mode,
-                                  style: GoogleFonts.outfit(
-                                    color: theme.colorScheme.onSurface,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.5,
+                                border: Border.all(
+                                  color: Colors.deepPurpleAccent.withValues(
+                                    alpha: 0.4,
                                   ),
+                                  width: 2,
                                 ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  _mode == 'Search'
-                                      ? 'Search by title or genre and refine your next binge.'
-                                      : 'Switch lanes to browse top lists or themed recommendation drops.',
-                                  style: GoogleFonts.outfit(
-                                    color: tokens.textSoft,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                    fontWeight: FontWeight.w500,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(
+                                    Icons.movie_filter_rounded,
+                                    color: Colors.deepPurpleAccent,
+                                    size: 24,
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 20),
-                          Container(
-                            width: 70,
-                            height: 70,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                colors: [
-                                  Colors.deepPurpleAccent
-                                      .withValues(alpha: 0.2),
-                                  Colors.deepPurpleAccent
-                                      .withValues(alpha: 0.1),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${_animeList.length}',
+                                    style: GoogleFonts.outfit(
+                                      color: theme.colorScheme.onSurface,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Anime',
+                                    style: GoogleFonts.outfit(
+                                      color: tokens.textMuted,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                 ],
                               ),
-                              border: Border.all(
-                                color: Colors.deepPurpleAccent
-                                    .withValues(alpha: 0.4),
-                                width: 2,
-                              ),
                             ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.movie_filter_rounded,
-                                  color: Colors.deepPurpleAccent,
-                                  size: 24,
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  // TODO(i18n):
-'${_animeList.length}',
-                                  style: GoogleFonts.outfit(
-                                    color: theme.colorScheme.onSurface,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                                Text(
-                                  // TODO(i18n):
-'Anime',
-                                  style: GoogleFonts.outfit(
-                                    color: tokens.textMuted,
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Premium stats grid
+                      Row(
+                        children: [
+                          _buildPremiumStatCard(
+                            'Results',
+                            '${_animeList.length}',
+                            Icons.grid_view_rounded,
+                            Colors.deepPurpleAccent,
+                          ),
+                          const SizedBox(width: 12),
+                          _buildPremiumStatCard(
+                            'Mode',
+                            _mode == 'Top Anime' ? 'Top' : _mode,
+                            Icons.tune_rounded,
+                            Colors.cyanAccent,
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Premium stats grid
-                    Row(
-                      children: [
-                        _buildPremiumStatCard(
-                          'Results',
-                          '${_animeList.length}',
-                          Icons.grid_view_rounded,
-                          Colors.deepPurpleAccent,
-                        ),
-                        const SizedBox(width: 12),
-                        _buildPremiumStatCard(
-                          'Mode',
-                          _mode == 'Top Anime' ? 'Top' : _mode,
-                          Icons.tune_rounded,
-                          Colors.cyanAccent,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        _buildPremiumStatCard(
-                          'Avg Score',
-                          _animeList.isEmpty
-                              ? '--'
-                              : _averageScore.toStringAsFixed(1),
-                          Icons.star_rounded,
-                          Colors.amberAccent,
-                        ),
-                        const SizedBox(width: 12),
-                        _buildPremiumStatCard(
-                          'Genres',
-                          _mode == 'Search' ? 'Free' : 'Curated',
-                          Icons.category_rounded,
-                          Colors.lightGreenAccent,
-                        ),
-                      ],
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          _buildPremiumStatCard(
+                            'Avg Score',
+                            _animeList.isEmpty
+                                ? '--'
+                                : _averageScore.toStringAsFixed(1),
+                            Icons.star_rounded,
+                            Colors.amberAccent,
+                          ),
+                          const SizedBox(width: 12),
+                          _buildPremiumStatCard(
+                            'Genres',
+                            _mode == 'Search' ? 'Free' : 'Curated',
+                            Icons.category_rounded,
+                            Colors.lightGreenAccent,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
 
-              // Premium mode selector
-              const SizedBox(height: 16),
-              Text(// TODO(i18n):
-'DISCOVERY MODES',
+                // Premium mode selector
+                const SizedBox(height: 16),
+                Text(
+                  'DISCOVERY MODES',
                   style: GoogleFonts.outfit(
                     color: tokens.textSoft,
                     fontSize: 12,
                     letterSpacing: 2,
                     fontWeight: FontWeight.w800,
-                  )),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 48,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  children: _modes.map((m) {
-                    final sel = m == _mode;
-                    return GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onTap: () =>
-                          m == 'Search' ? _activateSearchMode() : _load(m),
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 12),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(24),
-                            splashColor:
-                                Colors.deepPurpleAccent.withValues(alpha: 0.1),
-                            highlightColor:
-                                Colors.deepPurpleAccent.withValues(alpha: 0.05),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.easeOutCubic,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 12),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(24),
-                                gradient: sel
-                                    ? LinearGradient(
-                                        colors: [
-                                          Colors.deepPurpleAccent
-                                              .withValues(alpha: 0.25),
-                                          Colors.deepPurpleAccent
-                                              .withValues(alpha: 0.15),
-                                        ],
-                                      )
-                                    : LinearGradient(
-                                        colors: [
-                                          tokens.panel.withValues(alpha: 0.8),
-                                          tokens.panelElevated
-                                              .withValues(alpha: 0.6),
-                                        ],
-                                      ),
-                                border: Border.all(
-                                  color: sel
-                                      ? Colors.deepPurpleAccent
-                                          .withValues(alpha: 0.4)
-                                      : tokens.outline,
-                                  width: sel ? 2 : 1,
-                                ),
-                                boxShadow: sel
-                                    ? [
-                                        BoxShadow(
-                                          color: Colors.deepPurpleAccent
-                                              .withValues(alpha: 0.2),
-                                          blurRadius: 12,
-                                          offset: const Offset(0, 4),
-                                        ),
-                                      ]
-                                    : null,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 48,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    children: _modes.map((m) {
+                      final sel = m == _mode;
+                      return GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onTap: () =>
+                            m == 'Search' ? _activateSearchMode() : _load(m),
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 12),
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(24),
+                              splashColor: Colors.deepPurpleAccent.withValues(
+                                alpha: 0.1,
                               ),
-                              child: Text(m.toUpperCase(),
+                              highlightColor: Colors.deepPurpleAccent
+                                  .withValues(alpha: 0.05),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeOutCubic,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(24),
+                                  gradient: sel
+                                      ? LinearGradient(
+                                          colors: [
+                                            Colors.deepPurpleAccent.withValues(
+                                              alpha: 0.25,
+                                            ),
+                                            Colors.deepPurpleAccent.withValues(
+                                              alpha: 0.15,
+                                            ),
+                                          ],
+                                        )
+                                      : LinearGradient(
+                                          colors: [
+                                            tokens.panel.withValues(alpha: 0.8),
+                                            tokens.panelElevated.withValues(
+                                              alpha: 0.6,
+                                            ),
+                                          ],
+                                        ),
+                                  border: Border.all(
+                                    color: sel
+                                        ? Colors.deepPurpleAccent.withValues(
+                                            alpha: 0.4,
+                                          )
+                                        : tokens.outline,
+                                    width: sel ? 2 : 1,
+                                  ),
+                                  boxShadow: sel
+                                      ? [
+                                          BoxShadow(
+                                            color: Colors.deepPurpleAccent
+                                                .withValues(alpha: 0.2),
+                                            blurRadius: 12,
+                                            offset: const Offset(0, 4),
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                                child: Text(
+                                  m.toUpperCase(),
                                   style: GoogleFonts.outfit(
-                                      color: sel
-                                          ? Colors.white
-                                          : theme.colorScheme.onSurface
+                                    color: sel
+                                        ? Colors.white
+                                        : theme.colorScheme.onSurface
                                               .withValues(alpha: 0.8),
-                                      fontSize: 13,
-                                      fontWeight: sel
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      letterSpacing: 0.5)),
+                                    fontSize: 13,
+                                    fontWeight: sel
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                // Anime grid
+                _loading
+                    ? _buildLoadingGrid()
+                    : _animeList.isEmpty
+                    ? ListView(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                        children: [
+                          EmptyState(
+                            icon: Icons.search_off_rounded,
+                            title: 'No anime found yet',
+                            subtitle: _mode == 'Search'
+                                ? 'Try another title, genre, or switch back to the curated top list.'
+                                : 'Refresh the recommendations and I will fetch a fresh set for you.',
+                            buttonText: 'Show Top Anime',
+                            onButtonPressed: () {
+                              _searchCtrl.clear();
+                              _load('Top Anime');
+                            },
+                          ),
+                        ],
+                      )
+                    : RefreshIndicator(
+                        onRefresh: _refresh,
+                        color: Colors.deepPurpleAccent,
+                        child: FadeTransition(
+                          opacity: _fadeCtrl,
+                          child: GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  mainAxisSpacing: 12,
+                                  crossAxisSpacing: 12,
+                                  childAspectRatio: 0.62,
+                                ),
+                            itemCount: _animeList.length,
+                            itemBuilder: (ctx, i) => AnimatedEntry(
+                              index: i,
+                              child: _buildAnimeCard(_animeList[i]),
                             ),
                           ),
                         ),
                       ),
-                    );
-                  }).toList(),
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              // Anime grid
-              _loading
-                  ? _buildLoadingGrid()
-                  : _animeList.isEmpty
-                      ? ListView(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-                          children: [
-                            EmptyState(
-                              icon: Icons.search_off_rounded,
-                              title: 'No anime found yet',
-                              subtitle: _mode == 'Search'
-                                  ? 'Try another title, genre, or switch back to the curated top list.'
-                                  : 'Refresh the recommendations and I will fetch a fresh set for you.',
-                              buttonText: 'Show Top Anime',
-                              onButtonPressed: () {
-                                _searchCtrl.clear();
-                                _load('Top Anime');
-                              },
-                            ),
-                          ],
-                        )
-                      : RefreshIndicator(
-                          onRefresh: _refresh,
-                          color: Colors.deepPurpleAccent,
-                          child: FadeTransition(
-                            opacity: _fadeCtrl,
-                            child: GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 12,
-                                childAspectRatio: 0.62,
-                              ),
-                              itemCount: _animeList.length,
-                              itemBuilder: (ctx, i) => AnimatedEntry(
-                                index: i,
-                                child: _buildAnimeCard(_animeList[i]),
-                              ),
-                            ),
-                          ),
-                        ),
-            ]),
+              ],
+            ),
           ),
         ),
       ),
@@ -621,78 +659,107 @@ AffectionService.instance.addPoints(1);
           border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         ),
         clipBehavior: Clip.antiAlias,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // Cover image
-          Expanded(
-            child: Stack(children: [
-              anime['image'] != null && anime['image'].isNotEmpty
-                  ? AppCachedImage(
-                      url: anime['image'],
-                      width: double.infinity,
-                      height: double.infinity,
-                      fit: BoxFit.cover)
-                  : Container(
-                      color: Colors.deepPurpleAccent.withValues(alpha: 0.1),
-                      child: const Center(
-                          child: Text(// TODO(i18n):
-'??', style: TextStyle(fontSize: 40))),
-                    ),
-              if (score > 0)
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.black87,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.star_rounded,
-                          color: Colors.amberAccent, size: 12),
-                      const SizedBox(width: 2),
-                      Text(score.toStringAsFixed(1),
-                          style: GoogleFonts.outfit(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Cover image
+            Expanded(
+              child: Stack(
+                children: [
+                  anime['image'] != null && anime['image'].isNotEmpty
+                      ? AppCachedImage(
+                          url: anime['image'],
+                          width: double.infinity,
+                          height: double.infinity,
+                          fit: BoxFit.cover,
+                        )
+                      : Container(
+                          color: Colors.deepPurpleAccent.withValues(alpha: 0.1),
+                          child: const Center(
+                            child: Text('??', style: TextStyle(fontSize: 40)),
+                          ),
+                        ),
+                  if (score > 0)
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black87,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.star_rounded,
                               color: Colors.amberAccent,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700)),
-                    ]),
-                  ),
-                ),
-            ]),
-          ),
-          // Info
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(anime['title'] ?? '',
-                  style: GoogleFonts.outfit(
+                              size: 12,
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              score.toStringAsFixed(1),
+                              style: GoogleFonts.outfit(
+                                color: Colors.amberAccent,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            // Info
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    anime['title'] ?? '',
+                    style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontSize: 12,
-                      fontWeight: FontWeight.w700),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis),
-              if (genres.isNotEmpty) ...[
-                const SizedBox(height: 3),
-                Text(genres,
-                    style: GoogleFonts.outfit(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (genres.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      genres,
+                      style: GoogleFonts.outfit(
                         color: Colors.deepPurpleAccent.withValues(alpha: 0.8),
-                        fontSize: 10),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
-              ],
-              if (anime['episodes'] != null && anime['episodes'] != '?') ...[
-                const SizedBox(height: 2),
-                Text(// TODO(i18n):
-'${anime['episodes']} eps',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
-              ],
-            ]),
-          ),
-        ]),
+                        fontSize: 10,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                  if (anime['episodes'] != null &&
+                      anime['episodes'] != '?') ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      '${anime['episodes']} eps',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -702,7 +769,8 @@ AffectionService.instance.addPoints(1);
       context: context,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       isScrollControlled: true,
       builder: (_) => DraggableScrollableSheet(
         initialChildSize: 0.6,
@@ -712,93 +780,140 @@ AffectionService.instance.addPoints(1);
         builder: (_, ctrl) => SingleChildScrollView(
           controller: ctrl,
           padding: const EdgeInsets.all(20),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Center(
-              child: Container(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.24),
-                      borderRadius: BorderRadius.circular(2))),
-            ),
-            const SizedBox(height: 16),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (anime['image'] != null && anime['image'].isNotEmpty)
-                ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: AppCachedImage(
-                        url: anime['image'], width: 90, height: 130)),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(anime['title'] ?? '',
+                    color: Colors.white.withValues(alpha: 0.24),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (anime['image'] != null && anime['image'].isNotEmpty)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: AppCachedImage(
+                        url: anime['image'],
+                        width: 90,
+                        height: 130,
+                      ),
+                    ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          anime['title'] ?? '',
                           style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 6),
-                      if ((anime['score'] as double? ?? 0) > 0)
-                        Row(children: [
-                          const Icon(Icons.star_rounded,
-                              color: Colors.amberAccent, size: 16),
-                          const SizedBox(width: 4),
-                          Text((anime['score'] as double).toStringAsFixed(1),
-                              style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        if ((anime['score'] as double? ?? 0) > 0)
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.star_rounded,
+                                color: Colors.amberAccent,
+                                size: 16,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                (anime['score'] as double).toStringAsFixed(1),
+                                style: GoogleFonts.outfit(
                                   color: Colors.amberAccent,
-                                  fontWeight: FontWeight.w700)),
-                        ]),
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 4,
-                        runSpacing: 4,
-                        children: (anime['genres'] as List<dynamic>? ?? [])
-                            .take(4)
-                            .map((g) => Container(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 4,
+                          runSpacing: 4,
+                          children: (anime['genres'] as List<dynamic>? ?? [])
+                              .take(4)
+                              .map(
+                                (g) => Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 3),
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: Colors.deepPurpleAccent
-                                        .withValues(alpha: 0.15),
+                                    color: Colors.deepPurpleAccent.withValues(
+                                      alpha: 0.15,
+                                    ),
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
-                                        color: Colors.deepPurpleAccent
-                                            .withValues(alpha: 0.3)),
+                                      color: Colors.deepPurpleAccent.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                    ),
                                   ),
-                                  child: Text(g.toString(),
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.deepPurpleAccent,
-                                          fontSize: 10)),
-                                ))
-                            .toList(),
-                      ),
-                    ]),
+                                  child: Text(
+                                    g.toString(),
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.deepPurpleAccent,
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ]),
-            const SizedBox(height: 16),
-            if (anime['synopsis'] != null && anime['synopsis'].isNotEmpty) ...[
-              Text(// TODO(i18n):
-'SYNOPSIS',
+              const SizedBox(height: 16),
+              if (anime['synopsis'] != null &&
+                  anime['synopsis'].isNotEmpty) ...[
+                Text(
+                  'SYNOPSIS',
                   style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.54), fontSize: 11, letterSpacing: 1.5)),
-              const SizedBox(height: 8),
-              Text(anime['synopsis'],
+                    color: Colors.white.withValues(alpha: 0.54),
+                    fontSize: 11,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  anime['synopsis'],
                   style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.6),
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 13,
+                    height: 1.6,
+                  ),
                   maxLines: 8,
-                  overflow: TextOverflow.ellipsis),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              const SizedBox(height: 20),
             ],
-            const SizedBox(height: 20),
-          ]),
+          ),
         ),
       ),
     );
   }
 
   Widget _buildPremiumStatCard(
-      String title, String value, IconData icon, Color color) {
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     final tokens = context.appTokens;
     final theme = Theme.of(context);
     return Expanded(
