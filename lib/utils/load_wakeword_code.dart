@@ -545,9 +545,20 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
 
   // ── Public API ─────────────────────────────────────────────────────────────
 
+  /// AC2: callback-based permission denial instead of hard rethrow.
+  ///
+  /// [onPermissionDenied] is invoked when a [PlatformException] with a
+  /// permission-related code is thrown during ONNX session creation.  This
+  /// lets callers display a rational dialog rather than crashing. If no
+  /// callback is provided the exception is still swallowed and the service
+  /// stays uninitialised (UI must check [isRunning]).
   Future<void> init(
     WakeWordCallback onDetected, {
     bool startImmediately = true,
+    /// AC2: optional callback invoked when microphone / storage permission is
+    /// denied at the platform level.  Receives the [PlatformException] that
+    /// triggered the denial.
+    void Function(PlatformException e)? onPermissionDenied,
   }) async {
     _onDetected = onDetected;
     if (_initializing || _initialized) {
@@ -567,7 +578,17 @@ PrefsCache.instance.setBool(PrefsKeys.wakeVadEnabled, _vadEnabled);
       _initialized = false;
       _log('init FAILED PlatformException: $e');
       AppLogger.error('WakeWord', 'init FAILED PlatformException', e, st);
-      rethrow;
+      // AC2: detect permission codes and route to callback instead of throw.
+      final isPermission = e.code == 'permission_denied' ||
+          e.code == 'PERMISSION_DENIED' ||
+          (e.message?.toLowerCase().contains('permission') ?? false) ||
+          (e.message?.toLowerCase().contains('record_audio') ?? false);
+      if (isPermission && onPermissionDenied != null) {
+        onPermissionDenied(e);
+        // Do not rethrow — service stays uninitialised; caller handles it.
+      } else {
+        rethrow;
+      }
     } on FormatException catch (e, st) {
       _initialized = false;
       _log('init FAILED FormatException: $e');
