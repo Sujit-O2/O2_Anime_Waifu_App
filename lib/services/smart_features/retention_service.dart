@@ -1,0 +1,3 @@
+class RetentionService {
+  void trackUsage() {}
+}

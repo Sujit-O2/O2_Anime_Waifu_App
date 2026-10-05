@@ -1,0 +1,3 @@
+class SyncService {
+  void syncCrossDevice() {}
+}

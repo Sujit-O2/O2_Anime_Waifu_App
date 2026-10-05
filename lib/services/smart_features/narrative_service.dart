@@ -1,0 +1,3 @@
+class NarrativeService {
+  void triggerStoryEvent() {}
+}

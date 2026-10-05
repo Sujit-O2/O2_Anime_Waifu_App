@@ -1,0 +1,3 @@
+class PersonaThemeService {
+  void applyLifestyleTheme() {}
+}
