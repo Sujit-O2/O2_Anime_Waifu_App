@@ -1,0 +1,3 @@
+class AccountIsolation {
+  void isolate() {}
+}
