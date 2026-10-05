@@ -1,0 +1,3 @@
+class CampaignWorkflowService {
+  void launchWorkflow() {}
+}

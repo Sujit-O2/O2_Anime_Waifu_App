@@ -1,0 +1,3 @@
+class ConversionFunnelService {
+  void trackConversion() {}
+}

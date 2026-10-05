@@ -1,0 +1,3 @@
+class MemoryTimelineService {
+  void buildTimeline() {}
+}
