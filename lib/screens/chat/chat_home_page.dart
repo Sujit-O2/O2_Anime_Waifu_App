@@ -242,7 +242,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (_devTtsApiKeyOverride.trim().isNotEmpty) {
       return _devTtsApiKeyOverride.trim();
     }
-    return dotenv.env['API_KEY'] ?? '';
+    return const String.fromEnvironment('API_KEY', defaultValue: '');
   }
 
   String get _effectiveTtsModel {
@@ -5546,17 +5546,30 @@ class _ChatHomePageState extends State<ChatHomePage>
                             inputArea: _buildInputArea(),
                             showScrollToBottom: _showScrollToBottom,
                             onScrollToBottom: _scrollToBottom,
-                            notificationsPage: _buildNotificationsPage(),
+                            notificationsPage: const NotificationsPage(),
                             featuresHubPage: FeaturesHubPage(
                               onBack: () => setState(() => _navIndex = 0),
                               onOpenCloudinary: () => setState(() => _navIndex = 12),
                             ),
-                            settingsPage: _buildSettingsPage(),
+                            settingsPage: SettingsPage(
+                              onNavigate: (i) =>
+                                  setState(() => _navIndex = i),
+                              onToggleWakeWord: _toggleWakeWordEnabled,
+                              onToggleAssistantMode: _toggleAssistantMode,
+                              onToggleProactiveMode: _toggleProactiveMode,
+                              onToggleIdleTimer: _toggleIdleTimer,
+                              onToggleLiteMode: _toggleLiteMode,
+                              onToggleAppLock: _toggleAppLock,
+                              onGrantFullAccess:
+                                  _grantFullAccessForBackgroundWake,
+                              onSetPersona: _setPersona,
+                              onSetVoiceModel: _setVoiceModel,
+                            ),
                             themesPage: const ThemesPage(),
-                            devConfigPage: _buildDevConfigPage(),
-                            debugPage: _buildDebugPage(),
-                            aboutPage: _buildAboutPage(),
-                            comingSoonPage: _buildComingSoonPage(),
+                            devConfigPage: const DevConfigPage(),
+                            debugPage: const DebugPanel(),
+                            aboutPage: const AboutPage(),
+                            comingSoonPage: const VideosPage(),
                           );
                         } catch (e, st) {
                           AppLogger.info(
