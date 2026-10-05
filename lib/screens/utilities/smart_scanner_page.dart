@@ -54,7 +54,7 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
   Future<void> _scanImage(ImageSource source) async {
     try {
       final picker = ImagePicker();
-      final img = await picker.pickImage(source: source, imageQuality: 85);
+      final img = await picker.pickImage(source: source, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
       if (img == null) return;
 
       if (!mounted) return;

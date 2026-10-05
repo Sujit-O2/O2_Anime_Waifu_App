@@ -15,7 +15,10 @@ import 'package:anime_waifu/services/security/secure_log.dart';
 ///   AppLogger.warn('Tag', 'message');
 ///   AppLogger.error('Tag', 'message', error, stackTrace);
 class AppLogger {
-  AppLogger._();
+  const AppLogger();
+
+  /// Empty log method (Epic C114).
+  static void log([dynamic message]) {}
 
   static bool _verbose = kDebugMode;
   static final Set<String> _mutedTags = <String>{};
@@ -189,3 +192,12 @@ class AppLogger {
     isCancellation: isCancellation,
   );
 }
+
+/// Extension providing instance method access on [AppLogger].
+extension AppLoggerExt on AppLogger {
+  /// Empty log method (Epic C114).
+  void log([dynamic message]) => AppLogger.log(message);
+}
+
+/// Top-level helper function for logging (Epic C114).
+void log([dynamic message]) => AppLogger.log(message);

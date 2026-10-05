@@ -1,15 +1,17 @@
 import 'dart:async' show unawaited;
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/prefs_keys.dart';
 import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/services/games_gamification/streak_service.dart';
-import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/services/user_profile/routine_store.dart';
+// The goal model, plan, store and award ledger live in their own library so they
+// can be unit-tested without importing this screen's widget tree. Re-exported
+// here so every existing import site and test keeps working unchanged.
+import 'package:anime_waifu/services/user_profile/daily_goal_store.dart';
+export 'package:anime_waifu/services/user_profile/daily_goal_store.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
@@ -39,6 +41,15 @@ class _DailyRitualPageState extends State<DailyRitualPage>
   /// Affection granted the first time a goal is ticked off, once per day.
   static const int _pointsPerGoal = 10;
 
+  /// Identity the morning ceremony is filed under in
+  /// [PrefsKeys.dismissedRoutines] (ROUTINE-013).
+  ///
+  /// Scoped to the whole ceremony rather than to individual goals: dismissing
+  /// the screen is a decision about the screen, and a goal the user still
+  /// wanted must not be silently removed from the *plan* — it stays on the
+  /// list and its status is reported honestly.
+  static const String _routineId = 'daily_ritual';
+
   late final AnimationController _entranceCtrl;
   late final AnimationController _glowCtrl;
   late final AnimationController _staggerCtrl;
@@ -49,6 +60,13 @@ class _DailyRitualPageState extends State<DailyRitualPage>
   List<DailyGoal> _goals = const <DailyGoal>[];
   List<bool> _goalDone = const <bool>[];
   Set<String> _awardedGoals = <String>{};
+
+  /// Goals deliberately passed on today (ROUTINE-005).
+  Set<String> _skippedGoals = <String>{};
+
+  /// How the dismiss action behaved this session, so the button's label and
+  /// the copy underneath it agree (ROUTINE-013).
+  bool _dismissedForToday = false;
   bool _loading = true;
 
   static const _quotes = [
@@ -138,33 +156,80 @@ class _DailyRitualPageState extends State<DailyRitualPage>
     final goals = DailyGoalPlan.forDay(prefs);
     final state = DailyGoalStore.loadState(prefs, goals.length);
     final awarded = DailyGoalStore.loadAwarded(prefs);
+    final skipped = DailyGoalStore.loadSkipped(prefs);
     if (!mounted) return;
     setState(() {
       _streakDays = streak.current;
       _goals = goals;
       _goalDone = state;
       _awardedGoals = awarded;
+      _skippedGoals = skipped;
       _loading = false;
     });
   }
 
+  /// Ticks or unticks a goal.
+  ///
+  /// Delegates the grant decision to [DailyGoalAwardLedger], which owns the
+  /// record-before-grant / undo-restores-eligibility rule for ROUTINE-004.
   Future<void> _toggleGoal(int index) async {
     if (index < 0 || index >= _goals.length) return;
     final goal = _goals[index];
     final completing = !_goalDone[index];
-    final alreadyRewarded = _awardedGoals.contains(goal.id);
 
     HapticGate.run(HapticFeedback.selectionClick);
     final next = List<bool>.from(_goalDone)..[index] = completing;
     setState(() => _goalDone = next);
+
+    // Completion is persisted before any reward is considered, so a crash
+    // between the two leaves the tick recorded (ROUTINE-007) and never leaves
+    // the player with points for a goal they cannot see.
     await DailyGoalStore.saveState(PrefsCache.instance, next);
 
-    if (!completing || alreadyRewarded) return;
-    // Marked before granting so a rebuild or a second tap cannot double-grant.
-    await DailyGoalStore.markAwarded(PrefsCache.instance, goal.id);
-    await AffectionService.instance.addPoints(_pointsPerGoal);
+    final prefs = PrefsCache.instance;
+    final granted = await DailyGoalAwardLedger.apply(
+      prefs: prefs,
+      goalId: goal.id,
+      completing: completing,
+      alreadyRewarded: _awardedGoals.contains(goal.id),
+      points: _pointsPerGoal,
+    );
+
     if (!mounted) return;
-    setState(() => _awardedGoals = <String>{..._awardedGoals, goal.id});
+    setState(() {
+      _awardedGoals = <String>{..._awardedGoals, ...granted.awardedNow};
+      _awardedGoals.removeAll(granted.revokedNow);
+      if (completing) {
+        _skippedGoals.remove(goal.id);
+      } else if (granted.revokedNow.contains(goal.id)) {
+        // Unticking a goal that had been deliberately skipped restores it to
+        // "planned" rather than leaving a stale skip behind (ROUTINE-005).
+        _skippedGoals.add(goal.id);
+      }
+    });
+  }
+
+  /// Deliberately skips one goal for today.
+  ///
+  /// A skip is a decision, not an omission: it is recorded so the goal is
+  /// reported as *skipped* rather than silently "still to do" (ROUTINE-005).
+  Future<void> _skipGoal(int index) async {
+    if (index < 0 || index >= _goals.length) return;
+    final goal = _goals[index];
+    HapticGate.run(HapticFeedback.lightImpact);
+    await DailyGoalStore.markSkipped(PrefsCache.instance, goal.id);
+    if (!mounted) return;
+    setState(() => _skippedGoals = <String>{..._skippedGoals, goal.id});
+  }
+
+  /// Un-skips a goal the user previously passed on.
+  Future<void> _unskipGoal(int index) async {
+    if (index < 0 || index >= _goals.length) return;
+    final goal = _goals[index];
+    HapticGate.run(HapticFeedback.lightImpact);
+    await DailyGoalStore.clearSkipped(PrefsCache.instance, goal.id);
+    if (!mounted) return;
+    setState(() => _skippedGoals = <String>{..._skippedGoals}..remove(goal.id));
   }
 
   @override
@@ -484,6 +549,13 @@ class _DailyRitualPageState extends State<DailyRitualPage>
                   fontSize: 10,
                 ),
               ),
+              const SizedBox(height: 4),
+              // ROUTINE-008: name the one piece of data that actually shapes
+              // this list, rather than leaving the user to guess. Completed and
+              // skipped goals are *not* used to choose future goals — only the
+              // lifestyle selection is — and saying so prevents the implied
+              // surveillance that a vaguer answer would suggest.
+              _buildPersonalizationNote(accent),
               const SizedBox(height: 8),
               if (_loading)
                 Padding(
@@ -510,11 +582,74 @@ class _DailyRitualPageState extends State<DailyRitualPage>
     );
   }
 
+  /// ROUTINE-008: what personalises these goals, stated plainly.
+  ///
+  /// Only the lifestyle goals chosen during onboarding feed [DailyGoalPlan].
+  /// Goal ticks and skips are stored for the streak/history surfaces and are not
+  /// read back into plan generation, so it is accurate — and reassuring — to
+  /// say so rather than implying the app is quietly learning from behaviour it
+  /// does not currently use.
+  Widget _buildPersonalizationNote(Color accent) {
+    final chosen = _lifestyleSelections;
+    final source = chosen.isEmpty
+        ? 'a weekday rotation (nothing is personalised yet)'
+        : 'your onboarding focus areas (${chosen.join(', ')})';
+    return Semantics(
+      label: 'These goals come from $source',
+      excludeSemantics: true,
+      child: Text(
+        'Chosen from $source. What you tick or skip here is not used to '
+        'build future goals.',
+        style: GoogleFonts.outfit(
+          color: Colors.white.withValues(alpha: 0.28),
+          fontSize: 10,
+          height: 1.35,
+        ),
+      ),
+    );
+  }
+
+  /// The raw lifestyle selections, normalised for display.
+  Set<String> get _lifestyleSelections =>
+      DailyGoalPlan.lifestyleSelections(PrefsCache.instance);
+
+  /// Renders one goal row with its ROUTINE-005 status.
+  ///
+  /// Daily goals are **all-day** routines: they carry no time the user agreed
+  /// to, so they are never reported overdue. Calling an unticked all-day goal
+  /// "overdue" would invent a deadline nobody set (ROUTINE-006). The status
+  /// shown is therefore one of planned / skipped / completed, plus the
+  /// "still to do" wording for a goal whose moment has not been arranged.
   Widget _buildGoalRow(int index, DailyGoal goal, Color accent) {
     final done = index < _goalDone.length && _goalDone[index];
+    final skipped = _skippedGoals.contains(goal.id);
+
+    final RoutineStatus status = RoutineStatusResolver.resolve(
+      routine: Routine(
+        id: goal.id,
+        title: goal.label,
+        // All-day: no fixed time, so never overdue.
+        schedule: const RoutineSchedule.allDay(),
+      ),
+      completed: done,
+      skipped: skipped,
+      now: DateTime.now(),
+    );
+
+    final statusLabel = switch (status) {
+      RoutineStatus.completed => 'Done',
+      RoutineStatus.skipped => 'Skipped today',
+      RoutineStatus.overdue => 'Overdue',
+      RoutineStatus.planned => 'To do',
+    };
+
     return Semantics(
-      label: done ? '${goal.label}, done' : goal.label,
-      hint: done ? null : 'Double tap to mark as done',
+      label: '${goal.label}, $statusLabel',
+      hint: switch (status) {
+        RoutineStatus.completed => 'Double tap to undo',
+        RoutineStatus.skipped => 'Double tap to mark as done',
+        _ => 'Double tap to mark as done, or use the skip action',
+      },
       child: InkWell(
         onTap: () => _toggleGoal(index),
         borderRadius: BorderRadius.circular(12),
@@ -557,6 +692,37 @@ class _DailyRitualPageState extends State<DailyRitualPage>
                   ),
                 ),
               ),
+              if (!done)
+                TextButton(
+                  onPressed: skipped
+                      ? () => _unskipGoal(index)
+                      : () => _skipGoal(index),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 32),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    skipped ? 'Unskip' : 'Skip',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.34),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              if (done)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Text(
+                    statusLabel,
+                    style: GoogleFonts.outfit(
+                      color: accent.withValues(alpha: 0.55),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -659,23 +825,75 @@ class _DailyRitualPageState extends State<DailyRitualPage>
     );
   }
 
+  /// The exit action for the ceremony.
+  ///
+  /// Two distinct intents that were previously collapsed into one inert
+  /// "Skip for now" that popped the route and persisted nothing:
+  ///
+  /// * **Later today** closes the screen for now. Goals stay exactly as they
+  ///   are — nothing completed is lost, nothing is marked skipped (ROUTINE-001).
+  /// * **Don't show this again** records a dismissal, so the ceremony stops
+  ///   being offered (ROUTINE-013). Dismissal is reversible from the routine
+  ///   settings surface, so it is not a one-way door.
   Widget _buildDismissButton(Color accent) {
-    return Center(
-      child: GestureDetector(
-        onTap: () {
-          HapticGate.run(HapticFeedback.lightImpact);
-          Navigator.pop(context);
-        },
+    if (_dismissedForToday) {
+      return Center(
         child: Text(
-          'Skip for now',
+          'Morning ceremony dismissed · your goals are still saved',
+          textAlign: TextAlign.center,
           style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.25),
+            color: Colors.white.withValues(alpha: 0.30),
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
         ),
+      );
+    }
+    return Center(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 16,
+        children: [
+          TextButton(
+            onPressed: () {
+              HapticGate.run(HapticFeedback.lightImpact);
+              Navigator.pop(context);
+            },
+            child: Text(
+              'Later today',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.45),
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: _dismissPermanently,
+            child: Text(
+              "Don't show again",
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.25),
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
       ),
     );
+  }
+
+  /// ROUTINE-013: stops the ceremony being offered again.
+  ///
+  /// Only the *suggestion* is dismissed — today's goal state is untouched, so
+  /// a dismissed ceremony still has readable history (ROUTINE-015).
+  Future<void> _dismissPermanently() async {
+    HapticGate.run(HapticFeedback.lightImpact);
+    await RoutineStore.dismiss(_routineId);
+    if (!mounted) return;
+    setState(() => _dismissedForToday = true);
   }
 
   String _formatDate() {
@@ -756,315 +974,6 @@ class _ExploreChip extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// One goal the user can tick off today.
-class DailyGoal {
-  final String id;
-  final String label;
-  final IconData icon;
-
-  const DailyGoal(this.id, this.label, this.icon);
-}
-
-/// Builds today's goal list from the lifestyle goals chosen during onboarding,
-/// topped up with a deterministic per-weekday rotation so the list is never
-/// empty and never repeats a goal.
-class DailyGoalPlan {
-  DailyGoalPlan._();
-
-  static const int maxGoals = 4;
-
-  /// Substring-matched against the normalised lifestyle goal ids.
-  static const List<(String, DailyGoal)> _byLifestyle = [
-    (
-      'fitness',
-      DailyGoal(
-        'fitness',
-        'Move your body for 20 minutes',
-        Icons.directions_run,
-      ),
-    ),
-    (
-      'water',
-      DailyGoal(
-        'hydration',
-        'Drink 6 glasses of water',
-        Icons.water_drop_outlined,
-      ),
-    ),
-    (
-      'health',
-      DailyGoal(
-        'health',
-        'Stretch and take a short walk',
-        Icons.favorite_outline,
-      ),
-    ),
-    (
-      'sleep',
-      DailyGoal('sleep', 'Wind down before midnight', Icons.bedtime_outlined),
-    ),
-    (
-      'study',
-      DailyGoal(
-        'study',
-        'Finish one focused study block',
-        Icons.menu_book_outlined,
-      ),
-    ),
-    (
-      'work',
-      DailyGoal(
-        'work',
-        'Clear one thing off your to-do list',
-        Icons.work_outline,
-      ),
-    ),
-    (
-      'read',
-      DailyGoal('reading', 'Read for 20 minutes', Icons.auto_stories_outlined),
-    ),
-    (
-      'mindful',
-      DailyGoal(
-        'mindfulness',
-        'Breathe mindfully for 5 minutes',
-        Icons.self_improvement,
-      ),
-    ),
-    (
-      'meditat',
-      DailyGoal(
-        'mindfulness',
-        'Breathe mindfully for 5 minutes',
-        Icons.self_improvement,
-      ),
-    ),
-    (
-      'social',
-      DailyGoal(
-        'social',
-        'Reach out to someone you care about',
-        Icons.chat_bubble_outline,
-      ),
-    ),
-    (
-      'creativ',
-      DailyGoal(
-        'creative',
-        'Make something — anything counts',
-        Icons.brush_outlined,
-      ),
-    ),
-    (
-      'money',
-      DailyGoal('finance', 'Tidy up one money thing', Icons.savings_outlined),
-    ),
-    (
-      'outdoor',
-      DailyGoal('outdoors', 'Spend 10 minutes outside', Icons.park_outlined),
-    ),
-    (
-      'nature',
-      DailyGoal('outdoors', 'Spend 10 minutes outside', Icons.park_outlined),
-    ),
-    (
-      'anime',
-      DailyGoal('anime', 'Watch an episode you love', Icons.tv_outlined),
-    ),
-    (
-      'focus',
-      DailyGoal(
-        'focus',
-        'One distraction-free focus block',
-        Icons.center_focus_strong,
-      ),
-    ),
-    (
-      'wellness',
-      DailyGoal(
-        'wellness',
-        'Take a 20 minute walk or stretch',
-        Icons.directions_walk,
-      ),
-    ),
-    (
-      'selfcare',
-      DailyGoal(
-        'selfcare',
-        'Ten minutes that are only for you',
-        Icons.spa_outlined,
-      ),
-    ),
-    (
-      'budgeting',
-      DailyGoal('finance', 'Tidy up one money thing', Icons.savings_outlined),
-    ),
-  ];
-
-  static const List<DailyGoal> _rotation = [
-    DailyGoal(
-      'hydration',
-      'Drink 6 glasses of water',
-      Icons.water_drop_outlined,
-    ),
-    DailyGoal('fitness', 'Move your body for 20 minutes', Icons.directions_run),
-    DailyGoal(
-      'focus',
-      'One distraction-free focus block',
-      Icons.center_focus_strong,
-    ),
-    DailyGoal('reading', 'Read for 20 minutes', Icons.auto_stories_outlined),
-    DailyGoal(
-      'mindfulness',
-      'Breathe mindfully for 5 minutes',
-      Icons.self_improvement,
-    ),
-    DailyGoal('outdoors', 'Spend 10 minutes outside', Icons.park_outlined),
-  ];
-
-  /// Goals for [now]'s day, never empty and never longer than [maxGoals].
-  static List<DailyGoal> forDay(SharedPreferences prefs, {DateTime? now}) {
-    final day = now ?? DateTime.now();
-    final goals = <DailyGoal>[];
-    final seen = <String>{};
-    for (final goal in _rotated(_fromLifestyle(prefs), day)) {
-      if (goals.length >= maxGoals) break;
-      if (seen.add(goal.id)) goals.add(goal);
-    }
-    for (final goal in _rotationForDay(day)) {
-      if (goals.length >= maxGoals) break;
-      if (seen.add(goal.id)) goals.add(goal);
-    }
-    return goals;
-  }
-
-  /// Cycles a selection longer than [maxGoals] by weekday, so a big selection is
-  /// not silently truncated to its first entries every single day.
-  static List<DailyGoal> _rotated(List<DailyGoal> goals, DateTime day) {
-    if (goals.length <= maxGoals) return goals;
-    final start = (day.weekday - 1) % goals.length;
-    return [
-      for (var i = 0; i < goals.length; i++) goals[(start + i) % goals.length],
-    ];
-  }
-
-  static List<DailyGoal> _rotationForDay(DateTime day) {
-    final start = day.weekday % _rotation.length;
-    return [
-      for (var i = 0; i < maxGoals; i++)
-        _rotation[(start + i) % _rotation.length],
-    ];
-  }
-
-  /// Handles a missing, empty or malformed selection by falling back to the
-  /// weekday rotation.
-  static List<DailyGoal> _fromLifestyle(SharedPreferences prefs) {
-    final String? raw = prefs.getString(PrefsKeys.lifestyleGoals);
-    if (raw == null || raw.isEmpty) return const <DailyGoal>[];
-    List<dynamic> decoded;
-    try {
-      final value = jsonDecode(raw);
-      if (value is! List) return const <DailyGoal>[];
-      decoded = value;
-    } on FormatException {
-      return const <DailyGoal>[];
-    }
-
-    final goals = <DailyGoal>[];
-    for (final selection in decoded) {
-      if (selection is! String) continue;
-      final normalized = selection.toLowerCase().replaceAll(
-        RegExp('[^a-z]'),
-        '',
-      );
-      if (normalized.isEmpty) continue;
-      for (final entry in _byLifestyle) {
-        if (normalized.contains(entry.$1)) {
-          goals.add(entry.$2);
-          break;
-        }
-      }
-    }
-    return goals;
-  }
-}
-
-/// Persists today's goal completion and which goals were already paid out.
-class DailyGoalStore {
-  DailyGoalStore._();
-
-  /// Ids of the goals already granted affection today.
-  static const String _awardedKey = 'daily_goals_awarded_v1';
-
-  /// Day the [_awardedKey] ledger belongs to.
-  static const String _awardedDateKey = 'daily_goals_awarded_date_v1';
-
-  static List<bool> loadState(
-    SharedPreferences prefs,
-    int count, {
-    DateTime? now,
-  }) {
-    if (prefs.getString(PrefsKeys.dailyGoalsDate) != _iso(now)) {
-      return List<bool>.filled(count, false);
-    }
-    final String? raw = prefs.getString(PrefsKeys.dailyGoalsState);
-    if (raw == null || raw.isEmpty) return List<bool>.filled(count, false);
-    List<dynamic> decoded;
-    try {
-      final value = jsonDecode(raw);
-      if (value is! List) return List<bool>.filled(count, false);
-      decoded = value;
-    } on FormatException {
-      return List<bool>.filled(count, false);
-    }
-    return List<bool>.generate(
-      count,
-      (i) => i < decoded.length && decoded[i] == true,
-      growable: false,
-    );
-  }
-
-  static Future<void> saveState(
-    SharedPreferences prefs,
-    List<bool> state, {
-    DateTime? now,
-  }) async {
-    await prefs.setString(PrefsKeys.dailyGoalsState, jsonEncode(state));
-    await prefs.setString(PrefsKeys.dailyGoalsDate, _iso(now));
-  }
-
-  /// Goals already rewarded today; empty on any other day.
-  static Set<String> loadAwarded(SharedPreferences prefs, {DateTime? now}) {
-    if (prefs.getString(_awardedDateKey) != _iso(now)) {
-      return <String>{};
-    }
-    final String? raw = prefs.getString(_awardedKey);
-    if (raw == null || raw.isEmpty) return <String>{};
-    try {
-      final value = jsonDecode(raw);
-      if (value is! List) return <String>{};
-      return value.whereType<String>().toSet();
-    } on FormatException {
-      return <String>{};
-    }
-  }
-
-  static Future<void> markAwarded(
-    SharedPreferences prefs,
-    String goalId, {
-    DateTime? now,
-  }) async {
-    final awarded = loadAwarded(prefs, now: now)..add(goalId);
-    await prefs.setString(_awardedDateKey, _iso(now));
-    await prefs.setString(_awardedKey, jsonEncode(awarded.toList()..sort()));
-  }
-
-  static String _iso(DateTime? now) {
-    final day = now ?? DateTime.now();
-    return StreakService.isoDate(day);
   }
 }
 

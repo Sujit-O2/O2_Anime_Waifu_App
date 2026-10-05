@@ -127,7 +127,10 @@ class ApiService {
 
   String get _effectiveApiKey {
     if (_apiKeyOverride.trim().isNotEmpty) return _apiKeyOverride.trim();
-    return (const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? '';
+    return (const bool.hasEnvironment('API_KEY')
+            ? const String.fromEnvironment('API_KEY')
+            : null) ??
+        '';
   }
 
   String get _effectiveModel {
@@ -214,7 +217,10 @@ class ApiService {
 
     final apiKeySource = _apiKeyOverride.trim().isNotEmpty
         ? _apiKeyOverride.trim()
-        : ((const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? '');
+        : ((const bool.hasEnvironment('API_KEY')
+                  ? const String.fromEnvironment('API_KEY')
+                  : null) ??
+              '');
 
     final keys = apiKeySource
         .split(',')

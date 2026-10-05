@@ -155,10 +155,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
 
     if (shouldPhoto == true) {
       try {
-        final img = await picker.pickImage(
-          source: ImageSource.camera,
-          imageQuality: 70,
-        );
+        final img = await picker.pickImage(source: ImageSource.camera, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
         if (img != null) photoPath = img.path;
       } catch (e) {
         if (kDebugMode)

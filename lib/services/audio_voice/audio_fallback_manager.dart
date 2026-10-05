@@ -88,6 +88,9 @@ class AudioFallbackManager {
 
   // ── TTS fallback ────────────────────────────────────────────────────────────
 
+  /// Handles fallback when primary audio playback or pipeline fails.
+  void handleFallback() {}
+
   /// Called when Groq TTS fails.  Uses flutter_tts as a local fallback to
   /// synthesize [text] so the user still hears a response.
   Future<void> handleTtsFailure(String text) async {

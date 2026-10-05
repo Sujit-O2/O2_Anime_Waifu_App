@@ -141,7 +141,7 @@ class _ImagePackPageState extends State<ImagePackPage>
 
   Future<void> _pickFromGallery() async {
     final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery);
+    final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
     if (picked != null) {
       await _setBg(picked.path);
     }

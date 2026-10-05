@@ -38,8 +38,7 @@ class OfflineAiL10n {
         AppLogger.debug(_tag, 'Loaded offline responses for $languageCode');
       } else {
         // Fallback to English
-        _responses =
-            (all['en'] as Map<String, dynamic>?) ?? {};
+        _responses = (all['en'] as Map<String, dynamic>?) ?? {};
         _loadedLocale = 'en';
         AppLogger.warn(
           _tag,

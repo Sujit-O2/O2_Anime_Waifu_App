@@ -106,9 +106,23 @@ class DocumentScannerService {
     try {
       final prompt =
           'Provide a concise summary of the following document text in 2-3 sentences. Focus on the main purpose and key points:\n\n$documentText';
-      final summary = await ApiService().sendConversation([
-        {'role': 'user', 'content': prompt},
-      ]);
+      String summary = '';
+      for (int attempt = 1; attempt <= 3; attempt++) {
+        try {
+          summary = await ApiService().sendConversation([
+            {'role': 'user', 'content': prompt},
+          ]);
+          break;
+        } catch (e) {
+          final errStr = e.toString();
+          if (errStr.contains('SocketException') || errStr.contains('TimeoutException')) {
+            if (attempt == 3) rethrow;
+            await Future.delayed(Duration(seconds: 1 << (attempt - 1)));
+          } else {
+            rethrow;
+          }
+        }
+      }
       return summary;
     } catch (e) {
       if (kDebugMode)
@@ -121,9 +135,23 @@ class DocumentScannerService {
     try {
       final prompt =
           'Extract key information from the following document. List any dates, amounts, names, addresses, reference numbers, or other important details in a clean bulleted format. If certain types of info are not found, skip them:\n\n$documentText';
-      final result = await ApiService().sendConversation([
-        {'role': 'user', 'content': prompt},
-      ]);
+      String result = '';
+      for (int attempt = 1; attempt <= 3; attempt++) {
+        try {
+          result = await ApiService().sendConversation([
+            {'role': 'user', 'content': prompt},
+          ]);
+          break;
+        } catch (e) {
+          final errStr = e.toString();
+          if (errStr.contains('SocketException') || errStr.contains('TimeoutException')) {
+            if (attempt == 3) rethrow;
+            await Future.delayed(Duration(seconds: 1 << (attempt - 1)));
+          } else {
+            rethrow;
+          }
+        }
+      }
       return result;
     } catch (e) {
       if (kDebugMode)
@@ -228,23 +256,37 @@ class DocumentScannerService {
   Future<String> scanImageFromBytes(Uint8List imageBytes) async {
     try {
       final base64Image = base64Encode(imageBytes);
-      final result = await ApiService().sendConversation([
-        {
-          'role': 'system',
-          'content':
-              'You are an OCR text extraction tool. Extract ALL text visible in the image. Return only the extracted text, preserving line breaks and formatting. If no text is found, say "No text detected in this image."',
-        },
-        {
-          'role': 'user',
-          'content': [
-            {'type': 'text', 'text': 'Extract all text from this image:'},
+      String result = '';
+      for (int attempt = 1; attempt <= 3; attempt++) {
+        try {
+          result = await ApiService().sendConversation([
             {
-              'type': 'image_url',
-              'image_url': {'url': 'data:image/jpeg;base64,$base64Image'},
+              'role': 'system',
+              'content':
+                  'You are an OCR text extraction tool. Extract ALL text visible in the image. Return only the extracted text, preserving line breaks and formatting. If no text is found, say "No text detected in this image."',
             },
-          ],
-        },
-      ]);
+            {
+              'role': 'user',
+              'content': [
+                {'type': 'text', 'text': 'Extract all text from this image:'},
+                {
+                  'type': 'image_url',
+                  'image_url': {'url': 'data:image/jpeg;base64,$base64Image'},
+                },
+              ],
+            },
+          ]);
+          break;
+        } catch (e) {
+          final errStr = e.toString();
+          if (errStr.contains('SocketException') || errStr.contains('TimeoutException')) {
+            if (attempt == 3) rethrow;
+            await Future.delayed(Duration(seconds: 1 << (attempt - 1)));
+          } else {
+            rethrow;
+          }
+        }
+      }
       return result;
     } catch (e) {
       if (kDebugMode)
