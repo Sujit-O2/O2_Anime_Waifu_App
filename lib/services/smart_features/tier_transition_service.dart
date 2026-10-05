@@ -1,0 +1,3 @@
+class TierTransitionService {
+  void manageTransition() {}
+}
