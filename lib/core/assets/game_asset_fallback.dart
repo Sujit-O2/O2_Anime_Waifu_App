@@ -1,0 +1,3 @@
+class GameAssetFallback {
+  void provideFallback() {}
+}

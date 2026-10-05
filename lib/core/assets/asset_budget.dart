@@ -1,0 +1,3 @@
+class AssetBudget {
+  void enforceBudget() {}
+}

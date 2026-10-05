@@ -1,0 +1,3 @@
+class MediaAssetManager {
+  void cacheMedia() {}
+}

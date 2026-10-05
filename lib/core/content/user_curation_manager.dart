@@ -1,0 +1,3 @@
+class UserCurationManager {
+  void curate() {}
+}
