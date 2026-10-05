@@ -112,11 +112,13 @@ class AppConfig {
     'API_URL': String.fromEnvironment('API_URL'),
   };
 
-  /// Dual-read: checks --dart-define first (AJ7), then .env fallback (local dev).
+  /// Dual-read: checks --dart-define first (AJ7), then fallback (local dev).
+  /// NOTE: flutter_dotenv is NOT a dependency (AO1: .env must not be bundled
+  /// in APK) — so there is no dotenv lookup here by design.
   String _read(String key, {String fallback = ''}) {
     final defined = _dartDefines[key];
     if (defined != null && defined.isNotEmpty) return defined.trim();
-    return (dotenv.env[key] ?? fallback).replaceAll('"', '').trim();
+    return fallback.replaceAll('"', '').trim();
   }
 
   String get primaryAiApiKey => _read('API_KEY');

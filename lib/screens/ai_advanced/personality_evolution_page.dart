@@ -1,4 +1,3 @@
-import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_evolution_service.dart';
 import 'dart:async';
@@ -18,7 +17,7 @@ class PersonalityEvolutionPage extends StatefulWidget {
 class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
   final _service = PersonalityEvolutionService.instance;
   bool _loading = true;
-  Map<PersonalityTrait, double> _traits = {};
+  Map<EvolutionTrait, double> _traits = {};
   String _description = '';
   String _modifier = '';
 
