@@ -4,6 +4,8 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/liveliness_widgets.dart';
 
+export 'chat_controller_delegate.dart';
+
 /// ChatController — pure business-logic helpers extracted from `lib/main.dart`
 /// as the first step of the God Object split (ALL_ISSUES.md:307 / #5).
 ///

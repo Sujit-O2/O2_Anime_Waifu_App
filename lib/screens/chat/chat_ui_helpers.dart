@@ -386,9 +386,10 @@ class ChatUiHelpers {
     required Widget aboutPage,
     required Widget comingSoonPage,
   }) {
+    Widget child;
     switch (navIndex) {
       case 0:
-        return buildChatTabBody(
+        child = buildChatTabBody(
           context: context,
           avatarArea: avatarArea,
           chatList: chatList,
@@ -396,24 +397,45 @@ class ChatUiHelpers {
           showScrollToBottom: showScrollToBottom,
           onScrollToBottom: onScrollToBottom,
         );
+        break;
       case 1:
-        return notificationsPage;
+        child = notificationsPage;
+        break;
       case 2:
-        return featuresHubPage;
+        child = featuresHubPage;
+        break;
       case 3:
-        return settingsPage;
+        child = settingsPage;
+        break;
       case 4:
-        return themesPage;
+        child = themesPage;
+        break;
       case 5:
-        return devConfigPage;
+        child = devConfigPage;
+        break;
       case 6:
-        return debugPage;
+        child = debugPage;
+        break;
       case 7:
-        return aboutPage;
+        child = aboutPage;
+        break;
       case 12:
-        return comingSoonPage;
+        child = comingSoonPage;
+        break;
       default:
-        return const SizedBox.shrink();
+        child = const SizedBox.shrink();
     }
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 150),
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: child,
+      ),
+      child: KeyedSubtree(
+        key: ValueKey<int>(navIndex),
+        child: child,
+      ),
+    );
   }
 }

@@ -93,11 +93,7 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
   Future<void> _pickImage(ImageSource source) async {
     try {
       final picker = ImagePicker();
-      final picked = await picker.pickImage(
-        source: source,
-        maxWidth: 1200,
-        imageQuality: 90,
-      );
+      final picked = await picker.pickImage(source: source, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
       if (picked != null) {
         setState(() {
           _originalImage = File(picked.path);

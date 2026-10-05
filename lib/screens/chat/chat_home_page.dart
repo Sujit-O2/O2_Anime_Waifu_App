@@ -71,6 +71,8 @@ import 'package:anime_waifu/utils/pcm_wav_utils.dart' as pcm_wav;
 import 'package:anime_waifu/utils/o2_haptics.dart';
 import 'package:anime_waifu/core/di/service_locator.dart' as di;
 import 'package:anime_waifu/screens/chat/chat_controller.dart';
+import 'package:anime_waifu/screens/chat/chat_screen_components.dart';
+import 'package:anime_waifu/screens/chat/chat_ui_helpers.dart';
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
 import 'package:anime_waifu/utils/stt.dart';
 import 'package:anime_waifu/utils/tts.dart';
@@ -85,7 +87,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
@@ -2502,7 +2503,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       await _assistantModeService.start(
         apiKey: _devApiKeyOverride.isNotEmpty
             ? _devApiKeyOverride
-            : (dotenv.env['API_KEY'] ?? ''),
+            : const String.fromEnvironment('API_KEY', defaultValue: ''),
         apiUrl: _devApiUrlOverride.isNotEmpty
             ? _devApiUrlOverride
             : _defaultApiUrl,
@@ -2705,7 +2706,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   Future<bool> _verifyWakeWordWithGroq(Float32List pcmData) async {
     final keys = [
       ...(_devApiKeyOverride.trim().split(',').map((k) => k.trim())),
-      ...(dotenv.env['API_KEY'] ?? '').split(',').map((k) => k.trim()),
+      ...const String.fromEnvironment('API_KEY', defaultValue: '').split(',').map((k) => k.trim()),
     ].where((k) => k.isNotEmpty).toList();
 
     if (keys.isEmpty) return true; // allow if no key (fallback to broken ONNX)
@@ -2992,7 +2993,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   void _checkApiKey() {
     String key = _devApiKeyOverride.trim().isNotEmpty
         ? _devApiKeyOverride
-        : (dotenv.env['API_KEY'] ?? '');
+        : const String.fromEnvironment('API_KEY', defaultValue: '');
     final nextStatus = key.isNotEmpty ? 'Systems Online' : 'API Key Error';
     if (_apiKeyStatus == nextStatus) return;
     // Write directly to ChatProvider — it handles notifyListeners.
@@ -3275,7 +3276,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     _wakeWordService.configure(accessKeyOverride: _devWakeKeyOverride);
     final ttsApiKey = _devTtsApiKeyOverride.trim().isNotEmpty
         ? _devTtsApiKeyOverride.trim()
-        : (dotenv.env['API_KEY'] ?? '');
+        : const String.fromEnvironment('API_KEY', defaultValue: '');
     _ttsService.configure(
       apiKeyOverride: ttsApiKey.isNotEmpty ? ttsApiKey : null,
       modelOverride: _devTtsModelOverride,
@@ -3297,7 +3298,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (enabled) {
       final apiKey = _devApiKeyOverride.trim().isNotEmpty
           ? _devApiKeyOverride.trim()
-          : (dotenv.env['API_KEY'] ?? '');
+          : const String.fromEnvironment('API_KEY', defaultValue: '');
       final apiUrl = _devApiUrlOverride.trim().isNotEmpty
           ? _devApiUrlOverride.trim()
           : _defaultApiUrl;
@@ -4064,10 +4065,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   Future<void> _pickImage() async {
     try {
-      final picked = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 75,
-      );
+      final picked = await _imagePicker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
       if (picked != null) {
         if (mounted) setState(() => _selectedImage = File(picked.path));
       }
@@ -4530,7 +4528,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       // Always pass the API key - use dev override if set, otherwise use .env key
       final apiKeyToUse = _devTtsApiKeyOverride.trim().isNotEmpty
           ? _devTtsApiKeyOverride.trim()
-          : (dotenv.env['API_KEY'] ?? '');
+          : const String.fromEnvironment('API_KEY', defaultValue: '');
 
       final modelToUse = _devTtsModelOverride.trim().isNotEmpty
           ? _devTtsModelOverride.trim()
@@ -4672,7 +4670,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   Future<void> _refreshAssistantModeRuntime({required bool hasMic}) async {
     final apiKey = _devApiKeyOverride.trim().isNotEmpty
         ? _devApiKeyOverride.trim()
-        : (dotenv.env['API_KEY'] ?? '');
+        : const String.fromEnvironment('API_KEY', defaultValue: '');
     final apiUrl = _devApiUrlOverride.trim().isNotEmpty
         ? _devApiUrlOverride.trim()
         : _defaultApiUrl;
@@ -4828,7 +4826,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   void _applyVoiceModelToTts(String model) {
     final apiKey = _devTtsApiKeyOverride.trim().isNotEmpty
         ? _devTtsApiKeyOverride.trim()
-        : (dotenv.env['API_KEY'] ?? '');
+        : const String.fromEnvironment('API_KEY', defaultValue: '');
     if (model == 'arabic' || model == 'aisha') {
       _ttsService.configure(
         apiKeyOverride: apiKey.isNotEmpty ? apiKey : null,
@@ -4936,7 +4934,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         _wakeWordService.configure(accessKeyOverride: values['wakeKey']!);
         final ttsSaveKey = values['ttsApiKey']!.trim().isNotEmpty
             ? values['ttsApiKey']!.trim()
-            : (dotenv.env['API_KEY'] ?? '');
+            : const String.fromEnvironment('API_KEY', defaultValue: '');
         _ttsService.configure(
           apiKeyOverride: ttsSaveKey.isNotEmpty ? ttsSaveKey : null,
           modelOverride: values['ttsModel']!,
@@ -5978,142 +5976,11 @@ class _ChatHomePageState extends State<ChatHomePage>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // BEAST image preview — glass pill with 82x82 + accent remove
+                // Image preview — modular attachment pill
                 if (_selectedImage != null)
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0.0, end: 1.0),
-                    duration: const Duration(milliseconds: 320),
-                    curve: Curves.easeOutBack,
-                    builder: (context, v, child) => Transform.scale(
-                      scale: v,
-                      child: Opacity(opacity: v.clamp(0.0, 1.0), child: child),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          padding: const EdgeInsets.all(5),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                primary.withValues(alpha: 0.14),
-                                Colors.white.withValues(alpha: 0.04),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: primary.withValues(alpha: 0.18),
-                              width: 0.9,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: primary.withValues(alpha: 0.12),
-                                blurRadius: 14,
-                                spreadRadius: -6,
-                              ),
-                            ],
-                          ),
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(13),
-                                child: Image.file(
-                                  _selectedImage!,
-                                  width: 82,
-                                  height: 82,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              Positioned(
-                                top: -8,
-                                right: -8,
-                                child: GestureDetector(
-                                  onTap: () {
-                                    HapticGate.run(
-                                      HapticFeedback.selectionClick,
-                                    );
-                                    _removeSelectedImage();
-                                  },
-                                  child: Container(
-                                    width: 26,
-                                    height: 26,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          primary,
-                                          LauncherColors.accentSoft,
-                                        ],
-                                      ),
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: tokens.panelElevated,
-                                        width: 1.6,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: primary.withValues(
-                                            alpha: 0.35,
-                                          ),
-                                          blurRadius: 10,
-                                          spreadRadius: -2,
-                                        ),
-                                      ],
-                                    ),
-                                    child: const Icon(
-                                      Icons.close_rounded,
-                                      size: 14,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                bottom: 4,
-                                left: 4,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 7,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.62),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.12,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.image_rounded,
-                                        color: Colors.white.withValues(
-                                          alpha: 0.85,
-                                        ),
-                                        size: 10,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        'Attached',
-                                        style: GoogleFonts.outfit(
-                                          color: Colors.white,
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                  ChatImageAttachmentPreview(
+                    imageFile: _selectedImage!,
+                    onRemove: _removeSelectedImage,
                   ),
                 // BEAST input bar — perfect alignment, buttery morph
                 RepaintBoundary(
@@ -6168,66 +6035,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         if (!canOverlay) {
           // Show a clear dialog explaining why the permission is needed
           if (!mounted) return;
-          final granted = await showDialog<bool>(
-            context: context,
-            barrierDismissible: false,
-            builder: (ctx) => AlertDialog(
-              backgroundColor: const Color(0xFF1A0B2E),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              title: Row(
-                children: [
-                  const Icon(Icons.layers_rounded, color: Color(0xFFFF4081)),
-                  const SizedBox(width: 10),
-                  Text(
-                    'Overlay Permission',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 18,
-                    ),
-                  ),
-                ],
-              ),
-              content: Text(
-                '${WaifuProfiles.current.name} needs "Display over other apps" permission to show the assistant popup while you use other apps.\n\nTap "Allow" to open Settings and enable it.',
-                style: TextStyle(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.7),
-                  fontSize: 14,
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: Text(
-                    'Not Now',
-                    style: TextStyle(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.54),
-                    ),
-                  ),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF4081),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: Text(
-                    'Allow',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
+          final granted = await showChatAssistantPermissionDialog(context);
           if (granted != true) {
             // User declined — fall back to in-app mic
             if (mounted) unawaited(_toggleManualMic());
@@ -6368,359 +6176,9 @@ class _ChatHomePageState extends State<ChatHomePage>
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Animated Heart — heartbeat pulse + breathing glow for empty chat state
+// Components extracted to `lib/screens/chat/chat_screen_components.dart` (Epic C6)
+// Kept as type aliases for seamless backward compatibility.
 // ─────────────────────────────────────────────────────────────────────────────
-class _AnimatedHeart extends StatefulWidget {
-  const _AnimatedHeart();
-  @override
-  State<_AnimatedHeart> createState() => _AnimatedHeartState();
-}
-
-class _AnimatedHeartState extends State<_AnimatedHeart>
-    with TickerProviderStateMixin {
-  late final AnimationController _pulseCtrl;
-  late final AnimationController _glowCtrl;
-  late final Animation<double> _scaleAnim;
-  late final Animation<double> _opacityAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    // Heartbeat double-pulse: dum-dum pause dum-dum…
-    _pulseCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..repeat();
-
-    _scaleAnim = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.22), weight: 18),
-      TweenSequenceItem(tween: Tween(begin: 1.22, end: 1.0), weight: 14),
-      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.13), weight: 13),
-      TweenSequenceItem(tween: Tween(begin: 1.13, end: 1.0), weight: 55),
-    ]).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
-
-    // Slow glow breathe
-    _glowCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1800),
-    )..repeat(reverse: true);
-
-    _opacityAnim = Tween<double>(
-      begin: 0.30,
-      end: 0.75,
-    ).animate(CurvedAnimation(parent: _glowCtrl, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _pulseCtrl.dispose();
-    _glowCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final primary = Theme.of(context).primaryColor;
-    return AnimatedBuilder(
-      animation: Listenable.merge([_pulseCtrl, _glowCtrl]),
-      builder: (_, _) => Transform.scale(
-        scale: _scaleAnim.value,
-        child: Container(
-          width: 90,
-          height: 90,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: primary.withValues(alpha: _opacityAnim.value * 0.55),
-                blurRadius: 20.0,
-                spreadRadius: 2.0,
-              ),
-            ],
-            gradient: RadialGradient(
-              colors: [
-                primary.withValues(alpha: 0.22),
-                primary.withValues(alpha: 0.04),
-              ],
-            ),
-            border: Border.all(
-              color: primary.withValues(alpha: _opacityAnim.value * 0.65),
-              width: 1.8,
-            ),
-          ),
-          child: Icon(
-            Icons.favorite_rounded,
-            color: primary.withValues(alpha: 0.88),
-            size: 38,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Typing Indicator (3-dot bounce animation) ─────────────────────────────────
-class _TypingIndicator extends StatefulWidget {
-  @override
-  State<_TypingIndicator> createState() => _TypingIndicatorState();
-}
-
-class _TypingIndicatorState extends State<_TypingIndicator>
-    with TickerProviderStateMixin {
-  late final List<AnimationController> _controllers;
-  late final List<Animation<double>> _anims;
-
-  @override
-  void initState() {
-    super.initState();
-    _controllers = List.generate(
-      3,
-      (i) => AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 400),
-      ),
-    );
-    _anims = _controllers
-        .map(
-          (c) => Tween<double>(
-            begin: 0,
-            end: -6,
-          ).animate(CurvedAnimation(parent: c, curve: Curves.easeInOut)),
-        )
-        .toList();
-
-    _startBounce();
-  }
-
-  void _startBounce() async {
-    while (mounted) {
-      for (int i = 0; i < 3; i++) {
-        if (!mounted) break;
-        unawaited(
-          _controllers[i].forward().then((_) => _controllers[i].reverse()),
-        );
-        await Future.delayed(const Duration(milliseconds: 130));
-      }
-      await Future.delayed(const Duration(milliseconds: 400));
-    }
-  }
-
-  @override
-  void dispose() {
-    for (final c in _controllers) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(3, (i) {
-          return AnimatedBuilder(
-            animation: _anims[i],
-            builder: (_, _) => Transform.translate(
-              offset: Offset(0, _anims[i].value),
-              child: Container(
-                width: 7,
-                height: 7,
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withValues(alpha: 0.8),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-}
-
-// ── Mini Music Player Bar (auto-hides 20s after pause) ────────────────────────
-class _MiniMusicPlayerBar extends StatefulWidget {
-  const _MiniMusicPlayerBar();
-  @override
-  State<_MiniMusicPlayerBar> createState() => _MiniMusicPlayerBarState();
-}
-
-class _MiniMusicPlayerBarState extends State<_MiniMusicPlayerBar> {
-  Timer? _hideTimer;
-  bool _visible = true;
-  bool? _lastPlaying;
-
-  @override
-  void dispose() {
-    _hideTimer?.cancel();
-    super.dispose();
-  }
-
-  void _onPlayingChanged(bool playing) {
-    if (!mounted) return;
-    if (playing) {
-      _hideTimer?.cancel();
-      if (!_visible) setState(() => _visible = true);
-    } else {
-      _hideTimer?.cancel();
-      _hideTimer = Timer(const Duration(seconds: 20), () {
-        if (mounted) setState(() => _visible = false);
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final svc = MusicPlayerService.instance;
-    return ValueListenableBuilder<SongModel?>(
-      valueListenable: svc.currentSong,
-      builder: (context, song, _) {
-        if (song == null) return const SizedBox.shrink();
-        if (!_visible) return const SizedBox.shrink();
-        return ValueListenableBuilder<bool>(
-          valueListenable: svc.isPlaying,
-          builder: (context, playing, _) {
-            if (_lastPlaying != playing) {
-              _lastPlaying = playing;
-              WidgetsBinding.instance.addPostFrameCallback(
-                (_) => _onPlayingChanged(playing),
-              );
-            }
-            return AnimatedSize(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOut,
-              child: Container(
-                height: 56,
-                margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      const Color(0xFF1A1225),
-                      Colors.pinkAccent.withValues(alpha: 0.12),
-                    ],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: Colors.pinkAccent.withValues(alpha: 0.30),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.pinkAccent.withValues(alpha: 0.08),
-                      blurRadius: 14,
-                      spreadRadius: 1,
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    const SizedBox(width: 12),
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.pinkAccent.withValues(alpha: 0.18),
-                      ),
-                      child: Icon(
-                        playing
-                            ? Icons.equalizer_rounded
-                            : Icons.music_note_rounded,
-                        color: Colors.pinkAccent,
-                        size: 18,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            song.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            playing
-                                ? '\u266a Now Playing'
-                                : '\u23f8 Paused — vanishes in 20s',
-                            style: GoogleFonts.outfit(
-                              color: playing
-                                  ? Colors.pinkAccent.withValues(alpha: 0.80)
-                                  : Colors.white38,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      icon: Icon(
-                        playing
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        color: Colors.pinkAccent,
-                        size: 26,
-                      ),
-                      onPressed: playing ? svc.pause : svc.play,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 36,
-                        minHeight: 36,
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.skip_next_rounded,
-                        color: Colors.white54,
-                        size: 22,
-                      ),
-                      onPressed: svc.skipToNext,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 36,
-                        minHeight: 36,
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        color: Colors.white24,
-                        size: 16,
-                      ),
-                      onPressed: () {
-                        _hideTimer?.cancel();
-                        if (!mounted) return;
-                        setState(() => _visible = false);
-                      },
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 28,
-                        minHeight: 28,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-}
+typedef _AnimatedHeart = ChatAnimatedHeart;
+typedef _TypingIndicator = ChatTypingIndicator;
+typedef _MiniMusicPlayerBar = ChatMiniMusicPlayerBar;

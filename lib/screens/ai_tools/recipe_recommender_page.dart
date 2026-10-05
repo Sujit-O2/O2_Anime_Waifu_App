@@ -148,10 +148,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
 
   Future<void> _pickRecipePhoto() async {
     try {
-      final picked = await _picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 85,
-      );
+      final picked = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
       if (picked == null) return;
       setState(() {
         _pickedImage = File(picked.path);

@@ -184,4 +184,42 @@ class PrefsKeys {
   static const String dailyGoalsState = 'daily_goals_state_v1';
   /// ISO date the goal completion state above belongs to.
   static const String dailyGoalsDate = 'daily_goals_date_v1';
+
+  /// JSON-encoded `Set<String>` of goal ids already paid out today, owned by
+  /// `DailyGoalStore`. Written *before* the grant so a second tap cannot
+  /// double-pay, and rolled back when a completion is undone so re-ticking
+  /// pays out again (ROUTINE-004).
+  static const String dailyGoalsAwarded = 'daily_goals_awarded_v1';
+  /// ISO date the awarded-ledger above belongs to.
+  static const String dailyGoalsAwardedDate = 'daily_goals_awarded_date_v1';
+
+  /// JSON-encoded `List<String>` of per-goal ISO timestamps recording when each
+  /// was *deliberately skipped* rather than merely incomplete (ROUTINE-005).
+  static const String dailyGoalsSkipped = 'daily_goals_skipped_v1';
+
+  /// JSON-encoded `List<String>` of routine ids the user dismissed from their
+  /// suggestion list, so they stop coming back (ROUTINE-013).
+  static const String dismissedRoutines = 'dismissed_routines_v1';
+
+  // Games (GAME)
+  /// Whether mini-game audio and background music may play at all. Game sounds
+  /// previously had no persisted switch and defaulted to on, so a user who had
+  /// muted the app still got music (GAME-014).
+  static const String gameAudioEnabled = 'game_audio_enabled_v1';
+
+  /// Whether to respect the OS "remove animations" accessibility setting in
+  /// timed activities, replacing timed visual effects with static feedback
+  /// (GAME-006).
+  static const String gameReducedMotion = 'game_reduced_motion_v1';
+
+  /// JSON-encoded `Map<String, int>` of reward grants already paid for a
+  /// given activity run, keyed by `<gameId>:<sessionKey>`. `addPoints` is a
+  /// plain increment with no dedup of its own, so any activity that can be
+  /// replayed, retried, or re-entered must route its payout through this
+  /// ledger first (GAME-002/GAME-010).
+  static const String gameRewardLedger = 'game_reward_ledger_v1';
+
+  /// ISO timestamp of the last activity/routine interaction, used to offer a
+  /// genuinely no-pressure exit rather than implying work was lost (GAME-011).
+  static const String gameLastSessionAt = 'game_last_session_at_v1';
 }

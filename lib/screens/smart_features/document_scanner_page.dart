@@ -99,12 +99,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
   Future<void> _pickImage(ImageSource source) async {
     try {
       final picker = ImagePicker();
-      final picked = await picker.pickImage(
-        source: source,
-        maxWidth: 1920,
-        maxHeight: 1920,
-        imageQuality: 85,
-      );
+      final picked = await picker.pickImage(source: source, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
       if (picked != null) {
         final file = File(picked.path);
         final bytes = await file.readAsBytes();

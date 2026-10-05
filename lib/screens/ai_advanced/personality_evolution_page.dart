@@ -1,3 +1,4 @@
+import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_evolution_service.dart';
 import 'dart:async';

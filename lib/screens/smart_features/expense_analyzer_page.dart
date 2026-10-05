@@ -118,7 +118,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
   Future<void> _scanReceipt() async {
     HapticGate.run(HapticFeedback.mediumImpact);
     final picker = ImagePicker();
-    final image = await picker.pickImage(source: ImageSource.camera);
+    final image = await picker.pickImage(source: ImageSource.camera, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
     if (image == null) return;
 
     setState(() => _loading = true);

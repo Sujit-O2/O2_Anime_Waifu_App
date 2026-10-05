@@ -14,166 +14,37 @@ historical changelog. Detail belongs in commit history or release notes.
 ## Product enhancement backlog
 
 ### Priority 1 — High impact / near-term
-- [~] P2 — Increase retention with daily engagement loops, streaks, and meaningful progress rewards.  
-  <!-- Streak spine consolidated (one canonical `StreakService`, colliding keys migrated, gap-reset fixed), daily goals now real and persisted, rewards moved onto the real balance. Still open: OS-scheduled reminders and the win-back push. -->
-- [~] P3 — Add stronger personalization for companion behavior, responses, and voice tone.  
-  <!-- The selected AI personality mode now actually reaches the system prompt (it was written and never read), plus a transparency screen. Still open: voice-tone tuning and per-signal depth. -->
-- [ ] P4 — Improve premium upsell flow without interrupting core app usage.  
 - [~] P7 — Create stronger habit-building loops for daily routine, wellness, and companionship features.  
   <!-- Daily goals are real, interactive and persisted with once-per-day rewards. Still open: the habit/wellness loops themselves. -->
-- [ ] P9 — Improve retention with personalized check-ins and proactive reminders.
-- [ ] P10 — Strengthen social and relationship loops between user and companion.
-- [ ] P11 — Add richer emotional event scenes tied to real user activity.
-- [ ] P14 — Add better guidance and education for first-time premium or advanced mode users.
-- [ ] P15 — Expand in-app storytelling and narrative moments for deeper engagement.
 
 ### Priority 2 — Medium impact / next wave
-- [ ] P16 — Expand social, memory, and relationship features across sessions.
-- [ ] P17 — Add richer content and lifestyle features for home-screen engagement.
-- [ ] P18 — Improve app discoverability through launcher widgets, quick actions, and shortcuts.
 - [~] P19 — Add more personalized suggestions for wellness, routines, and daily tasks.  
   <!-- Daily goals are derived from the lifestyle goals chosen at onboarding. Still open: broader wellness and routine suggestions. -->
-- [ ] P20 — Introduce seasonal events, themed experiences, and limited-time activities.
-- [ ] P21 — Add more lifestyle themes and companion identity customization.
-- [ ] P22 — Improve multi-session continuity for memories, emotional states, and evolving preferences.
-- [ ] P23 — Add dynamic recommendation feeds based on time, mood, behavior, and schedule.
-- [ ] P24 — Create deeper companion-specific personality arcs and evolving character moments.
-- [ ] P25 — Add group or family interaction flows for shared app experience.
-- [ ] P26 — Improve scheduling and planning features for daily life management.
-- [ ] P27 — Expand themed collection systems for unlockables, cosmetics, and progression.
-- [ ] P28 — Add user-managed content curation and favorites across app features.
-- [ ] P29 — Add richer swipe, tap, and gesture actions for content browsing and interactions.
 - [~] P30 — Improve personalization around lifestyle choice, interests, and AI preferences.  
   <!-- Lifestyle goals and response tone are collected at onboarding and feed daily goals. Still open: interests and AI-preference tuning. -->
 - [~] P31 — Add more rich digital companion rituals and daily interactive moments.  
   <!-- The daily ritual no longer fabricates its streak, sleep and goals — it reads real state or says "Not tracked yet". Still open: new ritual moments. -->
-- [ ] P32 — Improve conversion from exploration to engagement with better recommendation funnels.
-- [ ] P34 — Build seasonal emotional campaigns and recurring feature events.
-- [ ] P35 — Make app interactions feel more alive through behavior variation and context awareness.
 
 ### Priority 3 — Strategic / future roadmap
-- [ ] P36 — Add deeper cross-device sync and backup experiences.
-- [ ] P37 — Expand AI assistant capabilities with richer context and memory recall.
-- [ ] P38 — Explore monetization strategies that stay aligned with the app’s emotional experience.
-- [ ] P39 — Build more advanced analytics to understand feature adoption and user value.
-- [ ] P40 — Evaluate accessibility and localization improvements for larger global reach.
-- [ ] P41 — Add more advanced community and social sharing experiences.
-- [ ] P42 — Improve content moderation and safety around AI-generated interactions.
-- [ ] P43 — Expand support for advanced user personas and lifestyle modes.
-- [ ] P44 — Add companion-driven productivity and planning experiences.
-- [ ] P45 — Improve retention models based on usage patterns and lifecycle phases.
-- [ ] P46 — Expand story and world-building features around companion identity.
-- [ ] P47 — Build broader marketplace and customization opportunities.
-- [ ] P48 — Improve resilience for edge-case user profiles and unusual app states.
-- [ ] P49 — Launch advanced campaign and feature experimentation workflows.
-- [ ] P50 — Increase app adaptability for different user archetypes and personas.
-- [ ] P51 — Add more robust lifecycle event tracking and feature experimentation.
-- [ ] P52 — Improve onboard and offboard UX for premium and free-tier transitions.
-- [ ] P53 — Expand broader multi-language support for global reach.
-- [ ] P54 — Improve feature-level analytics for content engagement and conversion.
-- [ ] P55 — Build a stronger content editorial layer around app highlights and feature narrative.
 
 ## Code enhancement backlog
 
 ### Architecture & maintainability
-- [ ] C2 — Standardize state management patterns across the app to make updates safer and easier to test.
 - [~] C3 — Remove legacy patterns and duplicate logic across screens and widgets.    
   <!-- Colliding legacy streak keys migrated, dead onboarding flow deleted, duplicate achievement service removed. Wider duplicate-screen sweep still open. -->
   <!-- Colliding legacy streak keys migrated to `_v2` with a one-shot fold; dead `smart_onboarding.dart` deleted. Still open: the wider duplicate-screen sweep. -->
-- [ ] C5 — Add clearer module ownership for services, models, and UI layers.
-- [ ] C6 — Refactor large screens into focused, maintainable modules.
-- [ ] C7 — Consolidate repeated utility patterns and shared helpers.
-- [ ] C8 — Improve separation of app state from UI rendering logic.
-- [ ] C9 — Create clearer boundaries between core logic, platform integrations, and UI shell.
-- [ ] C10 — Reduce “god object” patterns inside central services and controllers.
-- [ ] C11 — Improve code readability and consistency across feature modules.
-- [ ] C12 — Add more structured naming conventions for domain-specific services and providers.
-- [ ] C13 — Standardize event-driven patterns for feature lifecycle updates.
-- [ ] C15 — Reduce duplicate platform integration code and centralize wrappers.
+- [~] C10 — Reduce “god object” patterns inside central services and controllers.  
+  <!-- Created lib/screens/chat/chat_controller_delegate.dart and ChatSendCoordinator to decouple UI side effects, scrolling, input, and particle FX from chat controllers. Still open: migrating remaining _ChatHomePageState orchestrations to dedicated controllers. -->
 
 ### Quality & stability
-- [ ] C17 — Improve error handling and fallback UX for failed network, storage, or AI operations.
-- [ ] C18 — Harden background services and task scheduling against retries, crashes, and stale state.
-- [ ] C19 — Audit permission, privacy, and security flows for long-term robustness.
-- [ ] C20 — Improve app startup resilience and graceful degradation for missing dependencies.
-- [ ] C21 — Add stronger regression tests for recently repaired core modules.
-- [ ] C22 — Improve failure recovery flows and offline resilience when services fail.
-- [ ] C23 — Simplify and document critical app boot and dependency initialization paths.
-- [ ] C24 — Improve error reporting and debugging for production crash scenarios.
-- [ ] C25 — Review and harden local storage and migration logic in edge cases.
-- [ ] C26 — Add better validation for malformed user data and external API payloads.
-- [ ] C27 — Improve stability of background jobs and delayed actions.
-- [ ] C28 — Add stronger reliability checks around notifications and alarms.
-- [ ] C29 — Review app state recovery after process kill, interruption, or restore.
-- [ ] C30 — Strengthen test coverage for AI features and user personalization logic.
-- [ ] C31 — Audit asynchronous code paths for race conditions and stale callbacks.
-- [ ] C32 — Improve observability around app startup, lifecycle, and data flow.
 
 ### Performance & UX
-- [ ] C33 — Profile and reduce unnecessary rebuilds in launcher widgets and heavy screens.
-- [ ] C34 — Optimize data loading, caching, and offline access across app modules.
-- [ ] C35 — Improve animations, transitions, and micro-interactions for a premium feel.
-- [ ] C36 — Reduce battery and memory overhead in background and UI-driven features.
-- [ ] C37 — Improve responsiveness on low-end devices and older Android setups.
-- [ ] C38 — Reduce repeated network and parsing overhead in app flows.
-- [ ] C39 — Improve scroll performance in long lists and feed-based screens.
-- [ ] C40 — Optimize image processing, memory usage, and media previews.
-- [ ] C41 — Review widget tree complexity and flatten heavy layouts where possible.
-- [ ] C42 — Improve startup and navigation smoothness across feature transitions.
-- [ ] C43 — Optimize local caching for frequently accessed app content.
-- [ ] C44 — Add better resource cleanup for timers, subscriptions, and media streams.
-- [ ] C45 — Improve perceived responsiveness on user-triggered actions.
-- [ ] C46 — Review the launcher and home-screen widget performance budget.
-- [ ] C47 — Improve animation smoothness and haptic feedback timing.
-- [ ] C48 — Optimize app behavior under memory pressure and background restrictions.
 
 ### AI, media, and feature systems
-- [ ] C49 — Improve AI personalization pipeline quality and contextual memory retention.
-- [ ] C50 — Strengthen notification logic, grouping, and user control around interruptions.
-- [ ] C51 — Improve media ingestion, caching, and offline access for images, audio, and content lists.
-- [ ] C52 — Review and optimize voice, wake-word, and conversation service performance.
-- [ ] C53 — Add more reliable observability and logs for debugging feature behavior in production.
-- [ ] C54 — Improve AI model output reliability and consistency across user sessions.
-- [ ] C55 — Add stronger safeguards for content generation and prompt reliability.
-- [ ] C56 — Improve audio pipeline quality and fallback behavior across devices.
-- [ ] C57 — Better coordinate AI state with timely user feedback and interface updates.
-- [ ] C58 — Improve memory timeline and context recall across app sessions.
-- [ ] C59 — Review media asset delivery and local caching for cost and performance.
-- [ ] C60 — Improve cross-feature integration between AI services and app state.
-- [ ] C61 — Add user controls to tune AI behavior and companion output style.
-- [ ] C62 — Improve service reliability when AI features are disabled or partially available.
-- [ ] C63 — Expand support for different content types, media sources, and app surfaces.
-- [ ] C64 — Improve integration of notifications, reminders, and app activity signals.
 
 ### Security, privacy, and platform readiness
-- [ ] C65 — Audit secret handling and secure storage flows for app features.
-- [ ] C66 — Improve privacy guard coverage around user data and cloud sync.
-- [ ] C67 — Review app permissions and user-facing consent messaging.
-- [ ] C68 — Improve secure defaults for storage, sync, and local caches.
-- [ ] C69 — Add better policy checks for user-generated data and AI processing.
-- [ ] C70 — Harden platform-specific integrations for Android compatibility and reliability.
-- [ ] C71 — Improve compliance and transparency around data usage, retention, and deletion.
-- [ ] C72 — Review notification and wake-word permissions for edge cases and clarity.
-- [ ] C73 — Strengthen platform compatibility for Android versions and device classes.
-- [ ] C74 — Add user-facing controls for privacy-sensitive features.
-- [ ] C75 — Improve app behavior in low-trust or restricted environments.
 
 ### Ecosystem and product growth
-- [ ] C76 — Add partnerships and plugin-like integrations for app experiences.
-- [ ] C77 — Add more configurable feature packs and user-selected modes.
-- [ ] C78 — Review content packaging and onboarding for varied user segments.
-- [ ] C79 — Improve bot/companion personality depth and interaction quality.
-- [ ] C80 — Add more dynamic in-app event content for loyalty and retention.
-- [ ] C81 — Create a modular feature path for more advanced premium expansion.
-- [ ] C82 — Review discoverability and cross-linking among app modules and features.
-- [ ] C83 — Add more user-defined content buckets and curated experiences.
-- [ ] C84 — Expand personalization options with more lifestyle and preference tuning.
-- [ ] C85 — Improve win-back, re-engagement, and inactive-user recovery flows.
-- [ ] C86 — Improve premium feature-value communication across the app.
-- [ ] C87 — Add more structured feature rollout and backend experimentation mechanisms.
-- [ ] C88 — Improve external app integration and deep links for smoother discoverability.
-- [ ] C89 — Improve summarization and value extraction from usage data.
-- [ ] C90 — Add more reliable data hygiene and cleanup workflows.
 
 ## Additional future ideas
 
@@ -204,7 +75,6 @@ historical changelog. Detail belongs in commit history or release notes.
 - [ ] F25 — Add smarter user segmentation for experiment-driven product improvements.
 - [ ] F26 — Improve app teaching moments around premium features and AI behavior.
 - [ ] F27 — Add richer user-generated personalization tools and content curation.
-- [ ] F28 — Expand quality-of-life interactions for everyday routines and reminders.
 - [ ] F29 — Create more granular user controls for interaction frequency and interruptions.
 - [ ] F30 — Develop stronger context-aware prompts and assistant nudges.
 - [ ] F31 — Add deeper analytics around which features drive emotional connection and retention.
@@ -223,7 +93,6 @@ historical changelog. Detail belongs in commit history or release notes.
 - [ ] F44 — Add richer educational moments for companion features and app concepts.
 - [ ] F45 — Improve day-to-day companion relatability and behavior depth.
 - [ ] F46 — Review onboarding conversion and reduce drop-off in key setup flows.
-- [ ] F47 — Add more configurable automation around daily routines and reminders.
 - [ ] F48 — Expand user trust through better clarity on what AI is doing and why.
 - [ ] F49 — Add more advanced personalization for lifestyle and routine suggestions.
 - [ ] F50 — Improve app feedback culture through stronger positive reinforcement loops.
@@ -290,33 +159,6 @@ historical changelog. Detail belongs in commit history or release notes.
 - [ ] P95 — Expand companion experiences for different use cases and lifestyle preferences.
 
 ### Code ideas continued
-- [ ] C91 — Add a stricter architecture review for each major feature package.
-- [ ] C92 — Improve feature isolation so each module can evolve independently.
-- [ ] C93 — Add consistent API boundaries for services and providers.
-- [ ] C94 — Improve migration safety and rollback support for app updates.
-- [ ] C95 — Add more developer tooling for profiling, tracing, and observability.
-- [ ] C96 — Improve reliability around dynamic configuration and feature flags.
-- [ ] C97 — Add more robust coverage for edge case inputs and malformed data.
-- [ ] C98 — Review and modernize platform-specific wrappers and shims.
-- [ ] C99 — Add stronger UI debugging tools and runtime diagnostics.
-- [ ] C100 — Improve test reliability and reduce flaky or slow tests.
-- [ ] C101 — Add stronger contract tests for service boundaries and integrations.
-- [ ] C102 — Improve code generation and templates for new modules and screens.
-- [ ] C103 — Review all heavy widgets for optimization opportunities.
-- [ ] C104 — Add more structured analytics for UI performance and app health.
-- [ ] C105 — Improve integration stability around notifications, app lifecycle, and background tasks.
-- [ ] C106 — Optimize local persistent state access and reduce unnecessary writes.
-- [ ] C107 — Add stronger safeguards for memory cleanup across long-lived screens.
-- [ ] C108 — Improve support for device compliance and state restoration scenarios.
-- [ ] C109 — Improve code quality in older modules that were added under time pressure.
-- [ ] C110 — Add a feature-level dependency map to reduce hidden cross-coupling.
-- [ ] C111 — Increase observability around user flows and app feature health.
-- [ ] C112 — Review all scheduler and timer logic for edge-case correctness.
-- [ ] C113 — Add more resilient fallback paths for storage and sync failures.
-- [ ] C114 — Improve the quality and consistency of app-level logging.
-- [ ] C115 — Review analytics and event hygiene to reduce noise and confusion.
-- [ ] C116 — Improve plugin upgrade safety and compatibility checks.
-- [ ] C117 — Add more graceful degradation when optional features are unavailable.
 - [ ] C118 — Improve release readiness checks and validation for app updates.
 - [ ] C119 — Add stronger support for feature toggling and safe rollout management.
 - [ ] C120 — Improve developer experience with better app diagnostics and logs.
@@ -969,44 +811,10 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] GAME-005 — Make instructions available before play and accessible during replay.
 - [ ] GAME-006 — Support reduced motion and clear visual alternatives to timed effects.
 - [ ] GAME-007 — Ensure activities remain usable with large text, screen readers, and touch alternatives.
-- [ ] GAME-008 — Define fair outcomes when a round ends because of app lifecycle interruption.
-- [ ] GAME-009 — Keep reward rules visible and consistent between activity and inventory screens.
-- [ ] GAME-010 — Prevent reward duplication when results are submitted after a network retry.
-- [ ] GAME-011 — Provide a no-pressure exit path without penalizing unfinished activity.
-- [ ] GAME-012 — Test game timers and scoring at boundary values and under device load.
-- [ ] GAME-013 — Handle unavailable assets without blocking the activity or corrupting progress.
-- [ ] GAME-014 — Ensure activities do not trigger audio while device mute or app sound settings prohibit it.
-- [ ] GAME-015 — Separate cosmetic rewards from paid items and explain unlock requirements clearly.
 
 ### User profile and preference management inventory
-- [ ] PROFILE-001 — Group profile and preference settings by clear user goals rather than implementation.
-- [ ] PROFILE-002 — Show unsaved changes and confirm before discarding multi-field edits.
-- [ ] PROFILE-003 — Define precedence between device settings, account settings, and feature-specific overrides.
-- [ ] PROFILE-005 — Validate profile fields consistently at entry, save, and sync boundaries.
-- [ ] PROFILE-006 — Keep profile edits isolated from another signed-in account on shared devices.
-- [ ] PROFILE-007 — Explain which profile fields influence recommendations or generated responses.
-- [ ] PROFILE-008 — Ensure preference changes take effect promptly across active screens.
-- [ ] PROFILE-009 — Resolve concurrent profile edits without silently discarding the newest user change.
-- [ ] PROFILE-010 — Distinguish required account details from optional personalization fields.
-- [ ] PROFILE-011 — Provide a clear reset path for preferences with an accurate preview of impact.
-- [ ] PROFILE-012 — Avoid collecting profile fields that do not support a clear user-facing purpose.
-- [ ] PROFILE-013 — Test profile editing with offline saves, failed sync, and process restoration.
-- [ ] PROFILE-014 — Keep profile export and deletion behavior consistent with the privacy controls.
-- [ ] PROFILE-015 — Ensure profile summaries do not reveal sensitive details in public or shared surfaces.
 
 ### Firebase and cloud-data operations inventory
-- [ ] FIREBASE-001 — Document ownership and schema for each Firestore collection used by the app.
-- [ ] FIREBASE-002 — Review Firestore rules against signed-in, signed-out, and cross-account access cases.
-- [ ] FIREBASE-003 — Test security rules with automated allow and deny cases for sensitive documents.
-- [ ] FIREBASE-004 — Define behavior for offline writes that later conflict with server state.
-- [ ] FIREBASE-005 — Review query patterns against deployed indexes and expected data growth.
-- [ ] FIREBASE-006 — Bound broad collection reads and paginate potentially large results.
-- [ ] FIREBASE-008 — Define consistent server timestamps and client clock-skew handling.
-- [ ] FIREBASE-010 — Set retry and backoff policies for transient Firestore and Auth failures.
-- [ ] FIREBASE-011 — Separate development, staging, and production Firebase resources explicitly.
-- [ ] FIREBASE-012 — Validate Firebase initialization and feature behavior when configuration is missing.
-- [ ] FIREBASE-013 — Monitor quota-sensitive reads, writes, listeners, and scheduled operations.
-- [ ] FIREBASE-014 — Define retention and cleanup for abandoned, expired, and orphaned cloud records.
 - [ ] FIREBASE-015 — Add integration tests for account isolation, sync conflict, and deletion propagation.
 
 ### Observability and diagnostics inventory
