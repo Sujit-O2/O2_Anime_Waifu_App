@@ -1893,6 +1893,10 @@ class FirestoreService {
       final snap = await _doc('profiles').get();
       if (snap.exists && snap.data() != null) {
         final data = _safeStringMap(snap.data()) ?? <String, dynamic>{};
+        // C26: Strict schema validation and fallback values
+        data['persona'] = data['persona'] as String? ?? '';
+        data['customRules'] = data['customRules'] as String? ?? '';
+        data['promptOverride'] = data['promptOverride'] as String? ?? '';
         _profileCache = Map<String, dynamic>.from(data);
         _profileCacheMs = nowMs;
         unawaited(_persistProfileCache(data, nowMs));
@@ -1993,7 +1997,15 @@ class FirestoreService {
     try {
       final snap = await _doc('affection').get();
       if (snap.exists && snap.data() != null) {
-        return _safeStringMap(snap.data()) ?? {};
+        final data = _safeStringMap(snap.data()) ?? {};
+        // C26: Strict schema validation and fallback values
+        data['points'] = data['points'] is int ? data['points'] : (int.tryParse(data['points']?.toString() ?? '') ?? 0);
+        data['streakDays'] = data['streakDays'] is int ? data['streakDays'] : (int.tryParse(data['streakDays']?.toString() ?? '') ?? 0);
+        data['lastInteractionMs'] = data['lastInteractionMs'] is int ? data['lastInteractionMs'] : (int.tryParse(data['lastInteractionMs']?.toString() ?? '') ?? 0);
+        data['lastStreakDateMs'] = data['lastStreakDateMs'] is int ? data['lastStreakDateMs'] : (int.tryParse(data['lastStreakDateMs']?.toString() ?? '') ?? 0);
+        data['levelName'] = data['levelName']?.toString() ?? '';
+        data['levelProgress'] = data['levelProgress'] is num ? (data['levelProgress'] as num).toDouble() : (double.tryParse(data['levelProgress']?.toString() ?? '') ?? 0.0);
+        return data;
       }
     } catch (e, st) {
       AppLogger.error('Firestore', 'loadAffection failed', e, st);
@@ -2036,11 +2048,11 @@ class FirestoreService {
       final snap = await _doc('affection').get();
       if (snap.exists && snap.data() != null) {
         final data = _safeStringMap(snap.data()) ?? {};
+        // C26: Strict schema validation and fallback values
         return <String, dynamic>{
-          if (data.containsKey('trustScore')) 'trustScore': data['trustScore'],
-          if (data.containsKey('milestones')) 'milestones': data['milestones'],
-          if (data.containsKey('relationshipStateUpdatedAtMs'))
-            'updatedAtMs': data['relationshipStateUpdatedAtMs'],
+          'trustScore': data['trustScore'] is int ? data['trustScore'] : (int.tryParse(data['trustScore']?.toString() ?? '') ?? 0),
+          'milestones': data['milestones'] is Map ? data['milestones'] : <String, dynamic>{},
+          'updatedAtMs': data['relationshipStateUpdatedAtMs'] is int ? data['relationshipStateUpdatedAtMs'] : (int.tryParse(data['relationshipStateUpdatedAtMs']?.toString() ?? '') ?? 0),
         };
       }
     } catch (e, st) {
@@ -2127,6 +2139,10 @@ class FirestoreService {
       if (snap.exists) {
         final data = _safeStringMap(snap.data());
         final raw = data?['facts'];
+        // C26: Strict schema validation and fallback values
+        if (raw == null) {
+          return {};
+        }
         if (raw is String && raw.isNotEmpty) {
           try {
             final decoded = Map<String, String>.from(
@@ -2224,13 +2240,12 @@ class FirestoreService {
       final snap = await _doc('quests').get();
       if (snap.exists && snap.data() != null) {
         final data = _safeStringMap(snap.data()) ?? {};
+        // C26: Strict schema validation and fallback values for lists
         return {
           ...data,
           // AB18: always surface decoded lists regardless of stored form.
-          if (data.containsKey('dailyQuests'))
-            'dailyQuests': _normalizeQuestList(data['dailyQuests']),
-          if (data.containsKey('customQuests'))
-            'customQuests': _normalizeQuestList(data['customQuests']),
+          'dailyQuests': data.containsKey('dailyQuests') ? _normalizeQuestList(data['dailyQuests']) : [],
+          'customQuests': data.containsKey('customQuests') ? _normalizeQuestList(data['customQuests']) : [],
         };
       }
     } catch (e, st) {

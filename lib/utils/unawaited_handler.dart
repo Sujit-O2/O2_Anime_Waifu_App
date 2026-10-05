@@ -28,10 +28,13 @@ void safeUnawaited<T>(
   void Function(Object error, StackTrace st)? onError,
 }) {
   unawaited(
-    future.then<void>((_) {}, onError: (Object error, StackTrace st) {
-      AppLogger.error(_tag, 'Unhandled error in [$context]', error, st);
-      onError?.call(error, st);
-    }),
+    future.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace st) {
+        AppLogger.error(_tag, 'Unhandled error in [$context]', error, st);
+        onError?.call(error, st);
+      },
+    ),
   );
 }
 

@@ -157,7 +157,12 @@ class SpeechService {
   List<String> get _allKeys {
     final combined = [
       ...(_apiKeyOverride.trim().split(',').map((k) => k.trim())),
-      ...((const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? '').split(',').map((k) => k.trim()),
+      ...((const bool.hasEnvironment('API_KEY')
+                  ? const String.fromEnvironment('API_KEY')
+                  : null) ??
+              '')
+          .split(',')
+          .map((k) => k.trim()),
     ].where((k) => k.isNotEmpty).toList();
     return combined;
   }

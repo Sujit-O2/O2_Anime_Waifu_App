@@ -38,8 +38,7 @@ abstract class RtlUtils {
   /// chevrons).
   static Matrix4 mirrorForRtl(BuildContext context) {
     if (!isRtl(context)) return Matrix4.identity();
-    return Matrix4.diagonal3Values(-1, 1, 1)
-      ..translate(-1.0, 0.0);
+    return Matrix4.diagonal3Values(-1, 1, 1)..translate(-1.0, 0.0);
   }
 
   /// Wraps [child] in a [Directionality] widget forced to RTL.

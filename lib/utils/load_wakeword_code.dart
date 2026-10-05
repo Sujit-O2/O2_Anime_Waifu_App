@@ -620,12 +620,13 @@ class WakeWordService {
       if (alreadyDone) {
         // Restore previously measured floor so the engine benefits across
         // launches even if calibration is skipped.
-        final saved =
-            PrefsCache.getDouble(PrefsKeys.wakeNoiseFloorRms);
+        final saved = PrefsCache.getDouble(PrefsKeys.wakeNoiseFloorRms);
         if (saved != null && saved > 0.0) {
           _energyFloor = saved;
-          _log('AE5 calibration: restored noise floor = '
-              '${saved.toStringAsFixed(5)}');
+          _log(
+            'AE5 calibration: restored noise floor = '
+            '${saved.toStringAsFixed(5)}',
+          );
         }
         return;
       }
@@ -654,13 +655,15 @@ class WakeWordService {
               );
               final n = data.lengthInBytes ~/ 2;
               for (int i = 0; i < n; i++) {
-                collectedSamples
-                    .add(bd.getInt16(i * 2, Endian.little) / 32768.0);
+                collectedSamples.add(
+                  bd.getInt16(i * 2, Endian.little) / 32768.0,
+                );
               }
             } else if (data is List) {
               for (final v in data) {
-                collectedSamples
-                    .add(((v as num?)?.toDouble() ?? 0.0).clamp(-1.0, 1.0));
+                collectedSamples.add(
+                  ((v as num?)?.toDouble() ?? 0.0).clamp(-1.0, 1.0),
+                );
               }
             }
           } on Object catch (e, st) {

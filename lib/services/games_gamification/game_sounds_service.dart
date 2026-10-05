@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:just_audio/just_audio.dart';
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/prefs_keys.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
 /// 🎮 COMPREHENSIVE GAME SOUNDS SERVICE
@@ -13,13 +18,49 @@ class GameSoundsService {
 
   final AudioPlayer _player = AudioPlayer();
   final AudioPlayer _bgmPlayer = AudioPlayer();
+
+  /// In-memory mirror of [PrefsKeys.gameAudioEnabled].
+  ///
+  /// Previously a hard-coded `true` with a `setSoundEnabled` that had zero
+  /// production callers, so a player who had muted the app still got arcade
+  /// music (GAME-014). The default is still `true` — a silent arcade is more
+  /// surprising than a loud one — but it is now *persisted* and *reachable*.
   bool _soundEnabled = true;
   bool _isInitialized = false;
   String? _currentBgm;
 
+  /// Backs [setSoundEnabled] and [syncFromPrefs]. Injectable so tests can drive
+  /// the service without a live `SharedPreferences` instance.
+  static SharedPreferences Function()? prefsResolver;
+
+  /// Reads the persisted audio preference into the in-memory mirror.
+  ///
+  /// Safe to call repeatedly and before `PrefsCache` is up: if prefs are
+  /// unavailable the current value is left alone rather than being flipped to
+  /// a default, so a failed read cannot silently unmute a muted player.
+  void syncFromPrefs() {
+    final prefs = _resolvePrefs();
+    if (prefs == null) return;
+    _soundEnabled = prefs.getBool(PrefsKeys.gameAudioEnabled) ?? true;
+    if (!_soundEnabled) {
+      unawaited(stopBackgroundMusic());
+    }
+  }
+
+  static SharedPreferences? _resolvePrefs() {
+    final resolver = prefsResolver;
+    if (resolver != null) return resolver();
+    try {
+      return PrefsCache.instance;
+    } on StateError {
+      return null;
+    }
+  }
+
   /// Initialize audio players with proper configuration
   Future<void> initialize() async {
     if (_isInitialized) return;
+    syncFromPrefs();
     try {
       await _bgmPlayer.setLoopMode(LoopMode.one);
       await _bgmPlayer.setVolume(0.6);
@@ -347,11 +388,25 @@ class GameSoundsService {
   /// ===== CONTROLS =====
   bool get soundEnabled => _soundEnabled;
 
-  void setSoundEnabled(bool enabled) {
+  /// Whether background music is currently looping.
+  bool get isBackgroundMusicPlaying => _currentBgm != null;
+
+  /// Turns game audio on or off and **persists** the choice.
+  ///
+  /// Returns `false` (leaving the previous state untouched) when prefs are
+  /// unavailable, so a failed write can never report success it did not
+  /// achieve.
+  Future<bool> setSoundEnabled(bool enabled) async {
+    final prefs = _resolvePrefs();
+    if (prefs != null) {
+      final wrote = await prefs.setBool(PrefsKeys.gameAudioEnabled, enabled);
+      if (!wrote) return false;
+    }
     _soundEnabled = enabled;
     if (!enabled) {
-      stopBackgroundMusic();
+      await stopBackgroundMusic();
     }
+    return true;
   }
 
   /// Internal: Play an audio asset by name (bundled sounds are `.ogg` only —

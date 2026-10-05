@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
@@ -336,24 +337,37 @@ class EmailService {
     }
 
     try {
-      final res = await _client
-          .post(
-            Uri.parse('https://api.brevo.com/v3/smtp/email'),
-            headers: {
-              'api-key': apiKey,
-              'Content-Type': 'application/json; charset=utf-8',
-              'Accept': 'application/json',
-            },
-            body: jsonEncode({
-              'sender': {'name': _senderName, 'email': senderEmail},
-              'to': [
-                {'email': to},
-              ],
-              'subject': subject,
-              'htmlContent': html,
-            }),
-          )
-          .timeout(_requestTimeout);
+      http.Response? _res;
+      for (int attempt = 1; attempt <= 3; attempt++) {
+        try {
+          _res = await _client
+              .post(
+                Uri.parse('https://api.brevo.com/v3/smtp/email'),
+                headers: {
+                  'api-key': apiKey,
+                  'Content-Type': 'application/json; charset=utf-8',
+                  'Accept': 'application/json',
+                },
+                body: jsonEncode({
+                  'sender': {'name': _senderName, 'email': senderEmail},
+                  'to': [
+                    {'email': to},
+                  ],
+                  'subject': subject,
+                  'htmlContent': html,
+                }),
+              )
+              .timeout(_requestTimeout);
+          break;
+        } on TimeoutException {
+          if (attempt == 3) rethrow;
+          await Future.delayed(Duration(seconds: 1 << (attempt - 1)));
+        } on SocketException {
+          if (attempt == 3) rethrow;
+          await Future.delayed(Duration(seconds: 1 << (attempt - 1)));
+        }
+      }
+      final res = _res!;
 
       if (res.statusCode == 201) {
         if (kDebugMode) AppLogger.info('Email', '✅ Brevo: mail sent to $to');
