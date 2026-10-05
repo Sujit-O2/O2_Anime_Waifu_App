@@ -1,5 +1,6 @@
 import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/memory_context/conversation_bookmarks_service.dart';
+import 'package:anime_waifu/widgets/empty_state_widget.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -276,29 +277,10 @@ class _ConversationBookmarksPageState extends State<ConversationBookmarksPage> {
                 // List
                 Expanded(
                   child: bookmarks.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.bookmark_border_rounded,
-                                size: 64,
-                                color: Colors.grey,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                /* TODO(i18n) */ 'No bookmarks yet',
-                                style: GoogleFonts.outfit(
-                                  fontSize: 18,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                              Text(
-                                /* TODO(i18n) */ 'Tap + to save meaningful messages',
-                                style: GoogleFonts.outfit(color: Colors.grey),
-                              ),
-                            ],
-                          ),
+                      ? const EmptyStateWidget(
+                          icon: Icons.bookmark_border_rounded,
+                          title: 'No bookmarks yet',
+                          subtitle: 'Tap + to save meaningful messages',
                         )
                       : ListView.builder(
                           padding: const EdgeInsets.all(16),

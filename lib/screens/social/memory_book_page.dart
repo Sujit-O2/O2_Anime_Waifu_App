@@ -215,10 +215,7 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
                   // Photo
                   GestureDetector(
                     onTap: () async {
-                      final p = await _picker.pickImage(
-                        source: ImageSource.gallery,
-                        imageQuality: 70,
-                      );
+                      final p = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
                       if (p != null) setBS(() => _tempImagePath = p.path);
                     },
                     child: Container(

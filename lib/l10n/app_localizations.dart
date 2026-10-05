@@ -1068,6 +1068,12 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get close;
 
+  /// Generic fallback error message shown when no specific error message is available.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get error_generic;
+
   /// Pluralized item count
   ///
   /// In en, this message translates to:

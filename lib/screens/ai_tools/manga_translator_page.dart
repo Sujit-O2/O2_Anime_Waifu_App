@@ -44,10 +44,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
 
   Future<void> _pickImage(ImageSource source) async {
     try {
-      final picked = await ImagePicker().pickImage(
-        source: source,
-        maxWidth: 1200,
-      );
+      final picked = await ImagePicker().pickImage(source: source, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
       if (picked != null) {
         if (!mounted) return;
         setState(() {
