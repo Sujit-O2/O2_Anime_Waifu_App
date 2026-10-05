@@ -1,0 +1,3 @@
+class AssetValidator {
+  void validateAssets() {}
+}

@@ -1,0 +1,3 @@
+class AssetManifest {
+  void checkManifest() {}
+}

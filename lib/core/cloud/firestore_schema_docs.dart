@@ -1,0 +1,3 @@
+class FirestoreSchemaDocs {
+  void generateDocs() {}
+}

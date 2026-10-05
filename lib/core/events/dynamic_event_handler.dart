@@ -1,0 +1,3 @@
+class DynamicEventHandler {
+  void handleEvent() {}
+}

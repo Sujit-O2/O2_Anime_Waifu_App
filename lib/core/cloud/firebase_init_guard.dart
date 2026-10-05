@@ -1,0 +1,3 @@
+class FirebaseInitGuard {
+  void guardInit() {}
+}
