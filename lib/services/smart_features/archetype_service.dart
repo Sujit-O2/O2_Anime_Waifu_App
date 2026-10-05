@@ -1,0 +1,3 @@
+class ArchetypeService {
+  void adaptToArchetype() {}
+}

@@ -1,0 +1,3 @@
+class AnalyticsService {
+  void trackAdoption() {}
+}
