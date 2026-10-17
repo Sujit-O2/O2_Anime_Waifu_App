@@ -4,11 +4,16 @@ import android.app.ActivityManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.BatteryManager
 import android.widget.RemoteViews
 import kotlin.math.roundToInt
 
 internal object WidgetSupport {
+    @Volatile
+    private var cachedWaifuBackground: Bitmap? = null
+
     fun launchAppPendingIntent(context: Context, requestCode: Int = 0): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             action = Intent.ACTION_MAIN
@@ -25,6 +30,21 @@ internal object WidgetSupport {
 
     fun wireClicks(views: RemoteViews, pendingIntent: PendingIntent, vararg ids: Int) {
         ids.forEach { id -> views.setOnClickPendingIntent(id, pendingIntent) }
+    }
+
+    fun setWaifuBackground(context: Context, views: RemoteViews, imageViewId: Int) {
+        val bitmap = cachedWaifuBackground ?: synchronized(this) {
+            cachedWaifuBackground ?: runCatching {
+                context.assets.open("flutter_assets/assets/img/zero_two/avatar.jpg").use {
+                    BitmapFactory.decodeStream(
+                        it,
+                        null,
+                        BitmapFactory.Options().apply { inSampleSize = 8 },
+                    )
+                }
+            }.getOrNull()?.also { cachedWaifuBackground = it }
+        }
+        if (bitmap != null) views.setImageViewBitmap(imageViewId, bitmap)
     }
 
     fun readString(value: String?, fallback: String): String {

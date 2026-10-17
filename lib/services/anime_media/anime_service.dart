@@ -6,6 +6,13 @@ import 'package:anime_waifu/services/anime_providers/hianime_provider.dart';
 
 enum AnimeSource { amvstrm, anilist, jikanPopular }
 
+class _AnimeCacheEntry {
+  const _AnimeCacheEntry(this.items, this.expiresAt);
+
+  final List<AnimeItem> items;
+  final DateTime expiresAt;
+}
+
 /// Facade over the anime providers.
 ///
 /// #181: this used to expose a mutable `static currentSource`, which made the
@@ -26,6 +33,10 @@ class AnimeService {
   final AmvstrmProvider _amvstrm;
   final AniListProvider _anilist;
   final HiAnimeProvider _legacyStreamProvider;
+  final Map<String, _AnimeCacheEntry> _catalogCache = {};
+  final Map<String, Future<List<AnimeItem>>> _catalogRequests = {};
+  static const Duration _catalogCacheTtl = Duration(minutes: 5);
+  static const int _maxCatalogCacheEntries = 80;
 
   /// Currently selected content source.
   AnimeSource currentSource;
@@ -54,15 +65,58 @@ class AnimeService {
   }
 
   Future<List<AnimeItem>> searchAnime(String title, {int limit = 24}) {
-    return _provider.searchAnime(title, limit: limit);
+    final query = title.trim();
+    final key = 'search:${currentSource.name}:${query.toLowerCase()}:$limit';
+    return _cachedCatalog(
+      key,
+      () => _provider.searchAnime(query, limit: limit),
+    );
   }
 
   Future<List<AnimeItem>> getTrending({int limit = 24}) {
-    return _provider.getTrending(limit: limit);
+    final key = 'trending:${currentSource.name}:$limit';
+    return _cachedCatalog(key, () => _provider.getTrending(limit: limit));
   }
 
   Future<List<AnimeItem>> getPopular({int limit = 24}) {
-    return _provider.getPopular(limit: limit);
+    final key = 'popular:${currentSource.name}:$limit';
+    return _cachedCatalog(key, () => _provider.getPopular(limit: limit));
+  }
+
+  Future<List<AnimeItem>> _cachedCatalog(
+    String key,
+    Future<List<AnimeItem>> Function() load,
+  ) async {
+    final cached = _catalogCache[key];
+    if (cached != null && DateTime.now().isBefore(cached.expiresAt)) {
+      return cached.items;
+    }
+    final pending = _catalogRequests[key];
+    if (pending != null) return pending;
+
+    // Keep the future so concurrent callers can share the in-flight request.
+    // ignore: unawaited_futures
+    final request = load();
+    _catalogRequests[key] = request;
+    try {
+      final items = await request;
+      if (items.isEmpty) return cached?.items ?? items;
+      _catalogCache[key] = _AnimeCacheEntry(
+        items,
+        DateTime.now().add(_catalogCacheTtl),
+      );
+      if (_catalogCache.length > _maxCatalogCacheEntries) {
+        _catalogCache.remove(_catalogCache.keys.first);
+      }
+      return items;
+    } catch (_) {
+      if (cached != null) return cached.items;
+      rethrow;
+    } finally {
+      if (identical(_catalogRequests[key], request)) {
+        final _ = _catalogRequests.remove(key);
+      }
+    }
   }
 
   Future<List<AnimeEpisode>> getEpisodes(String animeId) {

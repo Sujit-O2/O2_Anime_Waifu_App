@@ -637,25 +637,79 @@ class MangaService {
 
   static final Map<String, _MangaTtlEntry> _searchCache =
       <String, _MangaTtlEntry>{};
+  static final Map<String, _MangaTtlEntry> _catalogCache =
+      <String, _MangaTtlEntry>{};
+  static final Map<String, Future<List<MangaItem>>> _catalogRequests =
+      <String, Future<List<MangaItem>>>{};
   static const Duration _kSearchTtl = Duration(minutes: 15);
+  static const Duration _kCatalogTtl = Duration(minutes: 5);
   static const int _kMaxSearchCache = 100;
+  static const int _kMaxCatalogCache = 120;
+
+  static Future<List<MangaItem>> _cachedCatalog(
+    String key,
+    Future<List<MangaItem>> Function() load,
+  ) async {
+    final hit = _catalogCache[key];
+    if (hit != null && DateTime.now().isBefore(hit.expiresAt)) {
+      return hit.value;
+    }
+    final pending = _catalogRequests[key];
+    if (pending != null) return pending;
+
+    // Keep the future so concurrent callers can share the in-flight request.
+    // ignore: unawaited_futures
+    final request = load();
+    _catalogRequests[key] = request;
+    try {
+      final result = await request;
+      if (result.isEmpty) return hit?.value ?? result;
+      _catalogCache[key] = _MangaTtlEntry(
+        result,
+        DateTime.now().add(_kCatalogTtl),
+      );
+      if (_catalogCache.length > _kMaxCatalogCache) {
+        _catalogCache.remove(_catalogCache.keys.first);
+      }
+      return result;
+    } catch (_) {
+      if (hit != null) return hit.value;
+      rethrow;
+    } finally {
+      if (identical(_catalogRequests[key], request)) {
+        final _ = _catalogRequests.remove(key);
+      }
+    }
+  }
 
   static Future<List<MangaItem>> getTrending({
     int limit = 24,
     int offset = 0,
     MangaSource? source,
-  }) => _providerFor(
-    source ?? currentSource,
-  ).getTrending(limit: limit, offset: offset);
+  }) {
+    final selected = source ?? currentSource;
+    final provider = _providerFor(selected);
+    final key = 'trending:${selected.name}:$offset:$limit';
+    return _cachedCatalog(
+      key,
+      () => provider.getTrending(limit: limit, offset: offset),
+    );
+  }
 
   static Future<List<MangaItem>> getByTag(
     String tagId, {
     int limit = 24,
     int offset = 0,
     MangaSource? source,
-  }) => _providerFor(
-    source ?? currentSource,
-  ).getByTag(tagId, limit: limit, offset: offset);
+  }) {
+    final selected = source ?? currentSource;
+    final provider = _providerFor(selected);
+    final key = 'tag:${selected.name}:${tagId.toLowerCase()}:$offset:$limit';
+    return _cachedCatalog(
+      key,
+      () => provider.getByTag(tagId, limit: limit, offset: offset),
+    );
+  }
 
   static Future<List<ChapterItem>> getChapters(
     String mangaId, {
