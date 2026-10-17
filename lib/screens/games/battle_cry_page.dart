@@ -40,12 +40,6 @@ class _BattleCryPageState extends State<BattleCryPage>
       'icon': Icons.shield,
     },
     {'name': 'Hiro', 'role': 'Pilot', 'buffed': false, 'icon': Icons.flight},
-    {
-      'name': 'Miku',
-      'role': 'Ranger',
-      'buffed': false,
-      'icon': Icons.arrow_upward,
-    },
   ];
 
   @override

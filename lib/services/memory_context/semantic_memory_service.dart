@@ -110,7 +110,6 @@ class SemanticMemoryService {
         'zero two',
         'darling',
         'rem',
-        'miku',
         'otaku',
         'waifu',
       ],

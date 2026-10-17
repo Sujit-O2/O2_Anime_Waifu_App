@@ -31,7 +31,6 @@ class _AiPenPalPageState extends State<AiPenPalPage>
   static const _characters = [
     {'name': 'Zero Two', 'emoji': '💜', 'color': 0xFFFF0057},
     {'name': 'Rem', 'emoji': '💙', 'color': 0xFF2196F3},
-    {'name': 'Miku', 'emoji': '🤍', 'color': 0xFF00BCD4},
     {'name': 'Hinata', 'emoji': '🧡', 'color': 0xFFFF6D00},
     {'name': 'Makise', 'emoji': '❤️', 'color': 0xFFF44336},
   ];

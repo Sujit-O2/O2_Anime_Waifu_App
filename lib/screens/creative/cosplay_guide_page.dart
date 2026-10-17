@@ -29,14 +29,6 @@ class _CosplayGuidePageState extends State<CosplayGuidePage> {
       'parts': ['Maid dress', 'Blue wig', 'Headband', 'Apron'],
     },
     {
-      'name': 'Miku',
-      'anime': 'Vocaloid',
-      'color': 0xFF00BCD4,
-      'difficulty': 'Easy',
-      'cost': '\$60-\$120',
-      'parts': ['Tie', 'Skirt', 'Boots', 'Long teal wig'],
-    },
-    {
       'name': 'Hinata',
       'anime': 'Naruto',
       'color': 0xFFFF6D00,

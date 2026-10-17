@@ -11,6 +11,7 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
@@ -497,33 +498,57 @@ class _NotificationsPageState extends State<NotificationsPage>
   }
 
   String _resolveCloudinaryCloudName() {
-    final fromEnv = ((const bool.hasEnvironment('CLOUDINARY_CLOUD_NAME') ? const String.fromEnvironment('CLOUDINARY_CLOUD_NAME') : null) ?? '').trim();
+    final fromEnv =
+        ((const bool.hasEnvironment('CLOUDINARY_CLOUD_NAME')
+                    ? const String.fromEnvironment('CLOUDINARY_CLOUD_NAME')
+                    : null) ??
+                '')
+            .trim();
     if (fromEnv.isNotEmpty) return fromEnv;
     return 'dqj7dm5h2';
   }
 
   String _resolveCloudinaryPrefix() {
-    final fromEnv = ((const bool.hasEnvironment('CLOUDINARY_VIDEO_PREFIX') ? const String.fromEnvironment('CLOUDINARY_VIDEO_PREFIX') : null) ?? '').trim();
+    final fromEnv =
+        ((const bool.hasEnvironment('CLOUDINARY_VIDEO_PREFIX')
+                    ? const String.fromEnvironment('CLOUDINARY_VIDEO_PREFIX')
+                    : null) ??
+                '')
+            .trim();
     if (fromEnv.isNotEmpty) return fromEnv;
     return 'zero_two/episode_';
   }
 
   String _resolveCloudinaryApiKey() {
-    final fromEnv = ((const bool.hasEnvironment('CLOUDINARY_API_KEY') ? const String.fromEnvironment('CLOUDINARY_API_KEY') : null) ?? '').trim();
+    final fromEnv =
+        ((const bool.hasEnvironment('CLOUDINARY_API_KEY')
+                    ? const String.fromEnvironment('CLOUDINARY_API_KEY')
+                    : null) ??
+                '')
+            .trim();
     if (fromEnv.isNotEmpty) return fromEnv;
     return '';
   }
 
   String _resolveCloudinaryApiSecret() {
-    final fromEnv = ((const bool.hasEnvironment('CLOUDINARY_API_SECRET') ? const String.fromEnvironment('CLOUDINARY_API_SECRET') : null) ?? '').trim();
+    final fromEnv =
+        ((const bool.hasEnvironment('CLOUDINARY_API_SECRET')
+                    ? const String.fromEnvironment('CLOUDINARY_API_SECRET')
+                    : null) ??
+                '')
+            .trim();
     if (fromEnv.isNotEmpty) return fromEnv;
     return '';
   }
 
   String _resolveCloudinaryVideoFolder() {
     final envFolder =
-        ((const bool.hasEnvironment('CLOUDINARY_VIDEO_FOLDER') ? const String.fromEnvironment('CLOUDINARY_VIDEO_FOLDER') : null) ??
-                (const bool.hasEnvironment('CLOUDINARY_FOLDER') ? const String.fromEnvironment('CLOUDINARY_FOLDER') : null) ??
+        ((const bool.hasEnvironment('CLOUDINARY_VIDEO_FOLDER')
+                    ? const String.fromEnvironment('CLOUDINARY_VIDEO_FOLDER')
+                    : null) ??
+                (const bool.hasEnvironment('CLOUDINARY_FOLDER')
+                    ? const String.fromEnvironment('CLOUDINARY_FOLDER')
+                    : null) ??
                 '')
             .trim();
     if (envFolder.isNotEmpty) {
@@ -654,7 +679,14 @@ class _NotificationsPageState extends State<NotificationsPage>
   }
 
   List<String> _resolveCloudinaryVideoIds() {
-    final raw = ((const bool.hasEnvironment('CLOUDINARY_VIDEO_PUBLIC_IDS') ? const String.fromEnvironment('CLOUDINARY_VIDEO_PUBLIC_IDS') : null) ?? '').trim();
+    final raw =
+        ((const bool.hasEnvironment('CLOUDINARY_VIDEO_PUBLIC_IDS')
+                    ? const String.fromEnvironment(
+                        'CLOUDINARY_VIDEO_PUBLIC_IDS',
+                      )
+                    : null) ??
+                '')
+            .trim();
     if (raw.isEmpty) return const [];
     return raw
         .split(RegExp(r'[\n,]'))
@@ -664,7 +696,12 @@ class _NotificationsPageState extends State<NotificationsPage>
   }
 
   List<String> _resolveCloudinaryVideoUrls() {
-    final raw = ((const bool.hasEnvironment('CLOUDINARY_VIDEO_URLS') ? const String.fromEnvironment('CLOUDINARY_VIDEO_URLS') : null) ?? '').trim();
+    final raw =
+        ((const bool.hasEnvironment('CLOUDINARY_VIDEO_URLS')
+                    ? const String.fromEnvironment('CLOUDINARY_VIDEO_URLS')
+                    : null) ??
+                '')
+            .trim();
     if (raw.isEmpty) return const [];
     return raw
         .split(RegExp(r'[\n,]'))
@@ -1328,8 +1365,12 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                       else
                         Image.asset(
                           WaifuProfiles.current.outfit,
-                          cacheWidth: 300,
+                          cacheWidth: fullBleedImageCacheWidth(
+                            context,
+                            heightFactor: 0.5625,
+                          ),
                           fit: BoxFit.cover,
+                          filterQuality: FilterQuality.medium,
                           width: double.infinity,
                           height: double.infinity,
                         ),
