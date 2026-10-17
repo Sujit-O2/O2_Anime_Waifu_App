@@ -9,6 +9,7 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/core/async/safe_async.dart';
+import 'package:anime_waifu/screens/utilities/companion_profiles_page.dart';
 
 class MultiplePersonasPage extends StatefulWidget {
   const MultiplePersonasPage({super.key});
@@ -158,6 +159,17 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
           ),
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'Manage companion profiles',
+            icon: const Icon(Icons.manage_accounts_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const CompanionProfilesPage(),
+              ),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [

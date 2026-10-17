@@ -14,6 +14,8 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/profile/profile_context_builder.dart';
+import 'package:anime_waifu/services/profile/profile_service.dart';
 
 /// Self-refreshing HTTP client manager.
 ///
@@ -127,7 +129,8 @@ class ApiService {
 
   String get _effectiveApiKey {
     if (_apiKeyOverride.trim().isNotEmpty) return _apiKeyOverride.trim();
-    const env = (bool.hasEnvironment('API_KEY')
+    const env =
+        (bool.hasEnvironment('API_KEY')
             ? String.fromEnvironment('API_KEY')
             : null) ??
         '';
@@ -177,6 +180,22 @@ class ApiService {
     List<Map<String, dynamic>> messages, {
     String? modelOverride,
   }) async {
+    var offlineMood = 'Normal';
+    if (messages.isNotEmpty) {
+      try {
+        final activeProfile = await ProfileService.instance.getActiveProfile();
+        if (activeProfile != null) {
+          offlineMood = activeProfile.personality.name;
+          messages = ProfileContextBuilder.addConversationStyle(
+            messages,
+            activeProfile,
+          );
+        }
+      } catch (e, st) {
+        // A profile database issue must not make the shared AI service fail.
+        AppLogger.warn('ApiCall', 'Profile context unavailable: $e', e, st);
+      }
+    }
     // CIRCUIT BREAKER: Short-circuit to OfflineAiService if no network detected
     try {
       final connectivityResult = await Connectivity().checkConnectivity();
@@ -192,7 +211,7 @@ class ApiService {
             : '';
         return await OfflineAiService.instance.generateLocalResponse(
           lastUserMsg,
-          'Normal',
+          offlineMood,
         );
       }
     } catch (e, st) {
@@ -204,9 +223,13 @@ class ApiService {
     final lastContent = messages.isNotEmpty
         ? messages.last['content']?.toString() ?? ''
         : '';
+    final systemContext = messages
+        .where((message) => message['role'] == 'system')
+        .map((message) => message['content']?.toString() ?? '')
+        .join('\n');
     final modelKey = modelOverride ?? _effectiveModel;
     final cacheKey = lastContent.isNotEmpty
-        ? '${lastContent.hashCode}_${modelKey.hashCode}'
+        ? '${lastContent.hashCode}_${systemContext.hashCode}_${modelKey.hashCode}'
         : '';
     if (cacheKey.isNotEmpty) {
       final cached = _responseCache[cacheKey];
@@ -242,7 +265,7 @@ class ApiService {
       AppLogger.debug('API', 'No API keys configured — using offline fallback');
       return OfflineAiService.instance.generateLocalResponse(
         lastUserMsg,
-        'Normal',
+        offlineMood,
       );
     }
 
@@ -591,7 +614,7 @@ class ApiService {
           : '';
       return await OfflineAiService.instance.generateLocalResponse(
         lastUserMsg,
-        'Normal',
+        offlineMood,
       );
     } catch (fallbackErr, st) {
       AppLogger.error('API', 'Offline fallback failed', fallbackErr, st);

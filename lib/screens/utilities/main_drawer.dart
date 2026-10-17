@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/screens/utilities/companion_selection_page.dart';
+import 'package:anime_waifu/screens/utilities/companion_profiles_page.dart';
 
 import 'package:anime_waifu/services/waifu_profile_applier.dart';
 
@@ -1703,6 +1704,21 @@ class _MainDrawerState extends State<MainDrawer> {
                               }
                             },
                             badge: WaifuProfiles.current.name,
+                          ),
+                        ),
+
+                        const SizedBox(height: 4),
+                        _DrawerStaggerItem(
+                          index: 3,
+                          child: drawerTile(
+                            'Companion Profiles',
+                            Icons.manage_accounts_rounded,
+                            Colors.pinkAccent,
+                            () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const CompanionProfilesPage(),
+                              ),
+                            ),
                           ),
                         ),
 
