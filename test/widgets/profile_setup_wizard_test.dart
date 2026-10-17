@@ -6,6 +6,8 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/screens/utilities/profile_setup_page.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
+import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:provider/provider.dart';
 
 void main() {
   setUp(() async {
@@ -20,10 +22,13 @@ void main() {
     // A fresh key forces a fresh State, so a re-pump really is a "restart".
     _pumpCount++;
     await tester.pumpWidget(
-      MaterialApp(
-        home: ProfileSetupPage(
-          key: ValueKey<int>(_pumpCount),
-          onComplete: () {},
+      ChangeNotifierProvider(
+        create: (_) => SettingsProvider(),
+        child: MaterialApp(
+          home: ProfileSetupPage(
+            key: ValueKey<int>(_pumpCount),
+            onComplete: () {},
+          ),
         ),
       ),
     );
