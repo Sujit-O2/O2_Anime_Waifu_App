@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/api_config.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -55,7 +56,9 @@ class TtsService with WidgetsBindingObserver {
 
   String get _effectiveApiKey {
     if (_apiKeyOverride.trim().isNotEmpty) return _apiKeyOverride.trim();
-    return const String.fromEnvironment('API_KEY', defaultValue: '');
+    const envKey = String.fromEnvironment('API_KEY', defaultValue: '');
+    if (envKey.isNotEmpty) return envKey;
+    return ApiConfig.fallbackApiKey;
   }
 
   String get _effectiveVoice {
