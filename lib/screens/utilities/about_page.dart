@@ -19,6 +19,7 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -112,10 +113,10 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
             WaifuProfiles.current.id == 'zero_two'
                 ? WaifuProfiles.current.sleepGif
                 : WaifuProfiles.current.sidebarBg,
-            cacheWidth: 300,
+            cacheWidth: fullBleedImageCacheWidth(context),
             fit: BoxFit.cover,
             alignment: Alignment.center,
-            filterQuality: FilterQuality.low,
+            filterQuality: FilterQuality.medium,
             errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
         ),
@@ -1862,7 +1863,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     title: 'Persona Switcher',
                     description: 'Change the AI\'s personality and TTS voice.',
                     howTo:
-                        'Open Settings -> AI PERSONA -> Select Personality. Choose between Zero Two, Rem, Miku, or Custom.',
+                        'Open Settings -> AI PERSONA -> Select Personality. Choose Zero Two, Rem, Celty, Mikasa, or Custom.',
                   ),
                   const SizedBox(height: 20),
                   _buildFeatureItem(

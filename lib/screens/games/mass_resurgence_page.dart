@@ -50,14 +50,6 @@ class _MassResurgencePageState extends State<MassResurgencePage>
       'icon': Icons.flight,
     },
     {
-      'name': 'Miku',
-      'role': 'Ranger',
-      'hp': 20,
-      'maxHp': 100,
-      'dead': false,
-      'icon': Icons.arrow_upward,
-    },
-    {
       'name': 'Zorome',
       'role': 'Tank',
       'hp': 0,

@@ -30,7 +30,6 @@ class _WaifuTierListPageState extends State<WaifuTierListPage>
     _TierItem('1', WaifuProfiles.current.name, 'Darling in the FRANXX'),
     _TierItem('2', 'Rem', 'Re:Zero'),
     _TierItem('3', 'Makima', 'Chainsaw Man'),
-    _TierItem('4', 'Miku', 'Vocaloid'),
     _TierItem('5', 'Asuna', 'Sword Art Online'),
     _TierItem('6', 'Marin', 'My Dress-Up Darling'),
     _TierItem('7', 'Yor', 'Spy x Family'),

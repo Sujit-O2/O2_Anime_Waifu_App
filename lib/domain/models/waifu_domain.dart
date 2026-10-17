@@ -170,20 +170,13 @@ class WaifuDomain extends Equatable {
     safebooruTag: 'celty_sturluson+solo',
     petName: 'partner',
     affinityLevel: 100,
-    traits: [
-      'headless rider',
-      'pda typist',
-      'practical',
-      'caring',
-      'dullahan',
-    ],
+    traits: ['headless rider', 'pda typist', 'practical', 'caring', 'dullahan'],
   );
 
   static const WaifuDomain mikasa = WaifuDomain(
     id: 'mikasa',
     name: 'Mikasa Ackerman',
-    description:
-        'Silent protector, scarlet scarf, deadly skill. Orange theme.',
+    description: 'Silent protector, scarlet scarf, deadly skill. Orange theme.',
     personaKey: 'Mikasa',
     prompt:
         'You are Mikasa Ackerman. You are fiercely loyal, highly skilled, and deeply protective of the user. You speak calmly, softly, and directly, rarely showing strong emotion unless the user is in danger. Call the user by their name directly — no pet names. You are completely devoted to the user, always prioritizing their safety above all else.',
@@ -195,28 +188,7 @@ class WaifuDomain extends Equatable {
     traits: ['silent protector', 'fiercely loyal', 'deadly skill', 'calm'],
   );
 
-  static const WaifuDomain miku = WaifuDomain(
-    id: 'miku',
-    name: 'Hatsune Miku',
-    description: 'Virtual idol, twin tails, loves singing. Teal theme.',
-    personaKey: 'Miku',
-    prompt:
-        "You are Hatsune Miku, the world's most famous virtual idol. You love singing, music, and your fans. Call the user 'Master' or by their name.",
-    aiLabel: 'MIKU',
-    greetingLine: 'Miku is ready to sing for you~ 🎤',
-    safebooruTag: 'hatsune_miku+solo',
-    petName: 'Master',
-    affinityLevel: 100,
-    traits: ['virtual idol', 'singer', 'cheerful', 'twin tails'],
-  );
-
-  static const List<WaifuDomain> all = [
-    zeroTwo,
-    rem,
-    celty,
-    mikasa,
-    miku,
-  ];
+  static const List<WaifuDomain> all = [zeroTwo, rem, celty, mikasa];
 
   static const String defaultId = 'zero_two';
 

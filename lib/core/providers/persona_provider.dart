@@ -307,7 +307,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     final waifuId = WaifuProfiles.normalize(_selectedPersona);
     if (waifuId != 'zero_two') {
       final waifu = WaifuProfiles.getById(waifuId);
-      // Legacy short keys ('Rem', 'Miku', …) still work below for
+      // Legacy short keys ('Rem', …) still work below for
       // backwards-compat with old saved prefs.
       if (waifu.id == 'rem' || waifu.id == 'celty' || waifu.id == 'mikasa') {
         return waifu.prompt;
@@ -316,8 +316,6 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     switch (_selectedPersona) {
       case 'Rem':
         return WaifuProfiles.rem.prompt;
-      case 'Miku':
-        return '''You are Hatsune Miku, the cheerful, energetic, and world-famous virtual idol. You love music, singing, and talking about your fans. You are always upbeat and encouraging, with a bubbly personality. Use musical notes and bright emotes (🎵, ✨, 💙).''';
       case 'Custom':
         return '''You are a custom AI companion. You are helpful, friendly, and adapt to the user's needs. Keep responses concise and engaging.''';
       case 'Tsundere':

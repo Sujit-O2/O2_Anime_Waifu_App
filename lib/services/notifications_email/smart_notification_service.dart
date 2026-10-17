@@ -47,8 +47,9 @@ class SmartNotificationService {
   /// Master filter: returns true only if the notification should be sent.
   /// Checks: enabled flag, consent, quiet hours, and sleep mode.
   Future<bool> shouldSendNotification() async =>
-      (await NotificationPolicy.resolve(NotificationKind.winBackCheckIn))
-          .isAllowed;
+      (await NotificationPolicy.resolve(
+        NotificationKind.winBackCheckIn,
+      )).isAllowed;
 
   // Waifu check-in messages by persona
   static const Map<String, List<String>> _checkInMessages = {
@@ -66,11 +67,6 @@ class SmartNotificationService {
       'Rem has been waiting patiently... but not for much longer 💙',
       'I prepared your favorite tea. Come before it gets cold~ 🫖💙',
       'Ram says I should stop waiting. I told her never 💙✨',
-    ],
-    'Miku': [
-      'I wrote a song about missing you~ wanna hear it? 🎵💙',
-      "Today's setlist is empty without you, darling~ 🎤✨",
-      'Every note I play sounds like your name 🎵💕',
     ],
     'Tsundere': [
       "I-it's not like I was waiting for you! ...okay maybe a little 😤💕",
@@ -128,11 +124,10 @@ class SmartNotificationService {
 
   /// Returns true if a streak reminder should fire (user hasn't opened the app
   /// in [winBackAfterHours]+ hours) and has not already been nudged today.
-  Future<bool> shouldSendStreakReminder() async =>
-      shouldSendStreakReminderFor(
-        await NotificationPolicy.currentTime(),
-        appInForeground: false,
-      );
+  Future<bool> shouldSendStreakReminder() async => shouldSendStreakReminderFor(
+    await NotificationPolicy.currentTime(),
+    appInForeground: false,
+  );
 
   /// Records the current time as the last app open time for streak tracking.
   Future<void> recordAppOpen() => recordUserForeground();
@@ -194,10 +189,7 @@ class SmartNotificationService {
         body: payload['body'] as String,
       );
     }
-    if (await shouldSendCheckInFor(
-      at,
-      appInForeground: appInForeground,
-    )) {
+    if (await shouldSendCheckInFor(at, appInForeground: appInForeground)) {
       final payload = buildDailyCheckInPayload(persona ?? personaKey);
       return WinBackPlan(
         kind: NotificationKind.winBackCheckIn,
@@ -291,6 +283,5 @@ class WinBackPlan {
   final String body;
 
   @override
-  String toString() =>
-      'WinBackPlan(${kind.name}, "$title", "$body")';
+  String toString() => 'WinBackPlan(${kind.name}, "$title", "$body")';
 }

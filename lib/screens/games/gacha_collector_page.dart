@@ -41,14 +41,6 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
       Color(0xFF2196F3),
       'Re:Zero',
     ),
-    const _WaifuCard(
-      'Miku',
-      '初音',
-      _Rarity.ssr,
-      '🩵',
-      Color(0xFF00BCD4),
-      'Vocaloid',
-    ),
     // SR (12% chance)
     const _WaifuCard(
       'Makima',
