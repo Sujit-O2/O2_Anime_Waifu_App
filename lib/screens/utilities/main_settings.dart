@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/image_cache_manager.dart';
+import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
@@ -3421,9 +3422,10 @@ class _SettingsPageState extends State<SettingsPage> {
             Positioned.fill(
               child: Image.asset(
                 WaifuProfiles.current.outfit,
-                cacheWidth: 300,
+                cacheWidth: fullBleedImageCacheWidth(context),
                 fit: BoxFit.cover,
                 alignment: Alignment.center,
+                filterQuality: FilterQuality.medium,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             ),

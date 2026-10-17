@@ -4,6 +4,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -16,7 +17,7 @@ class WaifuBackground extends StatefulWidget {
     super.key,
     required this.child,
     this.type = WaifuBgType.sfw,
-    this.opacity = 0.12,
+    this.opacity = 0.18,
     this.tint = Colors.black,
     this.animated = false,
     this.customAssetPaths,
@@ -134,6 +135,10 @@ class _WaifuBackgroundState extends State<WaifuBackground>
     final theme = Theme.of(context);
     final tokens = context.appTokens;
     final isDark = theme.brightness == Brightness.dark;
+    // Decode wallpapers near the display's physical resolution. The previous
+    // 300px decode blurred every full-screen character image regardless of
+    // how sharp the bundled source was.
+    final decodeWidth = fullBleedImageCacheWidth(context);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -181,10 +186,10 @@ class _WaifuBackgroundState extends State<WaifuBackground>
               opacity: widget.opacity,
               child: Image.asset(
                 assetPath,
-                cacheWidth: 300,
+                cacheWidth: decodeWidth,
                 fit: BoxFit.cover,
                 alignment: const Alignment(0, -0.05),
-                filterQuality: FilterQuality.low,
+                filterQuality: FilterQuality.medium,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             ),

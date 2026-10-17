@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
@@ -96,9 +97,10 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
           // Background: blurred waifu
           Positioned.fill(
             child: Image.asset(
-              widget.waifuImageAsset ?? WaifuProfiles.current.avatar,
-              cacheWidth: 300,
+              widget.waifuImageAsset ?? WaifuProfiles.current.outfit,
+              cacheWidth: fullBleedImageCacheWidth(context),
               fit: BoxFit.cover,
+              filterQuality: FilterQuality.medium,
               errorBuilder: (_, _, _) => Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
