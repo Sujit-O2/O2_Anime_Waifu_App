@@ -42,13 +42,13 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
   static const String _queryKey = 'anime_section_query_v2';
 
   final TextEditingController _searchController = TextEditingController();
-  final ScrollController _gridScrollCtrl = ScrollController();
 
   List<AnimeItem> _items = [];
   List<AnimeItem> _searchResults = [];
   Set<String> _favoriteIds = <String>{};
   bool _loading = true;
   bool _loadingSearch = false;
+  bool _showPopular = false;
   String _searchQuery = '';
   Timer? _debounce;
 
@@ -61,14 +61,10 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     AnimeSource.anilist: Colors.deepPurple,
     AnimeSource.jikanPopular: Colors.amber,
   };
-  double _scrollOffset = 0;
 
   @override
   void initState() {
     super.initState();
-    _gridScrollCtrl.addListener(() {
-      if (mounted) setState(() => _scrollOffset = _gridScrollCtrl.offset);
-    });
     _restoreState();
   }
 
@@ -76,7 +72,6 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
   void dispose() {
     _debounce?.cancel();
     _searchController.dispose();
-    _gridScrollCtrl.dispose();
     super.dispose();
   }
 
@@ -126,7 +121,9 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     });
     List<AnimeItem> results = <AnimeItem>[];
     try {
-      results = await _anime.getTrending(limit: 24);
+      results = _showPopular
+          ? await _anime.getPopular(limit: 24)
+          : await _anime.getTrending(limit: 24);
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[AnimeSection] _loadContent failed: $e');
@@ -519,312 +516,342 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
 
     return Scaffold(
       backgroundColor: V2Theme.surfaceDark,
-      body: WaifuBackground(
-        opacity: 0.08,
-        tint: V2Theme.surfaceDark,
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        if (Navigator.canPop(context))
-                          IconButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              color: Colors.white.withValues(alpha: 0.7),
-                            ),
-                          ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                'Anime Universe',
-                                style: GoogleFonts.outfit(
-                                  color: Colors.white,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              Text(
-                                'Switch sources, save favorites, and refresh the latest picks.',
-                                style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.54),
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(999),
-                            color: accent.withValues(alpha: 0.18),
-                            border: Border.all(
-                              color: accent.withValues(alpha: 0.42),
-                            ),
-                          ),
-                          child: Text(
-                            _anime.sourceName,
-                            style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    GlassCard(
-                      margin: EdgeInsets.zero,
-                      padding: const EdgeInsets.all(18),
-                      glow: true,
-                      child: Row(
+      body: RefreshIndicator(
+        onRefresh: _refreshPage,
+        color: accent,
+        backgroundColor: V2Theme.surfaceDark,
+        child: WaifuBackground(
+          opacity: 0.08,
+          tint: V2Theme.surfaceDark,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
                         children: <Widget>[
+                          if (Navigator.canPop(context))
+                            IconButton(
+                              onPressed: () => Navigator.of(context).pop(),
+                              icon: Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                color: Colors.white.withValues(alpha: 0.7),
+                              ),
+                            ),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
                                 Text(
-                                  'Curated for tonight',
-                                  style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.7),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  isSearching
-                                      ? 'Your search lane is active.'
-                                      : 'Trending shelves are loaded and ready.',
+                                  'Anime Universe',
                                   style: GoogleFonts.outfit(
                                     color: Colors.white,
-                                    fontSize: 20,
+                                    fontSize: 24,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                                const SizedBox(height: 8),
                                 Text(
-                                  'Double tap a cover to save it and pull down inside the grid whenever you want a fresh batch.',
+                                  'Switch sources, save favorites, and refresh the latest picks.',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.60),
+                                    color: Colors.white.withValues(alpha: 0.54),
                                     fontSize: 12,
-                                    height: 1.35,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(width: 16),
-                          ProgressRing(
-                            progress: ((displayItems.length).clamp(0, 24)) / 24,
-                            foreground: accent,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Icon(
-                                  Icons.play_circle_fill_rounded,
-                                  color: accent,
-                                  size: 28,
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  '${displayItems.length}',
-                                  style: GoogleFonts.outfit(
-                                    color: Colors.white,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                Text(
-                                  'Visible',
-                                  style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.54),
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ],
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(999),
+                              color: accent.withValues(alpha: 0.18),
+                              border: Border.all(
+                                color: accent.withValues(alpha: 0.42),
+                              ),
+                            ),
+                            child: Text(
+                              _anime.sourceName,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
                       ),
+                      const SizedBox(height: 12),
+                      GlassCard(
+                        margin: EdgeInsets.zero,
+                        padding: const EdgeInsets.all(18),
+                        glow: true,
+                        child: Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    'Curated for tonight',
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.7,
+                                      ),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    isSearching
+                                        ? 'Your search lane is active.'
+                                        : '${_showPopular ? 'Popular' : 'Trending'} shelves are loaded and ready.',
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Open a title for details. Swipe a cover or double tap it to save it.',
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.60,
+                                      ),
+                                      fontSize: 12,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            ProgressRing(
+                              progress:
+                                  ((displayItems.length).clamp(0, 24)) / 24,
+                              foreground: accent,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Icon(
+                                    Icons.play_circle_fill_rounded,
+                                    color: accent,
+                                    size: 28,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    '${displayItems.length}',
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Visible',
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      WaifuCommentary(mood: _commentaryMood),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: StatCard(
+                              title: _showPopular ? 'Popular' : 'Trending',
+                              value: '${_items.length}',
+                              icon: Icons.local_fire_department_rounded,
+                              color: accent,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: StatCard(
+                              title: 'Watchlist',
+                              value: '${_favoriteIds.length}',
+                              icon: Icons.favorite_rounded,
+                              color: tokens.glowColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: StatCard(
+                              title: 'Sources',
+                              value: '${AnimeSource.values.length}',
+                              icon: Icons.hub_rounded,
+                              color: V2Theme.secondaryColor,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: StatCard(
+                              title: 'Top Score',
+                              value: _items.isNotEmpty && _items.first.score > 0
+                                  ? (_items.isNotEmpty
+                                        ? _items.first.score.toStringAsFixed(1)
+                                        : '0.0')
+                                  : '--',
+                              icon: Icons.star_rounded,
+                              color: Colors.amber,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                // ── Server Selector Tabs with animated transitions ──
+                SizedBox(
+                  height: 48,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
                     ),
-                    const SizedBox(height: 12),
-                    WaifuCommentary(mood: _commentaryMood),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: StatCard(
-                            title: 'Trending',
-                            value: '${_items.length}',
-                            icon: Icons.local_fire_department_rounded,
-                            color: accent,
-                          ),
-                        ),
+                    children: AnimeSource.values
+                        .map((source) => _buildSourceChip(source, accent))
+                        .toList(),
+                  ),
+                ),
+
+                // ── Catalog mode ──
+                if (!isSearching)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+                    child: Row(
+                      children: [
+                        _catalogChip('Trending', !_showPopular, () {
+                          if (!_showPopular) return;
+                          setState(() => _showPopular = false);
+                          _loadContent();
+                        }),
                         const SizedBox(width: 8),
-                        Expanded(
-                          child: StatCard(
-                            title: 'Watchlist',
-                            value: '${_favoriteIds.length}',
-                            icon: Icons.favorite_rounded,
-                            color: tokens.glowColor,
-                          ),
-                        ),
+                        _catalogChip('Popular', _showPopular, () {
+                          if (_showPopular) return;
+                          setState(() => _showPopular = true);
+                          _loadContent();
+                        }),
                       ],
                     ),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: StatCard(
-                            title: 'Sources',
-                            value: '${AnimeSource.values.length}',
-                            icon: Icons.hub_rounded,
-                            color: V2Theme.secondaryColor,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: StatCard(
-                            title: 'Top Score',
-                            value: _items.isNotEmpty && _items.first.score > 0
-                                ? (_items.isNotEmpty
-                                      ? _items.first.score.toStringAsFixed(1)
-                                      : '0.0')
-                                : '--',
-                            icon: Icons.star_rounded,
-                            color: Colors.amber,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              // ── Server Selector Tabs with animated transitions ──
-              SizedBox(
-                height: 48,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
                   ),
-                  children: AnimeSource.values
-                      .map((source) => _buildSourceChip(source, accent))
-                      .toList(),
-                ),
-              ),
 
-              // ── Search Bar ──
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: GlassCard(
-                  margin: EdgeInsets.zero,
-                  padding: const EdgeInsets.all(16),
-                  child: V2SearchBar(
-                    controller: _searchController,
-                    hintText: 'Search anime across the current source...',
-                    initialValue: _searchQuery,
-                    onChanged: _onSearchChanged,
-                  ),
-                ),
-              ),
-
-              // ── Daily Recommendation Banner ──
-              if (_dailyPick != null && !isSearching && !isLoading)
+                // ── Search Bar ──
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                  child: AnimatedEntry(
-                    index: 3,
-                    child: _buildDailyPickCard(accent),
-                  ),
-                ),
-
-              // ── Section Title ──
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 4,
-                ),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    isSearching ? 'Search Results' : '🔥 Trending Now',
-                    style: TextStyle(
-                      color: Colors.grey.shade300,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: GlassCard(
+                    margin: EdgeInsets.zero,
+                    padding: const EdgeInsets.all(16),
+                    child: V2SearchBar(
+                      controller: _searchController,
+                      hintText: 'Search anime across the current source...',
+                      initialValue: _searchQuery,
+                      onChanged: _onSearchChanged,
                     ),
                   ),
                 ),
-              ),
 
-              // ── Grid with Shimmer Loading + 3D Tilt + Parallax + Pull-to-Refresh ──
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 400),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, animation) {
-                  final slide = Tween<Offset>(
-                    begin: const Offset(0.05, 0),
-                    end: Offset.zero,
-                  ).animate(animation);
-                  return FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(position: slide, child: child),
-                  );
-                },
-                child: isLoading
-                    ? const Center(
-                        key: ValueKey('shimmer'),
-                        child: CircularProgressIndicator(),
-                      )
-                    : displayItems.isEmpty
-                    ? EmptyState(
-                        key: const ValueKey('empty'),
-                        icon: isSearching
-                            ? Icons.search_off_rounded
-                            : Icons.live_tv_rounded,
-                        title: isSearching
-                            ? 'Nothing matched this search'
-                            : 'No anime loaded yet',
-                        subtitle: isSearching
-                            ? 'Try a broader title, or switch sources for a different result pool.'
-                            : 'Pull down to refresh and let Zero Two scout a fresh batch for you.',
-                        buttonText: isSearching ? 'Clear Search' : 'Refresh',
-                        onButtonPressed: () {
-                          if (isSearching) {
-                            _searchController.clear();
-                            _onSearchChanged('');
-                          } else {
-                            _refreshPage();
-                          }
-                        },
-                      )
-                    : RefreshIndicator(
-                        key: ValueKey('grid_${_anime.currentSource.name}'),
-                        onRefresh: _refreshPage,
-                        color: accent,
-                        backgroundColor: Theme.of(
-                          context,
-                        ).scaffoldBackgroundColor.withValues(alpha: 0.95),
-                        displacement: 60,
-                        strokeWidth: 3,
-                        child: GridView.builder(
-                          controller: _gridScrollCtrl,
+                // ── Daily Recommendation Banner ──
+                if (_dailyPick != null && !isSearching && !isLoading)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                    child: AnimatedEntry(
+                      index: 3,
+                      child: _buildDailyPickCard(accent),
+                    ),
+                  ),
+
+                // ── Section Title ──
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      isSearching
+                          ? 'Search Results'
+                          : _showPopular
+                          ? 'Popular Anime'
+                          : '🔥 Trending Now',
+                      style: TextStyle(
+                        color: Colors.grey.shade300,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // ── Grid with Shimmer Loading + 3D Tilt + Parallax + Pull-to-Refresh ──
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 400),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    final slide = Tween<Offset>(
+                      begin: const Offset(0.05, 0),
+                      end: Offset.zero,
+                    ).animate(animation);
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(position: slide, child: child),
+                    );
+                  },
+                  child: isLoading
+                      ? const Center(
+                          key: ValueKey('shimmer'),
+                          child: CircularProgressIndicator(),
+                        )
+                      : displayItems.isEmpty
+                      ? EmptyState(
+                          key: const ValueKey('empty'),
+                          icon: isSearching
+                              ? Icons.search_off_rounded
+                              : Icons.live_tv_rounded,
+                          title: isSearching
+                              ? 'Nothing matched this search'
+                              : 'No anime loaded yet',
+                          subtitle: isSearching
+                              ? 'Try a broader title, or switch sources for a different result pool.'
+                              : 'Pull down to refresh and let Zero Two scout a fresh batch for you.',
+                          buttonText: isSearching ? 'Clear Search' : 'Refresh',
+                          onButtonPressed: () {
+                            if (isSearching) {
+                              _searchController.clear();
+                              _onSearchChanged('');
+                            } else {
+                              _refreshPage();
+                            }
+                          },
+                        )
+                      : GridView.builder(
+                          key: ValueKey(
+                            'grid_${_anime.currentSource.name}_${_showPopular ? 'popular' : 'trending'}',
+                          ),
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           padding: const EdgeInsets.all(12),
@@ -837,9 +864,6 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                               ),
                           itemCount: displayItems.length,
                           itemBuilder: (_, i) {
-                            // Parallax: shift cover based on scroll position
-                            final parallaxShift =
-                                (_scrollOffset * 0.02) - (i * 3.0);
                             return TiltCard(
                               child: _AnimeTile(
                                 anime: displayItems[i],
@@ -850,19 +874,34 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                                 onFavorite: () =>
                                     _toggleFavorite(displayItems[i]),
                                 accentColor: accent,
-                                parallaxOffset: parallaxShift.clamp(
-                                  -15.0,
-                                  15.0,
-                                ),
                               ),
                             );
                           },
                         ),
-                      ),
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _catalogChip(String label, bool selected, VoidCallback onTap) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
+      selectedColor: V2Theme.primaryColor.withValues(alpha: 0.28),
+      backgroundColor: Colors.white.withValues(alpha: 0.06),
+      labelStyle: TextStyle(
+        color: selected ? Colors.white : Colors.white70,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      ),
+      side: BorderSide(
+        color: selected
+            ? V2Theme.primaryColor.withValues(alpha: 0.65)
+            : Colors.white12,
       ),
     );
   }
@@ -876,14 +915,12 @@ class _AnimeTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onFavorite;
   final Color accentColor;
-  final double parallaxOffset;
   const _AnimeTile({
     required this.anime,
     required this.isFavorite,
     required this.onTap,
     required this.onFavorite,
     this.accentColor = Colors.deepPurple,
-    this.parallaxOffset = 0.0,
   });
 
   @override
@@ -923,31 +960,25 @@ class _AnimeTile extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     // Cover image with parallax shift
-                    Transform.translate(
-                      offset: Offset(0, parallaxOffset),
-                      child: anime.coverUrl.isNotEmpty
-                          ? CachedNetworkImage(
-                              imageUrl: anime.coverUrl,
-                              fit: BoxFit.cover,
-                              memCacheWidth: 200,
-                              placeholder: (_, _) =>
-                                  Container(color: Colors.grey.shade900),
-                              errorWidget: (_, _, _) => Container(
-                                color: Colors.grey.shade900,
-                                child: const Icon(
-                                  Icons.broken_image,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            )
-                          : Container(
+                    anime.coverUrl.isNotEmpty
+                        ? CachedNetworkImage(
+                            imageUrl: anime.coverUrl,
+                            fit: BoxFit.cover,
+                            memCacheWidth: 200,
+                            placeholder: (_, _) =>
+                                Container(color: Colors.grey.shade900),
+                            errorWidget: (_, _, _) => Container(
                               color: Colors.grey.shade900,
                               child: const Icon(
-                                Icons.movie,
+                                Icons.broken_image,
                                 color: Colors.grey,
                               ),
                             ),
-                    ),
+                          )
+                        : Container(
+                            color: Colors.grey.shade900,
+                            child: const Icon(Icons.movie, color: Colors.grey),
+                          ),
                     Positioned.fill(
                       child: DecoratedBox(
                         decoration: BoxDecoration(

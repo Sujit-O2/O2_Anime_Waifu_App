@@ -44,7 +44,12 @@ String _statusLabelFor(String status) {
 
 class MangaDetailPage extends StatefulWidget {
   final MangaItem manga;
-  const MangaDetailPage({super.key, required this.manga});
+  final MangaSource source;
+  const MangaDetailPage({
+    super.key,
+    required this.manga,
+    this.source = MangaSource.dex,
+  });
   @override
   State<MangaDetailPage> createState() => _MangaDetailPageState();
 }
@@ -143,7 +148,18 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
 
   Future<void> _loadData() async {
     final list = await _readReadingList();
-    final chapters = await MangaService.getChapters(widget.manga.id);
+    final chapters = await MangaService.getChapters(
+      widget.manga.id,
+      source: widget.source,
+    );
+    chapters.sort((a, b) {
+      final left = double.tryParse(a.chapter ?? '');
+      final right = double.tryParse(b.chapter ?? '');
+      if (left == null && right == null) return 0;
+      if (left == null) return 1;
+      if (right == null) return -1;
+      return left.compareTo(right);
+    });
     if (mounted) {
       setState(() {
         _inReadingList = list.contains(widget.manga.id);
@@ -419,8 +435,10 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
                       context,
                       MaterialPageRoute(
                         builder: (_) => MangaReaderPage(
-                          chapter: _chapters.last, // first chapter (earliest)
+                          chapter: _chapters.first,
                           mangaTitle: manga.title,
+                          manga: manga,
+                          source: widget.source,
                         ),
                       ),
                     )
@@ -666,6 +684,8 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
         (ctx, i) => _ChapterTile(
           chapter: _chapters[i],
           mangaTitle: widget.manga.title,
+          manga: widget.manga,
+          source: widget.source,
           index: i,
         ),
         childCount: _chapters.length,
@@ -782,10 +802,14 @@ class _TagsHeaderDelegate extends SliverPersistentHeaderDelegate {
 class _ChapterTile extends StatelessWidget {
   final ChapterItem chapter;
   final String mangaTitle;
+  final MangaItem manga;
+  final MangaSource source;
   final int index;
   const _ChapterTile({
     required this.chapter,
     required this.mangaTitle,
+    required this.manga,
+    required this.source,
     required this.index,
   });
 
@@ -797,8 +821,12 @@ class _ChapterTile extends StatelessWidget {
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) =>
-              MangaReaderPage(chapter: chapter, mangaTitle: mangaTitle),
+          builder: (_) => MangaReaderPage(
+            chapter: chapter,
+            mangaTitle: mangaTitle,
+            manga: manga,
+            source: source,
+          ),
         ),
       ),
       child: Container(

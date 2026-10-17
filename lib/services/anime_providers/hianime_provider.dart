@@ -22,7 +22,7 @@ class HiAnimeProvider implements AnimeProvider {
   };
 
   @override
-  String get name => 'HiAnime';
+  String get name => 'Jikan';
 
   @override
   Future<List<AnimeItem>> searchAnime(String title, {int limit = 24}) async {

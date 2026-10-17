@@ -33,7 +33,9 @@ class AnimeService {
   Map<AnimeSource, AnimeProvider> get _providers => {
     AnimeSource.amvstrm: _amvstrm,
     AnimeSource.anilist: _anilist,
-    AnimeSource.jikanPopular: _amvstrm,
+    // HiAnimeProvider uses Jikan for its catalog and resolves stream episodes
+    // through its own fallback hosts.
+    AnimeSource.jikanPopular: _legacyStreamProvider,
   };
 
   AnimeProvider get _provider => _providers[currentSource]!;
@@ -47,7 +49,7 @@ class AnimeService {
       case AnimeSource.anilist:
         return 'AniList';
       case AnimeSource.jikanPopular:
-        return 'Top Rated';
+        return 'Jikan';
     }
   }
 
