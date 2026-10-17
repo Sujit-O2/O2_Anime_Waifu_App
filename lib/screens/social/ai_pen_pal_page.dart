@@ -12,6 +12,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/services/profile/profile_service.dart';
 
 class AiPenPalPage extends StatefulWidget {
   const AiPenPalPage({super.key});
@@ -117,6 +118,12 @@ class _AiPenPalPageState extends State<AiPenPalPage>
         final apiKey = rawKey.split(',').first.trim();
         if (apiKey.isEmpty) throw Exception('No API key');
         final userMsg = letter['message'] as String;
+        final profileStyle = await ProfileService.instance
+            .getActiveConversationStyle();
+        final systemPrompt = [
+          'You are $_selectedCharacter, a warm anime pen pal. Reply affectionately in 1-3 sentences, staying in character.',
+          ?profileStyle,
+        ].join('\n\n');
         final resp = await secureHttpClient
             .post(
               Uri.parse(ApiConfig.groqChatUrl),
@@ -127,11 +134,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
               body: jsonEncode({
                 'model': 'openai/gpt-oss-120b',
                 'messages': [
-                  {
-                    'role': 'system',
-                    'content':
-                        'You are $_selectedCharacter, a warm anime pen pal. Reply affectionately in 1-3 sentences, staying in character.',
-                  },
+                  {'role': 'system', 'content': systemPrompt},
                   {'role': 'user', 'content': userMsg},
                 ],
                 'temperature': 0.8,

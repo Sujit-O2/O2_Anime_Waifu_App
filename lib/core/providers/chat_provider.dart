@@ -33,7 +33,8 @@ class ChatProvider extends ChangeNotifier {
   final List<ChatMessage> _messages = [];
   List<ChatMessage> get messages => _messages;
   final List<ChatMessage> _pastMessages = [];
-  List<ChatMessage> get pastMessages => _pastMessages; // older messages from prev session
+  List<ChatMessage> get pastMessages =>
+      _pastMessages; // older messages from prev session
   final List<ChatMessage> _pinnedMessages = [];
   List<ChatMessage> get pinnedMessages => _pinnedMessages;
 
@@ -144,6 +145,15 @@ class ChatProvider extends ChangeNotifier {
   set selectedPersona(String v) {
     if (_selectedPersona == v) return;
     _selectedPersona = v;
+    notifyListeners();
+  }
+
+  String? _activeCompanionProfileId;
+  String get chatHistoryId => _activeCompanionProfileId ?? _selectedPersona;
+
+  void setActiveCompanionProfile(String? profileId) {
+    if (_activeCompanionProfileId == profileId) return;
+    _activeCompanionProfileId = profileId;
     notifyListeners();
   }
 

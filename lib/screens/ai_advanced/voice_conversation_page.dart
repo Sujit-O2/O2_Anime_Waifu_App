@@ -10,6 +10,7 @@ import 'package:anime_waifu/services/conversation/voice_conversation_service.dar
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/profile/profile_service.dart';
 
 class VoiceConversationPage extends StatefulWidget {
   /// Callback to send user transcript to AI and return the response text.
@@ -78,6 +79,11 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
       return 'API key not configured. Set GROQ_API_KEY in .env.';
     try {
       final uri = Uri.parse(ApiConfig.groqChatUrl);
+      final profileStyle = await ProfileService.instance
+          .getActiveConversationStyle();
+      final systemPrompt = profileStyle == null
+          ? 'You are a caring anime waifu AI companion. Respond to the user\'s voice message warmly and concisely (1-3 sentences). Keep responses natural and conversational.'
+          : 'You are a caring anime waifu AI companion. Respond to the user\'s voice message warmly and concisely (1-3 sentences). Keep responses natural and conversational.\n\n$profileStyle';
       final response = await secureHttpClient.post(
         uri,
         headers: {
@@ -87,11 +93,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
         body: jsonEncode({
           'model': 'openai/gpt-oss-120b',
           'messages': [
-            {
-              'role': 'system',
-              'content':
-                  'You are a caring anime waifu AI companion. Respond to the user\'s voice message warmly and concisely (1-3 sentences). Keep responses natural and conversational.',
-            },
+            {'role': 'system', 'content': systemPrompt},
             {'role': 'user', 'content': transcript},
           ],
           'temperature': 0.7,

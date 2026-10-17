@@ -10,7 +10,10 @@ import 'voice_provider.dart';
 import 'theme_provider.dart';
 import 'settings_provider.dart';
 import 'persona_provider.dart';
+import 'companion_profile_provider.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/models/ai_companion_profile.dart';
+import 'package:anime_waifu/services/waifu_profile_applier.dart';
 
 class AppProviders extends StatelessWidget {
   final Widget child;
@@ -23,6 +26,7 @@ class AppProviders extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => SettingsProvider()),
         ChangeNotifierProvider(create: (_) => PersonaProvider()),
+        ChangeNotifierProvider(create: (_) => CompanionProfileProvider()),
         ChangeNotifierProvider(create: (_) => ChatProvider()),
         ChangeNotifierProvider(create: (_) => VoiceProvider()),
       ],
@@ -59,13 +63,16 @@ class _AppBootstrapState extends State<_AppBootstrap> {
       final settingsProvider = context.read<SettingsProvider>();
       final personaProvider = context.read<PersonaProvider>();
       final chatProvider = context.read<ChatProvider>();
+      final companionProfiles = context.read<CompanionProfileProvider>();
 
       await Future.wait([
         themeProvider.restore(),
         settingsProvider.loadAll(),
         personaProvider.initialize(),
         chatProvider.loadPersistedState(),
+        companionProfiles.initialize(),
       ]);
+      chatProvider.setActiveCompanionProfile(companionProfiles.active?.id);
 
       // One-time migration: existing users who picked Rem/Celty/Mikasa before
       // full re-skin existed get their waifu's theme + outfit applied once.
@@ -96,6 +103,20 @@ class _AppBootstrapState extends State<_AppBootstrap> {
         }
       } catch (e) {
         AppLogger.warn('AppBootstrap', 'Waifu reskin migration skipped: $e');
+      }
+
+      final activeCompanion = companionProfiles.active;
+      if (activeCompanion != null) {
+        try {
+          if (!mounted) return;
+          await WaifuProfileApplier.apply(context, activeCompanion.personaId);
+          await themeProvider.setAccentColor(activeCompanion.theme.color);
+        } catch (e) {
+          AppLogger.warn(
+            'AppBootstrap',
+            'Companion profile reskin skipped: $e',
+          );
+        }
       }
     } on TimeoutException catch (e, st) {
       AppLogger.error('AppBootstrap', 'Provider init timed out', e, st);

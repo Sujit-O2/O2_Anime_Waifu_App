@@ -9,6 +9,7 @@ import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/profile/profile_service.dart';
 
 class StoryBrancherPage extends StatefulWidget {
   const StoryBrancherPage({super.key});
@@ -74,6 +75,9 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
     });
 
     try {
+      final profileStyle = await ProfileService.instance
+          .getActiveConversationStyle();
+      final profileContext = profileStyle == null ? '' : '\n\n$profileStyle';
       final resp = await secureHttpClient
           .post(
             Uri.parse(ApiConfig.groqChatUrl),
@@ -87,7 +91,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
                 {
                   'role': 'system',
                   'content':
-                      'You are an interactive fiction writer. Given a theme, write a short story paragraph (3-4 sentences) that ends with exactly 2 choices. Format:\nSTORY: [paragraph]\nA) [choice 1]\nB) [choice 2]',
+                      'You are an interactive fiction writer. Given a theme, write a short story paragraph (3-4 sentences) that ends with exactly 2 choices. Format:\nSTORY: [paragraph]\nA) [choice 1]\nB) [choice 2]$profileContext',
                 },
                 {
                   'role': 'user',
@@ -156,6 +160,9 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
     });
 
     try {
+      final profileStyle = await ProfileService.instance
+          .getActiveConversationStyle();
+      final profileContext = profileStyle == null ? '' : '\n\n$profileStyle';
       final storySoFar = _storyNodes.map((n) => n['text'] as String).join('\n');
       final resp = await secureHttpClient
           .post(
@@ -170,7 +177,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
                 {
                   'role': 'system',
                   'content':
-                      'Continue the interactive fiction. Write a short paragraph (3-4 sentences) ending with 2 choices. Format:\nSTORY: [paragraph]\nA) [choice 1]\nB) [choice 2]',
+                      'Continue the interactive fiction. Write a short paragraph (3-4 sentences) ending with 2 choices. Format:\nSTORY: [paragraph]\nA) [choice 1]\nB) [choice 2]$profileContext',
                 },
                 {
                   'role': 'user',

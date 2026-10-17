@@ -73,5 +73,6 @@ class LocalCacheService {
   static Future<void> clear({String? personaId}) async {
     final prefs = PrefsCache.instance;
     await prefs.remove(_getKey(personaId));
+    await EncryptedStore.clearChatJson(personaId: personaId);
   }
 }

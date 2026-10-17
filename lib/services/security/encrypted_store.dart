@@ -107,6 +107,13 @@ abstract final class EncryptedStore {
     }
   }
 
+  /// Remove the encrypted offline chat cache for one companion (or the legacy
+  /// default cache when [personaId] is omitted).
+  static Future<void> clearChatJson({String? personaId}) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_chatKey(personaId));
+  }
+
   static String _enforceCountCap(String jsonList) {
     try {
       final list = jsonDecode(jsonList) as List<dynamic>;

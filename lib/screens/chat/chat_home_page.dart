@@ -13,6 +13,8 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/system_prompt_builder.dart';
 import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
+import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
+import 'package:anime_waifu/services/profile/profile_context_builder.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
@@ -230,14 +232,23 @@ class _ChatHomePageState extends State<ChatHomePage>
   // TODO(#14,#5) God Object: 175-line prompt logic extracted to lib/core/system_prompt_builder.dart
   // This getter now delegates to SystemPromptBuilder for testability.
   // Future: move remaining ChatHomePage responsibilities (API, TTS, STT) to dedicated services.
-  String get _zeroTwoSystemPrompt => SystemPromptBuilder.buildPrompt(
-    selectedPersona: _selectedPersona,
-    customRules: _customRules,
-    waifuPromptOverride: _waifuPromptOverride,
-    phase2PromptExtras: _phase2PromptExtras,
-    devSystemQuery: _devSystemQuery,
-    responseLengthInstruction: _responseLengthInstruction,
-  );
+  String get _zeroTwoSystemPrompt {
+    final basePrompt = SystemPromptBuilder.buildPrompt(
+      selectedPersona: _selectedPersona,
+      customRules: _customRules,
+      waifuPromptOverride: _waifuPromptOverride,
+      phase2PromptExtras: _phase2PromptExtras,
+      devSystemQuery: _devSystemQuery,
+      responseLengthInstruction: _responseLengthInstruction,
+    );
+    final profileProvider = context.read<CompanionProfileProvider>();
+    final activeProfile = profileProvider.active;
+    return activeProfile == null
+        ? basePrompt
+        : '$basePrompt\n\n${ProfileContextBuilder.buildSystemPrompt(activeProfile, memories: profileProvider.activeMemories)}';
+  }
+
+  String get _chatHistoryId => _cp.chatHistoryId;
 
   String get _effectiveTtsApiKey {
     if (_devTtsApiKeyOverride.trim().isNotEmpty) {
@@ -2453,7 +2464,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     return {'role': safeRole, 'content': text};
   }
 
-
   List<Map<String, String>> _subtractDrainedEntries({
     required List<dynamic> latest,
     required List<dynamic> drained,
@@ -2709,7 +2719,10 @@ class _ChatHomePageState extends State<ChatHomePage>
   Future<bool> _verifyWakeWordWithGroq(Float32List pcmData) async {
     final keys = [
       ...(_devApiKeyOverride.trim().split(',').map((k) => k.trim())),
-      ...const String.fromEnvironment('API_KEY', defaultValue: ApiConfig.fallbackApiKey).split(',').map((k) => k.trim()),
+      ...const String.fromEnvironment(
+        'API_KEY',
+        defaultValue: ApiConfig.fallbackApiKey,
+      ).split(',').map((k) => k.trim()),
     ].where((k) => k.isNotEmpty).toList();
 
     if (keys.isEmpty) return false;
@@ -3004,7 +3017,10 @@ class _ChatHomePageState extends State<ChatHomePage>
   void _checkApiKey() {
     String key = _devApiKeyOverride.trim().isNotEmpty
         ? _devApiKeyOverride
-        : const String.fromEnvironment('API_KEY', defaultValue: ApiConfig.fallbackApiKey);
+        : const String.fromEnvironment(
+            'API_KEY',
+            defaultValue: ApiConfig.fallbackApiKey,
+          );
     final nextStatus = key.isNotEmpty ? 'Systems Online' : 'API Key Error';
     if (_apiKeyStatus == nextStatus) return;
     // Write directly to ChatProvider — it handles notifyListeners.
@@ -3025,22 +3041,19 @@ class _ChatHomePageState extends State<ChatHomePage>
       AppLogger.debug('Memory', 'Selected Persona: $_selectedPersona');
       AppLogger.debug(
         'Memory',
-        'Saving ${messagesToSave.length} messages to: chats_$_selectedPersona',
+        'Saving ${messagesToSave.length} messages to: chats_$_chatHistoryId',
       );
     }
 
     // Always persist to local cache immediately
     unawaited(
-      LocalCacheService.saveMessages(
-        messagesToSave,
-        personaId: _selectedPersona,
-      ),
+      LocalCacheService.saveMessages(messagesToSave, personaId: _chatHistoryId),
     );
 
     try {
       await FirestoreService().saveChatHistory(
         messagesToSave,
-        personaId: _selectedPersona,
+        personaId: _chatHistoryId,
       );
     } catch (e, st) {
       if (kDebugMode)
@@ -3065,7 +3078,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     List<ChatMessage> saved = [];
     try {
       saved = await FirestoreService().loadChatHistory(
-        personaId: _selectedPersona,
+        personaId: _chatHistoryId,
       );
 
       if (kDebugMode) {
@@ -3079,7 +3092,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       // fallback to our robust local cache.
       if (saved.isEmpty) {
         final local = await LocalCacheService.loadMessages(
-          personaId: _selectedPersona,
+          personaId: _chatHistoryId,
         );
         if (kDebugMode) {
           AppLogger.debug(
@@ -3093,19 +3106,19 @@ class _ChatHomePageState extends State<ChatHomePage>
           unawaited(
             FirestoreService().saveChatHistory(
               saved,
-              personaId: _selectedPersona,
+              personaId: _chatHistoryId,
             ),
           );
         }
       } else {
         // Persist to local cache for offline fallback
         unawaited(
-          LocalCacheService.saveMessages(saved, personaId: _selectedPersona),
+          LocalCacheService.saveMessages(saved, personaId: _chatHistoryId),
         );
       }
     } catch (e, st) {
       AppLogger.info('Firestore', 'load failed, using local cache: $e');
-      saved = await LocalCacheService.loadMessages(personaId: _selectedPersona);
+      saved = await LocalCacheService.loadMessages(personaId: _chatHistoryId);
       if (kDebugMode) {
         AppLogger.debug(
           'Memory',
@@ -3392,7 +3405,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       ),
     );
     if (confirmed != true) return;
-    await FirestoreService().clearChatHistory(personaId: _selectedPersona);
+    await FirestoreService().clearChatHistory(personaId: _chatHistoryId);
     _userMessageCount = 0;
     _idleConsumedAtUserMessageCount = 0;
     _idleBlockedUntilUserMessage = false;
@@ -4087,7 +4100,12 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   Future<void> _pickImage() async {
     try {
-      final picked = await _imagePicker.pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
+      final picked = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+        maxWidth: 1024,
+        maxHeight: 1024,
+      );
       if (picked != null) {
         if (mounted) setState(() => _selectedImage = File(picked.path));
       }
@@ -4545,6 +4563,10 @@ class _ChatHomePageState extends State<ChatHomePage>
       // Configure voice regardless of dual voice mode
       final voiceOverride = _devTtsVoiceOverride.trim().isNotEmpty
           ? _devTtsVoiceOverride.trim()
+          : (context.read<CompanionProfileProvider>().active?.voice.name ??
+                    'appDefault') !=
+                'appDefault'
+          ? context.read<CompanionProfileProvider>().active!.voice.name
           : _voiceModel;
 
       // Always pass the API key - use dev override if set, otherwise use .env key
@@ -5571,11 +5593,11 @@ class _ChatHomePageState extends State<ChatHomePage>
                             notificationsPage: const NotificationsPage(),
                             featuresHubPage: FeaturesHubPage(
                               onBack: () => setState(() => _navIndex = 0),
-                              onOpenCloudinary: () => setState(() => _navIndex = 12),
+                              onOpenCloudinary: () =>
+                                  setState(() => _navIndex = 12),
                             ),
                             settingsPage: SettingsPage(
-                              onNavigate: (i) =>
-                                  setState(() => _navIndex = i),
+                              onNavigate: (i) => setState(() => _navIndex = i),
                               onToggleWakeWord: _toggleWakeWordEnabled,
                               onToggleAssistantMode: _toggleAssistantMode,
                               onToggleProactiveMode: _toggleProactiveMode,
@@ -5903,7 +5925,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     final remaining = [..._cp.pastMessages, ..._cp.messages];
     await FirestoreService().saveChatHistory(
       remaining,
-      personaId: _selectedPersona,
+      personaId: _chatHistoryId,
     );
   }
 

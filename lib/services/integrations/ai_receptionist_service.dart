@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/async/safe_async.dart';
+import 'package:anime_waifu/services/profile/profile_service.dart';
 
 /// On-device "AI Receptionist" — robust half-duplex loop.
 ///
@@ -157,10 +158,7 @@ Never mention you are a text AI.''';
     _active = true;
     _history.clear();
     _setStatus('active');
-    safeUnawaited(
-      () => _session(),
-      context: 'ai_receptionist_service.session',
-    );
+    safeUnawaited(() => _session(), context: 'ai_receptionist_service.session');
   }
 
   void _stop() {
@@ -342,11 +340,22 @@ Never mention you are a text AI.''';
   /// Calls Claude Opus via the Anthropic Messages API. Falls back to the app's
   /// default LLM if no Anthropic key is configured or the call fails.
   Future<String> _askClaude(String userText) async {
-    final key = (const bool.hasEnvironment('ANTHROPIC_API_KEY') ? const String.fromEnvironment('ANTHROPIC_API_KEY') : null)?.trim() ?? '';
+    final key =
+        (const bool.hasEnvironment('ANTHROPIC_API_KEY')
+                ? const String.fromEnvironment('ANTHROPIC_API_KEY')
+                : null)
+            ?.trim() ??
+        '';
     if (key.isEmpty) return _askFallback();
 
-    final model = ((const bool.hasEnvironment('ANTHROPIC_MODEL') ? const String.fromEnvironment('ANTHROPIC_MODEL') : null)?.trim().isNotEmpty ?? false)
-        ? String.fromEnvironment('ANTHROPIC_MODEL')
+    final model =
+        ((const bool.hasEnvironment('ANTHROPIC_MODEL')
+                    ? const String.fromEnvironment('ANTHROPIC_MODEL')
+                    : null)
+                ?.trim()
+                .isNotEmpty ??
+            false)
+        ? const String.fromEnvironment('ANTHROPIC_MODEL')
         : 'claude-opus-4-20250514';
 
     final messages = _history
@@ -355,6 +364,11 @@ Never mention you are a text AI.''';
         .toList();
 
     try {
+      final profileStyle = await ProfileService.instance
+          .getActiveConversationStyle();
+      final systemPrompt = profileStyle == null
+          ? _systemPrompt
+          : '$_systemPrompt\n\n$profileStyle';
       final resp = await secureHttpClient
           .post(
             Uri.parse('https://api.anthropic.com/v1/messages'),
@@ -366,7 +380,7 @@ Never mention you are a text AI.''';
             body: jsonEncode({
               'model': model,
               'max_tokens': 300,
-              'system': _systemPrompt,
+              'system': systemPrompt,
               'messages': messages,
             }),
           )

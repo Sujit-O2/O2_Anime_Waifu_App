@@ -10,6 +10,7 @@ import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 import 'package:anime_waifu/widgets/ai_disclaimer_banner.dart';
+import 'package:anime_waifu/services/profile/profile_service.dart';
 
 class AiTherapistPage extends StatefulWidget {
   const AiTherapistPage({super.key});
@@ -76,6 +77,9 @@ class _AiTherapistPageState extends State<AiTherapistPage>
       final moodContext = _selectedMood >= 0
           ? '\nCurrent mood: ${_moodEmojis[_selectedMood]}'
           : '';
+      final profileStyle = await ProfileService.instance
+          .getActiveConversationStyle();
+      final profileContext = profileStyle == null ? '' : '\n\n$profileStyle';
       final resp = await secureHttpClient
           .post(
             Uri.parse(ApiConfig.groqChatUrl),
@@ -89,7 +93,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
                 {
                   'role': 'system',
                   'content':
-                      'You are Zero Two, a caring and empathetic AI companion. Act as a gentle therapist - listen deeply, validate feelings, ask thoughtful questions, and offer practical coping strategies. Be warm, non-judgmental, and supportive. Keep responses concise (2-4 sentences). Never diagnose or prescribe medication. If someone is in crisis, gently suggest professional help.$moodContext',
+                      'You are Zero Two, a caring and empathetic AI companion. Act as a gentle therapist - listen deeply, validate feelings, ask thoughtful questions, and offer practical coping strategies. Be warm, non-judgmental, and supportive. Keep responses concise (2-4 sentences). Never diagnose or prescribe medication. If someone is in crisis, gently suggest professional help.$moodContext$profileContext',
                 },
                 ..._messages.map(
                   (m) => {'role': m['role']!, 'content': m['content']!},

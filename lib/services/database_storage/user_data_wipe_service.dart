@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/large_blob_store.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/database_storage/long_term_memory_db.dart';
+import 'package:anime_waifu/services/profile/profile_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// AN4 — Transactional data wipe on user logout.
@@ -64,8 +65,10 @@ class UserDataWipeService {
   };
 
   /// Union of the always-preserved device flags with the caller's extras.
-  static Set<String> resolvePreservedKeys(Set<String> callerKeys) =>
-      <String>{...deviceScopedKeys, ...callerKeys};
+  static Set<String> resolvePreservedKeys(Set<String> callerKeys) => <String>{
+    ...deviceScopedKeys,
+    ...callerKeys,
+  };
 
   /// Clears all local user data in a single loop. Returns per-step results.
   Future<WipeResult> wipeOnLogout({Set<String> preserveKeys = const {}}) async {
@@ -76,6 +79,7 @@ class UserDataWipeService {
       'large_blobs': () => _wipeLargeBlobs(),
       'local_chat_cache': () => _wipeLocalChatCache(),
       'long_term_memory': () => LongTermMemoryDb.clearAll(),
+      'companion_profiles': () => ProfileService.instance.clearAll(),
     };
     final failures = <String>[];
     for (final entry in steps.entries) {
@@ -153,7 +157,10 @@ class UserDataWipeService {
     } else if (value is List) {
       await prefs.setStringList(key, value.map((e) => e.toString()).toList());
     } else {
-      AppLogger.warn('DataWipe', 'unrestorable preserved key $key (${value.runtimeType})');
+      AppLogger.warn(
+        'DataWipe',
+        'unrestorable preserved key $key (${value.runtimeType})',
+      );
     }
   }
 
