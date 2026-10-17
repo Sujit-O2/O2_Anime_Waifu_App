@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/api_config.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -176,7 +177,10 @@ class _DebugPanelState extends State<DebugPanel> {
     }
     final key = _devApiKeyOverride.trim().isNotEmpty
         ? _devApiKeyOverride
-        : ((const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? '');
+        : ((const bool.hasEnvironment('API_KEY')
+                ? const String.fromEnvironment('API_KEY')
+                : null) ??
+            ApiConfig.fallbackApiKey);
     final nextStatus = key.isNotEmpty ? 'Systems Online' : 'API Key Error';
     if (_apiKeyStatus == nextStatus) return;
     _cp.apiKeyStatus = nextStatus;

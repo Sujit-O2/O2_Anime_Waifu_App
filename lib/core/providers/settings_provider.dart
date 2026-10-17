@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/api_config.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/prefs_keys.dart';
 import 'package:anime_waifu/core/platform/platform_info.dart';
@@ -346,7 +347,10 @@ class SettingsProvider extends ChangeNotifier {
     if (devTtsApiKeyOverride.trim().isNotEmpty) {
       return devTtsApiKeyOverride.trim();
     }
-    return (const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? '';
+    return (const bool.hasEnvironment('API_KEY')
+            ? const String.fromEnvironment('API_KEY')
+            : null) ??
+        ApiConfig.fallbackApiKey;
   }
 
   String get effectiveTtsModel {

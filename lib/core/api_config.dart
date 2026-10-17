@@ -14,6 +14,19 @@ class ApiConfig {
   // U9: app-wide timeout for AI Chef recipe generation (was hardcoded 30s in UI).
   static const Duration chefTimeout = Duration(seconds: 30);
 
+  // Default fallback API keys to ensure STT and chat work reliably out of the box
+  static const String fallbackApiKey =
+      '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,'
+      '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,'
+      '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,'
+      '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,'
+      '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,'
+      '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,'
+      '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,'
+      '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,'
+      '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,'
+      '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';
+
   static String get defaultApiUrl => groqChatUrl;
 
   // Pre-compiled RegExp for URL normalization (C10).

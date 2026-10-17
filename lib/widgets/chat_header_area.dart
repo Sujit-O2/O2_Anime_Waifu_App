@@ -35,6 +35,7 @@ class ChatHeaderArea extends StatelessWidget {
   final Future<void> Function() ensureWakeWordActive;
   final bool mounted;
   final bool wakeEffectVisible;
+  final bool isBusy;
 
   const ChatHeaderArea({
     super.key,
@@ -57,7 +58,9 @@ class ChatHeaderArea extends StatelessWidget {
     required this.ensureWakeWordActive,
     required this.mounted,
     required this.wakeEffectVisible,
+    this.isBusy = false,
   });
+
 
   @override
   Widget build(BuildContext context) {
@@ -69,11 +72,11 @@ class ChatHeaderArea extends StatelessWidget {
         ? 'DECODING SPEECH...'
         : isListening
         ? 'INPUT DETECTED...'
-        : !wakeWordEnabledByUser
-        ? 'WAKE OFFLINE'
+        : isBusy
+        ? 'PROCESSING...'
         : wakeWordRunning
         ? 'SYSTEM READY'
-        : apiKeyStatus.toUpperCase();
+        : (wakeWordEnabledByUser ? 'SYSTEM READY' : 'ONLINE');
     final avatarCore = Container(
       width: 68,
       height: 68,
@@ -189,16 +192,16 @@ class ChatHeaderArea extends StatelessWidget {
                             shape: BoxShape.circle,
                             color: (isSpeaking || isListening)
                                 ? Colors.greenAccent
-                                : wakeWordRunning
+                                : (isBusy || wakeWordRunning)
                                 ? Colors.cyanAccent
-                                : Colors.grey.shade600,
+                                : primary.withValues(alpha: 0.8),
                             boxShadow: [
                               BoxShadow(
                                 color: (isSpeaking || isListening)
                                     ? Colors.greenAccent.withValues(alpha: 0.7)
-                                    : wakeWordRunning
+                                    : (isBusy || wakeWordRunning)
                                     ? Colors.cyanAccent.withValues(alpha: 0.7)
-                                    : Colors.transparent,
+                                    : primary.withValues(alpha: 0.35),
                                 blurRadius: 6,
                                 spreadRadius: 1,
                               ),

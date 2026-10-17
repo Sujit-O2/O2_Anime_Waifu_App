@@ -12,7 +12,7 @@
 class WakeConfirmationEngine {
   WakeConfirmationEngine({
     required this.threshold,
-    this.fastPassThreshold = 0.92,
+    this.fastPassThreshold = 0.96,
     this.consecutiveNeeded = 3,
     this.cooldown,
   });

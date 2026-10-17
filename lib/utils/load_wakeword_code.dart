@@ -306,7 +306,7 @@ class WakeWordService {
   // ── Voice activity detection (AE2) ───────────────────────────────────────
 
   /// RMS below this counts as silence; the classifier is skipped entirely.
-  static const double _vadSilenceRms = 0.004;
+  static const double _vadSilenceRms = 0.010;
 
   /// Consecutive silent windows before the engine is put to sleep.
   static const int _vadSilenceWindowsToSleep = 12; // ~12 x 800 ms
@@ -465,7 +465,7 @@ class WakeWordService {
   int _embeddingHead = 0; // write pointer
 
   // ── Energy gate ────────────────────────────────────────────────────────────
-  double _energyFloor = 0.004;
+  double _energyFloor = 0.012;
 
   // ── Recent audio buffer (2 s STT hand-off window) ─────────────────────────
   static const int _recentAudioCapacity = _sampleRate * 2;
@@ -474,13 +474,13 @@ class WakeWordService {
   int _recentAudioCount = 0;
 
   // ── Detection thresholds + confirmation engine ────────────────────────────
-  // Real "Zero Two" utterances score ~0.99 (verified live, screenshot proof).
-  // 0.70 = high-confidence default — sits well above noise, well below real voice.
-  // Raise to 0.80 via setStrictMode(true) for near-zero false wakes.
-  double _detectionThreshold = 0.70;
-  double _fastPassThreshold = 0.90;
-  int _consecutiveNeeded = 2;
-  Duration _cooldown = const Duration(seconds: 4);
+  // Real "Zero Two" utterances score ~0.99.
+  // 0.86 = high-confidence default — filters environmental noise and false wakes.
+  // Raise to 0.90 via setStrictMode(true) for strict zero-false-positive filtering.
+  double _detectionThreshold = 0.86;
+  double _fastPassThreshold = 0.96;
+  int _consecutiveNeeded = 3;
+  Duration _cooldown = const Duration(seconds: 5);
   late WakeConfirmationEngine _engine = _buildEngine();
 
   WakeConfirmationEngine _buildEngine() => WakeConfirmationEngine(
@@ -516,17 +516,17 @@ class WakeWordService {
   void setStrictMode(bool strict) {
     _isStrictMode = strict;
     if (strict) {
-      _detectionThreshold = 0.80; // near-zero false wakes
-      _fastPassThreshold = 0.95;
-      _consecutiveNeeded = 2;
-      _cooldown = const Duration(seconds: 5);
-      _energyFloor = 0.006;
+      _detectionThreshold = 0.90; // near-zero false wakes
+      _fastPassThreshold = 0.98;
+      _consecutiveNeeded = 3;
+      _cooldown = const Duration(seconds: 6);
+      _energyFloor = 0.016;
     } else {
-      _detectionThreshold = 0.70; // default — real "Zero Two" scores ~0.99
-      _fastPassThreshold = 0.90;
-      _consecutiveNeeded = 2;
-      _cooldown = const Duration(seconds: 4);
-      _energyFloor = 0.004;
+      _detectionThreshold = 0.86; // default — real "Zero Two" scores ~0.99
+      _fastPassThreshold = 0.96;
+      _consecutiveNeeded = 3;
+      _cooldown = const Duration(seconds: 5);
+      _energyFloor = 0.012;
     }
     _engine = _buildEngine();
     _log(
@@ -695,9 +695,8 @@ class WakeWordService {
       }
       final noiseFloor = math.sqrt(sumSq / collectedSamples.length);
 
-      // Apply a safety margin: use 1.5× the measured noise floor so transient
-      // spikes during calibration do not permanently silence the engine.
-      final calibratedFloor = (noiseFloor * 1.5).clamp(0.002, 0.02);
+      // Apply a safety margin: use 1.8× the measured noise floor so ambient noise doesn't trigger wake word
+      final calibratedFloor = (noiseFloor * 1.8).clamp(0.010, 0.035);
 
       _energyFloor = calibratedFloor;
       _log(
