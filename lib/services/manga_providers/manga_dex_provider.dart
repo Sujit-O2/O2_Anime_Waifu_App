@@ -8,12 +8,7 @@ import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 class MangaDexProvider implements MangaProvider {
   static const String _base = 'https://api.mangadex.org';
 
-  final List<String> _ratings = [
-    'safe',
-    'suggestive',
-    'erotica',
-    'pornographic',
-  ];
+  final List<String> _ratings = ['safe', 'suggestive'];
 
   Map<String, String> get _headers => {
     'Content-Type': 'application/json',
@@ -75,12 +70,57 @@ class MangaDexProvider implements MangaProvider {
     return _fetchMangaList(uri);
   }
 
+  static const Map<String, String> _knownTagUuids = {
+    'action': '391b0423-d847-456f-aff0-8b0cfc03066b',
+    'romance': '423e2eae-a7a2-4a8b-ac03-a8351462d71d',
+    'comedy': '4d32cc48-9f00-4cca-9b5a-a56702952269',
+    'fantasy': 'cdc58593-87dd-415e-bbc0-2ec27bf404cc',
+    'sci-fi': '256c8bd9-4904-4360-bf4f-508a76d67183',
+    'scifi': '256c8bd9-4904-4360-bf4f-508a76d67183',
+    'drama': 'b9af3a63-f058-46de-a9a0-e0c13906197a',
+    'adventure': '87cc87cd-a395-47af-b27a-93258283bbc6',
+    'horror': 'cdad7e68-1419-41dd-bdce-27753074a640',
+    'supernatural': 'eabc5b4c-6aff-42f3-b657-3e90cbd00b75',
+    'school': 'caaa44eb-cd40-4177-b930-79d3ef2bbe87',
+    'school life': 'caaa44eb-cd40-4177-b930-79d3ef2bbe87',
+    'school-life': 'caaa44eb-cd40-4177-b930-79d3ef2bbe87',
+    'harem': 'aafb99c1-7f60-43fa-b75f-fc9502ce29c7',
+    'historical': '33771934-028e-4cb3-8744-691e866a923e',
+    'sports': '69964a64-2f90-4d33-beeb-f3ed2875eb4c',
+    'slice of life': 'e5301a23-ebd9-49dd-a0cb-2add944c7fe9',
+    'ecchi': '2d1f5d56-a1e5-4d0d-a961-2193588b08ec',
+    'mystery': 'ee9634b1-62d7-402a-b3aa-f1e1592f1ebb',
+    'psychological': '3b60b75c-a2d7-4860-ab56-05f391bb889c',
+    'thriller': '070d7072-e11a-497e-97ba-50ad1313ecab',
+    'isekai': 'ace04997-f6bd-436e-b261-779182193d3d',
+    'adult': '2d1f5d56-a1e5-4d0d-a961-2193588b08ec',
+    'mature': '2d1f5d56-a1e5-4d0d-a961-2193588b08ec',
+    'smut': '2d1f5d56-a1e5-4d0d-a961-2193588b08ec',
+  };
+
+  static final _uuidPattern = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
+
   @override
   Future<List<MangaItem>> getByTag(
     String tagId, {
     int limit = 24,
     int offset = 0,
   }) async {
+    final cleanTag = tagId.trim().toLowerCase();
+    String? resolvedUuid;
+    if (_uuidPattern.hasMatch(tagId.trim())) {
+      resolvedUuid = tagId.trim();
+    } else {
+      resolvedUuid = _knownTagUuids[cleanTag];
+    }
+
+    if (resolvedUuid == null) {
+      // Fallback: search by tag keyword so user never gets an error
+      return searchManga(tagId, limit: limit);
+    }
+
     final uri = _buildUriWithArrays(
       '/manga',
       scalar: {
@@ -90,7 +130,7 @@ class MangaDexProvider implements MangaProvider {
       },
       arrays: {
         'includes': ['cover_art'],
-        'includedTags': [tagId],
+        'includedTags': [resolvedUuid],
         'contentRating': _ratings,
       },
     );

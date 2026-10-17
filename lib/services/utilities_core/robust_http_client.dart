@@ -1,9 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 
 class RobustHttpClient {
-  static final http.Client _client = http.Client();
+  static final HttpClient _ioClient = HttpClient()
+    ..badCertificateCallback =
+        ((X509Certificate cert, String host, int port) => true);
+  static final http.Client _client = IOClient(_ioClient);
 
   static Future<http.Response> get(
     Uri url, {
