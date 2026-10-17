@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/anime_media/manga_service.dart';
+import 'package:anime_waifu/services/anime_media/manga_reading_history_service.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,10 +14,14 @@ class MangaReaderPage extends StatefulWidget {
     super.key,
     required this.chapter,
     required this.mangaTitle,
+    required this.manga,
+    required this.source,
   });
 
   final ChapterItem chapter;
   final String mangaTitle;
+  final MangaItem manga;
+  final MangaSource source;
 
   @override
   State<MangaReaderPage> createState() => _MangaReaderPageState();
@@ -35,7 +40,8 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
   int _currentPage = 0;
   Timer? _barsTimer;
 
-  String get _settingsKey => 'manga_reader_settings_${widget.chapter.id}';
+  String get _settingsKey =>
+      'manga_reader_settings_${widget.source.name}_${widget.chapter.id}';
 
   @override
   void initState() {
@@ -59,7 +65,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
   Future<void> _restoreSettings() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString(_settingsKey);
-    final fallbackVertical = MangaService.currentSource == MangaSource.manhwa;
+    final fallbackVertical = widget.source == MangaSource.manhwa;
 
     if (raw != null && raw.contains('|')) {
       final parts = raw.split('|');
@@ -95,6 +101,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
     final result = await MangaService.getChapterPages(
       widget.chapter.id,
       dataSaver: _dataSaver,
+      source: widget.source,
     );
     if (!mounted) {
       return;
@@ -109,6 +116,17 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
         _currentPage = _pages.length - 1;
       }
     });
+    if (_pages.isNotEmpty) {
+      try {
+        await MangaReadingHistoryService.record(
+          manga: widget.manga,
+          chapter: widget.chapter,
+          source: widget.source,
+        );
+      } catch (_) {
+        // Reading remains available even if local history cannot be written.
+      }
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _pages.isEmpty) {
         return;

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:html/parser.dart' show parse;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/utilities_core/robust_http_client.dart';
@@ -35,7 +36,7 @@ class MadaraGenericProvider implements MangaProvider {
       final uri = Uri.parse('$providerBaseUrl/?s=$q&post_type=wp-manga');
       final resp = await RobustHttpClient.get(uri, headers: _headers);
       if (resp.statusCode != 200) return [];
-      return _regexScrapeMangaList(resp.body);
+      return _regexScrapeMangaList(resp.body).take(limit).toList();
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[$providerName] searchManga failed: $e');
@@ -46,10 +47,15 @@ class MadaraGenericProvider implements MangaProvider {
   @override
   Future<List<MangaItem>> getTrending({int limit = 24, int offset = 0}) async {
     try {
-      final uri = Uri.parse('$providerBaseUrl/manga/');
+      final page = offset ~/ limit + 1;
+      final uri = Uri.parse(
+        page == 1
+            ? '$providerBaseUrl/manga/'
+            : '$providerBaseUrl/manga/page/$page/',
+      );
       final resp = await RobustHttpClient.get(uri, headers: _headers);
       if (resp.statusCode != 200) return [];
-      return _regexScrapeMangaList(resp.body);
+      return _regexScrapeMangaList(resp.body).take(limit).toList();
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[$providerName] getTrending failed: $e');
@@ -64,10 +70,15 @@ class MadaraGenericProvider implements MangaProvider {
     int offset = 0,
   }) async {
     try {
-      final uri = Uri.parse('$providerBaseUrl/manga-genre/$tagId/');
+      final page = offset ~/ limit + 1;
+      final uri = Uri.parse(
+        page == 1
+            ? '$providerBaseUrl/manga-genre/$tagId/'
+            : '$providerBaseUrl/manga-genre/$tagId/page/$page/',
+      );
       final resp = await RobustHttpClient.get(uri, headers: _headers);
       if (resp.statusCode != 200) return [];
-      return _regexScrapeMangaList(resp.body);
+      return _regexScrapeMangaList(resp.body).take(limit).toList();
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[$providerName] getByTag failed: $e');
@@ -123,32 +134,24 @@ class MadaraGenericProvider implements MangaProvider {
       final resp = await RobustHttpClient.get(uri, headers: _headers);
       if (resp.statusCode != 200) return null;
 
-      final exp = RegExp(
-        r'data-src="([^"]+)"|src="([^"]+)"',
-        caseSensitive: false,
+      final document = parse(resp.body);
+      final images = document.querySelectorAll(
+        '.reading-content img, .wp-manga-chapter-img, .chapter-content img',
       );
-      final lines = resp.body.split('\n');
-      List<String> urls = [];
-
-      bool readingBlock = false;
-      for (final line in lines) {
-        if (line.contains('reading-content')) readingBlock = true;
-        if (readingBlock &&
-            line.contains('</div>') &&
-            !line.contains('page-break'))
-          break;
-        if (readingBlock) {
-          final m = exp.firstMatch(line);
-          if (m != null) {
-            String url = m.group(1) ?? m.group(2) ?? '';
-            if (url.startsWith('//')) url = 'https:$url';
-            // Validate that this looks like a reasonable image URL
-            if (url.isNotEmpty &&
-                !urls.contains(url) &&
-                _isValidImageUrl(url)) {
-              urls.add(url.trim());
-            }
-          }
+      final urls = <String>[];
+      for (final image in images) {
+        var url =
+            image.attributes['data-src'] ??
+            image.attributes['data-lazy-src'] ??
+            image.attributes['src'] ??
+            '';
+        url = url.trim();
+        if (url.startsWith('//')) url = 'https:$url';
+        if (url.isNotEmpty &&
+            url.startsWith('http') &&
+            !urls.contains(url) &&
+            _isValidImageUrl(url)) {
+          urls.add(url);
         }
       }
       return ChapterPages(chapterId: chapterId, pageUrls: urls);
@@ -172,38 +175,42 @@ class MadaraGenericProvider implements MangaProvider {
   }
 
   List<MangaItem> _regexScrapeMangaList(String html) {
-    List<MangaItem> items = [];
-    final itemExp = RegExp(
-      r'<div class="page-item-detail[^>]*>([\s\S]*?)</div><!--',
-      caseSensitive: false,
+    final document = parse(html);
+    final nodes = document.querySelectorAll(
+      '.page-item-detail, .c-tabs-item__content, .manga-item, .post-item',
     );
-    final linkExp = RegExp(r'<a href="([^"]+)" title="([^"]+)">');
-    final imgExp = RegExp(r'src="([^"]+)"');
-
-    for (final block in itemExp.allMatches(html)) {
-      final content = block.group(1) ?? '';
-      final lMatch = linkExp.firstMatch(content);
-      final iMatch = imgExp.firstMatch(content);
-
-      if (lMatch != null) {
-        String url = lMatch.group(1) ?? '';
-        String title = lMatch.group(2) ?? 'Unknown';
-        String img = iMatch?.group(1) ?? '';
-        if (img.startsWith('//')) img = 'https:$img';
-
-        items.add(
-          MangaItem(
-            id: url,
-            title: title,
-            description: '',
-            externalCoverUrl: img,
-            status: 'ongoing',
-            contentRating: isAdult ? 'pornographic' : 'safe',
-            tags: isAdult ? ['adult', 'mature'] : [],
-            availableLanguages: const ['en'],
-          ),
-        );
+    final items = <MangaItem>[];
+    final seen = <String>{};
+    for (final node in nodes) {
+      final link = node.querySelector(
+        '.post-title a, h3 a, .manga-name a, a[href*="/manga/"]',
+      );
+      final image = node.querySelector('img');
+      if (link == null || image == null) continue;
+      final href = link.attributes['href']?.trim() ?? '';
+      final title = (link.attributes['title'] ?? link.text).trim();
+      if (href.isEmpty || title.isEmpty || !seen.add(href)) continue;
+      var cover =
+          image.attributes['data-src'] ??
+          image.attributes['data-lazy-src'] ??
+          image.attributes['src'] ??
+          '';
+      if (cover.startsWith('//')) cover = 'https:$cover';
+      if (cover.isNotEmpty && !cover.startsWith('http')) {
+        cover = Uri.parse(providerBaseUrl).resolve(cover).toString();
       }
+      items.add(
+        MangaItem(
+          id: href,
+          title: title,
+          description: '',
+          externalCoverUrl: cover.isEmpty ? null : cover,
+          status: 'ongoing',
+          contentRating: isAdult ? 'pornographic' : 'safe',
+          tags: isAdult ? const ['adult', 'mature'] : const [],
+          availableLanguages: const ['en'],
+        ),
+      );
     }
     return items;
   }

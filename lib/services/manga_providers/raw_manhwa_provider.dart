@@ -28,7 +28,7 @@ class RawManhwaProvider implements MangaProvider {
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
-      return await _parseMadaraList(resp.body);
+      return (await _parseMadaraList(resp.body)).take(limit).toList();
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e');
       return [];
@@ -38,12 +38,15 @@ class RawManhwaProvider implements MangaProvider {
   @override
   Future<List<MangaItem>> getTrending({int limit = 20, int offset = 0}) async {
     try {
-      final uri = Uri.parse('$_baseUrl/webtoon/'); // Main listing page
+      final page = offset ~/ limit + 1;
+      final uri = Uri.parse(
+        page == 1 ? '$_baseUrl/webtoon/' : '$_baseUrl/webtoon/page/$page/',
+      );
       final resp = await secureHttpClient
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
-      return await _parseMadaraList(resp.body);
+      return (await _parseMadaraList(resp.body)).take(limit).toList();
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e');
       return [];
@@ -57,20 +60,25 @@ class RawManhwaProvider implements MangaProvider {
     int offset = 0,
   }) async {
     try {
-      // Toonily uses /webtoon-genre/slug/
-      final uri = Uri.parse('$_baseUrl/webtoon-genre/\$tagId/');
+      // Toonily uses /webtoon-genre/slug/.
+      final page = offset ~/ limit + 1;
+      final slug = Uri.encodeComponent(tagId);
+      final uri = Uri.parse(
+        page == 1
+            ? '$_baseUrl/webtoon-genre/$slug/'
+            : '$_baseUrl/webtoon-genre/$slug/page/$page/',
+      );
       final resp = await secureHttpClient
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
-      return await _parseMadaraList(resp.body);
+      return (await _parseMadaraList(resp.body)).take(limit).toList();
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e');
       return [];
     }
   }
 
-  @override
   @override
   Future<List<ChapterItem>> getChapters(
     String mangaId, {
@@ -103,7 +111,10 @@ class RawManhwaProvider implements MangaProvider {
         final date = dateTag != null ? dateTag.text.trim() : '';
 
         // Extract chapter number from title (e.g., "Chapter 123")
-        final match = RegExp(r'Chapter\s+([\d\.]+)').firstMatch(title);
+        final match = RegExp(
+          r'(?:chapter|ch\.?|ep\.?|episode)\s*([\d.]+)',
+          caseSensitive: false,
+        ).firstMatch(title);
         final chNum = match?.group(1);
 
         chapters.add(
@@ -137,15 +148,22 @@ class RawManhwaProvider implements MangaProvider {
       if (resp.statusCode != 200) return null;
 
       final doc = parse(resp.body);
-      final imageNodes = doc.querySelectorAll('.reading-content img');
+      final imageNodes = doc.querySelectorAll(
+        '.reading-content img, .reading-content .page-break img',
+      );
       List<String> pageUrls = [];
 
       for (var img in imageNodes) {
-        String? src = img.attributes['data-src'] ?? img.attributes['src'];
+        String? src =
+            img.attributes['data-src'] ??
+            img.attributes['data-lazy-src'] ??
+            img.attributes['src'];
         if (src != null) {
           src = src.trim();
           if (src.startsWith('//')) src = 'https:$src';
-          pageUrls.add(src);
+          if (src.startsWith('http') && !pageUrls.contains(src)) {
+            pageUrls.add(src);
+          }
         }
       }
       return ChapterPages(chapterId: chapterId, pageUrls: pageUrls);
@@ -162,23 +180,26 @@ class RawManhwaProvider implements MangaProvider {
   Future<List<MangaItem>> _parseMadaraList(String htmlContent) async {
     final doc = parse(htmlContent);
     final nodes = doc.querySelectorAll(
-      '.col-6.col-sm-3.col-md-2, .manga-item, .page-item-detail',
+      '.page-item-detail, .c-tabs-item__content, .manga-item, .post-item',
     );
     List<MangaItem> items = [];
+    final seen = <String>{};
 
     for (var node in nodes) {
       final aTag =
           node.querySelector('.post-title a') ??
           node.querySelector('h3 a') ??
           node.querySelector('.manga-name a') ??
-          node.querySelector('a');
+          node.querySelector('a[href*="/manga/"], a[href*="/webtoon/"]');
       final imgTag = node.querySelector('img');
       if (aTag == null || imgTag == null) continue;
 
       final title = aTag.text.trim();
       final link = aTag.attributes['href'] ?? '';
       String? coverUrl =
-          imgTag.attributes['data-src'] ?? imgTag.attributes['src'];
+          imgTag.attributes['data-src'] ??
+          imgTag.attributes['data-lazy-src'] ??
+          imgTag.attributes['src'];
       if (coverUrl != null && coverUrl.startsWith('//'))
         coverUrl = 'https:$coverUrl';
 
@@ -188,6 +209,7 @@ class RawManhwaProvider implements MangaProvider {
         id = link.replaceFirst(_baseUrl, '');
       }
       if (id.startsWith('/')) id = id.substring(1);
+      if (title.isEmpty || link.isEmpty || !seen.add(link)) continue;
 
       items.add(
         MangaItem(
