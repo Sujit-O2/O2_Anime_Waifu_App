@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -189,10 +190,11 @@ class _LoginScreenState extends State<LoginScreen>
                     opacity: _heroFade,
                     child: SizedBox.expand(
                       child: Image.asset(
-                        WaifuProfiles.current.avatar,
-                        cacheWidth: 300,
+                        WaifuProfiles.current.outfit,
+                        cacheWidth: fullBleedImageCacheWidth(context),
                         fit: BoxFit.cover,
                         alignment: Alignment.topCenter,
+                        filterQuality: FilterQuality.medium,
                         errorBuilder: (_, _, _) => Container(
                           decoration: const BoxDecoration(
                             gradient: LinearGradient(

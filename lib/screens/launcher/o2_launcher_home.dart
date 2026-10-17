@@ -10,6 +10,8 @@ import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_card.dart';
 import 'package:anime_waifu/widgets/launcher/section_header.dart';
 import 'package:anime_waifu/widgets/launcher/now_card.dart';
@@ -386,10 +388,14 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   blendMode: BlendMode.dstIn,
                   child: Image.asset(
                     WaifuProfiles.current.outfit,
-                    cacheWidth: 300,
+                    cacheWidth: fullBleedImageCacheWidth(
+                      context,
+                      heightFactor: 0.52,
+                    ),
                     height: MediaQuery.of(context).size.height * 0.52,
                     width: double.infinity,
                     fit: BoxFit.cover,
+                    filterQuality: FilterQuality.medium,
                     alignment: Alignment.topCenter,
                     // Moody darken so foreground text stays legible.
                     color: Colors.black.withValues(alpha: 0.32),

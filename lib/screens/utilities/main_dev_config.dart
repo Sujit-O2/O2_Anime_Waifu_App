@@ -3,6 +3,7 @@ import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/email/email_service.dart';
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -178,20 +179,42 @@ class _DevConfigPageState extends State<DevConfigPage> {
                     'Brevo API Key',
                     _devBrevoApiKeyOverride.isNotEmpty
                         ? '${_devBrevoApiKeyOverride.substring(0, _devBrevoApiKeyOverride.length.clamp(0, 10))}...'
-                        : (const bool.hasEnvironment('BREVO_API_KEY') ? const String.fromEnvironment('BREVO_API_KEY') : null)?.startsWith('xkeysib-') ==
+                        : (const bool.hasEnvironment('BREVO_API_KEY')
+                                      ? const String.fromEnvironment(
+                                          'BREVO_API_KEY',
+                                        )
+                                      : null)
+                                  ?.startsWith('xkeysib-') ==
                               true
                         ? '✅ .env configured'
                         : '❌ Not configured',
                     _devBrevoApiKeyOverride.isNotEmpty ||
-                        (const bool.hasEnvironment('BREVO_API_KEY') ? const String.fromEnvironment('BREVO_API_KEY') : null)?.startsWith('xkeysib-') ==
+                        (const bool.hasEnvironment('BREVO_API_KEY')
+                                    ? const String.fromEnvironment(
+                                        'BREVO_API_KEY',
+                                      )
+                                    : null)
+                                ?.startsWith('xkeysib-') ==
                             true,
                   ),
                   _devInfoCard(
                     'Sender Email',
-                    (const bool.hasEnvironment('SENDER_EMAIL') ? const String.fromEnvironment('SENDER_EMAIL') : null)?.trim().isNotEmpty == true
+                    (const bool.hasEnvironment('SENDER_EMAIL')
+                                    ? const String.fromEnvironment(
+                                        'SENDER_EMAIL',
+                                      )
+                                    : null)
+                                ?.trim()
+                                .isNotEmpty ==
+                            true
                         ? String.fromEnvironment('SENDER_EMAIL').trim()
                         : '❌ Not set — add to .env',
-                    (const bool.hasEnvironment('SENDER_EMAIL') ? const String.fromEnvironment('SENDER_EMAIL') : null)?.trim().isNotEmpty == true,
+                    (const bool.hasEnvironment('SENDER_EMAIL')
+                                ? const String.fromEnvironment('SENDER_EMAIL')
+                                : null)
+                            ?.trim()
+                            .isNotEmpty ==
+                        true,
                   ),
                   _devInfoCard(
                     'Test Email',
@@ -238,18 +261,34 @@ class _DevConfigPageState extends State<DevConfigPage> {
                   // ── FEATURE STATUS ────────────────────────────────────────
                   _devSectionLabel('FEATURE STATUS'),
                   _devInfoCard('API Key Rotation', () {
-                    final keys = ((const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? '')
-                        .split(',')
-                        .where((k) => k.trim().isNotEmpty)
-                        .toList();
+                    final keys =
+                        ((const bool.hasEnvironment('API_KEY')
+                                    ? const String.fromEnvironment('API_KEY')
+                                    : null) ??
+                                '')
+                            .split(',')
+                            .where((k) => k.trim().isNotEmpty)
+                            .toList();
                     return '${keys.length} key${keys.length == 1 ? '' : 's'} configured (round-robin)';
                   }(), true),
                   _devInfoCard(
                     'Weather API',
-                    ((const bool.hasEnvironment('OPENWEATHER_API_KEY') ? const String.fromEnvironment('OPENWEATHER_API_KEY') : null) ?? '').isNotEmpty
+                    ((const bool.hasEnvironment('OPENWEATHER_API_KEY')
+                                    ? const String.fromEnvironment(
+                                        'OPENWEATHER_API_KEY',
+                                      )
+                                    : null) ??
+                                '')
+                            .isNotEmpty
                         ? 'OPENWEATHER_API_KEY set ✅'
                         : '❌ Missing — add to .env',
-                    ((const bool.hasEnvironment('OPENWEATHER_API_KEY') ? const String.fromEnvironment('OPENWEATHER_API_KEY') : null) ?? '').isNotEmpty,
+                    ((const bool.hasEnvironment('OPENWEATHER_API_KEY')
+                                ? const String.fromEnvironment(
+                                    'OPENWEATHER_API_KEY',
+                                  )
+                                : null) ??
+                            '')
+                        .isNotEmpty,
                   ),
                   _devInfoCard('AI Persona', _selectedPersona, true),
                   _devInfoCard(
@@ -293,10 +332,11 @@ class _DevConfigPageState extends State<DevConfigPage> {
           fit: StackFit.expand,
           children: [
             Image.asset(
-              WaifuProfiles.current.avatar,
-              cacheWidth: 300,
+              WaifuProfiles.current.outfit,
+              cacheWidth: fullBleedImageCacheWidth(context, heightFactor: 0.25),
               fit: BoxFit.cover,
               alignment: Alignment.topCenter,
+              filterQuality: FilterQuality.medium,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
             Container(

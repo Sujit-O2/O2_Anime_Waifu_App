@@ -15,6 +15,7 @@ import 'package:crypto/crypto.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 
 class AppLockWrapper extends StatefulWidget {
   final Widget child;
@@ -241,6 +242,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
     final entranceDuration = reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 720);
+    final wallpaperDecodeWidth = fullBleedImageCacheWidth(context);
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -250,9 +252,9 @@ class AppLockWrapperState extends State<AppLockWrapper>
           RepaintBoundary(
             child: Image.asset(
               WaifuProfiles.current.outfit,
-              cacheWidth: 300,
+              cacheWidth: wallpaperDecodeWidth,
               fit: BoxFit.cover,
-              filterQuality: FilterQuality.low,
+              filterQuality: FilterQuality.medium,
               errorBuilder: (_, _, _) => DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
