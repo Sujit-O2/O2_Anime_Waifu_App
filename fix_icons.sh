@@ -1,1 +1,0 @@
-sed -i 's/android:name=".IconZeroTwo"[^>]*android:icon="@mipmap\/ic_launcher"/android:name=".IconZeroTwo"\n            android:enabled="true"\n            android:exported="true"\n            android:icon="@mipmap\/ic_launcher_zero_two"/' android/app/src/main/AndroidManifest.xml

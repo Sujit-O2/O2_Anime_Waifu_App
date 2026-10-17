@@ -1,65 +1,304 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
-import 'package:anime_waifu/utils/app_logger.dart';
-import 'dart:typed_data';
-
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/security/secure_key_service.dart';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+
+enum ImageGenProvider { automatic, novita, fal, stability, pollinations }
+
+extension ImageGenProviderInfo on ImageGenProvider {
+  String get label => switch (this) {
+    ImageGenProvider.automatic => 'Auto',
+    ImageGenProvider.novita => 'Novita',
+    ImageGenProvider.fal => 'fal.ai',
+    ImageGenProvider.stability => 'Stability AI',
+    ImageGenProvider.pollinations => 'Pollinations',
+  };
+
+  String? get keyName => switch (this) {
+    ImageGenProvider.novita => 'NOVITA_API_KEY',
+    ImageGenProvider.fal => 'FAL_API_KEY',
+    ImageGenProvider.stability => 'STABILITY_API_KEY',
+    _ => null,
+  };
+
+  String get description => switch (this) {
+    ImageGenProvider.automatic => 'Use the first configured provider.',
+    ImageGenProvider.novita => 'FLUX.1 Schnell image generation.',
+    ImageGenProvider.fal => 'FLUX Schnell image generation.',
+    ImageGenProvider.stability => 'Stable Image Core generation.',
+    ImageGenProvider.pollinations => 'Free fallback; no API key required.',
+  };
+}
 
 class ImageGenService {
+  ImageGenService._();
+
+  @visibleForTesting
+  static http.Client client = secureHttpClient;
+
   static final Random _random = Random();
+  static const _defaultModels = <String>['flux', 'turbo'];
+  static const _falModel = 'fal-ai/flux/schnell';
 
-  static const List<String> _models = ['flux', 'turbo'];
-
-  static String _buildUrl(String prompt, String model, int seed) {
-    final encodedPrompt = Uri.encodeComponent(prompt);
-    final uri = Uri.parse('https://image.pollinations.ai/prompt/$encodedPrompt')
-        .replace(
-          queryParameters: <String, String>{
-            'seed': '$seed',
-            'width': '768',
-            'height': '768',
-            'nologo': 'true',
-            'private': 'true',
-            if (model.isNotEmpty) 'model': model,
-          },
-        );
-    return uri.toString();
+  static Future<bool> isConfigured(ImageGenProvider provider) async {
+    final keyName = provider.keyName;
+    if (keyName == null) return provider == ImageGenProvider.pollinations;
+    return (await SecureKeyService.instance.read(keyName))?.trim().isNotEmpty ??
+        false;
   }
 
-  static Future<ImageGenResult?> generateImage(String prompt) async {
+  static Future<ImageGenProvider> firstConfiguredProvider() async {
+    for (final provider in const [
+      ImageGenProvider.novita,
+      ImageGenProvider.fal,
+      ImageGenProvider.stability,
+    ]) {
+      if (await isConfigured(provider)) return provider;
+    }
+    return ImageGenProvider.pollinations;
+  }
+
+  static Future<ImageGenResult?> generateImage(
+    String prompt, {
+    ImageGenProvider provider = ImageGenProvider.automatic,
+    @visibleForTesting String? apiKeyOverride,
+  }) async {
+    final cleanPrompt = prompt.trim();
+    if (cleanPrompt.isEmpty) return null;
     final enhancedPrompt =
-        '$prompt, anime art style, cinematic lighting, crisp linework, vibrant palette, detailed illustration, masterpiece';
+        '$cleanPrompt, anime art style, cinematic lighting, crisp linework, vibrant palette, detailed illustration';
+    final selected = provider == ImageGenProvider.automatic
+        ? await firstConfiguredProvider()
+        : provider;
 
-    for (final model in _models) {
-      final seed = _random.nextInt(999999);
-      final url = _buildUrl(enhancedPrompt, model, seed);
-      try {
-        final response = await secureHttpClient
-            .get(
-              Uri.parse(url),
-              headers: const {
-                'User-Agent': 'AnimeWaifuApp/5.0',
-                'Accept': 'image/*',
-              },
-            )
-            .timeout(const Duration(seconds: 45));
-
-        if (response.statusCode == 200 && response.bodyBytes.length > 2048) {
-          final contentType = response.headers['content-type'] ?? '';
-          if (contentType.contains('image') ||
-              _isImageBytes(response.bodyBytes)) {
-            return ImageGenResult(url: url, bytes: response.bodyBytes);
-          }
-        }
-      } catch (e) {
-        if (kDebugMode)
-          AppLogger.debug('Auto', '[ImageGen] Model $model failed: $e');
-      }
-
-      await Future.delayed(const Duration(milliseconds: 800));
+    if (selected == ImageGenProvider.pollinations) {
+      return _generatePollinations(enhancedPrompt);
+    }
+    final keyName = selected.keyName;
+    final key =
+        apiKeyOverride?.trim() ??
+        (keyName == null
+            ? null
+            : (await SecureKeyService.instance.read(keyName))?.trim());
+    if (key == null || key.isEmpty) {
+      throw ImageGenException(
+        'Add a ${selected.label} API key in provider settings.',
+      );
     }
 
+    return switch (selected) {
+      ImageGenProvider.novita => _generateNovita(enhancedPrompt, key),
+      ImageGenProvider.fal => _generateFal(enhancedPrompt, key),
+      ImageGenProvider.stability => _generateStability(enhancedPrompt, key),
+      _ => _generatePollinations(enhancedPrompt),
+    };
+  }
+
+  static Future<ImageGenResult> _generateNovita(
+    String prompt,
+    String key,
+  ) async {
+    final response = await client
+        .post(
+          Uri.parse('https://api.novita.ai/v3beta/flux-1-schnell'),
+          headers: {
+            'Authorization': 'Bearer $key',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({
+            'prompt': prompt,
+            'width': 1024,
+            'height': 1024,
+            'steps': 4,
+            'image_num': 1,
+            'seed': -1,
+          }),
+        )
+        .timeout(const Duration(seconds: 60));
+    _checkStatus(response.statusCode, response.body, 'Novita');
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    final images = data['images'] as List<dynamic>? ?? const [];
+    final url = images.isEmpty
+        ? null
+        : (images.first as Map<String, dynamic>)['image_url'] as String?;
+    if (url == null || url.isEmpty) {
+      throw const ImageGenException('Novita returned no image.');
+    }
+    return _download(url, ImageGenProvider.novita);
+  }
+
+  static Future<ImageGenResult> _generateFal(String prompt, String key) async {
+    final base = Uri.parse('https://queue.fal.run/$_falModel');
+    final submitted = await client
+        .post(
+          base,
+          headers: {
+            'Authorization': 'Key $key',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({
+            'prompt': prompt,
+            'image_size': 'square_hd',
+            'num_inference_steps': 4,
+            'num_images': 1,
+            'enable_safety_checker': true,
+          }),
+        )
+        .timeout(const Duration(seconds: 45));
+    _checkStatus(submitted.statusCode, submitted.body, 'fal.ai');
+    final queued = jsonDecode(submitted.body) as Map<String, dynamic>;
+    final requestId = queued['request_id'] as String?;
+    if (requestId == null || requestId.isEmpty) {
+      throw const ImageGenException('fal.ai did not return a request ID.');
+    }
+
+    final statusUri = Uri.parse(
+      'https://queue.fal.run/$_falModel/requests/$requestId/status',
+    );
+    final resultUri = Uri.parse(
+      'https://queue.fal.run/$_falModel/requests/$requestId',
+    );
+    for (var attempt = 0; attempt < 60; attempt++) {
+      await Future<void>.delayed(const Duration(seconds: 2));
+      final status = await client
+          .get(statusUri, headers: {'Authorization': 'Key $key'})
+          .timeout(const Duration(seconds: 20));
+      _checkStatus(status.statusCode, status.body, 'fal.ai');
+      final statusData = jsonDecode(status.body) as Map<String, dynamic>;
+      final state = statusData['status'] as String? ?? '';
+      if (state == 'COMPLETED') {
+        final result = await client
+            .get(resultUri, headers: {'Authorization': 'Key $key'})
+            .timeout(const Duration(seconds: 45));
+        _checkStatus(result.statusCode, result.body, 'fal.ai');
+        final output = jsonDecode(result.body) as Map<String, dynamic>;
+        final images = output['images'] as List<dynamic>? ?? const [];
+        final url = images.isEmpty
+            ? null
+            : (images.first as Map<String, dynamic>)['url'] as String?;
+        if (url == null || url.isEmpty) {
+          throw const ImageGenException('fal.ai returned no image.');
+        }
+        return _download(url, ImageGenProvider.fal);
+      }
+      if (state == 'FAILED') {
+        throw const ImageGenException('fal.ai could not generate this image.');
+      }
+    }
+    throw const ImageGenException('fal.ai generation timed out. Try again.');
+  }
+
+  static Future<ImageGenResult> _generateStability(
+    String prompt,
+    String key,
+  ) async {
+    final request =
+        http.MultipartRequest(
+            'POST',
+            Uri.parse(
+              'https://api.stability.ai/v2beta/stable-image/generate/core',
+            ),
+          )
+          ..headers.addAll({
+            'Authorization': 'Bearer $key',
+            'Accept': 'image/*',
+          })
+          ..fields['prompt'] = prompt
+          ..fields['output_format'] = 'png';
+    final streamed = await client
+        .send(request)
+        .timeout(const Duration(seconds: 90));
+    final response = await http.Response.fromStream(streamed);
+    if (response.statusCode != 200) {
+      _checkStatus(response.statusCode, response.body, 'Stability AI');
+    }
+    if (!_isImageBytes(response.bodyBytes)) {
+      throw const ImageGenException('Stability AI returned an invalid image.');
+    }
+    return ImageGenResult(
+      url: '',
+      bytes: response.bodyBytes,
+      provider: ImageGenProvider.stability,
+    );
+  }
+
+  static Future<ImageGenResult?> _generatePollinations(String prompt) async {
+    for (final model in _defaultModels) {
+      final seed = _random.nextInt(999999);
+      final uri =
+          Uri.parse(
+            'https://image.pollinations.ai/prompt/${Uri.encodeComponent(prompt)}',
+          ).replace(
+            queryParameters: {
+              'seed': '$seed',
+              'width': '768',
+              'height': '768',
+              'nologo': 'true',
+              'private': 'true',
+              'model': model,
+            },
+          );
+      try {
+        final response = await client
+            .get(uri, headers: const {'Accept': 'image/*'})
+            .timeout(const Duration(seconds: 45));
+        if (response.statusCode == 200 &&
+            response.bodyBytes.length > 2048 &&
+            _isImageBytes(response.bodyBytes)) {
+          return ImageGenResult(
+            url: uri.toString(),
+            bytes: response.bodyBytes,
+            provider: ImageGenProvider.pollinations,
+          );
+        }
+      } catch (_) {
+        // Try the next free model.
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
     return null;
+  }
+
+  static Future<ImageGenResult> _download(
+    String url,
+    ImageGenProvider provider,
+  ) async {
+    final response = await client
+        .get(Uri.parse(url), headers: const {'Accept': 'image/*'})
+        .timeout(const Duration(seconds: 45));
+    if (response.statusCode != 200 || !_isImageBytes(response.bodyBytes)) {
+      throw ImageGenException('${provider.label} returned an invalid image.');
+    }
+    return ImageGenResult(
+      url: url,
+      bytes: response.bodyBytes,
+      provider: provider,
+    );
+  }
+
+  static void _checkStatus(int code, String body, String provider) {
+    if (code >= 200 && code < 300) return;
+    final detail = _safeErrorMessage(body);
+    throw ImageGenException('$provider request failed ($code): $detail');
+  }
+
+  static String _safeErrorMessage(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map<String, dynamic>) {
+        final message =
+            decoded['message'] ??
+            decoded['detail'] ??
+            (decoded['error'] is Map
+                ? (decoded['error'] as Map)['message']
+                : null);
+        if (message is String && message.isNotEmpty) return message;
+      }
+    } catch (_) {}
+    return 'Check your provider key and account credits.';
   }
 
   static bool _isImageBytes(Uint8List bytes) {
@@ -70,9 +309,7 @@ class ImageGenService {
         bytes[3] == 0x47) {
       return true;
     }
-    if (bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) {
-      return true;
-    }
+    if (bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) return true;
     if (bytes.length > 11 &&
         bytes[0] == 0x52 &&
         bytes[1] == 0x49 &&
@@ -80,16 +317,25 @@ class ImageGenService {
         bytes[9] == 0x45) {
       return true;
     }
-    if (bytes[0] == 0x47 && bytes[1] == 0x49 && bytes[2] == 0x46) {
-      return true;
-    }
-    return false;
+    return bytes[0] == 0x47 && bytes[1] == 0x49 && bytes[2] == 0x46;
   }
 }
 
 class ImageGenResult {
-  const ImageGenResult({required this.url, required this.bytes});
+  const ImageGenResult({
+    required this.url,
+    required this.bytes,
+    this.provider = ImageGenProvider.pollinations,
+  });
 
   final String url;
   final Uint8List bytes;
+  final ImageGenProvider provider;
+}
+
+class ImageGenException implements Exception {
+  const ImageGenException(this.message);
+  final String message;
+  @override
+  String toString() => message;
 }
