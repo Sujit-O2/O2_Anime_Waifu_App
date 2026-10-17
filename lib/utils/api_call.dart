@@ -127,10 +127,12 @@ class ApiService {
 
   String get _effectiveApiKey {
     if (_apiKeyOverride.trim().isNotEmpty) return _apiKeyOverride.trim();
-    return (const bool.hasEnvironment('API_KEY')
-            ? const String.fromEnvironment('API_KEY')
+    const env = (bool.hasEnvironment('API_KEY')
+            ? String.fromEnvironment('API_KEY')
             : null) ??
         '';
+    if (env.trim().isNotEmpty) return env.trim();
+    return ApiConfig.fallbackApiKey;
   }
 
   String get _effectiveModel {
@@ -215,18 +217,21 @@ class ApiService {
       }
     }
 
-    final apiKeySource = _apiKeyOverride.trim().isNotEmpty
-        ? _apiKeyOverride.trim()
-        : ((const bool.hasEnvironment('API_KEY')
-                  ? const String.fromEnvironment('API_KEY')
-                  : null) ??
-              '');
+    final apiKeySource = _effectiveApiKey;
 
-    final keys = apiKeySource
+    var keys = apiKeySource
         .split(',')
         .map((e) => e.trim())
         .where((e) => e.isNotEmpty)
         .toList();
+
+    if (keys.isEmpty) {
+      keys = ApiConfig.fallbackApiKey
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    }
 
     if (messages.isEmpty) {
       throw Exception('No messages provided for conversation');

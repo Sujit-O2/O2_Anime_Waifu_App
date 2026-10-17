@@ -67,7 +67,7 @@ class MainBottomNav extends StatelessWidget {
           12,
           0,
           12,
-          bottomPadding > 0 ? bottomPadding + 8 : 14,
+          bottomPadding > 0 ? bottomPadding + 10 : 20,
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20),

@@ -187,7 +187,6 @@ class ChatMessageList extends StatelessWidget {
                           final hiddenCount =
                               displayMessages.length - visibleMessages.length;
                           return ListView.builder(
-                            itemExtent: 80.0, // TODO: verify itemExtent
 
                             controller: isChatSearchActive
                                 ? null

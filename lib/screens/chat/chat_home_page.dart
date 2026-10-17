@@ -2706,10 +2706,10 @@ class _ChatHomePageState extends State<ChatHomePage>
   Future<bool> _verifyWakeWordWithGroq(Float32List pcmData) async {
     final keys = [
       ...(_devApiKeyOverride.trim().split(',').map((k) => k.trim())),
-      ...const String.fromEnvironment('API_KEY', defaultValue: '').split(',').map((k) => k.trim()),
+      ...const String.fromEnvironment('API_KEY', defaultValue: ApiConfig.fallbackApiKey).split(',').map((k) => k.trim()),
     ].where((k) => k.isNotEmpty).toList();
 
-    if (keys.isEmpty) return true; // allow if no key (fallback to broken ONNX)
+    if (keys.isEmpty) return false;
     final apiKey = keys.first;
 
     try {
@@ -2908,12 +2908,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       );
     } else if (status == 'done' || status == 'notListening') {
       if (_isManualMicSession && status == 'done') {
-        // Only clear on 'done' (actual recording completion), NOT on
-        // 'notListening' which fires during recover()/cancel() as a side
-        // effect. Clearing on 'notListening' would abort _toggleManualMicInner
-        // mid-start because recover() fires notListening synchronously.
-        _isManualMicSession = false;
-        _suspendWakeWord = false;
+        // Keep _isManualMicSession active while Whisper transcribes so
+        // _handleSpeechResult can provide proper feedback and session cleanup.
         unawaited(_setBackgroundIdleNotification());
         if (mounted) setState(() {});
         return;
@@ -2947,6 +2943,18 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   void _onSpeechError(String error) {
     if (kDebugMode) AppLogger.debug('Speech', 'Speech error: $error');
+    if (_isManualMicSession && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error.contains('offline')
+                ? 'Offline: please check your internet connection.'
+                : 'Mic error ($error). Please try again.',
+          ),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
     unawaited(
       _showBackgroundListeningNotification(
         status: 'Mic error',
@@ -2993,7 +3001,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   void _checkApiKey() {
     String key = _devApiKeyOverride.trim().isNotEmpty
         ? _devApiKeyOverride
-        : const String.fromEnvironment('API_KEY', defaultValue: '');
+        : const String.fromEnvironment('API_KEY', defaultValue: ApiConfig.fallbackApiKey);
     final nextStatus = key.isNotEmpty ? 'Systems Online' : 'API Key Error';
     if (_apiKeyStatus == nextStatus) return;
     // Write directly to ChatProvider — it handles notifyListeners.
@@ -3412,6 +3420,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     );
 
     // Clear text controller so it doesn't pile up
+    final wasManualMic = _isManualMicSession;
     if (_isManualMicSession && isFinal) {
       _textController.clear();
       _isManualMicSession = false;
@@ -3459,6 +3468,16 @@ class _ChatHomePageState extends State<ChatHomePage>
       _consecutiveWakeMisses++;
       _suspendWakeWord = false;
       unawaited(_setBackgroundIdleNotification());
+      if (wasManualMic && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              "Didn't catch that — please speak into the mic and try again.",
+            ),
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
       final backoffDelay = (_consecutiveWakeMisses > 3)
           ? const Duration(seconds: 30)
           : (_consecutiveWakeMisses > 1)
@@ -5677,7 +5696,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   Widget _buildAvatarArea() {
     return ChatHeaderArea(
       isSpeaking: _isSpeaking,
-      isListening: _speechService.listening,
+      isListening: _speechService.listening || _isManualMicSession,
       wakeWordEnabledByUser: _wakeWordEnabledByUser,
       wakeWordRunning: _wakeWordService.isRunning,
       apiKeyStatus: _apiKeyStatus,
@@ -5698,6 +5717,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       ensureWakeWordActive: _ensureWakeWordActive,
       mounted: mounted,
       wakeEffectVisible: _wakeEffectVisible,
+      isBusy: _isBusy,
     );
   }
 
@@ -5954,7 +5974,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     final navPadding = MediaQuery.paddingOf(context).bottom;
     final bottomInset = keyboardHeight > 0
         ? 8.0
-        : (navPadding > 0 ? navPadding + 2 : 10.0);
+        : (navPadding > 0 ? navPadding + 8.0 : 18.0);
 
     return GestureDetector(
       onHorizontalDragEnd: (d) {

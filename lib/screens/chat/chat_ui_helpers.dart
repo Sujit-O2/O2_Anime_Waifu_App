@@ -228,9 +228,12 @@ class ChatUiHelpers {
     required VoidCallback onPressed,
   }) {
     final theme = Theme.of(context);
+    final navPadding = MediaQuery.paddingOf(context).bottom;
     return Positioned(
       right: 16,
-      bottom: MediaQuery.viewInsetsOf(context).bottom > 0 ? 80 : 120,
+      bottom: MediaQuery.viewInsetsOf(context).bottom > 0
+          ? 80
+          : (120 + navPadding),
       child: AnimatedSlide(
         offset: visible ? Offset.zero : const Offset(0, 2),
         duration: const Duration(milliseconds: 200),

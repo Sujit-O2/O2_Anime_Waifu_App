@@ -87,12 +87,10 @@ class SpeechService {
   static const Duration _minListenBeforeSilenceCheck = Duration(
     milliseconds: 800,
   );
-  static const Duration _noSpeechAbortAfter = Duration(seconds: 4);
+  static const Duration _noSpeechAbortAfter = Duration(seconds: 7);
 
-  /// Default VAD sensitivity; kept as the documented baseline for devices where
-  /// auto-calibration is disabled (F5).
-  static const double defaultVoiceThresholdDb =
-      -30.0; // Relaxed to catch normal speech on most devices
+  /// Default VAD sensitivity; relaxed to -45.0 dB so normal mobile mic speech is detected reliably (F5).
+  static const double defaultVoiceThresholdDb = -45.0;
   static const double _minSensitivityDb = -70.0;
   static const double _maxSensitivityDb = 0.0;
 
@@ -164,6 +162,13 @@ class SpeechService {
           .split(',')
           .map((k) => k.trim()),
     ].where((k) => k.isNotEmpty).toList();
+    if (combined.isEmpty) {
+      return ApiConfig.fallbackApiKey
+          .split(',')
+          .map((k) => k.trim())
+          .where((k) => k.isNotEmpty)
+          .toList();
+    }
     return combined;
   }
 
@@ -369,9 +374,8 @@ class SpeechService {
     final index = min(sorted.length - 1, (sorted.length * 0.8).floor());
     final floorDb = sorted[index];
     final peakDb = sorted.last;
-    // Some platforms report 0 dB (digital silence) until the first real
-    // sample lands — treat that as "no measurement" and keep the default.
-    if (peakDb <= 0) {
+    // In dBFS, values are <= 0.0 (e.g. -40 to -5 dB). Digital silence is <= -90 dB.
+    if (peakDb.isInfinite || peakDb.isNaN || peakDb < -90.0) {
       AppLogger.debug(
         'STT',
         'Calibration produced no usable samples, keeping default threshold',
@@ -852,13 +856,9 @@ class SpeechService {
       AppLogger.error('STT', 'file size check failed', e);
     }
 
-    final skipTranscription =
-        !clip.hadVoiceSignal &&
-        !_hasUsefulAudio(
-          clip.path,
-          fileLength,
-          recorded: clip.recordedDuration,
-        );
+    // Only skip transcription if file is empty or corrupted (< 512 bytes).
+    // If the user recorded audio, send to Whisper which is highly capable with soft speech.
+    final skipTranscription = fileLength < 512;
 
     if (skipTranscription) {
       AppLogger.debug(
