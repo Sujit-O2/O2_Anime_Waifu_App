@@ -1,4 +1,5 @@
 import 'package:anime_waifu/app.dart';
+import 'package:anime_waifu/core/api_config.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -242,7 +243,9 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (_devTtsApiKeyOverride.trim().isNotEmpty) {
       return _devTtsApiKeyOverride.trim();
     }
-    return const String.fromEnvironment('API_KEY', defaultValue: '');
+    const envKey = String.fromEnvironment('API_KEY', defaultValue: '');
+    if (envKey.isNotEmpty) return envKey;
+    return ApiConfig.fallbackApiKey;
   }
 
   String get _effectiveTtsModel {
