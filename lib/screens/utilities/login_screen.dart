@@ -1,5 +1,6 @@
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/app_config.dart';
+import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -178,48 +179,44 @@ class _LoginScreenState extends State<LoginScreen>
       child: Scaffold(
         backgroundColor: LauncherColors.surfaceDark,
         resizeToAvoidBottomInset: true,
-        body: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            child: SizedBox(
-              height: size.height,
-              child: Stack(
-                children: [
-                  // ── Character art ────────────────────────────────────
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: size.height * 0.56,
-                    child: FadeTransition(
-                      opacity: _heroFade,
-                      child: Image.asset(
-                        WaifuProfiles.current.outfit,
-                        cacheWidth: fullBleedImageCacheWidth(context),
-                        fit: BoxFit.contain,
-                        alignment: Alignment.topCenter,
-                        filterQuality: FilterQuality.medium,
-                        errorBuilder: (_, _, _) => const SizedBox.expand(),
-                      ),
+        body: SingleChildScrollView(
+          child: SizedBox(
+            height: math.max(size.height, 700),
+            child: Stack(
+              children: [
+                // ── Character art / Wallpaper ─────────────────────────
+                Positioned.fill(
+                  child: FadeTransition(
+                    opacity: _heroFade,
+                    child: Image.asset(
+                      WaifuProfiles.current.outfit,
+                      cacheWidth: fullBleedImageCacheWidth(context),
+                      fit: BoxFit.cover,
+                      alignment: Alignment.topCenter,
+                      filterQuality: FilterQuality.medium,
+                      errorBuilder: (_, _, _) => const SizedBox.expand(),
                     ),
                   ),
+                ),
 
-                  // ── Gradient overlay ─────────────────────────────────
-                  Container(
+                // ── Gradient overlay ─────────────────────────────────
+                Positioned.fill(
+                  child: Container(
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        stops: [0.0, 0.35, 0.62, 1.0],
+                        stops: [0.0, 0.30, 0.65, 1.0],
                         colors: [
-                          Color(0x00000000),
-                          Color(0x22000000),
-                          Color(0xCC08000F),
-                          LauncherColors.surfaceDark,
+                          Color(0x40000000),
+                          Color(0x15000000),
+                          Color(0x8808000F),
+                          Color(0xD908000F),
                         ],
                       ),
                     ),
                   ),
+                ),
 
                   // ── Glow orbs ───────────────────────────────────────
                   AnimatedBuilder(
@@ -393,8 +390,7 @@ class _LoginScreenState extends State<LoginScreen>
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _glowOrb(Color color, double size, double alpha) => Container(
@@ -468,7 +464,9 @@ class _LoginScreenState extends State<LoginScreen>
               28,
               28,
               28,
-              MediaQuery.viewInsetsOf(context).bottom + 32,
+              MediaQuery.viewInsetsOf(context).bottom > 0
+                  ? MediaQuery.viewInsetsOf(context).bottom + 20
+                  : math.max(MediaQuery.paddingOf(context).bottom, 16) + 16,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

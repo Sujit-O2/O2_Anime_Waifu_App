@@ -1820,10 +1820,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                       // Wallpaper Brightness slider
                       Container(
-                        margin: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
+                        margin: const EdgeInsets.fromLTRB(8, 0, 8, 4),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 12,

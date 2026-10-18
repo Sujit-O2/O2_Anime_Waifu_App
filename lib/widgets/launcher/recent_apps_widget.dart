@@ -24,13 +24,14 @@ class RecentAppsWidget extends StatefulWidget {
 class _RecentAppsWidgetState extends State<RecentAppsWidget>
     with WidgetsBindingObserver {
   final List<_RecentApp> _recentApps = [];
+  final ScrollController _scrollController = ScrollController();
   Map<String, int> _usageMsByPackage = const {};
   bool _loaded = false;
   bool _hasUsagePermission = false;
   Timer? _refreshTimer;
 
   /// Maximum number of recent apps rendered in the vertical list.
-  static const int _maxListItems = 6;
+  static const int _maxListItems = 12;
 
   @override
   void initState() {
@@ -47,6 +48,7 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _refreshTimer?.cancel();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -328,26 +330,37 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
                 ],
               ),
             )
-          // ── Beautiful Vertical List Format ──
+          // ── Beautiful Scrollable Vertical List Format ──
           else
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.zero,
-              itemCount: _recentApps.length.clamp(0, _maxListItems),
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
-              itemBuilder: (context, index) {
-                final app = _recentApps[index];
-                final usedMs = _usageMsByPackage[app.packageName] ?? 0;
-                return _RecentAppListItem(
-                  name: app.name,
-                  packageName: app.packageName,
-                  usedText: usedMs > 0
-                      ? _formatUsage(usedMs)
-                      : 'Recently active',
-                  hasActiveUsage: usedMs > 0,
-                );
-              },
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 185),
+              child: Scrollbar(
+                controller: _scrollController,
+                radius: const Radius.circular(4),
+                thickness: 3,
+                child: ListView.separated(
+                  controller: _scrollController,
+                  shrinkWrap: true,
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  padding: const EdgeInsets.only(right: 4),
+                  itemCount: _recentApps.length.clamp(0, _maxListItems),
+                  separatorBuilder: (_, _) => const SizedBox(height: 6),
+                  itemBuilder: (context, index) {
+                    final app = _recentApps[index];
+                    final usedMs = _usageMsByPackage[app.packageName] ?? 0;
+                    return _RecentAppListItem(
+                      name: app.name,
+                      packageName: app.packageName,
+                      usedText: usedMs > 0
+                          ? _formatUsage(usedMs)
+                          : 'Recently active',
+                      hasActiveUsage: usedMs > 0,
+                    );
+                  },
+                ),
+              ),
             ),
         ],
       ),
@@ -382,7 +395,7 @@ class _RecentAppListItem extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           onTap: () {
             HapticGate.run(HapticFeedback.lightImpact);
             unawaited(
@@ -391,7 +404,7 @@ class _RecentAppListItem extends StatelessWidget {
             unawaited(AndroidBridge.instance.openApp(packageName));
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.centerLeft,
@@ -401,18 +414,18 @@ class _RecentAppListItem extends StatelessWidget {
                   Colors.white.withValues(alpha: 0.025),
                 ],
               ),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: LauncherColors.secondary.withValues(alpha: 0.14),
-                width: 0.9,
+                width: 0.8,
               ),
             ),
             child: Row(
               children: [
                 // App Icon in Squircle Container
                 Container(
-                  width: 46,
-                  height: 46,
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
@@ -422,7 +435,7 @@ class _RecentAppListItem extends StatelessWidget {
                         Colors.white.withValues(alpha: 0.03),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.10),
                     ),
@@ -431,11 +444,11 @@ class _RecentAppListItem extends StatelessWidget {
                     child: AppIcon(
                       name: name,
                       packageName: packageName,
-                      size: 36,
+                      size: 28,
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
 
                 // Name & Usage Details
                 Expanded(
@@ -446,20 +459,20 @@ class _RecentAppListItem extends StatelessWidget {
                         name,
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.92),
-                          fontSize: 14,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 2),
                       Row(
                         children: [
                           Icon(
                             hasActiveUsage
                                 ? Icons.schedule_rounded
                                 : Icons.radio_button_checked_rounded,
-                            size: 11,
+                            size: 10,
                             color: hasActiveUsage
                                 ? LauncherColors.secondary.withValues(
                                     alpha: 0.85,
@@ -472,7 +485,7 @@ class _RecentAppListItem extends StatelessWidget {
                               usedText,
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.5),
-                                fontSize: 11,
+                                fontSize: 10.5,
                                 fontWeight: FontWeight.w500,
                               ),
                               maxLines: 1,
@@ -487,8 +500,8 @@ class _RecentAppListItem extends StatelessWidget {
 
                 // Trailing Launch Arrow
                 Container(
-                  width: 30,
-                  height: 30,
+                  width: 26,
+                  height: 26,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.05),
                     shape: BoxShape.circle,
@@ -499,7 +512,7 @@ class _RecentAppListItem extends StatelessWidget {
                   child: const Center(
                     child: Icon(
                       Icons.arrow_forward_rounded,
-                      size: 13,
+                      size: 12,
                       color: LauncherColors.secondary,
                     ),
                   ),
