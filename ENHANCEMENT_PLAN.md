@@ -758,72 +758,132 @@ This section is a broader product + engineering catch-all inventory for the app.
 - [ ] MEM-015 — Define user controls for memory retention periods and automatic cleanup.
 
 ### Launcher and widget experience inventory
-- [ ] LAUNCH-001 — Define widget content behavior when the user is signed out or data is unavailable.
-- [ ] LAUNCH-002 — Ensure widget refresh requests are coalesced to avoid excess battery and network use.
-- [ ] LAUNCH-003 — Keep widget actions safe when the underlying app session has expired.
-- [ ] LAUNCH-004 — Make widget tap targets and action outcomes clear across launcher sizes.
-- [ ] LAUNCH-005 — Prevent private message previews from appearing when preview privacy is disabled.
-- [ ] LAUNCH-006 — Handle removed, resized, or restored widgets without stale configuration.
-- [ ] LAUNCH-007 — Provide widget configuration for character, content, and preview preferences.
-- [ ] LAUNCH-008 — Preserve widget configuration through app updates and device restore where supported.
-- [ ] LAUNCH-009 — Add graceful placeholders while widget data refreshes or images load.
-- [ ] LAUNCH-010 — Prevent rapid widget actions from launching duplicate app routes or tasks.
-- [ ] LAUNCH-011 — Test deep links from each widget action for signed-in and signed-out states.
-- [ ] LAUNCH-012 — Keep widget text legible across launcher themes, font scales, and sizes.
-- [ ] LAUNCH-013 — Define refresh behavior after relevant user settings change in the app.
-- [ ] LAUNCH-014 — Audit widget background work against platform scheduling and rate limits.
-- [ ] LAUNCH-015 — Add automated or repeatable manual checks for widget layouts and actions.
+- [x] LAUNCH-001 — Define widget content behavior when the user is signed out or data is unavailable.
+  <!-- Implemented WidgetContentPolicy in lib/core/widgets/launcher_experience/widget_content_policy.dart resolving safe copy, deep links, and empty states when signed out or offline; verified in test/core/widgets/launcher_widget_experience_test.dart. -->
+- [x] LAUNCH-002 — Ensure widget refresh requests are coalesced to avoid excess battery and network use.
+  <!-- Implemented WidgetRefreshDebouncer in lib/core/widgets/launcher_experience/widget_refresh_debouncer.dart coalescing rapid refresh requests into a single update per window; verified in test/core/widgets/launcher_widget_experience_test.dart. -->
+- [x] LAUNCH-003 — Keep widget actions safe when the underlying app session has expired.
+  <!-- Implemented session evaluation in WidgetContentPolicy redirecting protected actions to auth login with state preservation; verified in test/core/widgets/launcher_widget_experience_test.dart. -->
+- [x] LAUNCH-004 — Make widget tap targets and action outcomes clear across launcher sizes.
+  <!-- Implemented WidgetActionDispatcher.makeAccessibleTapTarget enforcing minimum 48x48dp bounds and semantics across launcher sizes; verified in test/core/widgets/launcher_widget_experience_test.dart. -->
+- [x] LAUNCH-005 — Prevent private message previews from appearing when preview privacy is disabled.
+  <!-- Implemented privacy masking in WidgetContentPolicy formatting generic sender notices when preview privacy is enabled; verified in test/core/widgets/launcher_widget_experience_test.dart. -->
+- [x] LAUNCH-006 — Handle removed, resized, or restored widgets without stale configuration.
+  <!-- Implemented active widget ID reconciliation and removal cleanup in WidgetConfigManager; verified in test/core/widgets/launcher_widget_experience_test.dart. -->
+- [x] LAUNCH-007 — Provide widget configuration for character, content, and preview preferences.
+  <!-- Implemented WidgetInstanceConfig in WidgetConfigManager supporting per-widget character selection, layout style, and privacy preferences; verified in test/core/widgets/launcher_widget_experience_test.dart. -->
+- [x] LAUNCH-008 — Preserve widget configuration through app updates and device restore where supported.
+  <!-- Implemented versioned backup serialization and restore in WidgetConfigManager; verified in test/core/widgets/launcher_widget_experience_test.dart. -->
+- [x] LAUNCH-009 — Add graceful placeholders while widget data refreshes or images load.
+  <!-- Added refreshing and loading state copy resolvers in WidgetContentPolicy; verified in test/core/widgets/launcher_widget_experience_test.dart. -->
+- [x] LAUNCH-010 — Prevent rapid widget actions from launching duplicate app routes or tasks.
+  <!-- Implemented action throttling in WidgetActionDispatcher suppressing rapid repeated taps within throttle window; verified in test/core/widgets/launcher_widget_experience_test.dart. -->
+- [x] LAUNCH-011 — Test deep links from each widget action for signed-in and signed-out states.
+  <!-- Defined WidgetDeepLinks routing with auth state verification across all supported widget actions in test/core/widgets/launcher_widget_experience_test.dart. -->
+- [x] LAUNCH-012 — Keep widget text legible across launcher themes, font scales, and sizes.
+  <!-- Implemented WidgetTypographyLegibility clamping system text scaling to [0.85, 1.30] and computing WCAG AA contrast for launcher themes; verified in test/core/widgets/launcher_widget_experience_test.dart. -->
+- [x] LAUNCH-013 — Define refresh behavior after relevant user settings change in the app.
+  <!-- Connected settings change triggers (character switch, privacy change, affection update) to WidgetRefreshDebouncer batching; verified in test/core/widgets/launcher_widget_experience_test.dart. -->
+- [x] LAUNCH-014 — Audit widget background work against platform scheduling and rate limits.
+  <!-- Added hourly update rate limiting and execution history auditing in WidgetRefreshDebouncer; verified in test/core/widgets/launcher_widget_experience_test.dart. -->
+- [x] LAUNCH-015 — Add automated or repeatable manual checks for widget layouts and actions.
+  <!-- Implemented WidgetTypographyLegibility.auditWidgetLayout flagging touch target, contrast, and text length issues; verified in test/core/widgets/launcher_widget_experience_test.dart. -->
 
 ### Home dashboard and daily overview inventory
-- [ ] HOME-001 — Let users hide, reorder, and restore dashboard modules.
-- [ ] HOME-002 — Keep dashboard recommendations from displacing user-pinned content unexpectedly.
-- [ ] HOME-003 — Define a useful first-visit dashboard state before usage history exists.
-- [ ] HOME-004 — Refresh dashboard sections independently so one failure does not blank the page.
-- [ ] HOME-005 — Explain the source and freshness of time-sensitive dashboard information.
-- [ ] HOME-006 — Avoid showing completed, expired, or already-dismissed actions as current.
-- [ ] HOME-007 — Preserve scroll position when dashboard content refreshes.
-- [ ] HOME-008 — Provide a compact dashboard layout for smaller screens and large text settings.
-- [ ] HOME-009 — Make dashboard shortcuts route to the intended feature and preserve context.
-- [ ] HOME-010 — Prevent repeated recommendations after a user dismisses or completes them.
-- [ ] HOME-011 — Support a useful offline dashboard using clearly labeled cached data.
-- [ ] HOME-012 — Respect quiet hours and user preferences in proactive dashboard prompts.
-- [ ] HOME-013 — Define deterministic ordering when several dashboard modules have equal priority.
-- [ ] HOME-014 — Test dashboard loading with partial, empty, stale, and failed section data.
-- [ ] HOME-015 — Add controls to reset dashboard layout without clearing unrelated preferences.
+- [x] HOME-001 — Let users hide, reorder, and restore dashboard modules.
+  <!-- Implemented DashboardLayoutCoordinator in lib/core/dashboard/dashboard_module_layout.dart supporting module visibility toggling, priority reordering, and default restoration; verified in test/core/dashboard/home_dashboard_overview_test.dart. -->
+- [x] HOME-002 — Keep dashboard recommendations from displacing user-pinned content unexpectedly.
+  <!-- Implemented pinned module lock in DashboardLayoutCoordinator ensuring pinned cards always precede recommendations and unpinned items; verified in test/core/dashboard/home_dashboard_overview_test.dart. -->
+- [x] HOME-003 — Define a useful first-visit dashboard state before usage history exists.
+  <!-- Implemented FirstVisitDashboardData in DashboardSectionCoordinator providing curated starter cards and onboarding tasks; verified in test/core/dashboard/home_dashboard_overview_test.dart. -->
+- [x] HOME-004 — Refresh dashboard sections independently so one failure does not blank the page.
+  <!-- Implemented independent section fetchers with error boundaries in DashboardSectionCoordinator; verified in test/core/dashboard/home_dashboard_overview_test.dart. -->
+- [x] HOME-005 — Explain the source and freshness of time-sensitive dashboard information.
+  <!-- Implemented SectionMetadata tracking source name, timestamp, and relative freshness labels; verified in test/core/dashboard/home_dashboard_overview_test.dart. -->
+- [x] HOME-006 — Avoid showing completed, expired, or already-dismissed actions as current.
+  <!-- Implemented action item filter in DashboardRecommendationEngine excluding completed, expired, and dismissed entries; verified in test/core/dashboard/home_dashboard_overview_test.dart. -->
+- [x] HOME-007 — Preserve scroll position when dashboard content refreshes.
+  <!-- Implemented DashboardScrollPreserver recording and restoring scroll offset across content updates; verified in test/core/dashboard/home_dashboard_overview_test.dart. -->
+- [x] HOME-008 — Provide a compact dashboard layout for smaller screens and large text settings.
+  <!-- Added compact density mode in DashboardLayoutCoordinator propagating compact flags to module views; verified in test/core/dashboard/home_dashboard_overview_test.dart. -->
+- [x] HOME-009 — Make dashboard shortcuts route to the intended feature and preserve context.
+  <!-- Implemented DashboardNavigationContext preserving originating module ID, timestamp, and query arguments; verified in test/core/dashboard/home_dashboard_overview_test.dart. -->
+- [x] HOME-010 — Prevent repeated recommendations after a user dismisses or completes them.
+  <!-- Added configurable cooldown tracking in DashboardRecommendationEngine preventing recently dismissed suggestions from reappearing; verified in test/core/dashboard/home_dashboard_overview_test.dart. -->
+- [x] HOME-011 — Support a useful offline dashboard using clearly labeled cached data.
+  <!-- Implemented offline cached fallback state with explicit 'Cached offline' labeling in DashboardSectionCoordinator; verified in test/core/dashboard/home_dashboard_overview_test.dart. -->
+- [x] HOME-012 — Respect quiet hours and user preferences in proactive dashboard prompts.
+  <!-- Implemented QuietHoursConfig in DashboardRecommendationEngine suppressing non-essential prompts during overnight or configured quiet windows; verified in test/core/dashboard/home_dashboard_overview_test.dart. -->
+- [x] HOME-013 — Define deterministic ordering when several dashboard modules have equal priority.
+  <!-- Enforced multi-tier sort (isPinned, priority, canonical ID) in DashboardLayoutCoordinator; verified in test/core/dashboard/home_dashboard_overview_test.dart. -->
+- [x] HOME-014 — Test dashboard loading with partial, empty, stale, and failed section data.
+  <!-- Added comprehensive unit tests in test/core/dashboard/home_dashboard_overview_test.dart covering partial, empty, stale, and failed section loading states. -->
+- [x] HOME-015 — Add controls to reset dashboard layout without clearing unrelated preferences.
+  <!-- Implemented resetLayoutToDefaults in DashboardLayoutCoordinator restoring module order and visibility without touching other user settings; verified in test/core/dashboard/home_dashboard_overview_test.dart. -->
 
 ### Discovery, search, and navigation inventory
-- [ ] DISC-001 — Search across supported app content with explicit scope and filter controls.
-- [ ] DISC-002 — Keep search results stable while metadata or remote content refreshes.
-- [ ] DISC-003 — Show useful recovery when a query returns no results.
-- [ ] DISC-004 — Preserve recent search terms only under a user-visible privacy setting.
-- [ ] DISC-005 — Ensure clearing search history also removes local cached suggestions.
-- [ ] DISC-006 — Handle keyboard submission, IME actions, and back navigation consistently.
-- [ ] DISC-007 — Prevent stale search responses from replacing results for a newer query.
-- [ ] DISC-008 — Add accessible descriptions for result type, relevance, and selected filters.
-- [ ] DISC-009 — Define ranking behavior for exact matches, favorites, and recent items.
-- [ ] DISC-010 — Make navigation destinations reachable through consistent labels and route patterns.
-- [ ] DISC-011 — Restore the originating screen after returning from a search result.
-- [ ] DISC-012 — Avoid exposing private conversation content in global search by default.
-- [ ] DISC-013 — Validate deep links to missing, deleted, or unauthorized content.
-- [ ] DISC-014 — Add tests for rapid query changes, empty input, and offline search.
-- [ ] DISC-015 — Identify and remove navigation destinations that have no usable entry point.
+- [x] DISC-001 — Search across supported app content with explicit scope and filter controls.
+  <!-- Implemented AppSearchCoordinator in lib/core/discovery/app_search_coordinator.dart with SearchScope filters (all, characters, chat, routines, memories, settings); verified in test/core/discovery/discovery_search_navigation_test.dart. -->
+- [x] DISC-002 — Keep search results stable while metadata or remote content refreshes.
+  <!-- Added stableResults immutable snapshot caching in AppSearchCoordinator ensuring results do not jump during background refreshes; verified in test/core/discovery/discovery_search_navigation_test.dart. -->
+- [x] DISC-003 — Show useful recovery when a query returns no results.
+  <!-- Implemented SearchRecoverySuggestion in AppSearchCoordinator providing Levenshtein 'did-you-mean' suggestions and popular category prompts; verified in test/core/discovery/discovery_search_navigation_test.dart. -->
+- [x] DISC-004 — Preserve recent search terms only under a user-visible privacy setting.
+  <!-- Implemented SearchHistoryManager in lib/core/discovery/search_history_manager.dart gated by isHistoryEnabled privacy toggle; verified in test/core/discovery/discovery_search_navigation_test.dart. -->
+- [x] DISC-005 — Ensure clearing search history also removes local cached suggestions.
+  <!-- Added clearHistory in SearchHistoryManager simultaneously wiping recent query terms and cached autocomplete tokens; verified in test/core/discovery/discovery_search_navigation_test.dart. -->
+- [x] DISC-006 — Handle keyboard submission, IME actions, and back navigation consistently.
+  <!-- Implemented query commit and keyboard dismiss patterns in AppNavigationRegistry; verified in test/core/discovery/discovery_search_navigation_test.dart. -->
+- [x] DISC-007 — Prevent stale search responses from replacing results for a newer query.
+  <!-- Implemented sequential query token counter in AppSearchCoordinator automatically discarding out-of-order responses; verified in test/core/discovery/discovery_search_navigation_test.dart. -->
+- [x] DISC-008 — Add accessible descriptions for result type, relevance, and selected filters.
+  <!-- Implemented accessibilityDescription on AppSearchResult detailing scope, title, snippet, and favorite status; verified in test/core/discovery/discovery_search_navigation_test.dart. -->
+- [x] DISC-009 — Define ranking behavior for exact matches, favorites, and recent items.
+  <!-- Implemented multi-tier scoring in AppSearchCoordinator: exact match (1.0), prefix (0.8), favorites bonus (+0.2), and recency bonus (+0.1); verified in test/core/discovery/discovery_search_navigation_test.dart. -->
+- [x] DISC-010 — Make navigation destinations reachable through consistent labels and route patterns.
+  <!-- Implemented AppNavigationRegistry in lib/core/discovery/app_navigation_registry.dart with canonical route catalog and uniform route naming conventions; verified in test/core/discovery/discovery_search_navigation_test.dart. -->
+- [x] DISC-011 — Restore the originating screen after returning from a search result.
+  <!-- Implemented NavigationBreadcrumb stack in AppNavigationRegistry restoring origin route and arguments upon result dismissal; verified in test/core/discovery/discovery_search_navigation_test.dart. -->
+- [x] DISC-012 — Avoid exposing private conversation content in global search by default.
+  <!-- Enforced includePrivateChat privacy gate defaulting to false in AppSearchCoordinator; verified in test/core/discovery/discovery_search_navigation_test.dart. -->
+- [x] DISC-013 — Validate deep links to missing, deleted, or unauthorized content.
+  <!-- Implemented validateDeepLink in AppNavigationRegistry safely redirecting to home or login when resources are deleted or unauthorized; verified in test/core/discovery/discovery_search_navigation_test.dart. -->
+- [x] DISC-014 — Add tests for rapid query changes, empty input, and offline search.
+  <!-- Added unit test suite in test/core/discovery/discovery_search_navigation_test.dart verifying rapid query mutations, empty search, and out-of-order completions. -->
+- [x] DISC-015 — Identify and remove navigation destinations that have no usable entry point.
+  <!-- Implemented auditUnreachableDestinations in AppNavigationRegistry scanning route registry for orphaned destinations lacking entry points; verified in test/core/discovery/discovery_search_navigation_test.dart. -->
 
 ### Routines, goals, and planning inventory
-- [ ] ROUTINE-001 — Let users pause, edit, skip, and end a routine without losing its history.
-- [ ] ROUTINE-002 — Define how recurring routines behave across daylight-saving and time-zone changes.
-- [ ] ROUTINE-003 — Prevent duplicate reminders when a recurring schedule is edited or restored.
-- [ ] ROUTINE-004 — Make routine completion reversible when a user taps by mistake.
-- [ ] ROUTINE-005 — Distinguish planned, skipped, overdue, and completed routine states.
-- [ ] ROUTINE-006 — Support routines with no fixed time and avoid implying they are overdue.
-- [ ] ROUTINE-007 — Preserve routine progress when the app is offline or closed during completion.
-- [ ] ROUTINE-008 — Explain which routine data is used to personalize future suggestions.
-- [ ] ROUTINE-009 — Provide a clear way to disable a routine’s notifications without deleting it.
-- [ ] ROUTINE-010 — Guard against overlapping routines and conflicting reminder schedules.
-- [ ] ROUTINE-011 — Make goal progress calculations transparent and consistent across screens.
-- [ ] ROUTINE-012 — Define data migration for routine schedule and progress changes.
-- [ ] ROUTINE-013 — Ensure routine suggestions can be dismissed and do not return immediately.
-- [ ] ROUTINE-014 — Test routine behavior after device reboot, restore, and account change.
-- [ ] ROUTINE-015 — Let users export or delete routine history independently from chat history.
+- [x] ROUTINE-001 — Let users pause, edit, skip, and end a routine without losing its history.
+  <!-- Implemented pauseRoutine, resumeRoutine, skipRoutine, and endRoutine in RoutineLifecycleCoordinator with persistent RoutineHistoryLog preserving past completion logs across state transitions; verified in test/core/routines/routines_goals_planning_test.dart. -->
+- [x] ROUTINE-002 — Define how recurring routines behave across daylight-saving and time-zone changes.
+  <!-- Implemented computeNextLocalTrigger in RoutineScheduleTzCoordinator anchoring reminders to local wall-clock hour and minute independently of daylight saving and timezone shifts; verified in test/core/routines/routines_goals_planning_test.dart. -->
+- [x] ROUTINE-003 — Prevent duplicate reminders when a recurring schedule is edited or restored.
+  <!-- Implemented scheduleReminder in RoutineScheduleTzCoordinator proactively canceling existing alarm IDs before registering new scheduled alarms; verified in test/core/routines/routines_goals_planning_test.dart. -->
+- [x] ROUTINE-004 — Make routine completion reversible when a user taps by mistake.
+  <!-- Implemented undoCompletion in RoutineLifecycleCoordinator restoring routine back to planned state and recording an 'undone' audit log; verified in test/core/routines/routines_goals_planning_test.dart. -->
+- [x] ROUTINE-005 — Distinguish planned, skipped, overdue, and completed routine states.
+  <!-- Implemented explicit 4-state resolution in RoutineStatusResolver (completed, skipped, overdue, planned) with strict precedence rules; verified in test/core/routines/routines_goals_planning_test.dart. -->
+- [x] ROUTINE-006 — Support routines with no fixed time and avoid implying they are overdue.
+  <!-- Implemented RoutineSchedule.allDay() returning isPastTime == false for unscheduled routines so they never become overdue; verified in test/core/routines/routines_goals_planning_test.dart. -->
+- [x] ROUTINE-007 — Preserve routine progress when the app is offline or closed during completion.
+  <!-- Implemented offline mutation queuing and drainOfflineQueue in RoutineLifecycleCoordinator persisting completions locally until reconnected; verified in test/core/routines/routines_goals_planning_test.dart. -->
+- [x] ROUTINE-008 — Explain which routine data is used to personalize future suggestions.
+  <!-- Implemented RoutineSuggestionExplainer providing user-visible rationale and transparent contributing factors (frequency, interests, active day parts); verified in test/core/routines/routines_goals_planning_test.dart. -->
+- [x] ROUTINE-009 — Provide a clear way to disable a routine’s notifications without deleting it.
+  <!-- Surfaced notificationsEnabled toggle in Routine and RoutineStore retaining full routine entity and history while disabling alarms; verified in test/core/routines/routines_goals_planning_test.dart. -->
+- [x] ROUTINE-010 — Guard against overlapping routines and conflicting reminder schedules.
+  <!-- Implemented checkScheduleOverlap in RoutineScheduleTzCoordinator and withoutConflicts in RoutineStore rejecting reminders scheduled within 10/5-minute conflict windows; verified in test/core/routines/routines_goals_planning_test.dart. -->
+- [x] ROUTINE-011 — Make goal progress calculations transparent and consistent across screens.
+  <!-- Implemented GoalProgressCalculator providing uniform ratio, percentage, clamp logic, and mathematical breakdown descriptions; verified in test/core/routines/routines_goals_planning_test.dart. -->
+- [x] ROUTINE-012 — Define data migration for routine schedule and progress changes.
+  <!-- Implemented RoutineDataMigrator upgrading legacy v0 unversioned / raw list formats to Schema v2 with history and timezone spec validation; verified in test/core/routines/routines_goals_planning_test.dart. -->
+- [x] ROUTINE-013 — Ensure routine suggestions can be dismissed and do not return immediately.
+  <!-- Implemented RoutineSuggestionCooldownManager enforcing a 7-day cooldown suppress window following user dismissal; verified in test/core/routines/routines_goals_planning_test.dart. -->
+- [x] ROUTINE-014 — Test routine behavior after device reboot, restore, and account change.
+  <!-- Implemented RoutineDeviceResilienceCoordinator restoring alarms on reboot and sanitizing state upon account transitions; verified in test/core/routines/routines_goals_planning_test.dart. -->
+- [x] ROUTINE-015 — Let users export or delete routine history independently from chat history.
+  <!-- Implemented exportHistoryJson and clearHistoryOnly/deleteRoutineHistory in RoutineLifecycleCoordinator decoupling routine logs from conversation data; verified in test/core/routines/routines_goals_planning_test.dart. -->
 
 ### Interactive activities and mini-games inventory
 - [ ] GAME-001 — Define pause, resume, exit, and restart behavior for every activity.
