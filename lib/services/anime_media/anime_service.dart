@@ -3,8 +3,11 @@ import 'package:anime_waifu/services/anime_providers/amvstrm_provider.dart';
 import 'package:anime_waifu/services/anime_providers/anilist_provider.dart';
 import 'package:anime_waifu/services/anime_providers/anime_provider.dart';
 import 'package:anime_waifu/services/anime_providers/hianime_provider.dart';
+import 'package:anime_waifu/services/anime_providers/hanime_provider.dart';
+import 'package:anime_waifu/services/anime_providers/hentai_heaven_provider.dart';
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 
-enum AnimeSource { amvstrm, anilist, jikanPopular }
+enum AnimeSource { amvstrm, anilist, jikanPopular, hentaiHeaven, hanime }
 
 class _AnimeCacheEntry {
   const _AnimeCacheEntry(this.items, this.expiresAt);
@@ -25,14 +28,20 @@ class AnimeService {
     AmvstrmProvider? amvstrm,
     AniListProvider? anilist,
     HiAnimeProvider? legacyStreamProvider,
+    HentaiHeavenProvider? hentaiHeaven,
+    HanimeProvider? hanime,
   }) : currentSource = initialSource,
        _amvstrm = amvstrm ?? AmvstrmProvider(),
        _anilist = anilist ?? AniListProvider(),
-       _legacyStreamProvider = legacyStreamProvider ?? HiAnimeProvider();
+       _legacyStreamProvider = legacyStreamProvider ?? HiAnimeProvider(),
+       _hentaiHeaven = hentaiHeaven ?? HentaiHeavenProvider(),
+       _hanime = hanime ?? HanimeProvider();
 
   final AmvstrmProvider _amvstrm;
   final AniListProvider _anilist;
   final HiAnimeProvider _legacyStreamProvider;
+  final HentaiHeavenProvider _hentaiHeaven;
+  final HanimeProvider _hanime;
   final Map<String, _AnimeCacheEntry> _catalogCache = {};
   final Map<String, Future<List<AnimeItem>>> _catalogRequests = {};
   static const Duration _catalogCacheTtl = Duration(minutes: 5);
@@ -47,6 +56,8 @@ class AnimeService {
     // HiAnimeProvider uses Jikan for its catalog and resolves stream episodes
     // through its own fallback hosts.
     AnimeSource.jikanPopular: _legacyStreamProvider,
+    AnimeSource.hentaiHeaven: _hentaiHeaven,
+    AnimeSource.hanime: _hanime,
   };
 
   AnimeProvider get _provider => _providers[currentSource]!;
@@ -61,10 +72,15 @@ class AnimeService {
         return 'AniList';
       case AnimeSource.jikanPopular:
         return 'Jikan';
+      case AnimeSource.hentaiHeaven:
+        return 'Hentai Heaven';
+      case AnimeSource.hanime:
+        return 'Hanime';
     }
   }
 
   Future<List<AnimeItem>> searchAnime(String title, {int limit = 24}) {
+    if (!_adultAccessAllowed) return Future.value(const []);
     final query = title.trim();
     final key = 'search:${currentSource.name}:${query.toLowerCase()}:$limit';
     return _cachedCatalog(
@@ -74,11 +90,13 @@ class AnimeService {
   }
 
   Future<List<AnimeItem>> getTrending({int limit = 24}) {
+    if (!_adultAccessAllowed) return Future.value(const []);
     final key = 'trending:${currentSource.name}:$limit';
     return _cachedCatalog(key, () => _provider.getTrending(limit: limit));
   }
 
   Future<List<AnimeItem>> getPopular({int limit = 24}) {
+    if (!_adultAccessAllowed) return Future.value(const []);
     final key = 'popular:${currentSource.name}:$limit';
     return _cachedCatalog(key, () => _provider.getPopular(limit: limit));
   }
@@ -120,10 +138,12 @@ class AnimeService {
   }
 
   Future<List<AnimeEpisode>> getEpisodes(String animeId) {
+    if (!_adultAccessAllowed) return Future.value(const []);
     return _provider.getEpisodes(animeId);
   }
 
   Future<List<AnimeVideoSource>> getVideoSources(String episodeId) {
+    if (!_adultAccessAllowed) return Future.value(const []);
     return _provider.getVideoSources(episodeId);
   }
 
@@ -131,6 +151,7 @@ class AnimeService {
     String episodeId,
     String type,
   ) async {
+    if (!_adultAccessAllowed) return const [];
     if (currentSource == AnimeSource.anilist) {
       return _anilist.getVideoSourcesForType(episodeId, type);
     }
@@ -157,4 +178,8 @@ class AnimeService {
   Future<List<AnimeEpisode>> getGogoEpisodes(String sourceUrl) {
     return _legacyStreamProvider.getEpisodesByProviderId(sourceUrl);
   }
+
+  bool get _adultAccessAllowed =>
+      !{AnimeSource.hentaiHeaven, AnimeSource.hanime}.contains(currentSource) ||
+      PrefsCache.getBool('adult_mode_enabled') == true;
 }

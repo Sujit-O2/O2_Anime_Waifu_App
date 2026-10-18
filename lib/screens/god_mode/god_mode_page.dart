@@ -21,6 +21,7 @@ class _GodModePageState extends State<GodModePage>
   GodReport? _report;
   bool _loading = true;
   bool _godOn = false;
+  StreamSubscription<GodReport>? _reportSubscription;
   late AnimationController _pulseCtrl;
   late AnimationController _rotateCtrl;
 
@@ -35,14 +36,15 @@ class _GodModePageState extends State<GodModePage>
       vsync: this,
       duration: const Duration(seconds: 20),
     )..repeat();
-    GodEngine.instance.init();
-    _refresh();
-    GodEngine.instance.onReport.listen((r) {
+    _reportSubscription = GodEngine.instance.onReport.listen((r) {
       if (mounted) setState(() => _report = r);
     });
+    GodEngine.instance.init();
+    _refresh();
   }
 
   Future<void> _refresh() async {
+    if (!mounted) return;
     setState(() => _loading = true);
     final r = await GodEngine.instance.diagnoseAll(silent: true);
     if (mounted)
@@ -66,6 +68,8 @@ class _GodModePageState extends State<GodModePage>
 
   @override
   void dispose() {
+    unawaited(_reportSubscription?.cancel());
+    _reportSubscription = null;
     _pulseCtrl.dispose();
     _rotateCtrl.dispose();
     super.dispose();

@@ -8,14 +8,10 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/widgets/launcher/section_header.dart';
 import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
 import 'package:anime_waifu/widgets/launcher/tasks_widget.dart';
-import 'package:anime_waifu/widgets/launcher/countdown_widget.dart';
-import 'package:anime_waifu/widgets/launcher/quick_settings_grid.dart';
-import 'package:anime_waifu/widgets/launcher/conversation_context_widget.dart';
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/music_player_widget.dart';
 import 'package:anime_waifu/widgets/launcher/activity_rings_widget.dart';
 import 'package:anime_waifu/widgets/launcher/battery_tips_widget.dart';
-import 'package:anime_waifu/widgets/launcher/quick_notes_widget.dart';
 import 'package:anime_waifu/widgets/launcher/pomodoro_timer_widget.dart';
 import 'package:anime_waifu/widgets/launcher/daily_quote_widget.dart';
 import 'package:anime_waifu/widgets/launcher/recent_apps_widget.dart';
@@ -57,14 +53,10 @@ class LauncherWidgetGrid extends StatelessWidget {
     final Map<String, Widget Function()> widgetRegistry = {
       'zero_two_companion': () => const ZeroTwoCompanionWidget(),
       'tasks': () => const TasksWidget(),
-      'countdown': () => const CountdownWidget(),
-      'quick_settings': () => const QuickSettingsGrid(),
-      'conversation_context': () => const ConversationContextWidget(),
       'wellness_dashboard': () => const WellnessDashboardWidget(),
       'music_player': () => const MusicPlayerWidget(),
       'activity_rings': () => const ActivityRingsWidget(),
       'battery_tips': () => const BatteryTipsWidget(),
-      'quick_notes': () => const QuickNotesWidget(),
       'pomodoro': () => const PomodoroTimerWidget(),
       'daily_quote': () => const DailyQuoteWidget(),
       'recent_apps': () => const RecentAppsWidget(),
@@ -286,7 +278,12 @@ class LauncherWidgetGrid extends StatelessWidget {
     Widget tile(String key) {
       final builder = registry[key];
       if (builder == null) return const SizedBox.shrink();
-      final content = builder();
+      final content = key == 'music_player'
+          ? ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 340),
+              child: builder(),
+            )
+          : builder();
       final accent =
           _catalogAccents[order.indexOf(key) % _catalogAccents.length];
       return LongPressDraggable<String>(
@@ -368,7 +365,9 @@ class LauncherWidgetGrid extends StatelessWidget {
 
     for (final key in order) {
       if (!registry.containsKey(key)) continue;
-      final size = sizes[key] ?? 'small';
+      // Keep the music controls readable and full-width even if an older
+      // saved layout had the widget set to half-width.
+      final size = key == 'music_player' ? 'large' : sizes[key] ?? 'small';
       if (size == 'small') {
         pendingSmall.add(key);
         if (pendingSmall.length == 2) flushSmall();
@@ -457,14 +456,10 @@ Widget _dragFeedbackPill(String label, IconData icon, Color accent) {
 final Map<String, String> _widgetLabels = {
   'zero_two_companion': '${WaifuProfiles.current.name} Companion',
   'tasks': 'Tasks',
-  'countdown': 'Countdown',
-  'quick_settings': 'Quick Settings',
-  'conversation_context': 'Conversation Context',
   'wellness_dashboard': 'Wellness Dashboard',
   'music_player': 'Music Player',
   'activity_rings': 'Activity Rings',
   'battery_tips': 'Battery Tips',
-  'quick_notes': 'Quick Notes',
   'pomodoro': 'Pomodoro',
   'daily_quote': 'Daily Quote',
   'recent_apps': 'Recent Apps',
@@ -483,14 +478,10 @@ final Map<String, String> _widgetLabels = {
 const Map<String, IconData> _widgetIcons = {
   'zero_two_companion': Icons.favorite_rounded,
   'tasks': Icons.checklist_rounded,
-  'countdown': Icons.timer_rounded,
-  'quick_settings': Icons.settings_rounded,
-  'conversation_context': Icons.forum_rounded,
   'wellness_dashboard': Icons.spa_rounded,
   'music_player': Icons.music_note_rounded,
   'activity_rings': Icons.donut_large_rounded,
   'battery_tips': Icons.battery_charging_full_rounded,
-  'quick_notes': Icons.sticky_note_2_rounded,
   'pomodoro': Icons.timelapse_rounded,
   'daily_quote': Icons.format_quote_rounded,
   'recent_apps': Icons.history_rounded,

@@ -61,7 +61,18 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     AnimeSource.amvstrm: Colors.blueAccent,
     AnimeSource.anilist: Colors.deepPurple,
     AnimeSource.jikanPopular: Colors.amber,
+    AnimeSource.hentaiHeaven: Colors.pinkAccent,
+    AnimeSource.hanime: Colors.purpleAccent,
   };
+
+  bool get _adultModeEnabled =>
+      PrefsCache.getBool('adult_mode_enabled') == true;
+
+  List<AnimeSource> get _visibleSources => AnimeSource.values.where((source) {
+    final adultSource =
+        source == AnimeSource.hentaiHeaven || source == AnimeSource.hanime;
+    return !adultSource || _adultModeEnabled;
+  }).toList();
 
   @override
   void initState() {
@@ -81,11 +92,14 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     final savedSource = prefs.getString(_sourceKey);
     final savedQuery = prefs.getString(_queryKey) ?? '';
 
-    for (final source in AnimeSource.values) {
+    for (final source in _visibleSources) {
       if (source.name == savedSource) {
         _anime.currentSource = source;
         break;
       }
+    }
+    if (!_visibleSources.contains(_anime.currentSource)) {
+      _anime.currentSource = AnimeSource.anilist;
     }
 
     _searchQuery = savedQuery;
@@ -208,6 +222,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
   }
 
   Future<void> _switchSource(AnimeSource source) async {
+    if (!_visibleSources.contains(source)) return;
     if (_anime.currentSource == source) {
       return;
     }
@@ -713,7 +728,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                           Expanded(
                             child: StatCard(
                               title: 'Sources',
-                              value: '${AnimeSource.values.length}',
+                              value: '${_visibleSources.length}',
                               icon: Icons.hub_rounded,
                               color: V2Theme.secondaryColor,
                             ),
@@ -745,7 +760,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                       horizontal: 12,
                       vertical: 8,
                     ),
-                    children: AnimeSource.values
+                    children: _visibleSources
                         .map((source) => _buildSourceChip(source, accent))
                         .toList(),
                   ),

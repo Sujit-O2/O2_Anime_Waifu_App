@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
 import 'package:anime_waifu/models/ai_companion_profile.dart';
-import 'package:anime_waifu/screens/utilities/profile_wizard_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/models/companion_presets.dart';
@@ -46,8 +45,12 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
   void _loadSelected() {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString(PrefsKeys.selectedPersona) ?? 'zero_two';
-    setState(() => _selectedId = WaifuProfiles.normalize(raw));
     _loadCustomPersonas();
+    setState(() {
+      _selectedId = _customPersonas.any((persona) => persona.id == raw)
+          ? raw
+          : WaifuProfiles.normalize(raw);
+    });
   }
 
   void _loadCustomPersonas() {
@@ -153,18 +156,27 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
     // Full re-skin: theme + outfit + avatar + backgrounds + prompt + history.
     // Selecting Rem → arctic-blue theme + all Rem pics. Selecting Zero Two
     // → crimson theme + all Zero Two pics. Etc.
+    final customPersona = _customPersonas
+        .where((persona) => persona.id == _selectedId)
+        .firstOrNull;
     final normalized = WaifuProfiles.normalize(_selectedId);
     try {
-      await WaifuProfileApplier.apply(context, normalized);
+      if (customPersona != null) {
+        await WaifuProfileApplier.applyAny(context, customPersona);
+      } else {
+        await WaifuProfileApplier.apply(context, normalized);
+      }
     } catch (e, st) {
       AppLogger.warn('CompanionSelection', 'Ignored exception: $e', e, st);
       // Fallback for contexts without providers (e.g. onboarding):
       // persist at least the id + theme + outfit headlessly.
-      await WaifuProfileApplier.applyHeadless(normalized);
+      if (customPersona == null) {
+        await WaifuProfileApplier.applyHeadless(normalized);
+      }
       try {
         await PrefsCache.instance.setString(
           PrefsKeys.selectedPersona,
-          normalized,
+          customPersona?.id ?? normalized,
         );
       } catch (e, st) {
         AppLogger.warn('CompanionSelection', 'Caught: $e', e, st);
@@ -173,9 +185,8 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
 
     if (mounted) {
       try {
-        context.read<ChatProvider>().selectedPersona = WaifuProfiles.getById(
-          normalized,
-        ).personaKey;
+        context.read<ChatProvider>().selectedPersona =
+            customPersona?.id ?? WaifuProfiles.getById(normalized).personaKey;
       } catch (e, st) {
         AppLogger.warn('CompanionSelection', 'Caught: $e', e, st);
       } // Handle if provider not in tree
@@ -183,17 +194,7 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
       if (!widget.isStandalone) {
         final profileProvider = context.read<CompanionProfileProvider>();
         if (profileProvider.profiles.isEmpty) {
-          final created = await Navigator.of(context).push<AICompanionProfile>(
-            MaterialPageRoute(
-              builder: (_) => ProfileWizardScreen(
-                onboardingMode: true,
-                initialPersonaId: normalized,
-              ),
-            ),
-          );
-          if (created == null && mounted) {
-            await _ensureCompanionProfile(normalized);
-          }
+          await _ensureCompanionProfile(customPersona?.id ?? normalized);
         }
       }
       if (!mounted) return;
@@ -209,14 +210,30 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
     try {
       final profiles = context.read<CompanionProfileProvider>();
       if (profiles.profiles.isNotEmpty) return;
+      final customPersona = _customPersonas
+          .where((persona) => persona.id == personaId)
+          .firstOrNull;
       final character = WaifuProfiles.getById(personaId);
+      final gender = switch (customPersona?.gender.toLowerCase()) {
+        'male' => CompanionGender.male,
+        'nonbinary' || 'non-binary' => CompanionGender.nonBinary,
+        _ => CompanionGender.female,
+      };
+      final theme = switch (character.id) {
+        'rem' => CompanionTheme.arcticBlue,
+        'celty' => CompanionTheme.toxicGreen,
+        'mikasa' => CompanionTheme.infernoRed,
+        _ => CompanionTheme.zeroTwoPink,
+      };
       final created = await profiles.create(
-        name: character.name,
-        personaId: character.id,
-        gender: CompanionGender.female,
-        personality: CompanionPersonality.deredere,
+        name: customPersona?.name ?? character.name,
+        personaId: customPersona?.id ?? character.id,
+        gender: gender,
+        personality: customPersona == null
+            ? CompanionPersonality.deredere
+            : CompanionPersonality.custom,
         behavior: CompanionBehavior.friendly,
-        theme: CompanionTheme.zeroTwoPink,
+        theme: theme,
         affection: 65,
         playfulness: 55,
         jealousy: 20,

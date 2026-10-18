@@ -58,6 +58,8 @@ class SettingsProvider extends ChangeNotifier {
   static const String _customContactsPrefKey = 'custom_quick_contacts_v1';
   static const String _customBackgroundAssetsPrefKey =
       'custom_background_assets_v1';
+  static const String _launcherWidgetSettingsPrefKey =
+      'launcher_widget_settings_v2';
   static const String _backgroundPickModePrefKey =
       'background_pick_mode_v1'; // 'random' | 'single'
   static const String _weatherCityPrefKey = 'weather_city_v1';
@@ -80,6 +82,7 @@ class SettingsProvider extends ChangeNotifier {
 
   final SettingsRepository _repository;
   final ImagePicker _imagePicker = ImagePicker();
+  Future<void> _launcherWidgetSettingsWriteQueue = Future<void>.value();
 
   SettingsRepository _prefs() => _repository;
 
@@ -161,14 +164,10 @@ class SettingsProvider extends ChangeNotifier {
   Map<String, bool> launcherWidgetsEnabled = {
     'zero_two_companion': true,
     'tasks': true,
-    'countdown': true,
-    'quick_settings': true,
-    'conversation_context': true,
     'wellness_dashboard': true,
     'music_player': true,
     'activity_rings': true,
     'battery_tips': true,
-    'quick_notes': true,
     'pomodoro': true,
     'daily_quote': true,
     'recent_apps': true,
@@ -188,7 +187,8 @@ class SettingsProvider extends ChangeNotifier {
   Map<String, String> launcherWidgetSizes = {
     'zero_two_companion': 'medium',
     'tasks': 'medium',
-    'countdown': 'small',
+    'music_player': 'large',
+    'recent_apps': 'large',
     'news_headlines': 'medium',
     'crypto_tracker': 'medium',
     'ai_insights': 'medium',
@@ -201,16 +201,12 @@ class SettingsProvider extends ChangeNotifier {
   List<String> launcherWidgetOrder = [
     'zero_two_companion',
     'tasks',
-    'countdown',
-    'quick_settings',
-    'conversation_context',
     'music_player',
+    'recent_apps',
     'activity_rings',
     'battery_tips',
-    'quick_notes',
     'pomodoro',
     'daily_quote',
-    'recent_apps',
     'magic_ball',
     'quick_contacts',
     'habit_tracker',
@@ -504,6 +500,56 @@ class SettingsProvider extends ChangeNotifier {
   // ── Custom Favorites ────────────────────────────────────────────────────
   Future<void> loadLauncherWidgetSettings() async {
     final prefs = _prefs();
+    final settingsJson = prefs.getString(_launcherWidgetSettingsPrefKey);
+    if (settingsJson != null) {
+      try {
+        final saved = Map<String, dynamic>.from(
+          jsonDecode(settingsJson) as Map,
+        );
+        if (saved['enabled'] is! Map ||
+            saved['order'] is! List ||
+            saved['sizes'] is! Map) {
+          throw const FormatException('Incomplete launcher widget settings');
+        }
+        final savedEnabled = saved['enabled'];
+        if (savedEnabled is Map) {
+          for (final entry in savedEnabled.entries) {
+            if (launcherWidgetsEnabled.containsKey(entry.key) &&
+                entry.value is bool) {
+              launcherWidgetsEnabled[entry.key as String] = entry.value as bool;
+            }
+          }
+        }
+        final savedOrder = saved['order'];
+        if (savedOrder is! List ||
+            !savedOrder.every((item) => item is String)) {
+          throw const FormatException('Invalid launcher widget order');
+        }
+        if (savedOrder.length == launcherWidgetOrder.length) {
+          launcherWidgetOrder = List<String>.from(savedOrder);
+        }
+        final savedSizes = saved['sizes'];
+        if (savedSizes is Map) {
+          for (final entry in savedSizes.entries) {
+            if (launcherWidgetSizes.containsKey(entry.key) &&
+                entry.value is String) {
+              launcherWidgetSizes[entry.key as String] = entry.value as String;
+            }
+          }
+        }
+        return;
+      } catch (e, st) {
+        AppLogger.warn(
+          'Settings',
+          'Failed to parse launcher widget settings; trying legacy values',
+          e,
+          st,
+        );
+      }
+    }
+
+    // Read the previous split-key format so existing installs migrate without
+    // losing their visibility, order, or size choices.
     final json = prefs.getString('launcher_widgets_v1');
     if (json != null) {
       try {
@@ -564,18 +610,18 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> saveLauncherWidgetSettings() async {
     final prefs = _prefs();
-    await prefs.setString(
-      'launcher_widgets_v1',
-      jsonEncode(launcherWidgetsEnabled),
+    final snapshot = <String, Object>{
+      'enabled': Map<String, bool>.from(launcherWidgetsEnabled),
+      'order': List<String>.from(launcherWidgetOrder),
+      'sizes': Map<String, String>.from(launcherWidgetSizes),
+    };
+    final encoded = jsonEncode(snapshot);
+    final write = _launcherWidgetSettingsWriteQueue.then(
+      (_) =>
+          prefs.setString(_launcherWidgetSettingsPrefKey, encoded).then((_) {}),
     );
-    await prefs.setString(
-      'launcher_widget_order_v1',
-      jsonEncode(launcherWidgetOrder),
-    );
-    await prefs.setString(
-      'launcher_widget_sizes_v1',
-      jsonEncode(launcherWidgetSizes),
-    );
+    _launcherWidgetSettingsWriteQueue = write.catchError((Object _) {});
+    await write;
   }
 
   bool get isDarkModeScheduled {

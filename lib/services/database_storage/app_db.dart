@@ -121,8 +121,15 @@ class AppDB {
   }
 
   Future<void> increment(String key, {int by = 1}) async {
-    final current = await getInt(key);
-    await setInt(key, current + by);
+    final db = await _database;
+    await db.rawInsert(
+      '''
+      INSERT INTO kv (key, value) VALUES (?, ?)
+      ON CONFLICT(key) DO UPDATE SET
+        value = CAST(COALESCE(kv.value, '0') AS INTEGER) + ?
+      ''',
+      [key, by.toString(), by],
+    );
   }
 
   // ── Feature Stats ─────────────────────────────────────────────────────────
@@ -168,47 +175,76 @@ class AppDB {
     int? streakDays,
     Map<String, dynamic>? extra,
   }) async {
-    final current = await featureStats(featureId);
     final db = await _database;
-    await db.insert('feature_stats', {
-      'featureId': featureId,
-      'usageCount': (current['usageCount'] as int? ?? 0),
-      'lastUsed': DbClock.nowMsUtc(),
-      'streakDays': streakDays ?? (current['streakDays'] as int? ?? 0),
-      'bestScore': bestScore ?? (current['bestScore'] as int? ?? 0),
-      'level': level ?? (current['level'] as int? ?? 1),
-      'totalPlayed': totalPlayed ?? (current['totalPlayed'] as int? ?? 0),
-      'extraJson': jsonEncode(extra ?? (current['extraJson'] as Map? ?? {})),
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'feature_stats',
+        where: 'featureId = ?',
+        whereArgs: [featureId],
+        limit: 1,
+      );
+      final current = rows.isEmpty ? <String, Object?>{} : rows.first;
+      final currentExtra = <String, dynamic>{};
+      try {
+        final raw = current['extraJson'] as String?;
+        if (raw != null) {
+          final decoded = jsonDecode(raw);
+          if (decoded is Map) {
+            currentExtra.addAll(Map<String, dynamic>.from(decoded));
+          }
+        }
+      } catch (e, st) {
+        AppLogger.warn(
+          'AppDB',
+          'Invalid feature stats JSON for $featureId',
+          e,
+          st,
+        );
+      }
+      await txn.insert('feature_stats', {
+        'featureId': featureId,
+        'usageCount': current['usageCount'] as int? ?? 0,
+        'lastUsed': DbClock.nowMsUtc(),
+        'streakDays': streakDays ?? current['streakDays'] as int? ?? 0,
+        'bestScore': bestScore ?? current['bestScore'] as int? ?? 0,
+        'level': level ?? current['level'] as int? ?? 1,
+        'totalPlayed': totalPlayed ?? current['totalPlayed'] as int? ?? 0,
+        'extraJson': jsonEncode(extra ?? currentExtra),
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    });
   }
 
   /// Call on every screen open — increments usageCount, updates lastUsed, updates streak atomically.
   Future<void> recordUsage(String featureId) async {
     final db = await _database;
     final now = DbClock.nowMsUtc();
-    final today = DbClock.nowUtc();
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'feature_stats',
+        where: 'featureId = ?',
+        whereArgs: [featureId],
+        limit: 1,
+      );
+      final current = rows.isEmpty ? <String, Object?>{} : rows.first;
+      final previousUsageAt = current['lastUsed'] as int? ?? 0;
+      final currentStreak = current['streakDays'] as int? ?? 0;
+      final nextStreak = DbClock.nextDailyStreak(
+        currentStreakDays: currentStreak,
+        previousUsageAtMs: previousUsageAt,
+        currentUsageAtMs: now,
+      );
 
-    await db.rawInsert(
-      '''
-      INSERT INTO feature_stats (featureId, usageCount, lastUsed, streakDays, bestScore, level, totalPlayed, extraJson)
-      VALUES (?, 1, ?, 1, 0, 1, 0, '{}')
-      ON CONFLICT(featureId) DO UPDATE SET
-        usageCount = usageCount + 1,
-        lastUsed = ?,
-        streakDays = CASE
-          WHEN julianday(?, 'unixepoch', 'localtime') - julianday(lastUsed / 1000, 'unixepoch', 'localtime') = 1 THEN streakDays + 1
-          WHEN julianday(?, 'unixepoch', 'localtime') - julianday(lastUsed / 1000, 'unixepoch', 'localtime') > 1 THEN 1
-          ELSE streakDays
-        END
-    ''',
-      [
-        featureId,
-        now,
-        now,
-        '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}',
-        '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}',
-      ],
-    );
+      await txn.insert('feature_stats', {
+        'featureId': featureId,
+        'usageCount': (current['usageCount'] as int? ?? 0) + 1,
+        'lastUsed': now,
+        'streakDays': nextStreak,
+        'bestScore': current['bestScore'] as int? ?? 0,
+        'level': current['level'] as int? ?? 1,
+        'totalPlayed': current['totalPlayed'] as int? ?? 0,
+        'extraJson': current['extraJson'] as String? ?? '{}',
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    });
   }
 
   Future<int> usageCount(String featureId) async {
@@ -281,8 +317,10 @@ class AppDB {
   Future<void> clearAll() async {
     try {
       final db = await _database;
-      await db.delete('kv');
-      await db.delete('feature_stats');
+      await db.transaction((txn) async {
+        await txn.delete('kv');
+        await txn.delete('feature_stats');
+      });
     } catch (e, st) {
       AppLogger.warn('AppDB', 'clearAll failed: $e', e, st);
     }

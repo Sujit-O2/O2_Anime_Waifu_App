@@ -13,11 +13,7 @@ void main() {
     String content = 'hello',
     bool pinned = false,
   }) {
-    return ChatMessage(
-      role: role,
-      content: content,
-      isPinned: pinned,
-    );
+    return ChatMessage(role: role, content: content, isPinned: pinned);
   }
 
   Widget host(
@@ -70,56 +66,77 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('search highlighting still renders through SelectableText.rich',
-      (tester) async {
-    await tester.pumpWidget(host(
-      bubble(content: 'the quick brown fox'),
-      chatSearchQuery: 'brown',
-    ));
+  testWidgets('default AI bubble uses an opaque neutral surface', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(bubble(content: 'A companion reply')));
+    await tester.pump();
+    final surface = tester.widget<Container>(
+      find.byKey(const ValueKey('chat-ai-bubble-surface')),
+    );
+    final decoration = surface.decoration! as BoxDecoration;
+    expect(decoration.color, const Color(0xFF202630));
+    expect(decoration.color!.alpha, 0xFF);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('search highlighting still renders through SelectableText.rich', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(bubble(content: 'the quick brown fox'), chatSearchQuery: 'brown'),
+    );
     await tester.pump();
     expect(find.byType(SelectableText), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('selection is disabled in multi-select mode', (tester) async {
-    await tester.pumpWidget(host(
-      bubble(content: 'selectable but not now'),
-      isMultiSelectMode: true,
-      selectedMessageIds: <String>{},
-    ));
+    await tester.pumpWidget(
+      host(
+        bubble(content: 'selectable but not now'),
+        isMultiSelectMode: true,
+        selectedMessageIds: <String>{},
+      ),
+    );
     await tester.pump();
     expect(find.byType(SelectableText), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('AI markdown renders through the markdown path (L14)',
-      (tester) async {
+  testWidgets('AI markdown renders through the markdown path (L14)', (
+    tester,
+  ) async {
     await tester.pumpWidget(host(bubble(content: '## Title\n\n- one\n- two')));
     await tester.pump();
     expect(find.byType(Markdown), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('user markdown is NOT rendered as markdown (L14)',
-      (tester) async {
-    await tester.pumpWidget(host(
-      bubble(role: 'user', content: '**bold** from the user'),
-    ));
+  testWidgets('user markdown is NOT rendered as markdown (L14)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(bubble(role: 'user', content: '**bold** from the user')),
+    );
     await tester.pump();
     expect(find.byType(Markdown), findsNothing);
     expect(find.byType(SelectableText), findsOneWidget);
   });
 
-  testWidgets('a failed user send shows the retry affordance (L15)',
-      (tester) async {
+  testWidgets('a failed user send shows the retry affordance (L15)', (
+    tester,
+  ) async {
     ChatMessage? retried;
-    await tester.pumpWidget(host(
-      bubble(
-        role: 'user',
-        content: 'CONNECTION_SYNC_ERROR: could not send this',
+    await tester.pumpWidget(
+      host(
+        bubble(
+          role: 'user',
+          content: 'CONNECTION_SYNC_ERROR: could not send this',
+        ),
+        onRetryFailedMessage: (m) => retried = m,
       ),
-      onRetryFailedMessage: (m) => retried = m,
-    ));
+    );
     await tester.pump();
     expect(find.text('Tap to retry'), findsOneWidget);
     await tester.tap(find.text('Tap to retry'));
@@ -128,26 +145,30 @@ void main() {
   });
 
   testWidgets('an AI error bubble has no retry affordance', (tester) async {
-    await tester.pumpWidget(host(
-      bubble(content: 'CONNECTION_SYNC_ERROR: ai side issue'),
-      onRetryFailedMessage: (_) {},
-    ));
+    await tester.pumpWidget(
+      host(
+        bubble(content: 'CONNECTION_SYNC_ERROR: ai side issue'),
+        onRetryFailedMessage: (_) {},
+      ),
+    );
     await tester.pump();
     expect(find.text('Tap to retry'), findsNothing);
   });
 
-  testWidgets('no retry affordance when no callback is supplied (L15)',
-      (tester) async {
-    await tester.pumpWidget(host(
-      bubble(role: 'user', content: 'CONNECTION_SYNC_ERROR: nope'),
-    ));
+  testWidgets('no retry affordance when no callback is supplied (L15)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(bubble(role: 'user', content: 'CONNECTION_SYNC_ERROR: nope')),
+    );
     await tester.pump();
     expect(find.text('Tap to retry'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the pin and reaction affordances are present (L19)',
-      (tester) async {
+  testWidgets('the pin and reaction affordances are present (L19)', (
+    tester,
+  ) async {
     await tester.pumpWidget(host(bubble()));
     await tester.pump();
     expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);

@@ -4,10 +4,14 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:http/http.dart' as http;
 
 /// NHentai Unofficial API — the most comprehensive adult doujinshi library.
 /// API: https://nhentai.net/api/gallery/{id} and /galleries/search
 class NhentaiProvider implements MangaProvider {
+  NhentaiProvider({http.Client? client}) : _client = client ?? secureHttpClient;
+
+  final http.Client _client;
   static const String _base = 'https://nhentai.net/api';
   static const String _cdnThumb = 'https://t.nhentai.net/galleries';
   static const String _cdnImg = 'https://i.nhentai.net/galleries';
@@ -22,22 +26,25 @@ class NhentaiProvider implements MangaProvider {
   };
 
   @override
-  Future<List<MangaItem>> searchManga(String title, {int limit = 24}) async {
+  Future<List<MangaItem>> searchManga(
+    String title, {
+    int limit = 24,
+    int offset = 0,
+    MangaCategory? category,
+  }) async {
     try {
       final uri = Uri.parse('$_base/galleries/search').replace(
         queryParameters: {
           'query': title,
           'per_page': limit.toString(),
-          'page': '1',
+          'page': '${(offset ~/ limit) + 1}',
         },
       );
-      final resp = await secureHttpClient
+      final resp = await _client
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
-      final json = jsonDecode(resp.body) as Map<String, dynamic>;
-      final results = (json['result'] as List?) ?? [];
-      return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
+      return _parseResults(resp.body);
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[NHentai] searchManga failed: $e');
@@ -46,7 +53,11 @@ class NhentaiProvider implements MangaProvider {
   }
 
   @override
-  Future<List<MangaItem>> getTrending({int limit = 24, int offset = 0}) async {
+  Future<List<MangaItem>> getTrending({
+    int limit = 24,
+    int offset = 0,
+    MangaCategory? category,
+  }) async {
     try {
       // Popular/trending via main sorted endpoint
       final uri = Uri.parse('$_base/galleries/search').replace(
@@ -57,14 +68,13 @@ class NhentaiProvider implements MangaProvider {
           'page': ((offset ~/ limit) + 1).toString(),
         },
       );
-      final resp = await secureHttpClient
+      final resp = await _client
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return await _fallbackPopular();
-      final json = jsonDecode(resp.body) as Map<String, dynamic>;
-      final results = (json['result'] as List?) ?? [];
+      final results = _parseResults(resp.body);
       if (results.isEmpty) return await _fallbackPopular();
-      return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
+      return results;
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[NHentai] getTrending failed: $e');
@@ -82,13 +92,11 @@ class NhentaiProvider implements MangaProvider {
           'page': '1',
         },
       );
-      final resp = await secureHttpClient
+      final resp = await _client
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
-      final json = jsonDecode(resp.body) as Map<String, dynamic>;
-      final results = (json['result'] as List?) ?? [];
-      return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
+      return _parseResults(resp.body);
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[NHentai] _fallbackPopular failed: $e');
@@ -101,6 +109,7 @@ class NhentaiProvider implements MangaProvider {
     String tagId, {
     int limit = 24,
     int offset = 0,
+    MangaCategory? category,
   }) async {
     try {
       final uri = Uri.parse('$_base/galleries/search').replace(
@@ -110,13 +119,11 @@ class NhentaiProvider implements MangaProvider {
           'page': ((offset ~/ limit) + 1).toString(),
         },
       );
-      final resp = await secureHttpClient
+      final resp = await _client
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
-      final json = jsonDecode(resp.body) as Map<String, dynamic>;
-      final results = (json['result'] as List?) ?? [];
-      return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
+      return _parseResults(resp.body);
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[NHentai] getByTag failed: $e');
       return [];
@@ -150,21 +157,26 @@ class NhentaiProvider implements MangaProvider {
     // chapterId is the gallery id (NOT media_id)
     try {
       final uri = Uri.parse('$_base/gallery/$chapterId');
-      final resp = await secureHttpClient
+      final resp = await _client
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return null;
-      final json = jsonDecode(resp.body) as Map<String, dynamic>;
+      final decoded = jsonDecode(resp.body);
+      if (decoded is! Map) return null;
+      final json = Map<String, dynamic>.from(decoded);
       final mediaId = json['media_id']?.toString() ?? chapterId;
-      final images = (json['images']?['pages'] as List?) ?? [];
+      final imageData = json['images'];
+      final imageMap = imageData is Map ? imageData : const {};
+      final rawPages = imageMap['pages'];
+      final images = rawPages is List ? rawPages : const [];
       final exts = {'j': 'jpg', 'p': 'png', 'g': 'gif', 'w': 'webp'};
-      final urls = images.asMap().entries.map((entry) {
-        final ext =
-            exts[(entry.value as Map<String, dynamic>)['t'] as String? ??
-                'j'] ??
-            'jpg';
-        return '$_cdnImg/$mediaId/${entry.key + 1}.$ext';
-      }).toList();
+      final urls = <String>[];
+      for (final entry in images.asMap().entries) {
+        final page = entry.value;
+        final extensionCode = page is Map ? page['t']?.toString() ?? 'j' : 'j';
+        final ext = exts[extensionCode] ?? 'jpg';
+        urls.add('$_cdnImg/$mediaId/${entry.key + 1}.$ext');
+      }
       return ChapterPages(chapterId: chapterId, pageUrls: urls);
     } catch (e) {
       if (kDebugMode)
@@ -181,7 +193,6 @@ class NhentaiProvider implements MangaProvider {
       TagItem(id: 'language:japanese', name: '🇯🇵 Japanese', group: 'genre'),
       TagItem(id: 'language:korean', name: '🇰🇷 Korean', group: 'genre'),
       TagItem(id: 'tag:big breasts', name: '💗 Big Breasts', group: 'genre'),
-      TagItem(id: 'tag:schoolgirl', name: '🏫 Schoolgirl', group: 'genre'),
       TagItem(id: 'tag:romance', name: '💕 Romance', group: 'genre'),
       TagItem(id: 'tag:vanilla', name: '🍦 Vanilla', group: 'genre'),
       TagItem(id: 'tag:sole male', name: '🔵 Sole Male', group: 'genre'),
@@ -195,29 +206,55 @@ class NhentaiProvider implements MangaProvider {
     ];
   }
 
+  List<MangaItem> _parseResults(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is! Map) return const [];
+      final rawResults = decoded['result'];
+      if (rawResults is! List) return const [];
+      return rawResults
+          .whereType<Map<dynamic, dynamic>>()
+          .map((raw) {
+            return _fromNH(Map<String, dynamic>.from(raw));
+          })
+          .where((item) => item.id.isNotEmpty && item.title != 'Unknown')
+          .toList();
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[NHentai] bad catalog payload: $e');
+      return const [];
+    }
+  }
+
   MangaItem _fromNH(Map<String, dynamic> e) {
     final id = e['id']?.toString() ?? '';
     final mediaId = e['media_id']?.toString() ?? id;
     // Title
-    final titles = e['title'] as Map<String, dynamic>? ?? {};
+    final titleData = e['title'];
+    final titles = titleData is Map ? titleData : const {};
     final title =
         titles['english'] as String? ??
         titles['pretty'] as String? ??
         titles['japanese'] as String? ??
         'Unknown';
     // Thumbnail
-    final thumbExt =
-        (e['images']?['thumbnail'] as Map?)?['t'] as String? ?? 'j';
+    final imageData = e['images'];
+    final imageMap = imageData is Map ? imageData : const {};
+    final thumbnailData = imageMap['thumbnail'];
+    final thumbnail = thumbnailData is Map ? thumbnailData : const {};
+    final thumbExt = thumbnail['t']?.toString() ?? 'j';
     final extMap = {'j': 'jpg', 'p': 'png', 'g': 'gif', 'w': 'webp'};
     final cover = '$_cdnThumb/$mediaId/thumb.${extMap[thumbExt] ?? 'jpg'}';
     // Tags
-    final tags =
-        (e['tags'] as List?)
-            ?.map((t) => (t as Map<String, dynamic>)['name'] as String? ?? '')
-            .where((s) => s.isNotEmpty)
-            .take(5)
-            .toList() ??
-        [];
+    final rawTags = e['tags'];
+    final tags = rawTags is List
+        ? rawTags
+              .whereType<Map<dynamic, dynamic>>()
+              .map((tag) => tag['name']?.toString() ?? '')
+              .where((name) => name.isNotEmpty)
+              .take(5)
+              .toList()
+        : <String>[];
     return MangaItem(
       id: id,
       title: title,

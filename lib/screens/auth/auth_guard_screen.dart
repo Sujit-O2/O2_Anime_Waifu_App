@@ -7,7 +7,6 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/screens/utilities/login_screen.dart';
 import 'package:anime_waifu/screens/utilities/onboarding_flow.dart';
-import 'package:anime_waifu/screens/utilities/profile_setup_page.dart';
 import 'package:anime_waifu/screens/utilities/companion_selection_page.dart';
 import 'package:anime_waifu/main.dart' show firebaseInitFailed;
 
@@ -97,8 +96,6 @@ class _AuthGuardScreenState extends State<AuthGuardScreen> {
           onComplete: _authGate.onOnboardingComplete,
           onSkip: _authGate.onOnboardingSkipped,
         );
-      case AuthGateState.profileSetup:
-        return ProfileSetupPage(onComplete: _authGate.onProfileSetupComplete);
       case AuthGateState.personaSelection:
         return CompanionSelectionPage(
           isStandalone: false,

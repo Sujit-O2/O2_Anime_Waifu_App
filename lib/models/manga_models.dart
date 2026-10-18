@@ -4,6 +4,8 @@ import 'package:equatable/equatable.dart';
 /// (or regional mirror) only needs one edit.
 const String kMangaDexCoverBase = 'https://uploads.mangadex.org/covers';
 
+enum MangaCategory { manga, manhwa, adult, adultManhwa }
+
 class MangaItem extends Equatable {
   final String id;
   final String title;

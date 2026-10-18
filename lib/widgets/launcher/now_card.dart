@@ -13,13 +13,10 @@ class NowCard extends StatefulWidget {
 }
 
 class _NowCardState extends State<NowCard> {
-  String _nextEvent = '';
   String _battery = '--';
   bool _isCharging = false;
-  String _greeting = '';
   bool _loaded = false;
   bool _refreshing = false;
-  DateTime? _updatedAt;
   Timer? _refreshTimer;
 
   @override
@@ -39,34 +36,14 @@ class _NowCardState extends State<NowCard> {
     }
     try {
       final bridge = AndroidBridge.instance;
-      final results = await Future.wait([
-        bridge.getBatteryInfo(),
-        bridge.getTodayEvents(),
-      ]);
+      final battery = await bridge.getBatteryInfo();
 
       if (!mounted) return;
 
-      final battery = results[0] as BatteryInfo;
-      final events = results[1] as List<CalendarEvent>;
-
-      final nextEvent = events.isNotEmpty
-          ? '${events.first.start.hour.toString().padLeft(2, '0')}:${events.first.start.minute.toString().padLeft(2, '0')}  ${events.first.title}'
-          : '';
-
-      final hour = DateTime.now().hour;
-      final greeting = hour < 12
-          ? 'Good morning'
-          : hour < 17
-          ? 'Good afternoon'
-          : 'Good evening';
-
       setState(() {
-        _nextEvent = nextEvent;
         _battery = '${battery.level}%';
         _isCharging = battery.isCharging;
-        _greeting = greeting;
         _loaded = true;
-        _updatedAt = DateTime.now();
       });
     } catch (_) {
       if (mounted) setState(() => _loaded = true);
@@ -113,11 +90,12 @@ class _NowCardState extends State<NowCard> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      _greeting,
+                      'DEVICE STATUS',
                       style: GoogleFonts.outfit(
-                        fontSize: 16,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        letterSpacing: 1.1,
+                        color: Colors.white.withValues(alpha: 0.85),
                       ),
                     ),
                     const SizedBox(width: 7),
@@ -182,38 +160,6 @@ class _NowCardState extends State<NowCard> {
             ],
           ),
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.045),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.event_available_rounded,
-                  size: 18,
-                  color: LauncherColors.cyan.withValues(alpha: 0.9),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    _nextEvent.isNotEmpty ? _nextEvent : 'No upcoming events',
-                    style: GoogleFonts.outfit(
-                      fontSize: 12,
-                      color: _nextEvent.isNotEmpty
-                          ? Colors.white.withValues(alpha: 0.82)
-                          : Colors.white54,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
           Row(
             children: [
               Icon(
@@ -223,9 +169,7 @@ class _NowCardState extends State<NowCard> {
               ),
               const SizedBox(width: 5),
               Text(
-                _updatedAt == null
-                    ? 'Tap to refresh your day'
-                    : 'Updated ${_updatedAt!.hour.toString().padLeft(2, '0')}:${_updatedAt!.minute.toString().padLeft(2, '0')} · tap to refresh',
+                'Tap to refresh device status',
                 style: GoogleFonts.outfit(
                   fontSize: 10,
                   color: Colors.white.withValues(alpha: 0.38),

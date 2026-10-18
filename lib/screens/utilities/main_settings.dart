@@ -3336,90 +3336,90 @@ class _SettingsPageState extends State<SettingsPage> {
                   top: 2,
                 ),
                 child: Row(
-                children: [
-                  Container(
-                    width: 3,
-                    height: 14,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          theme.colorScheme.primary,
-                          LauncherColors.accentSoft,
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
-                        color: tokens.textSoft.withValues(alpha: 0.95),
-                        fontSize: 10.5,
-                        letterSpacing: 1.3,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    _expandedSections.contains(title)
-                        ? Icons.expand_less_rounded
-                        : Icons.expand_more_rounded,
-                    color: tokens.textSoft,
-                    size: 18,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (_expandedSections.contains(title))
-            Container(
-              decoration: BoxDecoration(
-                gradient: tokens.glassGradient,
-                color: tokens.panel.withValues(alpha: 0.96),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: tokens.outlineStrong.withValues(alpha: 0.9),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: tokens.shadowColor.withValues(alpha: 0.9),
-                    blurRadius: 16,
-                    offset: const Offset(0, 8),
-                    spreadRadius: -14,
-                  ),
-                  BoxShadow(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.05),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
-                    spreadRadius: -10,
-                  ),
-                ],
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 5),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (int i = 0; i < children.length; i++) ...[
-                      if (i > 0)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Divider(
-                            height: 1,
-                            color: tokens.outline.withValues(alpha: 0.3),
-                          ),
+                    Container(
+                      width: 3,
+                      height: 14,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            theme.colorScheme.primary,
+                            LauncherColors.accentSoft,
+                          ],
                         ),
-                      children[i],
-                    ],
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                          color: tokens.textSoft.withValues(alpha: 0.95),
+                          fontSize: 10.5,
+                          letterSpacing: 1.3,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      _expandedSections.contains(title)
+                          ? Icons.expand_less_rounded
+                          : Icons.expand_more_rounded,
+                      color: tokens.textSoft,
+                      size: 18,
+                    ),
                   ],
                 ),
               ),
             ),
+            if (_expandedSections.contains(title))
+              Container(
+                decoration: BoxDecoration(
+                  gradient: tokens.glassGradient,
+                  color: tokens.panel.withValues(alpha: 0.96),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: tokens.outlineStrong.withValues(alpha: 0.9),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: tokens.shadowColor.withValues(alpha: 0.9),
+                      blurRadius: 16,
+                      offset: const Offset(0, 8),
+                      spreadRadius: -14,
+                    ),
+                    BoxShadow(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.05),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                      spreadRadius: -10,
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (int i = 0; i < children.length; i++) ...[
+                        if (i > 0)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Divider(
+                              height: 1,
+                              color: tokens.outline.withValues(alpha: 0.3),
+                            ),
+                          ),
+                        children[i],
+                      ],
+                    ],
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -4908,15 +4908,11 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildLauncherWidgetsCard() {
     const allWidgets = [
-      ('quick_settings', 'Quick Settings', Icons.toggle_off_outlined),
-      ('ai_quick_actions', 'Quick Actions', Icons.auto_awesome_rounded),
-      ('conversation_context', 'AI Context', Icons.psychology_rounded),
       ('smart_home', 'Smart Home', Icons.home_rounded),
       ('music_player', 'Music Player', Icons.music_note_rounded),
       ('activity_rings', 'Activity Rings', Icons.circle_outlined),
       ('world_clock', 'World Clock', Icons.public_rounded),
       ('battery_tips', 'Battery Tips', Icons.battery_std_rounded),
-      ('quick_notes', 'Quick Notes', Icons.sticky_note_2_rounded),
       ('pomodoro', 'Pomodoro Timer', Icons.timer_rounded),
       ('daily_quote', 'Daily Quote', Icons.format_quote_rounded),
       ('recent_apps', 'Recent Apps', Icons.history_rounded),
@@ -4924,7 +4920,6 @@ class _SettingsPageState extends State<SettingsPage> {
       ('system_stats', 'System Stats', Icons.memory_rounded),
       ('mini_calendar', 'Mini Calendar', Icons.calendar_month_rounded),
       ('quick_contacts', 'Quick Contacts', Icons.contacts_rounded),
-      ('upcoming_events', 'Upcoming Events', Icons.event_rounded),
       ('clock_face', 'Clock Face', Icons.access_time_rounded),
       ('habit_tracker', 'Habit Tracker', Icons.check_circle_outline_rounded),
     ];

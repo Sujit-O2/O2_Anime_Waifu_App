@@ -1,30 +1,44 @@
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:http/http.dart' as http;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
-/// ComicK.io — Free public API. Strong on manhwa, manhua & manga.
-/// ComicK.io — Free public API. Strong on manhwa, manhua & manga.
-/// API Docs: https://api.comick.app
+/// ComicK's public catalog API. See https://api.comick.dev/docs/.
 class ComickProvider implements MangaProvider {
-  static const String _base = 'https://api.comick.app';
+  static const String _base = 'https://api.comick.dev';
+
+  ComickProvider({http.Client? client}) : _client = client ?? secureHttpClient;
+
+  final http.Client _client;
 
   @override
   String get name => 'ComicK';
 
   @override
-  Future<List<MangaItem>> searchManga(String title, {int limit = 24}) async {
+  Future<List<MangaItem>> searchManga(
+    String title, {
+    int limit = 24,
+    int offset = 0,
+    MangaCategory? category,
+  }) async {
     try {
-      final q = Uri.encodeQueryComponent(title);
-      final uri = Uri.parse('$_base/v1.0/search?q=$q&limit=$limit&page=1');
-      final resp = await secureHttpClient
+      final uri = _searchUri({
+        'q': title,
+        'limit': '$limit',
+        'page': '${(offset ~/ limit) + 1}',
+        if (category != null) 'country': _countryFor(category),
+        if (category == MangaCategory.adult ||
+            category == MangaCategory.adultManhwa)
+          'genres': '47',
+      });
+      final resp = await _client
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
-      final List<dynamic> data = jsonDecode(resp.body);
-      return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
+      return _parseCatalogItems(jsonDecode(resp.body), operation: 'search');
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[ComicK] searchManga failed: $e');
@@ -33,18 +47,27 @@ class ComickProvider implements MangaProvider {
   }
 
   @override
-  Future<List<MangaItem>> getTrending({int limit = 24, int offset = 0}) async {
+  Future<List<MangaItem>> getTrending({
+    int limit = 24,
+    int offset = 0,
+    MangaCategory? category,
+  }) async {
     try {
       final page = (offset ~/ limit) + 1;
-      final uri = Uri.parse(
-        '$_base/v1.0/search?sort=follow&limit=$limit&page=$page',
-      );
-      final resp = await secureHttpClient
+      final uri = _searchUri({
+        'sort': 'follow',
+        'limit': '$limit',
+        'page': '$page',
+        if (category != null) 'country': _countryFor(category),
+        if (category == MangaCategory.adult ||
+            category == MangaCategory.adultManhwa)
+          'genres': '47',
+      });
+      final resp = await _client
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
-      final List<dynamic> data = jsonDecode(resp.body);
-      return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
+      return _parseCatalogItems(jsonDecode(resp.body), operation: 'trending');
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[ComicK] getTrending failed: $e');
@@ -57,23 +80,35 @@ class ComickProvider implements MangaProvider {
     String tagId, {
     int limit = 24,
     int offset = 0,
+    MangaCategory? category,
   }) async {
     try {
       final page = (offset ~/ limit) + 1;
-      final uri = Uri.parse(
-        '$_base/v1.0/search?genres=$tagId&sort=follow&limit=$limit&page=$page',
-      );
-      final resp = await secureHttpClient
+      final uri = _searchUri({
+        'genres': tagId,
+        'sort': 'follow',
+        'limit': '$limit',
+        'page': '$page',
+        if (category != null) 'country': _countryFor(category),
+      });
+      final resp = await _client
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
-      final List<dynamic> data = jsonDecode(resp.body);
-      return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
+      return _parseCatalogItems(jsonDecode(resp.body), operation: 'genre');
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[ComicK] getByTag failed: $e');
       return [];
     }
   }
+
+  Uri _searchUri(Map<String, String> query) =>
+      Uri.parse('$_base/v1.0/search').replace(queryParameters: query);
+
+  String _countryFor(MangaCategory category) =>
+      category == MangaCategory.manhwa || category == MangaCategory.adultManhwa
+      ? 'kr'
+      : 'jp';
 
   @override
   Future<List<ChapterItem>> getChapters(
@@ -91,25 +126,30 @@ class ComickProvider implements MangaProvider {
           'page': (offset ~/ limit + 1).toString(),
         },
       );
-      final resp = await secureHttpClient
+      final resp = await _client
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return [];
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final chapters = json['chapters'] as List<dynamic>? ?? [];
-      return chapters.map((e) {
-        final c = e as Map<String, dynamic>;
-        final num = c['chap']?.toString();
-        final vol = c['vol']?.toString();
-        return ChapterItem(
-          id: c['hid'] as String? ?? c['id'].toString(),
-          chapter: num,
-          volume: vol,
-          title: c['title'] as String?,
-          publishedAt: c['created_at'] as String?,
-          pageCount: c['group_reclass'] != null ? 0 : 0,
+      final result = <ChapterItem>[];
+      for (final entry in chapters) {
+        if (entry is! Map) continue;
+        final chapter = Map<String, dynamic>.from(entry);
+        final id = (chapter['hid'] ?? chapter['id'])?.toString() ?? '';
+        if (id.isEmpty) continue;
+        result.add(
+          ChapterItem(
+            id: id,
+            chapter: chapter['chap']?.toString(),
+            volume: chapter['vol']?.toString(),
+            title: chapter['title']?.toString(),
+            publishedAt: chapter['created_at']?.toString(),
+            pageCount: 0,
+          ),
         );
-      }).toList();
+      }
+      return result;
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Auto', '[ComicK] getChapters failed: $e');
@@ -124,18 +164,28 @@ class ComickProvider implements MangaProvider {
   }) async {
     try {
       final uri = Uri.parse('$_base/chapter/$chapterId');
-      final resp = await secureHttpClient
+      final resp = await _client
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 12));
       if (resp.statusCode != 200) return null;
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
-      final chapter = json['chapter'] as Map<String, dynamic>? ?? {};
-      final images = chapter['images'] as List<dynamic>? ?? [];
-      final pageUrls = images
-          .map((img) => (img as Map<String, dynamic>)['url'] as String?)
-          .where((u) => u != null)
-          .cast<String>()
-          .toList();
+      final rawChapter = json['chapter'];
+      if (rawChapter is! Map) return null;
+      final chapter = Map<String, dynamic>.from(rawChapter);
+      final rawImages = chapter['images'];
+      if (rawImages is! List) return null;
+      final pageUrls = <String>[];
+      for (final image in rawImages) {
+        if (image is! Map) continue;
+        final url = image['url'];
+        if (url is! String) continue;
+        final parsed = Uri.tryParse(url);
+        if (parsed != null &&
+            (parsed.scheme == 'https' || parsed.scheme == 'http') &&
+            parsed.host.isNotEmpty) {
+          pageUrls.add(url);
+        }
+      }
       return ChapterPages(chapterId: chapterId, pageUrls: pageUrls);
     } catch (e) {
       if (kDebugMode)
@@ -173,18 +223,52 @@ class ComickProvider implements MangaProvider {
     'Accept': 'application/json',
   };
 
+  List<MangaItem> _parseCatalogItems(
+    Object? payload, {
+    required String operation,
+  }) {
+    if (payload is! List) {
+      if (kDebugMode) {
+        AppLogger.debug('Auto', '[ComicK] $operation response was not a list');
+      }
+      return [];
+    }
+    final items = <MangaItem>[];
+    for (final entry in payload) {
+      if (entry is! Map) continue;
+      try {
+        final item = _fromComick(Map<String, dynamic>.from(entry));
+        if (item.id.trim().isNotEmpty && item.title.trim().isNotEmpty) {
+          items.add(item);
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          AppLogger.debug(
+            'Auto',
+            '[ComicK] skipped malformed $operation entry: $e',
+          );
+        }
+      }
+    }
+    return items;
+  }
+
   MangaItem _fromComick(Map<String, dynamic> e) {
-    final slug =
-        e['slug'] as String? ??
-        e['hid'] as String? ??
-        e['id']?.toString() ??
-        '';
-    final title =
-        e['title'] as String? ??
-        ((e['md_titles'] as List?)?.firstOrNull as Map?)?['title'] as String? ??
-        '';
+    final slug = [e['slug'], e['hid'], e['id']]
+        .where((value) => value != null)
+        .map((value) => value.toString().trim())
+        .firstWhere((value) => value.isNotEmpty, orElse: () => '');
+    var title = e['title']?.toString().trim() ?? '';
+    if (title.isEmpty && e['md_titles'] is List) {
+      for (final candidate in e['md_titles'] as List) {
+        if (candidate is Map && candidate['title'] != null) {
+          title = candidate['title'].toString().trim();
+          if (title.isNotEmpty) break;
+        }
+      }
+    }
     // Build cover URL safely
-    String? cover = e['cover_url'] as String?;
+    String? cover = e['cover_url']?.toString();
     if (cover == null) {
       final covers = e['md_covers'] as List?;
       if (covers != null && covers.isNotEmpty) {
@@ -192,25 +276,48 @@ class ComickProvider implements MangaProvider {
         if (b2key != null) cover = 'https://meo.comick.pictures/$b2key';
       }
     }
-    final year = e['year'] as int?;
-    final statusInt = e['status'];
+    final parsedCover = cover == null ? null : Uri.tryParse(cover);
+    if (parsedCover == null ||
+        (parsedCover.scheme != 'http' && parsedCover.scheme != 'https') ||
+        parsedCover.host.isEmpty) {
+      cover = null;
+    }
+    final rawYear = e['year'];
+    final year = rawYear is num ? rawYear.toInt() : int.tryParse('$rawYear');
+    final rawStatus = e['status'];
+    final statusInt = rawStatus is num
+        ? rawStatus.toInt()
+        : int.tryParse('$rawStatus');
     final status = statusInt == 2
         ? 'completed'
         : statusInt == 3
         ? 'cancelled'
         : 'ongoing';
-    final contentRating = (e['hentai'] as bool? ?? false)
+    final contentRating = (e['hentai'] == true || e['hentai'] == 1)
         ? 'pornographic'
         : 'safe';
+    final rawGenres = e['genres'];
+    final genres = rawGenres is List
+        ? rawGenres
+              .map((genre) {
+                if (genre == null) return '';
+                if (genre is Map) {
+                  return (genre['name'] ?? genre['title'] ?? '').toString();
+                }
+                return genre.toString();
+              })
+              .where((genre) => genre.trim().isNotEmpty)
+              .toList()
+        : <String>[];
     return MangaItem(
       id: slug,
       title: title,
-      description: e['desc'] as String? ?? '',
+      description: e['desc']?.toString() ?? '',
       status: status,
       contentRating: contentRating,
       year: year,
-      externalCoverUrl: (cover?.startsWith('http') == true) ? cover : null,
-      tags: ((e['genres'] as List?)?.map((g) => g.toString()).toList()) ?? [],
+      externalCoverUrl: cover,
+      tags: genres,
       availableLanguages: const ['en'],
     );
   }

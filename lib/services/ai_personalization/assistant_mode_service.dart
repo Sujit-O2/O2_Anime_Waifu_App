@@ -17,6 +17,8 @@ class AssistantModeService {
           'AssistantModeService.$method failed: ${e.message}',
         );
       return null;
+    } on MissingPluginException {
+      return null;
     }
   }
 
@@ -94,6 +96,17 @@ class AssistantModeService {
 
   Future<void> hideOverlay() async {
     await _invoke('hideOverlay');
+  }
+
+  /// Immediately removes the floating assistant for a secure payment handoff.
+  /// The native activity restores it after the user returns to this app.
+  Future<void> beginPaymentHandoff() async {
+    await _invoke<bool>('beginPaymentHandoff');
+  }
+
+  /// Cancels a payment handoff when no external UPI app could be opened.
+  Future<void> endPaymentHandoff() async {
+    await _invoke<bool>('endPaymentHandoff');
   }
 
   Future<bool> canPostNotifications() async {

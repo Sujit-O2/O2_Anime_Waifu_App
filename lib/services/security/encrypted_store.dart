@@ -116,9 +116,25 @@ abstract final class EncryptedStore {
 
   static String _enforceCountCap(String jsonList) {
     try {
-      final list = jsonDecode(jsonList) as List<dynamic>;
-      if (list.length > chatMaxPerPersona) {
-        return jsonEncode(list.sublist(list.length - chatMaxPerPersona));
+      final decoded = jsonDecode(jsonList);
+      if (decoded is List) {
+        if (decoded.length > chatMaxPerPersona) {
+          return jsonEncode(
+            decoded.sublist(decoded.length - chatMaxPerPersona),
+          );
+        }
+      } else if (decoded is Map<String, dynamic> && decoded['data'] is List) {
+        final list = decoded['data'] as List;
+        if (list.length > chatMaxPerPersona) {
+          final trimmed = list.sublist(list.length - chatMaxPerPersona);
+          decoded['data'] = trimmed;
+          if (decoded.containsKey('checksum')) {
+            decoded['checksum'] = sha256
+                .convert(utf8.encode(jsonEncode(trimmed)))
+                .toString();
+          }
+          return jsonEncode(decoded);
+        }
       }
     } catch (_) {
       /* keep original on shape skew */

@@ -9,6 +9,7 @@ import 'dart:ui';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/state/app_state_lifecycle_coordinator.dart';
 import 'package:anime_waifu/core/system_prompt_builder.dart';
 import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
@@ -473,16 +474,26 @@ class _ChatHomePageState extends State<ChatHomePage>
   final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
 
   // ignore: unused_field
+  // These are canceled together by disposeScreen(_lifecycleScopeId).
+  // ignore: cancel_subscriptions
   StreamSubscription<dynamic>? _intentSub;
+  // ignore: cancel_subscriptions
   StreamSubscription<dynamic>? _affectionSub;
+  // ignore: cancel_subscriptions
   StreamSubscription<int>? _milestoneSub;
+  // ignore: cancel_subscriptions
   StreamSubscription<int>? _levelUpSub;
+  late final String _lifecycleScopeId;
   Timer? _shareIntentStreamTimer;
   Timer? _shareIntentInitialTimer;
 
   @override
   void initState() {
     super.initState();
+    _lifecycleScopeId = 'chat_home_${identityHashCode(this)}';
+    AppStateLifecycleCoordinator.instance.registerScreenScope(
+      _lifecycleScopeId,
+    );
     WidgetsBinding.instance.addObserver(this);
     // Deep Screen Vision: Observe shared screen shots over the shoulder (fix #16, #17)
     _intentSub = ReceiveSharingIntent.instance.getMediaStream().listen((
@@ -510,6 +521,10 @@ class _ChatHomePageState extends State<ChatHomePage>
         });
       }
     });
+    AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
+      _lifecycleScopeId,
+      _intentSub!,
+    );
     ReceiveSharingIntent.instance.getInitialMedia().then((
       List<SharedMediaFile> value,
     ) {
@@ -571,11 +586,19 @@ class _ChatHomePageState extends State<ChatHomePage>
         _addNotifToHistory('🔥 Daily Streak: Day $streak! (+$bonus💖)'),
       );
     });
+    AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
+      _lifecycleScopeId,
+      _affectionSub!,
+    );
     _milestoneSub = AffectionService.instance.onPointsMilestone.listen((
       milestone,
     ) {
       if (mounted) MilestoneCelebration.show(context, milestone);
     });
+    AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
+      _lifecycleScopeId,
+      _milestoneSub!,
+    );
     _levelUpSub = AffectionService.instance.onLevelUp.listen((level) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -586,6 +609,10 @@ class _ChatHomePageState extends State<ChatHomePage>
         ),
       );
     });
+    AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
+      _lifecycleScopeId,
+      _levelUpSub!,
+    );
 
     _ttsService.onStart = () {
       if (mounted) {
@@ -2337,6 +2364,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   @override
   void dispose() {
     _isDisposed = true;
+    AppStateLifecycleCoordinator.instance.disposeScreen(_lifecycleScopeId);
     _removeProactiveListener?.call();
     _removeProactiveListener = null;
     WidgetsBinding.instance.removeObserver(this);
@@ -2356,9 +2384,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     _inAppNotifHideTimer?.cancel();
     _searchDebounce?.cancel();
     _scheduledMsgTimer?.cancel();
-    _affectionSub?.cancel();
-    _milestoneSub?.cancel();
-    _levelUpSub?.cancel();
     // #27 FIX: dispose() is synchronous — async services must be cleaned via unawaited.
     // Fire-and-forget is intentional here: awaiting would block super.dispose() and risk
     // use-after-dispose if framework expects immediate teardown. Errors are swallowed
@@ -2400,7 +2425,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     _textController.dispose();
     _chatFocusNode.dispose();
     _chatSearchController.dispose();
-    _intentSub?.cancel();
     _shareIntentStreamTimer?.cancel();
     _shareIntentInitialTimer?.cancel();
     _fastPathSafetyTimer?.cancel();
@@ -4728,10 +4752,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     );
   }
 
-  void _triggerRebuild() {
-    if (mounted) setState(() {});
-  }
-
   void _applyVoiceModelToTts(String model) {
     final apiKey = _devTtsApiKeyOverride.trim().isNotEmpty
         ? _devTtsApiKeyOverride.trim()
@@ -5131,7 +5151,6 @@ class _ChatHomePageState extends State<ChatHomePage>
               navIndex: _navIndex,
               onNavChanged: (i) => setState(() => _navIndex = i),
               drawerOpen: _drawerOpen,
-              onTriggerRebuild: _triggerRebuild,
             ),
             bottomNavigationBar: (_navIndex == 0 || _navIndex > 4)
                 ? null
