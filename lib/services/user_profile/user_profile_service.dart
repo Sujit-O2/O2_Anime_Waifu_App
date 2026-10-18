@@ -227,7 +227,7 @@ class UserProfileService {
       AppLogger.debug(
         'Profile',
         'isSetupComplete: setup flag belongs to another account — '
-        'treating this account as not set up',
+            'treating this account as not set up',
       );
       return ProfileSetupStatus.incomplete;
     }
@@ -248,26 +248,43 @@ class UserProfileService {
       return ProfileSetupStatus.incomplete;
     }
 
-    // Remote fallback. Any failure here is `unknown`, never `complete`.
-    DocumentSnapshot<Map<String, dynamic>> doc;
-    try {
-      doc = await FirebaseFirestore.instance
-          .collection('profiles')
+    // Existing releases stored this record under users/{uid}/profile/info;
+    // newer profile migration code also wrote profiles/{uid}. Check both so
+    // an upgrade or a second device does not mistake an old account for a
+    // first-time user and show the setup form again.
+    DocumentSnapshot<Map<String, dynamic>>? doc;
+    Object? readError;
+    for (final reference in <DocumentReference<Map<String, dynamic>>>[
+      FirebaseFirestore.instance
+          .collection('users')
           .doc(uid)
-          .get()
-          .timeout(const Duration(seconds: 5));
-    } catch (e, st) {
+          .collection('profile')
+          .doc('info'),
+      FirebaseFirestore.instance.collection('profiles').doc(uid),
+    ]) {
+      try {
+        final candidate = await reference.get().timeout(
+          const Duration(seconds: 5),
+        );
+        if (candidate.exists) {
+          doc = candidate;
+          break;
+        }
+      } catch (error) {
+        readError = error;
+      }
+    }
+    if (doc == null && readError != null) {
       AppLogger.warn(
         'Profile',
         'isSetupComplete: remote check failed for $uid — no local profile to '
-        'fall back on, leaving setup unfinished: $e',
-        e,
-        st,
+            'fall back on, leaving setup unfinished: $readError',
+        readError,
       );
       return ProfileSetupStatus.unknown;
     }
 
-    if (!doc.exists) return ProfileSetupStatus.incomplete;
+    if (doc == null || !doc.exists) return ProfileSetupStatus.incomplete;
     final docData = doc.data();
     if (docData == null) return ProfileSetupStatus.incomplete;
 

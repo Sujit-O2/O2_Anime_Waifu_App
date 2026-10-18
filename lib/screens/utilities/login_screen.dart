@@ -186,27 +186,20 @@ class _LoginScreenState extends State<LoginScreen>
               child: Stack(
                 children: [
                   // ── Character art ────────────────────────────────────
-                  FadeTransition(
-                    opacity: _heroFade,
-                    child: SizedBox.expand(
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: size.height * 0.56,
+                    child: FadeTransition(
+                      opacity: _heroFade,
                       child: Image.asset(
                         WaifuProfiles.current.outfit,
                         cacheWidth: fullBleedImageCacheWidth(context),
-                        fit: BoxFit.cover,
+                        fit: BoxFit.contain,
                         alignment: Alignment.topCenter,
                         filterQuality: FilterQuality.medium,
-                        errorBuilder: (_, _, _) => Container(
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Color(0xFF2A0030),
-                                LauncherColors.surfaceDark,
-                              ],
-                            ),
-                          ),
-                        ),
+                        errorBuilder: (_, _, _) => const SizedBox.expand(),
                       ),
                     ),
                   ),

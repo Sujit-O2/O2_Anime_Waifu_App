@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/integrations/black_box_service.dart';
 
@@ -13,6 +15,7 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
   BlackBoxSnapshot? _live;
   List<BlackBoxSnapshot> _recent = [];
   bool _busy = false;
+  StreamSubscription<BlackBoxSnapshot>? _liveSubscription;
 
   // Insights (learned baseline / anomalies / predictions)
   List<BlackBoxInsight> _insights = [];
@@ -26,10 +29,17 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
   void initState() {
     super.initState();
     BlackBoxService.instance.ensureLive();
-    BlackBoxService.instance.live.listen((s) {
+    _liveSubscription = BlackBoxService.instance.live.listen((s) {
       if (mounted) setState(() => _live = s);
     });
     _load();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_liveSubscription?.cancel());
+    _liveSubscription = null;
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -54,13 +64,16 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
 
   Future<void> _toggle(bool on) async {
     setState(() => _busy = true);
-    if (on) {
-      await BlackBoxService.instance.start();
-    } else {
-      await BlackBoxService.instance.stop();
+    try {
+      if (on) {
+        await BlackBoxService.instance.start();
+      } else {
+        await BlackBoxService.instance.stop();
+      }
+      if (mounted) await _load();
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    await _load();
-    setState(() => _busy = false);
   }
 
   Future<void> _refreshRecent() async {
@@ -75,7 +88,7 @@ class _BlackBoxPageState extends State<BlackBoxPage> {
 
   Future<void> _clear() async {
     await BlackBoxService.instance.clear();
-    setState(() => _recent = []);
+    if (mounted) setState(() => _recent = []);
   }
 
   Future<void> _investigate(int targetMs) async {

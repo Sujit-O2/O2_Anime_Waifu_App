@@ -1,8 +1,10 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/storage/data_storage_persistence_coordinator.dart';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, visibleForTesting;
 import 'package:anime_waifu/services/security/cloud_sync_policy.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,10 +18,20 @@ class CloudSettingsSyncService {
   factory CloudSettingsSyncService() => _instance;
   CloudSettingsSyncService._internal();
 
+  @visibleForTesting
+  CloudSettingsSyncService.forTesting({
+    required FirebaseFirestore firestore,
+    required SharedPreferences preferences,
+  }) {
+    _db = firestore;
+    _prefs = preferences;
+  }
+
   late SharedPreferences _prefs;
   late FirebaseFirestore _db;
   bool _syncEnabled = false;
   DateTime? _lastSyncTime;
+  DateTime? _lastBackupPayloadTimestamp;
   // final Map<String, dynamic> _cachedSettings = {};
 
   Future<void> initialize() async {
@@ -102,34 +114,26 @@ class CloudSettingsSyncService {
     }
   }
 
-  Future<Map<String, dynamic>?> restoreSettingsFromCloud(String userId) async {
+  Future<Map<String, dynamic>?> restoreSettingsFromCloud(
+    String userId, {
+    bool backgroundSync = false,
+  }) async {
     try {
-      final doc = await _db
-          .collection('user_settings_backup')
-          .doc(userId)
-          .get();
+      // Keep a value snapshot around the network read. If the user edits a
+      // setting while Firestore is responding, a background refresh must not
+      // replace that newer local value with the stale response.
+      final localAtRequestStart = _collectAllSettings();
+      final settings = await _readCloudBackup(userId);
+      if (settings == null) return null;
 
-      if (!doc.exists) {
-        AppLogger.debug('General', '⚠️ No backup found for user: $userId');
-        return null;
-      }
-
-      final data = doc.data();
-      if (data == null) return null;
-      final settings = data['settings'] as Map<String, dynamic>;
-      final checksum = data['checksum'];
-
-      // Verify integrity
-      if (!_verifyChecksum(settings, checksum)) {
-        AppLogger.debug(
-          'General',
-          '⚠️ Checksum mismatch - backup may be corrupted',
-        );
-        return null;
-      }
-
-      // Apply restored settings
-      await _applySettings(settings);
+      final settingsToApply = backgroundSync
+          ? _backgroundSettingsThatAreStillSafe(
+              localAtRequestStart,
+              settings,
+              _collectAllSettings(),
+            )
+          : settings;
+      await _applySettings(settingsToApply);
 
       _lastSyncTime = DateTime.now();
       await _prefs.setString(
@@ -159,6 +163,7 @@ class CloudSettingsSyncService {
     }
 
     try {
+      await recordLocalSettingChange(settingKey);
       await _db.collection('user_settings_sync').doc(userId).set({
         'settings.$settingKey': value,
         'lastUpdate': DateTime.now().toIso8601String(),
@@ -167,6 +172,31 @@ class CloudSettingsSyncService {
       AppLogger.debug('General', '✅ Setting synced: $settingKey');
     } catch (e) {
       AppLogger.debug('Cloud Settings Sync', 'Sync error: $e');
+    }
+  }
+
+  /// Records an allowlisted local edit so a stale background backup cannot
+  /// overwrite it, including after an app restart.
+  Future<void> recordLocalSettingChange(
+    String settingKey, {
+    DateTime? timestamp,
+  }) async {
+    if (!CloudSyncPolicy.isSyncable(settingKey)) return;
+    final changedAt = timestamp ?? DateTime.now();
+    DataStoragePersistenceCoordinator.instance.recordUserAction(
+      settingKey,
+      changedAt,
+    );
+    try {
+      await _prefs.setString(
+        _localActionTimestampKey(settingKey),
+        changedAt.toIso8601String(),
+      );
+    } catch (error) {
+      AppLogger.debug(
+        'Cloud Settings Sync',
+        'Could not persist local edit time: $error',
+      );
     }
   }
 
@@ -187,7 +217,9 @@ class CloudSettingsSyncService {
   Future<List<SyncConflict>> detectConflicts(String userId) async {
     try {
       final localSettings = _collectAllSettings();
-      final cloudSettings = await restoreSettingsFromCloud(userId);
+      // Conflict detection must be read-only. Calling restore here used to
+      // overwrite local values before the user selected which copy to keep.
+      final cloudSettings = await _readCloudBackup(userId);
 
       if (cloudSettings == null) return [];
 
@@ -220,15 +252,38 @@ class CloudSettingsSyncService {
     required bool useLocal,
   }) async {
     try {
+      if (!CloudSyncPolicy.isSyncable(conflict.key)) {
+        AppLogger.warn(
+          'CloudSync',
+          'blocked non-allowlisted conflict key: ${conflict.key}',
+        );
+        return;
+      }
       final value = useLocal ? conflict.localValue : conflict.cloudValue;
+      if (value is! bool &&
+          value is! int &&
+          value is! double &&
+          value is! String) {
+        AppLogger.warn(
+          'CloudSync',
+          'blocked unsupported conflict value for ${conflict.key}',
+        );
+        return;
+      }
 
-      // Update cloud
-      await _db.collection('user_settings_sync').doc(userId).update({
-        'settings.${conflict.key}': value,
-      });
+      if (useLocal) {
+        await recordLocalSettingChange(conflict.key);
+      }
 
-      // Update local
-      final key = 'setting_${conflict.key}';
+      // Create the sync document when needed and update the nested setting.
+      await _db.collection('user_settings_sync').doc(userId).set({
+        'settings': {conflict.key: value},
+        'lastUpdate': DateTime.now().toIso8601String(),
+      }, SetOptions(merge: true));
+
+      // Apply the selected value to the real preference key. The old
+      // `setting_` prefix created shadow values the app never reads.
+      final key = conflict.key;
       if (value is bool) {
         await _prefs.setBool(key, value);
       } else if (value is int) {
@@ -323,6 +378,71 @@ class CloudSettingsSyncService {
   }
 
   // ===== INTERNAL HELPERS =====
+  Future<Map<String, dynamic>?> _readCloudBackup(String userId) async {
+    _lastBackupPayloadTimestamp = null;
+    final doc = await _db.collection('user_settings_backup').doc(userId).get();
+    if (!doc.exists) {
+      AppLogger.debug('General', '⚠️ No backup found for user: $userId');
+      return null;
+    }
+    final data = doc.data();
+    _lastBackupPayloadTimestamp = DateTime.tryParse(
+      data?['backupTimestamp']?.toString() ?? '',
+    );
+    final rawSettings = data?['settings'];
+    if (rawSettings is! Map) {
+      AppLogger.warn('CloudSync', 'settings backup has an invalid payload');
+      return null;
+    }
+    final settings = Map<String, dynamic>.from(rawSettings);
+    if (!_verifyChecksum(settings, data?['checksum'])) {
+      AppLogger.debug(
+        'General',
+        '⚠️ Checksum mismatch - backup may be corrupted',
+      );
+      return null;
+    }
+    return CloudSyncPolicy.filter(settings);
+  }
+
+  Map<String, dynamic> _backgroundSettingsThatAreStillSafe(
+    Map<String, dynamic> atRequestStart,
+    Map<String, dynamic> remote,
+    Map<String, dynamic> afterNetworkRead,
+  ) {
+    final coordinator = DataStoragePersistenceCoordinator.instance;
+    final payloadTimestamp =
+        _lastBackupPayloadTimestamp ?? DateTime.fromMillisecondsSinceEpoch(0);
+    final allowed = <String, dynamic>{};
+
+    for (final entry in remote.entries) {
+      final key = entry.key;
+      final changedDuringRead =
+          atRequestStart.containsKey(key) !=
+              afterNetworkRead.containsKey(key) ||
+          atRequestStart[key] != afterNetworkRead[key];
+      if (changedDuringRead) continue;
+
+      final persistedChangeAt = DateTime.tryParse(
+        _prefs.getString(_localActionTimestampKey(key)) ?? '',
+      );
+      if (persistedChangeAt != null) {
+        coordinator.recordUserAction(key, persistedChangeAt);
+      }
+      if (!coordinator.canApplyBackgroundSync(
+        entityId: key,
+        syncPayloadTimestamp: payloadTimestamp,
+      )) {
+        continue;
+      }
+      allowed[key] = entry.value;
+    }
+    return allowed;
+  }
+
+  String _localActionTimestampKey(String settingKey) =>
+      'cloud_sync_local_action_at_$settingKey';
+
   // Keys that must NEVER be backed up to cloud (sensitive data)
   static const _sensitiveKeyPatterns = [
     'dev_api_key',

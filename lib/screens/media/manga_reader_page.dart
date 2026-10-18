@@ -4,7 +4,7 @@ import 'dart:async';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/anime_media/manga_service.dart';
 import 'package:anime_waifu/services/anime_media/manga_reading_history_service.dart';
-import 'package:anime_waifu/widgets/app_cached_image.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -32,6 +32,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
   final ScrollController _listController = ScrollController();
 
   List<String> _pages = <String>[];
+  List<GlobalKey> _verticalPageKeys = <GlobalKey>[];
   bool _loading = true;
   bool _barsVisible = true;
   bool _dataSaver = false;
@@ -47,8 +48,8 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    _restoreSettings();
     _listController.addListener(_onVerticalScroll);
+    _restoreSettings();
   }
 
   @override
@@ -65,7 +66,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
   Future<void> _restoreSettings() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString(_settingsKey);
-    final fallbackVertical = widget.source == MangaSource.manhwa;
+    final fallbackVertical = widget.source == MangaSource.comick;
 
     if (raw != null && raw.contains('|')) {
       final parts = raw.split('|');
@@ -111,6 +112,10 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
           .where((url) => url.isNotEmpty)
           .toList();
       _pages = validPages;
+      _verticalPageKeys = List<GlobalKey>.generate(
+        validPages.length,
+        (_) => GlobalKey(),
+      );
       _loading = false;
       if (_pages.isNotEmpty && _currentPage >= _pages.length) {
         _currentPage = _pages.length - 1;
@@ -131,9 +136,9 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
       if (!mounted || _pages.isEmpty) {
         return;
       }
-      if (_verticalMode && _listController.hasClients) {
-        _listController.jumpTo((_currentPage * 320).toDouble());
-      } else if (!_verticalMode && _pageController.hasClients) {
+      if (_verticalMode) {
+        unawaited(_restoreVerticalPage(_currentPage));
+      } else if (_pageController.hasClients) {
         _pageController.jumpToPage(_currentPage);
       }
     });
@@ -156,16 +161,56 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
   }
 
   void _onVerticalScroll() {
-    if (!_verticalMode || !_listController.hasClients || _pages.isEmpty) {
+    if (!_verticalMode ||
+        !_listController.hasClients ||
+        _verticalPageKeys.isEmpty) {
       return;
     }
-    final index = (_listController.offset / 320).round().clamp(
-      0,
-      _pages.length - 1,
-    );
-    if (index != _currentPage) {
-      setState(() => _currentPage = index);
-      _saveSettings();
+    final viewportCenter = _listController.position.viewportDimension / 2;
+    for (var index = 0; index < _verticalPageKeys.length; index++) {
+      final renderObject = _verticalPageKeys[index].currentContext
+          ?.findRenderObject();
+      if (renderObject is! RenderBox || !renderObject.hasSize) continue;
+      final top = renderObject.localToGlobal(Offset.zero).dy;
+      final bottom = top + renderObject.size.height;
+      if (top <= viewportCenter && bottom >= viewportCenter) {
+        if (_currentPage != index && mounted) {
+          setState(() => _currentPage = index);
+          _saveSettings();
+        }
+        return;
+      }
+    }
+  }
+
+  Future<void> _restoreVerticalPage(int targetIndex) async {
+    if (!_verticalMode || !_listController.hasClients || targetIndex <= 0) {
+      return;
+    }
+    final target = targetIndex.clamp(0, _pages.length - 1);
+    for (var attempt = 0; attempt < 300 && mounted; attempt++) {
+      final targetContext = _verticalPageKeys[target].currentContext;
+      if (targetContext != null) {
+        if (!mounted || !targetContext.mounted) return;
+        await Scrollable.ensureVisible(
+          targetContext,
+          alignment: 0,
+          duration: Duration.zero,
+        );
+        _onVerticalScroll();
+        return;
+      }
+      final position = _listController.position;
+      final next = (position.pixels + position.viewportDimension * 2.4).clamp(
+        0.0,
+        position.maxScrollExtent,
+      );
+      if (next <= position.pixels) {
+        await WidgetsBinding.instance.endOfFrame;
+        continue;
+      }
+      _listController.jumpTo(next);
+      await WidgetsBinding.instance.endOfFrame;
     }
   }
 
@@ -199,9 +244,9 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
       if (!mounted) {
         return;
       }
-      if (_verticalMode && _listController.hasClients) {
-        _listController.jumpTo((_currentPage * 320).toDouble());
-      } else if (!_verticalMode && _pageController.hasClients) {
+      if (_verticalMode) {
+        unawaited(_restoreVerticalPage(_currentPage));
+      } else if (_pageController.hasClients) {
         _pageController.jumpToPage(_currentPage);
       }
     });
@@ -210,48 +255,129 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
   @override
   Widget build(BuildContext context) {
     final mood = _verticalMode ? 'motivated' : 'relaxed';
+    final readerContent = ColoredBox(
+      color: Colors.black,
+      child: _loading
+          ? const Center(
+              child: CircularProgressIndicator(
+                color: V2Theme.primaryColor,
+                strokeWidth: 2.4,
+              ),
+            )
+          : _pages.isEmpty
+          ? _buildEmptyState()
+          : (_verticalMode ? _buildVerticalReader() : _buildHorizontalReader()),
+    );
     return Scaffold(
       backgroundColor: Colors.black,
       body: GestureDetector(
         onTap: _toggleBars,
-        child: Stack(
-          children: <Widget>[
-            Positioned.fill(
-              child: ColoredBox(
-                color: Colors.black,
-                child: _loading
-                    ? const Center(
-                        child: CircularProgressIndicator(
-                          color: V2Theme.primaryColor,
-                          strokeWidth: 2.4,
-                        ),
-                      )
-                    : _pages.isEmpty
-                    ? _buildEmptyState()
-                    : (_verticalMode
-                          ? _buildVerticalReader()
-                          : _buildHorizontalReader()),
+        child: _verticalMode
+            ? Column(
+                children: <Widget>[
+                  _collapsibleReaderBar(
+                    visible: _barsVisible,
+                    alignment: Alignment.topCenter,
+                    child: _buildTopBar(mood),
+                  ),
+                  Expanded(child: readerContent),
+                  _collapsibleReaderBar(
+                    visible: _barsVisible,
+                    alignment: Alignment.bottomCenter,
+                    child: _buildBottomBar(),
+                  ),
+                ],
+              )
+            : Stack(
+                children: <Widget>[
+                  Positioned.fill(child: readerContent),
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    top: _barsVisible ? 0 : -180,
+                    left: 0,
+                    right: 0,
+                    child: _buildTopBar(mood),
+                  ),
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    bottom: _barsVisible ? 0 : -180,
+                    left: 0,
+                    right: 0,
+                    child: _buildBottomBar(),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _collapsibleReaderBar({
+    required bool visible,
+    required Alignment alignment,
+    required Widget child,
+  }) {
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      alignment: alignment,
+      child: visible ? child : const SizedBox.shrink(),
+    );
+  }
+
+  Widget _buildVerticalReader() {
+    return ListView.builder(
+      controller: _listController,
+      padding: EdgeInsets.zero,
+      physics: const ClampingScrollPhysics(),
+      itemCount: _pages.length,
+      itemBuilder: (context, index) => SizedBox(
+        key: _verticalPageKeys[index],
+        width: double.infinity,
+        child: _buildVerticalPage(_pages[index]),
+      ),
+    );
+  }
+
+  Widget _buildVerticalPage(String url) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final cacheWidth = (width * MediaQuery.devicePixelRatioOf(context))
+            .round()
+            .clamp(1, 4096);
+        return CachedNetworkImage(
+          imageUrl: url,
+          width: width,
+          memCacheWidth: cacheWidth,
+          fadeInDuration: const Duration(milliseconds: 120),
+          imageBuilder: (context, imageProvider) => Image(
+            image: imageProvider,
+            width: width,
+            fit: BoxFit.fitWidth,
+            filterQuality: FilterQuality.high,
+            gaplessPlayback: true,
+          ),
+          placeholder: (context, url) => SizedBox(
+            width: width,
+            height: 240,
+            child: const Center(
+              child: CircularProgressIndicator(
+                color: V2Theme.primaryColor,
+                strokeWidth: 2,
               ),
             ),
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              top: _barsVisible ? 0 : -180,
-              left: 0,
-              right: 0,
-              child: _buildTopBar(mood),
+          ),
+          errorWidget: (context, url, error) => SizedBox(
+            width: width,
+            height: 220,
+            child: const Center(
+              child: Icon(Icons.broken_image_outlined, color: Colors.white38),
             ),
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              bottom: _barsVisible ? 0 : -180,
-              left: 0,
-              right: 0,
-              child: _buildBottomBar(),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -271,32 +397,41 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
     );
   }
 
-  Widget _buildVerticalReader() {
-    return InteractiveViewer(
-      minScale: 1,
-      maxScale: 4,
-      child: ListView.builder(
-        controller: _listController,
-        padding: EdgeInsets.zero,
-        physics: const BouncingScrollPhysics(),
-        itemCount: _pages.length,
-        itemBuilder: (context, index) =>
-            _buildPage(_pages[index], fitWidth: true),
-      ),
-    );
-  }
-
   Widget _buildPage(String url, {required bool fitWidth}) {
     return InteractiveViewer(
+      constrained: true,
       minScale: 1,
       maxScale: 4,
-      child: Center(
-        child: AppCachedImage(
-          url: url,
-          width: double.infinity,
-          height: fitWidth ? 320 : double.infinity,
-          fit: fitWidth ? BoxFit.fitWidth : BoxFit.contain,
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final height = constraints.maxHeight;
+          return Center(
+            child: CachedNetworkImage(
+              imageUrl: url,
+              width: width,
+              height: height,
+              fit: fitWidth ? BoxFit.fitWidth : BoxFit.contain,
+              memCacheWidth: (width * MediaQuery.devicePixelRatioOf(context))
+                  .round()
+                  .clamp(1, 4096),
+              memCacheHeight: (height * MediaQuery.devicePixelRatioOf(context))
+                  .round()
+                  .clamp(1, 4096),
+              filterQuality: FilterQuality.high,
+              placeholder: (context, url) => const Center(
+                child: CircularProgressIndicator(
+                  color: V2Theme.primaryColor,
+                  strokeWidth: 2,
+                ),
+              ),
+              errorWidget: (context, url, error) => const Icon(
+                Icons.broken_image_outlined,
+                color: Colors.white38,
+              ),
+            ),
+          );
+        },
       ),
     );
   }

@@ -697,11 +697,14 @@ class ChatBubbleRenderer extends StatelessWidget {
       case BubbleStyle.solid:
         final bgColor = isUser
             ? primary.withValues(alpha: isGhost ? 0.5 : 0.9)
-            : Colors.white.withValues(alpha: 0.06);
+            // Keep the companion body opaque enough that a vivid wallpaper or
+            // aurora behind the chat cannot tint it green or muddy the text.
+            : const Color(0xFF202630);
         final borderColor = style.borderColor(primary);
         final hasAccentBar = style.leftAccentBar && !isUser;
 
         final solidBubble = Container(
+          key: isUser ? null : const ValueKey('chat-ai-bubble-surface'),
           constraints: BoxConstraints(maxWidth: maxW),
           decoration: BoxDecoration(
             borderRadius: radius,

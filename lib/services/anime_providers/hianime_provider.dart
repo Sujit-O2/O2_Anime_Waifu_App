@@ -28,7 +28,7 @@ class HiAnimeProvider implements AnimeProvider {
   Future<List<AnimeItem>> searchAnime(String title, {int limit = 24}) async {
     try {
       final q = Uri.encodeQueryComponent(title);
-      final uri = Uri.parse('$_jikanBase/anime?q=$q&limit=$limit&sfw=false');
+      final uri = Uri.parse('$_jikanBase/anime?q=$q&limit=$limit&sfw=true');
       final resp = await secureHttpClient
           .get(uri, headers: _headers)
           .timeout(const Duration(seconds: 12));
@@ -48,7 +48,7 @@ class HiAnimeProvider implements AnimeProvider {
   Future<List<AnimeItem>> getTrending({int limit = 24}) async {
     try {
       final uri = Uri.parse(
-        '$_jikanBase/top/anime?filter=airing&limit=$limit&sfw=false',
+        '$_jikanBase/top/anime?filter=airing&limit=$limit&sfw=true',
       );
       final resp = await secureHttpClient
           .get(uri, headers: _headers)
@@ -69,7 +69,7 @@ class HiAnimeProvider implements AnimeProvider {
   Future<List<AnimeItem>> getPopular({int limit = 24}) async {
     try {
       final uri = Uri.parse(
-        '$_jikanBase/top/anime?filter=bypopularity&limit=$limit&sfw=false',
+        '$_jikanBase/top/anime?filter=bypopularity&limit=$limit&sfw=true',
       );
       final resp = await secureHttpClient
           .get(uri, headers: _headers)

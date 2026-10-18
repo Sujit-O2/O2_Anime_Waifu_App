@@ -59,153 +59,51 @@ const _comickGenres = <String, String>{
   '🔞 Adult': '47',
 };
 
-const _mpGenres = <String, String>{
-  '🔥 Action': 'Action',
-  '💕 Romance': 'Romance',
-  '😂 Comedy': 'Comedy',
-  '🧙 Fantasy': 'Fantasy',
-  '🚀 Sci-Fi': 'Sci-fi',
-  '🎭 Drama': 'Drama',
-  '🗡️ Adventure': 'Adventure',
-  '😱 Horror': 'Horror',
-  '🔮 Supernatural': 'Supernatural',
-  '🏫 School Life': 'School Life',
-  '🌸 Harem': 'Harem',
-  '⚔️ Historical': 'Historical',
-  '🏃 Sports': 'Sports',
-  '💻 Slice of Life': 'Slice of Life',
-  '🔞 Ecchi': 'Ecchi',
-};
-
-const _nhGenres = <String, String>{
+const _nhentaiGenres = <String, String>{
   '🇺🇸 English': 'language:english',
   '🇯🇵 Japanese': 'language:japanese',
   '🇰🇷 Korean': 'language:korean',
-  '💗 Big Breasts': 'tag:big breasts',
-  '🏫 Schoolgirl': 'tag:schoolgirl',
   '💕 Romance': 'tag:romance',
   '🍦 Vanilla': 'tag:vanilla',
   '🔓 Uncensored': 'tag:uncensored',
   '💔 NTR': 'tag:netorare',
   '🎨 Full Color': 'tag:full color',
   '📕 Doujinshi': 'tag:doujinshi',
-  '🔞 Milf': 'tag:milf',
+  '🔞 Hentai': 'tag:hentai',
 };
 
-const _toonilyGenres = <String, String>{
-  '🔥 Action': 'action',
-  '💕 Romance': 'romance',
-  '😂 Comedy': 'comedy',
-  '🧙 Fantasy': 'fantasy',
-  '🎭 Drama': 'drama',
-  '🌸 Harem': 'harem',
-  '🏫 School Life': 'school-life',
-  '🔞 Adult': 'adult',
-  '🔞 Mature': 'mature',
-  '🔞 Smut': 'smut',
-  '💖 Josei': 'josei',
-  '💙 Seinen': 'seinen',
+const _hmangaGenres = <String, String>{
+  '🇺🇸 English': 'language:english',
+  '🇯🇵 Japanese': 'language:japanese',
+  '📚 Doujinshi': 'doujinshi',
+  '🎨 Artist': 'artist',
 };
 
-Map<String, String> _genresFor(MangaSource src) {
-  switch (src) {
+Map<String, String> _genresFor(MangaSource source) {
+  switch (source) {
     case MangaSource.dex:
       return _mdxGenres;
     case MangaSource.comick:
       return _comickGenres;
-    case MangaSource.mangapark:
-      return _mpGenres;
     case MangaSource.nhentai:
-      return _nhGenres;
-    case MangaSource.manhwa:
-      return _toonilyGenres;
+      return _nhentaiGenres;
+    case MangaSource.hmanga:
+      return _hmangaGenres;
     default:
-      return _toonilyGenres;
+      return const {};
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Per-source accent colour
-// ─────────────────────────────────────────────────────────────────────────────
-
-Color _srcColor(MangaSource s) {
-  switch (s) {
+Color _srcColor(MangaSource source) {
+  switch (source) {
     case MangaSource.dex:
       return const Color(0xFFFF6740);
     case MangaSource.comick:
       return const Color(0xFF3EB8FF);
-    case MangaSource.mangapark:
-      return const Color(0xFFAA52FF);
     case MangaSource.nhentai:
-      return const Color(0xFFFF1744);
-    case MangaSource.manhwa18:
-      return const Color(0xFFE91E63);
-    case MangaSource.manytoon:
-      return const Color(0xFFFF4081);
-    case MangaSource.webtoonxyz:
-      return const Color(0xFFFF6D00);
-    case MangaSource.manhwa:
-      return const Color(0xFFFF80AB);
-    // Manga sources (warm/bold tones)
-    case MangaSource.isekaiscan:
-      return const Color(0xFF00BFA5);
-    case MangaSource.manga347:
-      return const Color(0xFFFF7043);
-    case MangaSource.harimanga:
-      return const Color(0xFF66BB6A);
-    case MangaSource.kunmanga:
-      return const Color(0xFFAB47BC);
-    case MangaSource.s2manga:
-      return const Color(0xFF42A5F5);
-    case MangaSource.aquamanga:
-      return const Color(0xFF26C6DA);
-    case MangaSource.lilymanga:
-      return const Color(0xFFEC407A);
-    case MangaSource.nightcomic:
-      return const Color(0xFF5C6BC0);
-    case MangaSource.mangaclash:
-      return const Color(0xFFEF5350);
-    case MangaSource.mangachill:
-      return const Color(0xFF29B6F6);
-    case MangaSource.manhuaus:
-      return const Color(0xFFFFA726);
-    // Manhwa sources (cool/pastel tones)
-    case MangaSource.manhwaclan:
-      return const Color(0xFF7E57C2);
-    case MangaSource.toonclash:
-      return const Color(0xFFFF8A65);
-    case MangaSource.firstkissmanga:
-      return const Color(0xFFF06292);
-    case MangaSource.hiperdex:
-      return const Color(0xFF4DD0E1);
-    case MangaSource.manhwa365:
-      return const Color(0xFFBA68C8);
-    case MangaSource.cozmanga:
-      return const Color(0xFF4FC3F7);
-    case MangaSource.topmanhua:
-      return const Color(0xFFFFB74D);
-    case MangaSource.manhwabuddy:
-      return const Color(0xFF81C784);
-    case MangaSource.manga68:
-      return const Color(0xFFE57373);
-    case MangaSource.manhwafull:
-      return const Color(0xFF9575CD);
-    case MangaSource.skymanga:
-      return const Color(0xFF64B5F6);
-    case MangaSource.manhwahentai:
-      return const Color(0xFFE91E63);
-    case MangaSource.toonGod:
-      return const Color(0xFFFFD54F);
-    case MangaSource.manhwalist:
-      return const Color(0xFF4DB6AC);
-    case MangaSource.webtoontr:
-      return const Color(0xFFFF8A80);
-    case MangaSource.manhwatrend:
-      return const Color(0xFF26A69A);
-    case MangaSource.webtoonscan:
-      return const Color(0xFFAB47BC);
-    case MangaSource.manhwaus:
-      return const Color(0xFFFF7043);
+      return const Color(0xFFFF3B72);
+    case MangaSource.hmanga:
+      return const Color(0xFFFF9F43);
     default:
       return const Color(0xFF7B61FF);
   }
@@ -249,6 +147,7 @@ const Map<MangaCategory, _CatTheme> _catThemes = {
     titleText: 'Manga',
     subtitle: 'Japanese comics from top sources',
     emoji: '📖',
+    isAdult: false,
   ),
   MangaCategory.manhwa: _CatTheme(
     primary: Color(0xFFFF80AB),
@@ -259,16 +158,7 @@ const Map<MangaCategory, _CatTheme> _catThemes = {
     titleText: 'Manhwa',
     subtitle: 'Korean webtoons & manhwa',
     emoji: '🌸',
-  ),
-  MangaCategory.manhua: _CatTheme(
-    primary: Color(0xFF00E5FF),
-    secondary: Color(0xFF7C4DFF),
-    accent: Color(0xFF69FFFD),
-    bgGradient: [Color(0xFF001218), Color(0xFF001820), Color(0xFF000E14)],
-    heroGradient: [Color(0xFF00E5FF), Color(0xFF7C4DFF)],
-    titleText: 'Manhua',
-    subtitle: 'Chinese comics & webtoons',
-    emoji: '🐉',
+    isAdult: false,
   ),
   MangaCategory.adult: _CatTheme(
     primary: Color(0xFFE91E63),
@@ -277,8 +167,19 @@ const Map<MangaCategory, _CatTheme> _catThemes = {
     bgGradient: [Color(0xFF1A0008), Color(0xFF200010), Color(0xFF150006)],
     heroGradient: [Color(0xFFE91E63), Color(0xFF880E4F)],
     titleText: 'Adult',
-    subtitle: 'Explicit content — 18+ only',
+    subtitle: 'Explicit content · 18+ only',
     emoji: '🔞',
+    isAdult: true,
+  ),
+  MangaCategory.adultManhwa: _CatTheme(
+    primary: Color(0xFFFF5C8A),
+    secondary: Color(0xFF9C27B0),
+    accent: Color(0xFFFFB0C8),
+    bgGradient: [Color(0xFF16000D), Color(0xFF1D0018), Color(0xFF11000F)],
+    heroGradient: [Color(0xFFFF5C8A), Color(0xFF9C27B0)],
+    titleText: 'Adult Manhwa',
+    subtitle: 'Korean mature webtoons · Adult Mode',
+    emoji: '🌶️',
     isAdult: true,
   ),
 };
@@ -315,8 +216,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
     _tabs = [
       MangaCategory.manga,
       MangaCategory.manhwa,
-      MangaCategory.manhua,
       if (_adultEnabled) MangaCategory.adult,
+      if (_adultEnabled) MangaCategory.adultManhwa,
     ];
 
     _tabController = TabController(length: _tabs.length, vsync: this)
@@ -485,7 +386,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                   ),
                 ),
                 Text(
-                  'Manga · Manhwa · Manhua${_adultEnabled ? ' · Adult' : ''}',
+                  'Manga · Manhwa${_adultEnabled ? ' · Adult' : ''}',
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.45),
                     fontSize: 11,
@@ -616,7 +517,9 @@ class _MangaTabBodyState extends State<_MangaTabBody>
   String? _selectedGenreName;
 
   int _trendingOffset = 0;
-  bool _hasMore = true;
+  bool _hasMoreTrending = true;
+  bool _hasMoreSearch = true;
+  bool _hasMoreGenre = true;
   int _searchToken = 0;
   List<MangaReadingEntry> _recentReads = [];
 
@@ -659,7 +562,7 @@ class _MangaTabBodyState extends State<_MangaTabBody>
       _loadingTrending = true;
       _trending = [];
       _trendingOffset = 0;
-      _hasMore = true;
+      _hasMoreTrending = true;
       _loadingMore = false;
     });
     final source = _activeSource;
@@ -670,6 +573,7 @@ class _MangaTabBodyState extends State<_MangaTabBody>
           limit: _pageSize,
           offset: 0,
           source: source,
+          category: widget.category,
         ),
       );
     } catch (e, st) {
@@ -680,20 +584,20 @@ class _MangaTabBodyState extends State<_MangaTabBody>
         _trending = results;
         _loadingTrending = false;
         _trendingOffset = results.length;
-        _hasMore = results.length >= _pageSize;
+        _hasMoreTrending = results.length >= _pageSize;
       });
     }
   }
 
   List<MangaItem> _applyCategorySafety(List<MangaItem> items) {
-    if (widget.category == MangaCategory.adult) return items;
+    bool isAdult(MangaItem item) => const {
+      'adult',
+      'erotica',
+      'pornographic',
+    }.contains(item.contentRating.toLowerCase());
+
     return items
-        .where(
-          (item) =>
-              item.contentRating != 'pornographic' &&
-              item.contentRating != 'erotica' &&
-              item.contentRating != 'adult',
-        )
+        .where((item) => widget.ct.isAdult ? isAdult(item) : !isAdult(item))
         .toList();
   }
 
@@ -714,26 +618,64 @@ class _MangaTabBodyState extends State<_MangaTabBody>
 
   Future<void> _loadMore() async {
     if (_loadingMore || !_hasMore) return;
+    final query = _searchQuery;
+    final genreId = _selectedGenreId;
     setState(() => _loadingMore = true);
     final source = _activeSource;
     List<MangaItem> results = [];
     try {
-      results = _applyCategorySafety(
-        await MangaService.getTrending(
-          limit: _pageSize,
-          offset: _trendingOffset,
-          source: source,
-        ),
-      );
+      if (query.isNotEmpty) {
+        results = _applyCategorySafety(
+          await MangaService.searchManga(
+            query,
+            limit: _pageSize,
+            offset: _searchRes.length,
+            source: source,
+            category: widget.category,
+          ),
+        );
+      } else if (genreId case final String id) {
+        results = _applyCategorySafety(
+          await MangaService.getByTag(
+            id,
+            limit: _pageSize,
+            offset: _genreRes.length,
+            source: source,
+            category: widget.category,
+          ),
+        );
+      } else {
+        results = _applyCategorySafety(
+          await MangaService.getTrending(
+            limit: _pageSize,
+            offset: _trendingOffset,
+            source: source,
+            category: widget.category,
+          ),
+        );
+      }
     } catch (e, st) {
       AppLogger.error('_MangaTabBody', '_loadMore', e, st);
     }
-    if (mounted && source == _activeSource) {
+    if (mounted) {
       setState(() {
-        _trending.addAll(results);
-        _trendingOffset += results.length;
         _loadingMore = false;
-        _hasMore = results.length >= _pageSize;
+        if (source != _activeSource ||
+            query != _searchQuery ||
+            genreId != _selectedGenreId) {
+          return;
+        }
+        if (query.isNotEmpty) {
+          _searchRes.addAll(results);
+          _hasMoreSearch = results.length >= _pageSize;
+        } else if (genreId != null) {
+          _genreRes.addAll(results);
+          _hasMoreGenre = results.length >= _pageSize;
+        } else {
+          _trending.addAll(results);
+          _trendingOffset += results.length;
+          _hasMoreTrending = results.length >= _pageSize;
+        }
       });
     }
   }
@@ -766,7 +708,13 @@ class _MangaTabBodyState extends State<_MangaTabBody>
     List<MangaItem> results = [];
     try {
       results = _applyCategorySafety(
-        await MangaService.searchManga(val, limit: _pageSize, source: source),
+        await MangaService.searchManga(
+          val,
+          limit: _pageSize,
+          offset: 0,
+          source: source,
+          category: widget.category,
+        ),
       );
     } catch (e, st) {
       AppLogger.error('_MangaTabBody', '_performSearch', e, st);
@@ -775,6 +723,7 @@ class _MangaTabBodyState extends State<_MangaTabBody>
       setState(() {
         _searchRes = results;
         _loadingSearch = false;
+        _hasMoreSearch = results.length >= _pageSize;
       });
     }
   }
@@ -782,11 +731,15 @@ class _MangaTabBodyState extends State<_MangaTabBody>
   Future<void> _selectGenre(String id, String name) async {
     _debounce?.cancel();
     _searchToken++;
+    _searchCtrl.clear();
     setState(() {
       _selectedGenreId = id;
       _selectedGenreName = name;
+      _searchQuery = '';
+      _searchRes = [];
       _loadingGenre = true;
       _genreRes = [];
+      _hasMoreGenre = true;
     });
     final source = _activeSource;
     final cleanName = _cleanGenreWord(name);
@@ -794,7 +747,13 @@ class _MangaTabBodyState extends State<_MangaTabBody>
     try {
       // 1. Try provider getByTag
       results = _applyCategorySafety(
-        await MangaService.getByTag(id, limit: _pageSize, source: source),
+        await MangaService.getByTag(
+          id,
+          limit: _pageSize,
+          offset: 0,
+          source: source,
+          category: widget.category,
+        ),
       );
 
       // 2. Fallback: search genre keyword on provider
@@ -803,7 +762,9 @@ class _MangaTabBodyState extends State<_MangaTabBody>
           await MangaService.searchManga(
             cleanName,
             limit: _pageSize,
+            offset: 0,
             source: source,
+            category: widget.category,
           ),
         );
       }
@@ -814,6 +775,7 @@ class _MangaTabBodyState extends State<_MangaTabBody>
       setState(() {
         _genreRes = results;
         _loadingGenre = false;
+        _hasMoreGenre = results.length >= _pageSize;
       });
     }
   }
@@ -823,6 +785,7 @@ class _MangaTabBodyState extends State<_MangaTabBody>
     _selectedGenreName = null;
     _genreRes = [];
     _loadingGenre = false;
+    _hasMoreGenre = true;
   });
 
   void _switchSource(MangaSource src) {
@@ -836,6 +799,7 @@ class _MangaTabBodyState extends State<_MangaTabBody>
       _searchQuery = '';
       _searchRes = [];
       _loadingSearch = false;
+      _hasMoreSearch = true;
       _loadingGenre = false;
       _selectedGenreId = null;
       _selectedGenreName = null;
@@ -850,33 +814,25 @@ class _MangaTabBodyState extends State<_MangaTabBody>
     List<MangaItem> base;
     if (_searchQuery.isNotEmpty) {
       base = _searchRes;
-    } else if (_selectedGenreId != null && _genreRes.isNotEmpty) {
+    } else if (_selectedGenreId != null) {
+      // An empty provider response is a real empty state, not a request to
+      // show unrelated trending titles.
       base = _genreRes;
     } else {
       base = _trending;
     }
-
-    var visible = base;
-    if (_selectedGenreName != null) {
-      final gName = _cleanGenreWord(_selectedGenreName!);
-      if (gName.isNotEmpty) {
-        visible = base.where((m) {
-          final inTags = m.tags.any((t) {
-            final ct = _cleanGenreWord(t);
-            return ct.contains(gName) || gName.contains(ct);
-          });
-          final inTitle = m.title.toLowerCase().contains(gName);
-          final inDesc = m.description.toLowerCase().contains(gName);
-          return inTags || inTitle || inDesc;
-        }).toList();
-      }
-    }
     return WatchlistService.rankByGenrePreferences<MangaItem>(
-      items: visible,
+      items: base,
       genresOf: (manga) => manga.tags,
       preferences: widget.favoriteGenres,
     );
   }
+
+  bool get _hasMore => _searchQuery.isNotEmpty
+      ? _hasMoreSearch
+      : _selectedGenreId != null
+      ? _hasMoreGenre
+      : _hasMoreTrending;
 
   Map<String, String> get _genres => _genresFor(_activeSource);
 
@@ -1310,6 +1266,11 @@ class _MangaTabBodyState extends State<_MangaTabBody>
       _searchQuery = query;
       _searchRes = [];
       _loadingSearch = query.isNotEmpty;
+      _hasMoreSearch = true;
+      _selectedGenreId = null;
+      _selectedGenreName = null;
+      _genreRes = [];
+      _loadingGenre = false;
     });
     if (query.isEmpty) return;
     _debounce = Timer(const Duration(milliseconds: 350), () {
@@ -1326,6 +1287,11 @@ class _MangaTabBodyState extends State<_MangaTabBody>
       _searchQuery = query;
       _searchRes = [];
       _loadingSearch = true;
+      _hasMoreSearch = true;
+      _selectedGenreId = null;
+      _selectedGenreName = null;
+      _genreRes = [];
+      _loadingGenre = false;
     });
     _performSearch(query, token);
   }
@@ -1710,7 +1676,7 @@ class _MangaTabBodyState extends State<_MangaTabBody>
       ),
 
       // Load more
-      if (_searchQuery.isEmpty && _selectedGenreName == null && _hasMore)
+      if (_hasMore)
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.only(bottom: 20),

@@ -2,6 +2,7 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/services/ai_personalization/assistant_mode_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// UPI Payment Service
@@ -101,25 +102,26 @@ class UpiPaymentService {
 
     AppLogger.debug('UpiPayment', 'Launching UPI: $uri');
 
+    final assistantMode = AssistantModeService();
+    await assistantMode.beginPaymentHandoff();
+    var launched = false;
     try {
       if (appPackage != null) {
         // Launch specific app
-        final launched = await launchUrl(
-          uri,
-          mode: LaunchMode.externalApplication,
-        );
-        return launched;
+        launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
         // Let user choose UPI app
-        final launched = await launchUrl(
+        launched = await launchUrl(
           uri,
           mode: LaunchMode.externalNonBrowserApplication,
         );
-        return launched;
       }
+      return launched;
     } catch (e) {
       AppLogger.debug('UpiPayment', 'Launch error: $e');
       return false;
+    } finally {
+      if (!launched) await assistantMode.endPaymentHandoff();
     }
   }
 

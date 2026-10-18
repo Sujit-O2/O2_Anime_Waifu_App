@@ -36,7 +36,7 @@ class LauncherAiOrbWithVisualizer extends StatelessWidget {
         children: [
           LauncherAiOrb(
             orbPulseController: orbPulseController,
-            isListening: isListening,
+            isListening: combinedListening,
             onTap: onTap,
             onLongPress: onLongPress,
           ),
@@ -51,6 +51,17 @@ class LauncherAiOrbWithVisualizer extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.6,
+              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 5),
+            Text(
+              'TAP FOR ACTIONS  ·  HOLD FOR OPTIONS',
+              style: GoogleFonts.orbitron(
+                color: Colors.white.withValues(alpha: 0.48),
+                fontSize: 7,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.7,
               ),
             ),
           ],
@@ -125,9 +136,9 @@ class LauncherAiOrb extends StatelessWidget {
     return Center(
       child: Semantics(
         label:
-            '${WaifuProfiles.current.name} AI orb, tap to speak, long press for options',
+            '${WaifuProfiles.current.name} AI orb, tap to open actions, long press for options',
         button: true,
-        hint: 'Double tap to activate voice',
+        hint: 'Choose chat, voice, camera, or apps',
         child: GestureDetector(
           onTap: onTap,
           onLongPress: onLongPress,
@@ -249,68 +260,93 @@ class LauncherAiOrb extends StatelessWidget {
                       child: Container(
                         width: orbSize,
                         height: orbSize,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            LauncherColors.accent.withValues(
-                              alpha: 0.72 + pulse * 0.12,
-                            ),
-                            const Color(0xFF9333EA).withValues(alpha: 0.55),
-                            const Color(0xFF1A0030).withValues(alpha: 0.95),
-                          ],
-                          stops: const [0.0, 0.55, 1.0],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: LauncherColors.accent.withValues(
-                              alpha: 0.32 + pulse * 0.14,
-                            ),
-                            blurRadius: 36 + pulse * 16,
-                            spreadRadius: -6,
-                          ),
-                          BoxShadow(
-                            color: LauncherColors.secondary.withValues(
-                              alpha: 0.22 + pulse * 0.10,
-                            ),
-                            blurRadius: 48 + pulse * 12,
-                            spreadRadius: -10,
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Container(
-                          width: orbSize * 0.42,
-                          height: orbSize * 0.42,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: RadialGradient(
-                              colors: [
-                                Colors.white.withValues(alpha: 0.92),
-                                LauncherColors.accentSoft.withValues(
-                                  alpha: 0.65,
-                                ),
-                              ],
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.white.withValues(
-                                  alpha: 0.18 + pulse * 0.10,
-                                ),
-                                blurRadius: 18,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              LauncherColors.accent.withValues(
+                                alpha: 0.72 + pulse * 0.12,
                               ),
+                              const Color(0xFF9333EA).withValues(alpha: 0.55),
+                              const Color(0xFF1A0030).withValues(alpha: 0.95),
                             ],
+                            stops: const [0.0, 0.55, 1.0],
                           ),
-                          child: Icon(
-                            isListening
-                                ? Icons.mic_rounded
-                                : Icons.favorite_rounded,
-                            color: Colors.white.withValues(alpha: 0.96),
-                            size: 22,
-                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: LauncherColors.accent.withValues(
+                                alpha: 0.32 + pulse * 0.14,
+                              ),
+                              blurRadius: 36 + pulse * 16,
+                              spreadRadius: -6,
+                            ),
+                            BoxShadow(
+                              color: LauncherColors.secondary.withValues(
+                                alpha: 0.22 + pulse * 0.10,
+                              ),
+                              blurRadius: 48 + pulse * 12,
+                              spreadRadius: -10,
+                            ),
+                          ],
+                        ),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Container(
+                              width: orbSize * 0.42,
+                              height: orbSize * 0.42,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: RadialGradient(
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.92),
+                                    LauncherColors.accentSoft.withValues(
+                                      alpha: 0.65,
+                                    ),
+                                  ],
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.white.withValues(
+                                      alpha: 0.18 + pulse * 0.10,
+                                    ),
+                                    blurRadius: 18,
+                                  ),
+                                ],
+                              ),
+                              child: Icon(
+                                isListening
+                                    ? Icons.mic_rounded
+                                    : Icons.favorite_rounded,
+                                color: Colors.white.withValues(alpha: 0.96),
+                                size: 22,
+                              ),
+                            ),
+                            Positioned(
+                              top: 14,
+                              left: 28,
+                              child: Transform.rotate(
+                                angle: -0.5,
+                                child: Container(
+                                  width: 11,
+                                  height: 25,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.white.withValues(alpha: 0.55),
+                                        Colors.white.withValues(alpha: 0.02),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
                     ),
                   ],
                 ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/screens/utilities/auto_answer_self_test_page.dart';
@@ -36,10 +38,14 @@ class _DashboardPageState extends State<DashboardPage> {
   int _aaAnswered = 0;
   bool _bbRunning = false;
   bool _busy = false;
+  StreamSubscription<String>? _aiStatusSubscription;
 
   @override
   void initState() {
     super.initState();
+    _aiStatusSubscription = _ai.statusStream.listen((status) {
+      if (mounted) setState(() => _aiStatus = status);
+    });
     _init();
   }
 
@@ -47,11 +53,18 @@ class _DashboardPageState extends State<DashboardPage> {
     await _aa.initialize();
     await _cm.initialize();
     await _ai.initialize();
-    _ai.statusStream.listen((s) => setState(() => _aiStatus = s));
     await _refresh();
   }
 
+  @override
+  void dispose() {
+    unawaited(_aiStatusSubscription?.cancel());
+    _aiStatusSubscription = null;
+    super.dispose();
+  }
+
   Future<void> _refresh() async {
+    if (!mounted) return;
     final cmEnabled = _cm.enabled;
     final cmPerms = await _cm.permissionStatus();
     final aaEnabled = _aa.enabled;

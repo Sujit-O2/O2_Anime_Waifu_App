@@ -40,6 +40,8 @@ class ManagedTimer {
   final bool pauseOnBackground;
 
   Timer? _timer;
+  Stopwatch? _countdown;
+  Duration _remaining;
   bool _isPaused = false;
   bool _isCancelled = false;
 
@@ -49,33 +51,53 @@ class ManagedTimer {
     required this.callback,
     this.periodic = false,
     this.pauseOnBackground = true,
-  }) {
+  }) : _remaining = duration {
     _start();
   }
 
   bool get isActive => _timer?.isActive ?? false;
   bool get isPaused => _isPaused;
   bool get isCancelled => _isCancelled;
+  Duration get remaining => _remaining;
 
   void _start() {
     if (_isCancelled) return;
     _timer?.cancel();
-    if (periodic) {
-      _timer = Timer.periodic(duration, (_) => callback());
-    } else {
-      _timer = Timer(duration, () {
-        if (!_isCancelled && !_isPaused) {
-          callback();
-        }
-      });
-    }
     _isPaused = false;
+    _countdown = Stopwatch()..start();
+    _timer = Timer(_remaining, _fire);
+  }
+
+  void _fire() {
+    _timer = null;
+    _countdown?.stop();
+    _countdown = null;
+    if (_isCancelled || _isPaused) return;
+
+    // A periodic timer schedules the next interval only after the callback
+    // finishes. That makes pause/resume predictable even if a callback takes
+    // longer than a frame and avoids losing the remaining interval on pause.
+    _remaining = duration;
+    try {
+      callback();
+    } finally {
+      if (periodic && !_isCancelled && !_isPaused) {
+        _start();
+      }
+    }
   }
 
   void pause() {
     if (_isCancelled || _isPaused) return;
+    final countdown = _countdown;
+    if (countdown != null) {
+      _remaining -= countdown.elapsed;
+      if (_remaining.isNegative) _remaining = Duration.zero;
+    }
     _timer?.cancel();
     _timer = null;
+    _countdown?.stop();
+    _countdown = null;
     _isPaused = true;
   }
 
@@ -88,17 +110,13 @@ class ManagedTimer {
     _isCancelled = true;
     _timer?.cancel();
     _timer = null;
+    _countdown?.stop();
+    _countdown = null;
   }
 }
 
 /// Status of an asynchronous operation for APP-013.
-enum AsyncStatus {
-  idle,
-  loading,
-  success,
-  failure,
-  retrying,
-}
+enum AsyncStatus { idle, loading, success, failure, retrying }
 
 /// Container for standardized async operation results (APP-013).
 class AsyncOperationState<T> {
@@ -116,7 +134,8 @@ class AsyncOperationState<T> {
 
   bool get isSuccess => status == AsyncStatus.success;
   bool get isFailure => status == AsyncStatus.failure;
-  bool get isLoading => status == AsyncStatus.loading || status == AsyncStatus.retrying;
+  bool get isLoading =>
+      status == AsyncStatus.loading || status == AsyncStatus.retrying;
 }
 
 /// Cancellation token to guard async callbacks against stale executions (APP-015).
@@ -173,12 +192,39 @@ class DependencyNode {
 /// Coordinates application state, lifecycle transitions, and memory resilience
 /// addressing APP-001 through APP-020.
 class AppStateLifecycleCoordinator with WidgetsBindingObserver {
-  static final AppStateLifecycleCoordinator instance = AppStateLifecycleCoordinator._internal();
+  static final AppStateLifecycleCoordinator instance =
+      AppStateLifecycleCoordinator._internal();
 
   AppStateLifecycleCoordinator._internal();
   factory AppStateLifecycleCoordinator() => instance;
 
   static const String _tag = 'AppStateLifecycleCoordinator';
+
+  bool _observerRegistered = false;
+
+  /// Connects the coordinator to Flutter's app lifecycle notifications.
+  /// Safe to call more than once from startup or tests.
+  void init() {
+    if (_observerRegistered) return;
+    WidgetsBinding.instance.addObserver(this);
+    _observerRegistered = true;
+  }
+
+  /// Removes the lifecycle observer and releases app-lifetime resources.
+  void dispose() {
+    if (_observerRegistered) {
+      WidgetsBinding.instance.removeObserver(this);
+      _observerRegistered = false;
+    }
+    for (final timer in _managedTimers.values) {
+      timer.cancel();
+    }
+    _managedTimers.clear();
+    for (final subscription in _managedSubscriptions.values) {
+      unawaited(subscription.cancel());
+    }
+    _managedSubscriptions.clear();
+  }
 
   // -------------------------------------------------------------
   // APP-001: Staleness Tracking on Lifecycle Resume
@@ -187,6 +233,7 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
   DateTime? _lastBackgroundTime;
   Duration _stalenessThreshold = const Duration(minutes: 5);
   bool _isStateStale = false;
+  bool _resumeHandledForBackground = false;
   final List<Future<void> Function()> _freshnessRefreshHandlers = [];
 
   DateTime? get lastActiveTime => _lastActiveTime;
@@ -215,16 +262,30 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
     final now = DateTime.now();
     switch (state) {
       case AppLifecycleState.resumed:
-        if (_lastBackgroundTime != null) {
-          final elapsed = now.difference(_lastBackgroundTime!);
+        final backgroundTime = _lastBackgroundTime;
+        final isNewBackgroundReturn =
+            backgroundTime != null && !_resumeHandledForBackground;
+        // Consume the transition before awaiting refresh handlers. Flutter can
+        // deliver repeated resumed notifications while a refresh is in flight.
+        _resumeHandledForBackground = true;
+        if (isNewBackgroundReturn) {
+          final elapsed = now.difference(backgroundTime);
           if (elapsed >= _stalenessThreshold) {
             _isStateStale = true;
-            AppLogger.info(_tag, 'App resumed after ${elapsed.inSeconds}s (threshold: ${_stalenessThreshold.inSeconds}s). Marked stale.');
+            AppLogger.info(
+              _tag,
+              'App resumed after ${elapsed.inSeconds}s (threshold: ${_stalenessThreshold.inSeconds}s). Marked stale.',
+            );
             for (final handler in List.of(_freshnessRefreshHandlers)) {
               try {
                 await handler();
               } catch (e, st) {
-                AppLogger.error(_tag, 'Error executing freshness refresh handler', e, st);
+                AppLogger.error(
+                  _tag,
+                  'Error executing freshness refresh handler',
+                  e,
+                  st,
+                );
               }
             }
           }
@@ -237,6 +298,7 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
       case AppLifecycleState.hidden:
       case AppLifecycleState.inactive:
         _lastBackgroundTime = now;
+        _resumeHandledForBackground = false;
         pauseBackgroundTimers();
         break;
 
@@ -296,23 +358,31 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
     }
   }
 
-  int get activeManagedTimerCount => _managedTimers.values.where((t) => t.isActive).length;
+  int get activeManagedTimerCount =>
+      _managedTimers.values.where((t) => t.isActive).length;
 
   // -------------------------------------------------------------
   // APP-003: Deduplicating Event Subscriptions Across Screen Rebuilds
   // -------------------------------------------------------------
   final Map<String, StreamSubscription<dynamic>> _managedSubscriptions = {};
 
-  void registerManagedSubscription(String key, StreamSubscription<dynamic> subscription) {
+  void registerManagedSubscription(
+    String key,
+    StreamSubscription<dynamic> subscription,
+  ) {
     final existing = _managedSubscriptions[key];
     if (existing != null) {
-      AppLogger.info(_tag, 'Cancelling duplicate subscription before re-registering: $key');
+      AppLogger.info(
+        _tag,
+        'Cancelling duplicate subscription before re-registering: $key',
+      );
       unawaited(existing.cancel());
     }
     _managedSubscriptions[key] = subscription;
   }
 
-  bool hasActiveSubscription(String key) => _managedSubscriptions.containsKey(key);
+  bool hasActiveSubscription(String key) =>
+      _managedSubscriptions.containsKey(key);
 
   void cancelManagedSubscription(String key) {
     final sub = _managedSubscriptions.remove(key);
@@ -325,7 +395,8 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
   // APP-004: State Restoration Bundle after Process Shutdown
   // -------------------------------------------------------------
   final Map<String, Map<String, dynamic> Function()> _restorationSavers = {};
-  final Map<String, void Function(Map<String, dynamic>)> _restorationRestorers = {};
+  final Map<String, void Function(Map<String, dynamic>)> _restorationRestorers =
+      {};
   bool _isRestoredFromShutdown = false;
 
   bool get isRestoredFromShutdown => _isRestoredFromShutdown;
@@ -350,7 +421,12 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
       try {
         data[entry.key] = entry.value();
       } catch (e, st) {
-        AppLogger.error(_tag, 'Failed to save restoration state for ${entry.key}', e, st);
+        AppLogger.error(
+          _tag,
+          'Failed to save restoration state for ${entry.key}',
+          e,
+          st,
+        );
       }
     }
     return {
@@ -372,7 +448,12 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
           try {
             entry.value(val);
           } catch (e, st) {
-            AppLogger.error(_tag, 'Failed to restore provider state for ${entry.key}', e, st);
+            AppLogger.error(
+              _tag,
+              'Failed to restore provider state for ${entry.key}',
+              e,
+              st,
+            );
           }
         } else if (val is Map) {
           entry.value(Map<String, dynamic>.from(val));
@@ -455,7 +536,9 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
   final Map<String, Map<String, dynamic>> _activeDrafts = {};
 
   void beginEditing(String entityId, {Map<String, dynamic>? initialDraft}) {
-    _activeDrafts[entityId] = initialDraft != null ? Map<String, dynamic>.from(initialDraft) : <String, dynamic>{};
+    _activeDrafts[entityId] = initialDraft != null
+        ? Map<String, dynamic>.from(initialDraft)
+        : <String, dynamic>{};
   }
 
   bool isEditing(String entityId) => _activeDrafts.containsKey(entityId);
@@ -476,7 +559,8 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
   T mergeWithBackgroundRefresh<T>({
     required String entityId,
     required T remoteData,
-    required T Function(T remote, Map<String, dynamic>? activeDraft) mergeStrategy,
+    required T Function(T remote, Map<String, dynamic>? activeDraft)
+    mergeStrategy,
   }) {
     if (isEditing(entityId)) {
       return mergeStrategy(remoteData, _activeDrafts[entityId]);
@@ -506,7 +590,10 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
     final currentGen = nextGeneration(key);
     final result = await task(currentGen);
     if (!isLatestGeneration(key, currentGen)) {
-      AppLogger.info(_tag, 'Discarded stale async result for $key (gen: $currentGen, latest: ${_requestGenerations[key]})');
+      AppLogger.info(
+        _tag,
+        'Discarded stale async result for $key (gen: $currentGen, latest: ${_requestGenerations[key]})',
+      );
       return null;
     }
     return result;
@@ -571,15 +658,16 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
     final current = _currentBootPhase;
     final isValid = _isValidBootTransition(current, next);
     if (!isValid) {
-      AppLogger.warn(_tag, 'Illegal boot phase transition requested: $current -> $next');
+      AppLogger.warn(
+        _tag,
+        'Illegal boot phase transition requested: $current -> $next',
+      );
       return false;
     }
     _currentBootPhase = next;
-    _bootHistory.add(BootPhaseTransition(
-      from: current,
-      to: next,
-      timestamp: DateTime.now(),
-    ));
+    _bootHistory.add(
+      BootPhaseTransition(from: current, to: next, timestamp: DateTime.now()),
+    );
     return true;
   }
 
@@ -664,7 +752,10 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
           );
         }
         await Future.delayed(currentDelay);
-        currentDelay = Duration(milliseconds: (currentDelay.inMilliseconds * backoffMultiplier).round());
+        currentDelay = Duration(
+          milliseconds: (currentDelay.inMilliseconds * backoffMultiplier)
+              .round(),
+        );
       }
     }
 
@@ -680,7 +771,11 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
   final Map<String, bool> _platformServiceAvailability = {};
   final Map<String, String> _platformServiceFailureReasons = {};
 
-  void updateServiceAvailability(String service, bool available, {String? failureReason}) {
+  void updateServiceAvailability(
+    String service,
+    bool available, {
+    String? failureReason,
+  }) {
     _platformServiceAvailability[service] = available;
     if (failureReason != null) {
       _platformServiceFailureReasons[service] = failureReason;
@@ -689,8 +784,10 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
     }
   }
 
-  bool isServiceAvailable(String service) => _platformServiceAvailability[service] ?? true;
-  String? getServiceFailureReason(String service) => _platformServiceFailureReasons[service];
+  bool isServiceAvailable(String service) =>
+      _platformServiceAvailability[service] ?? true;
+  String? getServiceFailureReason(String service) =>
+      _platformServiceFailureReasons[service];
 
   Future<T> executeWithFallback<T>({
     required String service,
@@ -703,7 +800,10 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
     try {
       return await primary();
     } catch (e, st) {
-      AppLogger.warn(_tag, 'Primary platform service $service failed, executing fallback: $e');
+      AppLogger.warn(
+        _tag,
+        'Primary platform service $service failed, executing fallback: $e',
+      );
       updateServiceAvailability(service, false, failureReason: e.toString());
       AppLogger.info(_tag, 'Fallback invoked successfully for $service', st);
       return fallback();
@@ -713,7 +813,8 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
   // -------------------------------------------------------------
   // APP-015: Cancellation Tokens & Stale Callback Fencing
   // -------------------------------------------------------------
-  LifecycleCancellationToken createCancellationToken() => LifecycleCancellationToken();
+  LifecycleCancellationToken createCancellationToken() =>
+      LifecycleCancellationToken();
 
   // -------------------------------------------------------------
   // APP-016: Dependency Initialization Pipeline
@@ -726,13 +827,19 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
 
   Future<bool> executeInitializationPipeline() async {
     // Sort strictly by priority tier ascending
-    final sorted = List.of(_dependencyNodes)..sort((a, b) => a.tier.priority.compareTo(b.tier.priority));
+    final sorted = List.of(_dependencyNodes)
+      ..sort((a, b) => a.tier.priority.compareTo(b.tier.priority));
 
     for (final node in sorted) {
       try {
         await node.initAction();
       } catch (e, st) {
-        AppLogger.error(_tag, 'Failed initializing dependency: ${node.id} in ${node.tier}', e, st);
+        AppLogger.error(
+          _tag,
+          'Failed initializing dependency: ${node.id} in ${node.tier}',
+          e,
+          st,
+        );
         return false;
       }
     }
@@ -802,13 +909,19 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
   }
 
   void notifyRouteChange(String newRoute, {String? previousRoute}) {
-    if (previousRoute != null && _routeResetHandlers.containsKey(previousRoute)) {
+    if (previousRoute != null &&
+        _routeResetHandlers.containsKey(previousRoute)) {
       final handlers = _routeResetHandlers[previousRoute] ?? [];
       for (final h in handlers) {
         try {
           h();
         } catch (e, st) {
-          AppLogger.error(_tag, 'Error in route reset handler for $previousRoute', e, st);
+          AppLogger.error(
+            _tag,
+            'Error in route reset handler for $previousRoute',
+            e,
+            st,
+          );
         }
       }
     }
@@ -818,7 +931,8 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
   // APP-019: Screen Lifecycle Disposal Auditor
   // -------------------------------------------------------------
   final Set<String> _activeScreenScopes = {};
-  final Map<String, List<StreamSubscription<dynamic>>> _screenSubscriptions = {};
+  final Map<String, List<StreamSubscription<dynamic>>> _screenSubscriptions =
+      {};
   final Map<String, List<Timer>> _screenTimers = {};
 
   Set<String> get activeScreenScopes => Set.unmodifiable(_activeScreenScopes);
@@ -827,7 +941,10 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
     _activeScreenScopes.add(screenId);
   }
 
-  void bindSubscriptionToScreen(String screenId, StreamSubscription<dynamic> sub) {
+  void bindSubscriptionToScreen(
+    String screenId,
+    StreamSubscription<dynamic> sub,
+  ) {
     _screenSubscriptions.putIfAbsent(screenId, () => []).add(sub);
   }
 
@@ -853,7 +970,10 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
     }
 
     disposeScope(screenId);
-    AppLogger.info(_tag, 'Disposed screen scope and cleaned up all tied resources: $screenId');
+    AppLogger.info(
+      _tag,
+      'Disposed screen scope and cleaned up all tied resources: $screenId',
+    );
   }
 
   // -------------------------------------------------------------
@@ -866,17 +986,26 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
     _maxListenersPerEvent = limit;
   }
 
-  bool addBoundedEventListener(String eventType, void Function(dynamic) listener) {
+  bool addBoundedEventListener(
+    String eventType,
+    void Function(dynamic) listener,
+  ) {
     final list = _boundedEventListeners.putIfAbsent(eventType, () => []);
     if (list.length >= _maxListenersPerEvent) {
-      AppLogger.warn(_tag, 'Listener capacity exceeded for $eventType (max: $_maxListenersPerEvent). Rejecting.');
+      AppLogger.warn(
+        _tag,
+        'Listener capacity exceeded for $eventType (max: $_maxListenersPerEvent). Rejecting.',
+      );
       return false;
     }
     list.add(listener);
     return true;
   }
 
-  void removeBoundedEventListener(String eventType, void Function(dynamic) listener) {
+  void removeBoundedEventListener(
+    String eventType,
+    void Function(dynamic) listener,
+  ) {
     _boundedEventListeners[eventType]?.remove(listener);
   }
 
@@ -887,20 +1016,31 @@ class AppStateLifecycleCoordinator with WidgetsBindingObserver {
       try {
         listener(payload);
       } catch (e, st) {
-        AppLogger.error(_tag, 'Error in bounded event listener for $eventType', e, st);
+        AppLogger.error(
+          _tag,
+          'Error in bounded event listener for $eventType',
+          e,
+          st,
+        );
       }
     }
   }
 
-  int getBoundedListenerCount(String eventType) => _boundedEventListeners[eventType]?.length ?? 0;
+  int getBoundedListenerCount(String eventType) =>
+      _boundedEventListeners[eventType]?.length ?? 0;
 
   // -------------------------------------------------------------
   // Diagnostics & Reset
   // -------------------------------------------------------------
   void reset() {
+    if (_observerRegistered) {
+      WidgetsBinding.instance.removeObserver(this);
+      _observerRegistered = false;
+    }
     _lastActiveTime = null;
     _lastBackgroundTime = null;
     _isStateStale = false;
+    _resumeHandledForBackground = false;
     _freshnessRefreshHandlers.clear();
 
     for (final t in _managedTimers.values) {

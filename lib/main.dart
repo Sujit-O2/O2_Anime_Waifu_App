@@ -22,10 +22,10 @@ import 'package:anime_waifu/core/analytics/crashlytics_keys.dart';
 import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:anime_waifu/core/error_handler.dart';
 import 'package:anime_waifu/core/widgets/app_state_factory.dart';
+import 'package:anime_waifu/core/state/app_state_lifecycle_coordinator.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
     show themeNotifier;
-
 
 bool _firebaseInitFailed = false;
 bool get firebaseInitFailed => _firebaseInitFailed;
@@ -61,6 +61,7 @@ void _scheduleStartupServices() {
 Future<void> main() async {
   final startupTimer = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
+  AppStateLifecycleCoordinator.instance.init();
   await PrivacyGuard.instance.init();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
@@ -139,30 +140,27 @@ Future<void> main() async {
             'overBudget': startupTimer.elapsed > const Duration(seconds: 3),
           },
         );
-        async_utils.safeUnawaitedFn<void>(
-          () async {
-            try {
-              await AppLogger.measure<void>(
-                category: 'startup',
-                operation: 'deferred_bootstrap',
-                action: () async {
-                  // BOOT-011: Stage A (critical, first usable frame — router
-                  // ready, DI, tz/appVersion, init-critical lazy services)
-                  // runs immediately; Stage B (everything else) waits behind
-                  // a short delay so the first frames are not competing with
-                  // the deferred bootstrap for the isolate.
-                  await AppBootstrapper.bootstrapCriticalServices();
-                  await Future<void>.delayed(AppBootstrapper.stageBDelay);
-                  await AppBootstrapper.bootstrapDeferredServices();
-                },
-                budget: const Duration(seconds: 5),
-              );
-            } catch (_) {
-              // The measurement records the failure; keep deferred boot non-fatal.
-            }
-          },
-          context: 'Bootstrap.services',
-        );
+        async_utils.safeUnawaitedFn<void>(() async {
+          try {
+            await AppLogger.measure<void>(
+              category: 'startup',
+              operation: 'deferred_bootstrap',
+              action: () async {
+                // BOOT-011: Stage A (critical, first usable frame — router
+                // ready, DI, tz/appVersion, init-critical lazy services)
+                // runs immediately; Stage B (everything else) waits behind
+                // a short delay so the first frames are not competing with
+                // the deferred bootstrap for the isolate.
+                await AppBootstrapper.bootstrapCriticalServices();
+                await Future<void>.delayed(AppBootstrapper.stageBDelay);
+                await AppBootstrapper.bootstrapDeferredServices();
+              },
+              budget: const Duration(seconds: 5),
+            );
+          } catch (_) {
+            // The measurement records the failure; keep deferred boot non-fatal.
+          }
+        }, context: 'Bootstrap.services');
         // AL39: attach persona/offline context to every crash report.
         safeUnawaited(
           () => CrashlyticsKeys.setAppContext(

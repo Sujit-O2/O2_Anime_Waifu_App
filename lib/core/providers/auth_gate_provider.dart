@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart'
-    show ChangeNotifier, ValueNotifier, kDebugMode;
+    show ChangeNotifier, ValueNotifier, kDebugMode, visibleForTesting;
 
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/constants.dart';
@@ -26,9 +26,6 @@ enum AuthGateState {
 
   /// Signed in but onboarding has not been completed yet.
   onboarding,
-
-  /// Signed in but the profile setup step is still pending.
-  profileSetup,
 
   /// Signed in and set up, but no companion/persona has been selected.
   personaSelection,
@@ -63,7 +60,7 @@ abstract final class AuthGateBootSignal {
 
 /// B6: owns the first-launch gate decision ([AuthGateState]) and the auth
 /// stream that re-evaluates it. All previously-local booleans (`_ready`,
-/// `_onboardingNeeded`, `_profileSetupNeeded`, `_needsPersona`, the four
+/// `_onboardingNeeded`, `_needsPersona`, the four
 /// `*Checked` flags and the `_checkingAuth` re-entrancy guard) live here now,
 /// so widgets only ever read one enum value.
 class AuthGateProvider extends ChangeNotifier {
@@ -95,8 +92,6 @@ class AuthGateProvider extends ChangeNotifier {
 
   /// Pending gate requirements, kept so a failed check preserves whatever the
   /// last successful check produced (previous behaviour).
-  bool _onboardingNeeded = false;
-  bool _profileSetupNeeded = false;
   bool _personaNeeded = false;
 
   /// The single, explicit gate state. `loading` until the first check lands.
@@ -117,29 +112,6 @@ class AuthGateProvider extends ChangeNotifier {
     }
   }
 
-  /// Sub-step the profile wizard had reached, or -1 when the wizard is not in
-  /// progress.
-  ///
-  /// T1: the wizard writes its name through on step 0, and
-  /// [UserProfileService.isSetupComplete] treats *any* stored name as "already
-  /// set up". Without this the gate would drop a half-finished wizard on the
-  /// next launch, so an in-progress wizard keeps the wizard alive.
-  int get _resumeStep {
-    try {
-      return PrefsCache.instance.getInt(PrefsKeys.onboardingProfileStep) ?? -1;
-    } catch (e, st) {
-      if (kDebugMode) {
-        AppLogger.debug('Auth', 'Resume step unavailable: $e', e, st);
-      }
-      return -1;
-    }
-  }
-
-  bool get _wizardInProgress {
-    final int step = _resumeStep;
-    return step >= 0 && step < 5;
-  }
-
   /// Subscribes to auth changes and runs the first check. Idempotent.
   void start() {
     _authSub ??= FirebaseAuth.instance.authStateChanges().listen((user) {
@@ -156,26 +128,20 @@ class AuthGateProvider extends ChangeNotifier {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
-        _onboardingNeeded = false;
-        _profileSetupNeeded = false;
         _personaNeeded = false;
         _resolve();
         return;
       }
-      // Load profile from Firestore/local cache BEFORE checking setup status
-      await UserProfileService.instance.load();
-      // Check if profile setup is needed
-      final setupComplete = await UserProfileService.instance.isSetupComplete();
-      AppLogger.info(
-        'Profile',
-        'Profile setup complete: $setupComplete, name: "${UserProfileService.instance.name}"',
-      );
-      final onboardingDone = _settingsProvider.onboardingCompleted;
+      // Personal details are optional and must not block sign-in. Load them
+      // after authentication for features that use them, without holding the
+      // login gate open for a network read.
+      unawaited(UserProfileService.instance.load());
       // Check if a persona/companion has been selected
       final selectedPersona =
           PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? '';
-      _profileSetupNeeded = !setupComplete || _wizardInProgress;
-      _onboardingNeeded = !onboardingDone;
+      // Sign-in only gates on choosing a companion. The profile wizard and
+      // welcome tour are optional and must not be shown again to returning
+      // users just because an older install lacks the onboarding flag.
       _personaNeeded = selectedPersona.isEmpty;
       _resolve();
     } catch (e) {
@@ -191,18 +157,10 @@ class AuthGateProvider extends ChangeNotifier {
   /// Collapses the individual requirements into [AuthGateState] using the
   /// same precedence the widget previously used in `build`.
   void _resolve() {
-    final AuthGateState next;
-    if (!_isSignedIn) {
-      next = AuthGateState.unauthenticated;
-    } else if (_onboardingNeeded) {
-      next = AuthGateState.onboarding;
-    } else if (_profileSetupNeeded) {
-      next = AuthGateState.profileSetup;
-    } else if (_personaNeeded) {
-      next = AuthGateState.personaSelection;
-    } else {
-      next = AuthGateState.ready;
-    }
+    final next = resolveStateFor(
+      isSignedIn: _isSignedIn,
+      hasSelectedPersona: !_personaNeeded,
+    );
     if (next != AuthGateState.loading) {
       // Unblocks [AnimatedSplashScreen] instead of a fixed splash timer.
       AuthGateBootSignal.publish();
@@ -210,6 +168,17 @@ class AuthGateProvider extends ChangeNotifier {
     if (next == _state || _disposed) return;
     _state = next;
     notifyListeners();
+  }
+
+  /// Resolves the sign-in gate without requiring the optional profile wizard.
+  @visibleForTesting
+  static AuthGateState resolveStateFor({
+    required bool isSignedIn,
+    required bool hasSelectedPersona,
+  }) {
+    if (!isSignedIn) return AuthGateState.unauthenticated;
+    if (!hasSelectedPersona) return AuthGateState.personaSelection;
+    return AuthGateState.ready;
   }
 
   /// Defensive read of the current user: `FirebaseAuth` throws when no
@@ -238,7 +207,6 @@ class AuthGateProvider extends ChangeNotifier {
     if (!_onboardingSkipped) _recordOutcome(outcomeCompleted);
     unawaited(_settingsProvider.completeOnboarding());
     _clearResumeKeys();
-    _onboardingNeeded = false;
     _resolve();
   }
 
@@ -251,7 +219,6 @@ class AuthGateProvider extends ChangeNotifier {
 
   /// Called when the profile setup step completes.
   void onProfileSetupComplete() {
-    _profileSetupNeeded = false;
     _clearResumeKeys();
     _resolve();
   }

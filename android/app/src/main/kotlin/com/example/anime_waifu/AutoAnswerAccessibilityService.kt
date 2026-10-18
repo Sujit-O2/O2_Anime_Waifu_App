@@ -44,8 +44,6 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
     private var wasRinging = false
     private var telephonyManager: TelephonyManager? = null
     private var audioManager: AudioManager? = null
-    private var paymentShieldActive = false
-    private var overlayWasVisibleBeforePayment = false
 
     private val phoneStateListener = object : PhoneStateListener() {
         override fun onCallStateChanged(state: Int, phoneNumber: String?) {
@@ -178,23 +176,14 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
         // Hide only for the payment session. The overlay permission and
         // assistant remain enabled; restore the overlay when leaving the UPI app.
         if (isPaymentApp) {
-            if (!paymentShieldActive) {
-                overlayWasVisibleBeforePayment = AssistantOverlayController.isShowing()
-                paymentShieldActive = true
-            }
-            AssistantOverlayController.hide()
+            AssistantOverlayController.beginPaymentProtection("upi_accessibility")
             cancelScheduled()
             return
-        } else if (paymentShieldActive) {
-            paymentShieldActive = false
-            if (overlayWasVisibleBeforePayment) {
-                AssistantOverlayController.show(
-                    this,
-                    status = NativeWaifuProfiles.current(this).name,
-                    transcript = "How can I help?",
-                )
-            }
-            overlayWasVisibleBeforePayment = false
+        } else {
+            AssistantOverlayController.endPaymentProtection(
+                "upi_accessibility",
+                applicationContext
+            )
         }
 
         if (!prefs.getBoolean(KEY_ENABLED, false)) {

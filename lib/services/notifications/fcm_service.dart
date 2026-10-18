@@ -208,7 +208,9 @@ class NotificationService {
     }
   }
 
-  // Token refresh stream subscription — kept so we can cancel on dispose.
+  // Retain every long-lived Firebase subscription so dispose can release them.
+  StreamSubscription<RemoteMessage>? _foregroundMessageSub;
+  StreamSubscription<RemoteMessage>? _messageOpenedAppSub;
   StreamSubscription<String>? _tokenRefreshSub;
 
   bool _initialised = false;
@@ -346,7 +348,11 @@ class NotificationService {
   }
 
   void dispose() {
-    _tokenRefreshSub?.cancel();
+    unawaited(_foregroundMessageSub?.cancel());
+    unawaited(_messageOpenedAppSub?.cancel());
+    unawaited(_tokenRefreshSub?.cancel());
+    _foregroundMessageSub = null;
+    _messageOpenedAppSub = null;
     _tokenRefreshSub = null;
   }
 
@@ -491,10 +497,12 @@ class NotificationService {
   void _setupMessageHandlers() {
     // 1. Foreground messages — show a local notification (FCM suppresses the
     //    system tray while the app is in the foreground).
-    FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
+    _foregroundMessageSub ??= FirebaseMessaging.onMessage.listen(
+      _handleForegroundMessage,
+    );
 
     // 2. App opened FROM a notification (background → foreground tap).
-    FirebaseMessaging.onMessageOpenedApp.listen((message) {
+    _messageOpenedAppSub ??= FirebaseMessaging.onMessageOpenedApp.listen((message) {
       AppLogger.info(
         'FCM',
         'onMessageOpenedApp: ${message.notification?.title}',
