@@ -11,6 +11,7 @@ import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
 import 'package:anime_waifu/services/utilities_core/quote_service.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/core/widgets/launcher_experience/widget_refresh_debouncer.dart';
 
 /// OpenWeather's documented default endpoint, used whenever [AppConfig]
 /// carries no usable value.
@@ -115,5 +116,15 @@ class WidgetRefreshCoordinator {
         AppLogger.debug('Widgets', 'Quote widget update error: $e');
       }
     }
+  }
+
+  /// LAUNCH-002, LAUNCH-013: Requests a debounced, rate-limited refresh of all widgets
+  static Future<void> requestCoalescedRefresh([
+    WidgetTriggerSetting trigger = WidgetTriggerSetting.appResumed,
+  ]) async {
+    await WidgetRefreshDebouncer.instance.requestRefresh(
+      refreshCallback: refreshAllWidgets,
+      trigger: trigger,
+    );
   }
 }
