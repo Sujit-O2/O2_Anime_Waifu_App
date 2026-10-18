@@ -1490,6 +1490,9 @@ class _MangaTabBodyState extends State<_MangaTabBody>
                                 )
                               : CachedNetworkImage(
                                   imageUrl: entry.manga.coverUrl!,
+                                  httpHeaders: MangaService.coverImageHeaders(
+                                    entry.source,
+                                  ),
                                   width: 64,
                                   height: 100,
                                   fit: BoxFit.cover,
@@ -1815,6 +1818,9 @@ class _MangaTabBodyState extends State<_MangaTabBody>
                     child: coverUrl != null
                         ? CachedNetworkImage(
                             imageUrl: coverUrl,
+                            httpHeaders: MangaService.coverImageHeaders(
+                              _activeSource,
+                            ),
                             fit: BoxFit.cover,
                             width: double.infinity,
                             height: double.infinity,

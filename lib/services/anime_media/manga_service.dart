@@ -103,10 +103,10 @@ extension MangaCategoryX on MangaCategory {
 const Map<MangaCategory, List<MangaSource>> kCategorySources = {
   MangaCategory.manga: [
     MangaSource.dex,
-    MangaSource.comick,
-    MangaSource.mangapill,
-    MangaSource.mangafire,
     MangaSource.mangabuddy,
+    MangaSource.mangapill,
+    MangaSource.comick,
+    MangaSource.mangafire,
     MangaSource.mangago,
   ],
   MangaCategory.manhwa: [
@@ -132,6 +132,20 @@ class _MangaTtlEntry {
 
 class MangaService {
   static MangaSource currentSource = MangaSource.dex;
+
+  static const Map<String, String> _mangaPillCoverHeaders = {
+    'User-Agent':
+        'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36',
+    'Referer': 'https://mangapill.com/',
+  };
+
+  static Map<String, String> coverImageHeaders(MangaSource source) =>
+      source == MangaSource.mangapill ? _mangaPillCoverHeaders : const {};
+
+  static Map<String, String> coverImageHeadersForUrl(String url) =>
+      Uri.tryParse(url)?.host == 'cdn.readdetectiveconan.com'
+      ? _mangaPillCoverHeaders
+      : const {};
 
   static final MangaDexProvider _dexProvider = MangaDexProvider();
   static final ComickProvider _comickProvider = ComickProvider();

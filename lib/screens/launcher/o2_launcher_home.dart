@@ -138,7 +138,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   late List<String> _widgetOrder;
   final Set<String> _hiddenSections = {};
 
-  double _dragOffset = 0;
+  double _bottomDrawerPullDistance = 0;
 
   @override
   void initState() {
@@ -389,41 +389,26 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               children: [
                 _buildTopBar(),
                 Expanded(
-                  child: GestureDetector(
-                    onVerticalDragUpdate: (details) {
-                      if (details.primaryDelta != null &&
-                          details.primaryDelta! < -8) {
-                        _dragOffset += -details.primaryDelta!;
-                        if (_dragOffset > 120) {
-                          _dragOffset = 0;
-                          _openAppDrawer();
-                        }
-                      }
-                    },
-                    onVerticalDragEnd: (_) => _dragOffset = 0,
-                    child: NotificationListener<ScrollNotification>(
-                      onNotification: _onLauncherScrollNotification,
-                      child: SingleChildScrollView(
-                        controller: _scrollController,
-                        physics: const AlwaysScrollableScrollPhysics(
-                          parent: BouncingScrollPhysics(
-                            decelerationRate: ScrollDecelerationRate.normal,
-                          ),
-                        ),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: getHorizontalPadding(context),
-                        ),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 760),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                const SizedBox(height: 14),
-                                ..._buildOrderedSections(),
-                                const SizedBox(height: 96),
-                              ],
-                            ),
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: _onLauncherScrollNotification,
+                    child: SingleChildScrollView(
+                      controller: _scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: ClampingScrollPhysics(),
+                      ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: getHorizontalPadding(context),
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 760),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const SizedBox(height: 14),
+                              ..._buildOrderedSections(),
+                              const SizedBox(height: 96),
+                            ],
                           ),
                         ),
                       ),
@@ -1536,22 +1521,34 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
   bool _onLauncherScrollNotification(ScrollNotification notification) {
     if (notification is OverscrollNotification &&
-        notification.metrics.axis == Axis.vertical &&
-        notification.metrics.pixels <=
-            notification.metrics.minScrollExtent + 1 &&
-        notification.overscroll < 0 &&
-        !_topSearchPullTriggered) {
-      _topSearchPullDistance += -notification.overscroll;
-      if (_topSearchPullDistance >= 64) {
-        _topSearchPullDistance = 0;
-        _topSearchPullTriggered = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _openSearch();
-        });
+        notification.metrics.axis == Axis.vertical) {
+      if (notification.metrics.pixels <=
+              notification.metrics.minScrollExtent + 1 &&
+          notification.overscroll < 0 &&
+          !_topSearchPullTriggered) {
+        _topSearchPullDistance += -notification.overscroll;
+        if (_topSearchPullDistance >= 64) {
+          _topSearchPullDistance = 0;
+          _topSearchPullTriggered = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _openSearch();
+          });
+        }
+      } else if (notification.metrics.pixels >=
+              notification.metrics.maxScrollExtent - 1 &&
+          notification.overscroll > 0) {
+        _bottomDrawerPullDistance += notification.overscroll;
+        if (_bottomDrawerPullDistance >= 64) {
+          _bottomDrawerPullDistance = 0;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _openAppDrawer();
+          });
+        }
       }
     } else if (notification is ScrollEndNotification) {
       _topSearchPullDistance = 0;
       _topSearchPullTriggered = false;
+      _bottomDrawerPullDistance = 0;
     }
     return false;
   }
