@@ -1,0 +1,3 @@
+class LifestyleModeService {
+  void setAdvancedPersona() {}
+}

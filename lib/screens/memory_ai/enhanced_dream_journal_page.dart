@@ -81,9 +81,13 @@ class _EnhancedDreamJournalPageState extends State<EnhancedDreamJournalPage>
             ),
           ),
         ),
-        title: Text(/* TODO(i18n) */ 'Dream Journal',
-            style: GoogleFonts.outfit(
-                fontWeight: FontWeight.bold, color: Colors.white)),
+        title: Text(
+          /* TODO(i18n) */ 'Dream Journal',
+          style: GoogleFonts.outfit(
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
         iconTheme: const IconThemeData(color: Colors.white),
         bottom: TabBar(
           controller: _tabs,
@@ -143,16 +147,21 @@ class _RecordTab extends StatelessWidget {
       children: [
         // Mood selector
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(/* TODO(i18n) */ 'Dream Mood',
-                    style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold, fontSize: 15)),
+                Text(
+                  /* TODO(i18n) */ 'Dream Mood',
+                  style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -167,7 +176,9 @@ class _RecordTab extends StatelessWidget {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: selected
                               ? cs.primaryContainer
@@ -177,14 +188,17 @@ class _RecordTab extends StatelessWidget {
                               ? Border.all(color: cs.primary, width: 2)
                               : null,
                         ),
-                        child: Text(/* TODO(i18n) */ '${m.emoji} ${m.label}',
-                            style: GoogleFonts.outfit(
-                                fontWeight: selected
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                                color: selected
-                                    ? cs.onPrimaryContainer
-                                    : cs.onSurface)),
+                        child: Text(
+                          /* TODO(i18n) */ '${m.emoji} ${m.label}',
+                          style: GoogleFonts.outfit(
+                            fontWeight: selected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                            color: selected
+                                ? cs.onPrimaryContainer
+                                : cs.onSurface,
+                          ),
+                        ),
                       ),
                     );
                   }).toList(),
@@ -196,16 +210,21 @@ class _RecordTab extends StatelessWidget {
         const SizedBox(height: 16),
         // Entry form
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(/* TODO(i18n) */ 'Record Your Dream',
-                    style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold, fontSize: 15)),
+                Text(
+                  /* TODO(i18n) */ 'Record Your Dream',
+                  style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: titleCtrl,
@@ -213,7 +232,8 @@ class _RecordTab extends StatelessWidget {
                     labelText: 'Dream title',
                     prefixIcon: const Icon(Icons.bedtime_rounded),
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -227,7 +247,8 @@ class _RecordTab extends StatelessWidget {
                     hintText:
                         'Describe the events, people, places, and feelings...',
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -238,7 +259,8 @@ class _RecordTab extends StatelessWidget {
                     hintText: 'flying, school, family',
                     prefixIcon: const Icon(Icons.label_outline_rounded),
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -247,9 +269,10 @@ class _RecordTab extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onSave,
                     icon: const Icon(Icons.save_rounded),
-                    label: Text(/* TODO(i18n) */ 'Save Dream',
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w600)),
+                    label: Text(
+                      /* TODO(i18n) */ 'Save Dream',
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               ],
@@ -279,12 +302,15 @@ class _DreamsTab extends StatelessWidget {
           children: [
             const Text(/* TODO(i18n) */ '🌙', style: TextStyle(fontSize: 64)),
             const SizedBox(height: 12),
-            Text(/* TODO(i18n) */ 'No dreams recorded yet',
-                style: GoogleFonts.outfit(
-                    fontSize: 18, color: Colors.grey)),
-            Text(/* TODO(i18n) */ 'Record your first dream to start finding patterns',
-                style: GoogleFonts.outfit(color: Colors.grey),
-                textAlign: TextAlign.center),
+            Text(
+              /* TODO(i18n) */ 'No dreams recorded yet',
+              style: GoogleFonts.outfit(fontSize: 18, color: Colors.grey),
+            ),
+            Text(
+              /* TODO(i18n) */ 'Record your first dream to start finding patterns',
+              style: GoogleFonts.outfit(color: Colors.grey),
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
       );
@@ -297,7 +323,8 @@ class _DreamsTab extends StatelessWidget {
         final dream = dreams[index];
         return Card(
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16)),
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -305,22 +332,28 @@ class _DreamsTab extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(dream.mood.emoji,
-                        style: const TextStyle(fontSize: 24)),
+                    Text(
+                      dream.mood.emoji,
+                      style: const TextStyle(fontSize: 24),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(dream.title,
-                              style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15)),
+                          Text(
+                            dream.title,
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
                           Text(
                             _formatDate(dream.timestamp),
                             style: GoogleFonts.outfit(
-                                fontSize: 11,
-                                color: cs.onSurface.withAlpha(120)),
+                              fontSize: 11,
+                              color: cs.onSurface.withAlpha(120),
+                            ),
                           ),
                         ],
                       ),
@@ -340,8 +373,7 @@ class _DreamsTab extends StatelessWidget {
                   dream.description,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.outfit(
-                      color: cs.onSurface.withAlpha(180)),
+                  style: GoogleFonts.outfit(color: cs.onSurface.withAlpha(180)),
                 ),
                 if (dream.symbols.isNotEmpty || dream.themes.isNotEmpty) ...[
                   const SizedBox(height: 8),
@@ -349,10 +381,17 @@ class _DreamsTab extends StatelessWidget {
                     spacing: 6,
                     runSpacing: 4,
                     children: [
-                      ...dream.symbols.map((s) => _Tag(s, cs.primaryContainer,
-                          cs.onPrimaryContainer)),
-                      ...dream.themes.map((t) => _Tag(t,
-                          cs.secondaryContainer, cs.onSecondaryContainer)),
+                      ...dream.symbols.map(
+                        (s) =>
+                            _Tag(s, cs.primaryContainer, cs.onPrimaryContainer),
+                      ),
+                      ...dream.themes.map(
+                        (t) => _Tag(
+                          t,
+                          cs.secondaryContainer,
+                          cs.onSecondaryContainer,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -361,10 +400,13 @@ class _DreamsTab extends StatelessWidget {
                   Wrap(
                     spacing: 6,
                     children: dream.tags
-                        .map((t) => _Tag(
+                        .map(
+                          (t) => _Tag(
                             t,
                             cs.surfaceContainerHighest,
-                            cs.onSurface.withAlpha(180)))
+                            cs.onSurface.withAlpha(180),
+                          ),
+                        )
                         .toList(),
                   ),
                 ],
@@ -376,8 +418,7 @@ class _DreamsTab extends StatelessWidget {
     );
   }
 
-  String _formatDate(DateTime d) =>
-      '${d.day}/${d.month}/${d.year}';
+  String _formatDate(DateTime d) => '${d.day}/${d.month}/${d.year}';
 }
 
 class _Tag extends StatelessWidget {
@@ -395,8 +436,7 @@ class _Tag extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(label,
-          style: GoogleFonts.outfit(fontSize: 11, color: fg)),
+      child: Text(label, style: GoogleFonts.outfit(fontSize: 11, color: fg)),
     );
   }
 }
@@ -410,15 +450,15 @@ class _PatternsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final patterns = service.getRecurringPatterns();
-    final recentDreams =
-        service.getDreamsInPeriod(const Duration(days: 7));
+    final recentDreams = service.getDreamsInPeriod(const Duration(days: 7));
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           color: const Color(0xFF1A1A4E),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -433,25 +473,34 @@ class _PatternsTab extends StatelessWidget {
         if (recentDreams.isNotEmpty) ...[
           Card(
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+              borderRadius: BorderRadius.circular(16),
+            ),
             color: cs.secondaryContainer,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  const Text(/* TODO(i18n) */ '🌙', style: TextStyle(fontSize: 32)),
+                  const Text(
+                    /* TODO(i18n) */ '🌙',
+                    style: TextStyle(fontSize: 32),
+                  ),
                   const SizedBox(width: 12),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(/* TODO(i18n) */ 'This Week',
-                          style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.bold,
-                              color: cs.onSecondaryContainer)),
-                      Text(/* TODO(i18n) */ '${recentDreams.length} dreams recorded',
-                          style: GoogleFonts.outfit(
-                              color: cs.onSecondaryContainer
-                                  .withAlpha(180))),
+                      Text(
+                        /* TODO(i18n) */ 'This Week',
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.bold,
+                          color: cs.onSecondaryContainer,
+                        ),
+                      ),
+                      Text(
+                        /* TODO(i18n) */ '${recentDreams.length} dreams recorded',
+                        style: GoogleFonts.outfit(
+                          color: cs.onSecondaryContainer.withAlpha(180),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -463,35 +512,46 @@ class _PatternsTab extends StatelessWidget {
         if (patterns.isEmpty)
           Card(
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  const Icon(Icons.auto_awesome_outlined,
-                      size: 48, color: Colors.grey),
+                  const Icon(
+                    Icons.auto_awesome_outlined,
+                    size: 48,
+                    color: Colors.grey,
+                  ),
                   const SizedBox(height: 12),
-                  Text(/* TODO(i18n) */ 'No patterns yet',
-                      style: GoogleFonts.outfit(
-                          fontSize: 16, color: Colors.grey)),
                   Text(
-                      /* TODO(i18n) */ 'Record at least 2 dreams with similar themes to detect patterns',
-                      style: GoogleFonts.outfit(color: Colors.grey),
-                      textAlign: TextAlign.center),
+                    /* TODO(i18n) */ 'No patterns yet',
+                    style: GoogleFonts.outfit(fontSize: 16, color: Colors.grey),
+                  ),
+                  Text(
+                    /* TODO(i18n) */ 'Record at least 2 dreams with similar themes to detect patterns',
+                    style: GoogleFonts.outfit(color: Colors.grey),
+                    textAlign: TextAlign.center,
+                  ),
                 ],
               ),
             ),
           )
         else ...[
-          Text(/* TODO(i18n) */ 'Recurring Patterns',
-              style: GoogleFonts.outfit(
-                  fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(
+            /* TODO(i18n) */ 'Recurring Patterns',
+            style: GoogleFonts.outfit(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+            ),
+          ),
           const SizedBox(height: 8),
           ...patterns.map((pattern) {
             final isSymbol = pattern.type == PatternType.symbol;
             return Card(
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: ListTile(
                 leading: CircleAvatar(
                   backgroundColor: isSymbol
@@ -502,25 +562,35 @@ class _PatternsTab extends StatelessWidget {
                     style: const TextStyle(fontSize: 18),
                   ),
                 ),
-                title: Text(pattern.name,
-                    style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.w600,
-                        textStyle: const TextStyle(
-                            textBaseline: TextBaseline.alphabetic))),
+                title: Text(
+                  pattern.name,
+                  style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.w600,
+                    textStyle: const TextStyle(
+                      textBaseline: TextBaseline.alphabetic,
+                    ),
+                  ),
+                ),
                 subtitle: Text(
-                    /* TODO(i18n) */ '${isSymbol ? 'Symbol' : 'Theme'} • ${pattern.occurrences} appearances',
-                    style: GoogleFonts.outfit(fontSize: 12)),
+                  /* TODO(i18n) */ '${isSymbol ? 'Symbol' : 'Theme'} • ${pattern.occurrences} appearances',
+                  style: GoogleFonts.outfit(fontSize: 12),
+                ),
                 trailing: Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 8, vertical: 4),
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: cs.primaryContainer,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(/* TODO(i18n) */ '×${pattern.occurrences}',
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.bold,
-                          color: cs.onPrimaryContainer)),
+                  child: Text(
+                    /* TODO(i18n) */ '×${pattern.occurrences}',
+                    style: GoogleFonts.outfit(
+                      fontWeight: FontWeight.bold,
+                      color: cs.onPrimaryContainer,
+                    ),
+                  ),
                 ),
               ),
             );

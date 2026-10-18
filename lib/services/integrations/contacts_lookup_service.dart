@@ -15,8 +15,9 @@ class ContactsLookupService {
   /// Requests contacts permission and returns true if granted.
   static Future<bool> _requestPermission() async {
     try {
-      final PermissionStatus status =
-          await FlutterContacts.permissions.request(PermissionType.read);
+      final PermissionStatus status = await FlutterContacts.permissions.request(
+        PermissionType.read,
+      );
       return status == PermissionStatus.granted ||
           status == PermissionStatus.limited;
     } catch (e, st) {
@@ -48,23 +49,29 @@ class ContactsLookupService {
     final Iterable<Contact> exact = contacts
         .where((Contact c) => _normalizedName(c) == q)
         .toList(growable: false);
-    final Iterable<Contact> exactWord = contacts.where((Contact c) {
-      final String d = _normalizedName(c);
-      if (d == q) return false;
-      return d.split(_whitespaceRun).contains(q);
-    }).toList(growable: false);
-    final Iterable<Contact> startsWith = contacts.where((Contact c) {
-      final String d = _normalizedName(c);
-      return d.startsWith(q) &&
-          d != q &&
-          !d.split(_whitespaceRun).contains(q);
-    }).toList(growable: false);
-    final Iterable<Contact> contains = contacts.where((Contact c) {
-      final String d = _normalizedName(c);
-      return d.contains(q) &&
-          !d.startsWith(q) &&
-          !d.split(_whitespaceRun).contains(q);
-    }).toList(growable: false);
+    final Iterable<Contact> exactWord = contacts
+        .where((Contact c) {
+          final String d = _normalizedName(c);
+          if (d == q) return false;
+          return d.split(_whitespaceRun).contains(q);
+        })
+        .toList(growable: false);
+    final Iterable<Contact> startsWith = contacts
+        .where((Contact c) {
+          final String d = _normalizedName(c);
+          return d.startsWith(q) &&
+              d != q &&
+              !d.split(_whitespaceRun).contains(q);
+        })
+        .toList(growable: false);
+    final Iterable<Contact> contains = contacts
+        .where((Contact c) {
+          final String d = _normalizedName(c);
+          return d.contains(q) &&
+              !d.startsWith(q) &&
+              !d.split(_whitespaceRun).contains(q);
+        })
+        .toList(growable: false);
 
     return <Contact>[...exact, ...exactWord, ...startsWith, ...contains];
   }

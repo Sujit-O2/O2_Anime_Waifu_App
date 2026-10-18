@@ -2,14 +2,12 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'dart:isolate';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
-
 
 class GoalProgressBoardPage extends StatefulWidget {
   const GoalProgressBoardPage({super.key});
@@ -47,7 +45,7 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
         return decoded.map((e) => Map<String, dynamic>.from(e)).toList();
       });
     } catch (e, st) {
-      AppLogger.error('GoalProgressBoardPage._loadGoals', error: e, stackTrace: st);
+      AppLogger.error('GoalProgressBoardPage._loadGoals', '', e, st);
     }
     if (mounted) setState(() {});
   }
@@ -58,7 +56,8 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
   }
 
   void _addGoal() {
-    if (_goalCtrl.text.trim().isEmpty || _targetCtrl.text.trim().isEmpty) return;
+    if (_goalCtrl.text.trim().isEmpty || _targetCtrl.text.trim().isEmpty)
+      return;
     HapticGate.run(HapticFeedback.mediumImpact);
     final target = int.tryParse(_targetCtrl.text.trim()) ?? 1;
     setState(() {
@@ -106,7 +105,9 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               _buildAddGoal(tokens, theme),
@@ -126,7 +127,11 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Container(
@@ -138,13 +143,30 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
             child: Icon(Icons.flag, color: theme.colorScheme.primary, size: 20),
           ),
           const SizedBox(width: 10),
-          Text(/* TODO(i18n) */ 'Goal Board', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            /* TODO(i18n) */ 'Goal Board',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const Spacer(),
           if (_goals.isNotEmpty)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: const Color(0xFF4CAF50).withValues(alpha: 0.2)),
-              child: Text(/* TODO(i18n) */ '$completed/${_goals.length} done', style: GoogleFonts.outfit(color: const Color(0xFF4CAF50), fontSize: 12, fontWeight: FontWeight.w700)),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: const Color(0xFF4CAF50).withValues(alpha: 0.2),
+              ),
+              child: Text(
+                /* TODO(i18n) */ '$completed/${_goals.length} done',
+                style: GoogleFonts.outfit(
+                  color: const Color(0xFF4CAF50),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
         ],
       ),
@@ -154,10 +176,11 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
   Widget _buildAddGoal(AppDesignTokens tokens, ThemeData theme) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Row(
-            
             children: List.generate(_icons.length, (i) {
               final selected = _selectedIcon == i;
               return GestureDetector(
@@ -168,10 +191,17 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: selected ? theme.colorScheme.primary.withValues(alpha: 0.2) : null,
-                    border: selected ? Border.all(color: theme.colorScheme.primary) : null,
+                    color: selected
+                        ? theme.colorScheme.primary.withValues(alpha: 0.2)
+                        : null,
+                    border: selected
+                        ? Border.all(color: theme.colorScheme.primary)
+                        : null,
                   ),
-                  child: Text(_icons[i], style: TextStyle(fontSize: selected ? 22 : 18)),
+                  child: Text(
+                    _icons[i],
+                    style: TextStyle(fontSize: selected ? 22 : 18),
+                  ),
                 ),
               );
             }),
@@ -183,7 +213,10 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
                 flex: 3,
                 child: TextField(
                   controller: _goalCtrl,
-                  style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14),
+                  style: GoogleFonts.outfit(
+                    color: tokens.onSurface,
+                    fontSize: 14,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Goal name',
                     hintStyle: GoogleFonts.outfit(color: tokens.textMuted),
@@ -200,7 +233,10 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
                 child: TextField(
                   controller: _targetCtrl,
                   keyboardType: TextInputType.number,
-                  style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14),
+                  style: GoogleFonts.outfit(
+                    color: tokens.onSurface,
+                    fontSize: 14,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Target #',
                     hintStyle: GoogleFonts.outfit(color: tokens.textMuted),
@@ -219,8 +255,19 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
                   height: 44,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)]),
-                    boxShadow: [BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 2))],
+                    gradient: LinearGradient(
+                      colors: [
+                        theme.colorScheme.primary,
+                        theme.colorScheme.primary.withValues(alpha: 0.8),
+                      ],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: const Icon(Icons.add, color: Colors.white, size: 22),
                 ),
@@ -235,17 +282,32 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
   Widget _buildGoalsList(AppDesignTokens tokens, ThemeData theme) {
     if (_goals.isEmpty) {
       return Center(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(shape: BoxShape.circle, color: tokens.panelElevated),
-              child: Icon(Icons.flag_outlined, size: 32, color: tokens.textMuted),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: tokens.panelElevated,
+              ),
+              child: Icon(
+                Icons.flag_outlined,
+                size: 32,
+                color: tokens.textMuted,
+              ),
             ),
             const SizedBox(height: 12),
-            Text(/* TODO(i18n) */ 'No goals yet', style: GoogleFonts.outfit(color: tokens.textMuted)),
-            Text(/* TODO(i18n) */ 'Set your first goal above!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+            Text(
+              /* TODO(i18n) */ 'No goals yet',
+              style: GoogleFonts.outfit(color: tokens.textMuted),
+            ),
+            Text(
+              /* TODO(i18n) */ 'Set your first goal above!',
+              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+            ),
           ],
         ),
       );
@@ -265,7 +327,10 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
           background: Container(
             alignment: Alignment.centerRight,
             padding: const EdgeInsets.only(right: 20),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: tokens.glowColor.withValues(alpha: 0.2)),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              color: tokens.glowColor.withValues(alpha: 0.2),
+            ),
             child: Icon(Icons.delete, color: tokens.glowColor),
           ),
           child: GlassCard(
@@ -278,7 +343,15 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
               children: [
                 Row(
                   children: [
-                    Text(goal['icon'] ?? '', style: TextStyle(fontSize: 28, color: completed ? Colors.white.withValues(alpha: 0.30) : null)),
+                    Text(
+                      goal['icon'] ?? '',
+                      style: TextStyle(
+                        fontSize: 28,
+                        color: completed
+                            ? Colors.white.withValues(alpha: 0.30)
+                            : null,
+                      ),
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -287,13 +360,22 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
                           Text(
                             goal['name'] ?? '',
                             style: GoogleFonts.outfit(
-                              color: completed ? tokens.textMuted : tokens.onSurface,
-                              fontWeight: FontWeight.w700, fontSize: 16,
-                              decoration: completed ? TextDecoration.lineThrough : null,
+                              color: completed
+                                  ? tokens.textMuted
+                                  : tokens.onSurface,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                              decoration: completed
+                                  ? TextDecoration.lineThrough
+                                  : null,
                             ),
                           ),
-                          Text(/* TODO(i18n) */ '${goal['current']}/${goal['target']}',
-                            style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+                          Text(
+                            /* TODO(i18n) */ '${goal['current']}/${goal['target']}',
+                            style: GoogleFonts.outfit(
+                              color: tokens.textMuted,
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                       ),
@@ -305,14 +387,26 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: theme.colorScheme.primary.withValues(alpha: 0.15),
-                            border: Border.all(color: theme.colorScheme.primary),
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.15,
+                            ),
+                            border: Border.all(
+                              color: theme.colorScheme.primary,
+                            ),
                           ),
-                          child: Icon(Icons.add, color: theme.colorScheme.primary, size: 18),
+                          child: Icon(
+                            Icons.add,
+                            color: theme.colorScheme.primary,
+                            size: 18,
+                          ),
                         ),
                       ),
                     if (completed)
-                      const Icon(Icons.check_circle, color: Color(0xFF4CAF50), size: 28),
+                      const Icon(
+                        Icons.check_circle,
+                        color: Color(0xFF4CAF50),
+                        size: 28,
+                      ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -327,14 +421,20 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
                       minHeight: 8,
                       backgroundColor: tokens.panelMuted,
                       valueColor: AlwaysStoppedAnimation(
-                        completed ? const Color(0xFF4CAF50) : theme.colorScheme.primary,
+                        completed
+                            ? const Color(0xFF4CAF50)
+                            : theme.colorScheme.primary,
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(/* TODO(i18n) */ '${(progress * 100).toInt()}%',
-                  style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11),
+                Text(
+                  /* TODO(i18n) */ '${(progress * 100).toInt()}%',
+                  style: GoogleFonts.outfit(
+                    color: tokens.textMuted,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ),

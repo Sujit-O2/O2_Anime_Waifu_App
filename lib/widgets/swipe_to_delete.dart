@@ -12,11 +12,17 @@ class SwipeToDeleteMixin {
         title: const Text('Delete Item'),
         content: Text('Delete $itemCount? This cannot be undone.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          TextButton(onPressed: () {
-            onDelete();
-            Navigator.pop(context);
-          }, child: const Text('Delete')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              onDelete();
+              Navigator.pop(context);
+            },
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
@@ -61,10 +67,7 @@ extension UndoSnackbar on BuildContext {
     ScaffoldMessenger.of(this).showSnackBar(
       SnackBar(
         content: Text(message),
-        action: SnackBarAction(
-          label: 'UNDO',
-          onPressed: onUndo,
-        ),
+        action: SnackBarAction(label: 'UNDO', onPressed: onUndo),
         duration: duration,
       ),
     );

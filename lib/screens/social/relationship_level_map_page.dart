@@ -10,15 +10,14 @@ class RelationshipLevelMapPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    final points =AffectionService.instance.points;
+    final points = AffectionService.instance.points;
     final levels = _buildLevels(tokens);
     final currentIndex = levels.lastIndexWhere(
       (level) => points >= level.minPoints,
     );
     final safeIndex = currentIndex < 0 ? 0 : currentIndex;
     final current = levels[safeIndex];
-    final next =
-        safeIndex >= levels.length - 1 ? null : levels[safeIndex + 1];
+    final next = safeIndex >= levels.length - 1 ? null : levels[safeIndex + 1];
     final progress = next == null
         ? 1.0
         : (points - current.minPoints) / (next.minPoints - current.minPoints);
@@ -145,8 +144,8 @@ class RelationshipLevelMapPage extends StatelessWidget {
                         color: current.color,
                       ),
                     ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                    const SizedBox(width: 8),
+                    Expanded(
                       child: StatCard(
                         title: 'Reached Levels',
                         value: '${safeIndex + 1}/${levels.length}',
@@ -166,8 +165,8 @@ class RelationshipLevelMapPage extends StatelessWidget {
                         color: V2Theme.primaryColor,
                       ),
                     ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                    const SizedBox(width: 8),
+                    Expanded(
                       child: StatCard(
                         title: 'Next Goal',
                         value: next == null ? 'Done' : '${next.minPoints}',
@@ -192,7 +191,7 @@ class RelationshipLevelMapPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 14),
-                       ...List<Widget>.generate(levels.length, (index) {
+                      ...List<Widget>.generate(levels.length, (index) {
                         final level = levels[index];
                         final reached = points >= level.minPoints;
                         final isCurrent = level == current;
@@ -214,7 +213,9 @@ class RelationshipLevelMapPage extends StatelessWidget {
                                       border: Border.all(
                                         color: reached
                                             ? level.color
-                                            : Colors.white.withValues(alpha: 0.24),
+                                            : Colors.white.withValues(
+                                                alpha: 0.24,
+                                              ),
                                         width: isCurrent ? 2.5 : 1.5,
                                       ),
                                     ),
@@ -224,7 +225,9 @@ class RelationshipLevelMapPage extends StatelessWidget {
                                           : Icons.lock_outline_rounded,
                                       color: reached
                                           ? level.color
-                                          : Colors.white.withValues(alpha: 0.38),
+                                          : Colors.white.withValues(
+                                              alpha: 0.38,
+                                            ),
                                     ),
                                   ),
                                   if (index < levels.length - 1)
@@ -235,8 +238,9 @@ class RelationshipLevelMapPage extends StatelessWidget {
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        borderRadius:
-                                            BorderRadius.circular(999),
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
                                         color: index < safeIndex
                                             ? level.color.withValues(alpha: 0.5)
                                             : Colors.white10,
@@ -272,7 +276,9 @@ class RelationshipLevelMapPage extends StatelessWidget {
                                               style: GoogleFonts.outfit(
                                                 color: reached
                                                     ? level.color
-                                                    : Colors.white.withValues(alpha: 0.54),
+                                                    : Colors.white.withValues(
+                                                        alpha: 0.54,
+                                                      ),
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w700,
                                               ),
@@ -282,12 +288,13 @@ class RelationshipLevelMapPage extends StatelessWidget {
                                             Container(
                                               padding:
                                                   const EdgeInsets.symmetric(
-                                                horizontal: 10,
-                                                vertical: 4,
-                                              ),
+                                                    horizontal: 10,
+                                                    vertical: 4,
+                                                  ),
                                               decoration: BoxDecoration(
-                                                color: level.color
-                                                    .withValues(alpha: 0.16),
+                                                color: level.color.withValues(
+                                                  alpha: 0.16,
+                                                ),
                                                 borderRadius:
                                                     BorderRadius.circular(999),
                                               ),
@@ -306,7 +313,9 @@ class RelationshipLevelMapPage extends StatelessWidget {
                                       Text(
                                         level.description,
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.7),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.7,
+                                          ),
                                           height: 1.4,
                                         ),
                                       ),
@@ -314,7 +323,9 @@ class RelationshipLevelMapPage extends StatelessWidget {
                                       Text(
                                         '${level.minPoints} XP unlock',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.38),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.38,
+                                          ),
                                           fontSize: 11,
                                         ),
                                       ),
@@ -354,7 +365,9 @@ class _RelationshipLevel {
   final Color color;
 }
 
-List<_RelationshipLevel> _buildLevels(AppDesignTokens tokens) => <_RelationshipLevel>[
+List<_RelationshipLevel> _buildLevels(
+  AppDesignTokens tokens,
+) => <_RelationshipLevel>[
   _RelationshipLevel(
     title: 'Stranger',
     description: 'A new connection is forming and the story has barely begun.',
@@ -442,6 +455,3 @@ List<_RelationshipLevel> _buildLevels(AppDesignTokens tokens) => <_RelationshipL
     color: Colors.redAccent,
   ),
 ];
-
-
-

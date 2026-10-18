@@ -4,8 +4,6 @@ import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:sensors_plus/sensors_plus.dart';
-
 
 export 'package:anime_waifu/widgets/adaptive_widgets.dart'
     show AdaptiveWidget, BatteryAwareParticles;
@@ -17,11 +15,11 @@ export 'package:anime_waifu/widgets/adaptive_widgets.dart'
 /// ═══════════════════════════════════════════════════════════════════════════
 
 enum PerformanceTier {
-  ultra,    // Plugged in, cool, high-end device
-  high,     // Good battery, normal temp
+  ultra, // Plugged in, cool, high-end device
+  high, // Good battery, normal temp
   balanced, // Mid battery or mild thermal
-  eco,      // Low battery or warm device
-  minimal,  // Critical battery or hot device
+  eco, // Low battery or warm device
+  minimal, // Critical battery or hot device
 }
 
 class PerformanceProfile {
@@ -122,30 +120,47 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
   PerformanceTier? _overrideTier;
 
   Timer? _monitorTimer;
-  StreamSubscription<AccelerometerEvent>? _accelSub;
   final List<double> _frameTimes = [];
+  bool _isPaused = false;
+  bool _isIdle = false;
+  String _currentScreenName = 'home';
+  final List<void Function(String screen, double frameMs)> _slowScreenListeners = [];
+
+  static const double slowFrameThresholdMs = 100.0;
 
   PerformanceProfile get profile => _profile;
   PerformanceTier get tier => _tier;
   double get batteryLevel => _batteryLevel;
   bool get isCharging => _isCharging;
+  bool get isIdle => _isIdle;
+  bool get isPaused => _isPaused;
+  String get currentScreenName => _currentScreenName;
 
   // ── Init ──────────────────────────────────────────────────────────────────
 
   Future<void> initialize() async {
     await _loadPrefs();
     _startFrameMonitor();
-    _startThermalMonitor();
-    _monitorTimer = Timer.periodic(
-        const Duration(seconds: 15), (_) => _evaluate());
+    _restartMonitorTimer();
     _evaluate();
   }
 
-  // ── Frame Monitor ─────────────────────────────────────────────────────────
+  // ── Frame Monitor & Performance Alerts (PERF-018) ─────────────────────────
+
+  void updateCurrentScreen(String screen) {
+    _currentScreenName = screen;
+  }
+
+  void addSlowScreenListener(void Function(String screen, double frameMs) listener) {
+    _slowScreenListeners.add(listener);
+  }
+
+  void removeSlowScreenListener(void Function(String screen, double frameMs) listener) {
+    _slowScreenListeners.remove(listener);
+  }
 
   void _startFrameMonitor() {
-    // TODO(Architecture): Migrate SchedulerBinding.instance to DI
-SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
+    SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
   }
 
   void _onFrameTimings(List<FrameTiming> timings) {
@@ -153,6 +168,19 @@ SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
       final ms = t.totalSpan.inMicroseconds / 1000.0;
       _frameTimes.add(ms);
       if (_frameTimes.length > 60) _frameTimes.removeAt(0);
+
+      // PERF-018: Alert on slow or blocked frames (>100ms)
+      if (ms > slowFrameThresholdMs) {
+        AppLogger.warn(
+          'AdaptivePerformanceEngine',
+          'Slow/blocked frame detected on $_currentScreenName: ${ms.toStringAsFixed(1)}ms',
+        );
+        for (final listener in List.of(_slowScreenListeners)) {
+          try {
+            listener(_currentScreenName, ms);
+          } catch (_) {}
+        }
+      }
     }
   }
 
@@ -171,14 +199,36 @@ SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
     return sum / _frameTimes.length;
   }
 
-  // ── Thermal Monitor (via accelerometer variance as proxy) ─────────────────
+  // ── Idle & Background CPU Management (PERF-005, PERF-009, PERF-010, PERF-019) ───
 
-  void _startThermalMonitor() {
-    // Use accelerometer noise as a rough thermal proxy:
-    // high-end devices throttle CPU when hot, causing jitter.
-    // Real thermal API not available in Flutter without platform channel.
-    // We use frame time variance instead.
-    _accelSub = accelerometerEventStream().listen((_) {});
+  /// Pauses background monitoring when the app is inactive or hidden (PERF-005).
+  void pause() {
+    _isPaused = true;
+    _monitorTimer?.cancel();
+    _monitorTimer = null;
+  }
+
+  /// Resumes monitoring on app resume (PERF-005).
+  void resume() {
+    _isPaused = false;
+    _restartMonitorTimer();
+    _evaluate();
+  }
+
+  /// Adjusts polling frequency when user is idle to conserve battery (PERF-010, PERF-019).
+  void setIdle(bool idle) {
+    if (_isIdle == idle) return;
+    _isIdle = idle;
+    _restartMonitorTimer();
+  }
+
+  void _restartMonitorTimer() {
+    _monitorTimer?.cancel();
+    if (_isPaused) return;
+    final interval = _isIdle
+        ? const Duration(seconds: 60)
+        : const Duration(seconds: 15);
+    _monitorTimer = Timer.periodic(interval, (_) => _evaluate());
   }
 
   // ── Battery (via SharedPreferences cache from platform) ───────────────────
@@ -199,18 +249,29 @@ SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
 
     final avgMs = _avgFrameMs;
     final variance = _frameVariance;
-    
+
     // Score based on average frame time (lower is better)
-    final frameScore = avgMs < 16.67 ? 1.0 : avgMs < 25 ? 0.8 : avgMs < 33 ? 0.5 : 0.2;
-    
+    final frameScore = avgMs < 16.67
+        ? 1.0
+        : avgMs < 25
+        ? 0.8
+        : avgMs < 33
+        ? 0.5
+        : 0.2;
+
     // Penalize for high variance (unstable framerate)
-    final stabilityScore = variance < 10 ? 1.0 : variance < 30 ? 0.6 : 0.2;
-    
+    final stabilityScore = variance < 10
+        ? 1.0
+        : variance < 30
+        ? 0.6
+        : 0.2;
+
     // Battery score
     final batteryScore = _isCharging ? 1.0 : _batteryLevel;
-    
+
     // Combined with stability weight
-    final combined = (frameScore * 0.35 + stabilityScore * 0.25 + batteryScore * 0.4);
+    final combined =
+        (frameScore * 0.35 + stabilityScore * 0.25 + batteryScore * 0.4);
 
     PerformanceTier newTier;
     if (combined >= 0.8) {
@@ -258,12 +319,12 @@ SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
   double get animScale => _profile.animationScale;
 
   String get tierLabel => switch (_tier) {
-        PerformanceTier.ultra => '⚡ Ultra',
-        PerformanceTier.high => '🔥 High',
-        PerformanceTier.balanced => '⚖️ Balanced',
-        PerformanceTier.eco => '🌿 Eco',
-        PerformanceTier.minimal => '🔋 Minimal',
-      };
+    PerformanceTier.ultra => '⚡ Ultra',
+    PerformanceTier.high => '🔥 High',
+    PerformanceTier.balanced => '⚖️ Balanced',
+    PerformanceTier.eco => '🌿 Eco',
+    PerformanceTier.minimal => '🔋 Minimal',
+  };
 
   // ── Persistence ───────────────────────────────────────────────────────────
 
@@ -275,8 +336,9 @@ SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
       } else {
         await prefs.remove('perf_override');
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PerfEngine] _savePrefs failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PerfEngine] _savePrefs failed: $e');
     }
   }
 
@@ -288,17 +350,17 @@ SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
         _userOverride = true;
         _overrideTier = PerformanceTier.values[idx];
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[PerfEngine] _loadPrefs failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[PerfEngine] _loadPrefs failed: $e');
     }
   }
 
   @override
   void dispose() {
-    // TODO(Architecture): Migrate SchedulerBinding.instance to DI
-SchedulerBinding.instance.removeTimingsCallback(_onFrameTimings);
+    SchedulerBinding.instance.removeTimingsCallback(_onFrameTimings);
     _monitorTimer?.cancel();
-    _accelSub?.cancel();
+    _slowScreenListeners.clear();
     super.dispose();
   }
 }

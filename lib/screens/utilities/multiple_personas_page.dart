@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
@@ -9,6 +8,8 @@ import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
+import 'package:anime_waifu/screens/utilities/companion_profiles_page.dart';
 
 class MultiplePersonasPage extends StatefulWidget {
   const MultiplePersonasPage({super.key});
@@ -30,7 +31,16 @@ class _Persona {
 }
 
 class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
-  static const _validPersonaIds = ['zerotwo', 'tsundere', 'kuudere', 'yandere', 'genki', 'onee', 'chuuni', 'comfy'];
+  static const _validPersonaIds = [
+    'zerotwo',
+    'tsundere',
+    'kuudere',
+    'yandere',
+    'genki',
+    'onee',
+    'chuuni',
+    'comfy',
+  ];
 
   static const Map<String, String> _personaEmoji = {
     'zero_two': '💕',
@@ -73,8 +83,7 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('multiple_personas'));
+    unawaited(AppDB.instance.recordUsage('multiple_personas'));
     _loadActive();
   }
 
@@ -103,14 +112,17 @@ AppDB.instance.recordUsage('multiple_personas'));
           'role': 'user',
           'content':
               'You are Zero Two but in the "${p.name}" personality mode: ${p.description}. '
-                  'Say a quick greeting to your Darling in this persona. '
-                  'Keep it 1-2 sentences, use emojis, stay in character.',
-        }
+              'Say a quick greeting to your Darling in this persona. '
+              'Keep it 1-2 sentences, use emojis, stay in character.',
+        },
       ]);
       if (!mounted) return;
       setState(() => _preview = reply);
-AffectionService.instance.addPoints(2);
-    } catch (_, st) {
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(2),
+        context: 'multiple_personas_page.addPoints',
+      );
+    } catch (_) {
       if (!mounted) return;
       setState(() => _preview = p.sampleLine);
     } finally {
@@ -121,8 +133,10 @@ AffectionService.instance.addPoints(2);
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    final active = _personas(tokens).firstWhere((p) => p.id == _activeId,
-        orElse: () => _personas(tokens).first);
+    final active = _personas(tokens).firstWhere(
+      (p) => p.id == _activeId,
+      orElse: () => _personas(tokens).first,
+    );
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -130,149 +144,198 @@ AffectionService.instance.addPoints(2);
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('PERSONAS',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 2)),
-        centerTitle: true,
-      ),
-      body: Column(children: [
-        // Active preview
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          margin: const EdgeInsets.fromLTRB(20, 8, 20, 4),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: active.color.withValues(alpha: 0.1),
-            border: Border.all(color: active.color.withValues(alpha: 0.4)),
+        title: Text(
+          'PERSONAS',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 2,
           ),
-          child: Row(children: [
-            Text(active.emoji, style: const TextStyle(fontSize: 28)),
-            const SizedBox(width: 12),
-            Expanded(
-                child: Column(
+        ),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'Manage companion profiles',
+            icon: const Icon(Icons.manage_accounts_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const CompanionProfilesPage(),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Active preview
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            margin: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              color: active.color.withValues(alpha: 0.1),
+              border: Border.all(color: active.color.withValues(alpha: 0.4)),
+            ),
+            child: Row(
+              children: [
+                Text(active.emoji, style: const TextStyle(fontSize: 28)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                  Text('Active: ${active.name}',
-                      style: GoogleFonts.outfit(
+                      Text(
+                        'Active: ${active.name}',
+                        style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
-                          fontSize: 13)),
-                  const SizedBox(height: 4),
-                  Text(
-                      _loading
-                          ? 'Switching persona~'
-                          : (_preview.isNotEmpty
-                              ? _preview
-                              : active.sampleLine),
-                      style: GoogleFonts.outfit(
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _loading
+                            ? 'Switching persona~'
+                            : (_preview.isNotEmpty
+                                  ? _preview
+                                  : active.sampleLine),
+                        style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.60),
                           fontSize: 12,
-                          fontStyle: FontStyle.italic),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis),
-                ])),
-            if (_loading)
-              SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white.withValues(alpha: 0.54))),
-          ]),
-        ),
+                          fontStyle: FontStyle.italic,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                if (_loading)
+                  SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white.withValues(alpha: 0.54),
+                    ),
+                  ),
+              ],
+            ),
+          ),
 
-        // Grid
-        Expanded(
-          child: GridView.builder(
-            padding: const EdgeInsets.all(16),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          // Grid
+          Expanded(
+            child: GridView.builder(
+              padding: const EdgeInsets.all(16),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
-                childAspectRatio: 1.4),
-            itemCount: _personas(tokens).length,
-            itemBuilder: (ctx, i) {
-              final p = _personas(tokens)[i];
-              final isActive = p.id == _activeId;
-              return GestureDetector(
-                onTap: isActive ? null : () => _activatePersona(p),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    color: isActive
-                        ? p.color.withValues(alpha: 0.18)
-                        : p.color.withValues(alpha: 0.06),
-                    border: Border.all(
+                childAspectRatio: 1.4,
+              ),
+              itemCount: _personas(tokens).length,
+              itemBuilder: (ctx, i) {
+                final p = _personas(tokens)[i];
+                final isActive = p.id == _activeId;
+                return GestureDetector(
+                  onTap: isActive ? null : () => _activatePersona(p),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      color: isActive
+                          ? p.color.withValues(alpha: 0.18)
+                          : p.color.withValues(alpha: 0.06),
+                      border: Border.all(
                         color: isActive
                             ? p.color.withValues(alpha: 0.7)
                             : p.color.withValues(alpha: 0.2),
-                        width: isActive ? 2 : 1),
-                    boxShadow: isActive
-                        ? [
-                            BoxShadow(
+                        width: isActive ? 2 : 1,
+                      ),
+                      boxShadow: isActive
+                          ? [
+                              BoxShadow(
                                 color: p.color.withValues(alpha: 0.2),
-                                blurRadius: 12)
-                          ]
-                        : [],
-                  ),
-                  child: Column(
+                                blurRadius: 12,
+                              ),
+                            ]
+                          : [],
+                    ),
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(children: [
-                          Text(p.emoji, style: const TextStyle(fontSize: 22)),
-                          const Spacer(),
-                          if (isActive)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(6),
-                                color: p.color.withValues(alpha: 0.2),
-                              ),
-                              child: Text('ON',
+                        Row(
+                          children: [
+                            Text(p.emoji, style: const TextStyle(fontSize: 22)),
+                            const Spacer(),
+                            if (isActive)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(6),
+                                  color: p.color.withValues(alpha: 0.2),
+                                ),
+                                child: Text(
+                                  'ON',
                                   style: GoogleFonts.outfit(
-                                      color: p.color,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.bold)),
-                            ),
-                        ]),
+                                    color: p.color,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                         const SizedBox(height: 6),
-                        Text(p.name,
-                            style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13)),
+                        Text(
+                          p.name,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
                         const SizedBox(height: 4),
-                        Text(p.description,
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis),
-                      ]),
-                ),
-              );
-            },
+                        Text(
+                          p.description,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.38),
+                            fontSize: 10,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-          child: Text(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            child: Text(
               'Tap a persona to switch character! Chat will reflect the new personality.',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11),
-              textAlign: TextAlign.center),
-        ),
-      ]),
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.24),
+                fontSize: 11,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
-
-
-
-

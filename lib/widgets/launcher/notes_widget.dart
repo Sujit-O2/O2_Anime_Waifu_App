@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -48,7 +47,7 @@ class _NotesWidgetState extends State<NotesWidget>
           .map((e) => Note.fromMap(e as Map<String, dynamic>))
           .toList();
       if (mounted) setState(() => _notes = list);
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _notes = []);
     }
   }
@@ -120,16 +119,20 @@ class _NotesWidgetState extends State<NotesWidget>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel',
-                style: TextStyle(color: Colors.white54)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: Colors.white54),
+            ),
           ),
           TextButton(
             onPressed: () {
               _addNote(_titleController.text, _contentController.text);
               Navigator.pop(ctx);
             },
-            child: const Text('Add',
-                style: TextStyle(color: LauncherColors.accent)),
+            child: const Text(
+              'Add',
+              style: TextStyle(color: LauncherColors.accent),
+            ),
           ),
         ],
       ),
@@ -250,7 +253,9 @@ class _NotesWidgetState extends State<NotesWidget>
         padding: const EdgeInsets.all(LauncherWidgetSpacing.small + 2),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusMedium),
+          borderRadius: BorderRadius.circular(
+            LauncherWidgetSpacing.radiusMedium,
+          ),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.12),
             width: 0.5,
@@ -261,9 +266,7 @@ class _NotesWidgetState extends State<NotesWidget>
             GestureDetector(
               onTap: () => _togglePin(index),
               child: Icon(
-                note.pinned
-                    ? Icons.push_pin_rounded
-                    : Icons.push_pin_outlined,
+                note.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
                 color: note.pinned
                     ? note.color
                     : Colors.white.withValues(alpha: 0.3),
@@ -321,19 +324,18 @@ class Note {
   });
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'title': title,
-        'content': content,
-        'pinned': pinned,
-        'colorValue': color.value,
-      };
+    'id': id,
+    'title': title,
+    'content': content,
+    'pinned': pinned,
+    'colorValue': color.value,
+  };
 
   factory Note.fromMap(Map<String, dynamic> m) => Note(
-        id: m['id']?.toString() ??
-            DateTime.now().millisecondsSinceEpoch.toString(),
-        title: m['title'] ?? '',
-        content: m['content'] ?? '',
-        pinned: m['pinned'] ?? false,
-        color: Color(m['colorValue'] as int? ?? GlassAccents.pink.value),
-      );
+    id: m['id']?.toString() ?? DateTime.now().millisecondsSinceEpoch.toString(),
+    title: m['title'] ?? '',
+    content: m['content'] ?? '',
+    pinned: m['pinned'] ?? false,
+    color: Color(m['colorValue'] as int? ?? GlassAccents.pink.value),
+  );
 }

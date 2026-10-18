@@ -21,7 +21,11 @@ class _AlterEgoPageState extends State<AlterEgoPage> {
   void initState() {
     super.initState();
     Future.delayed(const Duration(milliseconds: 100), () {
-      if (mounted) setState(() { _current = _service.currentMode; _autoMode = _service.isAutoMode; });
+      if (mounted)
+        setState(() {
+          _current = _service.currentMode;
+          _autoMode = _service.isAutoMode;
+        });
     });
   }
 
@@ -59,27 +63,62 @@ class _AlterEgoPageState extends State<AlterEgoPage> {
             child: GlassCard(
               margin: EdgeInsets.zero,
               glow: true,
-              child: Row(children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  width: 64, height: 64,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: activeColor.withValues(alpha: 0.15),
-                    border: Border.all(color: activeColor.withValues(alpha: 0.5), width: 2),
+              child: Row(
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: activeColor.withValues(alpha: 0.15),
+                      border: Border.all(
+                        color: activeColor.withValues(alpha: 0.5),
+                        width: 2,
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        _current.emoji,
+                        style: const TextStyle(fontSize: 30),
+                      ),
+                    ),
                   ),
-                  child: Center(child: Text(_current.emoji, style: const TextStyle(fontSize: 30))),
-                ),
-                const SizedBox(width: 16),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  // TODO(i18n): extract string
-                  Text('Active persona', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
-                  Text(_current.label, style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Text(_current.description, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
-                ])),
-              ]),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Active persona',
+                          style: GoogleFonts.outfit(
+                            color: tokens.textSoft,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _current.label,
+                          style: GoogleFonts.outfit(
+                            color: theme.colorScheme.onSurface,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _current.description,
+                          style: GoogleFonts.outfit(
+                            color: tokens.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -87,13 +126,36 @@ class _AlterEgoPageState extends State<AlterEgoPage> {
           // ── Stats ────────────────────────────────────────────────────────
           AnimatedEntry(
             index: 1,
-            child: Row(children: [
-              Expanded(child: StatCard(title: 'Personas', value: '${AlterEgoMode.values.length}', icon: Icons.theater_comedy_rounded, color: primary)),
-                          const SizedBox(width: 8),
-                          Expanded(child: StatCard(title: 'Auto Mode', value: _autoMode ? 'On' : 'Off', icon: Icons.auto_awesome_rounded, color: Colors.amberAccent)),
-                          const SizedBox(width: 8),
-                          Expanded(child: StatCard(title: 'Active', value: _current.emoji, icon: Icons.person_rounded, color: activeColor)),
-            ]),
+            child: Row(
+              children: [
+                Expanded(
+                  child: StatCard(
+                    title: 'Personas',
+                    value: '${AlterEgoMode.values.length}',
+                    icon: Icons.theater_comedy_rounded,
+                    color: primary,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: StatCard(
+                    title: 'Auto Mode',
+                    value: _autoMode ? 'On' : 'Off',
+                    icon: Icons.auto_awesome_rounded,
+                    color: Colors.amberAccent,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: StatCard(
+                    title: 'Active',
+                    value: _current.emoji,
+                    icon: Icons.person_rounded,
+                    color: activeColor,
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
 
@@ -102,21 +164,46 @@ class _AlterEgoPageState extends State<AlterEgoPage> {
             index: 2,
             child: GlassCard(
               margin: EdgeInsets.zero,
-              child: Row(children: [
-                Container(
-                  width: 40, height: 40,
-                  decoration: BoxDecoration(color: Colors.amberAccent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
-                  child: const Icon(Icons.auto_awesome_rounded, color: Colors.amberAccent, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  // TODO(i18n): extract string
-                  Text('Auto Mode', style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w700)),
-                  // TODO(i18n): extract string
-                  Text('Persona switches automatically based on mood', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
-                ])),
-                Switch(value: _autoMode, onChanged: _toggleAuto),
-              ]),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.amberAccent.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.auto_awesome_rounded,
+                      color: Colors.amberAccent,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Auto Mode',
+                          style: GoogleFonts.outfit(
+                            color: theme.colorScheme.onSurface,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          'Persona switches automatically based on mood',
+                          style: GoogleFonts.outfit(
+                            color: tokens.textMuted,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Switch(value: _autoMode, onChanged: _toggleAuto),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -124,8 +211,15 @@ class _AlterEgoPageState extends State<AlterEgoPage> {
           // ── Persona list ──────────────────────────────────────────────────
           AnimatedEntry(
             index: 3,
-            child: // TODO(i18n): extract string
- Text('CHOOSE PERSONA', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+            child: Text(
+              'CHOOSE PERSONA',
+              style: GoogleFonts.outfit(
+                color: tokens.textSoft,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.5,
+              ),
+            ),
           ),
           const SizedBox(height: 10),
           ...AlterEgoMode.values.toList().asMap().entries.map((entry) {
@@ -141,39 +235,106 @@ class _AlterEgoPageState extends State<AlterEgoPage> {
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: isActive ? color.withValues(alpha: 0.1) : tokens.panelMuted,
+                    color: isActive
+                        ? color.withValues(alpha: 0.1)
+                        : tokens.panelMuted,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: isActive ? color.withValues(alpha: 0.5) : tokens.outline, width: isActive ? 1.5 : 1),
-                    boxShadow: isActive ? [BoxShadow(color: color.withValues(alpha: 0.15), blurRadius: 16, offset: const Offset(0, 6))] : null,
-                  ),
-                  child: Row(children: [
-                    Container(
-                      width: 48, height: 48,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: isActive ? 0.2 : 0.08)),
-                      child: Center(child: Text(mode.emoji, style: const TextStyle(fontSize: 22))),
+                    border: Border.all(
+                      color: isActive
+                          ? color.withValues(alpha: 0.5)
+                          : tokens.outline,
+                      width: isActive ? 1.5 : 1,
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(mode.label, style: GoogleFonts.outfit(color: isActive ? color : theme.colorScheme.onSurface, fontWeight: FontWeight.w700, fontSize: 15)),
-                      Text(mode.description, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
-                      if (mode.promptDirective.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          mode.promptDirective.length > 70 ? '${mode.promptDirective.substring(0, 70)}…' : mode.promptDirective,
-                          style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 10),
-                        ),
-                      ],
-                    ])),
-                    if (isActive)
+                    boxShadow: isActive
+                        ? [
+                            BoxShadow(
+                              color: color.withValues(alpha: 0.15),
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Row(
+                    children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(20)),
-                        child: // TODO(i18n): extract string
- Text('Active', style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w700, fontSize: 11)),
-                      )
-                    else
-                      Icon(Icons.chevron_right_rounded, color: tokens.textSoft, size: 20),
-                  ]),
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: color.withValues(alpha: isActive ? 0.2 : 0.08),
+                        ),
+                        child: Center(
+                          child: Text(
+                            mode.emoji,
+                            style: const TextStyle(fontSize: 22),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              mode.label,
+                              style: GoogleFonts.outfit(
+                                color: isActive
+                                    ? color
+                                    : theme.colorScheme.onSurface,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 15,
+                              ),
+                            ),
+                            Text(
+                              mode.description,
+                              style: GoogleFonts.outfit(
+                                color: tokens.textMuted,
+                                fontSize: 12,
+                              ),
+                            ),
+                            if (mode.promptDirective.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                mode.promptDirective.length > 70
+                                    ? '${mode.promptDirective.substring(0, 70)}…'
+                                    : mode.promptDirective,
+                                style: GoogleFonts.outfit(
+                                  color: tokens.textSoft,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      if (isActive)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            'Active',
+                            style: GoogleFonts.outfit(
+                              color: color,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
+                            ),
+                          ),
+                        )
+                      else
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: tokens.textSoft,
+                          size: 20,
+                        ),
+                    ],
+                  ),
                 ),
               ),
             );

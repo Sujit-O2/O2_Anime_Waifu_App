@@ -42,9 +42,10 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     )..repeat();
-    _animation = Tween<double>(begin: -2, end: 2).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOutSine),
-    );
+    _animation = Tween<double>(
+      begin: -2,
+      end: 2,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOutSine));
   }
 
   @override
@@ -57,7 +58,10 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>();
     final base = widget.baseColor ?? tokens?.panel ?? const Color(0xFF1A1A2E);
-    final highlight = widget.highlightColor ?? tokens?.panelElevated ?? const Color(0xFF2A2A4E);
+    final highlight =
+        widget.highlightColor ??
+        tokens?.panelElevated ??
+        const Color(0xFF2A2A4E);
     return VisibilityDetector(
       key: Key('shimmer_${widget.hashCode}'),
       onVisibilityChanged: (info) {
@@ -70,26 +74,22 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
       },
       child: AnimatedBuilder(
         animation: _animation,
-      builder: (context, child) => ShaderMask(
-        blendMode: BlendMode.srcATop,
-        shaderCallback: (bounds) => LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            base,
-            highlight,
-            base,
-          ],
-          stops: [
-            (_animation.value - 0.3).clamp(0.0, 1.0),
-            _animation.value.clamp(0.0, 1.0),
-            (_animation.value + 0.3).clamp(0.0, 1.0),
-          ],
-          transform: GradientRotation(_animation.value * 0.5),
-        ).createShader(bounds),
-        child: child!,
-      ),
-      child: widget.child,
+        builder: (context, child) => ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (bounds) => LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [base, highlight, base],
+            stops: [
+              (_animation.value - 0.3).clamp(0.0, 1.0),
+              _animation.value.clamp(0.0, 1.0),
+              (_animation.value + 0.3).clamp(0.0, 1.0),
+            ],
+            transform: GradientRotation(_animation.value * 0.5),
+          ).createShader(bounds),
+          child: child!,
+        ),
+        child: widget.child,
       ),
     );
   }
@@ -124,7 +124,7 @@ class ShimmerBox extends StatelessWidget {
 /// A complete card-shaped shimmer placeholder
 class ShimmerCard extends StatelessWidget {
   final double height;
-  
+
   const ShimmerCard({super.key, this.height = 120});
 
   @override
@@ -145,7 +145,10 @@ class ShimmerCard extends StatelessWidget {
             const SizedBox(height: 12),
             const ShimmerBox(height: 10),
             const SizedBox(height: 8),
-            ShimmerBox(height: 10, width: MediaQuery.sizeOf(context).width * 0.6),
+            ShimmerBox(
+              height: 10,
+              width: MediaQuery.sizeOf(context).width * 0.6,
+            ),
             const Spacer(),
             const Row(
               children: [
@@ -164,7 +167,7 @@ class ShimmerCard extends StatelessWidget {
 /// Chat message shimmer placeholder (for loading states)
 class ShimmerChatBubble extends StatelessWidget {
   final bool isUser;
-  
+
   const ShimmerChatBubble({super.key, this.isUser = false});
 
   @override

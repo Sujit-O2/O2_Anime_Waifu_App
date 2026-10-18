@@ -1,0 +1,3 @@
+class ProductivityService {
+  void planDay() {}
+}

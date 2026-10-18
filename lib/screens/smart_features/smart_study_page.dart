@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -51,8 +50,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('smart_study'));
+    unawaited(AppDB.instance.recordUsage('smart_study'));
     _tabs = TabController(length: 5, vsync: this);
     _init();
   }
@@ -123,7 +121,13 @@ AppDB.instance.recordUsage('smart_study'));
         }
       }
     } catch (e, st) {
-      AppLogger.error('Error in lib/screens/smart_features/smart_study_page.dart', error: e, stackTrace: st); AppLogger.debug('Auto', '[SmartStudy] File pick error: $e');
+      AppLogger.error(
+        'Error in lib/screens/smart_features/smart_study_page.dart',
+        '',
+        e,
+        st,
+      );
+      AppLogger.debug('Auto', '[SmartStudy] File pick error: $e');
     }
   }
 
@@ -280,7 +284,8 @@ AppDB.instance.recordUsage('smart_study'));
     if (_flashcards.isEmpty) {
       return const _EmptyState(
         icon: Icons.style_outlined,
-        message: 'No flashcards yet.\nGenerate flashcards from your study material!',
+        message:
+            'No flashcards yet.\nGenerate flashcards from your study material!',
       );
     }
     final card = _flashcards[_currentCardIndex];
@@ -290,22 +295,32 @@ AppDB.instance.recordUsage('smart_study'));
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('Card ${_currentCardIndex + 1}/${_flashcards.length}',
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
+            children: [Text(
+                'Card ${_currentCardIndex + 1}/${_flashcards.length}',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.7),
+                  fontSize: 13,
+                ),
+              ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  color: _getDifficultyColor(card.difficulty).withValues(alpha: 0.15),
+                  color: _getDifficultyColor(
+                    card.difficulty,
+                  ).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(card.difficulty.toUpperCase(),
-                    style: GoogleFonts.outfit(
-                        fontSize: 10,
-                        color: _getDifficultyColor(card.difficulty),
-                        fontWeight: FontWeight.w600)),
+                child: Text(
+                  card.difficulty.toUpperCase(),
+                  style: GoogleFonts.outfit(
+                    fontSize: 10,
+                    color: _getDifficultyColor(card.difficulty),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),
@@ -324,20 +339,27 @@ AppDB.instance.recordUsage('smart_study'));
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: Colors.white12),
                 ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Text(_showAnswer ? 'ANSWER' : 'QUESTION',
-                        style: GoogleFonts.outfit(
-                            color: const Color(0xFF00BCD4),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 1.5)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _showAnswer ? 'ANSWER' : 'QUESTION',
+                      style: GoogleFonts.outfit(
+                        color: const Color(0xFF00BCD4),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     Text(
                       _showAnswer ? card.answer : card.question,
                       style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500),
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     if (_showAnswer) ...[
@@ -347,25 +369,35 @@ AppDB.instance.recordUsage('smart_study'));
                         decoration: BoxDecoration(
                           color: Colors.green.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.green.withValues(alpha: 0.2)),
+                          border: Border.all(
+                            color: Colors.green.withValues(alpha: 0.2),
+                          ),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.check_circle, color: Colors.green, size: 16),
-                            const SizedBox(width: 8),
-                            // TODO(i18n): wrap with AppLocalizations
-                            // TODO(i18n): wrap with AppLocalizations
-                            Text('Deck: ${card.deck}',
-                                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+                            const Icon(
+                              Icons.check_circle,
+                              color: Colors.green,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 8),Text(
+                              'Deck: ${card.deck}',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                fontSize: 12,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     ],
-                    const SizedBox(height: 16),
-                    // TODO(i18n): wrap with AppLocalizations
-                    // TODO(i18n): wrap with AppLocalizations
-                    Text('Tap to ${_showAnswer ? "see question" : "reveal answer"}',
-                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
+                    const SizedBox(height: 16),Text(
+                      'Tap to ${_showAnswer ? "see question" : "reveal answer"}',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 11,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -377,7 +409,10 @@ AppDB.instance.recordUsage('smart_study'));
             children: [
               IconButton(
                 onPressed: _prevCard,
-                icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60)),
+                icon: Icon(
+                  Icons.arrow_back_ios_new,
+                  color: Colors.white.withValues(alpha: 0.60),
+                ),
               ),
               Row(
                 children: [
@@ -386,12 +421,14 @@ AppDB.instance.recordUsage('smart_study'));
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.orange.withValues(alpha: 0.15),
                       foregroundColor: Colors.orange,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Still Learning', style: GoogleFonts.outfit(fontSize: 12)),
+                    child:Text(
+                          'Still Learning',
+                          style: GoogleFonts.outfit(fontSize: 12),
+                        ),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
@@ -399,18 +436,23 @@ AppDB.instance.recordUsage('smart_study'));
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green.withValues(alpha: 0.15),
                       foregroundColor: Colors.green,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('I Know This', style: GoogleFonts.outfit(fontSize: 12)),
+                    child:Text(
+                          'I Know This',
+                          style: GoogleFonts.outfit(fontSize: 12),
+                        ),
                   ),
                 ],
               ),
               IconButton(
                 onPressed: _nextCard,
-                icon: Icon(Icons.arrow_forward_ios, color: Colors.white.withValues(alpha: 0.60)),
+                icon: Icon(
+                  Icons.arrow_forward_ios,
+                  color: Colors.white.withValues(alpha: 0.60),
+                ),
               ),
             ],
           ),
@@ -468,16 +510,21 @@ AppDB.instance.recordUsage('smart_study'));
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: [
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('Question ${_currentQuestionIndex + 1}/${_activeQuiz!.questions.length}',
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
-              const Spacer(),
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('Score: $_quizScore',
-                  style: GoogleFonts.outfit(color: const Color(0xFF00BCD4), fontSize: 13, fontWeight: FontWeight.w600)),
+            children: [Text(
+                'Question ${_currentQuestionIndex + 1}/${_activeQuiz!.questions.length}',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.7),
+                  fontSize: 13,
+                ),
+              ),
+              const Spacer(),Text(
+                'Score: $_quizScore',
+                style: GoogleFonts.outfit(
+                  color: const Color(0xFF00BCD4),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -496,16 +543,24 @@ AppDB.instance.recordUsage('smart_study'));
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white12),
             ),
-            child: Text(question.question,
-                style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500)),
+            child: Text(
+              question.question,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ),
           const SizedBox(height: 20),
-          ...question.options.map((opt) => _QuizOption(
-                option: opt,
-                selected: _selectedAnswer == opt,
-                correct: opt == question.correctAnswer,
-                onTap: () => _selectQuizAnswer(opt),
-              )),
+          ...question.options.map(
+            (opt) => _QuizOption(
+              option: opt,
+              selected: _selectedAnswer == opt,
+              correct: opt == question.correctAnswer,
+              onTap: () => _selectQuizAnswer(opt),
+            ),
+          ),
           const Spacer(),
           SizedBox(
             width: double.infinity,
@@ -514,10 +569,14 @@ AppDB.instance.recordUsage('smart_study'));
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF00BCD4),
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
               child: Text(
-                _currentQuestionIndex < _activeQuiz!.questions.length - 1 ? 'Next Question' : 'Finish Quiz',
+                _currentQuestionIndex < _activeQuiz!.questions.length - 1
+                    ? 'Next Question'
+                    : 'Finish Quiz',
                 style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
               ),
             ),
@@ -529,12 +588,15 @@ AppDB.instance.recordUsage('smart_study'));
 
   Widget _buildSummaryTab() {
     if (_summaryLoading) {
-      return const Center(child: CircularProgressIndicator(color: Color(0xFF00BCD4)));
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFF00BCD4)),
+      );
     }
     if (_summary.isEmpty) {
       return const _EmptyState(
         icon: Icons.summarize_outlined,
-        message: 'No summary generated yet.\nUse the Generate button to create a summary!',
+        message:
+            'No summary generated yet.\nUse the Generate button to create a summary!',
       );
     }
     return Padding(
@@ -548,8 +610,14 @@ AppDB.instance.recordUsage('smart_study'));
           border: Border.all(color: Colors.white12),
         ),
         child: SingleChildScrollView(
-          child: Text(_summary,
-              style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, height: 1.6)),
+          child: Text(
+            _summary,
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontSize: 14,
+              height: 1.6,
+            ),
+          ),
         ),
       ),
     );
@@ -607,11 +675,14 @@ AppDB.instance.recordUsage('smart_study'));
             ),
           ],
         ),
-        const SizedBox(height: 20),
-        // TODO(i18n): wrap with AppLocalizations
-        // TODO(i18n): wrap with AppLocalizations
-        Text('Quiz Performance',
-            style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 20),Text(
+          'Quiz Performance',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 12),
         Container(
           height: 200,
@@ -622,10 +693,14 @@ AppDB.instance.recordUsage('smart_study'));
             border: Border.all(color: Colors.white12),
           ),
           child: _quizResults.isEmpty
-              ? Center(child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('No quiz data yet', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))))
+              ? Center(
+                  child:Text(
+                        'No quiz data yet',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.38),
+                        ),
+                      ),
+                )
               : LineChart(
                   LineChartData(
                     gridData: const FlGridData(show: false),
@@ -635,19 +710,23 @@ AppDB.instance.recordUsage('smart_study'));
                       LineChartBarData(
                         spots: _quizResults.asMap().entries.map((e) {
                           final r = e.value;
-                          return FlSpot(e.key.toDouble(), r.percentage.toDouble());
+                          return FlSpot(
+                            e.key.toDouble(),
+                            r.percentage.toDouble(),
+                          );
                         }).toList(),
                         isCurved: true,
                         color: const Color(0xFF00BCD4),
                         barWidth: 3,
                         dotData: FlDotData(
                           show: true,
-                          getDotPainter: (spot, percent, bar, index) => FlDotCirclePainter(
-                            radius: 4,
-                            color: const Color(0xFF00BCD4),
-                            strokeWidth: 2,
-                            strokeColor: Colors.white,
-                          ),
+                          getDotPainter: (spot, percent, bar, index) =>
+                              FlDotCirclePainter(
+                                radius: 4,
+                                color: const Color(0xFF00BCD4),
+                                strokeWidth: 2,
+                                strokeColor: Colors.white,
+                              ),
                         ),
                         belowBarData: BarAreaData(
                           show: true,
@@ -659,31 +738,45 @@ AppDB.instance.recordUsage('smart_study'));
                 ),
         ),
         const SizedBox(height: 20),
-        if (_weakTopics.isNotEmpty) ...[
-          // TODO(i18n): wrap with AppLocalizations
-          // TODO(i18n): wrap with AppLocalizations
-          Text('Topics Needing Revision',
-              style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
+        if (_weakTopics.isNotEmpty) ...[Text(
+            'Topics Needing Revision',
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 12),
-          ..._weakTopics.map((topic) => Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.red.withValues(alpha: 0.15)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.warning_amber, color: Colors.orange, size: 18),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(topic,
-                          style: GoogleFonts.outfit(color: Colors.white, fontSize: 14)),
+          ..._weakTopics.map(
+            (topic) => Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.red.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.red.withValues(alpha: 0.15)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.warning_amber,
+                    color: Colors.orange,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      topic,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 14,
+                      ),
                     ),
-                  ],
-                ),
-              )),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ],
     );
@@ -708,14 +801,21 @@ AppDB.instance.recordUsage('smart_study'));
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 18),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.60),
+            size: 18,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('SMART STUDY',
-            style: GoogleFonts.outfit(
-                color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
+        title:Text(
+              'SMART STUDY',
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.5,
+              ),
+            ),
         centerTitle: true,
         actions: [
           Container(
@@ -727,11 +827,20 @@ AppDB.instance.recordUsage('smart_study'));
             ),
             child: Row(
               children: [
-                const Icon(Icons.local_fire_department, color: Colors.orange, size: 16),
+                const Icon(
+                  Icons.local_fire_department,
+                  color: Colors.orange,
+                  size: 16,
+                ),
                 const SizedBox(width: 4),
-                Text('$_streak',
-                    style: GoogleFonts.outfit(
-                        color: Colors.orange, fontWeight: FontWeight.w700, fontSize: 13)),
+                Text(
+                  '$_streak',
+                  style: GoogleFonts.outfit(
+                    color: Colors.orange,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
               ],
             ),
           ),
@@ -741,7 +850,10 @@ AppDB.instance.recordUsage('smart_study'));
           indicatorColor: const Color(0xFF00BCD4),
           labelColor: const Color(0xFF00BCD4),
           unselectedLabelColor: Colors.white.withValues(alpha: 0.54),
-          labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 12),
+          labelStyle: GoogleFonts.outfit(
+            fontWeight: FontWeight.w600,
+            fontSize: 12,
+          ),
           unselectedLabelStyle: GoogleFonts.outfit(fontSize: 12),
           isScrollable: true,
           tabs: const [
@@ -754,7 +866,9 @@ AppDB.instance.recordUsage('smart_study'));
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF00BCD4)))
+          ? const Center(
+              child: CircularProgressIndicator(color: Color(0xFF00BCD4)),
+            )
           : TabBarView(
               controller: _tabs,
               children: [
@@ -768,10 +882,7 @@ AppDB.instance.recordUsage('smart_study'));
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddMaterialSheet,
         icon: const Icon(Icons.add),
-        label: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Add Material', style: GoogleFonts.outfit()),
+        label: Text('Add Material', style: GoogleFonts.outfit()),
         backgroundColor: const Color(0xFF00BCD4),
         foregroundColor: Colors.white,
       ),
@@ -811,7 +922,12 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
         color: Color(0xFF1A1B2E),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        20,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -827,17 +943,23 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
             ),
           ),
           const SizedBox(height: 16),
-          // TODO(i18n): wrap with AppLocalizations
-          // TODO(i18n): wrap with AppLocalizations
-          Text('Add Study Material',
-              style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+          Text(
+            'Add Study Material',
+            style: GoogleFonts.outfit(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
           const SizedBox(height: 16),
           TextField(
             controller: widget.titleCtrl,
             style: GoogleFonts.outfit(color: Colors.white),
             decoration: InputDecoration(
               labelText: 'Title',
-              labelStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
+              labelStyle: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+              ),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.04),
               border: OutlineInputBorder(
@@ -853,14 +975,19 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
             style: GoogleFonts.outfit(color: Colors.white),
             decoration: InputDecoration(
               labelText: 'Subject (optional)',
-              labelStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
+              labelStyle: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+              ),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.04),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
               ),
-              prefixIcon: const Icon(Icons.category_outlined, color: Color(0xFF00BCD4)),
+              prefixIcon: const Icon(
+                Icons.category_outlined,
+                color: Color(0xFF00BCD4),
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -870,14 +997,16 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
                 child: ElevatedButton.icon(
                   onPressed: widget.onPickFile,
                   icon: const Icon(Icons.attach_file, size: 16),
-                  label: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Import File', style: GoogleFonts.outfit(fontSize: 12)),
+                  label: Text(
+                    'Import File',
+                    style: GoogleFonts.outfit(fontSize: 12),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.06),
                     foregroundColor: Colors.white.withValues(alpha: 0.7),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ),
@@ -890,7 +1019,9 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
             maxLines: 6,
             decoration: InputDecoration(
               labelText: 'Content (text or paste from file)',
-              labelStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
+              labelStyle: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+              ),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.04),
               border: OutlineInputBorder(
@@ -909,12 +1040,14 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.purple.withValues(alpha: 0.15),
                     foregroundColor: Colors.purpleAccent,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Flashcards', style: GoogleFonts.outfit(fontSize: 12)),
+                  child: Text(
+                    'Flashcards',
+                    style: GoogleFonts.outfit(fontSize: 12),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -924,12 +1057,11 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue.withValues(alpha: 0.15),
                     foregroundColor: Colors.blueAccent,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Quiz', style: GoogleFonts.outfit(fontSize: 12)),
+                  child: Text('Quiz', style: GoogleFonts.outfit(fontSize: 12)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -939,12 +1071,11 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green.withValues(alpha: 0.15),
                     foregroundColor: Colors.greenAccent,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Summary', style: GoogleFonts.outfit(fontSize: 12)),
+                  child: Text('Summary', style: GoogleFonts.outfit(fontSize: 12)),
                 ),
               ),
             ],
@@ -955,14 +1086,13 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
             child: FilledButton.icon(
               onPressed: widget.onSubmit,
               icon: const Icon(Icons.save),
-              label: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Save Material', style: GoogleFonts.outfit()),
+              label: Text('Save', style: GoogleFonts.outfit()),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF00BCD4),
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ),
@@ -992,36 +1122,62 @@ class _MaterialCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(material.title,
-                    style: GoogleFonts.outfit(
-                        color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15)),
+                child: Text(
+                  material.title,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                  ),
+                ),
               ),
               if (material.subject.isNotEmpty)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF00BCD4).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(material.subject,
-                      style: GoogleFonts.outfit(
-                          color: const Color(0xFF00BCD4), fontSize: 11, fontWeight: FontWeight.w600)),
+                  child: Text(
+                    material.subject,
+                    style: GoogleFonts.outfit(
+                      color: const Color(0xFF00BCD4),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(material.content,
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis),
+          Text(
+            material.content,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.7),
+              fontSize: 13,
+            ),
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+          ),
           const SizedBox(height: 10),
           Row(
             children: [
-              Icon(Icons.calendar_today, size: 14, color: Colors.white.withValues(alpha: 0.38)),
+              Icon(
+                Icons.calendar_today,
+                size: 14,
+                color: Colors.white.withValues(alpha: 0.38),
+              ),
               const SizedBox(width: 4),
               Text(
-                  '${material.createdAt.day}/${material.createdAt.month}/${material.createdAt.year}',
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
+                '${material.createdAt.day}/${material.createdAt.month}/${material.createdAt.year}',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.38),
+                  fontSize: 11,
+                ),
+              ),
               const Spacer(),
               if (material.flashcardsGenerated)
                 const Icon(Icons.style, size: 14, color: Colors.purpleAccent),
@@ -1058,40 +1214,65 @@ class _QuizCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(quiz.title,
-                    style: GoogleFonts.outfit(
-                        color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15)),
+                child: Text(
+                  quiz.title,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                  ),
+                ),
               ),
               if (quiz.completed)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.green.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Score: ${quiz.score}/${quiz.questions.length}',
-                      style: GoogleFonts.outfit(
-                          color: Colors.green, fontSize: 11, fontWeight: FontWeight.w600)),
+                  child:Text(
+                        'Score: ${quiz.score}/${quiz.questions.length}',
+                        style: GoogleFonts.outfit(
+                          color: Colors.green,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                 ),
             ],
           ),
           const SizedBox(height: 8),
-          Text('${quiz.questions.length} questions',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
+          Text(
+            '${quiz.questions.length} questions',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontSize: 12,
+            ),
+          ),
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: onStart,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00BCD4).withValues(alpha: 0.15),
+                backgroundColor: const Color(
+                  0xFF00BCD4,
+                ).withValues(alpha: 0.15),
                 foregroundColor: const Color(0xFF00BCD4),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-              child: Text(quiz.completed ? 'Retake Quiz' : 'Start Quiz',
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
+              child: Text(
+                quiz.completed ? 'Retake Quiz' : 'Start Quiz',
+                style: GoogleFonts.outfit(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
             ),
           ),
         ],
@@ -1138,12 +1319,17 @@ class _QuizOption extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(option,
-                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 14)),
+              child: Text(
+                option,
+                style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
+              ),
             ),
             if (selected)
-              Icon(correct ? Icons.check_circle : Icons.cancel,
-                  color: correct ? Colors.green : Colors.red, size: 18),
+              Icon(
+                correct ? Icons.check_circle : Icons.cancel,
+                color: correct ? Colors.green : Colors.red,
+                size: 18,
+              ),
           ],
         ),
       ),
@@ -1173,13 +1359,19 @@ class _QuizResultView extends StatelessWidget {
         children: [
           Column(
             children: [
-              Icon(percentage >= 70 ? Icons.emoji_events : Icons.refresh,
-                  size: 64, color: resultColor),
-              const SizedBox(height: 16),
-              // TODO(i18n): wrap with AppLocalizations
-              // TODO(i18n): wrap with AppLocalizations
-              Text('Quiz Complete!',
-                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700)),
+              Icon(
+                percentage >= 70 ? Icons.emoji_events : Icons.refresh,
+                size: 64,
+                color: resultColor,
+              ),
+              const SizedBox(height: 16),Text(
+                'Quiz Complete!',
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(24),
@@ -1188,13 +1380,26 @@ class _QuizResultView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: resultColor.withValues(alpha: 0.2)),
                 ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text('$score/${quiz.questions.length}',
-                        style: GoogleFonts.outfit(
-                            color: resultColor, fontSize: 36, fontWeight: FontWeight.w800)),
-                    Text('$percentage%',
-                        style: GoogleFonts.outfit(color: resultColor, fontSize: 18, fontWeight: FontWeight.w600)),
+                    Text(
+                      '$score/${quiz.questions.length}',
+                      style: GoogleFonts.outfit(
+                        color: resultColor,
+                        fontSize: 36,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      '$percentage%',
+                      style: GoogleFonts.outfit(
+                        color: resultColor,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -1203,7 +1408,9 @@ class _QuizResultView extends StatelessWidget {
           const SizedBox(height: 20),
           ...quiz.questions.asMap().entries.map((e) {
             final q = e.value;
-            final userAns = e.key < userAnswers.length ? userAnswers[e.key] : 'No answer';
+            final userAns = e.key < userAnswers.length
+                ? userAnswers[e.key]
+                : 'No answer';
             final correct = userAns == q.correctAnswer;
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
@@ -1215,25 +1422,36 @@ class _QuizResultView extends StatelessWidget {
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // TODO(i18n): wrap with AppLocalizations
-                  // TODO(i18n): wrap with AppLocalizations
-                  Text('Q${e.key + 1}: ${q.question}',
-                      style: GoogleFonts.outfit(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 6),
-                  // TODO(i18n): wrap with AppLocalizations
-                  // TODO(i18n): wrap with AppLocalizations
-                  Text('Your answer: $userAns',
+                children: [Text(
+                    'Q${e.key + 1}: ${q.question}',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 6),Text(
+                    'Your answer: $userAns',
+                    style: GoogleFonts.outfit(
+                      color: correct ? Colors.green : Colors.red,
+                      fontSize: 12,
+                    ),
+                  ),
+                  if (!correct)Text(
+                      'Correct: ${q.correctAnswer}',
                       style: GoogleFonts.outfit(
-                          color: correct ? Colors.green : Colors.red, fontSize: 12)),
-                  if (!correct)
-                    // TODO(i18n): wrap with AppLocalizations
-                    // TODO(i18n): wrap with AppLocalizations
-                    Text('Correct: ${q.correctAnswer}',
-                        style: GoogleFonts.outfit(color: Colors.green, fontSize: 12)),
+                        color: Colors.green,
+                        fontSize: 12,
+                      ),
+                    ),
                   const SizedBox(height: 4),
-                  Text(q.explanation,
-                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+                  Text(
+                    q.explanation,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.54),
+                      fontSize: 11,
+                    ),
+                  ),
                 ],
               ),
             );
@@ -1246,12 +1464,14 @@ class _QuizResultView extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF00BCD4),
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-              child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Back to Quizzes', style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
+              child:Text(
+                    'Back to Quizzes',
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                  ),
             ),
           ),
         ],
@@ -1290,18 +1510,24 @@ class _StatCard extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           if (value != null)
-            Text(value!,
-                style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800)),
+            Text(
+              value!,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           if (label != null) ...[
             const SizedBox(height: 2),
-            Text(label!,
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.54),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              label!,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ],
       ),
@@ -1324,9 +1550,14 @@ class _EmptyState extends StatelessWidget {
           children: [
             Icon(icon, size: 64, color: Colors.white.withValues(alpha: 0.24)),
             const SizedBox(height: 16),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(fontSize: 15, color: Colors.white.withValues(alpha: 0.54))),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.outfit(
+                fontSize: 15,
+                color: Colors.white.withValues(alpha: 0.54),
+              ),
+            ),
           ],
         ),
       ),

@@ -1,0 +1,3 @@
+class VoiceServiceOptimizer {
+  void optimizeWakeWord() {}
+}

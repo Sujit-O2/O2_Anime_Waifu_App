@@ -5,7 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 
-
 class BatterySaverPage extends StatefulWidget {
   const BatterySaverPage({super.key});
   @override
@@ -27,9 +26,18 @@ class _BatterySaverPageState extends State<BatterySaverPage>
   @override
   void initState() {
     super.initState();
-    _glowPulseCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat(reverse: true);
-    _scanLineCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
-    _ringCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat();
+    _glowPulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
+    _scanLineCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat();
+    _ringCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 8),
+    )..repeat();
     _loadSettings();
   }
 
@@ -61,7 +69,12 @@ class _BatterySaverPageState extends State<BatterySaverPage>
     await prefs.setBool('saver_particles', _particleEffects);
   }
 
-  int get _activeCount => [_reducedAnimations, _darkWallpaper, !_backgroundSync, !_particleEffects].where((b) => b).length;
+  int get _activeCount => [
+    _reducedAnimations,
+    _darkWallpaper,
+    !_backgroundSync,
+    !_particleEffects,
+  ].where((b) => b).length;
   int get _savings => _activeCount * 8;
   bool get _isLowBattery => _savings < 16;
 
@@ -80,7 +93,9 @@ class _BatterySaverPageState extends State<BatterySaverPage>
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               _buildBatteryEstimate(tokens, theme),
@@ -88,26 +103,66 @@ class _BatterySaverPageState extends State<BatterySaverPage>
                 child: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    _buildSettingTile('Reduce Animations', 'Disable motion effects to save battery', Icons.animation, _reducedAnimations, (v) {
-                      setState(() => _reducedAnimations = v);
-                      _saveSettings();
-                    }, tokens, theme),
-                    _buildSettingTile('Dark Wallpaper', 'Use solid dark background', Icons.wallpaper, _darkWallpaper, (v) {
-                      setState(() => _darkWallpaper = v);
-                      _saveSettings();
-                    }, tokens, theme),
-                    _buildSettingTile('Auto Brightness', 'Adjust screen to ambient light', Icons.brightness_auto, _autoBrightness, (v) {
-                      setState(() => _autoBrightness = v);
-                      _saveSettings();
-                    }, tokens, theme),
-                    _buildSettingTile('Background Sync', 'Disable background data usage', Icons.sync, _backgroundSync, (v) {
-                      setState(() => _backgroundSync = v);
-                      _saveSettings();
-                    }, tokens, theme),
-                    _buildSettingTile('Particle Effects', 'Disable particle animations', Icons.scatter_plot, _particleEffects, (v) {
-                      setState(() => _particleEffects = v);
-                      _saveSettings();
-                    }, tokens, theme),
+                    _buildSettingTile(
+                      'Reduce Animations',
+                      'Disable motion effects to save battery',
+                      Icons.animation,
+                      _reducedAnimations,
+                      (v) {
+                        setState(() => _reducedAnimations = v);
+                        _saveSettings();
+                      },
+                      tokens,
+                      theme,
+                    ),
+                    _buildSettingTile(
+                      'Dark Wallpaper',
+                      'Use solid dark background',
+                      Icons.wallpaper,
+                      _darkWallpaper,
+                      (v) {
+                        setState(() => _darkWallpaper = v);
+                        _saveSettings();
+                      },
+                      tokens,
+                      theme,
+                    ),
+                    _buildSettingTile(
+                      'Auto Brightness',
+                      'Adjust screen to ambient light',
+                      Icons.brightness_auto,
+                      _autoBrightness,
+                      (v) {
+                        setState(() => _autoBrightness = v);
+                        _saveSettings();
+                      },
+                      tokens,
+                      theme,
+                    ),
+                    _buildSettingTile(
+                      'Background Sync',
+                      'Disable background data usage',
+                      Icons.sync,
+                      _backgroundSync,
+                      (v) {
+                        setState(() => _backgroundSync = v);
+                        _saveSettings();
+                      },
+                      tokens,
+                      theme,
+                    ),
+                    _buildSettingTile(
+                      'Particle Effects',
+                      'Disable particle animations',
+                      Icons.scatter_plot,
+                      _particleEffects,
+                      (v) {
+                        setState(() => _particleEffects = v);
+                        _saveSettings();
+                      },
+                      tokens,
+                      theme,
+                    ),
                     const SizedBox(height: 16),
                     _buildTipsCard(tokens, theme),
                   ],
@@ -128,12 +183,23 @@ class _BatterySaverPageState extends State<BatterySaverPage>
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Icon(Icons.battery_saver, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          Text('Battery Saver', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            'Battery Saver',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );
@@ -155,8 +221,21 @@ class _BatterySaverPageState extends State<BatterySaverPage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('~$_savings% battery saved', style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w800, fontSize: 18)),
-                Text('$_activeCount/5 optimizations active', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+                Text(
+                  '~$_savings% battery saved',
+                  style: GoogleFonts.outfit(
+                    color: color,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                  ),
+                ),
+                Text(
+                  '$_activeCount/5 optimizations active',
+                  style: GoogleFonts.outfit(
+                    color: tokens.textMuted,
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
           ),
@@ -224,7 +303,14 @@ class _BatterySaverPageState extends State<BatterySaverPage>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.battery_std, color: color, size: 18),
-                            Text('$_savings%', style: GoogleFonts.outfit(color: color, fontSize: 11, fontWeight: FontWeight.w800)),
+                            Text(
+                              '$_savings%',
+                              style: GoogleFonts.outfit(
+                                color: color,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ],
                         ),
                       ],
@@ -239,7 +325,15 @@ class _BatterySaverPageState extends State<BatterySaverPage>
     );
   }
 
-  Widget _buildSettingTile(String title, String subtitle, IconData icon, bool value, Function(bool) onChanged, AppDesignTokens tokens, ThemeData theme) {
+  Widget _buildSettingTile(
+    String title,
+    String subtitle,
+    IconData icon,
+    bool value,
+    Function(bool) onChanged,
+    AppDesignTokens tokens,
+    ThemeData theme,
+  ) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return GlassCard(
       margin: const EdgeInsets.only(bottom: 8),
@@ -247,8 +341,12 @@ class _BatterySaverPageState extends State<BatterySaverPage>
       child: Row(
         children: [
           Container(
-            width: 40, height: 40,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: theme.colorScheme.primary.withValues(alpha: 0.15)),
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color: theme.colorScheme.primary.withValues(alpha: 0.15),
+            ),
             child: Icon(icon, color: theme.colorScheme.primary, size: 20),
           ),
           const SizedBox(width: 12),
@@ -256,12 +354,29 @@ class _BatterySaverPageState extends State<BatterySaverPage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w600, fontSize: 14)),
-                Text(subtitle, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+                Text(
+                  title,
+                  style: GoogleFonts.outfit(
+                    color: tokens.onSurface,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: GoogleFonts.outfit(
+                    color: tokens.textMuted,
+                    fontSize: 11,
+                  ),
+                ),
               ],
             ),
           ),
-          Switch(value: value, onChanged: onChanged, activeColor: const Color(0xFF4CAF50)),
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeColor: const Color(0xFF4CAF50),
+          ),
         ],
       ),
     );
@@ -273,12 +388,47 @@ class _BatterySaverPageState extends State<BatterySaverPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('💡 Tips', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+          Text(
+            '💡 Tips',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
+          ),
           const SizedBox(height: 8),
-          Text('• Reduce animations for biggest savings', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, height: 1.5)),
-          Text('• Dark wallpaper helps on OLED screens', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, height: 1.5)),
-          Text('• Disable background sync when offline', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, height: 1.5)),
-          Text('• Lower screen brightness manually', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, height: 1.5)),
+          Text(
+            '• Reduce animations for biggest savings',
+            style: GoogleFonts.outfit(
+              color: tokens.textSoft,
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
+          Text(
+            '• Dark wallpaper helps on OLED screens',
+            style: GoogleFonts.outfit(
+              color: tokens.textSoft,
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
+          Text(
+            '• Disable background sync when offline',
+            style: GoogleFonts.outfit(
+              color: tokens.textSoft,
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
+          Text(
+            '• Lower screen brightness manually',
+            style: GoogleFonts.outfit(
+              color: tokens.textSoft,
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
         ],
       ),
     );
@@ -320,5 +470,6 @@ class _ScanningArcPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ScanningArcPainter old) => old.progress != progress;
+  bool shouldRepaint(covariant _ScanningArcPainter old) =>
+      old.progress != progress;
 }

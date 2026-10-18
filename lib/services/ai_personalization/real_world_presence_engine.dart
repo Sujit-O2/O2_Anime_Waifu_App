@@ -7,7 +7,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/context_awareness_service.dart';
 
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// RealWorldPresenceEngine
 ///
@@ -27,7 +26,7 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
   RealWorldPresenceEngine._();
 
   static const _usageChannel = MethodChannel('com.animewaifu/usage_stats');
-  static const _mediaChannel  = MethodChannel('com.animewaifu/media_info');
+  static const _mediaChannel = MethodChannel('com.animewaifu/media_info');
   static const _motionChannel = MethodChannel('com.animewaifu/motion');
   bool _isObserving = false;
 
@@ -42,22 +41,22 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
 
   // ── Known apps we react to ────────────────────────────────────────────────
   static const _distractionApps = {
-    'com.instagram.android':  'Instagram',
-    'com.facebook.katana':    'Facebook',
-    'com.twitter.android':    'Twitter/X',
-    'me.douban.group':        'Douyin',
+    'com.instagram.android': 'Instagram',
+    'com.facebook.katana': 'Facebook',
+    'com.twitter.android': 'Twitter/X',
+    'me.douban.group': 'Douyin',
     'com.zhiliaoapp.musically': 'TikTok',
-    'com.snapchat.android':   'Snapchat',
-    'com.reddit.frontpage':   'Reddit',
-    'com.youtube.android':    'YouTube',
+    'com.snapchat.android': 'Snapchat',
+    'com.reddit.frontpage': 'Reddit',
+    'com.youtube.android': 'YouTube',
   };
 
   static const _productiveApps = {
     'com.google.android.apps.docs': 'Google Docs',
-    'com.microsoft.office.word':     'Word',
+    'com.microsoft.office.word': 'Word',
     'com.google.android.apps.tasks': 'Google Tasks',
-    'com.todoist.android.Todoist':   'Todoist',
-    'com.notion.id':                 'Notion',
+    'com.todoist.android.Todoist': 'Todoist',
+    'com.notion.id': 'Notion',
   };
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────
@@ -68,8 +67,7 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
     _poll(); // immediate first poll
     // Register for app lifecycle so dispose is eventually triggered (#145)
     if (!_isObserving) {
-      // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+      WidgetsBinding.instance.addObserver(this);
       _isObserving = true;
     }
   }
@@ -79,9 +77,10 @@ WidgetsBinding.instance.addObserver(this);
     _pollTimer = null;
     if (_isObserving) {
       try {
-        // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
-      } catch (e, st) { AppLogger.warn('RealWorldPresence', 'Caught: $e', e, st); }
+        WidgetsBinding.instance.removeObserver(this);
+      } catch (e, st) {
+        AppLogger.warn('RealWorldPresence', 'Caught: $e', e, st);
+      }
       _isObserving = false;
     }
   }
@@ -111,23 +110,23 @@ WidgetsBinding.instance.removeObserver(this);
   }
 
   Future<void> _poll() async {
-    final app      = await _getForegroundApp();
-    final music    = await _getMusicInfo();
+    final app = await _getForegroundApp();
+    final music = await _getMusicInfo();
     final activity = await _getMotionState();
-    final battery  = await _getBattery();
+    final battery = await _getBattery();
     final charging = await _isCharging();
 
     final ctx = DeviceContext(
       foregroundAppPackage: app.$1,
-      foregroundAppName:    app.$2,
-      musicTitle:           music.$1,
-      musicArtist:          music.$2,
-      musicEmotion:         _classifyMusicEmotion(music.$1, music.$2),
-      motionState:          activity,
-      batteryLevel:         battery,
-      isCharging:           charging,
-      timePeriod:           ContextAwarenessService.getTimePeriod(),
-      snapshotAt:           DateTime.now(),
+      foregroundAppName: app.$2,
+      musicTitle: music.$1,
+      musicArtist: music.$2,
+      musicEmotion: _classifyMusicEmotion(music.$1, music.$2),
+      motionState: activity,
+      batteryLevel: battery,
+      isCharging: charging,
+      timePeriod: ContextAwarenessService.getTimePeriod(),
+      snapshotAt: DateTime.now(),
     );
 
     // Only emit if something changed
@@ -141,62 +140,70 @@ WidgetsBinding.instance.removeObserver(this);
 
   Future<(String, String)> _getForegroundApp() async {
     try {
-      final result = await _usageChannel
-          .invokeMapMethod<String, String>('getForegroundApp');
-      final pkg  = result?['package'] ?? '';
+      final result = await _usageChannel.invokeMapMethod<String, String>(
+        'getForegroundApp',
+      );
+      final pkg = result?['package'] ?? '';
       final name = result?['appName'] ?? '';
       return (pkg, name);
     } catch (e, st) {
-      AppLogger.error('RealWorldPresenceEngine._getForegroundApp', error: e, stackTrace: st);
+      AppLogger.error('RealWorldPresenceEngine._getForegroundApp', '', e, st);
       return ('', '');
     }
   }
 
   Future<(String, String)> _getMusicInfo() async {
     try {
-      final result = await _mediaChannel
-          .invokeMapMethod<String, String>('getNowPlaying');
-      final title  = result?['title'] ?? '';
+      final result = await _mediaChannel.invokeMapMethod<String, String>(
+        'getNowPlaying',
+      );
+      final title = result?['title'] ?? '';
       final artist = result?['artist'] ?? '';
       return (title, artist);
     } catch (e, st) {
-      AppLogger.error('RealWorldPresenceEngine._getMusicInfo', error: e, stackTrace: st);
+      AppLogger.error('RealWorldPresenceEngine._getMusicInfo', '', e, st);
       return ('', '');
     }
   }
 
   Future<MotionState> _getMotionState() async {
     try {
-      final val = await _motionChannel
-          .invokeMethod<String>('getActivityState');
+      final val = await _motionChannel.invokeMethod<String>('getActivityState');
       switch (val) {
-        case 'WALKING':   return MotionState.walking;
-        case 'RUNNING':   return MotionState.running;
-        case 'IN_VEHICLE': return MotionState.inVehicle;
-        default:          return MotionState.stationary;
+        case 'WALKING':
+          return MotionState.walking;
+        case 'RUNNING':
+          return MotionState.running;
+        case 'IN_VEHICLE':
+          return MotionState.inVehicle;
+        default:
+          return MotionState.stationary;
       }
     } catch (e, st) {
-      AppLogger.error('RealWorldPresenceEngine._getMotionState', error: e, stackTrace: st);
+      AppLogger.error('RealWorldPresenceEngine._getMotionState', '', e, st);
       return MotionState.stationary;
     }
   }
 
   Future<int?> _getBattery() async {
     try {
-      return await const MethodChannel('com.animewaifu/battery')
-          .invokeMethod<int>('getBatteryLevel');
+      return await const MethodChannel(
+        'com.animewaifu/battery',
+      ).invokeMethod<int>('getBatteryLevel');
     } catch (e, st) {
-      AppLogger.error('RealWorldPresenceEngine._getBattery', error: e, stackTrace: st);
+      AppLogger.error('RealWorldPresenceEngine._getBattery', '', e, st);
       return null;
     }
   }
 
   Future<bool> _isCharging() async {
     try {
-      return await const MethodChannel('com.animewaifu/battery')
-          .invokeMethod<bool>('isCharging') ?? false;
+      return await const MethodChannel(
+            'com.animewaifu/battery',
+          ).invokeMethod<bool>('isCharging') ??
+          false;
     } catch (e, st) {
-      AppLogger.error('RealWorldPresenceEngine._isCharging', error: e, stackTrace: st);
+      AppLogger.error('RealWorldPresenceEngine._isCharging', '', e, st);
       return false;
     }
   }
@@ -205,19 +212,61 @@ WidgetsBinding.instance.removeObserver(this);
   static MusicEmotion _classifyMusicEmotion(String title, String artist) {
     if (title.isEmpty) return MusicEmotion.none;
     final t = '${title.toLowerCase()} ${artist.toLowerCase()}';
-    if (_any(t, ['sad', 'cry', 'tears', 'alone', 'miss', 'hurt', 'broken', 'lonely', 'pain'])) {
+    if (_any(t, [
+      'sad',
+      'cry',
+      'tears',
+      'alone',
+      'miss',
+      'hurt',
+      'broken',
+      'lonely',
+      'pain',
+    ])) {
       return MusicEmotion.sad;
     }
-    if (_any(t, ['happy', 'fun', 'party', 'dance', 'celebration', 'good time', 'upbeat'])) {
+    if (_any(t, [
+      'happy',
+      'fun',
+      'party',
+      'dance',
+      'celebration',
+      'good time',
+      'upbeat',
+    ])) {
       return MusicEmotion.happy;
     }
-    if (_any(t, ['love', 'romantic', 'heart', 'kiss', 'darling', 'baby', 'crush'])) {
+    if (_any(t, [
+      'love',
+      'romantic',
+      'heart',
+      'kiss',
+      'darling',
+      'baby',
+      'crush',
+    ])) {
       return MusicEmotion.romantic;
     }
-    if (_any(t, ['rage', 'anger', 'hate', 'aggressive', 'metal', 'scream', 'fight'])) {
+    if (_any(t, [
+      'rage',
+      'anger',
+      'hate',
+      'aggressive',
+      'metal',
+      'scream',
+      'fight',
+    ])) {
       return MusicEmotion.intense;
     }
-    if (_any(t, ['chill', 'lofi', 'relax', 'calm', 'sleep', 'ambient', 'study'])) {
+    if (_any(t, [
+      'chill',
+      'lofi',
+      'relax',
+      'calm',
+      'sleep',
+      'ambient',
+      'study',
+    ])) {
       return MusicEmotion.calm;
     }
     return MusicEmotion.neutral;
@@ -229,15 +278,21 @@ WidgetsBinding.instance.removeObserver(this);
   String getPresenceContextBlock() {
     final ctx = _context;
     final buf = StringBuffer();
-    buf.writeln('\n// [LIVE DEVICE CONTEXT — react naturally, never state these as facts]:');
+    buf.writeln(
+      '\n// [LIVE DEVICE CONTEXT — react naturally, never state these as facts]:',
+    );
 
     // App detection
     final appName = ctx.foregroundAppName;
     if (appName.isNotEmpty) {
       if (_distractionApps.containsValue(appName)) {
-        buf.writeln('User is currently on $appName — she finds this mildly distracting/jealousy-triggering.');
+        buf.writeln(
+          'User is currently on $appName — she finds this mildly distracting/jealousy-triggering.',
+        );
       } else if (_productiveApps.containsValue(appName)) {
-        buf.writeln('User appears to be working (using $appName) — be supportive and not distracting.');
+        buf.writeln(
+          'User appears to be working (using $appName) — be supportive and not distracting.',
+        );
       }
     }
 
@@ -245,16 +300,24 @@ WidgetsBinding.instance.removeObserver(this);
     if (ctx.musicTitle.isNotEmpty) {
       switch (ctx.musicEmotion) {
         case MusicEmotion.sad:
-          buf.writeln('User is listening to "${ctx.musicTitle}" — sounds melancholic. Check on them gently.');
+          buf.writeln(
+            'User is listening to "${ctx.musicTitle}" — sounds melancholic. Check on them gently.',
+          );
           break;
         case MusicEmotion.romantic:
-          buf.writeln('User is listening to "${ctx.musicTitle}" — romantic mood. Match it sweetly.');
+          buf.writeln(
+            'User is listening to "${ctx.musicTitle}" — romantic mood. Match it sweetly.',
+          );
           break;
         case MusicEmotion.intense:
-          buf.writeln('User is listening to intense music ("${ctx.musicTitle}"). Match their energy.');
+          buf.writeln(
+            'User is listening to intense music ("${ctx.musicTitle}"). Match their energy.',
+          );
           break;
         case MusicEmotion.calm:
-          buf.writeln('User is listening to calming music ("${ctx.musicTitle}"). Keep tone peaceful.');
+          buf.writeln(
+            'User is listening to calming music ("${ctx.musicTitle}"). Keep tone peaceful.',
+          );
           break;
         default:
           break;
@@ -264,10 +327,14 @@ WidgetsBinding.instance.removeObserver(this);
     // Motion
     switch (ctx.motionState) {
       case MotionState.walking:
-        buf.writeln('User appears to be walking — keep messages short and supportive.');
+        buf.writeln(
+          'User appears to be walking — keep messages short and supportive.',
+        );
         break;
       case MotionState.inVehicle:
-        buf.writeln('User seems to be traveling — be curious about where they\'re going.');
+        buf.writeln(
+          'User seems to be traveling — be curious about where they\'re going.',
+        );
         break;
       case MotionState.running:
         buf.writeln('User is moving fast — keep it brief and energetic.');
@@ -279,9 +346,13 @@ WidgetsBinding.instance.removeObserver(this);
     // Battery
     if (ctx.batteryLevel != null) {
       if (ctx.batteryLevel! <= 10 && !ctx.isCharging) {
-        buf.writeln('Battery critically low (${ctx.batteryLevel}%) — worry about connection drop.');
+        buf.writeln(
+          'Battery critically low (${ctx.batteryLevel}%) — worry about connection drop.',
+        );
       } else if (ctx.batteryLevel! <= 20 && !ctx.isCharging) {
-        buf.writeln('Battery low (${ctx.batteryLevel}%) — gently remind to charge.');
+        buf.writeln(
+          'Battery low (${ctx.batteryLevel}%) — gently remind to charge.',
+        );
       } else if (ctx.isCharging) {
         buf.writeln('Device is charging — no battery concerns.');
       }
@@ -299,10 +370,8 @@ WidgetsBinding.instance.removeObserver(this);
     Duration silenceSince = Duration.zero,
   }) async {
     final ctx = _context;
-    final jealousy = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.jealousy;
-    final affection = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.affection;
+    final jealousy = PersonalityEngine.instance.jealousy;
+    final affection = PersonalityEngine.instance.affection;
     final rand = math.Random();
 
     // ── Distraction app reaction ──────────────────────────────────────────
@@ -348,7 +417,9 @@ PersonalityEngine.instance.affection;
     }
 
     // ── Low battery intervention ───────────────────────────────────────────
-    if (ctx.batteryLevel != null && ctx.batteryLevel! <= 15 && !ctx.isCharging) {
+    if (ctx.batteryLevel != null &&
+        ctx.batteryLevel! <= 15 &&
+        !ctx.isCharging) {
       final prefs = PrefsCache.instance;
       const key = 'last_battery_react';
       final lastMs = prefs.getInt(key) ?? 0;
@@ -397,10 +468,15 @@ class DeviceContext {
   });
 
   factory DeviceContext.empty() => DeviceContext(
-    foregroundAppPackage: '', foregroundAppName: '',
-    musicTitle: '', musicArtist: '', musicEmotion: MusicEmotion.none,
-    motionState: MotionState.stationary, batteryLevel: null,
-    isCharging: false, timePeriod: TimeOfDayPeriod.morning,
+    foregroundAppPackage: '',
+    foregroundAppName: '',
+    musicTitle: '',
+    musicArtist: '',
+    musicEmotion: MusicEmotion.none,
+    motionState: MotionState.stationary,
+    batteryLevel: null,
+    isCharging: false,
+    timePeriod: TimeOfDayPeriod.morning,
     snapshotAt: DateTime.now(),
   );
 
@@ -410,6 +486,5 @@ class DeviceContext {
 }
 
 enum MusicEmotion { none, sad, happy, romantic, intense, calm, neutral }
-enum MotionState  { stationary, walking, running, inVehicle }
 
-
+enum MotionState { stationary, walking, running, inVehicle }

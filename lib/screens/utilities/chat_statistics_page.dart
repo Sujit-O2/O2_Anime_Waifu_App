@@ -8,10 +8,7 @@ class ChatStatisticsPage extends StatelessWidget {
   // Pre-compiled RegExp instances — avoid construction in hot loops (C10).
   static final _reWhitespace = RegExp(r'\s+');
   static final _reNonAlphaNum = RegExp(r'[^a-z0-9]+');
-  const ChatStatisticsPage({
-    super.key,
-    required this.messages,
-  });
+  const ChatStatisticsPage({super.key, required this.messages});
 
   final List<ChatMessage> messages;
 
@@ -37,8 +34,11 @@ class ChatStatisticsPage extends StatelessWidget {
     final averageWords = userCount == 0 ? 0 : (totalWords / userCount).round();
     final hourMap = <int, int>{};
     for (final message in messages) {
-      hourMap.update(message.timestamp.hour, (value) => value + 1,
-          ifAbsent: () => 1);
+      hourMap.update(
+        message.timestamp.hour,
+        (value) => value + 1,
+        ifAbsent: () => 1,
+      );
     }
     final peakHour = hourMap.entries.isEmpty
         ? null
@@ -54,8 +54,8 @@ class ChatStatisticsPage extends StatelessWidget {
     final mood = messages.length >= 90
         ? 'achievement'
         : messages.length >= 24
-            ? 'motivated'
-            : 'neutral';
+        ? 'motivated'
+        : 'neutral';
 
     return FeaturePageV2(
       title: 'CHAT STATISTICS',
@@ -80,10 +80,8 @@ class ChatStatisticsPage extends StatelessWidget {
                         margin: EdgeInsets.zero,
                         glow: true,
                         child: Column(
-                          
                           children: <Widget>[
                             Text(
-                              // TODO(i18n): extract string
                               'Conversation Snapshot',
                               style: GoogleFonts.outfit(
                                 color: Colors.white,
@@ -162,8 +160,8 @@ class ChatStatisticsPage extends StatelessWidget {
                           color: V2Theme.primaryColor,
                         ),
                       ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                      const SizedBox(width: 8),
+                      Expanded(
                         child: StatCard(
                           title: 'Assistant Replies',
                           value: '$aiCount',
@@ -188,8 +186,8 @@ class ChatStatisticsPage extends StatelessWidget {
                           color: Colors.orangeAccent,
                         ),
                       ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                      const SizedBox(width: 8),
+                      Expanded(
                         child: StatCard(
                           title: 'Days Active',
                           value: '$distinctDays',
@@ -212,7 +210,6 @@ class ChatStatisticsPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            // TODO(i18n): extract string
                             'Top Topics',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
@@ -223,7 +220,6 @@ class ChatStatisticsPage extends StatelessWidget {
                           const SizedBox(height: 12),
                           if (topWords.isEmpty)
                             Text(
-                              // TODO(i18n): extract string
                               'There is not enough text yet to detect recurring topics.',
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.60),
@@ -241,10 +237,12 @@ class ChatStatisticsPage extends StatelessWidget {
                                         vertical: 8,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: V2Theme.primaryColor
-                                            .withValues(alpha: 0.14),
-                                        borderRadius:
-                                            BorderRadius.circular(999),
+                                        color: V2Theme.primaryColor.withValues(
+                                          alpha: 0.14,
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
                                         border: Border.all(
                                           color: V2Theme.primaryColor
                                               .withValues(alpha: 0.24),
@@ -278,7 +276,6 @@ class ChatStatisticsPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            // TODO(i18n): extract string
                             'Hourly Activity',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
@@ -288,7 +285,6 @@ class ChatStatisticsPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            // TODO(i18n): extract string
                             'Your most active hour is ${peakHour == null ? '--' : peakHour.key.toString().padLeft(2, '0')}:00.',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.60),
@@ -320,20 +316,20 @@ class ChatStatisticsPage extends StatelessWidget {
                                           ),
                                           height: 12 + (ratio * 90),
                                           decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(999),
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
                                             gradient: LinearGradient(
                                               begin: Alignment.bottomCenter,
                                               end: Alignment.topCenter,
                                               colors: <Color>[
-                                                V2Theme.primaryColor
-                                                    .withValues(
+                                                V2Theme.primaryColor.withValues(
                                                   alpha: 0.35 + ratio * 0.35,
                                                 ),
                                                 V2Theme.secondaryColor
                                                     .withValues(
-                                                  alpha: 0.2 + ratio * 0.6,
-                                                ),
+                                                      alpha: 0.2 + ratio * 0.6,
+                                                    ),
                                               ],
                                             ),
                                           ),
@@ -350,7 +346,6 @@ class ChatStatisticsPage extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: <Widget>[
                               Text(
-                                // TODO(i18n): extract string
                                 '12 AM',
                                 style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.30),
@@ -358,7 +353,6 @@ class ChatStatisticsPage extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                // TODO(i18n): extract string
                                 '12 PM',
                                 style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.30),
@@ -366,7 +360,6 @@ class ChatStatisticsPage extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                // TODO(i18n): extract string
                                 '11 PM',
                                 style: GoogleFonts.outfit(
                                   color: Colors.white.withValues(alpha: 0.30),
@@ -468,6 +461,3 @@ class ChatStatisticsPage extends StatelessWidget {
     );
   }
 }
-
-
-

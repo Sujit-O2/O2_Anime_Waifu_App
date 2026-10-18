@@ -8,11 +8,13 @@ class PerformanceMonitoringPage extends StatefulWidget {
   const PerformanceMonitoringPage({super.key});
 
   @override
-  State<PerformanceMonitoringPage> createState() => _PerformanceMonitoringPageState();
+  State<PerformanceMonitoringPage> createState() =>
+      _PerformanceMonitoringPageState();
 }
 
 class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
-  final AdvancedPerformanceMonitoring _monitor = AdvancedPerformanceMonitoring();
+  final AdvancedPerformanceMonitoring _monitor =
+      AdvancedPerformanceMonitoring();
   List<PerformanceMetric> _metrics = [];
   List<PerformanceAlert> _alerts = [];
   bool _loading = true;
@@ -42,8 +44,10 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: // TODO(i18n): Performance Monitor
-Text('Performance Monitor', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        title: Text(
+          'Performance Monitor',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+        ),
       ),
       body: _loading
           ? const ListSkeleton()
@@ -55,14 +59,26 @@ Text('Performance Monitor', style: GoogleFonts.outfit(fontWeight: FontWeight.w70
                   _buildSummaryRow(),
                   const SizedBox(height: 20),
                   if (_alerts.isNotEmpty) ...[
-                    // TODO(i18n): Active Alerts
-Text('Active Alerts', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+                    Text(
+                      'Active Alerts',
+                      style: GoogleFonts.outfit(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white.withValues(alpha: 0.7),
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     ..._alerts.take(5).map((a) => _buildAlertCard(a)),
                     const SizedBox(height: 20),
                   ],
-                  // TODO(i18n): Metrics
-Text('Metrics', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+                  Text(
+                    'Metrics',
+                    style: GoogleFonts.outfit(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white.withValues(alpha: 0.7),
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   if (_metrics.isEmpty)
                     _buildEmptyMetrics()
@@ -75,15 +91,23 @@ Text('Metrics', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w
   }
 
   Widget _buildSummaryRow() {
-    final avg = _metrics.isEmpty ? 0.0 : _metrics.map((m) => m.value).reduce((a, b) => a + b) / _metrics.length;
+    final avg = _metrics.isEmpty
+        ? 0.0
+        : _metrics.map((m) => m.value).reduce((a, b) => a + b) /
+              _metrics.length;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [LauncherColors.secondary.withValues(alpha: 0.1), Colors.transparent],
+          colors: [
+            LauncherColors.secondary.withValues(alpha: 0.1),
+            Colors.transparent,
+          ],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.15)),
+        border: Border.all(
+          color: LauncherColors.secondary.withValues(alpha: 0.15),
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -97,12 +121,31 @@ Text('Metrics', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w
   }
 
   Widget _stat(IconData icon, String value, String label) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, color: LauncherColors.secondary.withValues(alpha: 0.7), size: 20),
+        Icon(
+          icon,
+          color: LauncherColors.secondary.withValues(alpha: 0.7),
+          size: 20,
+        ),
         const SizedBox(height: 4),
-        Text(value, style: GoogleFonts.orbitron(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
-        Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
+        Text(
+          value,
+          style: GoogleFonts.orbitron(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        ),
+        Text(
+          label,
+          style: GoogleFonts.outfit(
+            fontSize: 10,
+            color: Colors.white.withValues(alpha: 0.38),
+          ),
+        ),
       ],
     );
   }
@@ -114,10 +157,19 @@ Text('Metrics', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.show_chart_rounded, size: 32, color: Colors.white.withValues(alpha: 0.24)),
+            Icon(
+              Icons.show_chart_rounded,
+              size: 32,
+              color: Colors.white.withValues(alpha: 0.24),
+            ),
             const SizedBox(height: 8),
-            // TODO(i18n): No metrics recorded yet
-Text('No metrics recorded yet', style: GoogleFonts.outfit(fontSize: 12, color: Colors.white.withValues(alpha: 0.38))),
+            Text(
+              'No metrics recorded yet',
+              style: GoogleFonts.outfit(
+                fontSize: 12,
+                color: Colors.white.withValues(alpha: 0.38),
+              ),
+            ),
           ],
         ),
       ),
@@ -137,9 +189,21 @@ Text('No metrics recorded yet', style: GoogleFonts.outfit(fontSize: 12, color: C
       ),
       child: Row(
         children: [
-          Icon(isWarning ? Icons.warning_amber_rounded : Icons.error_rounded, color: color, size: 18),
+          Icon(
+            isWarning ? Icons.warning_amber_rounded : Icons.error_rounded,
+            color: color,
+            size: 18,
+          ),
           const SizedBox(width: 10),
-          Expanded(child: Text(a.message, style: GoogleFonts.outfit(fontSize: 11, color: Colors.white.withValues(alpha: 0.7)))),
+          Expanded(
+            child: Text(
+              a.message,
+              style: GoogleFonts.outfit(
+                fontSize: 11,
+                color: Colors.white.withValues(alpha: 0.7),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -156,10 +220,22 @@ Text('No metrics recorded yet', style: GoogleFonts.outfit(fontSize: 12, color: C
       child: Row(
         children: [
           Expanded(
-            child: Text(m.metricName, style: GoogleFonts.outfit(fontSize: 11, color: Colors.white.withValues(alpha: 0.7))),
+            child: Text(
+              m.metricName,
+              style: GoogleFonts.outfit(
+                fontSize: 11,
+                color: Colors.white.withValues(alpha: 0.7),
+              ),
+            ),
           ),
-          // TODO(i18n): ${m.value}${m.unit}
-Text('${m.value}${m.unit}', style: GoogleFonts.orbitron(fontSize: 11, fontWeight: FontWeight.w600, color: LauncherColors.secondary.withValues(alpha: 0.8))),
+          Text(
+            '${m.value}${m.unit}',
+            style: GoogleFonts.orbitron(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: LauncherColors.secondary.withValues(alpha: 0.8),
+            ),
+          ),
         ],
       ),
     );

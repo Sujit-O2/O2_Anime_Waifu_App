@@ -9,12 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
-
 class MorningGreetingCard extends StatefulWidget {
-  const MorningGreetingCard({
-    super.key,
-    required this.onDismiss,
-  });
+  const MorningGreetingCard({super.key, required this.onDismiss});
 
   final VoidCallback onDismiss;
 
@@ -29,12 +25,13 @@ class MorningGreetingCard extends StatefulWidget {
     if (!context.mounted) {
       return;
     }
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.black.withValues(alpha: 0.85),
-      builder: (_) => MorningGreetingCard(
-        onDismiss: () => Navigator.pop(context),
+    unawaited(
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        barrierColor: Colors.black.withValues(alpha: 0.85),
+        builder: (_) =>
+            MorningGreetingCard(onDismiss: () => Navigator.pop(context)),
       ),
     );
   }
@@ -125,16 +122,16 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('morning_greeting'));
+    unawaited(AppDB.instance.recordUsage('morning_greeting'));
     _ctrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
     _fadeAnim = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
-    _slideAnim = Tween<double>(begin: 60, end: 0).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic),
-    );
+    _slideAnim = Tween<double>(
+      begin: 60,
+      end: 0,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic));
     _ctrl.forward();
   }
 
@@ -245,8 +242,9 @@ AppDB.instance.recordUsage('morning_greeting'));
                             width: 32,
                             height: 32,
                             decoration: BoxDecoration(
-                              color:
-                                  V2Theme.primaryColor.withValues(alpha: 0.22),
+                              color: V2Theme.primaryColor.withValues(
+                                alpha: 0.22,
+                              ),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Icon(
@@ -283,38 +281,37 @@ AppDB.instance.recordUsage('morning_greeting'));
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: <String>[
-                          'Happy',
-                          'Low',
-                          'Stressed',
-                          'Sleepy',
-                          'Loved',
-                        ].map(
-                          (String label) {
-                            return GestureDetector(
-                              onTap: () => _saveMoodAndDismiss(label),
-                              child: Container(
-                                width: 64,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(18),
-                                  color: Colors.white.withValues(alpha: 0.08),
-                                  border: Border.all(color: Colors.white12),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    label,
-                                    style: GoogleFonts.outfit(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
+                        children:
+                            <String>[
+                              'Happy',
+                              'Low',
+                              'Stressed',
+                              'Sleepy',
+                              'Loved',
+                            ].map((String label) {
+                              return GestureDetector(
+                                onTap: () => _saveMoodAndDismiss(label),
+                                child: Container(
+                                  width: 64,
+                                  height: 38,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(18),
+                                    color: Colors.white.withValues(alpha: 0.08),
+                                    border: Border.all(color: Colors.white12),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      label,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
-                        ).toList(),
+                              );
+                            }).toList(),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -338,6 +335,3 @@ AppDB.instance.recordUsage('morning_greeting'));
     );
   }
 }
-
-
-

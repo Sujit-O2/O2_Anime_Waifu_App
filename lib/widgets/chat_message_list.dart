@@ -18,7 +18,12 @@ class ChatMessageList extends StatelessWidget {
   final bool isBusy;
   final String currentMoodLabel;
   final String currentVoiceText;
-  final Widget Function(BuildContext context, ChatMessage msg, {required bool isGhost}) bubbleBuilder;
+  final Widget Function(
+    BuildContext context,
+    ChatMessage msg, {
+    required bool isGhost,
+  })
+  bubbleBuilder;
   final Widget typingIndicator;
   final Widget? musicBar;
   final bool mounted;
@@ -113,11 +118,17 @@ class ChatMessageList extends StatelessWidget {
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
                         ),
-                        prefixIcon:
-                            Icon(Icons.search, color: tokens.textSoft, size: 18),
+                        prefixIcon: Icon(
+                          Icons.search,
+                          color: tokens.textSoft,
+                          size: 18,
+                        ),
                         suffixIcon: IconButton(
-                          icon: Icon(Icons.close,
-                              color: tokens.textSoft, size: 18),
+                          icon: Icon(
+                            Icons.close,
+                            color: tokens.textSoft,
+                            size: 18,
+                          ),
                           onPressed: () {
                             HapticGate.run(HapticFeedback.selectionClick);
                             onSearchClosed?.call();
@@ -126,7 +137,9 @@ class ChatMessageList extends StatelessWidget {
                         border: InputBorder.none,
                         focusedBorder: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(
-                            vertical: 14, horizontal: 12),
+                          vertical: 14,
+                          horizontal: 12,
+                        ),
                       ),
                     ),
                   ),
@@ -151,90 +164,111 @@ class ChatMessageList extends StatelessWidget {
                               child: Text(
                                 'No messages matching "$chatSearchQuery"',
                                 style: GoogleFonts.outfit(
-                                    color: tokens.textMuted, fontSize: 13),
+                                  color: tokens.textMuted,
+                                  fontSize: 13,
+                                ),
                               ),
                             )
                           else
-                            const EmptyChatState()
+                            const EmptyChatState(),
                         ],
                       )
-                    : Builder(builder: (context) {
-                        final keyboardOpen =
-                            MediaQuery.viewInsetsOf(context).bottom > 50;
-                        final collapseOld =
-                            keyboardOpen && displayMessages.length > 5;
-                        final visibleMessages = collapseOld
-                            ? displayMessages
-                                .sublist(displayMessages.length - 5)
-                            : displayMessages;
-                        final hiddenCount =
-                            displayMessages.length - visibleMessages.length;
-                        return ListView.builder(itemExtent: 80.0, // TODO: verify itemExtent
+                    : Builder(
+                        builder: (context) {
+                          final keyboardOpen =
+                              MediaQuery.viewInsetsOf(context).bottom > 50;
+                          final collapseOld =
+                              keyboardOpen && displayMessages.length > 5;
+                          final visibleMessages = collapseOld
+                              ? displayMessages.sublist(
+                                  displayMessages.length - 5,
+                                )
+                              : displayMessages;
+                          final hiddenCount =
+                              displayMessages.length - visibleMessages.length;
+                          return ListView.builder(
 
-                          controller:
-                              isChatSearchActive ? null : scrollController,
-                          physics: const BouncingScrollPhysics(),
-                          cacheExtent: 1200,
-                          addAutomaticKeepAlives: false,
-                          addRepaintBoundaries: true,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 4, vertical: 10),
-                          itemCount:
-                              visibleMessages.length + (collapseOld ? 1 : 0),
-                          findChildIndexCallback: (Key key) {
-                            final ValueKey<String> valueKey = key as ValueKey<String>;
-                            final id = valueKey.value;
-                            final index = visibleMessages.indexWhere((m) => m.id == id);
-                            if (index >= 0) return collapseOld ? index + 1 : index;
-                            return null;
-                          },
-                          itemBuilder: (context, index) {
-                            if (collapseOld && index == 0) {
-                              return _OlderMessagesBanner(
-                                hiddenCount: hiddenCount,
-                                onTap: () {
-                                  HapticGate.run(HapticFeedback.selectionClick);
-                                  scrollController?.animateTo(
-                                    0,
-                                    duration:
-                                        const Duration(milliseconds: 400),
-                                    curve: Curves.easeOut,
-                                  );
-                                },
+                            controller: isChatSearchActive
+                                ? null
+                                : scrollController,
+                            physics: const BouncingScrollPhysics(),
+                            cacheExtent: 500,
+                            addAutomaticKeepAlives: false,
+                            addRepaintBoundaries: true,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 10,
+                            ),
+                            itemCount:
+                                visibleMessages.length + (collapseOld ? 1 : 0),
+                            findChildIndexCallback: (Key key) {
+                              final ValueKey<String> valueKey =
+                                  key as ValueKey<String>;
+                              final id = valueKey.value;
+                              final index = visibleMessages.indexWhere(
+                                (m) => m.id == id,
                               );
-                            }
-                            final msgIndex = collapseOld ? index - 1 : index;
-                            final msg = visibleMessages[msgIndex];
-                            // No extra RepaintBoundary here: `ListView.builder`
-                            // already wraps every child in one
-                            // (`addRepaintBoundaries: true`), so nesting more
-                            // only adds layers without isolating anything new.
-                            final bubble =
-                                bubbleBuilder(context, msg, isGhost: false);
+                              if (index >= 0)
+                                return collapseOld ? index + 1 : index;
+                              return null;
+                            },
+                            itemBuilder: (context, index) {
+                              if (collapseOld && index == 0) {
+                                return _OlderMessagesBanner(
+                                  hiddenCount: hiddenCount,
+                                  onTap: () {
+                                    HapticGate.run(
+                                      HapticFeedback.selectionClick,
+                                    );
+                                    scrollController?.animateTo(
+                                      0,
+                                      duration: const Duration(
+                                        milliseconds: 400,
+                                      ),
+                                      curve: Curves.easeOut,
+                                    );
+                                  },
+                                );
+                              }
+                              final msgIndex = collapseOld ? index - 1 : index;
+                              final msg = visibleMessages[msgIndex];
+                              // No extra RepaintBoundary here: `ListView.builder`
+                              // already wraps every child in one
+                              // (`addRepaintBoundaries: true`), so nesting more
+                              // only adds layers without isolating anything new.
+                              final bubble = bubbleBuilder(
+                                context,
+                                msg,
+                                isGhost: false,
+                              );
 
-                            final isRecent =
-                                msgIndex >= visibleMessages.length - 3;
-                            if (!isRecent) return bubble;
+                              final isRecent =
+                                  msgIndex >= visibleMessages.length - 3;
+                              if (!isRecent) return bubble;
 
-                            return TweenAnimationBuilder<double>(
-                              tween: Tween(begin: 0.0, end: 1.0),
-                              duration: Duration(
-                                  milliseconds: 350 +
+                              return TweenAnimationBuilder<double>(
+                                tween: Tween(begin: 0.0, end: 1.0),
+                                duration: Duration(
+                                  milliseconds:
+                                      350 +
                                       (visibleMessages.length - 1 - msgIndex) *
-                                          50),
-                              curve: Curves.easeOutQuart,
-                              builder: (context, value, child) =>
-                                  Transform.translate(
-                                offset: Offset(0, 15 * (1 - value)),
-                                child: Opacity(
-                                    opacity: value.clamp(0.0, 1.0),
-                                    child: child),
-                              ),
-                              child: bubble,
-                            );
-                          },
-                        );
-                      }),
+                                          50,
+                                ),
+                                curve: Curves.easeOutQuart,
+                                builder: (context, value, child) =>
+                                    Transform.translate(
+                                      offset: Offset(0, 15 * (1 - value)),
+                                      child: Opacity(
+                                        opacity: value.clamp(0.0, 1.0),
+                                        child: child,
+                                      ),
+                                    ),
+                                child: bubble,
+                              );
+                            },
+                          );
+                        },
+                      ),
               ),
             ),
             if (isBusy)
@@ -251,7 +285,8 @@ class ChatMessageList extends StatelessWidget {
                   isGhost: true,
                 ),
               ),
-            if (MediaQuery.viewInsetsOf(context).bottom == 0 && musicBar != null)
+            if (MediaQuery.viewInsetsOf(context).bottom == 0 &&
+                musicBar != null)
               musicBar!,
           ],
         ),
@@ -264,10 +299,7 @@ class _OlderMessagesBanner extends StatefulWidget {
   final int hiddenCount;
   final VoidCallback onTap;
 
-  const _OlderMessagesBanner({
-    required this.hiddenCount,
-    required this.onTap,
-  });
+  const _OlderMessagesBanner({required this.hiddenCount, required this.onTap});
 
   @override
   State<_OlderMessagesBanner> createState() => _OlderMessagesBannerState();

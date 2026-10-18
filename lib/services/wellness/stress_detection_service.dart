@@ -4,7 +4,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
-
 /// 😣 Stress Detection Service
 ///
 /// Uses voice analysis and typing patterns to detect stress levels and offer coping strategies.
@@ -24,7 +23,10 @@ class StressDetectionService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      AppLogger.debug('Auto', '[StressDetection] Initialized with $_totalReadings readings');
+      AppLogger.debug(
+        'Auto',
+        '[StressDetection] Initialized with $_totalReadings readings',
+      );
   }
 
   /// Analyze voice characteristics for stress indicators
@@ -40,8 +42,10 @@ class StressDetectionService {
     final rateStress =
         (speakingRate - 0.5).abs() * 2; // Deviations from normal rate = stress
     final volumeStress = volumeVariance; // Higher variance = more stress
-    final pauseStress =
-        pauseFrequency.clamp(0.0, 1.0); // More pauses = more stress
+    final pauseStress = pauseFrequency.clamp(
+      0.0,
+      1.0,
+    ); // More pauses = more stress
 
     // Weighted average
     return (pitchStress * 0.3 +
@@ -61,8 +65,10 @@ class StressDetectionService {
     final speedStress =
         (typingSpeed - 0.5).abs() * 2; // Too fast or slow = stress
     final errorStress = errorRate.clamp(0.0, 1.0); // More errors = more stress
-    final backspaceStress =
-        backspaceFrequency.clamp(0.0, 1.0); // More corrections = stress
+    final backspaceStress = backspaceFrequency.clamp(
+      0.0,
+      1.0,
+    ); // More corrections = stress
     final pressureStress = pressureVariance; // Harder typing = stress
 
     // Weighted average
@@ -100,7 +106,10 @@ class StressDetectionService {
     await _saveData();
 
     if (kDebugMode) {
-      AppLogger.debug('Auto', '[StressDetection] Stress reading recorded: ${(combinedStress * 100).toStringAsFixed(0)}%');
+      AppLogger.debug(
+        'Auto',
+        '[StressDetection] Stress reading recorded: ${(combinedStress * 100).toStringAsFixed(0)}%',
+      );
     }
   }
 
@@ -112,22 +121,26 @@ class StressDetectionService {
     final recentReadings = _stressHistory.take(10).toList();
     final avgStress =
         recentReadings.fold<double>(0, (sum, r) => sum + r.combinedStress) /
-            recentReadings.length;
+        recentReadings.length;
 
     final buffer = StringBuffer();
     buffer.writeln('😣 Stress Insights (Last 10 readings):');
     buffer.writeln(
-        '• Average Stress Level: ${(avgStress * 100).toStringAsFixed(0)}%');
+      '• Average Stress Level: ${(avgStress * 100).toStringAsFixed(0)}%',
+    );
 
     if (avgStress > 0.7) {
       buffer.writeln(
-          '🚨 High stress detected. Consider taking breaks and practicing relaxation techniques.');
+        '🚨 High stress detected. Consider taking breaks and practicing relaxation techniques.',
+      );
     } else if (avgStress > 0.4) {
       buffer.writeln(
-          '⚠️ Moderate stress levels. Monitor your stress triggers and practice self-care.');
+        '⚠️ Moderate stress levels. Monitor your stress triggers and practice self-care.',
+      );
     } else {
       buffer.writeln(
-          '🌟 Low stress levels. Your stress management appears effective.');
+        '🌟 Low stress levels. Your stress management appears effective.',
+      );
     }
 
     return buffer.toString();
@@ -137,7 +150,8 @@ class StressDetectionService {
     if (_stressHistory.isEmpty)
       return 'Monitor your stress first to get personalized coping strategies.';
 
-    final recentStress = _stressHistory
+    final recentStress =
+        _stressHistory
             .take(3)
             .fold<double>(0, (sum, r) => sum + r.combinedStress) /
         3;
@@ -170,15 +184,18 @@ class StressDetectionService {
     try {
       final prefs = PrefsCache.instance;
       final data = {
-        'stressHistory':
-            _stressHistory.take(50).map((s) => s.toJson()).toList(),
+        'stressHistory': _stressHistory
+            .take(50)
+            .map((s) => s.toJson())
+            .toList(),
         'totalReadings': _totalReadings,
         'dailyStressScores': _dailyStressScores,
         'lastAssessment': _lastAssessment?.toIso8601String(),
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[StressDetection] Save error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[StressDetection] Save error: $e');
     }
   }
 
@@ -191,12 +208,16 @@ class StressDetectionService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _stressHistory.clear();
-        _stressHistory.addAll((data['stressHistory'] as List<dynamic>)
-            .map((s) => StressReading.fromJson(s as Map<String, dynamic>)));
+        _stressHistory.addAll(
+          (data['stressHistory'] as List<dynamic>).map(
+            (s) => StressReading.fromJson(s as Map<String, dynamic>),
+          ),
+        );
 
         _totalReadings = data['totalReadings'] as int;
-        final loadedScores =
-            Map<String, double>.from(data['dailyStressScores'] ?? {});
+        final loadedScores = Map<String, double>.from(
+          data['dailyStressScores'] ?? {},
+        );
         _dailyStressScores.clear();
         _dailyStressScores.addAll(loadedScores);
 
@@ -204,8 +225,9 @@ class StressDetectionService {
           _lastAssessment = DateTime.parse(data['lastAssessment'] as String);
         }
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[StressDetection] Load error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[StressDetection] Load error: $e');
     }
   }
 }
@@ -226,18 +248,18 @@ class StressReading {
   });
 
   Map<String, dynamic> toJson() => {
-        'timestamp': timestamp.toIso8601String(),
-        'voiceStress': voiceStress,
-        'typingStress': typingStress,
-        'combinedStress': combinedStress,
-        'context': context,
-      };
+    'timestamp': timestamp.toIso8601String(),
+    'voiceStress': voiceStress,
+    'typingStress': typingStress,
+    'combinedStress': combinedStress,
+    'context': context,
+  };
 
   factory StressReading.fromJson(Map<String, dynamic> json) => StressReading(
-        timestamp: DateTime.parse(json['timestamp']),
-        voiceStress: (json['voiceStress'] as num).toDouble(),
-        typingStress: (json['typingStress'] as num).toDouble(),
-        combinedStress: (json['combinedStress'] as num).toDouble(),
-        context: json['context'],
-      );
+    timestamp: DateTime.parse(json['timestamp']),
+    voiceStress: (json['voiceStress'] as num).toDouble(),
+    typingStress: (json['typingStress'] as num).toDouble(),
+    combinedStress: (json['combinedStress'] as num).toDouble(),
+    context: json['context'],
+  );
 }

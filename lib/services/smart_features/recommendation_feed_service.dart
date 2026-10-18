@@ -1,0 +1,3 @@
+class RecommendationFeedService {
+  void generateDynamicFeed() {}
+}

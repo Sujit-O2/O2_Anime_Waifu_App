@@ -27,8 +27,12 @@ abstract final class AppSpacing {
   static const double scrollBottomExtra = 24;
   static const double keyboardPaddingExtra = 12;
   static const EdgeInsets screenH = EdgeInsets.symmetric(horizontal: md);
-  static const EdgeInsets listBottom =
-      EdgeInsets.fromLTRB(md, 0, md, scrollBottomExtra);
+  static const EdgeInsets listBottom = EdgeInsets.fromLTRB(
+    md,
+    0,
+    md,
+    scrollBottomExtra,
+  );
 }
 
 /// Corner radii.

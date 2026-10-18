@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
-
 /// Waifu Tier List Maker — Drag-and-drop builder with save/share.
 class WaifuTierListPage extends StatefulWidget {
   const WaifuTierListPage({super.key});
@@ -17,7 +16,8 @@ class WaifuTierListPage extends StatefulWidget {
   State<WaifuTierListPage> createState() => _WaifuTierListPageState();
 }
 
-class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTickerProviderStateMixin {
+class _WaifuTierListPageState extends State<WaifuTierListPage>
+    with SingleTickerProviderStateMixin {
   final List<_TierRow> _tiers = [
     _TierRow('S', const Color(0xFFFF7F7F), []),
     _TierRow('A', const Color(0xFFFFBF7F), []),
@@ -30,7 +30,6 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
     _TierItem('1', WaifuProfiles.current.name, 'Darling in the FRANXX'),
     _TierItem('2', 'Rem', 'Re:Zero'),
     _TierItem('3', 'Makima', 'Chainsaw Man'),
-    _TierItem('4', 'Miku', 'Vocaloid'),
     _TierItem('5', 'Asuna', 'Sword Art Online'),
     _TierItem('6', 'Marin', 'My Dress-Up Darling'),
     _TierItem('7', 'Yor', 'Spy x Family'),
@@ -42,12 +41,14 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
   ];
   late AnimationController _animCtrl;
 
-
   @override
   void initState() {
     super.initState();
     unawaited(AppDB.instance.recordUsage('waifu_tier_list'));
-    _animCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..forward();
+    _animCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    )..forward();
     _load();
   }
 
@@ -66,21 +67,27 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
         final data = jsonDecode(d) as Map<String, dynamic>;
         // Restore tiers
         for (int i = 0; i < _tiers.length; i++) {
-          final items = (data['tier_$i'] as List?)?.map((e) =>
-            _TierItem(e['id'], e['name'], e['series'])).toList() ?? [];
+          final items =
+              (data['tier_$i'] as List?)
+                  ?.map((e) => _TierItem(e['id'], e['name'], e['series']))
+                  .toList() ??
+              [];
           _tiers[i].items.clear();
           _tiers[i].items.addAll(items);
         }
         // Restore pool
-        final poolData = (data['pool'] as List?)?.map((e) =>
-          _TierItem(e['id'], e['name'], e['series'])).toList() ?? [];
+        final poolData =
+            (data['pool'] as List?)
+                ?.map((e) => _TierItem(e['id'], e['name'], e['series']))
+                .toList() ??
+            [];
         _pool.clear();
         _pool.addAll(poolData);
         if (!mounted) return;
         setState(() {});
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      if (kDebugMode) AppLogger.error('Auto', '', e, st);
     }
   }
 
@@ -88,11 +95,13 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
     final prefs = PrefsCache.instance;
     final data = <String, dynamic>{};
     for (int i = 0; i < _tiers.length; i++) {
-      data['tier_$i'] = _tiers[i].items.map((e) =>
-        {'id': e.id, 'name': e.name, 'series': e.series}).toList();
+      data['tier_$i'] = _tiers[i].items
+          .map((e) => {'id': e.id, 'name': e.name, 'series': e.series})
+          .toList();
     }
-    data['pool'] = _pool.map((e) =>
-      {'id': e.id, 'name': e.name, 'series': e.series}).toList();
+    data['pool'] = _pool
+        .map((e) => {'id': e.id, 'name': e.name, 'series': e.series})
+        .toList();
     await prefs.setString('waifu_tier_list', jsonEncode(data));
   }
 
@@ -105,14 +114,18 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
     }
     if (lines.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Add characters to tiers first!')));
+        const SnackBar(content: Text('Add characters to tiers first!')),
+      );
       return;
     }
     final text = '🏆 My Waifu Tier List\n${lines.join('\n')}';
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Tier list copied to clipboard! ✅'),
-          backgroundColor: Colors.green));
+      const SnackBar(
+        content: Text('Tier list copied to clipboard! ✅'),
+        backgroundColor: Colors.green,
+      ),
+    );
   }
 
   @override
@@ -120,19 +133,32 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('🏆 Waifu Tier List', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
-        backgroundColor: Colors.transparent, elevation: 0,
+        title: const Text(
+          '🏆 Waifu Tier List',
+          style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         actions: [
-          IconButton(icon: const Icon(Icons.share, color: Colors.white), onPressed: _shareTierList),
-          IconButton(icon: Icon(Icons.refresh, color: Colors.white.withValues(alpha: 0.7)), onPressed: () {
-            setState(() {
-              for (final tier in _tiers) {
-                _pool.addAll(tier.items);
-                tier.items.clear();
-              }
-            });
-            _save();
-          }),
+          IconButton(
+            icon: const Icon(Icons.share, color: Colors.white),
+            onPressed: _shareTierList,
+          ),
+          IconButton(
+            icon: Icon(
+              Icons.refresh,
+              color: Colors.white.withValues(alpha: 0.7),
+            ),
+            onPressed: () {
+              setState(() {
+                for (final tier in _tiers) {
+                  _pool.addAll(tier.items);
+                  tier.items.clear();
+                }
+              });
+              _save();
+            },
+          ),
         ],
       ),
       body: Column(
@@ -146,57 +172,81 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
                 final tier = _tiers[index];
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: IntrinsicHeight(child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Container(
-                        width: 80,
-                        decoration: BoxDecoration(
-                          color: tier.color,
-                          borderRadius: const BorderRadius.only(topLeft: Radius.circular(8), bottomLeft: Radius.circular(8)),
-                          border: Border.all(color: Colors.black45, width: 1),
-                        ),
-                        child: Center(
-                          child: Text(tier.label, style: const TextStyle(
-                            color: Colors.black87, fontSize: 24, fontWeight: FontWeight.bold)),
-                        ),
-                      ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                        child: Container(
-                          constraints: const BoxConstraints(minHeight: 66),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Container(
+                          width: 80,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.04),
-                            borderRadius: const BorderRadius.only(topRight: Radius.circular(8), bottomRight: Radius.circular(8)),
+                            color: tier.color,
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(8),
+                              bottomLeft: Radius.circular(8),
+                            ),
                             border: Border.all(color: Colors.black45, width: 1),
                           ),
-                          child: DragTarget<_TierItem>(
-                            onWillAcceptWithDetails: (details) => true,
-                            onAcceptWithDetails: (details) {
-                              HapticFeedback.lightImpact();
-                              setState(() {
-                                _removeFromCurrentLocation(details.data);
-                                tier.items.add(details.data);
-                              });
-                              _save();
-                            },
-                            builder: (context, candidateData, rejectedData) {
-                              return Container(
-                                color: candidateData.isNotEmpty ? Colors.white.withValues(alpha: 0.05) : Colors.transparent,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(4),
-                                  child: Wrap(
-                                    spacing: 4, runSpacing: 4,
-                                    children: tier.items.map((item) => _buildDraggableItem(item)).toList(),
-                                  ),
-                                ),
-                              );
-                            },
+                          child: Center(
+                            child: Text(
+                              tier.label,
+                              style: const TextStyle(
+                                color: Colors.black87,
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  )),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 66),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.04),
+                              borderRadius: const BorderRadius.only(
+                                topRight: Radius.circular(8),
+                                bottomRight: Radius.circular(8),
+                              ),
+                              border: Border.all(
+                                color: Colors.black45,
+                                width: 1,
+                              ),
+                            ),
+                            child: DragTarget<_TierItem>(
+                              onWillAcceptWithDetails: (details) => true,
+                              onAcceptWithDetails: (details) {
+                                HapticFeedback.lightImpact();
+                                setState(() {
+                                  _removeFromCurrentLocation(details.data);
+                                  tier.items.add(details.data);
+                                });
+                                _save();
+                              },
+                              builder: (context, candidateData, rejectedData) {
+                                return Container(
+                                  color: candidateData.isNotEmpty
+                                      ? Colors.white.withValues(alpha: 0.05)
+                                      : Colors.transparent,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(4),
+                                    child: Wrap(
+                                      spacing: 4,
+                                      runSpacing: 4,
+                                      children: tier.items
+                                          .map(
+                                            (item) => _buildDraggableItem(item),
+                                          )
+                                          .toList(),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 );
               },
             ),
@@ -212,7 +262,13 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
                 children: [
                   Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: Text('Character Pool (${_pool.length})', style: TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      'Character Pool (${_pool.length})',
+                      style: TextStyle(
+                        color: Colors.grey.shade400,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                   Expanded(
                     child: DragTarget<_TierItem>(
@@ -228,12 +284,17 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
                       builder: (context, candidateData, rejectedData) {
                         return Container(
                           width: double.infinity,
-                          color: candidateData.isNotEmpty ? Colors.white.withValues(alpha: 0.05) : Colors.transparent,
+                          color: candidateData.isNotEmpty
+                              ? Colors.white.withValues(alpha: 0.05)
+                              : Colors.transparent,
                           child: SingleChildScrollView(
                             padding: const EdgeInsets.all(8),
                             child: Wrap(
-                              spacing: 8, runSpacing: 8,
-                              children: _pool.map((item) => _buildDraggableItem(item)).toList(),
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: _pool
+                                  .map((item) => _buildDraggableItem(item))
+                                  .toList(),
                             ),
                           ),
                         );
@@ -262,28 +323,36 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
       feedback: Material(
         color: Colors.transparent,
         child: Container(
-          width: 70, height: 70,
+          width: 70,
+          height: 70,
           decoration: BoxDecoration(
             color: Colors.deepPurple,
             borderRadius: BorderRadius.circular(8),
             boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 10)],
             border: Border.all(color: Colors.purpleAccent, width: 2),
           ),
-          child: Center(child: Text(item.name.substring(0, min(item.name.length, 4)),
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12, decoration: TextDecoration.none))),
+          child: Center(
+            child: Text(
+              item.name.substring(0, min(item.name.length, 4)),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+                decoration: TextDecoration.none,
+              ),
+            ),
+          ),
         ),
       ),
-      childWhenDragging: Opacity(
-        opacity: 0.3,
-        child: _buildItemCard(item),
-      ),
+      childWhenDragging: Opacity(opacity: 0.3, child: _buildItemCard(item)),
       child: _buildItemCard(item),
     );
   }
 
   Widget _buildItemCard(_TierItem item) {
     return Container(
-      width: 66, height: 66,
+      width: 66,
+      height: 66,
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(8),
@@ -292,15 +361,28 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(2.0),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(item.name,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
-            Text(item.series,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 7),
-              maxLines: 1, overflow: TextOverflow.ellipsis),
-          ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                item.name,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 9,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                item.series,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.grey.shade500, fontSize: 7),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -320,6 +402,3 @@ class _TierItem {
   final String series;
   _TierItem(this.id, this.name, this.series);
 }
-
-
-

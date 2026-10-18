@@ -15,8 +15,9 @@ int decodePixelsForSize(
   int maxPixels = 2048,
 }) {
   if (!size.isFinite || size <= 0) return minPixels;
-  final dpr =
-      devicePixelRatio.isFinite && devicePixelRatio > 0 ? devicePixelRatio : 3.0;
+  final dpr = devicePixelRatio.isFinite && devicePixelRatio > 0
+      ? devicePixelRatio
+      : 3.0;
   final pixels = (size * dpr).round();
   if (pixels < minPixels) return minPixels;
   if (pixels > maxPixels) return maxPixels;
@@ -56,7 +57,10 @@ class BubbleImagePrefetch {
 }
 
 /// Warms every entry in [entries]; returns how many were newly scheduled.
-int precacheBubbleImages(BuildContext context, Iterable<BubbleImagePrefetch> entries) {
+int precacheBubbleImages(
+  BuildContext context,
+  Iterable<BubbleImagePrefetch> entries,
+) {
   var scheduled = 0;
   for (final entry in entries) {
     if (precacheBubbleImage(context, entry)) scheduled++;
@@ -84,11 +88,21 @@ bool precacheBubbleImage(BuildContext context, BubbleImagePrefetch entry) {
         );
       },
     ).catchError((Object error, StackTrace st) {
-      AppLogger.debug('ChatImagePrecache', 'Precache threw for ${entry.key}', error, st);
+      AppLogger.debug(
+        'ChatImagePrecache',
+        'Precache threw for ${entry.key}',
+        error,
+        st,
+      );
     });
   } catch (e, st) {
     _warmedImageKeys.remove(entry.key);
-    AppLogger.debug('ChatImagePrecache', 'Precache threw for ${entry.key}', e, st);
+    AppLogger.debug(
+      'ChatImagePrecache',
+      'Precache threw for ${entry.key}',
+      e,
+      st,
+    );
     return false;
   }
   return true;

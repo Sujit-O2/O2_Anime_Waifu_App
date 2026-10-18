@@ -16,13 +16,13 @@ class PremiumPageRoute<T> extends PageRouteBuilder<T> {
     this.style = RouteTransitionStyle.fadeSlide,
     super.settings,
   }) : super(
-          transitionDuration: animDuration,
-          reverseTransitionDuration: animDuration,
-          pageBuilder: (_, _, _) => child,
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            return _buildTransition(style, animation, secondaryAnimation, child);
-          },
-        );
+         transitionDuration: animDuration,
+         reverseTransitionDuration: animDuration,
+         pageBuilder: (_, _, _) => child,
+         transitionsBuilder: (context, animation, secondaryAnimation, child) {
+           return _buildTransition(style, animation, secondaryAnimation, child);
+         },
+       );
 
   static Widget _buildTransition(
     RouteTransitionStyle style,
@@ -64,17 +64,11 @@ class PremiumPageRoute<T> extends PageRouteBuilder<T> {
             begin: const Offset(0, 0.15),
             end: Offset.zero,
           ).animate(curved),
-          child: FadeTransition(
-            opacity: curved,
-            child: child,
-          ),
+          child: FadeTransition(opacity: curved, child: child),
         );
 
       case RouteTransitionStyle.fade:
-        return FadeTransition(
-          opacity: curved,
-          child: child,
-        );
+        return FadeTransition(opacity: curved, child: child);
 
       case RouteTransitionStyle.sharedAxis:
         // Shared axis Z (depth) transition
@@ -96,34 +90,23 @@ class PremiumPageRoute<T> extends PageRouteBuilder<T> {
   }
 }
 
-enum RouteTransitionStyle {
-  fadeSlide,
-  fadeScale,
-  slideUp,
-  fade,
-  sharedAxis,
-}
+enum RouteTransitionStyle { fadeSlide, fadeScale, slideUp, fade, sharedAxis }
 
 /// Hero-compatible page route with custom animation
 class HeroPageRoute<T> extends PageRouteBuilder<T> {
   final Widget child;
 
-  HeroPageRoute({
-    required this.child,
-    super.settings,
-  }) : super(
-          transitionDuration: const Duration(milliseconds: 400),
-          reverseTransitionDuration: const Duration(milliseconds: 350),
-          pageBuilder: (_, _, _) => child,
-          transitionsBuilder: (_, animation, _, child) {
-            final curved = CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            );
-            return FadeTransition(
-              opacity: curved,
-              child: child,
-            );
-          },
-        );
+  HeroPageRoute({required this.child, super.settings})
+    : super(
+        transitionDuration: const Duration(milliseconds: 400),
+        reverseTransitionDuration: const Duration(milliseconds: 350),
+        pageBuilder: (_, _, _) => child,
+        transitionsBuilder: (_, animation, _, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return FadeTransition(opacity: curved, child: child);
+        },
+      );
 }

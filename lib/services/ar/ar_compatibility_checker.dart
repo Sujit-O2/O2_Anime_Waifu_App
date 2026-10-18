@@ -97,8 +97,9 @@ abstract final class ArCompatibilityChecker {
   static Future<ArCompatibility?> _probeViaPlatformChannel() async {
     try {
       const channel = MethodChannel(_channelName);
-      final String? result =
-          await channel.invokeMethod<String>('checkArAvailability');
+      final String? result = await channel.invokeMethod<String>(
+        'checkArAvailability',
+      );
       switch (result) {
         case 'supported':
           return ArCompatibility.supported;

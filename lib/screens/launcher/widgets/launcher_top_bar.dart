@@ -43,7 +43,7 @@ class LauncherTopBar extends StatelessWidget {
     final hPad = _hPad(context);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 0),
+      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 0),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Row(

@@ -43,7 +43,11 @@ class _TiltCardState extends State<TiltCard> {
   void _onPanCancel() => _reset();
 
   void _reset() {
-    setState(() { _rotX = 0; _rotY = 0; _touching = false; });
+    setState(() {
+      _rotX = 0;
+      _rotY = 0;
+      _touching = false;
+    });
   }
 
   @override
@@ -93,10 +97,10 @@ class _ParticleOverlayState extends State<ParticleOverlay>
   void initState() {
     super.initState();
     _particles = List.generate(widget.particleCount, (_) => _randomParticle());
-    _ctrl = AnimationController(
-      vsync: this, duration: const Duration(seconds: 1))
-      ..addListener(_tick)
-      ..repeat();
+    _ctrl =
+        AnimationController(vsync: this, duration: const Duration(seconds: 1))
+          ..addListener(_tick)
+          ..repeat();
   }
 
   _Particle _randomParticle() => _Particle(
@@ -142,8 +146,14 @@ class _ParticleOverlayState extends State<ParticleOverlay>
 
 class _Particle {
   double x, y, speed, size, drift, opacity;
-  _Particle({required this.x, required this.y, required this.speed,
-    required this.size, required this.drift, required this.opacity});
+  _Particle({
+    required this.x,
+    required this.y,
+    required this.speed,
+    required this.size,
+    required this.drift,
+    required this.opacity,
+  });
 }
 
 class _ParticlePainter extends CustomPainter {
@@ -158,8 +168,10 @@ class _ParticlePainter extends CustomPainter {
     for (final p in particles) {
       textPainter.text = TextSpan(
         text: emoji,
-        style: TextStyle(fontSize: p.size, 
-          color: Colors.white.withValues(alpha: p.opacity)),
+        style: TextStyle(
+          fontSize: p.size,
+          color: Colors.white.withValues(alpha: p.opacity),
+        ),
       );
       textPainter.layout();
       textPainter.paint(canvas, Offset(p.x * size.width, p.y * size.height));
@@ -167,7 +179,8 @@ class _ParticlePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ParticlePainter old) => old.progress != progress;
+  bool shouldRepaint(covariant _ParticlePainter old) =>
+      old.progress != progress;
 }
 
 /// Glassmorphic overlay — frosted glass effect for headers and cards.
@@ -217,10 +230,7 @@ class _GlowingBorderCardState extends State<GlowingBorderCard>
       builder: (_, child) {
         final t = _ctrl.value;
         // Shift gradient alignment smoothly
-        final begin = Alignment(
-          cos(t * 2 * pi) * 1.0,
-          sin(t * 2 * pi) * 1.0,
-        );
+        final begin = Alignment(cos(t * 2 * pi) * 1.0, sin(t * 2 * pi) * 1.0);
         final end = Alignment(
           cos((t + 0.5) * 2 * pi) * 1.0,
           sin((t + 0.5) * 2 * pi) * 1.0,
@@ -231,11 +241,20 @@ class _GlowingBorderCardState extends State<GlowingBorderCard>
             gradient: LinearGradient(
               begin: begin,
               end: end,
-              colors: widget.colors ?? [tokens?.glowColor ?? Colors.pinkAccent, tokens?.tertiary ?? Colors.deepPurpleAccent],
+              colors:
+                  widget.colors ??
+                  [
+                    tokens?.glowColor ?? Colors.pinkAccent,
+                    tokens?.tertiary ?? Colors.deepPurpleAccent,
+                  ],
             ),
             boxShadow: [
               BoxShadow(
-                color: (widget.colors?.first ?? tokens?.glowColor ?? Colors.pinkAccent).withValues(alpha: 0.2 + t * 0.15),
+                color:
+                    (widget.colors?.first ??
+                            tokens?.glowColor ??
+                            Colors.pinkAccent)
+                        .withValues(alpha: 0.2 + t * 0.15),
                 blurRadius: 16,
                 spreadRadius: -4,
               ),
@@ -260,13 +279,13 @@ class _GlowingBorderCardState extends State<GlowingBorderCard>
 class BreathingDot extends StatefulWidget {
   final Color color;
   final double size;
-  
+
   const BreathingDot({
     super.key,
     this.color = Colors.greenAccent,
     this.size = 8,
   });
-  
+
   @override
   State<BreathingDot> createState() => _BreathingDotState();
 }
@@ -274,7 +293,7 @@ class BreathingDot extends StatefulWidget {
 class _BreathingDotState extends State<BreathingDot>
     with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
-  
+
   @override
   void initState() {
     super.initState();
@@ -283,13 +302,13 @@ class _BreathingDotState extends State<BreathingDot>
       duration: const Duration(milliseconds: 1800),
     )..repeat(reverse: true);
   }
-  
+
   @override
   void dispose() {
     _ctrl.dispose();
     super.dispose();
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -342,11 +361,13 @@ class AnimatedCounter extends StatelessWidget {
       builder: (_, val, _) {
         return Text(
           '$prefix${val.toInt()}$suffix',
-          style: style ?? const TextStyle(
-            color: Colors.white,
-            fontSize: 24,
-            fontWeight: FontWeight.w900,
-          ),
+          style:
+              style ??
+              const TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+              ),
         );
       },
     );
@@ -434,7 +455,8 @@ class _RadialPulseState extends State<RadialPulse>
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>();
-    final resolvedColor = widget.color ?? tokens?.glowColor ?? Colors.pinkAccent;
+    final resolvedColor =
+        widget.color ?? tokens?.glowColor ?? Colors.pinkAccent;
     return AnimatedBuilder(
       animation: _ctrl,
       builder: (_, _) {
@@ -527,7 +549,8 @@ class _ShimmerTextState extends State<ShimmerText>
 
   @override
   Widget build(BuildContext context) {
-    final baseStyle = widget.style ??
+    final baseStyle =
+        widget.style ??
         const TextStyle(
           color: Colors.white,
           fontSize: 18,
@@ -595,8 +618,10 @@ class _SlideInWidgetState extends State<SlideInWidget>
 
     final curved = CurvedAnimation(parent: _ctrl, curve: widget.curve);
     _opacity = Tween<double>(begin: 0, end: 1).animate(curved);
-    _position = Tween<Offset>(begin: widget.beginOffset, end: Offset.zero)
-        .animate(curved);
+    _position = Tween<Offset>(
+      begin: widget.beginOffset,
+      end: Offset.zero,
+    ).animate(curved);
 
     if (widget.delay == Duration.zero) {
       _ctrl.forward();
@@ -617,10 +642,7 @@ class _SlideInWidgetState extends State<SlideInWidget>
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _opacity,
-      child: SlideTransition(
-        position: _position,
-        child: widget.child,
-      ),
+      child: SlideTransition(position: _position, child: widget.child),
     );
   }
 }

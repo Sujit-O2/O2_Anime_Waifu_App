@@ -1,0 +1,3 @@
+class CampaignService {
+  void startCampaign() {}
+}

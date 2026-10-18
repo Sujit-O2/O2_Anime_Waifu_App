@@ -11,7 +11,8 @@ class QuickSettingsWidget extends StatelessWidget {
   const QuickSettingsWidget({super.key});
 
   @override
-  Widget build(BuildContext context) => ChangeNotifierProvider<QuickSettingsController>(
+  Widget build(BuildContext context) =>
+      ChangeNotifierProvider<QuickSettingsController>(
         create: (_) => QuickSettingsController(),
         child: const _QuickSettingsPanel(),
       );
@@ -103,9 +104,9 @@ class _QuickSettingsPanel extends StatelessWidget {
           header: true,
           child: Text(
             'Quick Settings',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
         ),
         const SizedBox(height: 8),
@@ -124,11 +125,7 @@ class _QuickSettingsPanel extends StatelessWidget {
           value: c.brightness,
           onChanged: c.setBrightness,
         ),
-        _SliderTile(
-          label: 'Volume',
-          value: c.volume,
-          onChanged: c.setVolume,
-        ),
+        _SliderTile(label: 'Volume', value: c.volume, onChanged: c.setVolume),
       ],
     );
   }
@@ -147,14 +144,14 @@ class _ToggleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SwitchListTile(
-        // SwitchListTile wraps itself in MergeSemantics, so the switch node
-        // already carries the title as its label — no extra node needed and no
-        // double announcement.
-        title: Text(label),
-        value: value,
-        onChanged: onChanged,
-        contentPadding: EdgeInsets.zero,
-      );
+    // SwitchListTile wraps itself in MergeSemantics, so the switch node
+    // already carries the title as its label — no extra node needed and no
+    // double announcement.
+    title: Text(label),
+    value: value,
+    onChanged: onChanged,
+    contentPadding: EdgeInsets.zero,
+  );
 }
 
 class _SliderTile extends StatelessWidget {
@@ -172,20 +169,20 @@ class _SliderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Semantics(
-            label: label,
-            value: _formatPercent(value),
-            excludeSemantics: true,
-            child: Text('$label: ${_formatPercent(value)}'),
-          ),
-          Slider(
-            value: value,
-            onChanged: onChanged,
-            label: '$label: ${_formatPercent(value)}',
-            semanticFormatterCallback: _formatPercent,
-          ),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      Semantics(
+        label: label,
+        value: _formatPercent(value),
+        excludeSemantics: true,
+        child: Text('$label: ${_formatPercent(value)}'),
+      ),
+      Slider(
+        value: value,
+        onChanged: onChanged,
+        label: '$label: ${_formatPercent(value)}',
+        semanticFormatterCallback: _formatPercent,
+      ),
+    ],
+  );
 }

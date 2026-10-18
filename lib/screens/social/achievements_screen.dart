@@ -45,10 +45,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         ),
         title: Row(
           children: <Widget>[
-            Text(
-              def.emoji,
-              style: const TextStyle(fontSize: 28),
-            ),
+            Text(def.emoji, style: const TextStyle(fontSize: 28)),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -92,8 +89,9 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                     isUnlocked
                         ? Icons.check_circle_rounded
                         : Icons.lock_outline_rounded,
-                    color:
-                        isUnlocked ? Colors.greenAccent : Colors.orangeAccent,
+                    color: isUnlocked
+                        ? Colors.greenAccent
+                        : Colors.orangeAccent,
                     size: 18,
                   ),
                   const SizedBox(width: 10),
@@ -117,13 +115,8 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context),
-            style: TextButton.styleFrom(
-              foregroundColor: V2Theme.primaryColor,
-            ),
-            child: const // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Close'),
+            style: TextButton.styleFrom(foregroundColor: V2Theme.primaryColor),
+            child: const Text('Close'),
           ),
         ],
       ),
@@ -143,9 +136,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         child: SafeArea(
           child: _loading
               ? const Center(
-                  child: CircularProgressIndicator(
-                    color: V2Theme.primaryColor,
-                  ),
+                  child: CircularProgressIndicator(color: V2Theme.primaryColor),
                 )
               : RefreshIndicator(
                   onRefresh: _load,
@@ -167,7 +158,9 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                                     onPressed: () => Navigator.pop(context),
                                     icon: Icon(
                                       Icons.arrow_back_ios_new_rounded,
-                                      color: Colors.white.withValues(alpha: 0.7),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.7,
+                                      ),
                                     ),
                                   ),
                                   Expanded(
@@ -175,7 +168,6 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: <Widget>[
-                                        // TODO(i18n): wrap with AppLocalizations
                                         Text(
                                           'Achievements',
                                           style: GoogleFonts.outfit(
@@ -184,11 +176,12 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                                             fontWeight: FontWeight.w800,
                                           ),
                                         ),
-                                        // TODO(i18n): wrap with AppLocalizations
                                         Text(
                                           'Your relationship milestones.',
                                           style: GoogleFonts.outfit(
-                                            color: Colors.white.withValues(alpha: 0.54),
+                                            color: Colors.white.withValues(
+                                              alpha: 0.54,
+                                            ),
                                             fontSize: 12,
                                           ),
                                         ),
@@ -207,8 +200,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                                     children: <Widget>[
                                       const DefaultTextStyle(
                                         style: TextStyle(fontSize: 32),
-                                        child: // TODO(i18n): wrap with AppLocalizations
- Text('🏆'),
+                                        child: Text('🏆'),
                                       ),
                                       const SizedBox(width: 16),
                                       Expanded(
@@ -237,9 +229,8 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                                                     .withValues(alpha: 0.1),
                                                 valueColor:
                                                     const AlwaysStoppedAnimation<
-                                                        Color>(
-                                                  V2Theme.primaryColor,
-                                                ),
+                                                      Color
+                                                    >(V2Theme.primaryColor),
                                               ),
                                             ),
                                           ],
@@ -257,31 +248,28 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                         sliver: SliverGrid(
-                          delegate: SliverChildBuilderDelegate(
-                            (context, i) {
-                              final def = AchievementsService.all[i];
-                              final isUnlocked = _unlocked.contains(def.id);
-                              return AnimatedEntry(
-                                index: i + 2,
-                                child: GestureDetector(
-                                  onTap: () =>
-                                      _showAchievementDetails(def, isUnlocked),
-                                  child: AchievementBadge(
-                                    def: def,
-                                    unlocked: isUnlocked,
-                                  ),
+                          delegate: SliverChildBuilderDelegate((context, i) {
+                            final def = AchievementsService.all[i];
+                            final isUnlocked = _unlocked.contains(def.id);
+                            return AnimatedEntry(
+                              index: i + 2,
+                              child: GestureDetector(
+                                onTap: () =>
+                                    _showAchievementDetails(def, isUnlocked),
+                                child: AchievementBadge(
+                                  def: def,
+                                  unlocked: isUnlocked,
                                 ),
-                              );
-                            },
-                            childCount: AchievementsService.all.length,
-                          ),
+                              ),
+                            );
+                          }, childCount: AchievementsService.all.length),
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            childAspectRatio: 0.8,
-                          ),
+                                crossAxisCount: 3,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                                childAspectRatio: 0.8,
+                              ),
                         ),
                       ),
                     ],
@@ -292,6 +280,3 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     );
   }
 }
-
-
-

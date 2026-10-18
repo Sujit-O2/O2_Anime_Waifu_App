@@ -57,8 +57,9 @@ class _EmotionMemoryTimelinePageState extends State<EmotionMemoryTimelinePage> {
       now.subtract(const Duration(days: 30)),
       now.add(const Duration(days: 1)),
     );
-    final distribution =
-        _service.getEmotionDistribution(period: const Duration(days: 30));
+    final distribution = _service.getEmotionDistribution(
+      period: const Duration(days: 30),
+    );
     final anniversaries = _service.getAnniversaries();
 
     return Scaffold(
@@ -90,52 +91,72 @@ class _EmotionMemoryTimelinePageState extends State<EmotionMemoryTimelinePage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(/* TODO(i18n) */ '30-Day Mood Mix',
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  /* TODO(i18n) */ '30-Day Mood Mix',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
                 if (distribution.isEmpty)
                   const Card(
                     child: Padding(
                       padding: EdgeInsets.all(18),
-                      child: Text(/* TODO(i18n) */ 'Record a moment to build your timeline.'),
+                      child: Text(
+                        /* TODO(i18n) */ 'Record a moment to build your timeline.',
+                      ),
                     ),
                   )
                 else
-                  ...distribution.entries.map((entry) => Card(
-                        child: ListTile(
-                          leading: Text(entry.key.emoji,
-                              style: const TextStyle(fontSize: 24)),
-                          title: Text(entry.key.label),
-                          trailing: Text(/* TODO(i18n) */ '${entry.value}'),
+                  ...distribution.entries.map(
+                    (entry) => Card(
+                      child: ListTile(
+                        leading: Text(
+                          entry.key.emoji,
+                          style: const TextStyle(fontSize: 24),
                         ),
-                      )),
+                        title: Text(entry.key.label),
+                        trailing: Text(/* TODO(i18n) */ '${entry.value}'),
+                      ),
+                    ),
+                  ),
                 if (anniversaries.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  Text(/* TODO(i18n) */ 'Today in Memory',
-                      style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    /* TODO(i18n) */ 'Today in Memory',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 8),
-                  ...anniversaries.map((item) => Card(
-                        child: ListTile(
-                          leading: const Icon(Icons.event_available_rounded),
-                          title: Text(item.message),
-                        ),
-                      )),
+                  ...anniversaries.map(
+                    (item) => Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.event_available_rounded),
+                        title: Text(item.message),
+                      ),
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 16),
-                Text(/* TODO(i18n) */ 'Recent Moments',
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  /* TODO(i18n) */ 'Recent Moments',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
-                ...memories.take(12).map((memory) => Card(
-                      child: ListTile(
-                        leading: Text(memory.emotion.emoji,
-                            style: const TextStyle(fontSize: 24)),
-                        title: Text(memory.description),
-                        subtitle: Text(
-                          /* TODO(i18n) */ 'Intensity ${(memory.intensity * 100).round()}%'
-                          '${memory.trigger == null ? '' : ' • ${memory.trigger}'}',
+                ...memories
+                    .take(12)
+                    .map(
+                      (memory) => Card(
+                        child: ListTile(
+                          leading: Text(
+                            memory.emotion.emoji,
+                            style: const TextStyle(fontSize: 24),
+                          ),
+                          title: Text(memory.description),
+                          subtitle: Text(
+                            /* TODO(i18n) */ 'Intensity ${(memory.intensity * 100).round()}%'
+                            '${memory.trigger == null ? '' : ' • ${memory.trigger}'}',
+                          ),
                         ),
                       ),
-                    )),
+                    ),
               ],
             ),
     );
@@ -188,10 +209,14 @@ class _EmotionForm extends StatelessWidget {
               value: emotion,
               decoration: const InputDecoration(labelText: 'Emotion'),
               items: EmotionType.values
-                  .map((item) => DropdownMenuItem(
-                        value: item,
-                        child: Text(/* TODO(i18n) */ '${item.emoji} ${item.label}'),
-                      ))
+                  .map(
+                    (item) => DropdownMenuItem(
+                      value: item,
+                      child: Text(
+                        /* TODO(i18n) */ '${item.emoji} ${item.label}',
+                      ),
+                    ),
+                  )
                   .toList(),
               onChanged: (value) {
                 if (value != null) onEmotionChanged(value);

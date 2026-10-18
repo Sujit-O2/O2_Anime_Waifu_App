@@ -17,14 +17,14 @@ class Particle {
   static final _random = math.Random();
 
   Particle(Size size, this.type)
-      : x = _random.nextDouble() * size.width,
-        y = _random.nextDouble() * size.height,
-        vx = 0,
-        vy = 0,
-        radius = _random.nextDouble() * 2.5 + 0.5,
-        speed = _random.nextDouble() * 0.4 + 0.1,
-        theta = _random.nextDouble() * 2 * math.pi,
-        opacity = _random.nextDouble() * 0.5 + 0.1;
+    : x = _random.nextDouble() * size.width,
+      y = _random.nextDouble() * size.height,
+      vx = 0,
+      vy = 0,
+      radius = _random.nextDouble() * 2.5 + 0.5,
+      speed = _random.nextDouble() * 0.4 + 0.1,
+      theta = _random.nextDouble() * 2 * math.pi,
+      opacity = _random.nextDouble() * 0.5 + 0.1;
 
   void update(Size size, Offset? interactionPoint) {
     theta += 0.002;
@@ -99,7 +99,11 @@ class ParticlePainter extends CustomPainter {
   static Path? _sakuraPathCache;
 
   ParticlePainter(
-      this.particles, this.animationValue, this.themeColor, this.type);
+    this.particles,
+    this.animationValue,
+    this.themeColor,
+    this.type,
+  );
 
   void _drawSakura(Canvas canvas, double x, double y, double r, Paint paint) {
     if (_sakuraPathCache == null) {
@@ -130,17 +134,20 @@ class ParticlePainter extends CustomPainter {
           break;
         case ParticleType.squares:
           canvas.drawRect(
-              Rect.fromCenter(
-                  center: Offset(p.x, p.y),
-                  width: p.radius * 2,
-                  height: p.radius * 2),
-              paint);
+            Rect.fromCenter(
+              center: Offset(p.x, p.y),
+              width: p.radius * 2,
+              height: p.radius * 2,
+            ),
+            paint,
+          );
           break;
         case ParticleType.lines:
           canvas.drawLine(
-              Offset(p.x, p.y),
-              Offset(p.x + p.radius * 2, p.y + p.radius * 2),
-              paint..strokeWidth = 1.0);
+            Offset(p.x, p.y),
+            Offset(p.x + p.radius * 2, p.y + p.radius * 2),
+            paint..strokeWidth = 1.0,
+          );
           break;
         case ParticleType.sakura:
           _drawSakura(canvas, p.x, p.y, p.radius, paint);
@@ -148,24 +155,33 @@ class ParticlePainter extends CustomPainter {
         case ParticleType.embers:
           final r = p.radius;
           canvas.drawRect(
-              Rect.fromCenter(
-                  center: Offset(p.x, p.y), width: r * 1.5, height: r * 1.5),
-              paint);
+            Rect.fromCenter(
+              center: Offset(p.x, p.y),
+              width: r * 1.5,
+              height: r * 1.5,
+            ),
+            paint,
+          );
           break;
         case ParticleType.bubbles:
           canvas.drawCircle(
-              Offset(p.x, p.y),
-              p.radius,
-              paint
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 0.5);
+            Offset(p.x, p.y),
+            p.radius,
+            paint
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 0.5,
+          );
           break;
         case ParticleType.leaves:
           final r = p.radius;
           canvas.drawOval(
-              Rect.fromCenter(
-                  center: Offset(p.x, p.y), width: r * 2.5, height: r * 1.2),
-              paint);
+            Rect.fromCenter(
+              center: Offset(p.x, p.y),
+              width: r * 2.5,
+              height: r * 1.2,
+            ),
+            paint,
+          );
           break;
         case ParticleType.snow:
           canvas.drawCircle(Offset(p.x, p.y), p.radius * 0.8, paint);
@@ -175,11 +191,13 @@ class ParticlePainter extends CustomPainter {
           canvas.drawCircle(Offset(p.x, p.y), r, paint);
           break;
         case ParticleType.rain:
-          canvas.drawLine(Offset(p.x, p.y), Offset(p.x, p.y + 10),
-              paint..strokeWidth = 0.5);
+          canvas.drawLine(
+            Offset(p.x, p.y),
+            Offset(p.x, p.y + 10),
+            paint..strokeWidth = 0.5,
+          );
           break;
       }
-
     }
   }
 
@@ -238,8 +256,10 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
   void _onScroll() {
     if (widget.controller == null ||
         !widget.controller!.hasClients ||
-        !widget.controller!.position.hasContentDimensions) return;
-    final speed = widget.controller!.position.userScrollDirection ==
+        !widget.controller!.position.hasContentDimensions)
+      return;
+    final speed =
+        widget.controller!.position.userScrollDirection ==
             ScrollDirection.reverse
         ? -1.2
         : 1.2;
@@ -270,7 +290,9 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
               particles = List.generate(
                 count,
                 (_) => Particle(
-                    Size(constraints.maxWidth, constraints.maxHeight), pType),
+                  Size(constraints.maxWidth, constraints.maxHeight),
+                  pType,
+                ),
               );
             }
             final theme = AppThemes.getTheme(mode);
@@ -279,7 +301,8 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
             return GestureDetector(
               onPanUpdate: (details) {
                 final now = DateTime.now();
-                if (now.difference(_lastInteractionUpdate).inMilliseconds < 33) return;  // ~30fps
+                if (now.difference(_lastInteractionUpdate).inMilliseconds < 33)
+                  return; // ~30fps
                 _lastInteractionUpdate = now;
                 setState(() => interactionPoint = details.localPosition);
               },
@@ -300,10 +323,13 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
                           // Frame budget check: skip expensive update if behind
                           final now = DateTime.now();
                           final elapsed = now.difference(_lastFrameTime);
-                          if (elapsed.inMilliseconds > 32) { // ~30fps for particles
+                          if (elapsed.inMilliseconds > 32) {
+                            // ~30fps for particles
                             _lastFrameTime = now;
                             final size = Size(
-                                constraints.maxWidth, constraints.maxHeight);
+                              constraints.maxWidth,
+                              constraints.maxHeight,
+                            );
                             for (var p in particles) {
                               p.update(size, interactionPoint);
                             }
@@ -311,7 +337,11 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
 
                           return CustomPaint(
                             painter: ParticlePainter(
-                                particles, _controller.value, primary, pType),
+                              particles,
+                              _controller.value,
+                              primary,
+                              pType,
+                            ),
                             size: Size.infinite,
                             isComplex: true,
                             willChange: true,
@@ -350,7 +380,7 @@ class _StaticBackgroundLayer extends StatelessWidget {
             height: double.infinity,
             child: bgUrl.startsWith('http')
                 ? Image.network(
-                    bgUrl, cacheWidth: 300,
+                    bgUrl,
                     fit: BoxFit.cover,
                     filterQuality: FilterQuality.low,
                     cacheWidth: cacheW,
@@ -358,35 +388,38 @@ class _StaticBackgroundLayer extends StatelessWidget {
                     errorBuilder: (_, _, _) => Container(
                       color: const Color(0xFF0A0A1A),
                       child: const Center(
-                        child: Icon(Icons.broken_image_outlined,
-                            color: Colors.white24, size: 32),
+                        child: Icon(
+                          Icons.broken_image_outlined,
+                          color: Colors.white24,
+                          size: 32,
+                        ),
                       ),
                     ),
                   )
                 : bgUrl.startsWith('assets/')
-                    ? Image.asset(
-                        bgUrl, cacheWidth: 300,
-                        fit: BoxFit.cover,
-                        // AQ61: same screen-sized decode cap as the network
-                        // branch — a full-res wallpaper is otherwise decoded
-                        // at source resolution behind a full-bleed blur.
-                        cacheWidth: cacheW,
-                        cacheHeight: cacheH,
-                      )
-                    : Image.network(
-                        bgUrl, cacheWidth: 300,
-                        fit: BoxFit.cover,
-                        cacheWidth: cacheW,
-                        cacheHeight: cacheH,
-                        errorBuilder: (c, e, s) => Image.asset(
-                          WaifuProfiles.current.sidebarBg, cacheWidth: 300,
-                          fit: BoxFit.cover,
-                          filterQuality: FilterQuality.low,
-                          cacheWidth: cacheW,
-                          cacheHeight: cacheH,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                      ),
+                ? Image.asset(
+                    bgUrl,
+                    fit: BoxFit.cover,
+                    // AQ61: same screen-sized decode cap as the network
+                    // branch — a full-res wallpaper is otherwise decoded
+                    // at source resolution behind a full-bleed blur.
+                    cacheWidth: cacheW,
+                    cacheHeight: cacheH,
+                  )
+                : Image.network(
+                    bgUrl,
+                    fit: BoxFit.cover,
+                    cacheWidth: cacheW,
+                    cacheHeight: cacheH,
+                    errorBuilder: (c, e, s) => Image.asset(
+                      WaifuProfiles.current.sidebarBg,
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.low,
+                      cacheWidth: cacheW,
+                      cacheHeight: cacheH,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                  ),
           );
         }
 

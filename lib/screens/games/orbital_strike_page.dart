@@ -35,14 +35,21 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
     super.initState();
     unawaited(AppDB.instance.recordUsage('orbital_strike'));
     _pulseCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1200))
-      ..repeat(reverse: true);
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat(reverse: true);
     _strikeCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 800));
-    _pulseAnim = Tween<double>(begin: 0.8, end: 1.0).animate(
-        CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
-    _strikeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-        CurvedAnimation(parent: _strikeCtrl, curve: Curves.easeOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _pulseAnim = Tween<double>(
+      begin: 0.8,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
+    _strikeAnim = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _strikeCtrl, curve: Curves.easeOut));
   }
 
   @override
@@ -65,9 +72,11 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
 
   Future<void> _fireOrbitalStrike() async {
     if (_ultimateMeter < 1.0 || _onCooldown || _striking) {
-      setState(() => _statusMsg = _ultimateMeter < 1.0
-          ? 'Not enough charge! Keep charging.'
-          : 'On cooldown! Wait $_cooldownSec s');
+      setState(
+        () => _statusMsg = _ultimateMeter < 1.0
+            ? 'Not enough charge! Keep charging.'
+            : 'On cooldown! Wait $_cooldownSec s',
+      );
       return;
     }
     setState(() {
@@ -83,7 +92,8 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
       _striking = false;
       _totalStrikes++;
       _totalDamage += dmg;
-      _statusMsg = '💥 ORBITAL STRIKE! $dmg damage in ${_strikeRadius.toInt()}m radius!';
+      _statusMsg =
+          '💥 ORBITAL STRIKE! $dmg damage in ${_strikeRadius.toInt()}m radius!';
       _onCooldown = true;
       _cooldownSec = _maxCooldown;
     });
@@ -93,7 +103,10 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
   void _startCooldown() {
     _cooldownTimer?.cancel();
     _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       setState(() {
         _cooldownSec--;
         if (_cooldownSec <= 0) {
@@ -112,26 +125,32 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text('☄️ Orbital Strike',
-            style: GoogleFonts.orbitron(
-                color: const Color(0xFFFF4500) /* TODO(i18n) */, fontWeight: FontWeight.bold)),
+        title: Text(
+          '☄️ Orbital Strike',
+          style: GoogleFonts.orbitron(
+            color: const Color(0xFFFF4500) /* TODO(i18n) */,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         iconTheme: const IconThemeData(color: Color(0xFFFF4500)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(children: [
-          _buildTargetZone(),
-          const SizedBox(height: 20),
-          _buildMeterCard(),
-          const SizedBox(height: 16),
-          _buildStatusCard(),
-          const SizedBox(height: 16),
-          _buildActionButtons(),
-          const SizedBox(height: 16),
-          _buildStatsCard(),
-          const SizedBox(height: 16),
-          _buildInfoCard(),
-        ]),
+        child: Column(
+          children: [
+            _buildTargetZone(),
+            const SizedBox(height: 20),
+            _buildMeterCard(),
+            const SizedBox(height: 16),
+            _buildStatusCard(),
+            const SizedBox(height: 16),
+            _buildActionButtons(),
+            const SizedBox(height: 16),
+            _buildStatsCard(),
+            const SizedBox(height: 16),
+            _buildInfoCard(),
+          ],
+        ),
       ),
     );
   }
@@ -146,49 +165,61 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
         ),
         border: Border.all(color: const Color(0xFFFF4500).withAlpha(80)),
       ),
-      child: Stack(alignment: Alignment.center, children: [
-        // Crosshair rings
-        ...List.generate(3, (i) => AnimatedBuilder(
-          animation: _pulseAnim,
-          builder: (_, _) => Container(
-            width: (60.0 + i * 50) * _pulseAnim.value,
-            height: (60.0 + i * 50) * _pulseAnim.value,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                  color: const Color(0xFFFF4500).withAlpha(120 - i * 30),
-                  width: 1.5),
-            ),
-          ),
-        )),
-        // Strike flash
-        if (_striking)
-          AnimatedBuilder(
-            animation: _strikeAnim,
-            builder: (_, _) => Container(
-              width: _strikeRadius * 2 * _strikeAnim.value,
-              height: _strikeRadius * 2 * _strikeAnim.value,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0xFFFF4500).withAlpha(
-                    (200 * (1 - _strikeAnim.value)).toInt()),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // Crosshair rings
+          ...List.generate(
+            3,
+            (i) => AnimatedBuilder(
+              animation: _pulseAnim,
+              builder: (_, _) => Container(
+                width: (60.0 + i * 50) * _pulseAnim.value,
+                height: (60.0 + i * 50) * _pulseAnim.value,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0xFFFF4500).withAlpha(120 - i * 30),
+                    width: 1.5,
+                  ),
+                ),
               ),
             ),
           ),
-        // Center icon
-        Icon(_striking ? Icons.local_fire_department : Icons.gps_fixed,
+          // Strike flash
+          if (_striking)
+            AnimatedBuilder(
+              animation: _strikeAnim,
+              builder: (_, _) => Container(
+                width: _strikeRadius * 2 * _strikeAnim.value,
+                height: _strikeRadius * 2 * _strikeAnim.value,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(
+                    0xFFFF4500,
+                  ).withAlpha((200 * (1 - _strikeAnim.value)).toInt()),
+                ),
+              ),
+            ),
+          // Center icon
+          Icon(
+            _striking ? Icons.local_fire_department : Icons.gps_fixed,
             color: _striking ? Colors.orange : const Color(0xFFFF4500),
-            size: 40),
-        // Label
-        Positioned(
-          bottom: 12,
-          child: Text(
-            _striking ? '💥 IMPACT!' : 'TARGET ZONE',
-            style: GoogleFonts.orbitron(
-                color: const Color(0xFFFF4500), fontSize: 12),
+            size: 40,
           ),
-        ),
-      ]),
+          // Label
+          Positioned(
+            bottom: 12,
+            child: Text(
+              _striking ? '💥 IMPACT!' : 'TARGET ZONE',
+              style: GoogleFonts.orbitron(
+                color: const Color(0xFFFF4500),
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -200,36 +231,58 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFFF4500).withAlpha(60)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text('ORBITAL CHARGE',
-              style: GoogleFonts.orbitron(
-                  color: const Color(0xFFFF4500) /* TODO(i18n) */, fontSize: 12)),
-          Text('${(_ultimateMeter * 100).toInt()}%',
-              style: GoogleFonts.orbitron(
-                  color: Colors.white, fontWeight: FontWeight.bold) /* TODO(i18n) */),
-        ]),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: _ultimateMeter,
-            minHeight: 12,
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-            valueColor: AlwaysStoppedAnimation<Color>(
-                _ultimateMeter >= 1.0 ? Colors.orange : const Color(0xFFFF4500)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'ORBITAL CHARGE',
+                style: GoogleFonts.orbitron(
+                  color: const Color(0xFFFF4500) /* TODO(i18n) */,
+                  fontSize: 12,
+                ),
+              ),
+              Text(
+                '${(_ultimateMeter * 100).toInt()}%',
+                style: GoogleFonts.orbitron(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ) /* TODO(i18n) */,
+              ),
+            ],
           ),
-        ),
-        if (_onCooldown) ...[
           const SizedBox(height: 8),
-          Row(children: [
-            const Icon(Icons.timer, color: Colors.grey, size: 14),
-            const SizedBox(width: 4),
-            Text('Cooldown: $_cooldownSec s',
-                style: const TextStyle(color: Colors.grey, fontSize: 12) /* TODO(i18n) */),
-          ]),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: _ultimateMeter,
+              minHeight: 12,
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                _ultimateMeter >= 1.0 ? Colors.orange : const Color(0xFFFF4500),
+              ),
+            ),
+          ),
+          if (_onCooldown) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(Icons.timer, color: Colors.grey, size: 14),
+                const SizedBox(width: 4),
+                Text(
+                  'Cooldown: $_cooldownSec s',
+                  style: const TextStyle(
+                    color: Colors.grey,
+                    fontSize: 12,
+                  ) /* TODO(i18n) */,
+                ),
+              ],
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 
@@ -242,42 +295,49 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
-      child: Text(_statusMsg,
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
-          textAlign: TextAlign.center),
+      child: Text(
+        _statusMsg,
+        style: TextStyle(
+          color: Colors.white.withValues(alpha: 0.7),
+          fontSize: 13,
+        ),
+        textAlign: TextAlign.center,
+      ),
     );
   }
 
   Widget _buildActionButtons() {
-    return Row(children: [
-      Expanded(
-        child: ElevatedButton.icon(
-          onPressed: _onCooldown || _striking ? null : _chargeUltimate,
-          icon: const Icon(Icons.bolt),
-          label: const Text('CHARGE') /* TODO(i18n) */,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 14),
+    return Row(
+      children: [
+        Expanded(
+          child: ElevatedButton.icon(
+            onPressed: _onCooldown || _striking ? null : _chargeUltimate,
+            icon: const Icon(Icons.bolt),
+            label: const Text('CHARGE') /* TODO(i18n) */,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
           ),
         ),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: ElevatedButton.icon(
-          onPressed: _ultimateMeter >= 1.0 && !_onCooldown && !_striking
-              ? _fireOrbitalStrike
-              : null,
-          icon: const Icon(Icons.rocket_launch),
-          label: const Text('FIRE!') /* TODO(i18n) */,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFFF4500),
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 14),
+        const SizedBox(width: 12),
+        Expanded(
+          child: ElevatedButton.icon(
+            onPressed: _ultimateMeter >= 1.0 && !_onCooldown && !_striking
+                ? _fireOrbitalStrike
+                : null,
+            icon: const Icon(Icons.rocket_launch),
+            label: const Text('FIRE!') /* TODO(i18n) */,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFF4500),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
           ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 
   Widget _buildStatsCard() {
@@ -288,24 +348,35 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
-      child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-        _stat('STRIKES', '$_totalStrikes', Icons.flash_on),
-        _stat('TOTAL DMG', '$_totalDamage', Icons.local_fire_department),
-        _stat('RADIUS', '${_strikeRadius.toInt()}m', Icons.radar),
-      ]),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _stat('STRIKES', '$_totalStrikes', Icons.flash_on),
+          _stat('TOTAL DMG', '$_totalDamage', Icons.local_fire_department),
+          _stat('RADIUS', '${_strikeRadius.toInt()}m', Icons.radar),
+        ],
+      ),
     );
   }
 
   Widget _stat(String label, String value, IconData icon) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-      Icon(icon, color: const Color(0xFFFF4500), size: 22),
-      const SizedBox(height: 4),
-      Text(value,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, color: const Color(0xFFFF4500), size: 22),
+        const SizedBox(height: 4),
+        Text(
+          value,
           style: GoogleFonts.orbitron(
-              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-      Text(label,
-          style: const TextStyle(color: Colors.grey, fontSize: 10)),
-    ]);
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 10)),
+      ],
+    );
   }
 
   Widget _buildInfoCard() {
@@ -316,20 +387,31 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('ABILITY INFO',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'ABILITY INFO',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFFFF4500) /* TODO(i18n) */, fontSize: 11)),
-        const SizedBox(height: 8),
-        Text(
-          '• Charge meter by tapping CHARGE (5 taps = full)\n'
-          '• Fire when meter is 100% for maximum devastation\n'
-          '• Deals 800–1200 damage in 120m radius\n'
-          '• 30-second cooldown after each strike\n'
-          '• Telegraphed by warning circle — enemies can evade!',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */, fontSize: 12, height: 1.6),
-        ),
-      ]),
+              color: const Color(0xFFFF4500) /* TODO(i18n) */,
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '• Charge meter by tapping CHARGE (5 taps = full)\n'
+            '• Fire when meter is 100% for maximum devastation\n'
+            '• Deals 800–1200 damage in 120m radius\n'
+            '• 30-second cooldown after each strike\n'
+            '• Telegraphed by warning circle — enemies can evade!',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */,
+              fontSize: 12,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -91,6 +91,7 @@ class O2AuroraBackground extends StatefulWidget {
   final int particleCount;
   final bool enableAurora;
   final bool enableDepthLayers;
+
   /// When false, the animation is paused to save CPU/GPU on non-chat pages.
   final bool active;
 
@@ -126,7 +127,10 @@ class _O2AuroraBackgroundState extends State<O2AuroraBackground>
   }
 
   void _initParticles() {
-    _particles = List.generate(widget.particleCount, (_) => _Particle.random(_rng));
+    _particles = List.generate(
+      widget.particleCount,
+      (_) => _Particle.random(_rng),
+    );
   }
 
   @override
@@ -189,14 +193,14 @@ class _Particle {
   });
 
   factory _Particle.random(math.Random rng) => _Particle(
-        x: rng.nextDouble(),
-        y: rng.nextDouble(),
-        size: rng.nextDouble() * 2.5 + 0.5,
-        speed: rng.nextDouble() * 0.3 + 0.1,
-        opacity: rng.nextDouble() * 0.4 + 0.1,
-        drift: (rng.nextDouble() - 0.5) * 0.015,
-        phase: rng.nextDouble() * math.pi * 2,
-      );
+    x: rng.nextDouble(),
+    y: rng.nextDouble(),
+    size: rng.nextDouble() * 2.5 + 0.5,
+    speed: rng.nextDouble() * 0.3 + 0.1,
+    opacity: rng.nextDouble() * 0.4 + 0.1,
+    drift: (rng.nextDouble() - 0.5) * 0.015,
+    phase: rng.nextDouble() * math.pi * 2,
+  );
 }
 
 // ─── Background Painter ───────────────────────────────────────────────────────
@@ -244,13 +248,9 @@ class _BackgroundPainter extends CustomPainter {
       ..shader = RadialGradient(
         center: Alignment.bottomCenter,
         radius: 1.2,
-        colors: [
-          Colors.transparent,
-          palette.base.withValues(alpha: 0.6),
-        ],
+        colors: [Colors.transparent, palette.base.withValues(alpha: 0.6)],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
-    canvas.drawRect(
-        Rect.fromLTWH(0, 0, size.width, size.height), vignette);
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), vignette);
 
     // Subtle radial glow at center
     final centerGlow = Paint()
@@ -260,13 +260,9 @@ class _BackgroundPainter extends CustomPainter {
           math.cos(t * math.pi * 2) * 0.2,
         ),
         radius: 0.8,
-        colors: [
-          palette.aurora[0].withValues(alpha: 0.04),
-          Colors.transparent,
-        ],
+        colors: [palette.aurora[0].withValues(alpha: 0.04), Colors.transparent],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
-    canvas.drawRect(
-        Rect.fromLTWH(0, 0, size.width, size.height), centerGlow);
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), centerGlow);
   }
 
   void _paintAurora(Canvas canvas, Size size) {
@@ -275,10 +271,11 @@ class _BackgroundPainter extends CustomPainter {
 
     for (int i = 0; i < colors.length; i++) {
       final phase = t + i * (1.0 / colors.length);
-      final y = size.height *
-          (0.2 + 0.5 * math.sin(phase * math.pi * 2 + i * 0.8));
+      final y =
+          size.height * (0.2 + 0.5 * math.sin(phase * math.pi * 2 + i * 0.8));
       final width = size.width * (0.6 + 0.4 * math.cos(phase * math.pi));
-      final x = (size.width - width) / 2 +
+      final x =
+          (size.width - width) / 2 +
           size.width * 0.1 * math.sin(phase * math.pi * 3 + i);
 
       final rect = Rect.fromLTWH(x, y - 60, width, 120);
@@ -306,7 +303,9 @@ class _BackgroundPainter extends CustomPainter {
       final py = (p.y - p.speed * t) % 1.0;
       final twinkle = 0.5 + 0.5 * math.sin(t * math.pi * 4 + p.phase);
 
-      paint.color = palette.particleColor.withValues(alpha: p.opacity * twinkle);
+      paint.color = palette.particleColor.withValues(
+        alpha: p.opacity * twinkle,
+      );
       canvas.drawCircle(
         Offset(px * size.width, py * size.height),
         p.size,
@@ -349,10 +348,10 @@ class _O2ReactiveMeshState extends State<O2ReactiveMesh>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(seconds: 10))
-      ..repeat();
-    _nodes = List.generate(
-        widget.nodeCount, (_) => _MeshNode.random(_rng));
+      vsync: this,
+      duration: const Duration(seconds: 10),
+    )..repeat();
+    _nodes = List.generate(widget.nodeCount, (_) => _MeshNode.random(_rng));
   }
 
   @override
@@ -397,16 +396,18 @@ class _MeshNode {
   });
 
   factory _MeshNode.random(math.Random rng) => _MeshNode(
-        x: rng.nextDouble(),
-        y: rng.nextDouble(),
-        vx: (rng.nextDouble() - 0.5) * 0.02,
-        vy: (rng.nextDouble() - 0.5) * 0.02,
-        phase: rng.nextDouble() * math.pi * 2,
-      );
+    x: rng.nextDouble(),
+    y: rng.nextDouble(),
+    vx: (rng.nextDouble() - 0.5) * 0.02,
+    vy: (rng.nextDouble() - 0.5) * 0.02,
+    phase: rng.nextDouble() * math.pi * 2,
+  );
 
   Offset position(double t, Size size) {
-    final px = (x + vx * t * 5 + 0.05 * math.sin(t * math.pi * 2 + phase)) % 1.0;
-    final py = (y + vy * t * 5 + 0.05 * math.cos(t * math.pi * 2 + phase)) % 1.0;
+    final px =
+        (x + vx * t * 5 + 0.05 * math.sin(t * math.pi * 2 + phase)) % 1.0;
+    final py =
+        (y + vy * t * 5 + 0.05 * math.cos(t * math.pi * 2 + phase)) % 1.0;
     return Offset(px * size.width, py * size.height);
   }
 }

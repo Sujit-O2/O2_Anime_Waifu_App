@@ -136,4 +136,135 @@ class PrefsKeys {
   static const String wakeNoiseFloorRms = 'wake_noise_floor_rms_v1';
 
   static const String outfitV1 = 'flutter.outfit_v1';
+
+  // Onboarding progress (P1/P6/P12)
+  /// Index of the last onboarding carousel page the user actually reached.
+  /// Lets a first run resume instead of restarting from page 0.
+  static const String onboardingTourPage = 'onboarding_tour_page_v1';
+
+  /// Index of the last completed profile-setup sub-step (0-4).
+  /// Lets the 5-step wizard resume instead of restarting from step 0.
+  static const String onboardingProfileStep = 'onboarding_profile_step_v1';
+
+  /// Whether the pre-permission rationale screen has been shown.
+  static const String permissionsRationaleDone =
+      'permissions_rationale_done_v1';
+
+  /// Lifestyle goals / focus areas selected during onboarding (JSON list).
+  /// Empty means "not answered" — used to personalise daily goals.
+  static const String lifestyleGoals = 'lifestyle_goals_v1';
+
+  /// Preferred response tone picked during onboarding (see `ResponseTone`).
+  static const String tonePreference = 'tone_preference_v1';
+
+  /// AI personality mode selected on `ai_personality_modes_page`.
+  /// The companion prompt override itself lives in [aiPersonalityPrompt].
+  static const String aiPersonalityMode = 'ai_personality_mode';
+
+  /// Whether the AI copilot suggestion engine is switched on.
+  static const String aiCopilotEnabled = 'ai_copilot_enabled_v1';
+
+  // Retention & streaks (P2/P8)
+  /// Canonical day-streak book keeping, owned by `StreakService`.
+  /// `streak_last` is an ISO date, the rest are ints.
+  static const String streakLastActivityDate = 'streak_last_date_v2';
+  static const String streakCurrentDays = 'streak_current_v2';
+  static const String streakBestDays = 'streak_best_v2';
+  static const String streakTotalDays = 'streak_total_days_v2';
+
+  /// ISO dates (yyyy-MM-dd) of the last 7 days the user checked in.
+  /// JSON-encoded `List<String>`.
+  static const String streakWeekCheckins = 'streak_week_v2';
+
+  /// Milestone index already celebrated, so the dialog only fires once.
+  static const String lastCelebratedMilestone = 'last_celebrated_milestone_v1';
+  static const String lastCelebratedLevel = 'last_celebrated_level_v1';
+
+  // Daily ritual / goals (P7)
+  /// JSON-encoded `List<bool>` completion state for the current day's goals.
+  static const String dailyGoalsState = 'daily_goals_state_v1';
+
+  /// ISO date the goal completion state above belongs to.
+  static const String dailyGoalsDate = 'daily_goals_date_v1';
+
+  /// JSON-encoded `Set<String>` of goal ids already paid out today, owned by
+  /// `DailyGoalStore`. Written *before* the grant so a second tap cannot
+  /// double-pay, and rolled back when a completion is undone so re-ticking
+  /// pays out again (ROUTINE-004).
+  static const String dailyGoalsAwarded = 'daily_goals_awarded_v1';
+
+  /// ISO date the awarded-ledger above belongs to.
+  static const String dailyGoalsAwardedDate = 'daily_goals_awarded_date_v1';
+
+  /// JSON-encoded `List<String>` of per-goal ISO timestamps recording when each
+  /// was *deliberately skipped* rather than merely incomplete (ROUTINE-005).
+  static const String dailyGoalsSkipped = 'daily_goals_skipped_v1';
+
+  /// JSON-encoded `List<String>` of routine ids the user dismissed from their
+  /// suggestion list, so they stop coming back (ROUTINE-013).
+  static const String dismissedRoutines = 'dismissed_routines_v1';
+
+  // Interests (P30)
+  /// Interests the user picked during onboarding (JSON-encoded `List<String>`).
+  /// Empty/absent means "not answered" — used to bias the daily goal rotation.
+  static const String userInterests = 'user_interests_v1';
+
+  /// JSON-encoded user-authored seven-day daily ritual/wellness/leisure plan.
+  static const String dailyJourney = 'daily_journey_v1';
+
+  // Habit loops (P7)
+  /// JSON-encoded `Map<String, int>` per-loop progress (count) for the owning
+  /// day. The morning loop caps at 1 tap, the evening loop at 1 tap and the
+  /// hydration loop at [int] glasses (cap 3/day).
+  static const String habitLoopsState = 'habit_loops_state_v1';
+
+  /// ISO date the [habitLoopsState] value above belongs to. A stale date means
+  /// "no progress" — the counters are reset at day change, honestly.
+  static const String habitLoopsDate = 'habit_loops_date_v1';
+
+  /// JSON-encoded `Set<String>` of loop ids already paid out today, owned by
+  /// `HabitLoopService`. Written *before* the grant (claim-before-grant), the
+  /// same ordering rule the daily goals ledger uses, so a second tap can never
+  /// double-pay and a crash can never pay again.
+  static const String habitLoopsAwarded = 'habit_loops_awarded_v1';
+
+  /// ISO date the [habitLoopsAwarded] ledger above belongs to.
+  static const String habitLoopsAwardedDate = 'habit_loops_awarded_date_v1';
+
+  /// JSON-encoded `Map<String, {current,best,lastDate}>` per-loop day-streaks.
+  static const String habitLoopsStreaks = 'habit_loops_streaks_v1';
+
+  // Gratitude moment (P31)
+  /// JSON-encoded `{date, text}` — today's one-line gratitude note.
+  static const String ritualGratitude = 'ritual_gratitude_v1';
+
+  /// Whether the gratitude moment has already been paid today (5 points,
+  /// once/day; edits never re-pay). Claim-before-grant like the goal ledger.
+  static const String ritualGratitudeAwarded = 'ritual_gratitude_awarded_v1';
+
+  /// ISO date the [ritualGratitudeAwarded] flag above belongs to.
+  static const String ritualGratitudeAwardedDate =
+      'ritual_gratitude_awarded_date_v1';
+
+  // Games (GAME)
+  /// Whether mini-game audio and background music may play at all. Game sounds
+  /// previously had no persisted switch and defaulted to on, so a user who had
+  /// muted the app still got music (GAME-014).
+  static const String gameAudioEnabled = 'game_audio_enabled_v1';
+
+  /// Whether to respect the OS "remove animations" accessibility setting in
+  /// timed activities, replacing timed visual effects with static feedback
+  /// (GAME-006).
+  static const String gameReducedMotion = 'game_reduced_motion_v1';
+
+  /// JSON-encoded `Map<String, int>` of reward grants already paid for a
+  /// given activity run, keyed by `<gameId>:<sessionKey>`. `addPoints` is a
+  /// plain increment with no dedup of its own, so any activity that can be
+  /// replayed, retried, or re-entered must route its payout through this
+  /// ledger first (GAME-002/GAME-010).
+  static const String gameRewardLedger = 'game_reward_ledger_v1';
+
+  /// ISO timestamp of the last activity/routine interaction, used to offer a
+  /// genuinely no-pressure exit rather than implying work was lost (GAME-011).
+  static const String gameLastSessionAt = 'game_last_session_at_v1';
 }

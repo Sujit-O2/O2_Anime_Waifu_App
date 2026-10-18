@@ -27,23 +27,45 @@ class _SocialFeaturesPageState extends State<SocialFeaturesPage>
   ];
 
   List<_Activity> _feed(AppDesignTokens tokens) => [
-    const _Activity(Icons.star, 'Earned "Social Butterfly" badge', '2m ago',
-        Colors.amber),
-    const _Activity(Icons.people, 'Connected with 3 new friends', '1h ago',
-        Colors.blue),
-    const _Activity(Icons.emoji_events, 'Reached Level 8 Social Score', '3h ago',
-        Colors.purple),
-    const _Activity(Icons.chat_bubble, 'Completed 50 conversations', '1d ago',
-        Colors.teal),
-    _Activity(Icons.favorite, 'Received 12 reactions today', '1d ago',
-        tokens.glowColor),
+    const _Activity(
+      Icons.star,
+      'Earned "Social Butterfly" badge',
+      '2m ago',
+      Colors.amber,
+    ),
+    const _Activity(
+      Icons.people,
+      'Connected with 3 new friends',
+      '1h ago',
+      Colors.blue,
+    ),
+    const _Activity(
+      Icons.emoji_events,
+      'Reached Level 8 Social Score',
+      '3h ago',
+      Colors.purple,
+    ),
+    const _Activity(
+      Icons.chat_bubble,
+      'Completed 50 conversations',
+      '1d ago',
+      Colors.teal,
+    ),
+    _Activity(
+      Icons.favorite,
+      'Received 12 reactions today',
+      '1d ago',
+      tokens.glowColor,
+    ),
   ];
 
   @override
   void initState() {
     super.initState();
     _ringCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1200));
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
     _ringAnim = CurvedAnimation(parent: _ringCtrl, curve: Curves.easeOutCubic);
     _ringCtrl.forward();
   }
@@ -65,10 +87,10 @@ class _SocialFeaturesPageState extends State<SocialFeaturesPage>
             expandedHeight: 120,
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
-              title: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Social Features',
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
+              title: Text(
+                'Social Features',
+                style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+              ),
               background: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -87,28 +109,37 @@ class _SocialFeaturesPageState extends State<SocialFeaturesPage>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _ScoreCard(
-                      score: _socialScore,
-                      max: _maxScore,
-                      anim: _ringAnim,
-                      cs: cs),
+                    score: _socialScore,
+                    max: _maxScore,
+                    anim: _ringAnim,
+                    cs: cs,
+                  ),
                   const SizedBox(height: 16),
                   _StatsRow(cs: cs),
                   const SizedBox(height: 20),
-                  // TODO(i18n): wrap with AppLocalizations
-                  // TODO(i18n): wrap with AppLocalizations
-                  Text('Friend Suggestions',
-                      style: GoogleFonts.outfit(
-                          fontSize: 16, fontWeight: FontWeight.w700)),
+                  Text(
+                    'Friend Suggestions',
+                    style: GoogleFonts.outfit(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   const SizedBox(height: 10),
-                  ..._friends(tokens).map((f) => _FriendCard(friend: f, cs: cs)),
+                  ..._friends(
+                    tokens,
+                  ).map((f) => _FriendCard(friend: f, cs: cs)),
                   const SizedBox(height: 20),
-                  // TODO(i18n): wrap with AppLocalizations
-                  // TODO(i18n): wrap with AppLocalizations
-                  Text('Activity Feed',
-                      style: GoogleFonts.outfit(
-                          fontSize: 16, fontWeight: FontWeight.w700)),
+                  Text(
+                    'Activity Feed',
+                    style: GoogleFonts.outfit(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   const SizedBox(height: 10),
-                  ..._feed(tokens).map((a) => _ActivityTile(activity: a, cs: cs)),
+                  ..._feed(
+                    tokens,
+                  ).map((a) => _ActivityTile(activity: a, cs: cs)),
                   const SizedBox(height: 80),
                 ],
               ),
@@ -122,11 +153,12 @@ class _SocialFeaturesPageState extends State<SocialFeaturesPage>
 
 // ── Score Card with animated ring ─────────────────────────────────────────
 class _ScoreCard extends StatelessWidget {
-  const _ScoreCard(
-      {required this.score,
-      required this.max,
-      required this.anim,
-      required this.cs});
+  const _ScoreCard({
+    required this.score,
+    required this.max,
+    required this.anim,
+    required this.cs,
+  });
   final double score;
   final double max;
   final Animation<double> anim;
@@ -149,11 +181,13 @@ class _ScoreCard extends StatelessWidget {
                 child: AnimatedBuilder(
                   animation: anim,
                   // AA2: Static 'pts' label passed as child to skip rebuild.
-                  child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('pts',
-                      style: GoogleFonts.outfit(
-                          fontSize: 11, color: cs.onSurfaceVariant)),
+                  child: Text(
+                    'pts',
+                    style: GoogleFonts.outfit(
+                      fontSize: 11,
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
                   builder: (_, child) => CustomPaint(
                     painter: _RingPainter(
                       progress: (score / max) * anim.value,
@@ -167,9 +201,10 @@ class _ScoreCard extends StatelessWidget {
                           Text(
                             '${(score * anim.value).round()}',
                             style: GoogleFonts.outfit(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                color: cs.primary),
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: cs.primary,
+                            ),
                           ),
                           child!,
                         ],
@@ -183,23 +218,30 @@ class _ScoreCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // TODO(i18n): wrap with AppLocalizations
-                    // TODO(i18n): wrap with AppLocalizations
-                    Text('Social Score',
-                        style: GoogleFonts.outfit(
-                            fontSize: 18, fontWeight: FontWeight.w700)),
+                    Text(
+                      'Social Score',
+                      style: GoogleFonts.outfit(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    // TODO(i18n): wrap with AppLocalizations
-                    // TODO(i18n): wrap with AppLocalizations
-                    Text('Level 8 — Social Butterfly',
-                        style: GoogleFonts.outfit(
-                            fontSize: 13,
-                            color: cs.primary,
-                            fontWeight: FontWeight.w600)),
+                    Text(
+                      'Level 8 — Social Butterfly',
+                      style: GoogleFonts.outfit(
+                        fontSize: 13,
+                        color: cs.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(height: 8),
-                    Text('${(max - score).round()} pts to Level 9',
-                        style: GoogleFonts.outfit(
-                            fontSize: 12, color: cs.onSurfaceVariant)),
+                    Text(
+                      '${(max - score).round()} pts to Level 9',
+                      style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
                     const SizedBox(height: 6),
                     LinearProgressIndicator(
                       value: score / max,
@@ -219,18 +261,17 @@ class _ScoreCard extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(
-      {required this.progress, required this.color, required this.bg})
-      : _bgPaint = Paint()
-          ..strokeWidth = 8
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..color = bg,
-        _progressPaint = Paint()
-          ..strokeWidth = 8
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..color = color;
+  _RingPainter({required this.progress, required this.color, required this.bg})
+    : _bgPaint = Paint()
+        ..strokeWidth = 8
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..color = bg,
+      _progressPaint = Paint()
+        ..strokeWidth = 8
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..color = color;
 
   final double progress;
   final Color color;
@@ -274,28 +315,38 @@ class _StatsRow extends StatelessWidget {
     ];
     return Row(
       children: stats
-          .map((s) => Expanded(
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 12, horizontal: 8),
-                    child: Column(
-                      children: [
-                        Icon(s.$3, color: cs.primary, size: 22),
-                        const SizedBox(height: 4),
-                        Text(s.$2,
-                            style: GoogleFonts.outfit(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700)),
-                        Text(s.$1,
-                            style: GoogleFonts.outfit(
-                                fontSize: 11,
-                                color: cs.onSurfaceVariant)),
-                      ],
-                    ),
+          .map(
+            (s) => Expanded(
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 12,
+                    horizontal: 8,
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(s.$3, color: cs.primary, size: 22),
+                      const SizedBox(height: 4),
+                      Text(
+                        s.$2,
+                        style: GoogleFonts.outfit(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        s.$1,
+                        style: GoogleFonts.outfit(
+                          fontSize: 11,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ))
+              ),
+            ),
+          )
           .toList(),
     );
   }
@@ -328,21 +379,30 @@ class _FriendCardState extends State<_FriendCard> {
           child: Text(
             friend.name[0],
             style: GoogleFonts.outfit(
-                fontWeight: FontWeight.w700, color: friend.color),
+              fontWeight: FontWeight.w700,
+              color: friend.color,
+            ),
           ),
         ),
-        title: Text(friend.name,
-            style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
-        subtitle: Text(friend.interests,
-            style: GoogleFonts.outfit(fontSize: 12, color: cs.onSurfaceVariant)),
+        title: Text(
+          friend.name,
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text(
+          friend.interests,
+          style: GoogleFonts.outfit(fontSize: 12, color: cs.onSurfaceVariant),
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('${friend.compatibility}%',
-                style: GoogleFonts.outfit(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.green)),
+            Text(
+              '${friend.compatibility}%',
+              style: GoogleFonts.outfit(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Colors.green,
+              ),
+            ),
             const SizedBox(width: 8),
             FilledButton.tonal(
               // AA3: null disables button with disabled styling once added.
@@ -352,19 +412,22 @@ class _FriendCardState extends State<_FriendCard> {
                       setState(() => _added = true);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                            content: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Added ${friend.name} as friend')),
+                          content: Text('Added ${friend.name} as friend'),
+                        ),
                       );
                     },
               style: FilledButton.styleFrom(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-              child: Text(_added ? 'Added ✓' : 'Add',
-                  style: GoogleFonts.outfit(fontSize: 12)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                _added ? 'Added ✓' : 'Add',
+                style: GoogleFonts.outfit(fontSize: 12),
+              ),
             ),
           ],
         ),
@@ -389,11 +452,11 @@ class _ActivityTile extends StatelessWidget {
           backgroundColor: cs.secondaryContainer,
           child: Icon(activity.icon, color: activity.color, size: 20),
         ),
-        title: Text(activity.text,
-            style: GoogleFonts.outfit(fontSize: 13)),
-        trailing: Text(activity.time,
-            style: GoogleFonts.outfit(
-                fontSize: 11, color: cs.onSurfaceVariant)),
+        title: Text(activity.text, style: GoogleFonts.outfit(fontSize: 13)),
+        trailing: Text(
+          activity.time,
+          style: GoogleFonts.outfit(fontSize: 11, color: cs.onSurfaceVariant),
+        ),
       ),
     );
   }

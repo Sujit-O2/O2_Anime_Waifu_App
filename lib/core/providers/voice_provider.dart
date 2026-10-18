@@ -104,7 +104,4 @@ class VoiceProvider extends ChangeNotifier {
 
   // ── Manual trigger callback (used by launcher) ─────────────────────────────
   VoidCallback? startManualMicCallback;
-
 }
-
-

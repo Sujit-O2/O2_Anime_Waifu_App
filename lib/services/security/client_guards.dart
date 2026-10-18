@@ -22,7 +22,10 @@ import 'package:anime_waifu/utils/pii_sanitizer.dart';
 abstract final class Id3Guard {
   static const int maxFieldChars = 500;
   static const int maxFields = 40;
-  static final RegExp _markup = RegExp(r'<[^>]*>|javascript:|data:text/html', caseSensitive: false);
+  static final RegExp _markup = RegExp(
+    r'<[^>]*>|javascript:|data:text/html',
+    caseSensitive: false,
+  );
 
   /// Sanitizes a tag map (title/artist/album/…). Drops markup, truncates.
   static Map<String, String> sanitize(Map<String, String> tags) {
@@ -52,7 +55,10 @@ class RateLimiter {
     final now = DateTime.now();
     _hits.removeWhere((t) => now.difference(t) > window);
     if (_hits.length >= maxHits) {
-      AppLogger.warn('RateLimit', 'throttled (${_hits.length}/$maxHits per $window)');
+      AppLogger.warn(
+        'RateLimit',
+        'throttled (${_hits.length}/$maxHits per $window)',
+      );
       return false;
     }
     _hits.add(now);
@@ -65,18 +71,23 @@ class RateLimiter {
 /// AO47 — clipboard hygiene for ephemeral secrets.
 abstract final class ClipboardGuard {
   /// Copies [secret] then clears the clipboard after [ttl] (default 30s).
-  static Future<void> copyEphemeral(String secret, {Duration ttl = const Duration(seconds: 30)}) async {
+  static Future<void> copyEphemeral(
+    String secret, {
+    Duration ttl = const Duration(seconds: 30),
+  }) async {
     await Clipboard.setData(ClipboardData(text: secret));
-    unawaited(Future.delayed(ttl, () async {
-      try {
-        final current = await Clipboard.getData('text/plain');
-        if (current?.text == secret) {
-          await Clipboard.setData(const ClipboardData(text: ''));
+    unawaited(
+      Future.delayed(ttl, () async {
+        try {
+          final current = await Clipboard.getData('text/plain');
+          if (current?.text == secret) {
+            await Clipboard.setData(const ClipboardData(text: ''));
+          }
+        } catch (e) {
+          if (kDebugMode) AppLogger.debug('ClipboardGuard', 'clear failed: $e');
         }
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('ClipboardGuard', 'clear failed: $e');
-      }
-    }));
+      }),
+    );
   }
 }
 
@@ -100,11 +111,14 @@ abstract final class SecureDelete {
       }
       await raf.close();
       await file.delete();
-    } catch (e, st) {
+    } catch (e) {
       try {
         await file.delete();
-      } catch (_, st) {/* best effort */}
-      if (kDebugMode) AppLogger.debug('SecureDelete', 'wipe fallback delete: $e');
+      } catch (_) {
+        /* best effort */
+      }
+      if (kDebugMode)
+        AppLogger.debug('SecureDelete', 'wipe fallback delete: $e');
     }
   }
 }

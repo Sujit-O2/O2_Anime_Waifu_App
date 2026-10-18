@@ -20,7 +20,10 @@ class ChatPaginationHelper {
     final currentCount = currentMessages.length;
     if (currentCount >= allMessages.length) return currentMessages;
 
-    final newCount = (currentCount + messagesPerPage).clamp(0, allMessages.length);
+    final newCount = (currentCount + messagesPerPage).clamp(
+      0,
+      allMessages.length,
+    );
     return allMessages.sublist(allMessages.length - newCount);
   }
 

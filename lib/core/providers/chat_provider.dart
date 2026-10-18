@@ -1,4 +1,3 @@
-import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -6,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import '../../models/chat_message.dart';
-
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// ChatProvider
@@ -25,15 +23,20 @@ class ChatProvider extends ChangeNotifier {
   ChatProvider({
     ChatStorageRepository? storageRepo,
     PersonaRepository? personaRepo,
-  })  : _storageRepo = storageRepo ?? ChatStorageRepository(),
-        _personaRepo = personaRepo ?? PersonaRepository();
+  }) : _storageRepo = storageRepo ?? ChatStorageRepository(),
+       _personaRepo = personaRepo ?? PersonaRepository();
   // ── Message lists ──────────────────────────────────────────────────────────
+  // These expose the live backing lists on purpose: callers legitimately mutate
+  // them in place (chat_home_page pin/unpin + edit, reaction_picker_sheet
+  // reaction edits). Returning an unmodifiable copy broke those flows with
+  // "Unsupported operation: Cannot add to an unmodifiable list".
   final List<ChatMessage> _messages = [];
-  List<ChatMessage> get messages => List.unmodifiable(_messages);
+  List<ChatMessage> get messages => _messages;
   final List<ChatMessage> _pastMessages = [];
-  List<ChatMessage> get pastMessages => List.unmodifiable(_pastMessages); // older messages from prev session
+  List<ChatMessage> get pastMessages =>
+      _pastMessages; // older messages from prev session
   final List<ChatMessage> _pinnedMessages = [];
-  List<ChatMessage> get pinnedMessages => List.unmodifiable(_pinnedMessages);
+  List<ChatMessage> get pinnedMessages => _pinnedMessages;
 
   // ── Busy / speaking state ──────────────────────────────────────────────────
   bool _isBusy = false;
@@ -62,6 +65,13 @@ class ChatProvider extends ChangeNotifier {
   }
 
   // ── Pull-to-refresh counter ────────────────────────────────────────────────
+  int _swipeCount = 0;
+  int get swipeCount => _swipeCount;
+  set swipeCount(int value) {
+    if (_swipeCount == value) return;
+    _swipeCount = value;
+    notifyListeners();
+  }
 
   // ── User message counter ───────────────────────────────────────────────────
   int userMessageCount = 0;
@@ -121,7 +131,6 @@ class ChatProvider extends ChangeNotifier {
   String waifuPromptOverride = '';
 
   // ── API key status ─────────────────────────────────────────────────────────
-      // TODO(i18n): Translate this string
   String _apiKeyStatus = 'Checking...';
   String get apiKeyStatus => _apiKeyStatus;
   set apiKeyStatus(String v) {
@@ -136,6 +145,15 @@ class ChatProvider extends ChangeNotifier {
   set selectedPersona(String v) {
     if (_selectedPersona == v) return;
     _selectedPersona = v;
+    notifyListeners();
+  }
+
+  String? _activeCompanionProfileId;
+  String get chatHistoryId => _activeCompanionProfileId ?? _selectedPersona;
+
+  void setActiveCompanionProfile(String? profileId) {
+    if (_activeCompanionProfileId == profileId) return;
+    _activeCompanionProfileId = profileId;
     notifyListeners();
   }
 
@@ -193,7 +211,6 @@ class ChatProvider extends ChangeNotifier {
     }
   }
 
-
   // ── Convenience: add a message and notify ──────────────────────────────────
   void addMessage(ChatMessage msg) {
     _messages.add(msg);
@@ -216,11 +233,11 @@ class ChatProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-
   void insertPastMessages() {
     if (_pastMessages.isNotEmpty) {
       _messages.insertAll(0, _pastMessages);
       _pastMessages.clear();
+      swipeCount = 0;
       notifyListeners();
     }
   }
@@ -240,5 +257,3 @@ class ChatProvider extends ChangeNotifier {
     super.dispose();
   }
 }
-
-

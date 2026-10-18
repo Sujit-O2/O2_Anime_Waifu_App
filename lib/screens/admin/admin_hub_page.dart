@@ -20,8 +20,9 @@ class AdminHubPage extends StatefulWidget {
 
 // T12: State restoration for selected category + search query.
 class _AdminHubPageState extends State<AdminHubPage> with RestorationMixin {
-  final RestorableString _selectedCategoryName =
-      RestorableString(AdminToolCategory.userManagement.name);
+  final RestorableString _selectedCategoryName = RestorableString(
+    AdminToolCategory.userManagement.name,
+  );
   late final RestorableTextEditingController _searchController;
 
   AdminToolCategory get _selectedCategoryId =>
@@ -59,7 +60,10 @@ class _AdminHubPageState extends State<AdminHubPage> with RestorationMixin {
   }
 
   // T2: Error boundary around navigation + actions. T11: confirm sensitive.
-  Future<void> _handleToolTap(AdminToolModel tool, AppLocalizations l10n) async {
+  Future<void> _handleToolTap(
+    AdminToolModel tool,
+    AppLocalizations l10n,
+  ) async {
     O2Haptics.tap();
     try {
       if (tool.requiresConfirmation) {
@@ -81,20 +85,23 @@ class _AdminHubPageState extends State<AdminHubPage> with RestorationMixin {
             pageBuilder: (context, animation, secondaryAnimation) => tool.page!,
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
-              return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0.1, 0.0),
-                    end: Offset.zero,
-                  ).animate(
-                    CurvedAnimation(
-                        parent: animation, curve: Curves.easeOutCubic),
-                  ),
-                  child: child,
-                ),
-              );
-            },
+                  return FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position:
+                          Tween<Offset>(
+                            begin: const Offset(0.1, 0.0),
+                            end: Offset.zero,
+                          ).animate(
+                            CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutCubic,
+                            ),
+                          ),
+                      child: child,
+                    ),
+                  );
+                },
             transitionDuration: const Duration(milliseconds: 350),
           ),
         );
@@ -104,7 +111,12 @@ class _AdminHubPageState extends State<AdminHubPage> with RestorationMixin {
         _runToolAction(tool, l10n);
       }
     } catch (e, st) {
-      AppLogger.error('AdminHub', 'Tool navigation failed for ${tool.id}', e, st);
+      AppLogger.error(
+        'AdminHub',
+        'Tool navigation failed for ${tool.id}',
+        e,
+        st,
+      );
       if (!mounted) return;
       showErrorSnackbar(context, l10n.errorGeneric);
     }
@@ -202,7 +214,8 @@ class _AdminHubPageState extends State<AdminHubPage> with RestorationMixin {
                       onTap: () {
                         O2Haptics.tap();
                         setState(
-                            () => _selectedCategoryName.value = cat.id.name);
+                          () => _selectedCategoryName.value = cat.id.name,
+                        );
                       },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 220),
@@ -214,10 +227,7 @@ class _AdminHubPageState extends State<AdminHubPage> with RestorationMixin {
                           gradient: isSelected
                               ? tokens.glassGradient
                               : LinearGradient(
-                                  colors: [
-                                    tokens.panelElevated,
-                                    tokens.panel,
-                                  ],
+                                  colors: [tokens.panelElevated, tokens.panel],
                                 ),
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
@@ -229,8 +239,9 @@ class _AdminHubPageState extends State<AdminHubPage> with RestorationMixin {
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: colors.primary
-                                        .withValues(alpha: 0.18),
+                                    color: colors.primary.withValues(
+                                      alpha: 0.18,
+                                    ),
                                     blurRadius: 20,
                                     spreadRadius: -4,
                                   ),
@@ -349,12 +360,14 @@ class _AdminHeaderCard extends StatelessWidget {
                 ],
               ),
               borderRadius: BorderRadius.circular(18),
-              border:
-                  Border.all(color: colors.primary.withValues(alpha: 0.28)),
+              border: Border.all(color: colors.primary.withValues(alpha: 0.28)),
             ),
             child: ExcludeSemantics(
-              child: Icon(Icons.admin_panel_settings,
-                  color: colors.primary, size: 24),
+              child: Icon(
+                Icons.admin_panel_settings,
+                color: colors.primary,
+                size: 24,
+              ),
             ),
           ),
           const SizedBox(width: 14),

@@ -21,7 +21,8 @@ class CodeGeneratorPage extends StatefulWidget {
   State<CodeGeneratorPage> createState() => _CodeGeneratorPageState();
 }
 
-class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProviderStateMixin {
+class _CodeGeneratorPageState extends State<CodeGeneratorPage>
+    with TickerProviderStateMixin {
   // TODO: Ensure TextEditingController is disposed
 
   final _promptCtrl = TextEditingController();
@@ -35,13 +36,30 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
   String _displayedCode = '';
   int _typewriterIndex = 0;
 
-  static const _languages = ['Dart', 'Python', 'JavaScript', 'TypeScript', 'Rust', 'Go', 'Java', 'C++', 'Swift', 'Kotlin'];
+  static const _languages = [
+    'Dart',
+    'Python',
+    'JavaScript',
+    'TypeScript',
+    'Rust',
+    'Go',
+    'Java',
+    'C++',
+    'Swift',
+    'Kotlin',
+  ];
 
   @override
   void initState() {
     super.initState();
-    _typewriterCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1));
-    _emptyStateCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat();
+    _typewriterCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1),
+    );
+    _emptyStateCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 8),
+    )..repeat();
   }
 
   @override
@@ -76,8 +94,64 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
   }
 
   List<TextSpan> _highlightSyntax(String code, BuildContext context) {
-    final keywords = {'import', 'class', 'final', 'void', 'return', 'if', 'else', 'for', 'while', 'async', 'await', 'switch', 'case', 'break', 'const', 'var', 'int', 'double', 'String', 'bool', 'List', 'Map', 'Set', 'Future', 'Stream', 'Widget', 'State', 'override', 'static', 'this', 'super', 'new', 'try', 'catch', 'throw', 'true', 'false', 'null'};
-    final typeKeywords = {'int', 'double', 'String', 'bool', 'List', 'Map', 'Set', 'Future', 'Stream', 'Widget', 'State', 'dynamic', 'Object', 'var', 'final', 'const'};
+    final keywords = {
+      'import',
+      'class',
+      'final',
+      'void',
+      'return',
+      'if',
+      'else',
+      'for',
+      'while',
+      'async',
+      'await',
+      'switch',
+      'case',
+      'break',
+      'const',
+      'var',
+      'int',
+      'double',
+      'String',
+      'bool',
+      'List',
+      'Map',
+      'Set',
+      'Future',
+      'Stream',
+      'Widget',
+      'State',
+      'override',
+      'static',
+      'this',
+      'super',
+      'new',
+      'try',
+      'catch',
+      'throw',
+      'true',
+      'false',
+      'null',
+    };
+    final typeKeywords = {
+      'int',
+      'double',
+      'String',
+      'bool',
+      'List',
+      'Map',
+      'Set',
+      'Future',
+      'Stream',
+      'Widget',
+      'State',
+      'dynamic',
+      'Object',
+      'var',
+      'final',
+      'const',
+    };
 
     final spans = <TextSpan>[];
     final buffer = StringBuffer();
@@ -87,7 +161,9 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
       buffer.write(chars[i]);
     }
 
-    final regex = RegExp(r'''(\b\w+\b|"[^"]*"|'[^']*'|//.*|/\*[\s\S]*?\*/|\d+\.?\d*|[{}\[\]();,.:])''');
+    final regex = RegExp(
+      r'''(\b\w+\b|"[^"]*"|'[^']*'|//.*|/\*[\s\S]*?\*/|\d+\.?\d*|[{}\[\]();,.:])''',
+    );
     final matches = regex.allMatches(code);
 
     int lastEnd = 0;
@@ -112,13 +188,23 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
         }
       } else if (RegExp(r'^\d+\.?\d*$').hasMatch(word)) {
         color = const Color(0xFFB5CEA8);
-      } else if (word == '{' || word == '}' || word == '(' || word == ')' || word == '[' || word == ']') {
+      } else if (word == '{' ||
+          word == '}' ||
+          word == '(' ||
+          word == ')' ||
+          word == '[' ||
+          word == ']') {
         color = const Color(0xFFFFD700);
       } else if (word == 'true' || word == 'false' || word == 'null') {
         color = const Color(0xFF569CD6);
       }
 
-      spans.add(TextSpan(text: word, style: TextStyle(color: color)));
+      spans.add(
+        TextSpan(
+          text: word,
+          style: TextStyle(color: color),
+        ),
+      );
       lastEnd = match.end;
     }
     if (lastEnd < code.length) {
@@ -138,36 +224,44 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
     HapticGate.run(HapticFeedback.mediumImpact);
 
     try {
-      final resp = await secureHttpClient.post(
-        Uri.parse(ApiConfig.groqChatUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
-        },
-        body: jsonEncode({
-          'model': 'openai/gpt-oss-120b',
-          'messages': [
-            {
-              'role': 'system',
-              'content': 'You are an expert programmer. Generate clean, production-ready code in $_selectedLang. Return ONLY the code in a markdown code block. No explanations outside the code block.'
+      final resp = await secureHttpClient
+          .post(
+            Uri.parse(ApiConfig.groqChatUrl),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
             },
-            {'role': 'user', 'content': _promptCtrl.text.trim()}
-          ],
-          'temperature': 0.3,
-          'max_tokens': 2000,
-        }),
-      ).timeout(const Duration(seconds: 30));
+            body: jsonEncode({
+              'model': 'openai/gpt-oss-120b',
+              'messages': [
+                {
+                  'role': 'system',
+                  'content':
+                      'You are an expert programmer. Generate clean, production-ready code in $_selectedLang. Return ONLY the code in a markdown code block. No explanations outside the code block.',
+                },
+                {'role': 'user', 'content': _promptCtrl.text.trim()},
+              ],
+              'temperature': 0.3,
+              'max_tokens': 2000,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
-        final content = data['choices']?[0]?['message']?['content'] ?? '// No code generated';
+        final content =
+            data['choices']?[0]?['message']?['content'] ??
+            '// No code generated';
         if (mounted) {
           setState(() => _generatedCode = content);
           _startTypewriter(content);
         }
       } else {
         if (mounted) {
-          setState(() => _generatedCode = '// Error: Failed to generate code\n// Status: ${resp.statusCode}');
+          setState(
+            () => _generatedCode =
+                '// Error: Failed to generate code\n// Status: ${resp.statusCode}',
+          );
           _startTypewriter(_generatedCode);
         }
       }
@@ -185,7 +279,10 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
   void _copyCode() {
     Clipboard.setData(ClipboardData(text: _generatedCode));
     setState(() => _copied = true);
-    Future.delayed(const Duration(seconds: 2), () => mounted ? setState(() => _copied = false) : null);
+    Future.delayed(
+      const Duration(seconds: 2),
+      () => mounted ? setState(() => _copied = false) : null,
+    );
   }
 
   @override
@@ -218,8 +315,10 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
                       const SizedBox(height: 12),
                       _buildGenerateButton(tokens, theme),
                       const SizedBox(height: 16),
-                      if (_generatedCode.isNotEmpty) _buildCodeOutput(tokens, theme),
-                      if (_generatedCode.isEmpty && !_loading) _buildEmptyState(tokens, theme),
+                      if (_generatedCode.isNotEmpty)
+                        _buildCodeOutput(tokens, theme),
+                      if (_generatedCode.isEmpty && !_loading)
+                        _buildEmptyState(tokens, theme),
                     ],
                   ),
                 ),
@@ -238,14 +337,22 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Icon(Icons.code, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          // TODO(i18n): Code Generator
-      Text('Code Generator',
-            style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800),
+          Text(
+            'Code Generator',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ],
       ),
@@ -270,7 +377,14 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                gradient: selected ? LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)]) : null,
+                gradient: selected
+                    ? LinearGradient(
+                        colors: [
+                          theme.colorScheme.primary,
+                          theme.colorScheme.primary.withValues(alpha: 0.8),
+                        ],
+                      )
+                    : null,
                 color: selected ? null : tokens.panelElevated,
                 border: Border.all(
                   color: selected ? theme.colorScheme.primary : tokens.outline,
@@ -278,8 +392,20 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
                 ),
                 boxShadow: selected
                     ? [
-                        BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.4), blurRadius: 12, spreadRadius: -2),
-                        BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.15), blurRadius: 20, spreadRadius: 0),
+                        BoxShadow(
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.4,
+                          ),
+                          blurRadius: 12,
+                          spreadRadius: -2,
+                        ),
+                        BoxShadow(
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.15,
+                          ),
+                          blurRadius: 20,
+                          spreadRadius: 0,
+                        ),
                       ]
                     : null,
               ),
@@ -306,7 +432,8 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
         maxLines: 4,
         style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14),
         decoration: InputDecoration(
-          hintText: 'Describe what code you want...\n\nExample: "Create a Flutter widget for an animated counter with gradient background"',
+          hintText:
+              'Describe what code you want...\n\nExample: "Create a Flutter widget for an animated counter with gradient background"',
           hintStyle: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.all(12),
@@ -341,11 +468,15 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
                     for (int i = 0; i < 6; i++)
                       Transform.translate(
                         offset: Offset(
-                          sin((_emptyStateCtrl.value * 2 * pi) + (i * pi / 3)) * 40,
-                          cos((_emptyStateCtrl.value * 2 * pi) + (i * pi / 3)) * 30,
+                          sin((_emptyStateCtrl.value * 2 * pi) + (i * pi / 3)) *
+                              40,
+                          cos((_emptyStateCtrl.value * 2 * pi) + (i * pi / 3)) *
+                              30,
                         ),
                         child: Opacity(
-                          opacity: 0.15 + 0.1 * sin((_emptyStateCtrl.value * 2 * pi) + i),
+                          opacity:
+                              0.15 +
+                              0.1 * sin((_emptyStateCtrl.value * 2 * pi) + i),
                           child: Text(
                             ['{', '}', '<', '>', '/', ';'][i],
                             style: GoogleFonts.firaCode(
@@ -356,15 +487,30 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
                           ),
                         ),
                       ),
-                    Icon(Icons.code, size: 48, color: tokens.textMuted.withValues(alpha: 0.5)),
+                    Icon(
+                      Icons.code,
+                      size: 48,
+                      color: tokens.textMuted.withValues(alpha: 0.5),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 20),
-                // TODO(i18n): Ready to generate code
-      Text('Ready to generate code', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
+                Text(
+                  'Ready to generate code',
+                  style: GoogleFonts.outfit(
+                    color: tokens.textMuted,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                // TODO(i18n): Describe what you need and watch the magic happen
-      Text('Describe what you need and watch the magic happen', style: GoogleFonts.outfit(color: tokens.textMuted.withValues(alpha: 0.7), fontSize: 12)),
+                Text(
+                  'Describe what you need and watch the magic happen',
+                  style: GoogleFonts.outfit(
+                    color: tokens.textMuted.withValues(alpha: 0.7),
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
           ),
@@ -384,29 +530,58 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
             children: [
               Row(
                 children: [
-                  Icon(Icons.terminal, color: theme.colorScheme.primary, size: 18),
+                  Icon(
+                    Icons.terminal,
+                    color: theme.colorScheme.primary,
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
-                  // TODO(i18n): Generated $_selectedLang
-      Text('Generated $_selectedLang',
-                    style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14),
+                  Text(
+                    'Generated $_selectedLang',
+                    style: GoogleFonts.outfit(
+                      color: tokens.onSurface,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
                   ),
                 ],
               ),
               GestureDetector(
                 onTap: _copyCode,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
-                    color: _copied ? const Color(0xFF4CAF50).withValues(alpha: 0.2) : tokens.panelElevated,
-                    border: Border.all(color: _copied ? const Color(0xFF4CAF50) : tokens.outline),
+                    color: _copied
+                        ? const Color(0xFF4CAF50).withValues(alpha: 0.2)
+                        : tokens.panelElevated,
+                    border: Border.all(
+                      color: _copied ? const Color(0xFF4CAF50) : tokens.outline,
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(_copied ? Icons.check : Icons.copy, size: 14, color: _copied ? const Color(0xFF4CAF50) : tokens.textSoft),
+                      Icon(
+                        _copied ? Icons.check : Icons.copy,
+                        size: 14,
+                        color: _copied
+                            ? const Color(0xFF4CAF50)
+                            : tokens.textSoft,
+                      ),
                       const SizedBox(width: 4),
-                      Text(_copied ? 'Copied' : 'Copy', style: GoogleFonts.outfit(color: _copied ? const Color(0xFF4CAF50) : tokens.textSoft, fontSize: 12)),
+                      Text(
+                        _copied ? 'Copied' : 'Copy',
+                        style: GoogleFonts.outfit(
+                          color: _copied
+                              ? const Color(0xFF4CAF50)
+                              : tokens.textSoft,
+                          fontSize: 12,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -421,7 +596,9 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               color: Colors.black.withValues(alpha: 0.4),
-              border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.1)),
+              border: Border.all(
+                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+              ),
             ),
             child: SingleChildScrollView(
               child: _displayedCode.isNotEmpty
@@ -433,7 +610,10 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
                     )
                   : SelectableText(
                       _generatedCode,
-                      style: GoogleFonts.firaCode(color: const Color(0xFF4CAF50), fontSize: 12),
+                      style: GoogleFonts.firaCode(
+                        color: const Color(0xFF4CAF50),
+                        fontSize: 12,
+                      ),
                     ),
             ),
           ),

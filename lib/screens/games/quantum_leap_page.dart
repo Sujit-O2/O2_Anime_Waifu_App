@@ -37,10 +37,13 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
     super.initState();
     unawaited(AppDB.instance.recordUsage('quantum_leap'));
     _portalCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 600))
-      ..repeat(reverse: true);
-    _portalAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-        CurvedAnimation(parent: _portalCtrl, curve: Curves.easeInOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    )..repeat(reverse: true);
+    _portalAnim = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _portalCtrl, curve: Curves.easeInOut));
   }
 
   @override
@@ -70,7 +73,8 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
       _leapLog.insert(0, {
         'mode': _leapMode,
         'time': DateTime.now().toIso8601String().substring(11, 19),
-        'dist': '${(sqrt(pow(newX - 0.5, 2) + pow(newY - 0.5, 2)) * 100).toStringAsFixed(0)}m',
+        'dist':
+            '${(sqrt(pow(newX - 0.5, 2) + pow(newY - 0.5, 2)) * 100).toStringAsFixed(0)}m',
       });
       if (_leapLog.length > 5) _leapLog.removeLast();
     });
@@ -80,7 +84,10 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
   void _startCooldown() {
     _cooldownTimer?.cancel();
     _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       setState(() {
         _cooldownSec--;
         if (_cooldownSec <= 0) {
@@ -98,26 +105,32 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text('⚡ Quantum Leap',
-            style: GoogleFonts.orbitron(
-                color: const Color(0xFF44DDFF) /* TODO(i18n) */, fontWeight: FontWeight.bold)),
+        title: Text(
+          '⚡ Quantum Leap',
+          style: GoogleFonts.orbitron(
+            color: const Color(0xFF44DDFF) /* TODO(i18n) */,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         iconTheme: const IconThemeData(color: Color(0xFF44DDFF)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(children: [
-          _buildMapDisplay(),
-          const SizedBox(height: 20),
-          _buildModeSelector(),
-          const SizedBox(height: 16),
-          _buildFireButton(),
-          const SizedBox(height: 16),
-          _buildLeapLog(),
-          const SizedBox(height: 16),
-          _buildStatsCard(),
-          const SizedBox(height: 16),
-          _buildInfoCard(),
-        ]),
+        child: Column(
+          children: [
+            _buildMapDisplay(),
+            const SizedBox(height: 20),
+            _buildModeSelector(),
+            const SizedBox(height: 16),
+            _buildFireButton(),
+            const SizedBox(height: 16),
+            _buildLeapLog(),
+            const SizedBox(height: 16),
+            _buildStatsCard(),
+            const SizedBox(height: 16),
+            _buildInfoCard(),
+          ],
+        ),
       ),
     );
   }
@@ -132,53 +145,66 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        child: Stack(children: [
-          // Grid lines
-          CustomPaint(
-            size: const Size(double.infinity, 220),
-            painter: _GridPainter(),
-          ),
-          // Target marker
-          if (_teleporting)
-            AnimatedBuilder(
-              animation: _portalAnim,
-              builder: (_, _) => Positioned(
-                left: _targetX * (MediaQuery.of(context).size.width - 32) - 16,
-                top: _targetY * 220 - 16,
-                child: Container(
-                  width: 32 * _portalAnim.value,
-                  height: 32 * _portalAnim.value,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF44DDFF).withAlpha(
-                        (150 * _portalAnim.value).toInt()),
-                    border: Border.all(color: const Color(0xFF44DDFF), width: 2),
+        child: Stack(
+          children: [
+            // Grid lines
+            CustomPaint(
+              size: const Size(double.infinity, 220),
+              painter: _GridPainter(),
+            ),
+            // Target marker
+            if (_teleporting)
+              AnimatedBuilder(
+                animation: _portalAnim,
+                builder: (_, _) => Positioned(
+                  left:
+                      _targetX * (MediaQuery.of(context).size.width - 32) - 16,
+                  top: _targetY * 220 - 16,
+                  child: Container(
+                    width: 32 * _portalAnim.value,
+                    height: 32 * _portalAnim.value,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(
+                        0xFF44DDFF,
+                      ).withAlpha((150 * _portalAnim.value).toInt()),
+                      border: Border.all(
+                        color: const Color(0xFF44DDFF),
+                        width: 2,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          // Player marker
-          Positioned(
-            left: _playerX * (MediaQuery.of(context).size.width - 32) - 12,
-            top: _playerY * 220 - 12,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 400),
-              child: Icon(
-                Icons.person_pin,
-                color: _teleporting ? Colors.transparent : const Color(0xFF44DDFF),
-                size: 24,
+            // Player marker
+            Positioned(
+              left: _playerX * (MediaQuery.of(context).size.width - 32) - 12,
+              top: _playerY * 220 - 12,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 400),
+                child: Icon(
+                  Icons.person_pin,
+                  color: _teleporting
+                      ? Colors.transparent
+                      : const Color(0xFF44DDFF),
+                  size: 24,
+                ),
               ),
             ),
-          ),
-          // Label
-          Positioned(
-            bottom: 8,
-            right: 12,
-            child: Text('TAP FIRE TO LEAP',
+            // Label
+            Positioned(
+              bottom: 8,
+              right: 12,
+              child: Text(
+                'TAP FIRE TO LEAP',
                 style: GoogleFonts.orbitron(
-                    color: Colors.white.withValues(alpha: 0.24) /* TODO(i18n) */, fontSize: 10)),
-          ),
-        ]),
+                  color: Colors.white.withValues(alpha: 0.24) /* TODO(i18n) */,
+                  fontSize: 10,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -191,43 +217,56 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('LEAP MODE',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'LEAP MODE',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFF44DDFF) /* TODO(i18n) */, fontSize: 11)),
-        const SizedBox(height: 10),
-        Row(
-          children: _modes.map((m) {
-            final selected = m == _leapMode;
-            return Expanded(
-              child: GestureDetector(
-                onTap: () => setState(() => _leapMode = m),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? const Color(0xFF44DDFF).withAlpha(40)
-                        : const Color(0xFF1A1A2A),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
+              color: const Color(0xFF44DDFF) /* TODO(i18n) */,
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: _modes.map((m) {
+              final selected = m == _leapMode;
+              return Expanded(
+                child: GestureDetector(
+                  onTap: () => setState(() => _leapMode = m),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? const Color(0xFF44DDFF).withAlpha(40)
+                          : const Color(0xFF1A1A2A),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
                         color: selected
                             ? const Color(0xFF44DDFF)
-                            : Colors.white12),
-                  ),
-                  child: Text(m,
+                            : Colors.white12,
+                      ),
+                    ),
+                    child: Text(
+                      m,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                          color: selected ? Colors.white : Colors.white.withValues(alpha: 0.38),
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold)),
+                        color: selected
+                            ? Colors.white
+                            : Colors.white.withValues(alpha: 0.38),
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            );
-          }).toList(),
-        ),
-      ]),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
     );
   }
 
@@ -242,15 +281,21 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
           _teleporting
               ? '⚡ TELEPORTING...'
               : _onCooldown
-                  ? 'COOLDOWN: $_cooldownSec s'
-                  : '⚡ QUANTUM LEAP!',
+              ? 'COOLDOWN: $_cooldownSec s'
+              : '⚡ QUANTUM LEAP!',
           style: GoogleFonts.orbitron(fontWeight: FontWeight.bold),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: canFire ? const Color(0xFF44DDFF) : const Color(0xFF111122),
-          foregroundColor: canFire ? Colors.black : Colors.white.withValues(alpha: 0.38),
+          backgroundColor: canFire
+              ? const Color(0xFF44DDFF)
+              : const Color(0xFF111122),
+          foregroundColor: canFire
+              ? Colors.black
+              : Colors.white.withValues(alpha: 0.38),
           padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
     );
@@ -265,21 +310,43 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('LEAP LOG',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'LEAP LOG',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFF44DDFF) /* TODO(i18n) */, fontSize: 11)),
-        const SizedBox(height: 8),
-        ..._leapLog.map((log) => Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: Row(children: [
-            const Icon(Icons.flash_on, color: Color(0xFF44DDFF), size: 14),
-            const SizedBox(width: 6),
-            Text('${log['time']}  ${log['mode']}  +${log['dist']}',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */, fontSize: 12)),
-          ]),
-        )),
-      ]),
+              color: const Color(0xFF44DDFF) /* TODO(i18n) */,
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ..._leapLog.map(
+            (log) => Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.flash_on,
+                    color: Color(0xFF44DDFF),
+                    size: 14,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${log['time']}  ${log['mode']}  +${log['dist']}',
+                    style: TextStyle(
+                      color: Colors.white.withValues(
+                        alpha: 0.54,
+                      ) /* TODO(i18n) */,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -291,23 +358,35 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
-      child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-        _stat('LEAPS', '$_totalLeaps', Icons.flash_on),
-        _stat('MODE', _leapMode.split(' ')[0], Icons.settings),
-        _stat('COOLDOWN', '${_cooldownDuration}s', Icons.timer),
-      ]),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _stat('LEAPS', '$_totalLeaps', Icons.flash_on),
+          _stat('MODE', _leapMode.split(' ')[0], Icons.settings),
+          _stat('COOLDOWN', '${_cooldownDuration}s', Icons.timer),
+        ],
+      ),
     );
   }
 
   Widget _stat(String label, String value, IconData icon) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-      Icon(icon, color: const Color(0xFF44DDFF), size: 20),
-      const SizedBox(height: 4),
-      Text(value,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, color: const Color(0xFF44DDFF), size: 20),
+        const SizedBox(height: 4),
+        Text(
+          value,
           style: GoogleFonts.orbitron(
-              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
-      Text(label, style: const TextStyle(color: Colors.grey, fontSize: 10)),
-    ]);
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+          ),
+        ),
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 10)),
+      ],
+    );
   }
 
   Widget _buildInfoCard() {
@@ -318,20 +397,31 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('ABILITY INFO',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'ABILITY INFO',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFF44DDFF) /* TODO(i18n) */, fontSize: 11)),
-        const SizedBox(height: 8),
-        Text(
-          '• Instantly teleports you to a random position\n'
-          '• Solo Blink: personal escape/ambush tool\n'
-          '• Team Jump: teleports entire squad forward\n'
-          '• Enemy Swap: swap positions with a target\n'
-          '• 12-second cooldown — fast and tactical',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */, fontSize: 12, height: 1.6),
-        ),
-      ]),
+              color: const Color(0xFF44DDFF) /* TODO(i18n) */,
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '• Instantly teleports you to a random position\n'
+            '• Solo Blink: personal escape/ambush tool\n'
+            '• Team Jump: teleports entire squad forward\n'
+            '• Enemy Swap: swap positions with a target\n'
+            '• 12-second cooldown — fast and tactical',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */,
+              fontSize: 12,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

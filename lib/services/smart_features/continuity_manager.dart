@@ -1,0 +1,3 @@
+class ContinuityManager {
+  void syncEvolvingPreferences() {}
+}

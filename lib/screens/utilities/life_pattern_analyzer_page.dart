@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
-
 class LifePatternAnalyzerPage extends StatefulWidget {
   const LifePatternAnalyzerPage({super.key});
   @override
-  State<LifePatternAnalyzerPage> createState() => _LifePatternAnalyzerPageState();
+  State<LifePatternAnalyzerPage> createState() =>
+      _LifePatternAnalyzerPageState();
 }
 
 class _LifePatternAnalyzerPageState extends State<LifePatternAnalyzerPage> {
@@ -26,8 +26,7 @@ class _LifePatternAnalyzerPageState extends State<LifePatternAnalyzerPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('life_pattern'));
+    unawaited(AppDB.instance.recordUsage('life_pattern'));
     _generatePatterns();
   }
 
@@ -73,7 +72,10 @@ AppDB.instance.recordUsage('life_pattern'));
     setState(() => _analyzing = true);
     await Future.delayed(const Duration(milliseconds: 1800));
     if (!mounted) return;
-    setState(() { _analyzing = false; _analyzed = true; });
+    setState(() {
+      _analyzing = false;
+      _analyzed = true;
+    });
     final p = PrefsCache.instance;
     await p.setBool('lpa_analyzed', true);
   }
@@ -84,178 +86,374 @@ AppDB.instance.recordUsage('life_pattern'));
       backgroundColor: _bg,
       appBar: AppBar(
         backgroundColor: _bg,
-        title: Text('🗺️ Life Patterns', style: GoogleFonts.orbitron(color: _accent, fontWeight: FontWeight.bold)),
+        title: Text(
+          '🗺️ Life Patterns',
+          style: GoogleFonts.orbitron(
+            color: _accent,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         iconTheme: const IconThemeData(color: _accent),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(children: [
-          if (!_analyzed && !_analyzing) _scanCard(),
-          if (_analyzing) _loadingCard(),
-          if (_analyzed) ...[
-            _summaryCard(),
-            const SizedBox(height: 16),
-            _productivityChart(),
-            const SizedBox(height: 16),
-            _statsGrid(),
-            const SizedBox(height: 16),
-            _insightsCard(),
-            const SizedBox(height: 16),
-            _recommendationsCard(),
+        child: Column(
+          children: [
+            if (!_analyzed && !_analyzing) _scanCard(),
+            if (_analyzing) _loadingCard(),
+            if (_analyzed) ...[
+              _summaryCard(),
+              const SizedBox(height: 16),
+              _productivityChart(),
+              const SizedBox(height: 16),
+              _statsGrid(),
+              const SizedBox(height: 16),
+              _insightsCard(),
+              const SizedBox(height: 16),
+              _recommendationsCard(),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }
 
   Widget _scanCard() => _card(
-    child: Column(children: [
-      const Icon(Icons.analytics, color: _accent, size: 60),
-      const SizedBox(height: 16),
-      Text('Analyze Your Life Patterns', style: GoogleFonts.orbitron(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 8),
-      Text('AI will analyze your sleep, usage, mood, and productivity patterns to reveal hidden insights about your life.',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 13, height: 1.5), textAlign: TextAlign.center),
-      const SizedBox(height: 20),
-      SizedBox(
-        width: double.infinity,
-        child: ElevatedButton.icon(
-          onPressed: _analyze,
-          icon: const Icon(Icons.search),
-          label: Text('🔍 Analyze My Patterns', style: GoogleFonts.orbitron(fontWeight: FontWeight.bold)),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: _accent, foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    child: Column(
+      children: [
+        const Icon(Icons.analytics, color: _accent, size: 60),
+        const SizedBox(height: 16),
+        Text(
+          'Analyze Your Life Patterns',
+          style: GoogleFonts.orbitron(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
           ),
         ),
-      ),
-    ]),
+        const SizedBox(height: 8),
+        Text(
+          'AI will analyze your sleep, usage, mood, and productivity patterns to reveal hidden insights about your life.',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.54),
+            fontSize: 13,
+            height: 1.5,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 20),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: _analyze,
+            icon: const Icon(Icons.search),
+            label: Text(
+              '🔍 Analyze My Patterns',
+              style: GoogleFonts.orbitron(fontWeight: FontWeight.bold),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _accent,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _loadingCard() => _card(
-    child: Column(children: [
-      const CircularProgressIndicator(color: _accent),
-      const SizedBox(height: 16),
-      Text('Analyzing patterns...', style: GoogleFonts.orbitron(color: _accent, fontSize: 13)),
-      const SizedBox(height: 8),
-      Text('Scanning 30 days of usage, sleep, and mood data', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
-    ]),
+    child: Column(
+      children: [
+        const CircularProgressIndicator(color: _accent),
+        const SizedBox(height: 16),
+        Text(
+          'Analyzing patterns...',
+          style: GoogleFonts.orbitron(color: _accent, fontSize: 13),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Scanning 30 days of usage, sleep, and mood data',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.38),
+            fontSize: 12,
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _summaryCard() => _card(
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        _label('PATTERN ANALYSIS'),
-        TextButton(onPressed: () { setState(() { _analyzed = false; _generatePatterns(); }); _analyze(); },
-            child: const Text('Refresh', style: TextStyle(color: _accent, fontSize: 12))),
-      ]),
-      const SizedBox(height: 4),
-      Text('Based on last 30 days of activity', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-    ]),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _label('PATTERN ANALYSIS'),
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  _analyzed = false;
+                  _generatePatterns();
+                });
+                _analyze();
+              },
+              child: const Text(
+                'Refresh',
+                style: TextStyle(color: _accent, fontSize: 12),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Based on last 30 days of activity',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.38),
+            fontSize: 11,
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _productivityChart() => _card(
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _label('PRODUCTIVITY BY HOUR'),
-      const SizedBox(height: 12),
-      SizedBox(
-        height: 80,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: List.generate(24, (h) {
-            final val = (_patterns['hourly'] as List)[h] as double;
-            final color = val > 0.7 ? _accent : val > 0.4 ? Colors.orange : Colors.red.withAlpha(150);
-            return Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 1),
-                child: Tooltip(
-                  message: '$h:00 — ${(val * 100).toInt()}%',
-                  child: Container(
-                    height: 80 * val,
-                    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _label('PRODUCTIVITY BY HOUR'),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 80,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: List.generate(24, (h) {
+              final val = (_patterns['hourly'] as List)[h] as double;
+              final color = val > 0.7
+                  ? _accent
+                  : val > 0.4
+                  ? Colors.orange
+                  : Colors.red.withAlpha(150);
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 1),
+                  child: Tooltip(
+                    message: '$h:00 — ${(val * 100).toInt()}%',
+                    child: Container(
+                      height: 80 * val,
+                      decoration: BoxDecoration(
+                        color: color,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            );
-          }),
+              );
+            }),
+          ),
         ),
-      ),
-      const SizedBox(height: 6),
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text('12AM', style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
-        Text('6AM', style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
-        Text('12PM', style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
-        Text('6PM', style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
-        Text('12AM', style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
-      ]),
-      const SizedBox(height: 8),
-      Text('Peak: ${_patterns['peak_productivity']}', style: const TextStyle(color: _accent, fontSize: 12, fontWeight: FontWeight.bold)),
-    ]),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '12AM',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.24),
+                fontSize: 9,
+              ),
+            ),
+            Text(
+              '6AM',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.24),
+                fontSize: 9,
+              ),
+            ),
+            Text(
+              '12PM',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.24),
+                fontSize: 9,
+              ),
+            ),
+            Text(
+              '6PM',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.24),
+                fontSize: 9,
+              ),
+            ),
+            Text(
+              '12AM',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.24),
+                fontSize: 9,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Peak: ${_patterns['peak_productivity']}',
+          style: const TextStyle(
+            color: _accent,
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _statsGrid() => GridView.count(
-    crossAxisCount: 2, shrinkWrap: true,
+    crossAxisCount: 2,
+    shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
-    crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 2.2,
+    crossAxisSpacing: 10,
+    mainAxisSpacing: 10,
+    childAspectRatio: 2.2,
     children: [
-      _statTile('Avg Sleep', _patterns['avg_sleep'] as String, Icons.bedtime, Colors.blue),
-      _statTile('Screen Time', _patterns['screen_time'] as String, Icons.phone_android, Colors.orange),
-      _statTile('Scroll Waste', _patterns['scroll_waste'] as String, Icons.swipe, Colors.red),
-      _statTile('Best Day', _patterns['mood_peak'] as String, Icons.star, Colors.yellow),
+      _statTile(
+        'Avg Sleep',
+        _patterns['avg_sleep'] as String,
+        Icons.bedtime,
+        Colors.blue,
+      ),
+      _statTile(
+        'Screen Time',
+        _patterns['screen_time'] as String,
+        Icons.phone_android,
+        Colors.orange,
+      ),
+      _statTile(
+        'Scroll Waste',
+        _patterns['scroll_waste'] as String,
+        Icons.swipe,
+        Colors.red,
+      ),
+      _statTile(
+        'Best Day',
+        _patterns['mood_peak'] as String,
+        Icons.star,
+        Colors.yellow,
+      ),
     ],
   );
 
-  Widget _statTile(String label, String value, IconData icon, Color color) => Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: const Color(0xFF0E0A18), borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: color.withAlpha(60)),
-    ),
-    child: Row(children: [
-      Icon(icon, color: color, size: 22),
-      const SizedBox(width: 8),
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text(value, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.bold)),
-        Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
-      ])),
-    ]),
-  );
+  Widget _statTile(String label, String value, IconData icon, Color color) =>
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0E0A18),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withAlpha(60)),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    value,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.38),
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
 
   Widget _insightsCard() => _card(
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _label('KEY INSIGHTS'),
-      const SizedBox(height: 10),
-      ...(_patterns['insights'] as List<String>).map((s) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(s, style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4)),
-      )),
-    ]),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _label('KEY INSIGHTS'),
+        const SizedBox(height: 10),
+        ...(_patterns['insights'] as List<String>).map(
+          (s) => Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              s,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _recommendationsCard() => _card(
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _label('RECOMMENDATIONS'),
-      const SizedBox(height: 10),
-      ...(_patterns['recommendations'] as List<String>).map((s) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Row(children: [
-          const Icon(Icons.arrow_right, color: _accent, size: 16),
-          const SizedBox(width: 4),
-          Expanded(child: Text(s, style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13))),
-        ]),
-      )),
-    ]),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _label('RECOMMENDATIONS'),
+        const SizedBox(height: 10),
+        ...(_patterns['recommendations'] as List<String>).map(
+          (s) => Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              children: [
+                const Icon(Icons.arrow_right, color: _accent, size: 16),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    s,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _card({required Widget child}) => Container(
-    width: double.infinity, padding: const EdgeInsets.all(16),
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: const Color(0xFF0E0A18), borderRadius: BorderRadius.circular(14),
+      color: const Color(0xFF0E0A18),
+      borderRadius: BorderRadius.circular(14),
       border: Border.all(color: _accent.withAlpha(40)),
     ),
     child: child,
   );
 
-  Widget _label(String t) => Text(t, style: GoogleFonts.orbitron(color: _accent, fontSize: 11, fontWeight: FontWeight.bold));
+  Widget _label(String t) => Text(
+    t,
+    style: GoogleFonts.orbitron(
+      color: _accent,
+      fontSize: 11,
+      fontWeight: FontWeight.bold,
+    ),
+  );
 }

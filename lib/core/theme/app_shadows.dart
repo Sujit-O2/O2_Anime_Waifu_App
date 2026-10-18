@@ -12,26 +12,26 @@ import 'package:flutter/material.dart';
 abstract final class AppShadows {
   /// Soft card lift: 8dp blur, 12% base alpha.
   static List<BoxShadow> card(Color base) => <BoxShadow>[
-        BoxShadow(
-          color: base.withValues(alpha: 0.12),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ];
+    BoxShadow(
+      color: base.withValues(alpha: 0.12),
+      blurRadius: 8,
+      offset: const Offset(0, 2),
+    ),
+  ];
 
   /// Dialog / sheet elevation: layered 16dp + 4dp shadows.
   static List<BoxShadow> dialog(Color base) => <BoxShadow>[
-        BoxShadow(
-          color: base.withValues(alpha: 0.16),
-          blurRadius: 16,
-          offset: const Offset(0, 4),
-        ),
-        BoxShadow(
-          color: base.withValues(alpha: 0.08),
-          blurRadius: 4,
-          offset: const Offset(0, 1),
-        ),
-      ];
+    BoxShadow(
+      color: base.withValues(alpha: 0.16),
+      blurRadius: 16,
+      offset: const Offset(0, 4),
+    ),
+    BoxShadow(
+      color: base.withValues(alpha: 0.08),
+      blurRadius: 4,
+      offset: const Offset(0, 1),
+    ),
+  ];
 
   /// Persona glow ring for avatars / orbs.
   static List<BoxShadow> glow(Color accent, {double alpha = 0.45}) =>
@@ -45,19 +45,19 @@ abstract final class AppShadows {
 
   /// Subtle top highlight for frosted-glass surfaces.
   static List<BoxShadow> glass(Color base) => <BoxShadow>[
-        BoxShadow(
-          color: base.withValues(alpha: 0.10),
-          blurRadius: 24,
-          offset: const Offset(0, 8),
-        ),
-      ];
+    BoxShadow(
+      color: base.withValues(alpha: 0.10),
+      blurRadius: 24,
+      offset: const Offset(0, 8),
+    ),
+  ];
 
   /// Pressed/inset look (small, tight shadow).
   static List<BoxShadow> pressed(Color base) => <BoxShadow>[
-        BoxShadow(
-          color: base.withValues(alpha: 0.18),
-          blurRadius: 4,
-          offset: const Offset(0, 1),
-        ),
-      ];
+    BoxShadow(
+      color: base.withValues(alpha: 0.18),
+      blurRadius: 4,
+      offset: const Offset(0, 1),
+    ),
+  ];
 }

@@ -1,0 +1,3 @@
+class RewardDeduplicator {
+  void deduplicate() {}
+}

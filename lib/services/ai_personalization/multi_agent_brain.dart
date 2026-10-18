@@ -7,7 +7,6 @@ import 'package:anime_waifu/services/memory_context/memory_timeline_service.dart
 import 'package:anime_waifu/services/memory_context/conversation_thread_memory.dart';
 import 'package:anime_waifu/services/utilities_core/proactive_engine_service.dart';
 
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// MultiAgentBrainService
 ///
@@ -25,11 +24,12 @@ import 'package:anime_waifu/services/utilities_core/proactive_engine_service.dar
 class MultiAgentBrainService {
   static final MultiAgentBrainService instance = MultiAgentBrainService._();
   MultiAgentBrainService._() {
-    _removeProactiveListener =ProactiveEngineService.instance.addListener(
-      (msg, trigger) {
-        // Proactive trigger received — could influence planning
-      },
-    );
+    _removeProactiveListener = ProactiveEngineService.instance.addListener((
+      msg,
+      trigger,
+    ) {
+      // Proactive trigger received — could influence planning
+    });
   }
 
   late final void Function() _removeProactiveListener;
@@ -65,7 +65,7 @@ class MultiAgentBrainService {
     if (_callCount >= _maxCallsPerHour) {
       // Reset counter every hour
       final now = DateTime.now();
-      if (_lastCallTime != null && 
+      if (_lastCallTime != null &&
           now.difference(_lastCallTime!).inHours >= 1) {
         _callCount = 1;
       } else {
@@ -77,9 +77,20 @@ class MultiAgentBrainService {
 
     // Run all 4 agents in parallel with per-agent timeouts to avoid blocking caller (#143)
     await Future.wait([
-      _runPlanner(userMessage, aiReply, personaName).timeout(const Duration(seconds: 10)),
-      _runMemoryCurator(userMessage, aiReply, topic).timeout(const Duration(seconds: 10)),
-      _runCriticAgent(aiReply, personaName).timeout(const Duration(seconds: 12)),
+      _runPlanner(
+        userMessage,
+        aiReply,
+        personaName,
+      ).timeout(const Duration(seconds: 10)),
+      _runMemoryCurator(
+        userMessage,
+        aiReply,
+        topic,
+      ).timeout(const Duration(seconds: 10)),
+      _runCriticAgent(
+        aiReply,
+        personaName,
+      ).timeout(const Duration(seconds: 12)),
       _runMoodManager(userMessage, aiReply).timeout(const Duration(seconds: 8)),
     ]).timeout(const Duration(seconds: 15), onTimeout: () => <void>[]);
   }
@@ -97,7 +108,7 @@ class MultiAgentBrainService {
 
       final prefs = PrefsCache.instance;
       await prefs.setString(_planKey, plan);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('MultiAgent', '_runPlanner save failed: $e');
     }
   }
@@ -119,12 +130,27 @@ class MultiAgentBrainService {
     if (user.trim().length < 10) return 'engage_attention';
 
     // Goodbye / good night → wind down
-    if (_anyKw(u, ['bye', 'goodbye', 'good night', 'gn', 'sleep', 'going offline'])) {
+    if (_anyKw(u, [
+      'bye',
+      'goodbye',
+      'good night',
+      'gn',
+      'sleep',
+      'going offline',
+    ])) {
       return 'wind_down';
     }
 
     // Upset / bad day → be supportive
-    if (_anyKw(u, ['sad', 'tired', 'stressed', 'bad day', 'hate', 'crying', 'terrible'])) {
+    if (_anyKw(u, [
+      'sad',
+      'tired',
+      'stressed',
+      'bad day',
+      'hate',
+      'crying',
+      'terrible',
+    ])) {
       return 'offer_support';
     }
 
@@ -142,8 +168,13 @@ class MultiAgentBrainService {
       if (!worthStoring) return;
 
       // Auto-record confession milestones
-      if (_anyKw(userMessage.toLowerCase(),
-          ['i love you', 'i miss you', 'i like you', 'you mean', 'you matter'])) {
+      if (_anyKw(userMessage.toLowerCase(), [
+        'i love you',
+        'i miss you',
+        'i like you',
+        'you mean',
+        'you matter',
+      ])) {
         await MemoryTimelineService.instance.addEvent(
           type: TimelineEventType.confession,
           title: 'User said something meaningful',
@@ -155,8 +186,7 @@ class MultiAgentBrainService {
       }
 
       // Topic peaks
-      final threadTopics = // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
-ConversationThreadMemory.instance.allThreads;
+      final threadTopics = ConversationThreadMemory.instance.allThreads;
       if (threadTopics.containsKey(topic)) {
         final count = threadTopics[topic]!.messages.length;
         if (count == 10 || count == 25) {
@@ -167,7 +197,7 @@ ConversationThreadMemory.instance.allThreads;
           );
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('MultiAgent', '_runMemoryCurator failed: $e');
     }
   }
@@ -176,8 +206,18 @@ ConversationThreadMemory.instance.allThreads;
     final len = message.trim().length;
     if (len < 15) return false; // too short
     final emotional = _anyKw(message.toLowerCase(), [
-      'love', 'miss', 'scared', 'happy', 'sad', 'hate', 'afraid',
-      'important', 'serious', 'real', 'honest', 'truth',
+      'love',
+      'miss',
+      'scared',
+      'happy',
+      'sad',
+      'hate',
+      'afraid',
+      'important',
+      'serious',
+      'real',
+      'honest',
+      'truth',
     ]);
     return emotional || len > 100; // emotional content OR long message
   }
@@ -186,8 +226,7 @@ ConversationThreadMemory.instance.allThreads;
   Future<void> _runCriticAgent(String aiReply, String personaName) async {
     // Store critique result for the next prompt cycle
     try {
-      final note = await // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
-PresenceMessageGenerator.instance.generate(
+      final note = await PresenceMessageGenerator.instance.generate(
         messageType: 'critic_note',
         personaName: personaName,
         context: {'aiReply': aiReply},
@@ -198,7 +237,7 @@ PresenceMessageGenerator.instance.generate(
         final prefs = PrefsCache.instance;
         await prefs.setString('mab_critic_note', note);
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('MultiAgent', '_runCriticAgent failed: $e');
     }
   }
@@ -209,9 +248,24 @@ PresenceMessageGenerator.instance.generate(
       final u = userMessage.toLowerCase();
       final pe = PersonalityEngine.instance;
 
-      if (_anyKw(u, ['love', 'cute', 'thank', 'happy', 'good', 'great', 'awesome'])) {
+      if (_anyKw(u, [
+        'love',
+        'cute',
+        'thank',
+        'happy',
+        'good',
+        'great',
+        'awesome',
+      ])) {
         await pe.onUserInteracted(wasNice: true);
-      } else if (_anyKw(u, ['flirt', 'kiss', 'date', 'beautiful', 'pretty', 'adorable'])) {
+      } else if (_anyKw(u, [
+        'flirt',
+        'kiss',
+        'date',
+        'beautiful',
+        'pretty',
+        'adorable',
+      ])) {
         await pe.onUserInteracted(wasFlirty: true);
       } else if (u.length < 6) {
         // Very short = might be ignoring
@@ -219,7 +273,7 @@ PresenceMessageGenerator.instance.generate(
       } else {
         await pe.onUserInteracted();
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('MultiAgent', '_runMoodManager failed: $e');
     }
   }
@@ -231,12 +285,18 @@ PresenceMessageGenerator.instance.generate(
   String getPlanContextBlock() {
     if (_nextPlan == 'respond_normally') return '';
     final hints = {
-      'await_answer':        'User asked a question — answer it directly and personally before anything else.',
-      'expand_next':         'Previous response was brief — be more expressive and detailed this time.',
-      'be_present_listener': 'User is sharing something real — listen carefully, respond with presence.',
-      'engage_attention':    'User seems distracted — use a short, punchy response that demands attention.',
-      'wind_down':           'User is winding down — respond warmly but leave conversation space to close.',
-      'offer_support':       'User seems upset — be gentle, emotionally present, ask before advising.',
+      'await_answer':
+          'User asked a question — answer it directly and personally before anything else.',
+      'expand_next':
+          'Previous response was brief — be more expressive and detailed this time.',
+      'be_present_listener':
+          'User is sharing something real — listen carefully, respond with presence.',
+      'engage_attention':
+          'User seems distracted — use a short, punchy response that demands attention.',
+      'wind_down':
+          'User is winding down — respond warmly but leave conversation space to close.',
+      'offer_support':
+          'User seems upset — be gentle, emotionally present, ask before advising.',
     };
     final hint = hints[_nextPlan];
     if (hint == null) return '';
@@ -247,5 +307,3 @@ PresenceMessageGenerator.instance.generate(
     _removeProactiveListener();
   }
 }
-
-

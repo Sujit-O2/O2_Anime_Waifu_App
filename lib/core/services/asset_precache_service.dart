@@ -24,9 +24,7 @@ abstract final class AssetPrecacheService {
     _coreWarmed = true;
     final assets = <String>{
       WaifuProfiles.current.outfit,
-      ...WaifuProfiles.all
-          .take(3)
-          .map((profile) => profile.outfit),
+      ...WaifuProfiles.all.take(3).map((profile) => profile.outfit),
     };
     // Bounded concurrency: 2 at a time so decode doesn't jank first paint.
     final queue = assets.toList();
@@ -35,9 +33,8 @@ abstract final class AssetPrecacheService {
         final asset = queue.removeLast();
         try {
           await precacheImage(AssetImage(asset), context);
-        } catch (e, st) {
-          AppLogger.warn(
-              'AssetPrecache', 'precache failed for $asset: $e');
+        } catch (e) {
+          AppLogger.warn('AssetPrecache', 'precache failed for $asset: $e');
         }
       }
     }
@@ -53,7 +50,7 @@ abstract final class AssetPrecacheService {
     for (final asset in assets) {
       try {
         await precacheImage(AssetImage(asset), context);
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.warn('AssetPrecache', 'precache failed for $asset: $e');
       }
     }

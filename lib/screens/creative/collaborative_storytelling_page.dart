@@ -28,8 +28,7 @@ class _CollaborativeStorytellingPageState
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('collab_story'));
+    unawaited(AppDB.instance.recordUsage('collab_story'));
     _tabs = TabController(length: 2, vsync: this);
     _init();
   }
@@ -51,7 +50,9 @@ AppDB.instance.recordUsage('collab_story'));
     if (_titleCtrl.text.trim().isEmpty) return;
     await _service.createStoryProject(
       title: _titleCtrl.text.trim(),
-      genre: _genreCtrl.text.trim().isEmpty ? 'fantasy' : _genreCtrl.text.trim(),
+      genre: _genreCtrl.text.trim().isEmpty
+          ? 'fantasy'
+          : _genreCtrl.text.trim(),
       description: 'Collaborative story',
       format: _format,
       targetChapters: 8,
@@ -64,9 +65,11 @@ AppDB.instance.recordUsage('collab_story'));
   }
 
   void _generatePrompt() {
-    setState(() => _prompt = _service.getWritingPrompts(
-          _genreCtrl.text.trim().isEmpty ? 'fantasy' : _genreCtrl.text.trim(),
-        ));
+    setState(
+      () => _prompt = _service.getWritingPrompts(
+        _genreCtrl.text.trim().isEmpty ? 'fantasy' : _genreCtrl.text.trim(),
+      ),
+    );
   }
 
   void _showCreateSheet() {
@@ -95,12 +98,21 @@ AppDB.instance.recordUsage('collab_story'));
             pinned: true,
             titleSpacing: 16,
             flexibleSpace: FlexibleSpaceBar(
-              titlePadding: const EdgeInsets.only(left: 16, bottom: 54, right: 16),
+              titlePadding: const EdgeInsets.only(
+                left: 16,
+                bottom: 54,
+                right: 16,
+              ),
               centerTitle: false,
-              title: Text('Collaborative Storytelling',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 18)),
+              title: Text(
+                'Collaborative Storytelling',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.outfit(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                ),
+              ),
               background: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
@@ -119,10 +131,19 @@ AppDB.instance.recordUsage('collab_story'));
                   controller: _tabs,
                   indicatorColor: Colors.white,
                   indicatorWeight: 3,
-                  labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
-                  unselectedLabelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w500, fontSize: 13),
+                  labelStyle: GoogleFonts.outfit(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                  unselectedLabelStyle: GoogleFonts.outfit(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13,
+                  ),
                   labelPadding: const EdgeInsets.symmetric(horizontal: 12),
-                  tabs: const [Tab(text: 'Stories'), Tab(text: 'Prompts')],
+                  tabs: const [
+                    Tab(text: 'Stories'),
+                    Tab(text: 'Prompts'),
+                  ],
                 ),
               ),
             ),
@@ -170,17 +191,28 @@ class _StoriesTab extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.menu_book_outlined,
-                  size: 64, color: cs.onSurfaceVariant.withAlpha(80)),
+              Icon(
+                Icons.menu_book_outlined,
+                size: 64,
+                color: cs.onSurfaceVariant.withAlpha(80),
+              ),
               const SizedBox(height: 16),
-              Text('No stories yet',
-                  style: GoogleFonts.outfit(
-                      fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(
+                'No stories yet',
+                style: GoogleFonts.outfit(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 8),
-              Text('Tap + to start your first collaborative story!',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
-                      fontSize: 13, color: cs.onSurfaceVariant)),
+              Text(
+                'Tap + to start your first collaborative story!',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.outfit(
+                  fontSize: 13,
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
         ),
@@ -196,15 +228,22 @@ class _StoriesTab extends StatelessWidget {
           child: ExpansionTile(
             leading: CircleAvatar(
               backgroundColor: const Color(0xFF4527A0).withAlpha(30),
-              child: const Icon(Icons.auto_stories,
-                  color: Color(0xFF4527A0), size: 20),
+              child: const Icon(
+                Icons.auto_stories,
+                color: Color(0xFF4527A0),
+                size: 20,
+              ),
             ),
-            title: Text(p.title,
-                style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
+            title: Text(
+              p.title,
+              style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+            ),
             subtitle: Text(
               '${p.genre} • Chapter ${p.currentChapter} • ${p.format.name}',
               style: GoogleFonts.outfit(
-                  fontSize: 12, color: cs.onSurfaceVariant),
+                fontSize: 12,
+                color: cs.onSurfaceVariant,
+              ),
             ),
             children: [
               Padding(
@@ -213,14 +252,20 @@ class _StoriesTab extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Divider(),
-                    Text('Story Suggestions',
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w600, fontSize: 13)),
+                    Text(
+                      'Story Suggestions',
+                      style: GoogleFonts.outfit(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Text(
                       service.getStorySuggestions(p.id),
                       style: GoogleFonts.outfit(
-                          fontSize: 13, color: cs.onSurfaceVariant),
+                        fontSize: 13,
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -258,9 +303,13 @@ class _PromptsTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Writing Prompt Generator',
-                    style: GoogleFonts.outfit(
-                        fontSize: 15, fontWeight: FontWeight.w700)),
+                Text(
+                  'Writing Prompt Generator',
+                  style: GoogleFonts.outfit(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: genreCtrl,
@@ -282,7 +331,8 @@ class _PromptsTab extends StatelessWidget {
                     icon: const Icon(Icons.edit_note),
                     label: Text('Generate Prompt', style: GoogleFonts.outfit()),
                     style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF4527A0)),
+                      backgroundColor: const Color(0xFF4527A0),
+                    ),
                   ),
                 ),
               ],
@@ -300,19 +350,26 @@ class _PromptsTab extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.lightbulb_outline,
-                          color: Color(0xFF4527A0), size: 18),
+                      const Icon(
+                        Icons.lightbulb_outline,
+                        color: Color(0xFF4527A0),
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
-                      Text('Writing Prompt',
-                          style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF4527A0))),
+                      Text(
+                        'Writing Prompt',
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF4527A0),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Text(prompt,
-                      style: GoogleFonts.outfit(
-                          fontSize: 14, height: 1.5)),
+                  Text(
+                    prompt,
+                    style: GoogleFonts.outfit(fontSize: 14, height: 1.5),
+                  ),
                 ],
               ),
             ),
@@ -325,13 +382,22 @@ class _PromptsTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Story Insights',
-                    style: GoogleFonts.outfit(
-                        fontSize: 15, fontWeight: FontWeight.w700)),
+                Text(
+                  'Story Insights',
+                  style: GoogleFonts.outfit(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 8),
-                Text(service.getStoryInsights(),
-                    style: GoogleFonts.outfit(
-                        fontSize: 13, color: cs.onSurfaceVariant, height: 1.5)),
+                Text(
+                  service.getStoryInsights(),
+                  style: GoogleFonts.outfit(
+                    fontSize: 13,
+                    color: cs.onSurfaceVariant,
+                    height: 1.5,
+                  ),
+                ),
               ],
             ),
           ),
@@ -377,7 +443,11 @@ class _CreateStorySheetState extends State<_CreateStorySheet> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(
-          20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+        20,
+        20,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -387,14 +457,19 @@ class _CreateStorySheetState extends State<_CreateStorySheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                  color: cs.outlineVariant,
-                  borderRadius: BorderRadius.circular(2)),
+                color: cs.outlineVariant,
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
           ),
           const SizedBox(height: 16),
-          Text('New Story Project',
-              style: GoogleFonts.outfit(
-                  fontSize: 18, fontWeight: FontWeight.w700)),
+          Text(
+            'New Story Project',
+            style: GoogleFonts.outfit(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 16),
           TextField(
             controller: widget.titleCtrl,
@@ -428,9 +503,12 @@ class _CreateStorySheetState extends State<_CreateStorySheet> {
               prefixIcon: const Icon(Icons.format_list_bulleted),
             ),
             items: StoryFormat.values
-                .map((f) => DropdownMenuItem(
+                .map(
+                  (f) => DropdownMenuItem(
                     value: f,
-                    child: Text(f.name, style: GoogleFonts.outfit())))
+                    child: Text(f.name, style: GoogleFonts.outfit()),
+                  ),
+                )
                 .toList(),
             onChanged: (v) {
               if (v != null) {
@@ -447,7 +525,8 @@ class _CreateStorySheetState extends State<_CreateStorySheet> {
               icon: const Icon(Icons.add),
               label: Text('Create Story', style: GoogleFonts.outfit()),
               style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF4527A0)),
+                backgroundColor: const Color(0xFF4527A0),
+              ),
             ),
           ),
         ],

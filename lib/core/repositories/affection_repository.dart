@@ -4,7 +4,7 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 /// Repository for affection/relationship data.
 class AffectionRepository implements WaifuRepository<int> {
   AffectionRepository({AffectionService? affectionService})
-      : _affectionService = affectionService ?? AffectionService.instance;
+    : _affectionService = affectionService ?? AffectionService.instance;
 
   final AffectionService _affectionService;
 
@@ -19,7 +19,7 @@ class AffectionRepository implements WaifuRepository<int> {
 
   @override
   Future<void> save(int item) async {
-    _affectionService.addPoints(item);
+    await _affectionService.addPoints(item);
   }
 
   @override

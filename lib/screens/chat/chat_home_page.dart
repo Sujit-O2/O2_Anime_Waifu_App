@@ -1,3 +1,4 @@
+import 'package:anime_waifu/app.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -8,9 +9,12 @@ import 'dart:ui';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/state/app_state_lifecycle_coordinator.dart';
 import 'package:anime_waifu/core/system_prompt_builder.dart';
 import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
+import 'package:anime_waifu/core/providers/companion_profile_provider.dart';
+import 'package:anime_waifu/services/profile/profile_context_builder.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
@@ -28,6 +32,7 @@ import 'package:anime_waifu/services/ai_personalization/context_awareness_servic
 import 'package:anime_waifu/services/ai_personalization/emotional_memory_service.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_moment_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_recovery_service.dart';
+import 'package:anime_waifu/services/ai_personalization/personality_evolution_service.dart';
 import 'package:anime_waifu/services/ai_personalization/multi_agent_brain.dart';
 import 'package:anime_waifu/services/ai_personalization/personal_world_builder.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
@@ -52,6 +57,7 @@ import 'package:anime_waifu/services/memory_context/rag_embedding_service.dart';
 import 'package:anime_waifu/services/memory_context/semantic_memory_service.dart';
 import 'package:anime_waifu/services/notifications_email/waifu_alarm_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/widgets/milestone_celebration.dart';
 import 'package:anime_waifu/services/user_profile/habit_life_service.dart';
 import 'package:anime_waifu/services/user_profile/jealousy_service.dart';
 import 'package:anime_waifu/services/user_profile/life_events_service.dart';
@@ -70,6 +76,8 @@ import 'package:anime_waifu/utils/pcm_wav_utils.dart' as pcm_wav;
 import 'package:anime_waifu/utils/o2_haptics.dart';
 import 'package:anime_waifu/core/di/service_locator.dart' as di;
 import 'package:anime_waifu/screens/chat/chat_controller.dart';
+import 'package:anime_waifu/screens/chat/chat_screen_components.dart';
+import 'package:anime_waifu/screens/chat/chat_ui_helpers.dart';
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
 import 'package:anime_waifu/utils/stt.dart';
 import 'package:anime_waifu/utils/tts.dart';
@@ -84,11 +92,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
-import 'package:on_audio_query/on_audio_query.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
@@ -107,7 +113,6 @@ import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
-import 'package:anime_waifu/main.dart';
 import 'package:anime_waifu/screens/utilities/about_page.dart';
 import 'package:anime_waifu/screens/utilities/main_debug.dart';
 import 'package:anime_waifu/screens/utilities/main_dev_config.dart';
@@ -117,6 +122,7 @@ import 'package:anime_waifu/screens/utilities/main_notifications.dart';
 import 'package:anime_waifu/screens/utilities/main_settings.dart';
 import 'package:anime_waifu/screens/utilities/videos_page.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/widgets/launcher_home_action_scope.dart';
 
 class ChatHomePage extends StatefulWidget {
   const ChatHomePage({super.key});
@@ -132,7 +138,13 @@ class ChatHomePage extends StatefulWidget {
 // build helpers (_buildDrawer etc.) to standalone widgets. Track incremental
 // shrinkage here. Also see lib/core/storage_migration.dart (#299).
 class _ChatHomePageState extends State<ChatHomePage>
-    with TickerProviderStateMixin, WidgetsBindingObserver {
+    with
+        TickerProviderStateMixin,
+        WidgetsBindingObserver,
+        // Agent B (god-object split): the State doubles as the UI host that
+        // satisfies the ChatControllerDelegate contract; send coordination is
+        // delegated to ChatSendCoordinator below.
+        ChatControllerDelegateMixin<ChatHomePage> {
   Timer? _fastPathSafetyTimer;
   static const _defaultModel = 'openai/gpt-oss-120b';
   static final _defaultApiUrl = ApiConfig.groqChatUrl;
@@ -169,9 +181,12 @@ class _ChatHomePageState extends State<ChatHomePage>
   set _isManualMicSession(bool v) => _vp.isManualMicSession = v;
   bool _isSubmittingText = false;
 
-  /// L18: wall-clock floor between two accepted sends — swallows the
-  /// double-tap that lands after the first send already cleared its flags.
-  DateTime? _lastSendAcceptedAt;
+  /// L18 send-debounce clock + L15 optimistic-send orchestration live in
+  /// [ChatSendCoordinator]; the State satisfies the host contract through
+  /// [ChatControllerDelegateMixin] (see the delegate hooks below).
+  late final ChatSendCoordinator _sendCoordinator = ChatSendCoordinator(
+    delegate: this,
+  );
 
   /// L15: id of the optimistic user message awaiting confirmation, and the
   /// original text of every send that failed (keyed by message id so the retry
@@ -227,20 +242,31 @@ class _ChatHomePageState extends State<ChatHomePage>
   // TODO(#14,#5) God Object: 175-line prompt logic extracted to lib/core/system_prompt_builder.dart
   // This getter now delegates to SystemPromptBuilder for testability.
   // Future: move remaining ChatHomePage responsibilities (API, TTS, STT) to dedicated services.
-  String get _zeroTwoSystemPrompt => SystemPromptBuilder.build(
-    selectedPersona: _selectedPersona,
-    customRules: _customRules,
-    waifuPromptOverride: _waifuPromptOverride,
-    phase2PromptExtras: _phase2PromptExtras,
-    devSystemQuery: _devSystemQuery,
-    responseLengthInstruction: _responseLengthInstruction,
-  );
+  String get _zeroTwoSystemPrompt {
+    final basePrompt = SystemPromptBuilder.buildPrompt(
+      selectedPersona: _selectedPersona,
+      customRules: _customRules,
+      waifuPromptOverride: _waifuPromptOverride,
+      phase2PromptExtras: _phase2PromptExtras,
+      devSystemQuery: _devSystemQuery,
+      responseLengthInstruction: _responseLengthInstruction,
+    );
+    final profileProvider = context.read<CompanionProfileProvider>();
+    final activeProfile = profileProvider.active;
+    return activeProfile == null
+        ? basePrompt
+        : '$basePrompt\n\n${ProfileContextBuilder.buildSystemPrompt(activeProfile, memories: profileProvider.activeMemories)}';
+  }
+
+  String get _chatHistoryId => _cp.chatHistoryId;
 
   String get _effectiveTtsApiKey {
     if (_devTtsApiKeyOverride.trim().isNotEmpty) {
       return _devTtsApiKeyOverride.trim();
     }
-    return dotenv.env['API_KEY'] ?? '';
+    const envKey = String.fromEnvironment('API_KEY', defaultValue: '');
+    if (envKey.isNotEmpty) return envKey;
+    return ApiConfig.fallbackApiKey;
   }
 
   String get _effectiveTtsModel {
@@ -299,7 +325,6 @@ class _ChatHomePageState extends State<ChatHomePage>
   // Cached from AdaptivePerformanceEngine — updated once on init, not every build
   int _cachedParticleCount = 20;
   // Fix #48: track last shown achievement milestone to avoid missing via additive tolerance or duplicate popups.
-  int _lastShownAchievementMilestone = 0;
   Timer? _wakeInitRetryTimer;
   Timer? _wakeWatchdogTimer;
   int _wakeInitRetryCount = 0;
@@ -449,25 +474,29 @@ class _ChatHomePageState extends State<ChatHomePage>
   final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
 
   // ignore: unused_field
+  // These are canceled together by disposeScreen(_lifecycleScopeId).
+  // ignore: cancel_subscriptions
   StreamSubscription<dynamic>? _intentSub;
+  // ignore: cancel_subscriptions
   StreamSubscription<dynamic>? _affectionSub;
+  // ignore: cancel_subscriptions
+  StreamSubscription<int>? _milestoneSub;
+  // ignore: cancel_subscriptions
+  StreamSubscription<int>? _levelUpSub;
+  late final String _lifecycleScopeId;
   Timer? _shareIntentStreamTimer;
   Timer? _shareIntentInitialTimer;
 
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
-    // Fix #48: restore last shown achievement milestone to prevent re-triggering or missing after restart.
-    try {
-      _lastShownAchievementMilestone =
-          // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getInt('last_shown_achievement_milestone') ?? 0;
-    } catch (e, st) { AppLogger.warn('ChatHomePage', 'Caught: $e', e, st); }
+    _lifecycleScopeId = 'chat_home_${identityHashCode(this)}';
+    AppStateLifecycleCoordinator.instance.registerScreenScope(
+      _lifecycleScopeId,
+    );
+    WidgetsBinding.instance.addObserver(this);
     // Deep Screen Vision: Observe shared screen shots over the shoulder (fix #16, #17)
-    _intentSub = // TODO(Architecture): Migrate ReceiveSharingIntent.instance to DI
-ReceiveSharingIntent.instance.getMediaStream().listen((
+    _intentSub = ReceiveSharingIntent.instance.getMediaStream().listen((
       List<SharedMediaFile> value,
     ) {
       if (_isDisposed || !mounted) return;
@@ -492,9 +521,11 @@ ReceiveSharingIntent.instance.getMediaStream().listen((
         });
       }
     });
-
-    // TODO(Architecture): Migrate ReceiveSharingIntent.instance to DI
-ReceiveSharingIntent.instance.getInitialMedia().then((
+    AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
+      _lifecycleScopeId,
+      _intentSub!,
+    );
+    ReceiveSharingIntent.instance.getInitialMedia().then((
       List<SharedMediaFile> value,
     ) {
       if (_isDisposed || !mounted) return;
@@ -516,8 +547,7 @@ ReceiveSharingIntent.instance.getInitialMedia().then((
           _userMessageCount++;
           if (!_isBusy) unawaited(_sendToApiAndReply(readOutReply: true));
         });
-        // TODO(Architecture): Migrate ReceiveSharingIntent.instance to DI
-ReceiveSharingIntent.instance.reset(); // clear
+        ReceiveSharingIntent.instance.reset(); // clear
       }
     });
 
@@ -543,18 +573,46 @@ ReceiveSharingIntent.instance.reset(); // clear
     };
 
     // Bind manual mic trigger for external components (e.g. Launcher)
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<VoiceProvider>().startManualMicCallback = _toggleManualMic;
     });
 
     // Listen for daily streak bonuses
-    _affectionSub =AffectionService.instance.onDailyLoginBonus.listen((bonus) {
+    _affectionSub = AffectionService.instance.onDailyLoginBonus.listen((bonus) {
       if (!mounted) return;
-      final streak =AffectionService.instance.streakDays;
-      _addNotifToHistory('🔥 Daily Streak: Day $streak! (+$bonus💖)');
+      final streak = AffectionService.instance.streakDays;
+      unawaited(
+        _addNotifToHistory('🔥 Daily Streak: Day $streak! (+$bonus💖)'),
+      );
     });
+    AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
+      _lifecycleScopeId,
+      _affectionSub!,
+    );
+    _milestoneSub = AffectionService.instance.onPointsMilestone.listen((
+      milestone,
+    ) {
+      if (mounted) MilestoneCelebration.show(context, milestone);
+    });
+    AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
+      _lifecycleScopeId,
+      _milestoneSub!,
+    );
+    _levelUpSub = AffectionService.instance.onLevelUp.listen((level) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(MilestoneCelebration.levelUpMessage(level)),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    });
+    AppStateLifecycleCoordinator.instance.bindSubscriptionToScreen(
+      _lifecycleScopeId,
+      _levelUpSub!,
+    );
 
     _ttsService.onStart = () {
       if (mounted) {
@@ -575,9 +633,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
         }
       }
     };
-
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _checkApiKey();
     });
     _loadNotifHistory();
@@ -640,8 +696,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     });
 
     // Cache perf engine result once — avoids calling it every build frame
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         setState(() {
           _cachedParticleCount = AdaptivePerformanceEngine().particleCount;
@@ -653,8 +708,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     Future.delayed(const Duration(seconds: 2), _checkTriggeredAlarms);
 
     // --- Orphan Integration: Daily Ritual ---
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       _showDailyRitualIfNeeded();
     });
   }
@@ -698,7 +752,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
       // Send directly to API dispatcher
       try {
         unawaited(_sendToApiAndReply(readOutReply: true));
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) AppLogger.debug('Alarm', 'Alarm API call failed: $e');
       }
     }
@@ -717,7 +771,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     final normalized = WaifuProfiles.normalize(persona);
     try {
       await WaifuProfileApplier.apply(context, normalized);
-    } catch (_, st) {
+    } catch (_) {
       final prefs = PrefsCache.instance;
       await prefs.setString(_personaPrefKey, normalized);
     }
@@ -759,7 +813,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     try {
       final waifuId = WaifuProfiles.current.id;
       await FirestoreService().migrateLegacyChats(waifuId);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Migration', 'Legacy chat migration skipped: $e');
     }
   }
@@ -881,7 +935,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollToBottom();
       // Idle check-ins stay silent: Android posts its notification sound, but
       // must never read a full unsolicited message aloud.
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Chat', 'Idle AI generation error: $e');
     }
   }
@@ -893,6 +947,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
   /// Called once on app startup — initializes all Phase 2 services.
   Future<void> _initPhase2() async {
     try {
+      await PersonalityEvolutionService.instance.initialize();
       // Record activity for jealousy system (user opened app)
       await JealousyService.instance.recordActivity();
 
@@ -915,22 +970,17 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
 
       // Auto-detect alter ego mode from personality mood
       await AlterEgoService.instance.autoDetectFromMood(
-        // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood,
+        PersonalityEngine.instance.mood,
       );
 
       // ── Next-Tier Presence Systems init ───────────────────────────
-      // TODO(Architecture): Migrate RealWorldPresenceEngine.instance to DI
-RealWorldPresenceEngine.instance.startPolling();
+      RealWorldPresenceEngine.instance.startPolling();
       await HabitLifeService.instance.initialize();
       await HabitLifeService.instance.recordAppOpen();
       await SelfReflectionService.instance.loadModel();
-      // TODO(Architecture): Migrate SimulatedLifeLoop.instance to DI
-SimulatedLifeLoop.instance.initialize();
-      await // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
-ConversationThreadMemory.instance.load();
-      await // TODO(Architecture): Migrate PersonalWorldBuilder.instance to DI
-PersonalWorldBuilder.instance.load();
+      SimulatedLifeLoop.instance.initialize();
+      await ConversationThreadMemory.instance.load();
+      await PersonalWorldBuilder.instance.load();
       if (kDebugMode)
         AppLogger.debug('Phase2', 'Phase 2: All presence systems initialized');
 
@@ -939,11 +989,9 @@ PersonalWorldBuilder.instance.load();
       await MemoryTimelineService.instance.load();
       await MemoryTimelineService.instance.recordFirstMessageIfNeeded();
       await EmotionalRecoveryService.instance.loadPhase();
-      await // TODO(Architecture): Migrate SignatureMomentsEngine.instance to DI
-SignatureMomentsEngine.instance.recordFirstChatDate();
+      await SignatureMomentsEngine.instance.recordFirstChatDate();
       // PresenceMessageGenerator reads credentials from SharedPreferences automatically
-      await // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
-PresenceMessageGenerator.instance.initialize();
+      await PresenceMessageGenerator.instance.initialize();
       // Initialize Smart Reply Service for context-aware suggestions
       await SmartReplyService.instance.initialize();
       if (kDebugMode)
@@ -967,14 +1015,14 @@ PresenceMessageGenerator.instance.initialize();
       final nowMs = DateTime.now().millisecondsSinceEpoch;
       if (nowMs - lastConsolMs > const Duration(hours: 24).inMilliseconds) {
         unawaited(
-SemanticMemoryService.instance.consolidateMemories().then((_) {
+          SemanticMemoryService.instance.consolidateMemories().then((_) {
             prefs.setInt(PrefsKeys.lastConsolidationMs, nowMs);
           }),
         );
       }
 
       if (kDebugMode) AppLogger.debug('Phase2', 'Phase 2 initialized');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Phase2', 'init error: $e');
     }
   }
@@ -1015,21 +1063,18 @@ SemanticMemoryService.instance.consolidateMemories().then((_) {
           .toList();
 
       final results = await Future.wait([
-        Future.value(// TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.buildPersonalityPromptBlock()),
-SemanticMemoryService.instance.buildSemanticContextBlock(
+        Future.value(PersonalityEngine.instance.buildPersonalityPromptBlock()),
+        SemanticMemoryService.instance.buildSemanticContextBlock(
           currentMessage: lastUserMsg.content,
           recentMessages: recentUserMsgs,
-          currentMood: // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood,
+          currentMood: PersonalityEngine.instance.mood,
         ),
-RagEmbeddingService.instance.buildRagContextBlock(lastUserMsg.content),
-ContextAwarenessService.instance.getContextBlock(),
-        // TODO(Architecture): Migrate MasterStateObject.instance to DI
-MasterStateObject.instance.buildMasterContextBlock(),
-JealousyService.instance.buildJealousyPromptBlock(),
+        RagEmbeddingService.instance.buildRagContextBlock(lastUserMsg.content),
+        ContextAwarenessService.instance.getContextBlock(),
+        MasterStateObject.instance.buildMasterContextBlock(),
+        JealousyService.instance.buildJealousyPromptBlock(),
         Future.value(AlterEgoService.instance.buildAlterEgoPromptBlock()),
-LifeEventsService.instance.checkAndTriggerMilestone(),
+        LifeEventsService.instance.checkAndTriggerMilestone(),
       ]);
 
       // Append all parallel results
@@ -1041,11 +1086,15 @@ LifeEventsService.instance.checkAndTriggerMilestone(),
 
       // Add synchronous blocks
       buf.write(
-RelationshipProgressionService.instance.getProgressionContextBlock(),
+        RelationshipProgressionService.instance.getProgressionContextBlock(),
       );
       buf.write(MemoryTimelineService.instance.getTimelineContextBlock());
       buf.write(EmotionalRecoveryService.instance.getRecoveryContextBlock());
       buf.write(MultiAgentBrainService.instance.getPlanContextBlock());
+      buf.write(PersonalityEvolutionService.instance.getSystemPromptModifier());
+      buf.write(
+        EmotionalMemoryService.buildResponseGuidance(lastUserMsg.content),
+      );
 
       // Critic note from last exchange
       final prefs = PrefsCache.instance;
@@ -1058,7 +1107,7 @@ RelationshipProgressionService.instance.getProgressionContextBlock(),
       }
 
       _phase2PromptExtras = buf.toString();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Phase2', 'extras refresh error: $e');
       _phase2PromptExtras = '';
     }
@@ -1067,6 +1116,11 @@ RelationshipProgressionService.instance.getProgressionContextBlock(),
   /// Called after every AI reply — saves emotional memory + updates personality.
   Future<void> _phase2AfterReply(String assistantText) async {
     try {
+      final lastUserMsg = _messages.lastWhere(
+        (m) => m.role == 'user',
+        orElse: () => ChatMessage(role: '', content: ''),
+      );
+
       // Record activity (resets jealousy timer)
       await JealousyService.instance.recordActivity();
 
@@ -1088,35 +1142,30 @@ RelationshipProgressionService.instance.getProgressionContextBlock(),
       }
 
       // Record user interaction in personality engine (normal positive chat)
-      await // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.onUserInteracted(wasNice: true);
+      await PersonalityEngine.instance.onUserInteracted(wasNice: true);
+
+      if (lastUserMsg.content.trim().isNotEmpty) {
+        final (_, emotionalIntensity) = EmotionalMemoryService.detectEmotion(
+          lastUserMsg.content,
+        );
+        await PersonalityEvolutionService.instance.recordInteraction(
+          userMessage: lastUserMsg.content,
+          aiResponse: assistantText,
+          type: PersonalityEvolutionService.classifyInteraction(
+            lastUserMsg.content,
+          ),
+          emotionalIntensity: emotionalIntensity,
+        );
+      }
 
       // Check for "I love you" in the last user message
-      final lastUserMsg = _messages.lastWhere(
-        (m) => m.role == 'user',
-        orElse: () => ChatMessage(role: '', content: ''),
-      );
-      if (_containsLoveDeclaration(lastUserMsg.content)) {
-        await // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
+      if (ChatController.containsLoveDeclaration(lastUserMsg.content)) {
+        await PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
         await LifeEventsService.instance.recordFirstLoveYou();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Phase2', 'after-reply error: $e');
     }
-  }
-
-  /// Checks if a message contains a love declaration.
-  bool _containsLoveDeclaration(String text) {
-    if (text.isEmpty) return false;
-    final lower = text.toLowerCase();
-    return lower.contains('i love you') ||
-        lower.contains('i luv you') ||
-        lower.contains('love u') ||
-        lower.contains('love you so much') ||
-        lower.contains('you mean everything') ||
-        lower.contains('mai tumse pyar karta') ||
-        lower.contains('i adore you');
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1146,7 +1195,7 @@ PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
       case '/mode':
         final modeName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
         if (modeName.isEmpty) {
-          final currentMode =AlterEgoService.instance.currentMode;
+          final currentMode = AlterEgoService.instance.currentMode;
           _appendMessage(
             ChatMessage(
               role: 'assistant',
@@ -1160,7 +1209,7 @@ PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
         }
         final success = await AlterEgoService.instance.setModeByName(modeName);
         if (success) {
-          final newMode =AlterEgoService.instance.currentMode;
+          final newMode = AlterEgoService.instance.currentMode;
           final greeting = newMode.wakeGreeting.replaceAll(
             '{name}',
             WaifuProfiles.currentPetName,
@@ -1222,8 +1271,7 @@ PersonalityEngine.instance.onUserInteracted(wasFlirty: true);
 
       // /dream — show today's dream from ProactiveAIService
       case '/dream':
-        final mood = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood;
+        final mood = PersonalityEngine.instance.mood;
         final dream = ProactiveAIService.generateDreamMessage(mood);
         _appendMessage(ChatMessage(role: 'assistant', content: '🌙 $dream'));
         if (mounted) setState(() => _isBusy = false);
@@ -1271,7 +1319,7 @@ PersonalityEngine.instance.mood;
         // should fire. The onMessage callback is wired in _initProactiveEngine.
         await ProactiveEngineService.instance.checkNow();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Proactive', 'Proactive tick error: $e');
     } finally {
       if (mounted && !_isDisposed && _proactiveEnabled) {
@@ -1282,7 +1330,7 @@ PersonalityEngine.instance.mood;
 
   /// Wire ProactiveEngineService so its messages appear in the chat.
   void _initProactiveEngine() {
-    _removeProactiveListener =ProactiveEngineService.instance.addListener((
+    _removeProactiveListener = ProactiveEngineService.instance.addListener((
       msg,
       trigger,
     ) async {
@@ -1305,52 +1353,12 @@ PersonalityEngine.instance.mood;
     });
     // Start the proactive engine so random time messages and notifications work
     if (_proactiveEnabled) {
-ProactiveEngineService.instance.start();
-    }
-  }
-
-  Future<void> _sendProactiveBackgroundNotification() async {
-    // Skip if already on chat screen - ProactiveEngineService handles in-app messages
-    if (_isInForeground && _navIndex == 0) return;
-
-    try {
-      final prompt = [
-        {
-          'role': 'system',
-          'content':
-              "$_zeroTwoSystemPrompt\nGenerate a very short, playful, and loving check-up message (max 10 words) because I haven't talked to you in a while. Use '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}' or '${WaifuProfiles.currentPetName}'.",
-        },
-        {'role': 'user', 'content': '...'},
-      ];
-
-      final aiMessage = await _apiService
-          .sendConversation(prompt)
-          .timeout(const Duration(seconds: 20), onTimeout: () => '');
-      if (aiMessage.isEmpty) return;
-
-      _appendMessage(ChatMessage(role: 'assistant', content: aiMessage));
-      await _addNotifToHistory(aiMessage);
-
-      // We only show the notification here if we are indeed in foreground but on another screen index
-      // Native service handles the real background notifications separately.
-      if (_isInForeground && _navIndex != 0) {
-        await _assistantModeService
-            .showListeningNotification(
-              status: WaifuProfiles.current.name,
-              transcript: aiMessage,
-              pulse: true,
-            )
-            .timeout(const Duration(seconds: 5), onTimeout: () {});
-      }
-    } catch (e, st) {
-      if (kDebugMode)
-        AppLogger.debug('Proactive', 'Proactive message error: $e');
+      ProactiveEngineService.instance.start();
     }
   }
 
   void _scheduleStartupTasks() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         if (kDebugMode)
           AppLogger.debug('Startup', '=== Requesting permissions ===');
@@ -1380,7 +1388,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) async {
         // Load user profile early for system prompt customization
         try {
           await UserProfileService.instance.load();
-        } catch (e, st) {
+        } catch (e) {
           if (kDebugMode)
             AppLogger.debug('Startup', 'UserProfileService load failed: $e');
         }
@@ -1389,13 +1397,12 @@ WidgetsBinding.instance.addPostFrameCallback((_) async {
         try {
           final settings = await FirestoreService().loadSettings();
           if (settings.containsKey('customPersonasList')) {
-            await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(
+            await PrefsCache.instance.setString(
               PrefsKeys.customPersonasList,
               settings['customPersonasList'],
             );
           }
-        } catch (e, st) {
+        } catch (e) {
           if (kDebugMode)
             AppLogger.debug(
               'Startup',
@@ -1428,7 +1435,7 @@ PrefsCache.instance.setString(
           AppLogger.info('Startup', '=== Initializing wake word ===');
           try {
             await _initWakeWord();
-          } catch (e, st) {
+          } catch (e) {
             AppLogger.info('WakeWord', 'Init error: $e');
           }
           AppLogger.info('WakeWord', 'Wake word ready: $_wakeWordReady');
@@ -1436,7 +1443,7 @@ PrefsCache.instance.setString(
             AppLogger.info('Startup', '=== Starting wake word listening ===');
             try {
               await _ensureWakeWordActive();
-            } catch (e, st) {
+            } catch (e) {
               AppLogger.info('WakeWord', 'Start error: $e');
             }
             AppLogger.info('Startup', '=== Wake word active ===');
@@ -1472,7 +1479,7 @@ PrefsCache.instance.setString(
 
         // Prompt to set O2 Launcher as default (one-time)
         unawaited(_promptSetDefaultLauncher());
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) AppLogger.debug('Startup', 'Startup task error: $e');
       }
     });
@@ -1511,7 +1518,7 @@ PrefsCache.instance.setString(
           try {
             status = await Permission.microphone.request();
             break;
-          } on PlatformException catch (e, st) {
+          } on PlatformException catch (e) {
             if (kDebugMode)
               AppLogger.debug(
                 'Permissions',
@@ -1596,7 +1603,7 @@ PrefsCache.instance.setString(
         );
       }
       return false;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Permissions', 'Mic permission check error: $e');
       return false;
@@ -1626,7 +1633,7 @@ PrefsCache.instance.setString(
         ignoring = await _assistantModeService.isIgnoringBatteryOptimizations();
       }
       return ignoring;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('General', 'Battery optimization check error: $e');
       return false;
@@ -1639,38 +1646,32 @@ PrefsCache.instance.setString(
     if (message.role == 'user' && message.content.trim().isNotEmpty) {
       _userMessageCount += 1;
       _idleBlockedUntilUserMessage = false;
-      // TODO(Architecture): Migrate EmotionalMomentEngine.instance to DI
-EmotionalMomentEngine.instance.recordUserMessage();
-ConversationPresenceService.instance.onUserReplied();
-      // TODO(Architecture): Migrate AttentionFocusSystem.instance to DI
-AttentionFocusSystem.instance.onUserMessage(message.content);
-      final topic = _detectTopic(message.content);
+      EmotionalMomentEngine.instance.recordUserMessage();
+      ConversationPresenceService.instance.onUserReplied();
+      AttentionFocusSystem.instance.onUserMessage(message.content);
+      final topic = ChatController.detectTopic(message.content);
       unawaited(SelfReflectionService.instance.recordTopicMentioned(topic));
       unawaited(
-        // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
-ConversationThreadMemory.instance.addMessage(
+        ConversationThreadMemory.instance.addMessage(
           role: 'user',
           content: message.content,
           topic: topic,
         ),
       );
     } else if (message.role == 'assistant') {
-      // TODO(Architecture): Migrate AttentionFocusSystem.instance to DI
-AttentionFocusSystem.instance.onAiMessageSent();
-ConversationPresenceService.instance.onAiMessageSent();
+      AttentionFocusSystem.instance.onAiMessageSent();
+      ConversationPresenceService.instance.onAiMessageSent();
       // Update world state on each AI message
       unawaited(
-        // TODO(Architecture): Migrate MasterStateObject.instance to DI
-MasterStateObject.instance.onExchangeComplete(
-          topic: _detectTopic(message.content),
+        MasterStateObject.instance.onExchangeComplete(
+          topic: ChatController.detectTopic(message.content),
         ),
       );
       unawaited(
-        // TODO(Architecture): Migrate ConversationThreadMemory.instance to DI
-ConversationThreadMemory.instance.addMessage(
+        ConversationThreadMemory.instance.addMessage(
           role: 'assistant',
           content: message.content,
-          topic: _detectTopic(message.content),
+          topic: ChatController.detectTopic(message.content),
         ),
       );
     }
@@ -1694,8 +1695,89 @@ ConversationThreadMemory.instance.addMessage(
     });
 
     unawaited(_saveMemory());
-    // Mid-chat achievement popup on affection milestones
-    _checkAndShowAchievementPopup();
+  }
+
+  // ── ChatControllerDelegate hooks (Agent B wiring) ─────────────────────────
+  // Standard widget-tree behaviour comes from ChatControllerDelegateMixin
+  // (snackbars/toasts, haptics, rebuilds, drawer, navigation); the hooks below
+  // bind the remaining host contract to this State's own widgets and state.
+
+  @override
+  void scrollToBottom({bool animate = true}) => _scrollToBottom();
+
+  @override
+  void scrollToIndex(int index, {bool animate = true}) {
+    // Rows belong to an AnimatedList with no index-scroll affordance yet;
+    // nothing invokes index scrolls in this wave — safe no-op until the
+    // viewport controller is extracted.
+  }
+
+  @override
+  String getComposerText() => _textController.text;
+
+  @override
+  void setComposerText(String text) => _textController.text = text;
+
+  @override
+  void clearComposer() => _textController.clear();
+
+  @override
+  void focusComposer() => _chatFocusNode.requestFocus();
+
+  @override
+  void unfocusComposer() => _chatFocusNode.unfocus();
+
+  @override
+  String? getSelectedImagePath() => _selectedImage?.path;
+
+  @override
+  void setSelectedImagePath(String? path) {
+    if (mounted) {
+      setState(() => _selectedImage = path == null ? null : File(path));
+    }
+  }
+
+  @override
+  void clearSelectedImage() {
+    if (mounted) setState(() => _selectedImage = null);
+  }
+
+  @override
+  void triggerParticles(String emotion) =>
+      _particleKey.currentState?.trigger(emotion);
+
+  @override
+  void updateMood(String mood) {
+    if (!ChatController.shouldUpdateMoodLabel(_currentMoodLabel, mood)) return;
+    if (mounted) setState(() => _currentMoodLabel = mood);
+  }
+
+  @override
+  void setBusy(bool isBusy) {
+    if (mounted) {
+      setState(() => _isBusy = isBusy);
+    } else {
+      _isBusy = isBusy;
+    }
+  }
+
+  @override
+  void setSubmitting(bool isSubmitting) {
+    _isSubmittingText = isSubmitting;
+  }
+
+  @override
+  void updateVoiceTranscript(String text) {
+    _currentVoiceText = text;
+  }
+
+  @override
+  void onMessageAppended(ChatMessage message) => _appendMessage(message);
+
+  @override
+  void onOptimisticSendStarted(String pendingId) {
+    _pendingOptimisticId = pendingId;
+    _failedSendOriginals.remove(pendingId);
   }
 
   // ── L15: optimistic send reconciliation ───────────────────────────────────
@@ -1704,59 +1786,65 @@ ConversationThreadMemory.instance.addMessage(
   /// successful dispatch and re-saves so Firestore holds the confirmed id too
   /// (`saveChatHistory` overwrites the whole history array, so the swap is
   /// idempotent — never a duplicate row). No-op when there is nothing pending.
+  ///
+  /// Routed through the [ChatControllerDelegate.onOptimisticSendConfirmed] hook
+  /// (the same hook [ChatSendCoordinator.handleOptimisticSuccess] notifies).
+  /// Intentionally *not* routed through `handleOptimisticSuccess` itself: this
+  /// commit also fires mid-dispatch in `_sendToApiAndReply`, where the busy/
+  /// submitting locks must survive until reply post-processing finishes —
+  /// `handleOptimisticSuccess` force-clears them unconditionally.
   void _commitOptimisticMessage() {
     final pendingId = _pendingOptimisticId;
     _pendingOptimisticId = null;
     if (pendingId == null || _isDisposed) return;
-    final idx = _messages.indexWhere((m) => m.id == pendingId);
-    if (idx == -1) return;
-    final confirmedId = ChatController.confirmedIdFor(pendingId);
-    void promote() {
-      _messages[idx] = _messages[idx].copyWith(id: confirmedId);
-    }
+    unawaited(_recordCompanionChatActivity());
+    onOptimisticSendConfirmed(
+      pendingId,
+      ChatController.confirmedIdFor(pendingId),
+    );
+  }
 
-    if (mounted) {
-      setState(promote);
-    } else {
-      promote();
+  Future<void> _recordCompanionChatActivity() async {
+    try {
+      await context.read<CompanionProfileProvider>().recordChatActivity();
+    } catch (e, st) {
+      AppLogger.warn(
+        'ChatHomePage',
+        'Could not update companion arc: $e',
+        e,
+        st,
+      );
     }
-    unawaited(_saveMemory());
   }
 
   /// Marks the optimistic user message as failed, keeping the original wording
   /// in [_failedSendOriginals] so the bubble's retry affordance can resend it
   /// verbatim. Reuses the `CONNECTION_SYNC_ERROR:` convention that
   /// `ChatBubbleRenderer` already styles as an error bubble.
+  ///
+  /// Routed through [ChatSendCoordinator.handleOptimisticFailure]: it builds
+  /// the retryable failure content via `ChatController.optimisticFailureContent`
+  /// and notifies [ChatControllerDelegate.onOptimisticSendFailed], which owns
+  /// the retry bookkeeping + in-place bubble mutation.
   void _failOptimisticMessage(String reason) {
     final pendingId = _pendingOptimisticId;
     _pendingOptimisticId = null;
     if (pendingId == null || _isDisposed) return;
     final idx = _messages.indexWhere((m) => m.id == pendingId);
     if (idx == -1) return;
-    final original = _messages[idx].content;
-    final confirmedId = ChatController.confirmedIdFor(pendingId);
-    _failedSendOriginals[confirmedId] = original;
-    void markFailed() {
-      _messages[idx] = _messages[idx].copyWith(
-        id: confirmedId,
-        content: ChatController.optimisticFailureContent(original),
-      );
-    }
-
-    if (mounted) {
-      setState(markFailed);
-    } else {
-      markFailed();
-    }
+    _sendCoordinator.handleOptimisticFailure(
+      pendingId: pendingId,
+      originalText: _messages[idx].content,
+    );
     AppLogger.debug('Chat', 'Optimistic send marked failed: $reason');
-    unawaited(_saveMemory());
   }
 
   /// L15 retry affordance: drop the failed bubble and put its text back in the
   /// composer so the user can review/edit before resending.
   void _retryFailedSend(ChatMessage msg) {
-    final original = _failedSendOriginals.remove(msg.id) ??
-        ChatController.recoverFailedContent(msg.content);
+    final original =
+        _failedSendOriginals.remove(msg.id) ??
+        _sendCoordinator.recoverFailedContent(msg.content);
     if (original == null) return;
     final idx = _messages.indexWhere((m) => m.id == msg.id);
     if (idx != -1) {
@@ -1776,44 +1864,48 @@ ConversationThreadMemory.instance.addMessage(
     unawaited(_saveMemory());
   }
 
-  void _checkAndShowAchievementPopup() {
-    final pts =AffectionService.instance.points;
-    // Fix #48: track last shown milestone instead of fragile additive tolerance window.
-    // This ensures milestones are not missed when points jump over the tolerance range
-    // and prevents duplicate popups when staying inside the window.
-    const milestones = [
-      AppLimits.achievement100Points,
-      AppLimits.achievement500Points,
-      AppLimits.achievement1000Points,
-    ];
-    const titles = {
-      100: '100 Points of Love!',
-      500: '500 Points – Soulmates!',
-      1000: '1000 Points – Eternal Partners!',
-    };
-    // Lazy restore if initState restoration was missed (e.g., PrefsCache not ready at init).
-    if (_lastShownAchievementMilestone == 0) {
-      try {
-        final stored = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getInt(
-          'last_shown_achievement_milestone',
-        );
-        if (stored != null) _lastShownAchievementMilestone = stored;
-      } catch (e, st) { AppLogger.warn('ChatHomePage', 'Caught: $e', e, st); }
+  /// Delegate hook (Agent B wiring): promotes the pending bubble to its
+  /// persisted id. Invoked by [_commitOptimisticMessage] and, equivalently,
+  /// by [ChatSendCoordinator.handleOptimisticSuccess].
+  @override
+  void onOptimisticSendConfirmed(String pendingId, String confirmedId) {
+    final idx = _messages.indexWhere((m) => m.id == pendingId);
+    if (idx == -1) return;
+    void promote() {
+      _messages[idx] = _messages[idx].copyWith(id: confirmedId);
     }
-    for (final m in milestones) {
-      if (pts >= m && _lastShownAchievementMilestone < m) {
-        _lastShownAchievementMilestone = m;
-        try {
-          unawaited(
-            // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setInt('last_shown_achievement_milestone', m),
-          );
-        } catch (e, st) { AppLogger.warn('ChatHomePage', 'Caught: $e', e, st); }
-        _showAchievementPopup(titles[m]!);
-        break;
-      }
+
+    if (mounted) {
+      setState(promote);
+    } else {
+      promote();
     }
+    unawaited(_saveMemory());
+  }
+
+  /// Delegate hook (Agent B wiring): records the original wording for the
+  /// retry affordance and flips the pending bubble into the styled
+  /// `CONNECTION_SYNC_ERROR:` failure bubble in place.
+  @override
+  void onOptimisticSendFailed(String pendingId, String errorText) {
+    final idx = _messages.indexWhere((m) => m.id == pendingId);
+    if (idx == -1) return;
+    final original = _messages[idx].content;
+    final confirmedId = ChatController.confirmedIdFor(pendingId);
+    _failedSendOriginals[confirmedId] = original;
+    void markFailed() {
+      _messages[idx] = _messages[idx].copyWith(
+        id: confirmedId,
+        content: errorText,
+      );
+    }
+
+    if (mounted) {
+      setState(markFailed);
+    } else {
+      markFailed();
+    }
+    unawaited(_saveMemory());
   }
 
   // ── Quick Reply Suggestions ─────────────────────────────────────────────────
@@ -1832,8 +1924,7 @@ PrefsCache.instance.setInt('last_shown_achievement_milestone', m),
       final suggestions = await SmartReplyService.instance.generateReplies(
         lastMessage: aiReply,
         conversationContext: contextMessages,
-        currentMood: // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood.label,
+        currentMood: PersonalityEngine.instance.mood.label,
         timeOfDay: DateTime.now(),
         maxSuggestions: 3,
       );
@@ -1870,7 +1961,7 @@ PersonalityEngine.instance.mood.label,
       }
 
       if (mounted) _cp.quickReplies = chips;
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('SmartReply', 'Smart reply error: $e');
       // Fallback to simple replies on error
       if (mounted) {
@@ -1896,7 +1987,7 @@ PersonalityEngine.instance.mood.label,
           modelOverride: modelOverride,
         );
         if (reply.isNotEmpty) return reply;
-      } catch (e, st) {
+      } catch (e) {
         if (attempt == maxAttempts) rethrow;
         final delay = Duration(milliseconds: 800 * attempt);
         if (kDebugMode)
@@ -2035,8 +2126,7 @@ PersonalityEngine.instance.mood.label,
 
   Future<void> _promptSetDefaultLauncher() async {
     if (!mounted) return;
-    await // TODO(Architecture): Migrate LauncherSelectionHelper.instance to DI
-LauncherSelectionHelper.instance.showIfNeeded(context);
+    await LauncherSelectionHelper.instance.showIfNeeded(context);
   }
 
   Timer? _scheduledMsgTimer;
@@ -2048,16 +2138,14 @@ LauncherSelectionHelper.instance.showIfNeeded(context);
     _scheduledMsgTimer?.cancel();
     _scheduledMsgTimer = Timer.periodic(const Duration(minutes: 5), (_) async {
       if (!mounted || _isDisposed) return;
-      final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
       if (user == null) return;
 
       final now = DateTime.now();
       if (now.second > 30) return;
 
       try {
-        final snap = await // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
+        final snap = await FirebaseFirestore.instance
             .collection('scheduled_messages')
             .doc(user.uid)
             .get();
@@ -2107,7 +2195,7 @@ FirebaseFirestore.instance
             }
           }
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Messages', 'Scheduled msg check error: $e');
       }
@@ -2197,7 +2285,9 @@ FirebaseFirestore.instance
   Future<void> _toggleAppLock() async {
     await _sp.toggleAppLock();
     if (mounted) {
-      AppLockScope.keyOf(context).currentState?.updateLockStatus(_appLockEnabled);
+      AppLockScope.keyOf(
+        context,
+      ).currentState?.updateLockStatus(_appLockEnabled);
     }
   }
 
@@ -2274,10 +2364,10 @@ FirebaseFirestore.instance
   @override
   void dispose() {
     _isDisposed = true;
+    AppStateLifecycleCoordinator.instance.disposeScreen(_lifecycleScopeId);
     _removeProactiveListener?.call();
     _removeProactiveListener = null;
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     _backgroundTransitionTimer?.cancel();
     _idleTimer?.cancel();
     _proactiveMessageTimer?.cancel();
@@ -2294,7 +2384,6 @@ WidgetsBinding.instance.removeObserver(this);
     _inAppNotifHideTimer?.cancel();
     _searchDebounce?.cancel();
     _scheduledMsgTimer?.cancel();
-    _affectionSub?.cancel();
     // #27 FIX: dispose() is synchronous — async services must be cleaned via unawaited.
     // Fire-and-forget is intentional here: awaiting would block super.dispose() and risk
     // use-after-dispose if framework expects immediate teardown. Errors are swallowed
@@ -2318,15 +2407,13 @@ WidgetsBinding.instance.removeObserver(this);
     // #302: tear down the long-lived singletons so their timers/streams don't
     // outlive the app. Guarded — a missing dispose() shouldn't crash teardown.
     for (final disposeFn in [
-      () =>ProactiveAIService.instance.dispose(),
-      () => // TODO(Architecture): Migrate RealWorldPresenceEngine.instance to DI
-RealWorldPresenceEngine.instance.dispose(),
-      () => // TODO(Architecture): Migrate SimulatedLifeLoop.instance to DI
-SimulatedLifeLoop.instance.dispose(),
+      () => ProactiveAIService.instance.dispose(),
+      () => RealWorldPresenceEngine.instance.dispose(),
+      () => SimulatedLifeLoop.instance.dispose(),
     ]) {
       try {
         disposeFn();
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Dispose', 'singleton dispose error: $e');
       }
@@ -2338,7 +2425,6 @@ SimulatedLifeLoop.instance.dispose(),
     _textController.dispose();
     _chatFocusNode.dispose();
     _chatSearchController.dispose();
-    _intentSub?.cancel();
     _shareIntentStreamTimer?.cancel();
     _shareIntentInitialTimer?.cancel();
     _fastPathSafetyTimer?.cancel();
@@ -2413,12 +2499,12 @@ SimulatedLifeLoop.instance.dispose(),
       final prefs = PrefsCache.instance;
       final snapshotRaw =
           prefs.getString(PrefsKeys.pendingProactiveMessages) ?? '[]';
-      final snapshot = _decodePendingQueue(snapshotRaw);
+      final snapshot = ChatController.decodePendingQueue(snapshotRaw);
       final list = snapshot;
       if (list.isNotEmpty) {
         bool addedAny = false;
         for (var l in list) {
-          final parsed = _parsePendingEntry(l);
+          final parsed = ChatController.parsePendingEntry(l);
           if (parsed == null) continue;
           final role = parsed['role'] ?? 'assistant';
           final text = parsed['content'] ?? '';
@@ -2427,7 +2513,7 @@ SimulatedLifeLoop.instance.dispose(),
             final safeRole = role == 'user' ? 'user' : 'assistant';
             _appendMessage(ChatMessage(role: safeRole, content: text));
             if (safeRole == 'assistant') {
-              _addNotifToHistory(text);
+              await _addNotifToHistory(text);
             }
             addedAny = true;
           }
@@ -2438,8 +2524,8 @@ SimulatedLifeLoop.instance.dispose(),
         }
         final latestRaw =
             prefs.getString(PrefsKeys.pendingProactiveMessages) ?? '[]';
-        final latest = _decodePendingQueue(latestRaw);
-        final remaining = _subtractDrainedEntries(
+        final latest = ChatController.decodePendingQueue(latestRaw);
+        final remaining = ChatController.subtractDrainedEntries(
           latest: latest,
           drained: list,
         );
@@ -2448,67 +2534,12 @@ SimulatedLifeLoop.instance.dispose(),
           jsonEncode(remaining),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Messages', 'Error reading pending messages: $e');
     } finally {
       _drainPendingInProgress = false;
     }
-  }
-
-  List<dynamic> _decodePendingQueue(String raw) {
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is List) return decoded;
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Component', 'error: $e');
-    }
-    return const [];
-  }
-
-  Map<String, String>? _parsePendingEntry(dynamic raw) {
-    String role = 'assistant';
-    String text = '';
-    if (raw is Map) {
-      role = (raw['role'] ?? 'assistant').toString().trim().toLowerCase();
-      text = (raw['content'] ?? '').toString().trim();
-    } else {
-      text = raw.toString().trim();
-    }
-    if (text.isEmpty) return null;
-    final safeRole = role == 'user' ? 'user' : 'assistant';
-    return {'role': safeRole, 'content': text};
-  }
-
-  String _pendingEntryKey(Map<String, String> entry) {
-    return '${entry['role'] ?? 'assistant'}\u0001${entry['content'] ?? ''}';
-  }
-
-  List<Map<String, String>> _subtractDrainedEntries({
-    required List<dynamic> latest,
-    required List<dynamic> drained,
-  }) {
-    final drainedCount = <String, int>{};
-    for (final item in drained) {
-      final parsed = _parsePendingEntry(item);
-      if (parsed == null) continue;
-      final key = _pendingEntryKey(parsed);
-      drainedCount[key] = (drainedCount[key] ?? 0) + 1;
-    }
-
-    final remaining = <Map<String, String>>[];
-    for (final item in latest) {
-      final parsed = _parsePendingEntry(item);
-      if (parsed == null) continue;
-      final key = _pendingEntryKey(parsed);
-      final take = drainedCount[key] ?? 0;
-      if (take > 0) {
-        drainedCount[key] = take - 1;
-      } else {
-        remaining.add(parsed);
-      }
-    }
-    return remaining;
   }
 
   Future<void> _enterBackgroundAssistantMode() async {
@@ -2536,7 +2567,7 @@ SimulatedLifeLoop.instance.dispose(),
       await _assistantModeService.start(
         apiKey: _devApiKeyOverride.isNotEmpty
             ? _devApiKeyOverride
-            : (dotenv.env['API_KEY'] ?? ''),
+            : const String.fromEnvironment('API_KEY', defaultValue: ''),
         apiUrl: _devApiUrlOverride.isNotEmpty
             ? _devApiUrlOverride
             : _defaultApiUrl,
@@ -2575,7 +2606,7 @@ SimulatedLifeLoop.instance.dispose(),
       );
       // We no longer stop the Flutter ONNX wake word engine in the background.
       // The native service will keep the process alive, and Dart will handle wake word.
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('WakeWord', 'Background wake start error: $e');
     }
@@ -2584,17 +2615,17 @@ SimulatedLifeLoop.instance.dispose(),
   Future<void> _initServices() async {
     try {
       await _speechService.init();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Speech', 'Speech init error: $e');
     }
     try {
       await MusicPlayerService.initHandler();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Music', 'AudioService init error: $e');
     }
     try {
       await MusicPlayerService.instance.init();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Music', 'Music player init error: $e');
     }
   }
@@ -2694,7 +2725,7 @@ SimulatedLifeLoop.instance.dispose(),
         if (keywordIndex >= 0 && keywordIndex < loaded.length) {
           wakeName = loaded[keywordIndex];
         }
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) AppLogger.debug('Component', 'error: $e');
       }
 
@@ -2725,7 +2756,7 @@ SimulatedLifeLoop.instance.dispose(),
       if (!_speechService.listening && !_isBusy) {
         await _startSttFromWake();
       }
-    } catch (e, st) {
+    } catch (e) {
       // ignore: avoid_print
       if (kDebugMode) AppLogger.debug('WakeWord', 'callback error: $e');
       await _showBackgroundListeningNotification(
@@ -2739,10 +2770,13 @@ SimulatedLifeLoop.instance.dispose(),
   Future<bool> _verifyWakeWordWithGroq(Float32List pcmData) async {
     final keys = [
       ...(_devApiKeyOverride.trim().split(',').map((k) => k.trim())),
-      ...(dotenv.env['API_KEY'] ?? '').split(',').map((k) => k.trim()),
+      ...const String.fromEnvironment(
+        'API_KEY',
+        defaultValue: ApiConfig.fallbackApiKey,
+      ).split(',').map((k) => k.trim()),
     ].where((k) => k.isNotEmpty).toList();
 
-    if (keys.isEmpty) return true; // allow if no key (fallback to broken ONNX)
+    if (keys.isEmpty) return false;
     final apiKey = keys.first;
 
     try {
@@ -2783,7 +2817,7 @@ SimulatedLifeLoop.instance.dispose(),
         AppLogger.info('WakeGuard', 'False trigger REJECTED: "$cleanText"');
         return false;
       }
-    } catch (e, st) {
+    } catch (e) {
       // ignore: avoid_print
       AppLogger.info('WakeGuard', 'STT verifier failed (allowing through): $e');
     }
@@ -2914,7 +2948,7 @@ SimulatedLifeLoop.instance.dispose(),
         onTimeout: () {},
       );
       AppLogger.info('WakeGuard', 'Wake word service started OK');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.info('WakeWord', 'start error: $e');
       _wakeInitRetryTimer?.cancel();
       _wakeInitRetryTimer = Timer(const Duration(seconds: 4), () {
@@ -2941,12 +2975,8 @@ SimulatedLifeLoop.instance.dispose(),
       );
     } else if (status == 'done' || status == 'notListening') {
       if (_isManualMicSession && status == 'done') {
-        // Only clear on 'done' (actual recording completion), NOT on
-        // 'notListening' which fires during recover()/cancel() as a side
-        // effect. Clearing on 'notListening' would abort _toggleManualMicInner
-        // mid-start because recover() fires notListening synchronously.
-        _isManualMicSession = false;
-        _suspendWakeWord = false;
+        // Keep _isManualMicSession active while Whisper transcribes so
+        // _handleSpeechResult can provide proper feedback and session cleanup.
         unawaited(_setBackgroundIdleNotification());
         if (mounted) setState(() {});
         return;
@@ -2980,6 +3010,18 @@ SimulatedLifeLoop.instance.dispose(),
 
   void _onSpeechError(String error) {
     if (kDebugMode) AppLogger.debug('Speech', 'Speech error: $error');
+    if (_isManualMicSession && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error.contains('offline')
+                ? 'Offline: please check your internet connection.'
+                : 'Mic error ($error). Please try again.',
+          ),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
     unawaited(
       _showBackgroundListeningNotification(
         status: 'Mic error',
@@ -3026,7 +3068,10 @@ SimulatedLifeLoop.instance.dispose(),
   void _checkApiKey() {
     String key = _devApiKeyOverride.trim().isNotEmpty
         ? _devApiKeyOverride
-        : (dotenv.env['API_KEY'] ?? '');
+        : const String.fromEnvironment(
+            'API_KEY',
+            defaultValue: ApiConfig.fallbackApiKey,
+          );
     final nextStatus = key.isNotEmpty ? 'Systems Online' : 'API Key Error';
     if (_apiKeyStatus == nextStatus) return;
     // Write directly to ChatProvider — it handles notifyListeners.
@@ -3047,24 +3092,21 @@ SimulatedLifeLoop.instance.dispose(),
       AppLogger.debug('Memory', 'Selected Persona: $_selectedPersona');
       AppLogger.debug(
         'Memory',
-        'Saving ${messagesToSave.length} messages to: chats_$_selectedPersona',
+        'Saving ${messagesToSave.length} messages to: chats_$_chatHistoryId',
       );
     }
 
     // Always persist to local cache immediately
     unawaited(
-      LocalCacheService.saveMessages(
-        messagesToSave,
-        personaId: _selectedPersona,
-      ),
+      LocalCacheService.saveMessages(messagesToSave, personaId: _chatHistoryId),
     );
 
     try {
       await FirestoreService().saveChatHistory(
         messagesToSave,
-        personaId: _selectedPersona,
+        personaId: _chatHistoryId,
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Chat', 'Failed to save chat history: $e');
     }
@@ -3087,7 +3129,7 @@ SimulatedLifeLoop.instance.dispose(),
     List<ChatMessage> saved = [];
     try {
       saved = await FirestoreService().loadChatHistory(
-        personaId: _selectedPersona,
+        personaId: _chatHistoryId,
       );
 
       if (kDebugMode) {
@@ -3101,7 +3143,7 @@ SimulatedLifeLoop.instance.dispose(),
       // fallback to our robust local cache.
       if (saved.isEmpty) {
         final local = await LocalCacheService.loadMessages(
-          personaId: _selectedPersona,
+          personaId: _chatHistoryId,
         );
         if (kDebugMode) {
           AppLogger.debug(
@@ -3115,19 +3157,19 @@ SimulatedLifeLoop.instance.dispose(),
           unawaited(
             FirestoreService().saveChatHistory(
               saved,
-              personaId: _selectedPersona,
+              personaId: _chatHistoryId,
             ),
           );
         }
       } else {
         // Persist to local cache for offline fallback
         unawaited(
-          LocalCacheService.saveMessages(saved, personaId: _selectedPersona),
+          LocalCacheService.saveMessages(saved, personaId: _chatHistoryId),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.info('Firestore', 'load failed, using local cache: $e');
-      saved = await LocalCacheService.loadMessages(personaId: _selectedPersona);
+      saved = await LocalCacheService.loadMessages(personaId: _chatHistoryId);
       if (kDebugMode) {
         AppLogger.debug(
           'Memory',
@@ -3188,7 +3230,9 @@ SimulatedLifeLoop.instance.dispose(),
               // Use generic l10n base for time-of-day; actual Darling phrasing stays until ARB updated
             }
           }
-        } catch (e, st) { AppLogger.warn('ChatHomePage', 'Caught: $e', e, st); }
+        } catch (e, st) {
+          AppLogger.warn('ChatHomePage', 'Caught: $e', e, st);
+        }
         return fallback;
       }
 
@@ -3222,74 +3266,9 @@ SimulatedLifeLoop.instance.dispose(),
           _waifuPromptOverride = profile['promptOverride'] as String? ?? '';
         });
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Component', 'error: $e');
     }
-  }
-
-  void _showAchievementPopup(String title) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: Colors.amberAccent.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: Colors.amberAccent.withValues(alpha: 0.6),
-              width: 1.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.amberAccent.withValues(alpha: 0.2),
-                blurRadius: 12,
-                spreadRadius: 2,
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.emoji_events_rounded,
-                color: Colors.amberAccent,
-                size: 28,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Achievement Unlocked!',
-                      style: GoogleFonts.outfit(
-                        color: Colors.amberAccent,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      title,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        duration: const Duration(seconds: 4),
-      ),
-    );
   }
 
   Future<void> _loadDevConfig() async {
@@ -3307,7 +3286,7 @@ SimulatedLifeLoop.instance.dispose(),
     _wakeWordService.configure(accessKeyOverride: _devWakeKeyOverride);
     final ttsApiKey = _devTtsApiKeyOverride.trim().isNotEmpty
         ? _devTtsApiKeyOverride.trim()
-        : (dotenv.env['API_KEY'] ?? '');
+        : const String.fromEnvironment('API_KEY', defaultValue: '');
     _ttsService.configure(
       apiKeyOverride: ttsApiKey.isNotEmpty ? ttsApiKey : null,
       modelOverride: _devTtsModelOverride,
@@ -3329,7 +3308,7 @@ SimulatedLifeLoop.instance.dispose(),
     if (enabled) {
       final apiKey = _devApiKeyOverride.trim().isNotEmpty
           ? _devApiKeyOverride.trim()
-          : (dotenv.env['API_KEY'] ?? '');
+          : const String.fromEnvironment('API_KEY', defaultValue: '');
       final apiUrl = _devApiUrlOverride.trim().isNotEmpty
           ? _devApiUrlOverride.trim()
           : _defaultApiUrl;
@@ -3379,59 +3358,6 @@ SimulatedLifeLoop.instance.dispose(),
     await _setBackgroundIdleNotification();
   }
 
-  Future<void> _clearMemory() async {
-    if (!mounted) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A0A2E),
-        title: Text(
-          'Delete All Chat?',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        ),
-        content: const Text(
-          'This will permanently delete all chat messages. This cannot be undone.',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: Colors.white54),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: Colors.redAccent),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    await FirestoreService().clearChatHistory(personaId: _selectedPersona);
-    _userMessageCount = 0;
-    _idleConsumedAtUserMessageCount = 0;
-    _idleBlockedUntilUserMessage = false;
-
-    // Animate removal for smooth UI
-    final len = _messages.length;
-    for (int i = len - 1; i >= 0; i--) {
-      _listKey.currentState?.removeItem(
-        i,
-        (context, animation) => const SizedBox.shrink(),
-        duration: const Duration(milliseconds: 300),
-      );
-    }
-
-    if (!mounted) return;
-    setState(() => _messages.clear());
-    await _ttsService.stop();
-  }
-
   void _handleSpeechResult(String text, bool isFinal) {
     if (!mounted) return;
     _resetIdleTimer();
@@ -3443,6 +3369,7 @@ SimulatedLifeLoop.instance.dispose(),
     );
 
     // Clear text controller so it doesn't pile up
+    final wasManualMic = _isManualMicSession;
     if (_isManualMicSession && isFinal) {
       _textController.clear();
       _isManualMicSession = false;
@@ -3490,6 +3417,16 @@ SimulatedLifeLoop.instance.dispose(),
       _consecutiveWakeMisses++;
       _suspendWakeWord = false;
       unawaited(_setBackgroundIdleNotification());
+      if (wasManualMic && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              "Didn't catch that — please speak into the mic and try again.",
+            ),
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
       final backoffDelay = (_consecutiveWakeMisses > 3)
           ? const Duration(seconds: 30)
           : (_consecutiveWakeMisses > 1)
@@ -3518,7 +3455,7 @@ SimulatedLifeLoop.instance.dispose(),
     if (_isBusy) return;
     if (!mounted) return;
     setState(() => _isBusy = true);
-    
+
     _fastPathSafetyTimer?.cancel();
     _fastPathSafetyTimer = Timer(const Duration(seconds: 30), () {
       if (_isBusy) {
@@ -3645,7 +3582,7 @@ SimulatedLifeLoop.instance.dispose(),
 
       // Proactive: resume listening after action
       await Future.delayed(const Duration(milliseconds: 600));
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('VoiceFastPath', 'Error: $e');
     } finally {
       _fastPathSafetyTimer?.cancel();
@@ -3659,23 +3596,6 @@ SimulatedLifeLoop.instance.dispose(),
         _isBusy = false;
       }
     }
-  }
-
-  String _buildFastGreetingReply(String text) {
-    final normalized = text.trim().toLowerCase();
-    if (normalized.isEmpty)
-      return 'Hey ${WaifuProfiles.currentPetName}~ I’m here 💕';
-
-    final base = normalized.replaceAll(RegExp(r'[^a-z0-9\s]'), '').trim();
-    if (base.startsWith('hi') ||
-        base.startsWith('hello') ||
-        base.startsWith('hey') ||
-        base.startsWith('hii') ||
-        base.startsWith('yo')) {
-      return 'Hey ${WaifuProfiles.currentPetName}~ I’m here and ready to chat 💕';
-    }
-
-    return 'Hey ${WaifuProfiles.currentPetName}~ I’m here 💕';
   }
 
   void _resetInputLock() {
@@ -3704,42 +3624,33 @@ SimulatedLifeLoop.instance.dispose(),
     // L18: reject a duplicate send inside the cooldown window. Kept *after* the
     // busy guard so a genuine "one at a time" notice still wins over silence.
     final now = DateTime.now();
-    if (!ChatController.canSendNow(lastSendAt: _lastSendAcceptedAt, now: now)) {
+    if (!_sendCoordinator.canSendNow(now: now)) {
       AppLogger.debug(
         'Chat',
         'Send debounced — dropped duplicate within '
-        '${ChatController.minimumSendInterval.inMilliseconds}ms window',
+            '${ChatController.minimumSendInterval.inMilliseconds}ms window',
       );
       return;
     }
 
-    var text = _textController.text.trim();
+    // L15 — optimistic send. The debounce clock, length validation/truncation,
+    // busy + submitting locks, composer/image clearing and the `pending_`
+    // bubble are all orchestrated by [ChatSendCoordinator] through the
+    // delegate hooks (empty output here means debounced or empty input —
+    // neither consumes the cooldown). `_sendToApiAndReply` reconciles the
+    // bubble once the dispatch resolves (promote to the persisted id, or flag
+    // it failed with a retry affordance).
     final image = _selectedImage;
-    if ((text.isEmpty && image == null)) return;
-    _lastSendAcceptedAt = now;
-
-    if (text.length > 5000) {
-      text = text.substring(0, 5000);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Input truncated to 5000 characters.'),
-            duration: Duration(seconds: 2),
-          ),
-        );
-      }
-    }
+    final optimistic = _sendCoordinator.prepareAndAcceptSend(
+      rawText: _textController.text,
+      imagePath: image?.path,
+      now: now,
+    );
+    if (optimistic == null) return;
+    var text = optimistic.content;
 
     try {
-      _isSubmittingText = true;
-      if (mounted) {
-        setState(() {
-          _isBusy = true;
-        });
-      } else {
-        _isBusy = true;
-      }
-
+      _currentVoiceText = '';
       _idleBlockedUntilUserMessage = false;
       _resetIdleTimer();
       _suspendWakeWord = true;
@@ -3749,29 +3660,10 @@ SimulatedLifeLoop.instance.dispose(),
       }
       await _ttsService.stop();
 
-      _textController.clear();
-      _currentVoiceText = '';
-      if (mounted) setState(() => _selectedImage = null);
-
-      // L15 — optimistic send. The bubble is appended straight away under a
-      // temporary `pending_` id; `_sendToApiAndReply` reconciles it once the
-      // dispatch resolves (promote to the persisted id, or flag it failed with
-      // a retry affordance).
-      final optimistic = ChatMessage(
-        id: '${ChatController.pendingIdPrefix}'
-            '${DateTime.now().microsecondsSinceEpoch}',
-        role: 'user',
-        content: text,
-        imagePath: image?.path,
-      );
-      _pendingOptimisticId = optimistic.id;
-      _failedSendOriginals.remove(optimistic.id);
-      _appendMessage(optimistic);
-
       // Record chat time for proactive idle detection
       unawaited(ProactiveEngineService.instance.recordUserChat());
 
-      _scrollToBottom();
+      // (scroll-to-bottom runs inside prepareAndAcceptSend via the delegate.)
 
       // Logic delegated to LLM via system prompt "Action: SELFIE" rule.
 
@@ -3867,7 +3759,7 @@ SimulatedLifeLoop.instance.dispose(),
       }
 
       if (ChatController.shouldUseLightweightResponse(text)) {
-        final reply = _buildFastGreetingReply(text);
+        final reply = ChatController.buildFastGreetingReply(text);
         _appendMessage(ChatMessage(role: 'assistant', content: reply));
         _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
@@ -4097,12 +3989,14 @@ SimulatedLifeLoop.instance.dispose(),
     try {
       final picked = await _imagePicker.pickImage(
         source: ImageSource.gallery,
-        imageQuality: 75,
+        imageQuality: 80,
+        maxWidth: 1024,
+        maxHeight: 1024,
       );
       if (picked != null) {
         if (mounted) setState(() => _selectedImage = File(picked.path));
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('General', 'Image pick error: $e');
     }
   }
@@ -4175,8 +4069,10 @@ SimulatedLifeLoop.instance.dispose(),
       // keep it out of the model payload so the retry marker never becomes
       // context on the next turn.
       final contextMessages = _messages
-          .where((m) =>
-              !m.content.startsWith(ChatController.optimisticFailurePrefix))
+          .where(
+            (m) =>
+                !m.content.startsWith(ChatController.optimisticFailurePrefix),
+          )
           .toList(growable: false)
           .reversed
           .take(_maxPayloadMessages)
@@ -4209,7 +4105,7 @@ SimulatedLifeLoop.instance.dispose(),
                 },
               ],
             });
-          } catch (e, st) {
+          } catch (e) {
             if (kDebugMode)
               AppLogger.debug('General', 'Failed to encode image: $e');
             payloadMessages.add(m.toApiJson());
@@ -4417,7 +4313,7 @@ SimulatedLifeLoop.instance.dispose(),
                       },
                       {'role': 'user', 'content': flirtyPrompt},
                     ]);
-                  } catch (e, st) {
+                  } catch (e) {
                     // Fallback if AI fails
                     assistantText =
                         'Here you go, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 💕';
@@ -4435,7 +4331,7 @@ SimulatedLifeLoop.instance.dispose(),
                 }
               }
             }
-          } catch (e, st) {
+          } catch (e) {
             if (kDebugMode) AppLogger.debug('AISelfie', 'intercept error: $e');
           }
           // If Safebooru fails, show text-only response
@@ -4444,7 +4340,9 @@ SimulatedLifeLoop.instance.dispose(),
         }
 
         _appendMessage(ChatMessage(role: 'assistant', content: assistantText));
-        _setQuickReplies(assistantText); // 🧠 Update quick reply chips
+        unawaited(
+          _setQuickReplies(assistantText),
+        ); // 🧠 Update quick reply chips
 
         // ── Relationship System: every successful AI reply earns affection ──
         unawaited(AffectionService.instance.recordInteraction());
@@ -4474,7 +4372,7 @@ SimulatedLifeLoop.instance.dispose(),
         // delivered, so the optimistic bubble becomes retryable.
         _failOptimisticMessage('empty reply / timeout');
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('API', 'Error: $e');
       // L15: surface the failure on the user's own bubble too, with retry.
       _failOptimisticMessage(e.toString());
@@ -4536,7 +4434,7 @@ SimulatedLifeLoop.instance.dispose(),
         _suspendWakeWord = false;
         await _ensureWakeWordActive();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('General', 'start listening error: $e');
       _suspendWakeWord = false;
       if (mounted) await _ensureWakeWordActive();
@@ -4554,12 +4452,16 @@ SimulatedLifeLoop.instance.dispose(),
       // Configure voice regardless of dual voice mode
       final voiceOverride = _devTtsVoiceOverride.trim().isNotEmpty
           ? _devTtsVoiceOverride.trim()
+          : (context.read<CompanionProfileProvider>().active?.voice.name ??
+                    'appDefault') !=
+                'appDefault'
+          ? context.read<CompanionProfileProvider>().active!.voice.name
           : _voiceModel;
 
       // Always pass the API key - use dev override if set, otherwise use .env key
       final apiKeyToUse = _devTtsApiKeyOverride.trim().isNotEmpty
           ? _devTtsApiKeyOverride.trim()
-          : (dotenv.env['API_KEY'] ?? '');
+          : const String.fromEnvironment('API_KEY', defaultValue: '');
 
       final modelToUse = _devTtsModelOverride.trim().isNotEmpty
           ? _devTtsModelOverride.trim()
@@ -4701,7 +4603,7 @@ SimulatedLifeLoop.instance.dispose(),
   Future<void> _refreshAssistantModeRuntime({required bool hasMic}) async {
     final apiKey = _devApiKeyOverride.trim().isNotEmpty
         ? _devApiKeyOverride.trim()
-        : (dotenv.env['API_KEY'] ?? '');
+        : const String.fromEnvironment('API_KEY', defaultValue: '');
     final apiUrl = _devApiUrlOverride.trim().isNotEmpty
         ? _devApiUrlOverride.trim()
         : _defaultApiUrl;
@@ -4738,7 +4640,7 @@ SimulatedLifeLoop.instance.dispose(),
         final prefs = PrefsCache.instance;
         await prefs.setBool('true_background_proactive_enabled', true);
         await proactive_worker.configureProactiveBackgroundTask(enabled: true);
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('WorkManager', 'auto-enable failed: $e');
       }
@@ -4815,7 +4717,7 @@ SimulatedLifeLoop.instance.dispose(),
         }
         await _ensureWakeWordActive();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('General', '002 Mode error: $e');
       if (mounted) {
         ScaffoldMessenger.of(
@@ -4839,7 +4741,7 @@ SimulatedLifeLoop.instance.dispose(),
     setState(() => _proactiveEnabled = next);
     _startProactiveTimer();
     if (next) {
-ProactiveEngineService.instance.start();
+      unawaited(ProactiveEngineService.instance.start());
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -4850,14 +4752,10 @@ ProactiveEngineService.instance.start();
     );
   }
 
-  void _triggerRebuild() {
-    if (mounted) setState(() {});
-  }
-
   void _applyVoiceModelToTts(String model) {
     final apiKey = _devTtsApiKeyOverride.trim().isNotEmpty
         ? _devTtsApiKeyOverride.trim()
-        : (dotenv.env['API_KEY'] ?? '');
+        : const String.fromEnvironment('API_KEY', defaultValue: '');
     if (model == 'arabic' || model == 'aisha') {
       _ttsService.configure(
         apiKeyOverride: apiKey.isNotEmpty ? apiKey : null,
@@ -4965,7 +4863,7 @@ ProactiveEngineService.instance.start();
         _wakeWordService.configure(accessKeyOverride: values['wakeKey']!);
         final ttsSaveKey = values['ttsApiKey']!.trim().isNotEmpty
             ? values['ttsApiKey']!.trim()
-            : (dotenv.env['API_KEY'] ?? '');
+            : const String.fromEnvironment('API_KEY', defaultValue: '');
         _ttsService.configure(
           apiKeyOverride: ttsSaveKey.isNotEmpty ? ttsSaveKey : null,
           modelOverride: values['ttsModel']!,
@@ -4992,7 +4890,7 @@ ProactiveEngineService.instance.start();
           ttsVoice: '',
           brevoApiKey: '',
         );
-EmailService.instance.resetOverrides();
+        EmailService.instance.resetOverrides();
         _apiService.configure(
           apiKeyOverride: '',
           modelOverride: '',
@@ -5024,7 +4922,7 @@ EmailService.instance.resetOverrides();
       await _initWakeWord();
       if (!mounted || _isDisposed) return;
       await _ensureWakeWordActive();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('WakeWord', 'Wake word reload error: $e');
     }
   }
@@ -5069,8 +4967,7 @@ EmailService.instance.resetOverrides();
 
   void _scrollToBottom() {
     if (_isDisposed || !_autoScrollChat) return;
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients && !_isDisposed && _autoScrollChat) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
@@ -5094,7 +4991,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
         transcript: transcript,
         pulse: pulse,
       );
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Notifications', 'Notification update error: $e');
     }
@@ -5104,7 +5001,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     if (_isInForeground) return;
     try {
       await _assistantModeService.setAssistantIdleNotification();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Notifications', 'Idle notification error: $e');
     }
@@ -5129,7 +5026,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     });
     try {
       await _toggleManualMicInner();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Mic', 'Toggle error: $e');
       // Reset stuck state on any error
       _isManualMicSession = false;
@@ -5229,7 +5126,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
         final tokens = context.appTokens;
         final colors = theme.colorScheme;
         final wallpaperDimOpacity =
-            ((1.0 - _wallpaperBrightness).clamp(0.0, 1.0) * 0.65).toDouble();
+            ((1.0 - _wallpaperBrightness).clamp(0.0, 1.0) * 0.45).toDouble();
         return PopScope(
           canPop: false,
           onPopInvokedWithResult: (bool didPop, _) {
@@ -5254,7 +5151,6 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
               navIndex: _navIndex,
               onNavChanged: (i) => setState(() => _navIndex = i),
               drawerOpen: _drawerOpen,
-              onTriggerRebuild: _triggerRebuild,
             ),
             bottomNavigationBar: (_navIndex == 0 || _navIndex > 4)
                 ? null
@@ -5316,28 +5212,200 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                                   ),
                                 ],
                               ),
-                              child: Row(
+                              child: Stack(
+                                alignment: Alignment.center,
                                 children: [
-                                  // Menu — frosted 42px
-                                  Builder(
-                                    builder: (ctx) => GestureDetector(
+                                  // Actions Row (Left menu + Right streak & bell)
+                                  Row(
+                                    children: [
+                                      // Menu — frosted 42px
+                                      Builder(
+                                        builder: (ctx) => GestureDetector(
+                                          onTap: () {
+                                            if (_hapticFeedbackEnabled) {
+                                              HapticGate.run(
+                                                HapticFeedback.selectionClick,
+                                              );
+                                            }
+                                            Scaffold.of(ctx).openDrawer();
+                                          },
+                                          child: Container(
+                                            width: 42,
+                                            height: 42,
+                                            decoration: BoxDecoration(
+                                              gradient: LinearGradient(
+                                                colors: [
+                                                  primary.withValues(alpha: 0.14),
+                                                  primary.withValues(alpha: 0.06),
+                                                ],
+                                              ),
+                                              borderRadius: BorderRadius.circular(
+                                                12,
+                                              ),
+                                              border: Border.all(
+                                                color: primary.withValues(
+                                                  alpha: 0.18,
+                                                ),
+                                                width: 0.8,
+                                              ),
+                                            ),
+                                            child: Icon(
+                                              Icons.menu_rounded,
+                                              color: primary,
+                                              size: 20,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      // Streak — hide text label on very narrow, keep pill
+                                      if (AffectionService.instance.streakDays >=
+                                          2) ...[
+                                        AnimatedStreakBadge(
+                                          streak:
+                                              AffectionService.instance.streakDays,
+                                        ),
+                                        const SizedBox(width: 6),
+                                      ],
+                                      // Notif bell — 42px glass, never clipped
+                                      GestureDetector(
+                                        onTap: () {
+                                          if (_hapticFeedbackEnabled) {
+                                            HapticGate.run(
+                                              HapticFeedback.selectionClick,
+                                            );
+                                          }
+                                          setState(() {
+                                            _navIndex = 1;
+                                            _hasUnreadNotifs = false;
+                                          });
+                                        },
+                                        child: Container(
+                                          width: 42,
+                                          height: 42,
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              colors: _hasUnreadNotifs
+                                                  ? [
+                                                      primary.withValues(
+                                                        alpha: 0.18,
+                                                      ),
+                                                      primary.withValues(
+                                                        alpha: 0.08,
+                                                      ),
+                                                    ]
+                                                  : [
+                                                      tokens.panelElevated
+                                                          .withValues(alpha: 0.9),
+                                                      tokens.panel.withValues(
+                                                        alpha: 0.85,
+                                                      ),
+                                                    ],
+                                            ),
+                                            borderRadius: BorderRadius.circular(12),
+                                            border: Border.all(
+                                              color: _hasUnreadNotifs
+                                                  ? primary.withValues(alpha: 0.32)
+                                                  : tokens.outline.withValues(
+                                                      alpha: 0.22,
+                                                    ),
+                                              width: 0.8,
+                                            ),
+                                            boxShadow: _hasUnreadNotifs
+                                                ? [
+                                                    BoxShadow(
+                                                      color: primary.withValues(
+                                                        alpha: 0.22,
+                                                      ),
+                                                      blurRadius: 14,
+                                                      spreadRadius: -4,
+                                                    ),
+                                                  ]
+                                                : null,
+                                          ),
+                                          child: Stack(
+                                            alignment: Alignment.center,
+                                            children: [
+                                              Icon(
+                                                _hasUnreadNotifs
+                                                    ? Icons
+                                                          .notifications_active_rounded
+                                                    : Icons.notifications_outlined,
+                                                color: _hasUnreadNotifs
+                                                    ? primary
+                                                    : colors.onSurface.withValues(
+                                                        alpha: 0.85,
+                                                      ),
+                                                size: 20,
+                                              ),
+                                              if (_navIndex != 1 &&
+                                                  _hasUnreadNotifs)
+                                                Positioned(
+                                                  top: 8,
+                                                  right: 8,
+                                                  child: Container(
+                                                    width: 9,
+                                                    height: 9,
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.redAccent,
+                                                      shape: BoxShape.circle,
+                                                      border: Border.all(
+                                                        color: tokens.panelElevated,
+                                                        width: 1.4,
+                                                      ),
+                                                      boxShadow: [
+                                                        BoxShadow(
+                                                          color: Colors.redAccent
+                                                              .withValues(
+                                                                alpha: 0.5,
+                                                              ),
+                                                          blurRadius: 6,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+
+                                  // Persona title — truly centered in the nav bar
+                                  Center(
+                                    child: GestureDetector(
                                       onTap: () {
-                                        if (_hapticFeedbackEnabled)
-                                          HapticGate.run(HapticFeedback.selectionClick);
-                                        Scaffold.of(ctx).openDrawer();
+                                        if (_hapticFeedbackEnabled) {
+                                          HapticGate.run(
+                                            HapticFeedback.selectionClick,
+                                          );
+                                        }
+                                        final homeAction =
+                                            LauncherHomeActionScope.maybeOf(
+                                              context,
+                                            );
+                                        if (homeAction != null) {
+                                          homeAction.onHome();
+                                        } else {
+                                          _onTitleTap();
+                                        }
                                       },
+                                      onLongPress: _openDevConfigSheet,
                                       child: Container(
-                                        width: 42,
-                                        height: 42,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 7,
+                                        ),
                                         decoration: BoxDecoration(
                                           gradient: LinearGradient(
                                             colors: [
-                                              primary.withValues(alpha: 0.14),
-                                              primary.withValues(alpha: 0.06),
+                                              primary.withValues(alpha: 0.13),
+                                              primary.withValues(alpha: 0.04),
                                             ],
                                           ),
                                           borderRadius: BorderRadius.circular(
-                                            12,
+                                            20,
                                           ),
                                           border: Border.all(
                                             color: primary.withValues(
@@ -5346,193 +5414,45 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                                             width: 0.8,
                                           ),
                                         ),
-                                        child: Icon(
-                                          Icons.menu_rounded,
-                                          color: primary,
-                                          size: 20,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  // ZERO TWO — centered, flexible, never compressed
-                                  Expanded(
-                                    child: Center(
-                                      child: GestureDetector(
-                                        onTap: () {
-                                          if (_hapticFeedbackEnabled)
-                                            HapticGate.run(HapticFeedback.selectionClick);
-                                          _onTitleTap();
-                                        },
-                                        onLongPress: _openDevConfigSheet,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 14,
-                                            vertical: 7,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              colors: [
-                                                primary.withValues(alpha: 0.13),
-                                                primary.withValues(alpha: 0.04),
-                                              ],
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              20,
-                                            ),
-                                            border: Border.all(
-                                              color: primary.withValues(
-                                                alpha: 0.18,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.all(
+                                                4,
                                               ),
-                                              width: 0.8,
+                                              decoration: BoxDecoration(
+                                                color: primary.withValues(
+                                                  alpha: 0.16,
+                                                ),
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: Icon(
+                                                Icons.favorite_rounded,
+                                                size: 11,
+                                                color: primary,
+                                              ),
                                             ),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Container(
-                                                padding: const EdgeInsets.all(
-                                                  4,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: primary.withValues(
-                                                    alpha: 0.16,
-                                                  ),
-                                                  shape: BoxShape.circle,
-                                                ),
-                                                child: Icon(
-                                                  Icons.favorite_rounded,
-                                                  size: 11,
-                                                  color: primary,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 7),
-                                              Flexible(
-                                                child: Text(
-                                                  WaifuProfiles.current.aiLabel,
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: GoogleFonts.outfit(
-                                                    fontWeight: FontWeight.w800,
-                                                    letterSpacing: 1.4,
-                                                    color: colors.onSurface,
-                                                    fontSize: 13.5,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  // Streak — hide text label on very narrow, keep pill
-                                  if (AffectionService.instance.streakDays >=
-                                      2) ...[
-                                    AnimatedStreakBadge(
-                                      streak:
-AffectionService.instance.streakDays,
-                                    ),
-                                    const SizedBox(width: 6),
-                                  ],
-                                  // Notif bell — 42px glass, never clipped
-                                  GestureDetector(
-                                    onTap: () {
-                                      if (_hapticFeedbackEnabled)
-                                        HapticGate.run(HapticFeedback.selectionClick);
-                                      setState(() {
-                                        _navIndex = 1;
-                                        _hasUnreadNotifs = false;
-                                      });
-                                    },
-                                    child: Container(
-                                      width: 42,
-                                      height: 42,
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          colors: _hasUnreadNotifs
-                                              ? [
-                                                  primary.withValues(
-                                                    alpha: 0.18,
-                                                  ),
-                                                  primary.withValues(
-                                                    alpha: 0.08,
-                                                  ),
-                                                ]
-                                              : [
-                                                  tokens.panelElevated
-                                                      .withValues(alpha: 0.9),
-                                                  tokens.panel.withValues(
-                                                    alpha: 0.85,
-                                                  ),
-                                                ],
-                                        ),
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color: _hasUnreadNotifs
-                                              ? primary.withValues(alpha: 0.32)
-                                              : tokens.outline.withValues(
-                                                  alpha: 0.22,
-                                                ),
-                                          width: 0.8,
-                                        ),
-                                        boxShadow: _hasUnreadNotifs
-                                            ? [
-                                                BoxShadow(
-                                                  color: primary.withValues(
-                                                    alpha: 0.22,
-                                                  ),
-                                                  blurRadius: 14,
-                                                  spreadRadius: -4,
-                                                ),
-                                              ]
-                                            : null,
-                                      ),
-                                      child: Stack(
-                                        alignment: Alignment.center,
-                                        children: [
-                                          Icon(
-                                            _hasUnreadNotifs
-                                                ? Icons
-                                                      .notifications_active_rounded
-                                                : Icons.notifications_outlined,
-                                            color: _hasUnreadNotifs
-                                                ? primary
-                                                : colors.onSurface.withValues(
-                                                    alpha: 0.85,
-                                                  ),
-                                            size: 20,
-                                          ),
-                                          if (_navIndex != 1 &&
-                                              _hasUnreadNotifs)
-                                            Positioned(
-                                              top: 8,
-                                              right: 8,
-                                              child: Container(
-                                                width: 9,
-                                                height: 9,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.redAccent,
-                                                  shape: BoxShape.circle,
-                                                  border: Border.all(
-                                                    color: tokens.panelElevated,
-                                                    width: 1.4,
-                                                  ),
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color: Colors.redAccent
-                                                          .withValues(
-                                                            alpha: 0.5,
-                                                          ),
-                                                      blurRadius: 6,
-                                                    ),
-                                                  ],
+                                            const SizedBox(width: 7),
+                                            Flexible(
+                                              child: Text(
+                                                WaifuProfiles.current.aiLabel,
+                                                maxLines: 1,
+                                                overflow:
+                                                    TextOverflow.ellipsis,
+                                                style: GoogleFonts.outfit(
+                                                  fontWeight: FontWeight.w800,
+                                                  letterSpacing: 1.4,
+                                                  color: colors.onSurface,
+                                                  fontSize: 13.5,
                                                 ),
                                               ),
                                             ),
-                                        ],
+                                            const SizedBox(width: 7),
+                                            // 19px balancing spacer matching the 19px leading heart circle
+                                            const SizedBox(width: 19),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -5564,7 +5484,39 @@ AffectionService.instance.streakDays,
                     child: Builder(
                       builder: (context) {
                         try {
-                          return _buildNavBody();
+                          return ChatUiHelpers.buildNavBody(
+                            context: context,
+                            navIndex: _navIndex,
+                            avatarArea: _buildAvatarArea(),
+                            chatList: _buildChatList(),
+                            inputArea: _buildInputArea(),
+                            showScrollToBottom: _showScrollToBottom,
+                            onScrollToBottom: _scrollToBottom,
+                            notificationsPage: const NotificationsPage(),
+                            featuresHubPage: FeaturesHubPage(
+                              onBack: () => setState(() => _navIndex = 0),
+                              onOpenCloudinary: () =>
+                                  setState(() => _navIndex = 12),
+                            ),
+                            settingsPage: SettingsPage(
+                              onNavigate: (i) => setState(() => _navIndex = i),
+                              onToggleWakeWord: _toggleWakeWordEnabled,
+                              onToggleAssistantMode: _toggleAssistantMode,
+                              onToggleProactiveMode: _toggleProactiveMode,
+                              onToggleIdleTimer: _toggleIdleTimer,
+                              onToggleLiteMode: _toggleLiteMode,
+                              onToggleAppLock: _toggleAppLock,
+                              onGrantFullAccess:
+                                  _grantFullAccessForBackgroundWake,
+                              onSetPersona: _setPersona,
+                              onSetVoiceModel: _setVoiceModel,
+                            ),
+                            themesPage: const ThemesPage(),
+                            devConfigPage: const DevConfigPage(),
+                            debugPage: const DebugPanel(),
+                            aboutPage: const AboutPage(),
+                            comingSoonPage: const VideosPage(),
+                          );
                         } catch (e, st) {
                           AppLogger.info(
                             'General',
@@ -5618,7 +5570,18 @@ AffectionService.instance.streakDays,
                       !_isBusy)
                     Positioned.fill(child: ParticleOverlay(key: _particleKey)),
                   // ── Multi-Select Delete Action Bar ────────────────────────────
-                  if (_isMultiSelectMode) _buildDeleteActionBar(),
+                  if (_isMultiSelectMode)
+                    ChatUiHelpers.buildDeleteActionBar(
+                      context: context,
+                      selectedCount: _selectedMessageIds.length,
+                      onCancel: () {
+                        setState(() {
+                          _isMultiSelectMode = false;
+                          _selectedMessageIds.clear();
+                        });
+                      },
+                      onDelete: _deleteSelectedMessages,
+                    ),
                 ],
               ),
             ),
@@ -5660,7 +5623,7 @@ AffectionService.instance.streakDays,
   Widget _buildAvatarArea() {
     return ChatHeaderArea(
       isSpeaking: _isSpeaking,
-      isListening: _speechService.listening,
+      isListening: _speechService.listening || _isManualMicSession,
       wakeWordEnabledByUser: _wakeWordEnabledByUser,
       wakeWordRunning: _wakeWordService.isRunning,
       apiKeyStatus: _apiKeyStatus,
@@ -5681,6 +5644,7 @@ AffectionService.instance.streakDays,
       ensureWakeWordActive: _ensureWakeWordActive,
       mounted: mounted,
       wakeEffectVisible: _wakeEffectVisible,
+      isBusy: _isBusy,
     );
   }
 
@@ -5754,48 +5718,14 @@ AffectionService.instance.streakDays,
     unawaited(_handleTextInput());
   }
 
-  /// Lightweight topic classifier for SelfReflectionService behaviour tracking.
-  String _detectTopic(String text) {
-    final t = text.toLowerCase();
-    if (_anyKw(t, [
-      'music',
-      'song',
-      'playlist',
-      'spotify',
-      'youtube',
-      'sing',
-    ])) {
-      return 'music';
-    }
-    if (_anyKw(t, ['anime', 'manga', 'episode', 'watch', 'series'])) {
-      return 'anime';
-    }
-    if (_anyKw(t, ['game', 'play', 'level', 'gaming', 'match'])) return 'games';
-    if (_anyKw(t, ['work', 'study', 'exam', 'office', 'college', 'job'])) {
-      return 'work';
-    }
-    if (_anyKw(t, ['love', 'miss', 'feel', 'heart', 'emotion', 'crush'])) {
-      return 'feelings';
-    }
-    if (_anyKw(t, ['food', 'eat', 'cook', 'hungry', 'dinner'])) return 'food';
-    if (_anyKw(t, ['sleep', 'tired', 'rest', 'dream', 'night'])) return 'sleep';
-    if (_anyKw(t, ['travel', 'trip', 'going', 'visit', 'outside'])) {
-      return 'travel';
-    }
-    return 'general';
-  }
-
-  static bool _anyKw(String t, List<String> kw) => kw.any((k) => t.contains(k));
-
   /// Syncs the current PersonalityEngine mood to _currentMoodLabel
   void _updateMoodLabel() {
     try {
-      final label = // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.mood.label;
+      final label = PersonalityEngine.instance.mood.label;
       if (mounted && label != _currentMoodLabel) {
         setState(() => _currentMoodLabel = label);
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Component', 'error: $e');
     }
   }
@@ -5805,17 +5735,8 @@ PersonalityEngine.instance.mood.label;
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final emotion = EmotionBubbleTheme.detect(text, tokens);
     if (emotion.glowColor.alpha == 0) return; // neutral — no particles
-    final emotionName = _emotionName(emotion);
+    final emotionName = ChatController.emotionName(emotion);
     _particleKey.currentState?.trigger(emotionName);
-  }
-
-  String _emotionName(EmotionBubbleTheme theme) {
-    if (theme.emoji == '💕') return 'love';
-    if (theme.emoji == '😂') return 'amused';
-    if (theme.emoji == '🥹') return 'sad';
-    if (theme.emoji == '😤') return 'angry';
-    if (theme.emoji == '✨') return 'excited';
-    return 'love';
   }
 
   Widget _buildBubble(
@@ -5876,119 +5797,6 @@ PersonalityEngine.instance.mood.label;
   }
 
   // ── Multi-select Delete Action Bar ────────────────────────────────────────
-  Widget _buildDeleteActionBar() {
-    final count = _selectedMessageIds.length;
-    return Positioned(
-      bottom: 0,
-      left: 0,
-      right: 0,
-      child: SafeArea(
-        top: false,
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: Colors.black.withValues(alpha: 0.85),
-            border: Border.all(
-              color: Colors.pinkAccent.withValues(alpha: 0.5),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.pinkAccent.withValues(alpha: 0.18),
-                blurRadius: 20,
-                spreadRadius: 2,
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              // Cancel
-              GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _isMultiSelectMode = false;
-                    _selectedMessageIds.clear();
-                  });
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: Colors.white.withValues(alpha: 0.08),
-                    border: Border.all(color: Colors.white24),
-                  ),
-                  child: Text(
-                    'Cancel',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white70,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              // Count indicator
-              Expanded(
-                child: Text(
-                  '$count message${count == 1 ? '' : 's'} selected',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              // Delete
-              GestureDetector(
-                onTap: count == 0 ? null : _deleteSelectedMessages,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: Colors.redAccent.withValues(alpha: 0.18),
-                    border: Border.all(
-                      color: Colors.redAccent.withValues(alpha: 0.6),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.delete_rounded,
-                        color: Colors.redAccent,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        'Delete',
-                        style: GoogleFonts.outfit(
-                          color: Colors.redAccent,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Future<void> _deleteSelectedMessages() async {
     if (_selectedMessageIds.isEmpty) return;
     final idsToDelete = Set<String>.from(_selectedMessageIds);
@@ -6006,7 +5814,7 @@ PersonalityEngine.instance.mood.label;
     final remaining = [..._cp.pastMessages, ..._cp.messages];
     await FirestoreService().saveChatHistory(
       remaining,
-      personaId: _selectedPersona,
+      personaId: _chatHistoryId,
     );
   }
 
@@ -6033,7 +5841,7 @@ PersonalityEngine.instance.mood.label;
           if (!await extDir.exists()) await extDir.create(recursive: true);
           final extFile = File('${extDir.path}/$fileName');
           await extFile.writeAsBytes(response.bodyBytes);
-        } catch (_, st) {
+        } catch (_) {
           // External storage may not be accessible, app-internal save is enough
         }
 
@@ -6056,7 +5864,7 @@ PersonalityEngine.instance.mood.label;
           );
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('General', 'Image download error: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -6074,13 +5882,12 @@ PersonalityEngine.instance.mood.label;
   Widget _buildInputArea() {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
-    final tokens = context.appTokens;
     final isListening = _speechService.listening;
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
     final navPadding = MediaQuery.paddingOf(context).bottom;
     final bottomInset = keyboardHeight > 0
         ? 8.0
-        : (navPadding > 0 ? navPadding + 2 : 10.0);
+        : (navPadding > 0 ? navPadding + 2.0 : 8.0);
 
     return GestureDetector(
       onHorizontalDragEnd: (d) {
@@ -6110,145 +5917,16 @@ PersonalityEngine.instance.mood.label;
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 8, 0, 6),
+            padding: const EdgeInsets.fromLTRB(0, 8, 0, 2),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // BEAST image preview — glass pill with 82x82 + accent remove
+                // Image preview — modular attachment pill
                 if (_selectedImage != null)
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0.0, end: 1.0),
-                    duration: const Duration(milliseconds: 320),
-                    curve: Curves.easeOutBack,
-                    builder: (context, v, child) => Transform.scale(
-                      scale: v,
-                      child: Opacity(opacity: v.clamp(0.0, 1.0), child: child),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          padding: const EdgeInsets.all(5),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                primary.withValues(alpha: 0.14),
-                                Colors.white.withValues(alpha: 0.04),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: primary.withValues(alpha: 0.18),
-                              width: 0.9,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: primary.withValues(alpha: 0.12),
-                                blurRadius: 14,
-                                spreadRadius: -6,
-                              ),
-                            ],
-                          ),
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(13),
-                                child: Image.file(
-                                  _selectedImage!,
-                                  width: 82,
-                                  height: 82,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              Positioned(
-                                top: -8,
-                                right: -8,
-                                child: GestureDetector(
-                                  onTap: () {
-                                    HapticGate.run(HapticFeedback.selectionClick);
-                                    _removeSelectedImage();
-                                  },
-                                  child: Container(
-                                    width: 26,
-                                    height: 26,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          primary,
-                                          LauncherColors.accentSoft,
-                                        ],
-                                      ),
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: tokens.panelElevated,
-                                        width: 1.6,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: primary.withValues(
-                                            alpha: 0.35,
-                                          ),
-                                          blurRadius: 10,
-                                          spreadRadius: -2,
-                                        ),
-                                      ],
-                                    ),
-                                    child: const Icon(
-                                      Icons.close_rounded,
-                                      size: 14,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                bottom: 4,
-                                left: 4,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 7,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.62),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.12,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.image_rounded,
-                                        color: Colors.white.withValues(
-                                          alpha: 0.85,
-                                        ),
-                                        size: 10,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        'Attached',
-                                        style: GoogleFonts.outfit(
-                                          color: Colors.white,
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                  ChatImageAttachmentPreview(
+                    imageFile: _selectedImage!,
+                    onRemove: _removeSelectedImage,
                   ),
                 // BEAST input bar — perfect alignment, buttery morph
                 RepaintBoundary(
@@ -6303,66 +5981,7 @@ PersonalityEngine.instance.mood.label;
         if (!canOverlay) {
           // Show a clear dialog explaining why the permission is needed
           if (!mounted) return;
-          final granted = await showDialog<bool>(
-            context: context,
-            barrierDismissible: false,
-            builder: (ctx) => AlertDialog(
-              backgroundColor: const Color(0xFF1A0B2E),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              title: Row(
-                children: [
-                  const Icon(Icons.layers_rounded, color: Color(0xFFFF4081)),
-                  const SizedBox(width: 10),
-                  Text(
-                    'Overlay Permission',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 18,
-                    ),
-                  ),
-                ],
-              ),
-              content: Text(
-                '${WaifuProfiles.current.name} needs "Display over other apps" permission to show the assistant popup while you use other apps.\n\nTap "Allow" to open Settings and enable it.',
-                style: TextStyle(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.7),
-                  fontSize: 14,
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: Text(
-                    'Not Now',
-                    style: TextStyle(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.54),
-                    ),
-                  ),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF4081),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: Text(
-                    'Allow',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
+          final granted = await showChatAssistantPermissionDialog(context);
           if (granted != true) {
             // User declined — fall back to in-app mic
             if (mounted) unawaited(_toggleManualMic());
@@ -6444,7 +6063,7 @@ PersonalityEngine.instance.mood.label;
             return Map<String, String>.from(decoded);
           }
           return {'msg': s, 'ts': ''};
-        } catch (_, st) {
+        } catch (_) {
           return {'msg': s, 'ts': ''};
         }
       }).toList();
@@ -6461,521 +6080,11 @@ PersonalityEngine.instance.mood.label;
     await prefs.setStringList('notif_history', raw);
   }
 
-  Future<void> _clearNotifHistory() async {
-    if (!mounted) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A0A2E),
-        title: Text(
-          'Clear Notifications?',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        ),
-        content: const Text(
-          'This will clear all notification history.',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: Colors.white54),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              'Clear',
-              style: TextStyle(color: Colors.redAccent),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    setState(() => _notifHistory.clear());
-    final prefs = PrefsCache.instance;
-    await prefs.remove('notif_history');
-  }
-
   // ── Nav body switcher ─────────────────────────────────────────────────────
-  Widget _buildNavBody() {
-    switch (_navIndex) {
-      case 0:
-        return SlideTransition(
-          position: const AlwaysStoppedAnimation(Offset.zero),
-          child: FadeTransition(
-            opacity: const AlwaysStoppedAnimation(1.0),
-            child: SafeArea(
-              top: true,
-              bottom: false, // Let keyboard padding handle bottom
-              child: Stack(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.only(
-                      bottom: MediaQuery.viewInsetsOf(context).bottom > 0
-                          ? 0
-                          : 0,
-                    ),
-                    child: Column(
-                      children: [
-                        SizedBox(
-                          height: MediaQuery.paddingOf(context).top + 60,
-                        ),
-                        _buildAvatarArea(),
-                        _buildChatList(),
-                        _buildInputArea(),
-                      ],
-                    ),
-                  ),
-                  // Scroll-to-bottom button
-                  Positioned(
-                    right: 16,
-                    bottom: MediaQuery.viewInsetsOf(context).bottom > 0
-                        ? 80
-                        : 120,
-                    child: AnimatedSlide(
-                      offset: _showScrollToBottom
-                          ? Offset.zero
-                          : const Offset(0, 2),
-                      duration: const Duration(milliseconds: 200),
-                      child: AnimatedOpacity(
-                        opacity: _showScrollToBottom ? 1.0 : 0.0,
-                        duration: const Duration(milliseconds: 200),
-                        child: IgnorePointer(
-                          ignoring: !_showScrollToBottom,
-                          child: FloatingActionButton.small(
-                            heroTag: 'scroll_to_bottom',
-                            backgroundColor: Colors.white.withValues(
-                              alpha: 0.15,
-                            ),
-                            onPressed: () {
-                              HapticGate.run(HapticFeedback.selectionClick);
-                              _scrollToBottom();
-                            },
-                            child: const Icon(
-                              Icons.arrow_downward_rounded,
-                              color: Colors.white70,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-
-      case 1:
-        return const NotificationsPage();
-      case 2:
-        return FeaturesHubPage(
-          onBack: () => setState(() => _navIndex = 0),
-          onOpenCloudinary: () => setState(() => _navIndex = 12),
-        );
-      case 3:
-        return SettingsPage(
-          onNavigate: (i) => setState(() => _navIndex = i),
-          onToggleWakeWord: _toggleWakeWordEnabled,
-          onToggleAssistantMode: _toggleAssistantMode,
-          onToggleProactiveMode: _toggleProactiveMode,
-          onToggleIdleTimer: _toggleIdleTimer,
-          onToggleLiteMode: _toggleLiteMode,
-          onToggleAppLock: _toggleAppLock,
-          onGrantFullAccess: _grantFullAccessForBackgroundWake,
-          onSetPersona: _setPersona,
-          onSetVoiceModel: _setVoiceModel,
-        );
-      case 4:
-        return const ThemesPage();
-      case 5:
-        return const DevConfigPage();
-      case 6:
-        return DebugPanel(
-          navIndex: _navIndex,
-          appLifecycleState: _appLifecycleState,
-          idleTimer: _idleTimer,
-          onReinitWake: _initWakeWord,
-          onCheckApi: _checkApiKey,
-          onSpeakText: _speakAssistantText,
-          onStopTts: () {
-            _ttsService.stop();
-          },
-          onSendProactive: _sendProactiveBackgroundNotification,
-          onShowInAppNotif: _showInAppNotificationPopup,
-          onClearNotifHistory: _clearNotifHistory,
-          onTriggerIdle: _onIdleTimeout,
-          onClearChat: _clearMemory,
-          onRefreshMemory: _refreshMemoryCache,
-        );
-      case 7:
-        return const AboutPage();
-      case 12:
-        return const VideosPage();
-      default:
-        return const SizedBox.shrink();
-    }
-  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Animated Heart — heartbeat pulse + breathing glow for empty chat state
+// Components extracted to `lib/screens/chat/chat_screen_components.dart` (Epic C6)
+// Kept as type aliases for seamless backward compatibility.
 // ─────────────────────────────────────────────────────────────────────────────
-class _AnimatedHeart extends StatefulWidget {
-  const _AnimatedHeart();
-  @override
-  State<_AnimatedHeart> createState() => _AnimatedHeartState();
-}
-
-class _AnimatedHeartState extends State<_AnimatedHeart>
-    with TickerProviderStateMixin {
-  late final AnimationController _pulseCtrl;
-  late final AnimationController _glowCtrl;
-  late final Animation<double> _scaleAnim;
-  late final Animation<double> _opacityAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    // Heartbeat double-pulse: dum-dum pause dum-dum…
-    _pulseCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..repeat();
-
-    _scaleAnim = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.22), weight: 18),
-      TweenSequenceItem(tween: Tween(begin: 1.22, end: 1.0), weight: 14),
-      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.13), weight: 13),
-      TweenSequenceItem(tween: Tween(begin: 1.13, end: 1.0), weight: 55),
-    ]).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
-
-    // Slow glow breathe
-    _glowCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1800),
-    )..repeat(reverse: true);
-
-    _opacityAnim = Tween<double>(
-      begin: 0.30,
-      end: 0.75,
-    ).animate(CurvedAnimation(parent: _glowCtrl, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _pulseCtrl.dispose();
-    _glowCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final primary = Theme.of(context).primaryColor;
-    return AnimatedBuilder(
-      animation: Listenable.merge([_pulseCtrl, _glowCtrl]),
-      builder: (_, _) => Transform.scale(
-        scale: _scaleAnim.value,
-        child: Container(
-          width: 90,
-          height: 90,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: primary.withValues(alpha: _opacityAnim.value * 0.55),
-                blurRadius: 20.0,
-                spreadRadius: 2.0,
-              ),
-            ],
-            gradient: RadialGradient(
-              colors: [
-                primary.withValues(alpha: 0.22),
-                primary.withValues(alpha: 0.04),
-              ],
-            ),
-            border: Border.all(
-              color: primary.withValues(alpha: _opacityAnim.value * 0.65),
-              width: 1.8,
-            ),
-          ),
-          child: Icon(
-            Icons.favorite_rounded,
-            color: primary.withValues(alpha: 0.88),
-            size: 38,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Typing Indicator (3-dot bounce animation) ─────────────────────────────────
-class _TypingIndicator extends StatefulWidget {
-  @override
-  State<_TypingIndicator> createState() => _TypingIndicatorState();
-}
-
-class _TypingIndicatorState extends State<_TypingIndicator>
-    with TickerProviderStateMixin {
-  late final List<AnimationController> _controllers;
-  late final List<Animation<double>> _anims;
-
-  @override
-  void initState() {
-    super.initState();
-    _controllers = List.generate(
-      3,
-      (i) => AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 400),
-      ),
-    );
-    _anims = _controllers
-        .map(
-          (c) => Tween<double>(
-            begin: 0,
-            end: -6,
-          ).animate(CurvedAnimation(parent: c, curve: Curves.easeInOut)),
-        )
-        .toList();
-
-    _startBounce();
-  }
-
-  void _startBounce() async {
-    while (mounted) {
-      for (int i = 0; i < 3; i++) {
-        if (!mounted) break;
-        unawaited(
-          _controllers[i].forward().then((_) => _controllers[i].reverse()),
-        );
-        await Future.delayed(const Duration(milliseconds: 130));
-      }
-      await Future.delayed(const Duration(milliseconds: 400));
-    }
-  }
-
-  @override
-  void dispose() {
-    for (final c in _controllers) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(3, (i) {
-          return AnimatedBuilder(
-            animation: _anims[i],
-            builder: (_, _) => Transform.translate(
-              offset: Offset(0, _anims[i].value),
-              child: Container(
-                width: 7,
-                height: 7,
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withValues(alpha: 0.8),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-}
-
-// ── Mini Music Player Bar (auto-hides 20s after pause) ────────────────────────
-class _MiniMusicPlayerBar extends StatefulWidget {
-  const _MiniMusicPlayerBar();
-  @override
-  State<_MiniMusicPlayerBar> createState() => _MiniMusicPlayerBarState();
-}
-
-class _MiniMusicPlayerBarState extends State<_MiniMusicPlayerBar> {
-  Timer? _hideTimer;
-  bool _visible = true;
-  bool? _lastPlaying;
-
-  @override
-  void dispose() {
-    _hideTimer?.cancel();
-    super.dispose();
-  }
-
-  void _onPlayingChanged(bool playing) {
-    if (!mounted) return;
-    if (playing) {
-      _hideTimer?.cancel();
-      if (!_visible) setState(() => _visible = true);
-    } else {
-      _hideTimer?.cancel();
-      _hideTimer = Timer(const Duration(seconds: 20), () {
-        if (mounted) setState(() => _visible = false);
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final svc = MusicPlayerService.instance;
-    return ValueListenableBuilder<SongModel?>(
-      valueListenable: svc.currentSong,
-      builder: (context, song, _) {
-        if (song == null) return const SizedBox.shrink();
-        if (!_visible) return const SizedBox.shrink();
-        return ValueListenableBuilder<bool>(
-          valueListenable: svc.isPlaying,
-          builder: (context, playing, _) {
-            if (_lastPlaying != playing) {
-              _lastPlaying = playing;
-              // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback(
-                (_) => _onPlayingChanged(playing),
-              );
-            }
-            return AnimatedSize(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOut,
-              child: Container(
-                height: 56,
-                margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      const Color(0xFF1A1225),
-                      Colors.pinkAccent.withValues(alpha: 0.12),
-                    ],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: Colors.pinkAccent.withValues(alpha: 0.30),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.pinkAccent.withValues(alpha: 0.08),
-                      blurRadius: 14,
-                      spreadRadius: 1,
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    const SizedBox(width: 12),
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.pinkAccent.withValues(alpha: 0.18),
-                      ),
-                      child: Icon(
-                        playing
-                            ? Icons.equalizer_rounded
-                            : Icons.music_note_rounded,
-                        color: Colors.pinkAccent,
-                        size: 18,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            song.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            playing
-                                ? '\u266a Now Playing'
-                                : '\u23f8 Paused — vanishes in 20s',
-                            style: GoogleFonts.outfit(
-                              color: playing
-                                  ? Colors.pinkAccent.withValues(alpha: 0.80)
-                                  : Colors.white38,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      icon: Icon(
-                        playing
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        color: Colors.pinkAccent,
-                        size: 26,
-                      ),
-                      onPressed: playing ? svc.pause : svc.play,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 36,
-                        minHeight: 36,
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.skip_next_rounded,
-                        color: Colors.white54,
-                        size: 22,
-                      ),
-                      onPressed: svc.skipToNext,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 36,
-                        minHeight: 36,
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        color: Colors.white24,
-                        size: 16,
-                      ),
-                      onPressed: () {
-                        _hideTimer?.cancel();
-                        if (!mounted) return;
-                        setState(() => _visible = false);
-                      },
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 28,
-                        minHeight: 28,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-}
+typedef _MiniMusicPlayerBar = ChatMiniMusicPlayerBar;

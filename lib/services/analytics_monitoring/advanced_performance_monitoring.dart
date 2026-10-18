@@ -42,8 +42,7 @@ class AdvancedPerformanceMonitoring {
   static const int kMaxPersistedMetrics = 1000;
   static const int kStoreVersion = 2;
 
-  static String get _metricsKey =>
-      versionedKey('perf_metrics', kStoreVersion);
+  static String get _metricsKey => versionedKey('perf_metrics', kStoreVersion);
   static String get _alertsKey => versionedKey('perf_alerts', kStoreVersion);
   static String get _metaKey => versionedKey('perf_meta', kStoreVersion);
 
@@ -81,44 +80,50 @@ class AdvancedPerformanceMonitoring {
     try {
       _prefs = PrefsCache.instance;
     } catch (e, st) {
-      AppLogger.warn('Performance Monitoring',
-          'PrefsCache unavailable, SQLite-only mode: $e', e, st);
+      AppLogger.warn(
+        'Performance Monitoring',
+        'PrefsCache unavailable, SQLite-only mode: $e',
+        e,
+        st,
+      );
       _prefs = null;
     }
     // AB110 session continuity: new session id per init, but retained metrics
     // keep their original session tag so historical analysis is not skewed.
     _sessionCount++;
-    _sessionId =
-        'sess_${DateTime.now().millisecondsSinceEpoch}_$_sessionCount';
+    _sessionId = 'sess_${DateTime.now().millisecondsSinceEpoch}_$_sessionCount';
     _sessionStart = DateTime.now();
     try {
-      final meta = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.getMap(_metaKey);
+      final meta = await AppDB.instance.getMap(_metaKey);
       final priorSessions = meta['sessionCount'];
       if (priorSessions is int && priorSessions >= _sessionCount) {
         _sessionCount = priorSessions + 1;
         _sessionId =
             'sess_${DateTime.now().millisecondsSinceEpoch}_$_sessionCount';
       }
-      await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.setMap(_metaKey, <String, dynamic>{
+      await AppDB.instance.setMap(_metaKey, <String, dynamic>{
         'sessionCount': _sessionCount,
         'lastSessionId': _sessionId,
       });
     } catch (e, st) {
-      AppLogger.warn('Performance Monitoring',
-          'Session meta persist failed: $e', e, st);
+      AppLogger.warn(
+        'Performance Monitoring',
+        'Session meta persist failed: $e',
+        e,
+        st,
+      );
     }
     await _loadPersistedState();
     if (_metrics.isNotEmpty) {
-      AppLogger.info('Performance Monitoring',
-          'Session $_sessionId started (continuity: ${_metrics.length} retained metrics from prior sessions)');
+      AppLogger.info(
+        'Performance Monitoring',
+        'Session $_sessionId started (continuity: ${_metrics.length} retained metrics from prior sessions)',
+      );
     } else {
       AppLogger.debug('Performance Monitoring', 'Initialized ($_sessionId)');
     }
     MemoryPressureDispatcher.addListener(_onMemoryPressure);
-    // TODO(Architecture): Migrate DisposableRegistry.instance to DI
-DisposableRegistry.instance.register(() async => dispose());
+    DisposableRegistry.instance.register(() async => dispose());
   }
 
   // ===== PERFORMANCE TRACKING =====
@@ -131,12 +136,15 @@ DisposableRegistry.instance.register(() async => dispose());
     if (_isDisposed) return;
     // AB107: reject non-finite values before they poison serialization/stats.
     if (value.isNaN || value.isInfinite) {
-      AppLogger.warn('Performance Monitoring',
-          'Rejected non-finite metric $metricName=$value');
+      AppLogger.warn(
+        'Performance Monitoring',
+        'Rejected non-finite metric $metricName=$value',
+      );
       return;
     }
-    final trimmedName =
-        metricName.length > 128 ? metricName.substring(0, 128) : metricName;
+    final trimmedName = metricName.length > 128
+        ? metricName.substring(0, 128)
+        : metricName;
     final metric = PerformanceMetric(
       metricId:
           'metric_${DateTime.now().microsecondsSinceEpoch}_${_metrics.length}',
@@ -144,10 +152,7 @@ DisposableRegistry.instance.register(() async => dispose());
       value: value,
       unit: unit,
       timestamp: DateTime.now(),
-      tags: <String, dynamic>{
-        ...?tags,
-        'sessionId': _sessionId,
-      },
+      tags: <String, dynamic>{...?tags, 'sessionId': _sessionId},
     );
 
     _metrics[metric.metricId] = metric;
@@ -166,8 +171,12 @@ DisposableRegistry.instance.register(() async => dispose());
       }
     } catch (e, st) {
       // AB105-adjacent: alert creation must never break metric recording.
-      AppLogger.warn('Performance Monitoring',
-          'Threshold alert failed for $trimmedName: $e', e, st);
+      AppLogger.warn(
+        'Performance Monitoring',
+        'Threshold alert failed for $trimmedName: $e',
+        e,
+        st,
+      );
     }
 
     if (_metricsSinceLastSave >= kPersistBatchSize) {
@@ -199,8 +208,12 @@ DisposableRegistry.instance.register(() async => dispose());
           tags: <String, dynamic>{'method': safeName, 'status': 'success'},
         );
       } catch (e, st) {
-        AppLogger.warn('Performance Monitoring',
-            'Metric logging failed for $safeName (success path): $e', e, st);
+        AppLogger.warn(
+          'Performance Monitoring',
+          'Metric logging failed for $safeName (success path): $e',
+          e,
+          st,
+        );
       }
       if (duration > 1000) {
         try {
@@ -209,8 +222,12 @@ DisposableRegistry.instance.register(() async => dispose());
             message: 'Slow method detected: $safeName took ${duration}ms',
           );
         } catch (e, st) {
-          AppLogger.warn('Performance Monitoring',
-              'Slow-method alert failed: $e', e, st);
+          AppLogger.warn(
+            'Performance Monitoring',
+            'Slow-method alert failed: $e',
+            e,
+            st,
+          );
         }
       }
       return result;
@@ -226,10 +243,11 @@ DisposableRegistry.instance.register(() async => dispose());
       } catch (recordError, recordSt) {
         // Never let metric logging hide the original method error (AB105).
         AppLogger.warn(
-            'Performance Monitoring',
-            'Metric logging failed for $safeName (error path): $recordError',
-            recordError,
-            recordSt);
+          'Performance Monitoring',
+          'Metric logging failed for $safeName (error path): $recordError',
+          recordError,
+          recordSt,
+        );
       }
       ErrorHandlerCompat.report('trackMethodExecution:$safeName', e, st);
       rethrow;
@@ -256,8 +274,7 @@ DisposableRegistry.instance.register(() async => dispose());
       metricsStored: metricCount,
       alertsStored: _alerts.length,
       methodCallsSince: DateTime.now().difference(_sessionStart).inSeconds,
-      averageMetricSize:
-          metricCount > 0 ? estimatedMemory / metricCount : 0.0,
+      averageMetricSize: metricCount > 0 ? estimatedMemory / metricCount : 0.0,
     );
   }
 
@@ -275,18 +292,23 @@ DisposableRegistry.instance.register(() async => dispose());
       // AB106: snapshot on main, group/sort on a background isolate.
       final snapshot = _metrics.values
           .where((m) => m.tags['method'] is String)
-          .map((m) => <String, dynamic>{
-                'method': m.tags['method'] as String,
-                'value': m.value,
-                'status': m.tags['status'],
-              })
+          .map(
+            (m) => <String, dynamic>{
+              'method': m.tags['method'] as String,
+              'value': m.value,
+              'status': m.tags['status'],
+            },
+          )
           .toList();
       final callCounts = Map<String, int>.from(_methodCallCounts);
       final grouped = await ComputeService.run(
-          () => groupBottleneckSnapshot(snapshot, callCounts));
+        () => groupBottleneckSnapshot(snapshot, callCounts),
+      );
       final slowest = grouped.slowest;
-      final recommendations =
-          _generateOptimizations(slowest, grouped.errorCount);
+      final recommendations = _generateOptimizations(
+        slowest,
+        grouped.errorCount,
+      );
       return BottleneckAnalysis(
         slowestMethods: slowest.take(5).toList(),
         frequentErrors: grouped.errorCount,
@@ -295,7 +317,11 @@ DisposableRegistry.instance.register(() async => dispose());
       );
     } catch (e, st) {
       AppLogger.warn(
-          'Performance Monitoring', 'analyzeBottlenecks failed: $e', e, st);
+        'Performance Monitoring',
+        'analyzeBottlenecks failed: $e',
+        e,
+        st,
+      );
       return BottleneckAnalysis(
         slowestMethods: <SlowMethod>[],
         frequentErrors: 0,
@@ -318,11 +344,14 @@ DisposableRegistry.instance.register(() async => dispose());
     _alertFlushTimer?.cancel();
     _alertFlushTimer = null;
     try {
-      await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(_alertsKey, '[]');
+      await AppDB.instance.set(_alertsKey, '[]');
     } catch (e, st) {
       AppLogger.warn(
-          'Performance Monitoring', 'clearAlerts persist failed: $e', e, st);
+        'Performance Monitoring',
+        'clearAlerts persist failed: $e',
+        e,
+        st,
+      );
     }
   }
 
@@ -346,13 +375,15 @@ AppDB.instance.set(_alertsKey, '[]');
     _alertFlushTimer?.cancel();
     _alertFlushTimer = null;
     try {
-      await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(_metricsKey, '[]');
-      await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(_alertsKey, '[]');
+      await AppDB.instance.set(_metricsKey, '[]');
+      await AppDB.instance.set(_alertsKey, '[]');
     } catch (e, st) {
       AppLogger.warn(
-          'Performance Monitoring', 'clearAll persist failed: $e', e, st);
+        'Performance Monitoring',
+        'clearAll persist failed: $e',
+        e,
+        st,
+      );
     }
     AppLogger.info('Performance Monitoring', 'Cleared (memory pressure)');
   }
@@ -366,8 +397,12 @@ AppDB.instance.set(_alertsKey, '[]');
       }
       await flushAlerts();
     } catch (e, st) {
-      AppLogger.warn('Performance Monitoring',
-          'Memory-pressure trim failed: $e', e, st);
+      AppLogger.warn(
+        'Performance Monitoring',
+        'Memory-pressure trim failed: $e',
+        e,
+        st,
+      );
     }
   }
 
@@ -383,7 +418,11 @@ AppDB.instance.set(_alertsKey, '[]');
       }
     } catch (e, st) {
       AppLogger.warn(
-          'Performance Monitoring', 'Alert stream close failed: $e', e, st);
+        'Performance Monitoring',
+        'Alert stream close failed: $e',
+        e,
+        st,
+      );
     }
     unawaited(_saveAlerts());
   }
@@ -396,9 +435,9 @@ AppDB.instance.set(_alertsKey, '[]');
   /// Loads cached remote thresholds from AppDB (best-effort).
   Future<void> loadRemoteThresholds() async {
     try {
-      final cached =
-          await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.getMap(versionedKey('perf_thresholds', 1));
+      final cached = await AppDB.instance.getMap(
+        versionedKey('perf_thresholds', 1),
+      );
       for (final entry in cached.entries) {
         final value = entry.value is num
             ? (entry.value as num).toDouble()
@@ -408,8 +447,12 @@ AppDB.instance.getMap(versionedKey('perf_thresholds', 1));
         }
       }
     } catch (e, st) {
-      AppLogger.warn('Performance Monitoring',
-          'Remote threshold load failed: $e', e, st);
+      AppLogger.warn(
+        'Performance Monitoring',
+        'Remote threshold load failed: $e',
+        e,
+        st,
+      );
     }
   }
 
@@ -432,8 +475,12 @@ AppDB.instance.getMap(versionedKey('perf_thresholds', 1));
         recommendations: bottlenecks.recommendedOptimizations,
       );
     } catch (e, st) {
-      AppLogger.warn('Performance Monitoring',
-          'generatePerformanceSummary failed: $e', e, st);
+      AppLogger.warn(
+        'Performance Monitoring',
+        'generatePerformanceSummary failed: $e',
+        e,
+        st,
+      );
       return PerformanceSummary(
         sessionUptime: 0,
         totalMetricsRecorded: _metrics.length,
@@ -502,8 +549,12 @@ AppDB.instance.getMap(versionedKey('perf_thresholds', 1));
           await _saveAlerts();
           _alertsSinceLastSave = 0;
         } catch (e, st) {
-          AppLogger.warn('Performance Monitoring',
-              'Debounced alert flush failed: $e', e, st);
+          AppLogger.warn(
+            'Performance Monitoring',
+            'Debounced alert flush failed: $e',
+            e,
+            st,
+          );
         }
       });
     }
@@ -514,34 +565,41 @@ AppDB.instance.getMap(versionedKey('perf_thresholds', 1));
     try {
       await _saveMutex.run(() async {
         // AB102-style: encode off-thread even for the small alert list.
-        final payload =
-            _alerts.map((a) => a.toJson()).toList();
+        final payload = _alerts.map((a) => a.toJson()).toList();
         final encoded = await ComputeService.encodeJsonList(payload);
-        await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(_alertsKey, jsonEncode(encoded));
+        await AppDB.instance.set(_alertsKey, jsonEncode(encoded));
       });
     } catch (e, st) {
       AppLogger.warn(
-          'Performance Monitoring', 'Alert persist failed: $e', e, st);
+        'Performance Monitoring',
+        'Alert persist failed: $e',
+        e,
+        st,
+      );
     }
   }
 
   List<String> _generateOptimizations(
-      List<SlowMethod> slowMethods, int errorCount) {
+    List<SlowMethod> slowMethods,
+    int errorCount,
+  ) {
     final recommendations = <String>[];
     if (slowMethods.isNotEmpty) {
       if (slowMethods.first.avgExecutionTime > 2000) {
         recommendations.add(
-            'Optimize ${slowMethods.first.methodName} - currently taking ${slowMethods.first.avgExecutionTime.toStringAsFixed(0)}ms');
+          'Optimize ${slowMethods.first.methodName} - currently taking ${slowMethods.first.avgExecutionTime.toStringAsFixed(0)}ms',
+        );
       }
     }
     if (errorCount > 10) {
       recommendations.add(
-          'High error rate detected ($errorCount errors) - review error logs');
+        'High error rate detected ($errorCount errors) - review error logs',
+      );
     }
     if (_metrics.length > 800) {
       recommendations.add(
-          'Consider archiving old metrics - currently storing ${_metrics.length} metrics');
+        'Consider archiving old metrics - currently storing ${_metrics.length} metrics',
+      );
     }
     recommendations.add('Use caching for frequently called methods');
     recommendations.add('Implement pagination for large data loads');
@@ -549,7 +607,9 @@ AppDB.instance.set(_alertsKey, jsonEncode(encoded));
   }
 
   String _calculateHealthStatus(
-      BottleneckAnalysis bottlenecks, List<PerformanceAlert> alerts) {
+    BottleneckAnalysis bottlenecks,
+    List<PerformanceAlert> alerts,
+  ) {
     if (alerts.any((a) => a.severity == 'critical')) return 'critical';
     if (bottlenecks.slowestMethods.isNotEmpty &&
         bottlenecks.slowestMethods.first.avgExecutionTime > 2000) {
@@ -570,12 +630,15 @@ AppDB.instance.set(_alertsKey, jsonEncode(encoded));
             .toList();
         final encoded = await ComputeService.encodeJsonList(snapshot);
         // AB104: SQLite (AppDB kv) — crash-safe, unlike prefs StringList.
-        await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(_metricsKey, jsonEncode(encoded));
+        await AppDB.instance.set(_metricsKey, jsonEncode(encoded));
       });
     } catch (e, st) {
       AppLogger.warn(
-          'Performance Monitoring', 'Metrics persist failed: $e', e, st);
+        'Performance Monitoring',
+        'Metrics persist failed: $e',
+        e,
+        st,
+      );
     }
   }
 
@@ -587,23 +650,27 @@ AppDB.instance.set(_metricsKey, jsonEncode(encoded));
 
   Future<void> _loadMetrics() async {
     try {
-      var raw = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.get(_metricsKey);
+      var raw = await AppDB.instance.get(_metricsKey);
       // One-time migration from the legacy prefs StringList (AB104).
       if ((raw == null || raw.isEmpty) && _prefs != null) {
         try {
           final legacy = _prefs!.getStringList('perf_metrics');
           if (legacy != null && legacy.isNotEmpty) {
             raw = jsonEncode(legacy);
-            await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(_metricsKey, raw);
+            await AppDB.instance.set(_metricsKey, raw);
             await _prefs!.remove('perf_metrics');
-            AppLogger.info('Performance Monitoring',
-                'Migrated ${legacy.length} legacy metrics to SQLite');
+            AppLogger.info(
+              'Performance Monitoring',
+              'Migrated ${legacy.length} legacy metrics to SQLite',
+            );
           }
         } catch (e, st) {
-          AppLogger.warn('Performance Monitoring',
-              'Legacy metrics migration failed: $e', e, st);
+          AppLogger.warn(
+            'Performance Monitoring',
+            'Legacy metrics migration failed: $e',
+            e,
+            st,
+          );
         }
       }
       if (raw == null || raw.isEmpty) return;
@@ -613,8 +680,12 @@ AppDB.instance.set(_metricsKey, raw);
       try {
         outer = jsonDecode(raw) as List<dynamic>;
       } catch (e, st) {
-        AppLogger.warn('Performance Monitoring',
-            'Metrics envelope corrupt, skipping load: $e', e, st);
+        AppLogger.warn(
+          'Performance Monitoring',
+          'Metrics envelope corrupt, skipping load: $e',
+          e,
+          st,
+        );
         return;
       }
       final raws = outer.map((e) => '$e').toList();
@@ -631,32 +702,42 @@ AppDB.instance.set(_metricsKey, raw);
           _metrics[metric.metricId] = metric;
           if (_metrics.length >= kMaxMetrics) break;
         } catch (e, st) {
-          AppLogger.warn('Performance Monitoring',
-              'Skipping corrupt metric: $e', e, st);
+          AppLogger.warn(
+            'Performance Monitoring',
+            'Skipping corrupt metric: $e',
+            e,
+            st,
+          );
         }
       }
     } catch (e, st) {
       AppLogger.warn(
-          'Performance Monitoring', 'Metrics load failed: $e', e, st);
+        'Performance Monitoring',
+        'Metrics load failed: $e',
+        e,
+        st,
+      );
     }
   }
 
   Future<void> _loadAlerts() async {
     try {
-      var raw = await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.get(_alertsKey);
+      var raw = await AppDB.instance.get(_alertsKey);
       if ((raw == null || raw.isEmpty) && _prefs != null) {
         try {
           final legacy = _prefs!.getStringList('perf_alerts');
           if (legacy != null && legacy.isNotEmpty) {
             raw = jsonEncode(legacy);
-            await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.set(_alertsKey, raw);
+            await AppDB.instance.set(_alertsKey, raw);
             await _prefs!.remove('perf_alerts');
           }
         } catch (e, st) {
-          AppLogger.warn('Performance Monitoring',
-              'Legacy alerts migration failed: $e', e, st);
+          AppLogger.warn(
+            'Performance Monitoring',
+            'Legacy alerts migration failed: $e',
+            e,
+            st,
+          );
         }
       }
       if (raw == null || raw.isEmpty) return;
@@ -664,32 +745,42 @@ AppDB.instance.set(_alertsKey, raw);
       try {
         outer = jsonDecode(raw) as List<dynamic>;
       } catch (e, st) {
-        AppLogger.warn('Performance Monitoring',
-            'Alerts envelope corrupt: $e', e, st);
+        AppLogger.warn(
+          'Performance Monitoring',
+          'Alerts envelope corrupt: $e',
+          e,
+          st,
+        );
         return;
       }
       _alerts.clear();
       for (final item in outer) {
         try {
           final map = StrictJson.asStringMap(
-              item is String ? jsonDecode(item) : item);
+            item is String ? jsonDecode(item) : item,
+          );
           if (map == null) continue;
-          _alerts.add(PerformanceAlert(
-            alertId: '${map['alertId'] ?? 'alert_unknown'}',
-            severity: '${map['severity'] ?? 'info'}',
-            message: '${map['message'] ?? ''}',
-            timestamp: StrictJson.asDateTime(map['timestamp']) ??
-                DateTime.now(),
-          ));
+          _alerts.add(
+            PerformanceAlert(
+              alertId: '${map['alertId'] ?? 'alert_unknown'}',
+              severity: '${map['severity'] ?? 'info'}',
+              message: '${map['message'] ?? ''}',
+              timestamp:
+                  StrictJson.asDateTime(map['timestamp']) ?? DateTime.now(),
+            ),
+          );
           if (_alerts.length >= kMaxAlerts) break;
         } catch (e, st) {
-          AppLogger.warn('Performance Monitoring',
-              'Skipping corrupt alert: $e', e, st);
+          AppLogger.warn(
+            'Performance Monitoring',
+            'Skipping corrupt alert: $e',
+            e,
+            st,
+          );
         }
       }
     } catch (e, st) {
-      AppLogger.warn(
-          'Performance Monitoring', 'Alerts load failed: $e', e, st);
+      AppLogger.warn('Performance Monitoring', 'Alerts load failed: $e', e, st);
     }
   }
 }
@@ -709,7 +800,9 @@ class BottleneckGrouping {
 /// Top-level grouping worker — runs on a background isolate via
 /// [ComputeService] (AB106). All inputs are plain JSON-safe maps.
 BottleneckGrouping groupBottleneckSnapshot(
-    List<Map<String, dynamic>> snapshot, Map<String, int> callCounts) {
+  List<Map<String, dynamic>> snapshot,
+  Map<String, int> callCounts,
+) {
   final methodValues = <String, List<double>>{};
   var errors = 0;
   for (final row in snapshot) {
@@ -732,15 +825,16 @@ BottleneckGrouping groupBottleneckSnapshot(
     for (final v in values.skip(1)) {
       if (v > max) max = v;
     }
-    slowest.add(SlowMethod(
-      methodName: entry.key,
-      avgExecutionTime: avg,
-      callCount: callCounts[entry.key] ?? 0,
-      maxExecutionTime: max,
-    ));
+    slowest.add(
+      SlowMethod(
+        methodName: entry.key,
+        avgExecutionTime: avg,
+        callCount: callCounts[entry.key] ?? 0,
+        maxExecutionTime: max,
+      ),
+    );
   }
-  slowest.sort(
-      (a, b) => b.avgExecutionTime.compareTo(a.avgExecutionTime));
+  slowest.sort((a, b) => b.avgExecutionTime.compareTo(a.avgExecutionTime));
   double averageLatency = 0.0;
   if (methodValues.isNotEmpty) {
     double total = 0.0;
@@ -751,7 +845,10 @@ BottleneckGrouping groupBottleneckSnapshot(
     averageLatency = total / methodValues.length;
   }
   return BottleneckGrouping(
-      slowest: slowest, errorCount: errors, averageLatency: averageLatency);
+    slowest: slowest,
+    errorCount: errors,
+    averageLatency: averageLatency,
+  );
 }
 
 /// Minimal compat shim so this service reports errors through [AppLogger]
@@ -782,13 +879,13 @@ class PerformanceMetric {
   });
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'metricId': metricId,
-        'metricName': metricName,
-        'value': value,
-        'unit': unit,
-        'timestamp': timestamp.toIso8601String(),
-        'tags': tags,
-      };
+    'metricId': metricId,
+    'metricName': metricName,
+    'value': value,
+    'unit': unit,
+    'timestamp': timestamp.toIso8601String(),
+    'tags': tags,
+  };
 
   factory PerformanceMetric.fromJson(Map<String, dynamic> json) {
     final rawValue = json['value'];
@@ -801,8 +898,7 @@ class PerformanceMetric {
       metricName: '${json['metricName'] ?? 'unknown'}',
       value: value,
       unit: '${json['unit'] ?? ''}',
-      timestamp:
-          StrictJson.asDateTime(json['timestamp']) ?? DateTime.now(),
+      timestamp: StrictJson.asDateTime(json['timestamp']) ?? DateTime.now(),
       tags: tags,
     );
   }
@@ -822,11 +918,11 @@ class PerformanceAlert {
   });
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'alertId': alertId,
-        'severity': severity,
-        'message': message,
-        'timestamp': timestamp.toIso8601String(),
-      };
+    'alertId': alertId,
+    'severity': severity,
+    'message': message,
+    'timestamp': timestamp.toIso8601String(),
+  };
 }
 
 class MemoryInfo {

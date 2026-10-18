@@ -5,7 +5,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 /// A/B Testing Framework
 /// Variant testing, feature flags, experimentation
 class ABTestingFramework {
@@ -65,14 +64,19 @@ class ABTestingFramework {
   Future<List<ABTest>> getActiveTests() async {
     final now = DateTime.now();
     return _tests.values
-        .where((t) => t.status == 'active' && t.startDate.isBefore(now) && t.endDate.isAfter(now))
+        .where(
+          (t) =>
+              t.status == 'active' &&
+              t.startDate.isBefore(now) &&
+              t.endDate.isAfter(now),
+        )
         .toList();
   }
 
   // ===== VARIANT ASSIGNMENT =====
   Future<String> assignUserVariant(String userId, String testId) async {
     final key = '$testId:$userId';
-    
+
     if (_userVariants.containsKey(key)) {
       return _userVariants[key]!;
     }
@@ -81,7 +85,9 @@ class ABTestingFramework {
     if (test == null) throw Exception('Test not found');
 
     // Assign based on split percentage
-    final variant = (userId.hashCode % 100) / 100 < test.splitPercentage ? 'A' : 'B';
+    final variant = (userId.hashCode % 100) / 100 < test.splitPercentage
+        ? 'A'
+        : 'B';
     _userVariants[key] = variant;
 
     if (variant == 'A') {
@@ -99,7 +105,10 @@ class ABTestingFramework {
     return _userVariants['$testId:$userId'];
   }
 
-  Future<Map<String, dynamic>?> getVariantConfig(String userId, String testId) async {
+  Future<Map<String, dynamic>?> getVariantConfig(
+    String userId,
+    String testId,
+  ) async {
     final variant = await getUserVariant(userId, testId);
     final test = _tests[testId];
 
@@ -109,7 +118,12 @@ class ABTestingFramework {
   }
 
   // ===== METRICS & TRACKING =====
-  Future<void> trackEvent(String userId, String testId, String eventName, Map<String, dynamic>? data) async {
+  Future<void> trackEvent(
+    String userId,
+    String testId,
+    String eventName,
+    Map<String, dynamic>? data,
+  ) async {
     final variant = await getUserVariant(userId, testId);
     if (variant == null) return;
 
@@ -143,19 +157,25 @@ class ABTestingFramework {
     await _prefs.setString('ab_result:$key', jsonEncode(result.toJson()));
   }
 
-  Future<void> recordConversion(String userId, String testId, double value) async {
+  Future<void> recordConversion(
+    String userId,
+    String testId,
+    double value,
+  ) async {
     final variant = await getUserVariant(userId, testId);
     if (variant == null) return;
 
-    final result = _results[testId] ?? ABTestResult(
-      testId: testId,
-      conversionsA: 0,
-      conversionsB: 0,
-      totalRevenueA: 0.0,
-      totalRevenueB: 0.0,
-      eventsA: [],
-      eventsB: [],
-    );
+    final result =
+        _results[testId] ??
+        ABTestResult(
+          testId: testId,
+          conversionsA: 0,
+          conversionsB: 0,
+          totalRevenueA: 0.0,
+          totalRevenueB: 0.0,
+          eventsA: [],
+          eventsB: [],
+        );
 
     if (variant == 'A') {
       result.conversionsA++;
@@ -178,24 +198,27 @@ class ABTestingFramework {
       return ABTestAnalysis.empty();
     }
 
-    final conversionRateA = result.participantsA > 0 
-        ? result.conversionsA / result.participantsA 
+    final conversionRateA = result.participantsA > 0
+        ? result.conversionsA / result.participantsA
         : 0.0;
-    final conversionRateB = result.participantsB > 0 
-        ? result.conversionsB / result.participantsB 
+    final conversionRateB = result.participantsB > 0
+        ? result.conversionsB / result.participantsB
         : 0.0;
 
-    final revenuePerUserA = result.participantsA > 0 
-        ? result.totalRevenueA / result.participantsA 
+    final revenuePerUserA = result.participantsA > 0
+        ? result.totalRevenueA / result.participantsA
         : 0.0;
-    final revenuePerUserB = result.participantsB > 0 
-        ? result.totalRevenueB / result.participantsB 
+    final revenuePerUserB = result.participantsB > 0
+        ? result.totalRevenueB / result.participantsB
         : 0.0;
 
     // Simple statistical significance (mock)
     final isSignificant = (conversionRateA - conversionRateB).abs() > 0.05;
     final winner = conversionRateA > conversionRateB ? 'A' : 'B';
-    final confidence = _calculateConfidence(result.participantsA, result.participantsB);
+    final confidence = _calculateConfidence(
+      result.participantsA,
+      result.participantsB,
+    );
 
     return ABTestAnalysis(
       testId: testId,
@@ -222,7 +245,11 @@ class ABTestingFramework {
   }
 
   // ===== FEATURE FLAGS =====
-  Future<void> setFeatureFlag(String flagName, bool enabled, {double? rolloutPercentage}) async {
+  Future<void> setFeatureFlag(
+    String flagName,
+    bool enabled, {
+    double? rolloutPercentage,
+  }) async {
     await _prefs.setBool('flag_$flagName', enabled);
     if (rolloutPercentage != null) {
       await _prefs.setDouble('flag_rollout_$flagName', rolloutPercentage);
@@ -244,7 +271,11 @@ class ABTestingFramework {
     return (avgSamples / minSamples).clamp(0.0, 1.0);
   }
 
-  String _getRecommendation(bool isSignificant, String winner, double confidence) {
+  String _getRecommendation(
+    bool isSignificant,
+    String winner,
+    double confidence,
+  ) {
     if (!isSignificant) return 'Inconclusive - continue testing';
     if (confidence < 0.7) return 'Low confidence - gather more data';
     return 'Variant $winner is the clear winner with ${(confidence * 100).toStringAsFixed(0)}% confidence';
@@ -333,8 +364,8 @@ class ABTestResult {
     required this.eventsB,
     int? participantsA,
     int? participantsB,
-  })  : participantsA = participantsA ?? 0,
-        participantsB = participantsB ?? 0;
+  }) : participantsA = participantsA ?? 0,
+       participantsB = participantsB ?? 0;
 
   Map<String, dynamic> toJson() => {
     'testId': testId,
@@ -388,5 +419,3 @@ class ABTestAnalysis {
     recommendation: 'No data available',
   );
 }
-
-

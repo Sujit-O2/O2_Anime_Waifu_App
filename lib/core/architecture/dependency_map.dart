@@ -1,0 +1,3 @@
+class DependencyMap {
+  void mapDependencies() {}
+}

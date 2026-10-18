@@ -11,6 +11,7 @@ class AppCachedImage extends StatelessWidget {
   final BoxFit fit;
   final double borderRadius;
   final Color? placeholderColor;
+  final Map<String, String>? httpHeaders;
 
   const AppCachedImage({
     super.key,
@@ -20,6 +21,7 @@ class AppCachedImage extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.borderRadius = 8,
     this.placeholderColor,
+    this.httpHeaders,
   });
 
   /// Computes the memory-efficient decode dimension.
@@ -37,6 +39,7 @@ class AppCachedImage extends StatelessWidget {
       borderRadius: BorderRadius.circular(borderRadius),
       child: CachedNetworkImage(
         imageUrl: url,
+        httpHeaders: httpHeaders,
         width: width,
         height: height,
         fit: fit,
@@ -75,12 +78,7 @@ class AppCachedImage extends StatelessWidget {
       width: width,
       height: height,
       color: placeholderColor ?? Colors.grey.shade900,
-      child: Icon(
-        Icons.image_outlined,
-        color: Colors.grey.shade700,
-        size: 20,
-      ),
+      child: Icon(Icons.image_outlined, color: Colors.grey.shade700, size: 20),
     ),
   );
 }
-

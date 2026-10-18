@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 
-
 /// 💕 Long-Distance Relationship Tools Service
 ///
 /// Shared activities, virtual date ideas, time zone coordination.
@@ -24,7 +23,10 @@ class LongDistanceRelationshipService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      AppLogger.debug('Auto', '[LDRTools] Initialized with $_totalDates virtual dates');
+      AppLogger.debug(
+        'Auto',
+        '[LDRTools] Initialized with $_totalDates virtual dates',
+      );
   }
 
   Future<VirtualDate> scheduleVirtualDate({
@@ -61,7 +63,8 @@ class LongDistanceRelationshipService {
 
     await _saveData();
 
-    if (kDebugMode) AppLogger.debug('Auto', '[LDRTools] Scheduled virtual date: $title');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[LDRTools] Scheduled virtual date: $title');
     return date;
   }
 
@@ -84,7 +87,10 @@ class LongDistanceRelationshipService {
   }
 
   Future<void> completeVirtualDate(
-      String dateId, int rating, String notes) async {
+    String dateId,
+    int rating,
+    String notes,
+  ) async {
     final dateIndex = _virtualDates.indexWhere((d) => d.id == dateId);
     if (dateIndex == -1) return;
 
@@ -100,7 +106,8 @@ class LongDistanceRelationshipService {
 
     await _saveData();
 
-    if (kDebugMode) AppLogger.debug('Auto', '[LDRTools] Completed virtual date: $dateId');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[LDRTools] Completed virtual date: $dateId');
   }
 
   Future<SharedActivity> createSharedActivity({
@@ -129,28 +136,32 @@ class LongDistanceRelationshipService {
 
     await _saveData();
 
-    if (kDebugMode) AppLogger.debug('Auto', '[LDRTools] Created shared activity: $title');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[LDRTools] Created shared activity: $title');
     return activity;
   }
 
   Future<void> updateActivityProgress(String activityId, int progress) async {
-    final activityIndex =
-        _sharedActivities.indexWhere((a) => a.id == activityId);
+    final activityIndex = _sharedActivities.indexWhere(
+      (a) => a.id == activityId,
+    );
     if (activityIndex == -1) return;
 
     final activity = _sharedActivities[activityIndex];
     _sharedActivities[activityIndex] = activity.copyWith(
       progress: progress.clamp(0, 100),
-      status:
-          progress >= 100 ? ActivityStatus.completed : ActivityStatus.active,
+      status: progress >= 100
+          ? ActivityStatus.completed
+          : ActivityStatus.active,
     );
 
     await _saveData();
   }
 
   Future<void> addActivityNote(String activityId, String note) async {
-    final activityIndex =
-        _sharedActivities.indexWhere((a) => a.id == activityId);
+    final activityIndex = _sharedActivities.indexWhere(
+      (a) => a.id == activityId,
+    );
     if (activityIndex == -1) return;
 
     final activity = _sharedActivities[activityIndex];
@@ -165,10 +176,12 @@ class LongDistanceRelationshipService {
     final now = DateTime.now();
     final future = now.add(Duration(days: days));
     return _virtualDates
-        .where((d) =>
-            d.scheduledTime.isAfter(now) &&
-            d.scheduledTime.isBefore(future) &&
-            d.status == VirtualDateStatus.scheduled)
+        .where(
+          (d) =>
+              d.scheduledTime.isAfter(now) &&
+              d.scheduledTime.isBefore(future) &&
+              d.status == VirtualDateStatus.scheduled,
+        )
         .toList();
   }
 
@@ -271,9 +284,10 @@ Partner 2: $timezone2
     final upcoming = getUpcomingDates().length;
     final completed = getPastDates().length;
     final avgRating = completed > 0
-        ? getPastDates(limit: completed)
-                .fold<double>(0, (sum, d) => sum + d.rating) /
-            completed
+        ? getPastDates(
+                limit: completed,
+              ).fold<double>(0, (sum, d) => sum + d.rating) /
+              completed
         : 0;
 
     final byType = <VirtualDateType, int>{};
@@ -290,8 +304,9 @@ Partner 2: $timezone2
     buffer.writeln('• Completed Dates: $completed');
     buffer.writeln('• Upcoming Dates: $upcoming');
     if (completed > 0) {
-      buffer
-          .writeln('• Average Date Rating: ${avgRating.toStringAsFixed(1)}/5');
+      buffer.writeln(
+        '• Average Date Rating: ${avgRating.toStringAsFixed(1)}/5',
+      );
     }
     buffer.writeln('• Active Shared Activities: $activeActivities');
     buffer.writeln('• Completed Activities: $completedActivities');
@@ -303,8 +318,9 @@ Partner 2: $timezone2
 
     if (upcoming == 0) {
       buffer.writeln('');
-      buffer
-          .writeln('💡 Schedule a virtual date to keep the connection strong!');
+      buffer.writeln(
+        '💡 Schedule a virtual date to keep the connection strong!',
+      );
     }
 
     return buffer.toString();
@@ -315,15 +331,19 @@ Partner 2: $timezone2
       final prefs = PrefsCache.instance;
       final data = {
         'virtualDates': _virtualDates.take(50).map((d) => d.toJson()).toList(),
-        'sharedActivities':
-            _sharedActivities.take(50).map((a) => a.toJson()).toList(),
-        'timezoneCoords':
-            _timezoneCoords.take(50).map((c) => c.toJson()).toList(),
+        'sharedActivities': _sharedActivities
+            .take(50)
+            .map((a) => a.toJson())
+            .toList(),
+        'timezoneCoords': _timezoneCoords
+            .take(50)
+            .map((c) => c.toJson())
+            .toList(),
         'totalDates': _totalDates,
         'completedDates': _completedDates,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[LDRTools] Save error: $e');
     }
   }
@@ -337,23 +357,32 @@ Partner 2: $timezone2
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _virtualDates.clear();
-        _virtualDates.addAll((data['virtualDates'] as List<dynamic>)
-            .map((d) => VirtualDate.fromJson(d as Map<String, dynamic>)));
+        _virtualDates.addAll(
+          (data['virtualDates'] as List<dynamic>).map(
+            (d) => VirtualDate.fromJson(d as Map<String, dynamic>),
+          ),
+        );
 
         _sharedActivities.clear();
-        _sharedActivities.addAll((data['sharedActivities'] as List<dynamic>)
-            .map((a) => SharedActivity.fromJson(a as Map<String, dynamic>)));
+        _sharedActivities.addAll(
+          (data['sharedActivities'] as List<dynamic>).map(
+            (a) => SharedActivity.fromJson(a as Map<String, dynamic>),
+          ),
+        );
 
         _timezoneCoords.clear();
         if (data['timezoneCoords'] != null) {
-          _timezoneCoords.addAll((data['timezoneCoords'] as List<dynamic>).map(
-              (c) => TimezoneCoordination.fromJson(c as Map<String, dynamic>)));
+          _timezoneCoords.addAll(
+            (data['timezoneCoords'] as List<dynamic>).map(
+              (c) => TimezoneCoordination.fromJson(c as Map<String, dynamic>),
+            ),
+          );
         }
 
         _totalDates = data['totalDates'] as int;
         _completedDates = data['completedDates'] as int;
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[LDRTools] Load error: $e');
     }
   }
@@ -417,46 +446,46 @@ class VirtualDate {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'partnerName': partnerName,
-        'scheduledTime': scheduledTime.toIso8601String(),
-        'timezone1': timezone1,
-        'timezone2': timezone2,
-        'type': type.name,
-        'activities': activities,
-        'platform': platform,
-        'status': status.name,
-        'notes': notes,
-        'rating': rating,
-        'completedAt': completedAt?.toIso8601String(),
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'partnerName': partnerName,
+    'scheduledTime': scheduledTime.toIso8601String(),
+    'timezone1': timezone1,
+    'timezone2': timezone2,
+    'type': type.name,
+    'activities': activities,
+    'platform': platform,
+    'status': status.name,
+    'notes': notes,
+    'rating': rating,
+    'completedAt': completedAt?.toIso8601String(),
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory VirtualDate.fromJson(Map<String, dynamic> json) => VirtualDate(
-        id: json['id'],
-        title: json['title'],
-        partnerName: json['partnerName'],
-        scheduledTime: DateTime.parse(json['scheduledTime']),
-        timezone1: json['timezone1'],
-        timezone2: json['timezone2'],
-        type: VirtualDateType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => VirtualDateType.videoChat,
-        ),
-        activities: List<String>.from(json['activities'] ?? []),
-        platform: json['platform'],
-        status: VirtualDateStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => VirtualDateStatus.scheduled,
-        ),
-        notes: json['notes'] ?? '',
-        rating: json['rating'] ?? 0,
-        completedAt: json['completedAt'] != null
-            ? DateTime.parse(json['completedAt'])
-            : null,
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    partnerName: json['partnerName'],
+    scheduledTime: DateTime.parse(json['scheduledTime']),
+    timezone1: json['timezone1'],
+    timezone2: json['timezone2'],
+    type: VirtualDateType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => VirtualDateType.videoChat,
+    ),
+    activities: List<String>.from(json['activities'] ?? []),
+    platform: json['platform'],
+    status: VirtualDateStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => VirtualDateStatus.scheduled,
+    ),
+    notes: json['notes'] ?? '',
+    rating: json['rating'] ?? 0,
+    completedAt: json['completedAt'] != null
+        ? DateTime.parse(json['completedAt'])
+        : null,
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class SharedActivity {
@@ -507,38 +536,38 @@ class SharedActivity {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'type': type.name,
-        'participants': participants,
-        'schedule': schedule,
-        'platform': platform,
-        'status': status.name,
-        'progress': progress,
-        'notes': notes,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'type': type.name,
+    'participants': participants,
+    'schedule': schedule,
+    'platform': platform,
+    'status': status.name,
+    'progress': progress,
+    'notes': notes,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory SharedActivity.fromJson(Map<String, dynamic> json) => SharedActivity(
-        id: json['id'],
-        title: json['title'],
-        description: json['description'],
-        type: ActivityType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => ActivityType.other,
-        ),
-        participants: List<String>.from(json['participants'] ?? []),
-        schedule: json['schedule'],
-        platform: json['platform'],
-        status: ActivityStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => ActivityStatus.active,
-        ),
-        progress: json['progress'] ?? 0,
-        notes: json['notes'] ?? '',
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    description: json['description'],
+    type: ActivityType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => ActivityType.other,
+    ),
+    participants: List<String>.from(json['participants'] ?? []),
+    schedule: json['schedule'],
+    platform: json['platform'],
+    status: ActivityStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => ActivityStatus.active,
+    ),
+    progress: json['progress'] ?? 0,
+    notes: json['notes'] ?? '',
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class TimezoneCoordination {
@@ -565,16 +594,16 @@ class TimezoneCoordination {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'dateId': dateId,
-        'partner1Timezone': partner1Timezone,
-        'partner2Timezone': partner2Timezone,
-        'scheduledTime': scheduledTime.toIso8601String(),
-        'partner1LocalTime': partner1LocalTime.toIso8601String(),
-        'partner2LocalTime': partner2LocalTime.toIso8601String(),
-        'reminderSet': reminderSet,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'dateId': dateId,
+    'partner1Timezone': partner1Timezone,
+    'partner2Timezone': partner2Timezone,
+    'scheduledTime': scheduledTime.toIso8601String(),
+    'partner1LocalTime': partner1LocalTime.toIso8601String(),
+    'partner2LocalTime': partner2LocalTime.toIso8601String(),
+    'reminderSet': reminderSet,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory TimezoneCoordination.fromJson(Map<String, dynamic> json) =>
       TimezoneCoordination(

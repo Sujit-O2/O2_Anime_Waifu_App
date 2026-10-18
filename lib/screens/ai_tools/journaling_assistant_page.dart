@@ -10,16 +10,17 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 class JournalingAssistantPage extends StatefulWidget {
   // TODO: Ensure TextEditingController is disposed
 
   const JournalingAssistantPage({super.key});
   @override
-  State<JournalingAssistantPage> createState() => _JournalingAssistantPageState();
+  State<JournalingAssistantPage> createState() =>
+      _JournalingAssistantPageState();
 }
 
-class _JournalingAssistantPageState extends State<JournalingAssistantPage> with TickerProviderStateMixin {
+class _JournalingAssistantPageState extends State<JournalingAssistantPage>
+    with TickerProviderStateMixin {
   // TODO: Ensure TextEditingController is disposed
 
   final _entryCtrl = TextEditingController();
@@ -46,8 +47,14 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
   @override
   void initState() {
     super.initState();
-    _moodBreathCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat(reverse: true);
-    _entryAnimCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..forward();
+    _moodBreathCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
+    _entryAnimCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    )..forward();
     _loadEntries();
   }
 
@@ -69,7 +76,8 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
       _calculateStreak();
     } catch (e, st) {
       AppLogger.error('Error', 'Exception caught', e, st);
-      if (kDebugMode) AppLogger.debug('Auto', '[Journaling] _loadEntries failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[Journaling] _loadEntries failed: $e');
     }
     if (mounted) setState(() {});
   }
@@ -81,7 +89,9 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
       final day = now.subtract(Duration(days: i));
       final hasEntry = _entries.any((e) {
         final entryDay = DateTime.fromMillisecondsSinceEpoch(e['time'] as int);
-        return entryDay.year == day.year && entryDay.month == day.month && entryDay.day == day.day;
+        return entryDay.year == day.year &&
+            entryDay.month == day.month &&
+            entryDay.day == day.day;
       });
       if (hasEntry) {
         _streak++;
@@ -99,7 +109,9 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
       'text': _entryCtrl.text.trim(),
       'mood': _selectedMood,
       'time': DateTime.now().millisecondsSinceEpoch,
-      'prompt': _showPrompts ? _prompts[DateTime.now().millisecond % _prompts.length] : null,
+      'prompt': _showPrompts
+          ? _prompts[DateTime.now().millisecond % _prompts.length]
+          : null,
     };
 
     setState(() {
@@ -137,7 +149,9 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               _buildStreakBar(tokens, theme),
@@ -157,14 +171,22 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Icon(Icons.auto_stories, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          // TODO(i18n): Journal Assistant
-      Text('Journal Assistant',
-            style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800),
+          Text(
+            'Journal Assistant',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ],
       ),
@@ -189,18 +211,36 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
   String _getWeekCount() {
     final now = DateTime.now();
     final weekStart = now.subtract(Duration(days: now.weekday - 1));
-    return _entries.where((e) {
-      final t = DateTime.fromMillisecondsSinceEpoch(e['time'] as int);
-      return t.isAfter(weekStart);
-    }).length.toString();
+    return _entries
+        .where((e) {
+          final t = DateTime.fromMillisecondsSinceEpoch(e['time'] as int);
+          return t.isAfter(weekStart);
+        })
+        .length
+        .toString();
   }
 
-  Widget _streakItem(String emoji, String value, String label, AppDesignTokens tokens) {
+  Widget _streakItem(
+    String emoji,
+    String value,
+    String label,
+    AppDesignTokens tokens,
+  ) {
     return Column(
       children: [
         Text(emoji, style: const TextStyle(fontSize: 20)),
-        Text(value, style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w800, fontSize: 18)),
-        Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10)),
+        Text(
+          value,
+          style: GoogleFonts.outfit(
+            color: tokens.onSurface,
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+          ),
+        ),
+        Text(
+          label,
+          style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
+        ),
       ],
     );
   }
@@ -217,20 +257,27 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
         final entry = _entries[i];
         final time = DateTime.fromMillisecondsSinceEpoch(entry['time'] as int);
         return SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0.3, 0),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(
-            parent: _entryAnimCtrl,
-            curve: Interval((i / _entries.length).clamp(0, 0.8), 1.0, curve: Curves.easeOutCubic),
-          )),
+          position: Tween<Offset>(begin: const Offset(0.3, 0), end: Offset.zero)
+              .animate(
+                CurvedAnimation(
+                  parent: _entryAnimCtrl,
+                  curve: Interval(
+                    (i / _entries.length).clamp(0, 0.8),
+                    1.0,
+                    curve: Curves.easeOutCubic,
+                  ),
+                ),
+              ),
           child: Dismissible(
             key: Key('${entry['time']}'),
             onDismissed: (_) => _deleteEntry(i),
             background: Container(
               alignment: Alignment.centerRight,
               padding: const EdgeInsets.only(right: 20),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: tokens.glowColor.withValues(alpha: 0.2)),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                color: tokens.glowColor.withValues(alpha: 0.2),
+              ),
               child: Icon(Icons.delete, color: tokens.glowColor),
             ),
             child: GlassCard(
@@ -241,18 +288,30 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
                 children: [
                   Row(
                     children: [
-                      Text(entry['mood'] ?? '', style: const TextStyle(fontSize: 20)),
+                      Text(
+                        entry['mood'] ?? '',
+                        style: const TextStyle(fontSize: 20),
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: // TODO(i18n): ${time.day}/${time.month}/${time.year} • ${time.hour.toString().padLeft(2, 
-      Text('${time.day}/${time.month}/${time.year} • ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
-                          style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11),
+                        child: Text(
+                          '${time.day}/${time.month}/${time.year} • ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+                          style: GoogleFonts.outfit(
+                            color: tokens.textMuted,
+                            fontSize: 11,
+                          ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text(entry['text'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14)),
+                  Text(
+                    entry['text'] ?? '',
+                    style: GoogleFonts.outfit(
+                      color: tokens.onSurface,
+                      fontSize: 14,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -280,7 +339,9 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
                         cos(_moodBreathCtrl.value * 2 * pi + i * pi / 2) * 15,
                       ),
                       child: Opacity(
-                        opacity: 0.1 + 0.05 * sin(_moodBreathCtrl.value * 2 * pi + i),
+                        opacity:
+                            0.1 +
+                            0.05 * sin(_moodBreathCtrl.value * 2 * pi + i),
                         child: Text(
                           ['📖', '✨', '🌸', '💭'][i],
                           style: const TextStyle(fontSize: 28),
@@ -291,11 +352,22 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
                 ],
               ),
               const SizedBox(height: 12),
-              // TODO(i18n): No entries yet
-      Text('No entries yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(
+                'No entries yet',
+                style: GoogleFonts.outfit(
+                  color: tokens.textMuted,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 4),
-              // TODO(i18n): Start journaling to build your streak!
-      Text('Start journaling to build your streak!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+              Text(
+                'Start journaling to build your streak!',
+                style: GoogleFonts.outfit(
+                  color: tokens.textMuted,
+                  fontSize: 12,
+                ),
+              ),
             ],
           ),
         );
@@ -310,11 +382,12 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
         color: tokens.panelElevated,
         border: Border(top: BorderSide(color: tokens.outline)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            
             children: _moods.map((m) {
               final selected = _selectedMood == m;
               return GestureDetector(
@@ -333,19 +406,31 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: selected ? theme.colorScheme.primary.withValues(alpha: 0.2) : null,
-                          border: selected ? Border.all(color: theme.colorScheme.primary, width: 2) : null,
+                          color: selected
+                              ? theme.colorScheme.primary.withValues(alpha: 0.2)
+                              : null,
+                          border: selected
+                              ? Border.all(
+                                  color: theme.colorScheme.primary,
+                                  width: 2,
+                                )
+                              : null,
                           boxShadow: selected
                               ? [
                                   BoxShadow(
-                                    color: theme.colorScheme.primary.withValues(alpha: 0.3 * _moodBreathCtrl.value),
+                                    color: theme.colorScheme.primary.withValues(
+                                      alpha: 0.3 * _moodBreathCtrl.value,
+                                    ),
                                     blurRadius: 12,
                                     spreadRadius: 2,
                                   ),
                                 ]
                               : null,
                         ),
-                        child: Text(m, style: TextStyle(fontSize: selected ? 26 : 20)),
+                        child: Text(
+                          m,
+                          style: TextStyle(fontSize: selected ? 26 : 20),
+                        ),
                       ),
                     );
                   },
@@ -360,13 +445,23 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                color: _showPrompts ? theme.colorScheme.primary.withValues(alpha: 0.2) : tokens.panelMuted,
-                border: Border.all(color: _showPrompts ? theme.colorScheme.primary : tokens.outline),
+                color: _showPrompts
+                    ? theme.colorScheme.primary.withValues(alpha: 0.2)
+                    : tokens.panelMuted,
+                border: Border.all(
+                  color: _showPrompts
+                      ? theme.colorScheme.primary
+                      : tokens.outline,
+                ),
               ),
               child: Text(
-                _showPrompts ? _prompts[DateTime.now().millisecond % _prompts.length] : '💡 Need a prompt?',
+                _showPrompts
+                    ? _prompts[DateTime.now().millisecond % _prompts.length]
+                    : '💡 Need a prompt?',
                 style: GoogleFonts.outfit(
-                  color: _showPrompts ? theme.colorScheme.primary : tokens.textMuted,
+                  color: _showPrompts
+                      ? theme.colorScheme.primary
+                      : tokens.textMuted,
                   fontSize: 12,
                 ),
               ),
@@ -380,12 +475,18 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
                   controller: _entryCtrl,
                   maxLines: 3,
                   minLines: 1,
-                  style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14),
+                  style: GoogleFonts.outfit(
+                    color: tokens.onSurface,
+                    fontSize: 14,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Write your thoughts...',
                     hintStyle: GoogleFonts.outfit(color: tokens.textMuted),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                   ),
                 ),
               ),
@@ -398,10 +499,17 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
-                      colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)],
+                      colors: [
+                        theme.colorScheme.primary,
+                        theme.colorScheme.primary.withValues(alpha: 0.8),
+                      ],
                     ),
                     boxShadow: [
-                      BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 2)),
+                      BoxShadow(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
                     ],
                   ),
                   child: const Icon(Icons.send, color: Colors.white, size: 20),

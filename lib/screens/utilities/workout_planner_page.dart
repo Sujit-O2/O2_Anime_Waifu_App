@@ -13,7 +13,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
-
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class WorkoutPlannerPage extends StatefulWidget {
   const WorkoutPlannerPage({super.key});
@@ -46,8 +46,7 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('workout_planner'));
+    unawaited(AppDB.instance.recordUsage('workout_planner'));
     _loadExercises();
   }
 
@@ -61,10 +60,11 @@ AppDB.instance.recordUsage('workout_planner'));
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
       _exercises = decoded
           .whereType<Map<dynamic, dynamic>>()
-          .map((Map<dynamic, dynamic> entry) => entry.map(
-                (dynamic key, dynamic value) =>
-                    MapEntry(key.toString(), value),
-              ))
+          .map(
+            (Map<dynamic, dynamic> entry) => entry.map(
+              (dynamic key, dynamic value) => MapEntry(key.toString(), value),
+            ),
+          )
           .toList();
       _completed
         ..clear()
@@ -73,8 +73,9 @@ AppDB.instance.recordUsage('workout_planner'));
               .map(int.tryParse)
               .whereType<int>(),
         );
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[WorkoutPlanner] Cache load failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[WorkoutPlanner] Cache load failed: $e');
     }
   }
 
@@ -109,7 +110,7 @@ AppDB.instance.recordUsage('workout_planner'));
         _loading = false;
       });
       await _saveCache();
-    } catch (_, st) {
+    } catch (_) {
       if (!mounted) return;
       setState(() => _loading = false);
     }
@@ -130,7 +131,10 @@ AppDB.instance.recordUsage('workout_planner'));
     });
     await _saveCache();
     if (_completed.length == _exercises.length && _exercises.isNotEmpty) {
-AffectionService.instance.addPoints(5);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(5),
+        context: 'workout_planner_page.addPoints',
+      );
       if (mounted) {
         showSuccessSnackbar(context, 'Workout complete. +5 affection XP.');
       }
@@ -290,8 +294,8 @@ AffectionService.instance.addPoints(5);
                       color: Colors.redAccent,
                     ),
                   ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                  const SizedBox(width: 8),
+                  Expanded(
                     child: StatCard(
                       title: 'Completed',
                       value: '${_completed.length}',
@@ -345,12 +349,11 @@ AffectionService.instance.addPoints(5);
                 )
               else
                 ..._exercises.asMap().entries.map(
-                      (MapEntry<int, Map<String, dynamic>> entry) =>
-                          AnimatedEntry(
-                        index: entry.key + 2,
-                        child: _buildExerciseCard(entry.value, entry.key),
-                      ),
-                    ),
+                  (MapEntry<int, Map<String, dynamic>> entry) => AnimatedEntry(
+                    index: entry.key + 2,
+                    child: _buildExerciseCard(entry.value, entry.key),
+                  ),
+                ),
             ],
           ),
         ),
@@ -399,9 +402,7 @@ AffectionService.instance.addPoints(5);
                 ),
               ),
               child: Icon(
-                done
-                    ? Icons.check_rounded
-                    : Icons.fitness_center_outlined,
+                done ? Icons.check_rounded : Icons.fitness_center_outlined,
                 color: done ? Colors.greenAccent : Colors.redAccent,
                 size: 20,
               ),
@@ -457,7 +458,9 @@ AffectionService.instance.addPoints(5);
           ),
           Icon(
             done ? Icons.star_rounded : Icons.star_border_rounded,
-            color: done ? Colors.amberAccent : Colors.white.withValues(alpha: 0.24),
+            color: done
+                ? Colors.amberAccent
+                : Colors.white.withValues(alpha: 0.24),
             size: 20,
           ),
         ],
@@ -465,7 +468,3 @@ AffectionService.instance.addPoints(5);
     );
   }
 }
-
-
-
-

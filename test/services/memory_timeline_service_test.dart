@@ -5,14 +5,30 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/services/memory_context/memory_timeline_service.dart';
+
+/// Seeds the mocked SharedPreferences and resets the PrefsCache singleton so
+/// every test starts from a known, *initialised* state. Without
+/// `ensureInitialized()` the pref writes this suite asserts on are silently
+/// dropped and the round-trip assertions can never hold.
+Future<void> _seed(Map<String, Object> values) async {
+  SharedPreferences.setMockInitialValues(values);
+  PrefsCache.reset();
+  await PrefsCache.ensureInitialized();
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() {
-    // Reset shared-preferences to a clean state before every test.
-    SharedPreferences.setMockInitialValues({});
+  setUp(() async {
+    await _seed(<String, Object>{});
+  });
+
+  tearDown(() {
+    // MemoryTimelineService is a process-wide singleton; drop its in-memory
+    // state so groups cannot leak into one another.
+    MemoryTimelineService.debugSetNowOverride(null);
   });
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -94,9 +110,17 @@ void main() {
 
       final block = service.getTimelineContextBlock();
       expect(block, contains('Reached Soulmate level'));
+
+      // "persists" — a fresh read of the same prefs must see the event.
+      await service.load();
+      expect(service.getTimelineContextBlock(), contains('Reached Soulmate level'));
     });
 
     test('getTimelineContextBlock() returns at most 5 recent events', () async {
+      var minute = 0;
+      MemoryTimelineService.debugSetNowOverride(
+        () => DateTime(2026, 1, 1, 0, minute++),
+      );
       for (var i = 0; i < 8; i++) {
         await service.addEvent(
           type: TimelineEventType.topicPeak,
@@ -116,9 +140,15 @@ void main() {
       await service.recordFirstMessageIfNeeded();
       await service.recordFirstMessageIfNeeded(); // second call should be no-op
 
+      // The context block renders `- <title>` per event (details are prompt
+      // noise), so the at-most-once invariant is asserted on the title that
+      // `recordFirstMessageIfNeeded` stores. A second event would surface as a
+      // duplicate line, so this is strictly stronger than a membership check.
       final block = service.getTimelineContextBlock();
-      final count =
-          block.split('\n').where((l) => l.contains('journey began')).length;
+      final count = block
+          .split('\n')
+          .where((l) => l.contains('First conversation'))
+          .length;
       expect(count, 1);
     });
 
@@ -178,7 +208,7 @@ void main() {
         id: 'x',
         title: 'Temp',
         description: '',
-        date: DateTime.now(),
+        date: DateTime(2026, 3, 1),
       ));
 
       await MemoryTimelineService.clearMilestones();
@@ -187,7 +217,7 @@ void main() {
     });
 
     test('loadMilestones() returns empty list on corrupt prefs', () async {
-      SharedPreferences.setMockInitialValues({
+      await _seed(<String, Object>{
         'relationship_timeline_v1': 'NOT_VALID_JSON',
       });
       final loaded = await MemoryTimelineService.loadMilestones();

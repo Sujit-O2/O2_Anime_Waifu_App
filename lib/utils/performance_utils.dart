@@ -19,30 +19,43 @@ class AppTextStyles {
   static TextStyle outfit18w700 = _lazy(18, FontWeight.w700);
   static TextStyle outfit20w900 = _lazy(20, FontWeight.w900);
   static TextStyle outfit22w900 = _lazy(22, FontWeight.w900);
-  static TextStyle outfit52w800 =
-      _lazy(52, FontWeight.w800, letterSpacing: -2);
+  static TextStyle outfit52w800 = _lazy(52, FontWeight.w800, letterSpacing: -2);
 
   static TextStyle _lazy(
     double size,
     FontWeight weight, {
     Color? color,
     double? letterSpacing,
-  }) =>
-      GoogleFonts.outfit(
-        fontSize: size,
-        fontWeight: weight,
-        color: color,
-        letterSpacing: letterSpacing,
-      );
+  }) => GoogleFonts.outfit(
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    letterSpacing: letterSpacing,
+  );
 
   // Color variants
-  static TextStyle outfit14White = GoogleFonts.outfit(color: Colors.white, fontSize: 14);
-  static TextStyle outfit12White70 = GoogleFonts.outfit(color: Colors.white70, fontSize: 12);
-  static TextStyle outfit12White54 = GoogleFonts.outfit(color: Colors.white54, fontSize: 12);
-  static TextStyle outfit16White600 =
-      GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600);
-  static TextStyle outfit18White700 =
-      GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700);
+  static TextStyle outfit14White = GoogleFonts.outfit(
+    color: Colors.white,
+    fontSize: 14,
+  );
+  static TextStyle outfit12White70 = GoogleFonts.outfit(
+    color: Colors.white70,
+    fontSize: 12,
+  );
+  static TextStyle outfit12White54 = GoogleFonts.outfit(
+    color: Colors.white54,
+    fontSize: 12,
+  );
+  static TextStyle outfit16White600 = GoogleFonts.outfit(
+    color: Colors.white,
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+  );
+  static TextStyle outfit18White700 = GoogleFonts.outfit(
+    color: Colors.white,
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+  );
 }
 
 /// Performance monitoring helper
@@ -61,7 +74,10 @@ class PerformanceMonitor {
       timer.stop();
       if (timer.elapsedMilliseconds > 16) {
         // Jank threshold (16ms for 60fps)
-        AppLogger.warn('Perf', 'JANK: $label took ${timer.elapsedMilliseconds}ms');
+        AppLogger.warn(
+          'Perf',
+          'JANK: $label took ${timer.elapsedMilliseconds}ms',
+        );
       }
     }
   }

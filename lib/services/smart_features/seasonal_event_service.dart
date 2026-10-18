@@ -1,0 +1,3 @@
+class SeasonalEventService {
+  void checkActiveEvents() {}
+}
