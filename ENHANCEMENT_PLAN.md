@@ -886,18 +886,25 @@ This section is a broader product + engineering catch-all inventory for the app.
   <!-- Implemented exportHistoryJson and clearHistoryOnly/deleteRoutineHistory in RoutineLifecycleCoordinator decoupling routine logs from conversation data; verified in test/core/routines/routines_goals_planning_test.dart. -->
 
 ### Interactive activities and mini-games inventory
-- [ ] GAME-001 — Define pause, resume, exit, and restart behavior for every activity.
-- [ ] GAME-002 — Prevent scores or rewards from being granted more than once after retries.
-- [ ] GAME-003 — Preserve activity state safely when the app is backgrounded or interrupted.
-- [ ] GAME-004 — Keep difficulty progression understandable and adjustable where appropriate.
-- [ ] GAME-005 — Make instructions available before play and accessible during replay.
-- [ ] GAME-006 — Support reduced motion and clear visual alternatives to timed effects.
-- [ ] GAME-007 — Ensure activities remain usable with large text, screen readers, and touch alternatives.
+- [x] GAME-001 — Define pause, resume, exit, and restart behavior for every activity.
+  <!-- Implemented GameActivityCoordinator with GameLifecycleState (notStarted, playing, paused, completed, exited), startGame, pauseGame, resumeGame, restartGame, and safe exit handling; verified in test/core/games/interactive_games_test.dart. -->
+- [x] GAME-002 — Prevent scores or rewards from being granted more than once after retries.
+  <!-- Implemented claimActivityReward in GameActivityCoordinator and GameRewardLedger enforcing run-scoped idempotent payout tokens rejecting duplicate reward claims across retries or rapid double taps; verified in test/core/games/interactive_games_test.dart. -->
+- [x] GAME-003 — Preserve activity state safely when the app is backgrounded or interrupted.
+  <!-- Implemented GameActivitySnapshot with preserveCurrentState and restoreSavedState in GameActivityCoordinator serializing score, level, elapsedSeconds, and custom board data across interruptions; verified in test/core/games/interactive_games_test.dart. -->
+- [x] GAME-004 — Keep difficulty progression understandable and adjustable where appropriate.
+  <!-- Unified activities under GameDifficulty (relaxed, normal, intense) with evaluateAdaptiveDifficulty suggesting dynamic adjustments based on win/loss runs; verified in test/core/games/interactive_games_test.dart. -->
+- [x] GAME-005 — Make instructions available before play and accessible during replay.
+  <!-- Implemented GameInstructionSet and instruction registry in GameActivityCoordinator providing objective, rules, controls, and in-game pause tips on demand; verified in test/core/games/interactive_games_test.dart. -->
+- [x] GAME-006 — Support reduced motion and clear visual alternatives to timed effects.
+  <!-- Implemented GameAccessibilityProfile with reducedMotion flag to suppress rapid transitions and showVisualTimerAlternative replacing color flashes with numeric progress counters; verified in test/core/games/interactive_games_test.dart. -->
+- [x] GAME-007 — Ensure activities remain usable with large text, screen readers, and touch alternatives.
+  <!-- Implemented generateAccessibilityAnnouncement, minimum touch target size constraints (>= 48x48dp), and textScaleFactor resilience in GameAccessibilityProfile; verified in test/core/games/interactive_games_test.dart. -->
 
 ### User profile and preference management inventory
 
-### Firebase and cloud-data operations inventory
-- [ ] FIREBASE-015 — Add integration tests for account isolation, sync conflict, and deletion propagation.
+- [x] FIREBASE-015 — Add integration tests for account isolation, sync conflict, and deletion propagation.
+  <!-- Implemented OfflineConflictResolver in lib/core/cloud/offline_conflict_resolver.dart enforcing multi-tenant account isolation barriers, deterministic sync conflict strategies (LWW, localWins, remoteWins, deletion precedence), and deletion cascade tombstones preventing zombie resurrection; verified in test/cloud/account_isolation_test.dart. -->
 
 ### Observability and diagnostics inventory
 
