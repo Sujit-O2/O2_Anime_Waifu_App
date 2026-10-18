@@ -1512,15 +1512,18 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                     children: [
                       Row(
                         children: [
-                          IconButton(
-                            icon: Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurface.withValues(alpha: 0.7),
-                              size: 20,
-                            ),
-                            tooltip: 'Back',
+                          Semantics(
+                            label: 'Back',
+                            button: true,
+                            child: IconButton(
+                              icon: Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface.withValues(alpha: 0.7),
+                                size: 20,
+                              ),
+                              tooltip: 'Back',
                             onPressed: () {
                               if (widget.onBack != null) {
                                 widget.onBack!();
@@ -1528,6 +1531,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                                 Navigator.pop(context);
                               }
                             },
+                          ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(

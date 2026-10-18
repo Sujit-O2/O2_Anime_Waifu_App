@@ -840,9 +840,10 @@ class AppRouter {
     late final PageRouteBuilder<dynamic> route;
     route = PageRouteBuilder<dynamic>(
       settings: settings,
-      transitionDuration: const Duration(milliseconds: 350),
-      reverseTransitionDuration: const Duration(milliseconds: 280),
-      pageBuilder: (context, _, _) => builder(context),
+      transitionDuration: const Duration(milliseconds: 300),
+      reverseTransitionDuration: const Duration(milliseconds: 250),
+      maintainState: true,
+      pageBuilder: (context, _, _) => RepaintBoundary(child: builder(context)),
       transitionsBuilder: (context, animation, secondaryAnimation, child) =>
           Theme.of(context).pageTransitionsTheme.buildTransitions<dynamic>(
             route,

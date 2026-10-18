@@ -206,13 +206,16 @@ class _NotificationsPageState extends State<NotificationsPage>
                       ),
                     ),
                     const Spacer(),
-                    IconButton(
-                      icon: Icon(
-                        Icons.play_circle_outline,
-                        color: tokens.glowColor,
-                        size: 21,
-                      ),
-                      tooltip: 'Play ${WaifuProfiles.current.name} videos',
+                    Semantics(
+                      label: 'Play Zero Two videos',
+                      button: true,
+                      child: IconButton(
+                        icon: Icon(
+                          Icons.play_circle_outline,
+                          color: tokens.glowColor,
+                          size: 21,
+                        ),
+                        tooltip: 'Play ${WaifuProfiles.current.name} videos',
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => Scaffold(
@@ -232,14 +235,18 @@ class _NotificationsPageState extends State<NotificationsPage>
                         ),
                       ),
                     ),
+                    ),
                     if (_notifHistory.isNotEmpty)
-                      IconButton(
-                        tooltip: 'Clear all notifications',
-                        icon: const Icon(
-                          Icons.delete_sweep_outlined,
-                          color: Colors.white70,
-                          size: 20,
-                        ),
+                      Semantics(
+                        label: 'Clear all notifications',
+                        button: true,
+                        child: IconButton(
+                          tooltip: 'Clear all notifications',
+                          icon: const Icon(
+                            Icons.delete_sweep_outlined,
+                            color: Colors.white70,
+                            size: 20,
+                          ),
                         style: IconButton.styleFrom(
                           backgroundColor: Colors.white.withValues(alpha: 0.08),
                           shape: RoundedRectangleBorder(
@@ -247,6 +254,7 @@ class _NotificationsPageState extends State<NotificationsPage>
                           ),
                         ),
                         onPressed: () => unawaited(_clearNotifHistory()),
+                      ),
                       ),
                   ],
                 ),

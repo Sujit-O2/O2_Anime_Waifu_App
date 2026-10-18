@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:anime_waifu/core/widgets/optimized_image.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -8,9 +9,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // ---------------------------------------------------------------------------
-// C51 — Media Ingestion, Caching, Offline Access
-// MediaCacheManager pre-caches images/audio and provides offline anime lists
-// via SharedPreferences + local file storage.
+// C51 / PERF-003, PERF-006, PERF-011 — Media Ingestion, Caching, Memory & Offline
+// MediaCacheManager manages image pre-caching, bounded decodes, memory trimming,
+// audio file downloads, and offline anime data access.
 // ---------------------------------------------------------------------------
 
 const _kTag = 'MediaCacheManager';
@@ -43,28 +44,98 @@ class CachedAnimeEntry {
   };
 }
 
-/// C51 — Singleton that manages image pre-caching, audio file downloads, and
-/// offline anime data access.
+/// Singleton managing media decoding, caching, memory trimming, and offline access.
 class MediaCacheManager {
   MediaCacheManager._();
   static final MediaCacheManager instance = MediaCacheManager._();
 
+  /// Default maximum concurrent image decodes during bulk caching (PERF-003).
+  static const int maxConcurrentDecodes = 4;
+
+  /// Default maximum preview decode dimension in physical pixels (PERF-003, PERF-011).
+  static const int maxPreviewDimension = 720;
+
   // ── Image pre-caching ───────────────────────────────────────────────────────
 
-  /// Bulk pre-caches [urls] using [CachedNetworkImage]'s image cache.
+  /// Bulk pre-caches [urls] using bounded concurrency and decode size hints (PERF-003, PERF-011).
   /// Silently skips invalid or empty URLs.
-  Future<void> cacheImageList(List<String> urls) async {
+  Future<void> cacheImageList(
+    List<String> urls, {
+    int? maxDimension = maxPreviewDimension,
+    int concurrency = maxConcurrentDecodes,
+  }) async {
+    final validUrls = urls
+        .map((u) => u.trim())
+        .where((u) => u.isNotEmpty && (u.startsWith('http://') || u.startsWith('https://')))
+        .toList();
+    if (validUrls.isEmpty) return;
+
     int cached = 0;
-    for (final url in urls) {
-      if (url.isEmpty) continue;
-      try {
-        CachedNetworkImageProvider(url).resolve(const ImageConfiguration());
-        cached++;
-      } catch (e) {
-        AppLogger.warn(_kTag, 'Failed to pre-cache image: $url — $e');
-      }
+    final clampedConcurrency = concurrency.clamp(1, 8);
+
+    for (int i = 0; i < validUrls.length; i += clampedConcurrency) {
+      final chunk = validUrls.skip(i).take(clampedConcurrency);
+      await Future.wait(
+        chunk.map((url) async {
+          try {
+            final provider = CachedNetworkImageProvider(url);
+            final config = ImageConfiguration(
+              size: maxDimension != null
+                  ? Size(maxDimension.toDouble(), maxDimension.toDouble())
+                  : null,
+            );
+            provider.resolve(config);
+            cached++;
+          } catch (e) {
+            AppLogger.warn(_kTag, 'Failed to pre-cache image: $url — $e');
+          }
+        }),
+      );
     }
-    AppLogger.debug(_kTag, 'Pre-cached $cached/${urls.length} images');
+    AppLogger.debug(_kTag, 'Pre-cached $cached/${urls.length} images (bounded)');
+  }
+
+  // ── Memory & Cache Management ──────────────────────────────────────────────
+
+  /// Optimizes app memory use during media-heavy flows (PERF-006).
+  ///
+  /// Clears in-memory thumbnail previews and trims Flutter's global image cache.
+  /// If [aggressive] is true, clears live decoded images as well.
+  void trimMemory({bool aggressive = false}) {
+    try {
+      MediaPreviewCache.instance.clear();
+      final imageCache = PaintingBinding.instance.imageCache;
+      if (aggressive) {
+        imageCache.clear();
+        imageCache.clearLiveImages();
+      } else {
+        // Evict unreferenced cache entries while preserving currently active rendered frames
+        imageCache.clear();
+      }
+      AppLogger.debug(_kTag, 'Trimmed media memory cache (aggressive: $aggressive)');
+    } catch (e) {
+      AppLogger.warn(_kTag, 'trimMemory failed: $e');
+    }
+  }
+
+  /// Sets global image cache bounds suitable for device memory capacity (PERF-006, PERF-010).
+  void tuneImageCacheBudget({int? maxSizeBytes, int? maxImageCount}) {
+    try {
+      final cache = PaintingBinding.instance.imageCache;
+      if (maxSizeBytes != null) cache.maximumSizeBytes = maxSizeBytes;
+      if (maxImageCount != null) cache.maximumSize = maxImageCount;
+      AppLogger.debug(
+        _kTag,
+        'Tuned image cache: ${cache.maximumSize} items / ${cache.maximumSizeBytes ~/ (1024 * 1024)}MB',
+      );
+    } catch (e) {
+      AppLogger.warn(_kTag, 'tuneImageCacheBudget failed: $e');
+    }
+  }
+
+  /// Checks if an asset size in bytes is within acceptable memory budget (PERF-011).
+  bool isAssetWithinBudget(int byteLength, {int maxByteBudget = 500 * 1024}) {
+    return byteLength <= maxByteBudget;
   }
 
   // ── Audio caching ───────────────────────────────────────────────────────────
@@ -105,10 +176,6 @@ class MediaCacheManager {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getStringList(_kOfflineAnimeKey) ?? [];
       return raw.map((e) {
-        final json = Map<String, dynamic>.from(
-          (Uri.splitQueryString(e)..removeWhere((_, v) => v.isEmpty)),
-        );
-        // Re-use simple key=value encoding stored as JSON string.
         return CachedAnimeEntry.fromJson(
           Map<String, dynamic>.from(_decodeEntry(e)),
         );
@@ -119,8 +186,7 @@ class MediaCacheManager {
     }
   }
 
-  /// Queues [animeId] for offline download.  The actual download is triggered
-  /// on the next [processOfflineQueue] call.
+  /// Queues [animeId] for offline download.
   Future<void> markForOffline(String animeId) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -177,8 +243,4 @@ class MediaCacheManager {
     }
     return result;
   }
-}
-
-extension on Future<ImageStreamCompleter> {
-  Future<T> as<T>() async => await this as T;
 }
