@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// BOOT-014: Documented feature flag definition with safe defaults and descriptions.
@@ -60,7 +59,7 @@ class FeatureFlagRegistry {
     fallbackRationale: 'Safe standard duration balancing disk storage vs repeated downloads.',
   );
 
-  static const allFlags = <FeatureFlagDefinition>[
+  static const allFlags = <FeatureFlagDefinition<Object>>[
     enableVoiceSynthesis,
     enableCloudSync,
     enableHighQualityMedia,

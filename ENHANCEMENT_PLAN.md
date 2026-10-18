@@ -842,39 +842,68 @@ This section is a broader product + engineering catch-all inventory for the app.
 ### Observability and diagnostics inventory
 
 ### Media asset pipeline and delivery inventory
-- [ ] ASSET-001 — Maintain a machine-checkable manifest for asset identifiers, formats, and dimensions.
-- [ ] ASSET-002 — Detect missing, duplicate, and unreferenced assets during validation.
-- [ ] ASSET-003 — Define image and audio size budgets for install and download packages.
-- [ ] ASSET-004 — Generate appropriate density and resolution variants for supported devices.
-- [ ] ASSET-005 — Validate audio encoding, duration, sample rate, and playback compatibility.
-- [ ] ASSET-006 — Keep attribution and usage permissions linked to each third-party asset.
-- [ ] ASSET-007 — Verify cache keys change when remote assets are replaced.
-- [ ] ASSET-008 — Define cache size limits, eviction policy, and user-visible download controls.
-- [ ] ASSET-009 — Avoid decoding oversized media on the UI thread or at unnecessary resolution.
-- [ ] ASSET-010 — Provide placeholders and retry controls for corrupt or incomplete downloads.
-- [ ] ASSET-011 — Check asset filenames and metadata for accidental sensitive or internal information.
-- [ ] ASSET-012 — Make asset packaging deterministic across local and CI release builds.
-- [ ] ASSET-013 — Test media rendering with missing files, unsupported formats, and low memory.
-- [ ] ASSET-014 — Define offline availability expectations for each media-dependent feature.
-- [ ] ASSET-015 — Audit startup and navigation for accidental eager loading of unused media.
+- [x] ASSET-001 — Maintain a machine-checkable manifest for asset identifiers, formats, and dimensions.
+  <!-- Implemented AssetManifest and AssetManifestEntry in lib/core/assets/asset_manifest.dart and tool/asset_manifest.dart with machine-readable identifiers, kinds, formats, dimensions, duration, sample rate, and sha256 checksums; verified in test/core/assets/media_asset_pipeline_test.dart. -->
+- [x] ASSET-002 — Detect missing, duplicate, and unreferenced assets during validation.
+  <!-- Implemented AssetValidator in lib/core/assets/asset_validator.dart and tool/asset_manifest.dart detecting duplicate asset hashes, disk-missing files, and unreferenced assets; verified in test/core/assets/media_asset_pipeline_test.dart. -->
+- [x] ASSET-003 — Define image and audio size budgets for install and download packages.
+  <!-- Implemented AssetBudget in lib/core/assets/asset_budget.dart defining per-file limits, category budgets (image, audio, model), and install/on-demand download package thresholds; verified in test/core/assets/media_asset_pipeline_test.dart. -->
+- [x] ASSET-004 — Generate appropriate density and resolution variants for supported devices.
+  <!-- Implemented AssetDensityVariant and resolveVariantForDensity in lib/core/assets/asset_manifest.dart supporting 1.0x, 2.0x, and 3.0x density scaling; verified in test/core/assets/media_asset_pipeline_test.dart. -->
+- [x] ASSET-005 — Validate audio encoding, duration, sample rate, and playback compatibility.
+  <!-- Implemented audio validation in lib/core/assets/asset_validator.dart validating mobile standard sample rates (16-48kHz), mono/stereo channel bounds, supported containers (ogg, mp3, wav), and duration caps; verified in test/core/assets/media_asset_pipeline_test.dart. -->
+- [x] ASSET-006 — Keep attribution and usage permissions linked to each third-party asset.
+  <!-- Implemented AssetAttribution in lib/core/assets/asset_manifest.dart mapping author, license, and source URLs directly to manifest records; verified in test/core/assets/media_asset_pipeline_test.dart. -->
+- [x] ASSET-007 — Verify cache keys change when remote assets are replaced.
+  <!-- Implemented CdnCachePolicy in lib/services/anime_media/cdn_cache_policy.dart with asset content version prefixing, query parameter stripping, and stable keys; verified in test/core/assets/media_asset_pipeline_test.dart and test/tools/asset_pipeline_test.dart. -->
+- [x] ASSET-008 — Define cache size limits, eviction policy, and user-visible download controls.
+  <!-- Implemented MediaAssetManager in lib/core/assets/media_asset_manager.dart with configurable max cache size, LRU cache eviction, and pause/resume/progress download tracking; verified in test/core/assets/media_asset_pipeline_test.dart. -->
+- [x] ASSET-009 — Avoid decoding oversized media on the UI thread or at unnecessary resolution.
+  <!-- Implemented TargetResizeDimension in lib/core/assets/media_asset_manager.dart calculating viewport and DPR-aware downsampling targets; verified in test/core/assets/media_asset_pipeline_test.dart. -->
+- [x] ASSET-010 — Provide placeholders and retry controls for corrupt or incomplete downloads.
+  <!-- Implemented GameAssetFallback in lib/core/assets/game_asset_fallback.dart with byte header corruption verification and buildErrorFallbackWidget offering user retry buttons; verified in test/core/assets/media_asset_pipeline_test.dart. -->
+- [x] ASSET-011 — Check asset filenames and metadata for accidental sensitive or internal information.
+  <!-- Implemented sensitive token pattern matcher in lib/core/assets/asset_validator.dart scanning filenames and metadata for credentials, staging, or confidential tokens; verified in test/core/assets/media_asset_pipeline_test.dart. -->
+- [x] ASSET-012 — Make asset packaging deterministic across local and CI release builds.
+  <!-- Canonical alphabetical sorting of asset identifiers enforced in lib/core/assets/asset_validator.dart and tool/asset_manifest.dart ensuring identical output hashes across environments; verified in test/core/assets/media_asset_pipeline_test.dart. -->
+- [x] ASSET-013 — Test media rendering with missing files, unsupported formats, and low memory.
+  <!-- Implemented GameAssetFallback category fallbacks and corrupt file detection in lib/core/assets/game_asset_fallback.dart; tested extensively under simulated failure conditions in test/core/assets/media_asset_pipeline_test.dart. -->
+- [x] ASSET-014 — Define offline availability expectations for each media-dependent feature.
+  <!-- Implemented MediaOfflineTier (critical, cachedOffline, optional) and FeatureMediaRequirement in lib/core/assets/media_asset_manager.dart; verified in test/core/assets/media_asset_pipeline_test.dart. -->
+- [x] ASSET-015 — Audit startup and navigation for accidental eager loading of unused media.
+  <!-- Implemented MediaLoadAudit in lib/core/assets/media_asset_manager.dart tracking assets accessed prior to startup completion; verified in test/core/assets/media_asset_pipeline_test.dart. -->
 
 ### Startup, configuration, and dependency readiness inventory
-- [ ] BOOT-001 — Document the startup dependency graph and which services are required versus optional.
-- [ ] BOOT-002 — Show a recoverable error when a required startup dependency cannot initialize.
-- [ ] BOOT-003 — Keep optional service initialization from blocking first usable content.
-- [ ] BOOT-004 — Guard startup initialization against duplicate invocation after hot restart or resume.
-- [ ] BOOT-005 — Define timeout and retry policy for each remote startup dependency.
-- [ ] BOOT-006 — Validate environment configuration before packaging a release artifact.
-- [ ] BOOT-007 — Prevent development endpoints and test credentials from entering production builds.
-- [ ] BOOT-008 — Add a startup smoke test for missing permissions, offline mode, and expired auth.
-- [ ] BOOT-009 — Ensure initialization errors retain actionable diagnostic context after recovery.
-- [ ] BOOT-010 — Make startup sequencing deterministic for services with ordering dependencies.
+- [x] BOOT-001 — Document the startup dependency graph and which services are required versus optional.
+  <!-- Implemented StartupDependencyGraph and ServiceTier (required vs optional) in lib/core/boot/startup_dependency_graph.dart with staged execution (preApp, stageA_Critical, stageB_Deferred); verified in test/core/boot/startup_dependency_readiness_test.dart. -->
+- [x] BOOT-002 — Show a recoverable error when a required startup dependency cannot initialize.
+  <!-- Implemented StartupRecoveryScreen and StartupRecoveryCoordinator in lib/core/boot/startup_recovery.dart rendering user recovery with retry and safe mode options; verified in test/core/boot/startup_dependency_readiness_test.dart. -->
+- [x] BOOT-003 — Keep optional service initialization from blocking first usable content.
+  <!-- Isolated optional service failures in StartupDependencyGraph stage execution without aborting required critical bootstrap path; verified in test/core/boot/startup_dependency_readiness_test.dart. -->
+- [x] BOOT-004 — Guard startup initialization against duplicate invocation after hot restart or resume.
+  <!-- Implemented StartupGuard in lib/core/boot/startup_guard.dart providing single-flight execution and result memoization across hot restarts and concurrent invocations; verified in test/core/boot/startup_dependency_readiness_test.dart. -->
+- [x] BOOT-005 — Define timeout and retry policy for each remote startup dependency.
+  <!-- Implemented StartupRetryPolicy in lib/core/boot/startup_retry_policy.dart with exponential backoff, per-service timeouts, and fallback handler execution; verified in test/core/boot/startup_dependency_readiness_test.dart. -->
+- [x] BOOT-006 — Validate environment configuration before packaging a release artifact.
+  <!-- Implemented EnvironmentConfigValidator in lib/core/boot/environment_config_validator.dart validating required environment variables and production endpoint protocols; verified in test/core/boot/startup_dependency_readiness_test.dart. -->
+- [x] BOOT-007 — Prevent development endpoints and test credentials from entering production builds.
+  <!-- Added release-mode inspection in EnvironmentConfigValidator rejecting localhost, 10.0.2.2, test_secret, and staging domains in release mode; verified in test/core/boot/startup_dependency_readiness_test.dart. -->
+- [x] BOOT-008 — Add a startup smoke test for missing permissions, offline mode, and expired auth.
+  <!-- Implemented StartupSmokeTestRunner in lib/core/boot/startup_smoke_test_runner.dart validating startup resilience under missing permissions, offline network, and expired auth tokens; verified in test/core/boot/startup_dependency_readiness_test.dart. -->
+- [x] BOOT-009 — Ensure initialization errors retain actionable diagnostic context after recovery.
+  <!-- Implemented StartupDiagnosticContext in lib/core/boot/startup_recovery.dart retaining service ID, error message, phase, stack trace, and breadcrumbs; verified in test/core/boot/startup_dependency_readiness_test.dart. -->
+- [x] BOOT-010 — Make startup sequencing deterministic for services with ordering dependencies.
+  <!-- Implemented topological sort with alphabetical tie-breaking in StartupDependencyGraph to guarantee deterministic ordering across runs; verified in test/core/boot/startup_dependency_readiness_test.dart. -->
 - [x] BOOT-011 — Measure startup work and defer noncritical initialization where possible.    
   <!-- Splash honesty (earlier) + bootstrapper split into Stage A (router-ready/DI/critical lazies) and Stage B (proactive, storage, widgets, FCM, heavy orchestrator chain) deferred behind a 400ms stageBDelay after first paint; per-item catch guards preserved; stage membership unit-tested. -->
-- [ ] BOOT-012 — Define safe behavior when an app update changes required local data formats.
-- [ ] BOOT-013 — Detect unsupported configuration combinations before users enter affected features.
-- [ ] BOOT-014 — Ensure feature flags have documented defaults when remote config is unavailable.
-- [ ] BOOT-015 — Test clean install, upgrade install, and restore startup paths independently.
+- [x] BOOT-012 — Define safe behavior when an app update changes required local data formats.
+  <!-- Implemented StartupMigrationCoordinator in lib/core/boot/startup_migration_coordinator.dart managing sequential schema migrations, atomic backups, rollback on failure, and safe reset on corruption; verified in test/core/boot/startup_dependency_readiness_test.dart. -->
+- [x] BOOT-013 — Detect unsupported configuration combinations before users enter affected features.
+  <!-- Implemented ConfigCompatibilityDetector in lib/core/boot/config_compatibility_detector.dart detecting conflicting flags (offline mode vs cloud sync, low memory vs HD textures) and auto-resolving them; verified in test/core/boot/startup_dependency_readiness_test.dart. -->
+- [x] BOOT-014 — Ensure feature flags have documented defaults when remote config is unavailable.
+  <!-- Implemented FeatureFlagRegistry and FeatureFlagDefinition in lib/core/boot/config_compatibility_detector.dart providing documented fallback rationale and types for all flags; verified in test/core/boot/startup_dependency_readiness_test.dart. -->
+- [x] BOOT-015 — Test clean install, upgrade install, and restore startup paths independently.
+  <!-- Added independent unit test suite in test/core/boot/startup_dependency_readiness_test.dart covering clean install, sequential schema upgrade, and backup restore/reset recovery. -->
 
 ## Final backlog guidance
 

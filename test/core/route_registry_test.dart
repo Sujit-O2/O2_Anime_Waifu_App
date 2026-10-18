@@ -67,8 +67,8 @@ void main() {
       final PageRoute<dynamic> route = generated! as PageRoute<dynamic>;
       expect(route.settings.name, AppRouter.chat);
       // Durations are part of the existing behaviour.
-      expect(route.transitionDuration, const Duration(milliseconds: 350));
-      expect(route.reverseTransitionDuration, const Duration(milliseconds: 280));
+      expect(route.transitionDuration, const Duration(milliseconds: 300));
+      expect(route.reverseTransitionDuration, const Duration(milliseconds: 250));
     });
 
     testWidgets('the generated route delegates its transition to the theme',

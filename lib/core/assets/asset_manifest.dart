@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 
 /// ASSET-006: Third-party attribution metadata.
 class AssetAttribution {

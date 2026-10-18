@@ -3,42 +3,52 @@ import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Single-flight guard that prevents duplicate startup invocation on hot restart or resume (BOOT-004).
 class StartupGuard {
-  StartupGuard._();
-  static final StartupGuard instance = StartupGuard._();
+  static final StartupGuard instance = StartupGuard();
 
   bool _isBootstrapping = false;
   bool _isBootstrapped = false;
-  Completer<void>? _activeCompleter;
+  Completer<dynamic>? _activeCompleter;
+  dynamic _lastResult;
+
+  StartupGuard({bool isBootstrapped = false}) : _isBootstrapped = isBootstrapped;
 
   bool get isBootstrapping => _isBootstrapping;
   bool get isBootstrapped => _isBootstrapped;
 
-  /// Runs [action] only once. Concurrent or repeat calls await the existing flight or return immediately.
-  Future<void> runOnce(String stageName, Future<void> Function() action) async {
+  /// Runs [action] only once, returning cached result or awaiting current in-flight execution.
+  Future<T> runGuarded<T>(Future<T> Function() action) async {
     if (_isBootstrapped) {
-      AppLogger.debug('StartupGuard', 'Skipping $stageName: app already fully bootstrapped');
-      return;
+      AppLogger.debug('StartupGuard', 'Returning cached startup result: app already bootstrapped');
+      return _lastResult as T;
     }
 
     if (_isBootstrapping) {
-      AppLogger.debug('StartupGuard', 'Awaiting active bootstrap for $stageName');
-      await _activeCompleter?.future;
-      return;
+      AppLogger.debug('StartupGuard', 'Awaiting active bootstrap execution');
+      final res = await _activeCompleter?.future;
+      return res as T;
     }
 
     _isBootstrapping = true;
-    _activeCompleter = Completer<void>();
+    final completer = Completer<T>();
+    _activeCompleter = completer;
 
     try {
-      await action();
+      final res = await action();
+      _lastResult = res;
       _isBootstrapped = true;
-      _activeCompleter?.complete();
-    } catch (e) {
-      _activeCompleter?.completeError(e);
+      completer.complete(res);
+      return res;
+    } catch (e, st) {
+      completer.completeError(e, st);
       rethrow;
     } finally {
       _isBootstrapping = false;
     }
+  }
+
+  /// Runs [action] only once for a given stage name.
+  Future<void> runOnce(String stageName, Future<void> Function() action) async {
+    await runGuarded(action);
   }
 
   /// Resets guard state for testing or recovery restarts.
@@ -46,5 +56,6 @@ class StartupGuard {
     _isBootstrapping = false;
     _isBootstrapped = false;
     _activeCompleter = null;
+    _lastResult = null;
   }
 }

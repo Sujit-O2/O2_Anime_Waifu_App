@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// BOOT-012: Safe behavior when an app update changes required local data formats.
