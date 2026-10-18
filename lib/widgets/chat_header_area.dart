@@ -20,7 +20,8 @@ class ChatHeaderArea extends StatelessWidget {
   final ImageProvider Function({
     required String assetPath,
     required String? customPath,
-  }) imageProviderFor;
+  })
+  imageProviderFor;
   final String chatImageAsset;
   final String? effectiveChatCustomPath;
   final VoidCallback onLogoTap;
@@ -34,6 +35,7 @@ class ChatHeaderArea extends StatelessWidget {
   final Future<void> Function() ensureWakeWordActive;
   final bool mounted;
   final bool wakeEffectVisible;
+  final bool isBusy;
 
   const ChatHeaderArea({
     super.key,
@@ -56,6 +58,7 @@ class ChatHeaderArea extends StatelessWidget {
     required this.ensureWakeWordActive,
     required this.mounted,
     required this.wakeEffectVisible,
+    this.isBusy = false,
   });
 
   @override
@@ -63,16 +66,15 @@ class ChatHeaderArea extends StatelessWidget {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
     final primary = theme.colorScheme.primary;
-    const topInset = 14.0;
     final statusText = isSpeaking
         ? 'DECODING SPEECH...'
         : isListening
-            ? 'INPUT DETECTED...'
-            : !wakeWordEnabledByUser
-                ? 'WAKE OFFLINE'
-                : wakeWordRunning
-                    ? 'SYSTEM READY'
-                    : apiKeyStatus.toUpperCase();
+        ? 'INPUT DETECTED...'
+        : isBusy
+        ? 'PROCESSING...'
+        : wakeWordRunning
+        ? 'SYSTEM READY'
+        : (wakeWordEnabledByUser ? 'SYSTEM READY' : 'ONLINE');
     final avatarCore = Container(
       width: 68,
       height: 68,
@@ -86,7 +88,9 @@ class ChatHeaderArea extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: primary.withValues(alpha: isListening || isSpeaking ? 0.55 : 0.28),
+            color: primary.withValues(
+              alpha: isListening || isSpeaking ? 0.55 : 0.28,
+            ),
             blurRadius: isListening || isSpeaking ? 28 : 18,
             spreadRadius: isListening || isSpeaking ? 3 : 1,
           ),
@@ -118,13 +122,13 @@ class ChatHeaderArea extends StatelessWidget {
     final avatarWithPulse = liteModeEnabled
         ? avatarCore
         : ((isSpeaking || isListening)
-            ? ReactivePulse(
-                isSpeaking: isSpeaking,
-                isListening: isListening,
-                baseColor: primary,
-                child: avatarCore,
-              )
-            : avatarCore);
+              ? ReactivePulse(
+                  isSpeaking: isSpeaking,
+                  isListening: isListening,
+                  baseColor: primary,
+                  child: avatarCore,
+                )
+              : avatarCore);
     final avatarWidget = avatarWithPulse;
 
     return TweenAnimationBuilder<double>(
@@ -138,10 +142,10 @@ class ChatHeaderArea extends StatelessWidget {
         );
       },
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, topInset, 12, 6),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
         child: GlassCard(
           margin: EdgeInsets.zero,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           glow: isListening || isSpeaking,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -186,17 +190,16 @@ class ChatHeaderArea extends StatelessWidget {
                             shape: BoxShape.circle,
                             color: (isSpeaking || isListening)
                                 ? Colors.greenAccent
-                                : wakeWordRunning
-                                    ? Colors.cyanAccent
-                                    : Colors.grey.shade600,
+                                : (isBusy || wakeWordRunning)
+                                ? Colors.cyanAccent
+                                : primary.withValues(alpha: 0.8),
                             boxShadow: [
                               BoxShadow(
                                 color: (isSpeaking || isListening)
                                     ? Colors.greenAccent.withValues(alpha: 0.7)
-                                    : wakeWordRunning
-                                        ? Colors.cyanAccent
-                                            .withValues(alpha: 0.7)
-                                        : Colors.transparent,
+                                    : (isBusy || wakeWordRunning)
+                                    ? Colors.cyanAccent.withValues(alpha: 0.7)
+                                    : primary.withValues(alpha: 0.35),
                                 blurRadius: 6,
                                 spreadRadius: 1,
                               ),
@@ -228,119 +231,164 @@ class ChatHeaderArea extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 5),
-                    Wrap(
-                      spacing: 5,
-                      runSpacing: 4,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [tokens.glowColor.withValues(alpha: 0.16), tokens.glowColor.withValues(alpha: 0.06)],
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: tokens.glowColor.withValues(alpha: 0.32)),
-                            boxShadow: [BoxShadow(color: tokens.glowColor.withValues(alpha: 0.12), blurRadius: 8, offset: const Offset(0, 2))],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                               Icon(Icons.favorite_rounded, color: tokens.glowColor, size: 9),
-                              const SizedBox(width: 3),
-                              Text('${AffectionService.instance.points} pts',
-                                  style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 9, fontWeight: FontWeight.w700)),
-                            ],
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () async {
-                            if (!wakeWordReady) await initWakeWord();
-                            await ensureWakeWordActive();
-                          },
-                          child: _buildHeroStatusChip(
-                            context: context,
-                            label: wakeWordRunning ? 'WAKE ON' : 'WAKE OFF',
-                            active: wakeWordRunning,
-                            accent: Colors.greenAccent,
-                          ),
-                        ),
-                        _buildHeroStatusChip(
-                          context: context,
-                          label: isListening ? 'MIC LIVE' : 'MIC',
-                          active: isListening,
-                          accent: primary,
-                        ),
-                        _buildHeroStatusChip(
-                          context: context,
-                          label: assistantModeEnabled ? 'BG ON' : 'BG OFF',
-                          active: assistantModeEnabled,
-                          accent: Colors.cyanAccent,
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            final next = !isChatSearchActive;
-                            onChatSearchActiveChanged(next);
-                            if (!next) onChatSearchClear();
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
+                    const SizedBox(height: 2),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 7, vertical: 2),
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              gradient: isChatSearchActive
-                                  ? LinearGradient(
-                                      colors: [
-                                        Colors.orangeAccent
-                                            .withValues(alpha: 0.28),
-                                        Colors.orangeAccent
-                                            .withValues(alpha: 0.12),
-                                      ],
-                                    )
-                                  : null,
-                              color: isChatSearchActive
-                                  ? null
-                                  : tokens.panelMuted.withValues(alpha: 0.72),
-                              border: Border.all(
-                                color: isChatSearchActive
-                                    ? Colors.orangeAccent.withValues(alpha: 0.8)
-                                    : tokens.outline,
+                              gradient: LinearGradient(
+                                colors: [
+                                  tokens.glowColor.withValues(alpha: 0.16),
+                                  tokens.glowColor.withValues(alpha: 0.06),
+                                ],
                               ),
-                              boxShadow: isChatSearchActive
-                                  ? [
-                                      BoxShadow(
-                                        color: Colors.orangeAccent
-                                            .withValues(alpha: 0.22),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 2),
-                                        spreadRadius: 0,
-                                      ),
-                                    ]
-                                  : null,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: tokens.glowColor.withValues(alpha: 0.32),
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: tokens.glowColor.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.search,
-                                    size: 9,
-                                    color: isChatSearchActive
-                                        ? Colors.orangeAccent
-                                        : tokens.textMuted),
+                                Icon(
+                                  Icons.favorite_rounded,
+                                  color: tokens.glowColor,
+                                  size: 9,
+                                ),
                                 const SizedBox(width: 3),
-                                Text('SEARCH',
-                                    style: GoogleFonts.outfit(
-                                        color: isChatSearchActive
-                                            ? theme.colorScheme.onSurface
-                                            : tokens.textMuted,
-                                        fontSize: 9,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 0.8)),
+                                Text(
+                                  '${AffectionService.instance.points} pts',
+                                  style: GoogleFonts.outfit(
+                                    color: tokens.glowColor,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 5),
+                          GestureDetector(
+                            onTap: () async {
+                              if (!wakeWordReady) await initWakeWord();
+                              await ensureWakeWordActive();
+                            },
+                            child: _buildHeroStatusChip(
+                              context: context,
+                              label: wakeWordRunning ? 'WAKE ON' : 'WAKE OFF',
+                              active: wakeWordRunning,
+                              accent: Colors.greenAccent,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          _buildHeroStatusChip(
+                            context: context,
+                            label: isListening ? 'MIC LIVE' : 'MIC',
+                            active: isListening,
+                            accent: primary,
+                          ),
+                          const SizedBox(width: 5),
+                          _buildHeroStatusChip(
+                            context: context,
+                            label: assistantModeEnabled ? 'BG ON' : 'BG OFF',
+                            active: assistantModeEnabled,
+                            accent: Colors.cyanAccent,
+                          ),
+                          const SizedBox(width: 5),
+                          GestureDetector(
+                            onTap: () {
+                              final next = !isChatSearchActive;
+                              onChatSearchActiveChanged(next);
+                              if (!next) onChatSearchClear();
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 220),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                gradient: isChatSearchActive
+                                    ? LinearGradient(
+                                        colors: [
+                                          Colors.orangeAccent.withValues(
+                                            alpha: 0.28,
+                                          ),
+                                          Colors.orangeAccent.withValues(
+                                            alpha: 0.12,
+                                          ),
+                                        ],
+                                      )
+                                    : null,
+                                color: isChatSearchActive
+                                    ? null
+                                    : tokens.panelMuted.withValues(alpha: 0.72),
+                                border: Border.all(
+                                  color: isChatSearchActive
+                                      ? Colors.orangeAccent.withValues(
+                                          alpha: 0.8,
+                                        )
+                                      : tokens.outline,
+                                ),
+                                boxShadow: isChatSearchActive
+                                    ? [
+                                        BoxShadow(
+                                          color: Colors.orangeAccent.withValues(
+                                            alpha: 0.22,
+                                          ),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 2),
+                                          spreadRadius: 0,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.search,
+                                    size: 9,
+                                    color: isChatSearchActive
+                                        ? Colors.orangeAccent
+                                        : tokens.textMuted,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    'SEARCH',
+                                    style: GoogleFonts.outfit(
+                                      color: isChatSearchActive
+                                          ? theme.colorScheme.onSurface
+                                          : tokens.textMuted,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.8,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -373,14 +421,35 @@ Widget _buildHeroStatusChip({
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           gradient: isActive
-              ? LinearGradient(colors: [accent.withValues(alpha: 0.22), accent.withValues(alpha: 0.08)])
+              ? LinearGradient(
+                  colors: [
+                    accent.withValues(alpha: 0.22),
+                    accent.withValues(alpha: 0.08),
+                  ],
+                )
               : null,
-          color: isActive ? Colors.transparent : tokens.panelMuted.withValues(alpha: 0.68),
+          color: isActive
+              ? Colors.transparent
+              : tokens.panelMuted.withValues(alpha: 0.68),
           border: Border.all(
-            color: Color.lerp(tokens.outline, accent.withValues(alpha: 0.70), value) ?? tokens.outline,
+            color:
+                Color.lerp(
+                  tokens.outline,
+                  accent.withValues(alpha: 0.70),
+                  value,
+                ) ??
+                tokens.outline,
             width: 0.9,
           ),
-          boxShadow: isActive ? [BoxShadow(color: accent.withValues(alpha: 0.20 * value), blurRadius: 8, offset: const Offset(0, 2))] : null,
+          boxShadow: isActive
+              ? [
+                  BoxShadow(
+                    color: accent.withValues(alpha: 0.20 * value),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
         ),
         child: Text(
           label,

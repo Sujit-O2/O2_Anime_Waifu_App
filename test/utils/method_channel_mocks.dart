@@ -13,7 +13,6 @@
 // platform channel that would otherwise throw MissingPluginException in the
 // headless test environment.
 
-import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,4 +1,6 @@
-import 'package:anime_waifu/utils/app_logger.dart';
+library;
+
+
 /// AL18 + AL22 + AL33 — Disposal mixins for subscriptions and controllers.
 ///
 /// Ownership rule: whoever *creates* a [StreamSubscription],
@@ -6,11 +8,11 @@ import 'package:anime_waifu/utils/app_logger.dart';
 /// received as constructor parameters are caller-owned and must NOT be
 /// disposed here (that is why several `*_top_bar.dart` / orb widgets hold
 /// controllers without a `dispose()` — verified intentional, AL33 audit).
-library;
 
-import 'dart:async' show StreamSubscription;
+import 'dart:async' show StreamSubscription, Timer;
 
 import 'package:flutter/widgets.dart';
+import 'dart:async' show Timer;
 
 /// Tracks every [StreamSubscription] and cancels them in [dispose] (AL18).
 ///
@@ -39,7 +41,7 @@ mixin SubscriptionTrackerMixin<T extends StatefulWidget> on State<T> {
     _subscriptions.remove(subscription);
     try {
       await subscription.cancel();
-    } catch (_, st) {
+    } catch (_) {
       // Cancellation is best-effort during teardown.
     }
   }
@@ -50,7 +52,7 @@ mixin SubscriptionTrackerMixin<T extends StatefulWidget> on State<T> {
     for (final sub in _subscriptions) {
       try {
         sub.cancel();
-      } catch (_, st) {
+      } catch (_) {
         // Never let a failed cancel crash teardown.
       }
     }
@@ -107,11 +109,140 @@ mixin OwnedAnimationMixin<T extends StatefulWidget>
     for (final controller in _animations.reversed) {
       try {
         controller.dispose();
-      } catch (_, st) {
+      } catch (_) {
         // Never let a failed dispose crash teardown.
       }
     }
     _animations.clear();
+    super.dispose();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// C44 — Additional resource-cleanup mixins
+// ═══════════════════════════════════════════════════════════════════════════
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TimerTrackerMixin
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Tracks [Timer] objects and cancels all of them in [dispose] (C44).
+///
+/// ```dart
+/// class _MyState extends State<MyWidget> with TimerTrackerMixin {
+///   @override
+///   void initState() {
+///     super.initState();
+///     trackTimer(Timer.periodic(Duration(seconds: 5), _refresh));
+///   }
+/// }
+/// ```
+mixin TimerTrackerMixin<T extends StatefulWidget> on State<T> {
+  final List<Timer> _timers = <Timer>[];
+
+  /// Registers [timer] for automatic cancellation in [dispose].
+  @protected
+  void trackTimer(Timer timer) {
+    _timers.add(timer);
+  }
+
+  /// Cancels and removes [timer] early (e.g. when a task completes).
+  @protected
+  void cancelTimer(Timer timer) {
+    timer.cancel();
+    _timers.remove(timer);
+  }
+
+  /// Cancels all registered timers and clears the list.
+  @protected
+  void cancelAllTimers() {
+    for (final t in _timers) {
+      try {
+        t.cancel();
+      } catch (_) {}
+    }
+    _timers.clear();
+  }
+
+  @mustCallSuper
+  @override
+  void dispose() {
+    cancelAllTimers();
+    super.dispose();
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MediaStreamMixin
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Tracks media-stream [StreamSubscription] objects and cancels them in
+/// [dispose] (C44).
+///
+/// This is intentionally separate from [SubscriptionTrackerMixin] so that
+/// media subscriptions (camera, microphone, sensor, audio) can be paused
+/// individually when the app backgrounds, then resumed on foreground, without
+/// touching non-media subscriptions.
+///
+/// ```dart
+/// class _MyState extends State<MyWidget> with MediaStreamMixin {
+///   @override
+///   void initState() {
+///     super.initState();
+///     trackMediaStream(micStream.listen(_onAudio));
+///   }
+/// }
+/// ```
+mixin MediaStreamMixin<T extends StatefulWidget> on State<T> {
+  final List<StreamSubscription<dynamic>> _mediaStreams =
+      <StreamSubscription<dynamic>>[];
+
+  /// Registers [subscription] for automatic cancellation in [dispose].
+  @protected
+  void trackMediaStream(StreamSubscription<dynamic> subscription) {
+    _mediaStreams.add(subscription);
+  }
+
+  /// Pauses all tracked media subscriptions (e.g. when app backgrounds).
+  @protected
+  void pauseMediaStreams() {
+    for (final s in _mediaStreams) {
+      try {
+        s.pause();
+      } catch (_) {}
+    }
+  }
+
+  /// Resumes all tracked media subscriptions (e.g. when app foregrounds).
+  @protected
+  void resumeMediaStreams() {
+    for (final s in _mediaStreams) {
+      try {
+        s.resume();
+      } catch (_) {}
+    }
+  }
+
+  /// Cancels and removes a specific [subscription].
+  @protected
+  Future<void> cancelMediaStream(
+      StreamSubscription<dynamic> subscription) async {
+    _mediaStreams.remove(subscription);
+    try {
+      await subscription.cancel();
+    } catch (_) {}
+  }
+
+  @mustCallSuper
+  @override
+  void dispose() {
+    for (final s in _mediaStreams) {
+      try {
+        s.cancel();
+      } catch (_) {}
+    }
+    _mediaStreams.clear();
     super.dispose();
   }
 }

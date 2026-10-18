@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -20,7 +19,9 @@ class WaifuDevModePage extends StatefulWidget {
 }
 
 class _WaifuDevModePageState extends State<WaifuDevModePage> {
-  final _codeCtrl = TextEditingController(text: '// Write your code here\nprint("Hello, Darling!")');
+  final _codeCtrl = TextEditingController(
+    text: '// Write your code here\nprint("Hello, Darling!")',
+  );
   final _outputCtrl = TextEditingController();
   String _waifuReaction = '';
   bool _running = false;
@@ -67,15 +68,17 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
 
       final compiler = wandboxCompilers[_selectedLang] ?? 'cpython-3.14.0';
 
-      final submitResp = await secureHttpClient.post(
-        Uri.parse('https://wandbox.org/api/compile.json'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'compiler': compiler,
-          'code': code,
-          'save': false,
-        }),
-      ).timeout(const Duration(seconds: 20));
+      final submitResp = await secureHttpClient
+          .post(
+            Uri.parse('https://wandbox.org/api/compile.json'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'compiler': compiler,
+              'code': code,
+              'save': false,
+            }),
+          )
+          .timeout(const Duration(seconds: 20));
 
       if (submitResp.statusCode == 200) {
         final result = jsonDecode(submitResp.body);
@@ -109,11 +112,14 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
           _waifuReaction = '✨ Nice work, Darling! Your code ran perfectly~';
         }
       } else {
-        _outputCtrl.text = '❌ API Error: ${submitResp.statusCode}\n${submitResp.body}';
-        _waifuReaction = '🤔 The code runner is busy... but I can still help explain your code!';
+        _outputCtrl.text =
+            '❌ API Error: ${submitResp.statusCode}\n${submitResp.body}';
+        _waifuReaction =
+            '🤔 The code runner is busy... but I can still help explain your code!';
       }
-    } catch (e, st) {
-      _outputCtrl.text = '❌ Could not run code: $e\n\nTip: Connect to the internet or try another language.';
+    } catch (e) {
+      _outputCtrl.text =
+          '❌ Could not run code: $e\n\nTip: Connect to the internet or try another language.';
       _waifuReaction = '💕 Don\'t worry, Darling. The compiler glitched out.';
     }
 
@@ -136,18 +142,21 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
       final response = await api.sendConversation([
         {
           'role': 'system',
-          'content': 'You are Zero Two, a sassy but loving waifu who is also a brilliant programmer. '
+          'content':
+              'You are Zero Two, a sassy but loving waifu who is also a brilliant programmer. '
               'Explain code in a fun, flirty way. Use emojis. Keep explanations clear but add personality. '
-              'If there are bugs, point them out playfully like "Hmm, your logic here is a bit off~ 😏"'
+              'If there are bugs, point them out playfully like "Hmm, your logic here is a bit off~ 😏"',
         },
         {
           'role': 'user',
-          'content': 'Explain this $_selectedLang code:\n\n```$_selectedLang\n$code\n```'
-        }
+          'content':
+              'Explain this $_selectedLang code:\n\n```$_selectedLang\n$code\n```',
+        },
       ]);
       _waifuReaction = response;
-    } catch (e, st) {
-      _waifuReaction = 'Oops, I couldn\'t analyze that right now~ Try again? 💕';
+    } catch (e) {
+      _waifuReaction =
+          'Oops, I couldn\'t analyze that right now~ Try again? 💕';
     }
 
     if (!mounted) return;
@@ -170,18 +179,20 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
       final response = await api.sendConversation([
         {
           'role': 'system',
-          'content': 'You are Zero Two, a loving but sassy waifu debugging assistant. '
+          'content':
+              'You are Zero Two, a loving but sassy waifu debugging assistant. '
               'Find bugs and suggest fixes. Be playful but accurate. '
-              'Say things like "Found it~ Here\'s your mistake, Darling 😏"'
+              'Say things like "Found it~ Here\'s your mistake, Darling 😏"',
         },
         {
           'role': 'user',
-          'content': 'Debug this $_selectedLang code:\n\n```$_selectedLang\n$code\n```\n'
-              '${output.isNotEmpty ? 'Output/Error:\n$output' : ''}'
-        }
+          'content':
+              'Debug this $_selectedLang code:\n\n```$_selectedLang\n$code\n```\n'
+              '${output.isNotEmpty ? 'Output/Error:\n$output' : ''}',
+        },
       ]);
       _waifuReaction = response;
-    } catch (e, st) {
+    } catch (e) {
       _waifuReaction = 'My debugging circuits overloaded~ Try again! 💕';
     }
 
@@ -195,18 +206,26 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.95),
+        backgroundColor: Theme.of(
+          context,
+        ).scaffoldBackgroundColor.withValues(alpha: 0.95),
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('WAIFU DEV MODE',
-            style: GoogleFonts.sourceCodePro(
-                color: Colors.cyanAccent,
-                fontWeight: FontWeight.w700,
-                fontSize: 16,
-                letterSpacing: 1)),
+        title: Text(
+          'WAIFU DEV MODE',
+          style: GoogleFonts.sourceCodePro(
+            color: Colors.cyanAccent,
+            fontWeight: FontWeight.w700,
+            fontSize: 16,
+            letterSpacing: 1,
+          ),
+        ),
         actions: [
           // Language selector
           PopupMenuButton<String>(
@@ -217,102 +236,139 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
               style: const TextStyle(fontSize: 20),
             ),
             itemBuilder: (_) => _languages.entries
-                .map((e) => PopupMenuItem(
+                .map(
+                  (e) => PopupMenuItem(
                     value: e.key,
-                    child: Text(
-                        '${e.value['icon']} ${e.value['label']}')))
+                    child: Text('${e.value['icon']} ${e.value['label']}'),
+                  ),
+                )
                 .toList(),
           ),
         ],
       ),
-      body: Column(children: [
-        // ── Code Editor ──
-        Expanded(
-          flex: 3,
-          child: Container(
-            margin: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1E1E2E),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.2)),
-            ),
-            child: TextField(
-              controller: _codeCtrl,
-              maxLines: null,
-              expands: true,
-              style: GoogleFonts.sourceCodePro(
-                  color: Colors.greenAccent, fontSize: 13, height: 1.6),
-              cursorColor: Colors.cyanAccent,
-              decoration: InputDecoration(
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.all(14),
-                hintText: '// Write your code here...',
-                hintStyle: GoogleFonts.sourceCodePro(
-                    color: Colors.white.withValues(alpha: 0.24), fontSize: 13),
+      body: Column(
+        children: [
+          // ── Code Editor ──
+          Expanded(
+            flex: 3,
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1E1E2E),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: Colors.cyanAccent.withValues(alpha: 0.2),
+                ),
+              ),
+              child: TextField(
+                controller: _codeCtrl,
+                maxLines: null,
+                expands: true,
+                style: GoogleFonts.sourceCodePro(
+                  color: Colors.greenAccent,
+                  fontSize: 13,
+                  height: 1.6,
+                ),
+                cursorColor: Colors.cyanAccent,
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.all(14),
+                  hintText: '// Write your code here...',
+                  hintStyle: GoogleFonts.sourceCodePro(
+                    color: Colors.white.withValues(alpha: 0.24),
+                    fontSize: 13,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
 
-        // ── Action buttons ──
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(children: [
-            _actionBtn('▶ RUN', Colors.greenAccent, _running ? null : _runCode),
-            const SizedBox(width: 6),
-            _actionBtn('💡 EXPLAIN', Colors.cyanAccent, _explaining ? null : _explainCode),
-            const SizedBox(width: 6),
-            _actionBtn('🐛 DEBUG', Colors.orangeAccent, _explaining ? null : _debugHelp),
-          ]),
-        ),
-
-        // ── Output ──
-        Expanded(
-          flex: 2,
-          child: Container(
-            margin: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-            decoration: BoxDecoration(
-              color: const Color(0xFF0A0A14),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-            ),
-            child: TextField(
-              controller: _outputCtrl,
-              maxLines: null,
-              expands: true,
-              readOnly: true,
-              style: GoogleFonts.sourceCodePro(
-                  color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.5),
-              decoration: InputDecoration(
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.all(14),
-                hintText: '// Output appears here...',
-                hintStyle: GoogleFonts.sourceCodePro(
-                    color: Colors.white12, fontSize: 12),
-              ),
-            ),
-          ),
-        ),
-
-        // ── Waifu reaction ──
-        if (_waifuReaction.isNotEmpty)
+          // ── Action buttons ──
           Container(
-            width: double.infinity,
-            margin: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-            padding: const EdgeInsets.all(14),
-            constraints: const BoxConstraints(maxHeight: 150),
-            decoration: BoxDecoration(
-              color: tokens.glowColor.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: tokens.glowColor.withValues(alpha: 0.3)),
-            ),
-            child: SingleChildScrollView(
-              child: Text(_waifuReaction,
-                  style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.5)),
+            margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Row(
+              children: [
+                _actionBtn(
+                  '▶ RUN',
+                  Colors.greenAccent,
+                  _running ? null : _runCode,
+                ),
+                const SizedBox(width: 6),
+                _actionBtn(
+                  '💡 EXPLAIN',
+                  Colors.cyanAccent,
+                  _explaining ? null : _explainCode,
+                ),
+                const SizedBox(width: 6),
+                _actionBtn(
+                  '🐛 DEBUG',
+                  Colors.orangeAccent,
+                  _explaining ? null : _debugHelp,
+                ),
+              ],
             ),
           ),
-      ]),
+
+          // ── Output ──
+          Expanded(
+            flex: 2,
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0A0A14),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              ),
+              child: TextField(
+                controller: _outputCtrl,
+                maxLines: null,
+                expands: true,
+                readOnly: true,
+                style: GoogleFonts.sourceCodePro(
+                  color: Colors.white.withValues(alpha: 0.7),
+                  fontSize: 12,
+                  height: 1.5,
+                ),
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.all(14),
+                  hintText: '// Output appears here...',
+                  hintStyle: GoogleFonts.sourceCodePro(
+                    color: Colors.white12,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // ── Waifu reaction ──
+          if (_waifuReaction.isNotEmpty)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+              padding: const EdgeInsets.all(14),
+              constraints: const BoxConstraints(maxHeight: 150),
+              decoration: BoxDecoration(
+                color: tokens.glowColor.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: tokens.glowColor.withValues(alpha: 0.3),
+                ),
+              ),
+              child: SingleChildScrollView(
+                child: Text(
+                  _waifuReaction,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 12,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -326,20 +382,21 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
             color: color.withValues(alpha: onTap == null ? 0.05 : 0.15),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-                color: color.withValues(alpha: onTap == null ? 0.1 : 0.5)),
+              color: color.withValues(alpha: onTap == null ? 0.1 : 0.5),
+            ),
           ),
           child: Center(
-            child: Text(label,
-                style: GoogleFonts.sourceCodePro(
-                    color: onTap == null ? color.withValues(alpha: 0.4) : color,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700)),
+            child: Text(
+              label,
+              style: GoogleFonts.sourceCodePro(
+                color: onTap == null ? color.withValues(alpha: 0.4) : color,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 }
-
-
-

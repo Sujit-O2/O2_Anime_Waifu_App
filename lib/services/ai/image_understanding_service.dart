@@ -8,24 +8,25 @@ import 'package:anime_waifu/core/error_handler.dart' as app_errors;
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 class ImageUnderstandingService {
-  static final ImageUnderstandingService _instance = ImageUnderstandingService._();
+  static final ImageUnderstandingService _instance =
+      ImageUnderstandingService._();
   factory ImageUnderstandingService() => _instance;
 
   ImageUnderstandingService._({
     String? visionModel,
     Duration requestTimeout = defaultRequestTimeout,
-  })  : _visionModelOverride = visionModel,
-        _requestTimeout = requestTimeout;
+  }) : _visionModelOverride = visionModel,
+       _requestTimeout = requestTimeout;
 
   /// Explicit singleton accessor for #19
   static ImageUnderstandingService get instance => _instance;
 
-  static const String _visionApiUrl = 'https://api.openai.com/v1/chat/completions';
+  static const String _visionApiUrl =
+      'https://api.openai.com/v1/chat/completions';
   static const String _apiKeyStorageKey = 'openai_api_key';
 
   /// Vision model used when neither [configure] nor [visionModelEnvKey] supplies
@@ -75,8 +76,8 @@ class ImageUnderstandingService {
     if (override != null && override.trim().isNotEmpty) {
       return override.trim();
     }
-    if (dotenv.isInitialized) {
-      final env = dotenv.env[visionModelEnvKey]?.trim() ?? '';
+    if (true) {
+      final env = const bool.hasEnvironment('VISION_MODEL') ? const String.fromEnvironment('VISION_MODEL').trim() : '';
       if (env.isNotEmpty) return env;
     }
     return defaultVisionModel;
@@ -116,7 +117,12 @@ class ImageUnderstandingService {
       if (stored != null && stored.isNotEmpty) _apiKey = stored;
       return stored;
     } catch (e, st) {
-      AppLogger.error('ImageAI', 'Failed to read API key from secure storage', e, st);
+      AppLogger.error(
+        'ImageAI',
+        'Failed to read API key from secure storage',
+        e,
+        st,
+      );
       return null;
     }
   }
@@ -127,7 +133,10 @@ class ImageUnderstandingService {
   /// failure mode when the key is missing, the image cannot be prepared, the
   /// request fails or times out, or the API answers without usable content.
   /// Use [analyzeImageOrNull] for the legacy swallow-and-return-null behaviour.
-  Future<ImageAnalysis> analyzeImage(Uint8List imageBytes, {String? prompt}) async {
+  Future<ImageAnalysis> analyzeImage(
+    Uint8List imageBytes, {
+    String? prompt,
+  }) async {
     if (imageBytes.isEmpty) {
       throw app_errors.AppException(
         message: 'Image analysis received an empty image buffer.',
@@ -139,7 +148,8 @@ class ImageUnderstandingService {
     if (apiKey == null || apiKey.isEmpty) {
       AppLogger.info('ImageAI', 'No API key configured');
       throw app_errors.AppException(
-        message: 'Image understanding is unavailable: no OpenAI API key configured.',
+        message:
+            'Image understanding is unavailable: no OpenAI API key configured.',
         code: codeNoApiKey,
       );
     }
@@ -149,31 +159,55 @@ class ImageUnderstandingService {
     try {
       final request = http.MultipartRequest('POST', Uri.parse(_visionApiUrl))
         ..headers['Authorization'] = 'Bearer $apiKey'
-        ..files.add(http.MultipartFile.fromBytes('file', image.bytes, filename: image.fileName))
+        ..files.add(
+          http.MultipartFile.fromBytes(
+            'file',
+            image.bytes,
+            filename: image.fileName,
+          ),
+        )
         ..fields['model'] = visionModel
         ..fields['messages'] = jsonEncode([
           {
             'role': 'user',
             'content': [
-              {'type': 'text', 'text': prompt ?? 'Describe this image in detail.'},
-              {'type': 'image_url', 'image_url': {'url': 'data:${image.mimeType};base64,${base64Encode(image.bytes)}'}}
-            ]
-          }
+              {
+                'type': 'text',
+                'text': prompt ?? 'Describe this image in detail.',
+              },
+              {
+                'type': 'image_url',
+                'image_url': {
+                  'url':
+                      'data:${image.mimeType};base64,${base64Encode(image.bytes)}',
+                },
+              },
+            ],
+          },
         ]);
 
-      final response = await secureHttpClient.send(request).timeout(_requestTimeout);
+      final response = await secureHttpClient
+          .send(request)
+          .timeout(_requestTimeout);
 
       if (response.statusCode != 200) {
-        final body = await response.stream.bytesToString().timeout(_requestTimeout);
-        AppLogger.warn('ImageAI', 'Vision request rejected: HTTP ${response.statusCode}');
+        final body = await response.stream.bytesToString().timeout(
+          _requestTimeout,
+        );
+        AppLogger.warn(
+          'ImageAI',
+          'Vision request rejected: HTTP ${response.statusCode}',
+        );
         if (response.statusCode == 401) {
           throw app_errors.UnauthorizedException(
-            message: 'Image analysis failed: the configured vision API key is invalid.',
+            message:
+                'Image analysis failed: the configured vision API key is invalid.',
           );
         }
         if (response.statusCode == 403) {
           throw app_errors.ForbiddenException(
-            message: 'Image analysis is not permitted for the configured vision API key.',
+            message:
+                'Image analysis is not permitted for the configured vision API key.',
           );
         }
         throw app_errors.AppException(
@@ -183,12 +217,16 @@ class ImageUnderstandingService {
         );
       }
 
-      final data = await response.stream.bytesToString().timeout(_requestTimeout);
+      final data = await response.stream.bytesToString().timeout(
+        _requestTimeout,
+      );
       final decoded = jsonDecode(data) as Map<String, dynamic>?;
       // Null-safe extraction with ?. and ?? fallback (#142)
       final choices = decoded?['choices'] as List<dynamic>?;
-      final content = (choices != null && choices.isNotEmpty
-              ? (choices[0] as Map<String, dynamic>?)?['message']?['content'] as String?
+      final content =
+          (choices != null && choices.isNotEmpty
+              ? (choices[0] as Map<String, dynamic>?)?['message']?['content']
+                    as String?
               : null) ??
           decoded?['choices']?[0]?['message']?['content'] as String? ??
           '';
@@ -200,7 +238,12 @@ class ImageUnderstandingService {
       }
       return ImageAnalysis(description: content, timestamp: DateTime.now());
     } on TimeoutException catch (e, st) {
-      AppLogger.error('ImageAI', 'Vision request timed out after $_requestTimeout', e, st);
+      AppLogger.error(
+        'ImageAI',
+        'Vision request timed out after $_requestTimeout',
+        e,
+        st,
+      );
       throw app_errors.AppException(
         message: app_errors.ErrorMessages.networkTimeout,
         code: codeTimeout,
@@ -223,7 +266,10 @@ class ImageUnderstandingService {
   /// Non-throwing variant of [analyzeImage] that keeps the historical contract
   /// of returning `null` on any failure. Failures are still logged with their
   /// stack trace via [analyzeImage]'s error path.
-  Future<ImageAnalysis?> analyzeImageOrNull(Uint8List imageBytes, {String? prompt}) async {
+  Future<ImageAnalysis?> analyzeImageOrNull(
+    Uint8List imageBytes, {
+    String? prompt,
+  }) async {
     try {
       return await analyzeImage(imageBytes, prompt: prompt);
     } catch (e, st) {
@@ -287,7 +333,7 @@ class ImageUnderstandingService {
       AppLogger.debug(
         'ImageAI',
         'Downscaled image ${width}x$height -> ${targetWidth}x$targetHeight '
-        '(${raw.length} -> ${bytes.length} bytes)',
+            '(${raw.length} -> ${bytes.length} bytes)',
       );
       return _PreparedImage(
         bytes: bytes,
@@ -295,7 +341,12 @@ class ImageUnderstandingService {
         fileName: 'image.png',
       );
     } catch (e, st) {
-      AppLogger.error('ImageAI', 'Image downscale failed, sending original bytes', e, st);
+      AppLogger.error(
+        'ImageAI',
+        'Image downscale failed, sending original bytes',
+        e,
+        st,
+      );
       return _original(raw);
     } finally {
       decodedImage?.dispose();

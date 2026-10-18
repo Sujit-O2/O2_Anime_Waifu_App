@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -8,10 +8,6 @@ import 'package:http/testing.dart';
 import 'package:anime_waifu/services/ai/ai_chef_service.dart';
 
 void main() {
-  setUpAll(() async {
-    dotenv.loadFromString(envString: '# test env');
-  });
-
   group('AiChefRequest.toGroqBody', () {
     test('serializes model/messages/temperature', () {
       const req = AiChefRequest(
@@ -76,6 +72,22 @@ void main() {
 
     test('empty content throws', () {
       expect(() => ChefRecipeResponse.parse('   '), throwsA(isA<AiChefException>()));
+    });
+
+    test('decodeAiOutput catches FormatException and returns fallback map', () {
+      final res = ChefRecipeResponse.decodeAiOutput('{invalid json');
+      expect(res, equals({'error': true}));
+    });
+
+    test('decodeAiOutput returns parsed map on valid json', () {
+      final res = ChefRecipeResponse.decodeAiOutput('{"recipe": "Pancakes"}');
+      expect(res['recipe'], 'Pancakes');
+      expect(res['error'], isNull);
+    });
+
+    test('AiChefService.decodeAiOutput delegates to ChefRecipeResponse', () {
+      final res = AiChefService.decodeAiOutput('{not-json');
+      expect(res, equals({'error': true}));
     });
   });
 

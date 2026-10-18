@@ -26,7 +26,9 @@ class _ReactivePulseState extends State<ReactivePulse>
   void initState() {
     super.initState();
     _pulseController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1500));
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    );
     _updateAnimation();
   }
 
@@ -61,12 +63,13 @@ class _ReactivePulseState extends State<ReactivePulse>
     return AnimatedBuilder(
       animation: _pulseController,
       builder: (context, child) {
-        final scale = 1.0 +
+        final scale =
+            1.0 +
             (widget.isSpeaking ? 0.2 : (widget.isListening ? 0.1 : 0.05)) *
                 _pulseController.value;
         final opacity =
             (widget.isSpeaking ? 0.6 : (widget.isListening ? 0.4 : 0.25)) *
-                (1.0 - _pulseController.value);
+            (1.0 - _pulseController.value);
 
         return Stack(
           alignment: Alignment.center,

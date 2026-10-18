@@ -40,18 +40,25 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
 
   Color _severityColor(String severity) {
     switch (severity) {
-      case 'critical': return LauncherColors.red;
-      case 'error': return const Color(0xFFF97316);
-      case 'warning': return const Color(0xFFEAB308);
-      default: return LauncherColors.chipGray;
+      case 'critical':
+        return LauncherColors.red;
+      case 'error':
+        return const Color(0xFFF97316);
+      case 'warning':
+        return const Color(0xFFEAB308);
+      default:
+        return LauncherColors.chipGray;
     }
   }
 
   Color _logLevelColor(String level) {
     switch (level) {
-      case 'error': return LauncherColors.red;
-      case 'warning': return LauncherColors.gold;
-      default: return LauncherColors.chipGray;
+      case 'error':
+        return LauncherColors.red;
+      case 'warning':
+        return LauncherColors.gold;
+      default:
+        return LauncherColors.chipGray;
     }
   }
 
@@ -66,15 +73,19 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: // TODO(i18n): Crash Reports
-Text('Crash Reports', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        title: Text(
+          'Crash Reports',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+        ),
         actions: [
           Switch(
             value: _isEnabled,
             activeColor: LauncherColors.red,
             onChanged: (v) {
-              if (v) _service.enableCrashReporting();
-              else _service.disableCrashReporting();
+              if (v)
+                _service.enableCrashReporting();
+              else
+                _service.disableCrashReporting();
               setState(() => _isEnabled = v);
             },
           ),
@@ -93,15 +104,27 @@ Text('Crash Reports', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
                     _buildEmptyState()
                   else ...[
                     if (_reports.isNotEmpty) ...[
-                      // TODO(i18n): Recent Crashes
-Text('Recent Crashes', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+                      Text(
+                        'Recent Crashes',
+                        style: GoogleFonts.outfit(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white.withValues(alpha: 0.7),
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       ..._reports.take(10).map((r) => _buildCrashCard(r)),
                       const SizedBox(height: 20),
                     ],
                     if (_logs.isNotEmpty) ...[
-                      // TODO(i18n): Error Log
-Text('Error Log', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+                      Text(
+                        'Error Log',
+                        style: GoogleFonts.outfit(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white.withValues(alpha: 0.7),
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       ..._logs.take(20).map((l) => _buildLogTile(l)),
                     ],
@@ -118,7 +141,10 @@ Text('Error Log', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [LauncherColors.red.withValues(alpha: 0.1), Colors.transparent],
+          colors: [
+            LauncherColors.red.withValues(alpha: 0.1),
+            Colors.transparent,
+          ],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: LauncherColors.red.withValues(alpha: 0.15)),
@@ -135,12 +161,27 @@ Text('Error Log', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight
   }
 
   Widget _stat(IconData icon, String value, String label) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(icon, color: LauncherColors.red.withValues(alpha: 0.7), size: 20),
         const SizedBox(height: 4),
-        Text(value, style: GoogleFonts.orbitron(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
-        Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
+        Text(
+          value,
+          style: GoogleFonts.orbitron(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        ),
+        Text(
+          label,
+          style: GoogleFonts.outfit(
+            fontSize: 10,
+            color: Colors.white.withValues(alpha: 0.38),
+          ),
+        ),
       ],
     );
   }
@@ -152,13 +193,27 @@ Text('Error Log', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.check_circle_outline_rounded, size: 56, color: Colors.green.withValues(alpha: 0.5)),
+            Icon(
+              Icons.check_circle_outline_rounded,
+              size: 56,
+              color: Colors.green.withValues(alpha: 0.5),
+            ),
             const SizedBox(height: 12),
-            // TODO(i18n): No crashes recorded
-Text('No crashes recorded', style: GoogleFonts.outfit(fontSize: 16, color: Colors.white.withValues(alpha: 0.54))),
+            Text(
+              'No crashes recorded',
+              style: GoogleFonts.outfit(
+                fontSize: 16,
+                color: Colors.white.withValues(alpha: 0.54),
+              ),
+            ),
             const SizedBox(height: 4),
-            // TODO(i18n): Your app is running smoothly
-Text('Your app is running smoothly', style: GoogleFonts.outfit(fontSize: 12, color: Colors.white.withValues(alpha: 0.30))),
+            Text(
+              'Your app is running smoothly',
+              style: GoogleFonts.outfit(
+                fontSize: 12,
+                color: Colors.white.withValues(alpha: 0.30),
+              ),
+            ),
           ],
         ),
       ),
@@ -183,18 +238,51 @@ Text('Your app is running smoothly', style: GoogleFonts.outfit(fontSize: 12, col
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(4)),
-                child: Text(sev.toUpperCase(), style: GoogleFonts.outfit(fontSize: 8, fontWeight: FontWeight.w700, color: color)),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  sev.toUpperCase(),
+                  style: GoogleFonts.outfit(
+                    fontSize: 8,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(r.exception, style: GoogleFonts.outfit(fontSize: 11, color: Colors.white.withValues(alpha: 0.7)), maxLines: 2, overflow: TextOverflow.ellipsis),
+                child: Text(
+                  r.exception,
+                  style: GoogleFonts.outfit(
+                    fontSize: 11,
+                    color: Colors.white.withValues(alpha: 0.7),
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              Text(_formatDate(r.timestamp), style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.38))),
+              Text(
+                _formatDate(r.timestamp),
+                style: GoogleFonts.outfit(
+                  fontSize: 9,
+                  color: Colors.white.withValues(alpha: 0.38),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 6),
-          Text(r.stackTrace, style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.24), height: 1.3), maxLines: 3, overflow: TextOverflow.ellipsis),
+          Text(
+            r.stackTrace,
+            style: GoogleFonts.outfit(
+              fontSize: 9,
+              color: Colors.white.withValues(alpha: 0.24),
+              height: 1.3,
+            ),
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ),
     );
@@ -213,9 +301,23 @@ Text('Your app is running smoothly', style: GoogleFonts.outfit(fontSize: 12, col
           Icon(Icons.circle, size: 6, color: _logLevelColor(l.level)),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(l.message, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.54)), maxLines: 1, overflow: TextOverflow.ellipsis),
+            child: Text(
+              l.message,
+              style: GoogleFonts.outfit(
+                fontSize: 10,
+                color: Colors.white.withValues(alpha: 0.54),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-          Text(_formatDate(l.timestamp), style: GoogleFonts.outfit(fontSize: 8, color: Colors.white.withValues(alpha: 0.24))),
+          Text(
+            _formatDate(l.timestamp),
+            style: GoogleFonts.outfit(
+              fontSize: 8,
+              color: Colors.white.withValues(alpha: 0.24),
+            ),
+          ),
         ],
       ),
     );

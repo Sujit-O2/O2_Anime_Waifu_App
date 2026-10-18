@@ -37,14 +37,13 @@ class _PulsingGlowWidgetState extends State<PulsingGlowWidget>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: widget.duration,
-      vsync: this,
-    )..repeat(reverse: true);
+    _controller = AnimationController(duration: widget.duration, vsync: this)
+      ..repeat(reverse: true);
 
-    _animation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: widget.curve),
-    );
+    _animation = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _controller, curve: widget.curve));
   }
 
   @override
@@ -102,10 +101,8 @@ class _FlowingGradientWidgetState extends State<FlowingGradientWidget>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: widget.duration,
-      vsync: this,
-    )..repeat();
+    _controller = AnimationController(duration: widget.duration, vsync: this)
+      ..repeat();
 
     _animation = Tween<double>(begin: 0, end: 1).animate(_controller);
   }
@@ -161,10 +158,8 @@ class _ShimmerEffectState extends State<ShimmerEffect>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: widget.duration,
-      vsync: this,
-    )..repeat();
+    _controller = AnimationController(duration: widget.duration, vsync: this)
+      ..repeat();
 
     _animation = Tween<double>(begin: -1, end: 2).animate(_controller);
   }
@@ -196,9 +191,7 @@ class _ShimmerEffectState extends State<ShimmerEffect>
                     ],
                   ).createShader(bounds);
                 },
-                child: Container(
-                  color: Colors.white,
-                ),
+                child: Container(color: Colors.white),
               ),
             ),
           ],
@@ -233,14 +226,13 @@ class _BouncingWidgetState extends State<BouncingWidget>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: widget.duration,
-      vsync: this,
-    )..repeat();
+    _controller = AnimationController(duration: widget.duration, vsync: this)
+      ..repeat();
 
-    _animation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.elasticInOut),
-    );
+    _animation = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticInOut));
   }
 
   @override
@@ -289,12 +281,13 @@ class _SpinningWidgetState extends State<SpinningWidget>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: widget.duration,
-      vsync: this,
-    )..repeat();
+    _controller = AnimationController(duration: widget.duration, vsync: this)
+      ..repeat();
 
-    _animation = Tween<double>(begin: 0, end: widget.angle).animate(_controller);
+    _animation = Tween<double>(
+      begin: 0,
+      end: widget.angle,
+    ).animate(_controller);
   }
 
   @override
@@ -348,9 +341,10 @@ class _RippleEffectState extends State<RippleEffect>
       vsync: this,
     );
 
-    _radiusAnimation = Tween<double>(begin: 0, end: 200).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
+    _radiusAnimation = Tween<double>(
+      begin: 0,
+      end: 200,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
   }
 
   @override
@@ -422,8 +416,6 @@ class RipplePainter extends CustomPainter {
     return oldDelegate.radius != radius;
   }
 }
-
-
 
 /// TypewriterText — reveals text character by character with cursor blink.
 /// Perfect for "typing" effect on AI responses or loading messages.
@@ -542,9 +534,10 @@ class _SkeletonBoxState extends State<SkeletonBox>
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..repeat(reverse: true);
-    _anim = Tween<double>(begin: 0.3, end: 0.6).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
-    );
+    _anim = Tween<double>(
+      begin: 0.3,
+      end: 0.6,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
   }
 
   @override

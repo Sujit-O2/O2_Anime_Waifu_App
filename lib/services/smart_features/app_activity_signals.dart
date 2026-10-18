@@ -1,0 +1,3 @@
+class AppActivitySignals {
+  void processSignal() {}
+}

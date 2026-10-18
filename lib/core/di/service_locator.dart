@@ -42,33 +42,41 @@ final sl = GetIt.instance;
 /// Initializes the get_it service locator with all core singletons.
 /// Call once during app bootstrap before runApp.
 Future<void> initServiceLocator() async {
-  sl.registerLazySingleton<UserSettingsRepository>(() => UserSettingsRepository());
-  sl.registerSingleton<AppConfig>(AppConfig());
+  sl.registerLazySingleton<UserSettingsRepository>(
+    () => UserSettingsRepository(),
+  );
+  sl.registerLazySingleton<AppConfig>(() => AppConfig());
   // ── Core singletons (lazy — created on first access) ──────────────────
   sl.registerLazySingleton<ApiService>(() => ApiService());
   sl.registerLazySingleton<TtsService>(() => TtsService());
   sl.registerLazySingleton<SpeechService>(() => SpeechService());
-  sl.registerSingleton<AffectionService>(AffectionService.instance);
-  sl.registerSingleton<JealousyService>(JealousyService.instance);
+  sl.registerLazySingleton<AffectionService>(() => AffectionService.instance);
+  sl.registerLazySingleton<JealousyService>(() => JealousyService.instance);
   sl.registerLazySingleton<MemoryService>(() => MemoryService());
-  sl.registerSingleton<FirestoreService>(FirestoreService());
+  sl.registerLazySingleton<FirestoreService>(() => FirestoreService());
   sl.registerLazySingleton<MoodService>(() => MoodService());
   sl.registerLazySingleton<AICopilotService>(() => AICopilotService());
-  sl.registerSingleton<SecureKeyService>(SecureKeyService.instance);
-  sl.registerSingleton<RelationshipProgressionService>(RelationshipProgressionService.instance);
-  sl.registerSingleton<SmartNotificationService>(SmartNotificationService.instance);
+  sl.registerLazySingleton<SecureKeyService>(() => SecureKeyService.instance);
+  sl.registerLazySingleton<RelationshipProgressionService>(
+    () => RelationshipProgressionService.instance,
+  );
+  sl.registerLazySingleton<SmartNotificationService>(
+    () => SmartNotificationService.instance,
+  );
   sl.registerLazySingleton<PerformanceMonitoringService>(
     () => PerformanceMonitoringService(),
   );
   // #181: AnimeService no longer keeps a mutable static source.
   sl.registerLazySingleton<AnimeService>(() => AnimeService());
   // E16: global fail-fast connectivity probe shared across services.
-  sl.registerSingleton<ConnectivityService>(ConnectivityService.instance);
+  sl.registerLazySingleton<ConnectivityService>(() => ConnectivityService.instance);
   // E13: connectivity notifier that pauses background syncing when offline.
   sl.registerLazySingleton<ConnectivityBloc>(() => ConnectivityBloc());
   // A25: route former hard singletons through get_it so they can be swapped
   // for mocks in tests. The DI accessor still hands back the same singleton.
   sl.registerLazySingleton<LifeSearchService>(() => LifeSearchService.instance);
-  sl.registerLazySingleton<ImageUnderstandingService>(() => ImageUnderstandingService());
+  sl.registerLazySingleton<ImageUnderstandingService>(
+    () => ImageUnderstandingService(),
+  );
   sl.registerLazySingleton<MasterStateObject>(() => MasterStateObject());
 }

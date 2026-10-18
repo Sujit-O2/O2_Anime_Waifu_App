@@ -51,39 +51,63 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
       // Falls back to local cache when offline / not signed in — fixes “0 chats” & error page
       List<Map<String, dynamic>> docsData = [];
       try {
-        final hist = await FirestoreService().loadChatHistory().timeout(const Duration(seconds: 4));
+        final hist = await FirestoreService().loadChatHistory().timeout(
+          const Duration(seconds: 4),
+        );
         if (hist.isNotEmpty) {
-          docsData = hist.map((m) => <String, dynamic>{
-                'role': m.role,
-                'content': m.content,
-                'timestamp': Timestamp.fromDate(m.timestamp),
-              }).toList();
+          docsData = hist
+              .map(
+                (m) => <String, dynamic>{
+                  'role': m.role,
+                  'content': m.content,
+                  'timestamp': Timestamp.fromDate(m.timestamp),
+                },
+              )
+              .toList();
         }
-      } catch (e, st) { AppLogger.warn('ChatAnalytics', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('ChatAnalytics', 'Caught: $e', e, st);
+      }
       // Fallback: local cache when Firestore empty / offline
       if (docsData.isEmpty) {
         try {
-          final hist2 = await FirestoreService().loadChatHistory().catchError((_) => <ChatMessage>[]);
+          final hist2 = await FirestoreService().loadChatHistory().catchError(
+            (_) => <ChatMessage>[],
+          );
           if (hist2.isNotEmpty) {
-            docsData = hist2.map((m) => <String, dynamic>{'role': m.role, 'content': m.content, 'timestamp': Timestamp.fromDate(m.timestamp)}).toList();
+            docsData = hist2
+                .map(
+                  (m) => <String, dynamic>{
+                    'role': m.role,
+                    'content': m.content,
+                    'timestamp': Timestamp.fromDate(m.timestamp),
+                  },
+                )
+                .toList();
           }
-        } catch (e, st) { AppLogger.warn('ChatAnalytics', 'Caught: $e', e, st); }
+        } catch (e, st) {
+          AppLogger.warn('ChatAnalytics', 'Caught: $e', e, st);
+        }
       }
       // Last resort: if still empty, try direct Firestore doc field `messages`
       if (docsData.isEmpty) {
-        final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+        final user = FirebaseAuth.instance.currentUser;
         if (user != null) {
           try {
-            final doc = await // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance to DI
-// TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance.collection('chats').doc(user.uid).get().timeout(const Duration(seconds: 3));
+            final doc = await FirebaseFirestore.instance
+                .collection('chats')
+                .doc(user.uid)
+                .get()
+                .timeout(const Duration(seconds: 3));
             final msgs = (doc.data()?['messages'] as List?) ?? [];
             if (msgs.isNotEmpty) {
-              docsData = msgs.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+              docsData = msgs
+                  .map((e) => Map<String, dynamic>.from(e as Map))
+                  .toList();
             }
-          } catch (e, st) { AppLogger.warn('ChatAnalytics', 'Caught: $e', e, st); }
+          } catch (e, st) {
+            AppLogger.warn('ChatAnalytics', 'Caught: $e', e, st);
+          }
         }
       }
 
@@ -116,10 +140,10 @@ FirebaseFirestore.instance.collection('chats').doc(user.uid).get().timeout(const
         final words = content.trim().isEmpty
             ? 0
             : content
-                .trim()
-                .split(_reWhitespace)
-                .where((word) => word.isNotEmpty)
-                .length;
+                  .trim()
+                  .split(_reWhitespace)
+                  .where((word) => word.isNotEmpty)
+                  .length;
         totalWords += words;
 
         for (final match in _reEmoji.allMatches(content)) {
@@ -156,10 +180,10 @@ FirebaseFirestore.instance.collection('chats').doc(user.uid).get().timeout(const
         _totalWords = totalWords;
         _topEmojis = Map<String, int>.fromEntries(sortedEmoji.take(5));
         _weekActivity = weekDays;
-        _longestStreak =AffectionService.instance.streakDays;
+        _longestStreak = AffectionService.instance.streakDays;
         _loading = false;
       });
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _loading = false;
@@ -172,15 +196,8 @@ FirebaseFirestore.instance.collection('chats').doc(user.uid).get().timeout(const
   Future<void> _refresh() => _load();
 
   String _dayLabel(int weekday) {
-    return <String>[
-      'Mon',
-      'Tue',
-      'Wed',
-      'Thu',
-      'Fri',
-      'Sat',
-      'Sun'
-    ][weekday - 1];
+    return <String>['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][weekday -
+        1];
   }
 
   double get _averageWordsPerMessage {
@@ -216,103 +233,103 @@ FirebaseFirestore.instance.collection('chats').doc(user.uid).get().timeout(const
       content: _loading
           ? _buildLoadingState()
           : _error != null
-              ? _buildErrorState()
-              : RefreshIndicator(
+          ? _buildErrorState()
+          : RefreshIndicator(
               onRefresh: _refresh,
               color: V2Theme.primaryColor,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
                 children: [
-                      _buildOverviewCard(),
-                      const SizedBox(height: 12),
-                      WaifuCommentary(mood: _commentaryMood),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: StatCard(
-                              title: 'Messages',
-                              value: '$_totalMessages',
-                              icon: Icons.chat_bubble_outline_rounded,
-                              color: V2Theme.primaryColor,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: StatCard(
-                              title: 'Your Side',
-                              value: '$_userMessages',
-                              icon: Icons.person_outline_rounded,
-                              color: V2Theme.secondaryColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: StatCard(
-                              title: WaifuProfiles.current.name,
-                              value: '$_ztMessages',
-                              icon: Icons.favorite_border_rounded,
-                              color: Colors.purpleAccent,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: StatCard(
-                              title: 'Word Count',
-                              value: '$_totalWords',
-                              icon: Icons.text_fields_rounded,
-                              color: Colors.amberAccent,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: StatCard(
-                              title: 'Streak',
-                              value: '${_longestStreak}d',
-                              icon: Icons.local_fire_department_rounded,
-                              color: Colors.orangeAccent,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: StatCard(
-                              title: 'Avg Length',
-                              value: _averageWordsPerMessage == 0
-                                  ? '0'
-                                  : _averageWordsPerMessage.toStringAsFixed(1),
-                              icon: Icons.analytics_rounded,
-                              color: Colors.lightGreenAccent,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      _buildActivityCard(),
-                      const SizedBox(height: 12),
-                      _buildEmojiCard(),
-                      const SizedBox(height: 12),
-                      _buildInsightCard(),
-                      if (_totalMessages == 0) ...[
-                        const SizedBox(height: 12),
-                        EmptyState(
-                          icon: Icons.forum_outlined,
-                          title: 'No chat history yet',
-                          subtitle:
-                              'Once you start talking, I will turn your conversations into insights and streaks here.',
-                          buttonText: 'Refresh',
-                          onButtonPressed: _load,
+                  _buildOverviewCard(),
+                  const SizedBox(height: 12),
+                  WaifuCommentary(mood: _commentaryMood),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: StatCard(
+                          title: 'Messages',
+                          value: '$_totalMessages',
+                          icon: Icons.chat_bubble_outline_rounded,
+                          color: V2Theme.primaryColor,
                         ),
-                      ],
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: StatCard(
+                          title: 'Your Side',
+                          value: '$_userMessages',
+                          icon: Icons.person_outline_rounded,
+                          color: V2Theme.secondaryColor,
+                        ),
+                      ),
                     ],
                   ),
-                ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: StatCard(
+                          title: WaifuProfiles.current.name,
+                          value: '$_ztMessages',
+                          icon: Icons.favorite_border_rounded,
+                          color: Colors.purpleAccent,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: StatCard(
+                          title: 'Word Count',
+                          value: '$_totalWords',
+                          icon: Icons.text_fields_rounded,
+                          color: Colors.amberAccent,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: StatCard(
+                          title: 'Streak',
+                          value: '${_longestStreak}d',
+                          icon: Icons.local_fire_department_rounded,
+                          color: Colors.orangeAccent,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: StatCard(
+                          title: 'Avg Length',
+                          value: _averageWordsPerMessage == 0
+                              ? '0'
+                              : _averageWordsPerMessage.toStringAsFixed(1),
+                          icon: Icons.analytics_rounded,
+                          color: Colors.lightGreenAccent,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  _buildActivityCard(),
+                  const SizedBox(height: 12),
+                  _buildEmojiCard(),
+                  const SizedBox(height: 12),
+                  _buildInsightCard(),
+                  if (_totalMessages == 0) ...[
+                    const SizedBox(height: 12),
+                    EmptyState(
+                      icon: Icons.forum_outlined,
+                      title: 'No chat history yet',
+                      subtitle:
+                          'Once you start talking, I will turn your conversations into insights and streaks here.',
+                      buttonText: 'Refresh',
+                      onButtonPressed: _load,
+                    ),
+                  ],
+                ],
+              ),
+            ),
     );
   }
 
@@ -485,7 +502,9 @@ FirebaseFirestore.instance.collection('chats').doc(user.uid).get().timeout(const
                         color: V2Theme.primaryColor.withValues(alpha: 0.25),
                       ),
                     ),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(entry.key, style: const TextStyle(fontSize: 24)),
@@ -512,8 +531,8 @@ FirebaseFirestore.instance.collection('chats').doc(user.uid).get().timeout(const
     final message = _totalMessages == 0
         ? 'Your analytics room is ready. Once conversations start, I will highlight your rhythm here.'
         : _totalMessages > 100
-            ? 'This is a deep archive now. Your conversation with Zero Two has real momentum.'
-            : 'You are building a steady rhythm. A few more long chats will make the trend lines much richer.';
+        ? 'This is a deep archive now. Your conversation with Zero Two has real momentum.'
+        : 'You are building a steady rhythm. A few more long chats will make the trend lines much richer.';
 
     return AnimatedEntry(
       index: 4,
@@ -573,7 +592,9 @@ FirebaseFirestore.instance.collection('chats').doc(user.uid).get().timeout(const
         const SizedBox(height: 12),
         GlassCard(
           margin: EdgeInsets.zero,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: List<Widget>.generate(
               4,
               (index) => Padding(
@@ -624,7 +645,9 @@ FirebaseFirestore.instance.collection('chats').doc(user.uid).get().timeout(const
             Text(
               '$count',
               style: GoogleFonts.outfit(
-                color: count == 0 ? Colors.white.withValues(alpha: 0.38) : V2Theme.primaryColor,
+                color: count == 0
+                    ? Colors.white.withValues(alpha: 0.38)
+                    : V2Theme.primaryColor,
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
               ),
@@ -661,7 +684,3 @@ FirebaseFirestore.instance.collection('chats').doc(user.uid).get().timeout(const
     );
   }
 }
-
-
-
-

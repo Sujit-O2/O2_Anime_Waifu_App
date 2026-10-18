@@ -2,7 +2,6 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// ConversationThreadMemory
 ///
@@ -36,7 +35,7 @@ class ConversationThreadMemory {
           _threads[t.topic] = t;
         }
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('ThreadMemory', 'load failed: $e');
     }
   }
@@ -50,19 +49,102 @@ class ConversationThreadMemory {
   // ── Topic Classification ──────────────────────────────────────────────────
   static String classifyTopic(String text) {
     final t = text.toLowerCase();
-    if (_any(t, ['exam', 'test', 'study', 'school', 'college', 'class', 'assignment', 'homework'])) return 'academics';
-    if (_any(t, ['job', 'work', 'office', 'boss', 'career', 'salary', 'interview'])) return 'work';
-    if (_any(t, ['family', 'mom', 'dad', 'brother', 'sister', 'parent', 'home'])) return 'family';
-    if (_any(t, ['sad', 'cry', 'depressed', 'anxiety', 'stress', 'hurt', 'pain', 'lonely', 'broken'])) return 'feelings';
-    if (_any(t, ['anime', 'manga', 'episode', 'season', 'character', 'series'])) return 'anime';
-    if (_any(t, ['music', 'song', 'playlist', 'artist', 'album', 'concert'])) return 'music';
-    if (_any(t, ['game', 'gaming', 'play', 'level', 'match', 'ranked'])) return 'gaming';
-    if (_any(t, ['friend', 'bff', 'classmate', 'colleague', 'relationship', 'date', 'crush', 'girlfriend', 'boyfriend'])) return 'social';
-    if (_any(t, ['food', 'eat', 'cook', 'recipe', 'hungry', 'restaurant', 'dinner', 'lunch'])) return 'food';
-    if (_any(t, ['travel', 'trip', 'vacation', 'flight', 'visit', 'city', 'country'])) return 'travel';
-    if (_any(t, ['sleep', 'dream', 'tired', 'rest', 'nap', 'insomnia'])) return 'sleep';
-    if (_any(t, ['love', 'miss', 'heart', 'cute', 'beautiful', 'romantic', 'kiss'])) return 'romance';
-    if (_any(t, ['plan', 'goal', 'future', 'tomorrow', 'next week', 'later'])) return 'plans';
+    if (_any(t, [
+      'exam',
+      'test',
+      'study',
+      'school',
+      'college',
+      'class',
+      'assignment',
+      'homework',
+    ]))
+      return 'academics';
+    if (_any(t, [
+      'job',
+      'work',
+      'office',
+      'boss',
+      'career',
+      'salary',
+      'interview',
+    ]))
+      return 'work';
+    if (_any(t, [
+      'family',
+      'mom',
+      'dad',
+      'brother',
+      'sister',
+      'parent',
+      'home',
+    ]))
+      return 'family';
+    if (_any(t, [
+      'sad',
+      'cry',
+      'depressed',
+      'anxiety',
+      'stress',
+      'hurt',
+      'pain',
+      'lonely',
+      'broken',
+    ]))
+      return 'feelings';
+    if (_any(t, ['anime', 'manga', 'episode', 'season', 'character', 'series']))
+      return 'anime';
+    if (_any(t, ['music', 'song', 'playlist', 'artist', 'album', 'concert']))
+      return 'music';
+    if (_any(t, ['game', 'gaming', 'play', 'level', 'match', 'ranked']))
+      return 'gaming';
+    if (_any(t, [
+      'friend',
+      'bff',
+      'classmate',
+      'colleague',
+      'relationship',
+      'date',
+      'crush',
+      'girlfriend',
+      'boyfriend',
+    ]))
+      return 'social';
+    if (_any(t, [
+      'food',
+      'eat',
+      'cook',
+      'recipe',
+      'hungry',
+      'restaurant',
+      'dinner',
+      'lunch',
+    ]))
+      return 'food';
+    if (_any(t, [
+      'travel',
+      'trip',
+      'vacation',
+      'flight',
+      'visit',
+      'city',
+      'country',
+    ]))
+      return 'travel';
+    if (_any(t, ['sleep', 'dream', 'tired', 'rest', 'nap', 'insomnia']))
+      return 'sleep';
+    if (_any(t, [
+      'love',
+      'miss',
+      'heart',
+      'cute',
+      'beautiful',
+      'romantic',
+      'kiss',
+    ]))
+      return 'romance';
+    if (_any(t, ['plan', 'goal', 'future', 'tomorrow', 'next week', 'later']))
+      return 'plans';
     return 'general';
   }
 
@@ -75,18 +157,26 @@ class ConversationThreadMemory {
     required String topic,
   }) async {
     await load();
-    final thread = _threads.putIfAbsent(topic, () => ConvoThread(
-      topic: topic,
-      messages: [],
-      importance: 0.5,
-      lastUpdated: DateTime.now(),
-    ));
+    final thread = _threads.putIfAbsent(
+      topic,
+      () => ConvoThread(
+        topic: topic,
+        messages: [],
+        importance: 0.5,
+        lastUpdated: DateTime.now(),
+      ),
+    );
 
-    thread.messages.add(ThreadMessage(role: role, content: content, at: DateTime.now()));
+    thread.messages.add(
+      ThreadMessage(role: role, content: content, at: DateTime.now()),
+    );
 
     // Trim to max
     if (thread.messages.length > _maxMsgsPerThread) {
-      thread.messages.removeRange(0, thread.messages.length - _maxMsgsPerThread);
+      thread.messages.removeRange(
+        0,
+        thread.messages.length - _maxMsgsPerThread,
+      );
     }
 
     // Boost importance for emotional topics
@@ -117,24 +207,31 @@ class ConversationThreadMemory {
     final same = _threads[currentTopic];
     if (same != null && same.messages.length > 1) {
       buf.writeln('\n// [CONVERSATION THREAD MEMORY]:');
-      buf.writeln('Past "$currentTopic" conversation context (resume naturally if relevant):');
+      buf.writeln(
+        'Past "$currentTopic" conversation context (resume naturally if relevant):',
+      );
       for (final msg in same.messages.take(4)) {
-        buf.writeln('  ${msg.role == 'user' ? 'Him' : 'You'}: ${msg.content.substring(0, msg.content.length.clamp(0, 80))}…');
+        buf.writeln(
+          '  ${msg.role == 'user' ? 'Him' : 'You'}: ${msg.content.substring(0, msg.content.length.clamp(0, 80))}…',
+        );
       }
     }
 
     // 2. Other high-importance threads
-    final others = _threads.values
-        .where((t) => t.topic != currentTopic && t.importance > 0.6)
-        .toList()
-      ..sort((a, b) => b.lastUpdated.compareTo(a.lastUpdated));
+    final others =
+        _threads.values
+            .where((t) => t.topic != currentTopic && t.importance > 0.6)
+            .toList()
+          ..sort((a, b) => b.lastUpdated.compareTo(a.lastUpdated));
 
     if (others.isNotEmpty) {
       final top = others.take(2);
       for (final t in top) {
         if (t.messages.isEmpty) continue;
         final last = t.messages.last;
-        buf.writeln('Unresolved "${t.topic}" thread — last said: "${last.content.substring(0, last.content.length.clamp(0, 60))}…"');
+        buf.writeln(
+          'Unresolved "${t.topic}" thread — last said: "${last.content.substring(0, last.content.length.clamp(0, 60))}…"',
+        );
       }
     }
 
@@ -160,7 +257,9 @@ class ConversationThreadMemory {
   /// Generates a natural follow-up line for a given thread
   String buildFollowUpLine(ConvoThread thread) {
     final lastMsg = thread.messages.last.content;
-    final snippet = lastMsg.length > 50 ? '${lastMsg.substring(0, 50)}…' : lastMsg;
+    final snippet = lastMsg.length > 50
+        ? '${lastMsg.substring(0, 50)}…'
+        : lastMsg;
     final openers = [
       'Hey, you never told me how it went… the thing about ${thread.topic}.',
       'I was thinking about what you said — "$snippet" — are you okay?',
@@ -189,10 +288,10 @@ class ConvoThread {
   });
 
   factory ConvoThread.fromJson(Map<String, dynamic> j) => ConvoThread(
-    topic:       j['topic'] as String,
-    importance:  (j['importance'] as num?)?.toDouble() ?? 0.5,
+    topic: j['topic'] as String,
+    importance: (j['importance'] as num?)?.toDouble() ?? 0.5,
     lastUpdated: DateTime.parse(j['lastUpdated'] as String),
-    messages:    (j['messages'] as List<dynamic>? ?? [])
+    messages: (j['messages'] as List<dynamic>? ?? [])
         .map((m) => ThreadMessage.fromJson(m as Map<String, dynamic>))
         .toList(),
   );
@@ -210,17 +309,21 @@ class ThreadMessage {
   final String content;
   final DateTime at;
 
-  const ThreadMessage({required this.role, required this.content, required this.at});
+  const ThreadMessage({
+    required this.role,
+    required this.content,
+    required this.at,
+  });
 
   factory ThreadMessage.fromJson(Map<String, dynamic> j) => ThreadMessage(
-    role:    j['role'] as String,
+    role: j['role'] as String,
     content: j['content'] as String,
-    at:      DateTime.parse(j['at'] as String),
+    at: DateTime.parse(j['at'] as String),
   );
 
   Map<String, dynamic> toJson() => {
-    'role': role, 'content': content, 'at': at.toIso8601String(),
+    'role': role,
+    'content': content,
+    'at': at.toIso8601String(),
   };
 }
-
-

@@ -54,6 +54,11 @@ class ObscuredToken {
   // No-op hook kept so `use` has a visible "transient dropped" marker in
   // debug builds without logging any secret material (AO10).
   static void debugPrintBegin(int len) {
-    if (kDebugMode && len == -1) AppLogger.debug('Console', ''unreachable'');
+    if (kDebugMode) {
+      AppLogger.debug(
+        'Console',
+        'ObscuredToken materialized for $len chars',
+      );
+    }
   }
 }

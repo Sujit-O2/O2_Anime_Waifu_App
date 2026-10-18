@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 
 /// Manages app lifecycle transitions.
 /// Saves user state when app goes to background, and refreshes when
-/// returning to foreground. 
+/// returning to foreground.
 ///
 /// Usage in main.dart:
 /// ```dart
@@ -11,7 +11,7 @@ import 'package:flutter/widgets.dart';
 ///   onResume: () => refreshData(),
 ///   onPause: () => saveCurrentState(),
 /// );
-/// // TODO(Architecture): Migrate WidgetsBinding.instance to DI
+///WidgetsBinding.instance
 /// WidgetsBinding.instance.addObserver(lifecycleObserver);
 /// ```
 class AppLifecycleObserver extends WidgetsBindingObserver {
@@ -22,7 +22,7 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
 
   DateTime? _pausedAt;
   bool _disposed = false;
-  
+
   /// How long the app must be in background before triggering
   /// a full refresh on resume (default 5 minutes)
   final Duration staleThreshold;
@@ -36,15 +36,21 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
   });
 
   /// Whether the data is stale (app was backgrounded > threshold)
-  bool get isStale => _pausedAt != null && 
+  bool get isStale =>
+      _pausedAt != null &&
       DateTime.now().difference(_pausedAt!) > staleThreshold;
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
       case AppLifecycleState.resumed:
-        final away = _pausedAt != null ? DateTime.now().difference(_pausedAt!).inSeconds : 0;
-        AppLogger.debug('Lifecycle', 'Resumed after ${away}s (stale: $isStale)');
+        final away = _pausedAt != null
+            ? DateTime.now().difference(_pausedAt!).inSeconds
+            : 0;
+        AppLogger.debug(
+          'Lifecycle',
+          'Resumed after ${away}s (stale: $isStale)',
+        );
         onResume?.call();
         _pausedAt = null;
         break;
@@ -73,8 +79,7 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
   void dispose() {
     if (!_disposed) {
       _disposed = true;
-      // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+      WidgetsBinding.instance.removeObserver(this);
     }
   }
 }

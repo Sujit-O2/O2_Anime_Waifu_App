@@ -30,7 +30,7 @@ class _BatteryTipsWidgetState extends State<BatteryTipsWidget> {
       _loadBattery(); // re-fetch level and charging status
     });
   }
-  
+
   @override
   void dispose() {
     _batteryStateSub?.cancel();
@@ -39,14 +39,14 @@ class _BatteryTipsWidgetState extends State<BatteryTipsWidget> {
 
   Future<void> _loadBattery() async {
     try {
-      final info = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getBatteryInfo();
+      final info = await AndroidBridge.instance.getBatteryInfo();
       if (mounted) setState(() => _batteryInfo = info);
-    } catch (e, st) { AppLogger.warn('BatteryTipsWidget', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('BatteryTipsWidget', 'Caught: $e', e, st);
+    }
   }
 
   String get _tip {
-      // TODO(i18n): Translate this string
     if (_batteryInfo.level < 0) return 'Checking battery...';
     if (_batteryInfo.isCharging) return 'Charging — all good! ⚡';
     if (_batteryInfo.level > 80) return 'Full charge — you\'re set! 🔋';
@@ -106,8 +106,9 @@ AndroidBridge.instance.getBatteryInfo();
             // Battery level bar
             if (level >= 0) ...[
               ClipRRect(
-                borderRadius:
-                    BorderRadius.circular(LauncherWidgetSpacing.tiny - 1),
+                borderRadius: BorderRadius.circular(
+                  LauncherWidgetSpacing.tiny - 1,
+                ),
                 child: LinearProgressIndicator(
                   value: fraction,
                   backgroundColor: Colors.white.withValues(alpha: 0.06),

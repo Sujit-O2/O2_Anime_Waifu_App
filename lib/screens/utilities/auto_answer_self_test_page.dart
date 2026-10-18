@@ -11,17 +11,23 @@ class AutoAnswerSelfTestPage extends StatefulWidget {
 class _AutoAnswerSelfTestPageState extends State<AutoAnswerSelfTestPage> {
   static final _presets = <_Preset>[
     _Preset('Google Pixel / Android dialer', [
-      _node(text: 'Answer', resId: 'com.google.android.dialer:id/answer_button'),
-      _node(text: 'Decline', resId: 'com.google.android.dialer:id/decline_button'),
+      _node(
+        text: 'Answer',
+        resId: 'com.google.android.dialer:id/answer_button',
+      ),
+      _node(
+        text: 'Decline',
+        resId: 'com.google.android.dialer:id/decline_button',
+      ),
     ]),
     _Preset('Samsung One UI', [
       _node(text: 'Answer', resId: 'com.samsung.android.dialer:id/accept_call'),
-      _node(text: 'Decline', resId: 'com.samsung.android.dialer:id/reject_call'),
+      _node(
+        text: 'Decline',
+        resId: 'com.samsung.android.dialer:id/reject_call',
+      ),
     ]),
-    _Preset('Xiaomi / MIUI', [
-      _node(text: 'Answer'),
-      _node(text: 'Reject'),
-    ]),
+    _Preset('Xiaomi / MIUI', [_node(text: 'Answer'), _node(text: 'Reject')]),
     _Preset('Icon-only (no text, resource-id only)', [
       _node(resId: 'com.android.dialer:id/answer_button'),
       _node(resId: 'com.android.dialer:id/decline_button'),
@@ -40,30 +46,32 @@ class _AutoAnswerSelfTestPageState extends State<AutoAnswerSelfTestPage> {
   final _textCtrl = TextEditingController();
   final _resIdCtrl = TextEditingController();
   Map<String, dynamic>? _customResult;
-  final List<Map<String, dynamic>?> _results = List.filled(_presets.length, null);
+  final List<Map<String, dynamic>?> _results = List.filled(
+    _presets.length,
+    null,
+  );
 
   static Map<String, dynamic> _node({
     String text = '',
     String contentDescription = '',
     String resId = '',
-  }) =>
-      {
-        'text': text,
-        'contentDescription': contentDescription,
-        'viewIdResourceName': resId,
-        'clickable': true,
-      };
+  }) => {
+    'text': text,
+    'contentDescription': contentDescription,
+    'viewIdResourceName': resId,
+    'clickable': true,
+  };
 
   Future<void> _runPreset(int i) async {
-    final r = await AndroidBridge.instance
-        .simulateAutoAnswerMatch(_presets[i].nodes);
+    final r = await AndroidBridge.instance.simulateAutoAnswerMatch(
+      _presets[i].nodes,
+    );
     if (mounted) setState(() => _results[i] = r);
   }
 
   Future<void> _runCustom() async {
     if (_custom.isEmpty) return;
-    final r = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.simulateAutoAnswerMatch(_custom);
+    final r = await AndroidBridge.instance.simulateAutoAnswerMatch(_custom);
     if (mounted) setState(() => _customResult = r);
   }
 
@@ -92,16 +100,20 @@ AndroidBridge.instance.simulateAutoAnswerMatch(_custom);
             style: TextStyle(color: Colors.grey),
           ),
           const SizedBox(height: 16),
-          ..._presets.asMap().entries.map((e) => _PresetCard(
-                preset: e.value,
-                result: _results[e.key],
-                onTest: () => _runPreset(e.key),
-              )),
+          ..._presets.asMap().entries.map(
+            (e) => _PresetCard(
+              preset: e.value,
+              result: _results[e.key],
+              onTest: () => _runPreset(e.key),
+            ),
+          ),
           const SizedBox(height: 16),
           const Divider(),
           const SizedBox(height: 8),
-          const Text('Custom layout',
-              style: TextStyle(fontWeight: FontWeight.bold)),
+          const Text(
+            'Custom layout',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -124,18 +136,23 @@ AndroidBridge.instance.simulateAutoAnswerMatch(_custom);
                   ),
                 ),
               ),
-              IconButton(onPressed: _addCustomNode, icon: const Icon(Icons.add)),
+              IconButton(
+                onPressed: _addCustomNode,
+                icon: const Icon(Icons.add),
+              ),
             ],
           ),
           const SizedBox(height: 8),
-          ..._custom.map((n) => ListTile(
-                dense: true,
-                title: Text('"${n['text']}" / ${n['viewIdResourceName']}'),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete, size: 18),
-                  onPressed: () => setState(() => _custom.remove(n)),
-                ),
-              )),
+          ..._custom.map(
+            (n) => ListTile(
+              dense: true,
+              title: Text('"${n['text']}" / ${n['viewIdResourceName']}'),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete, size: 18),
+                onPressed: () => setState(() => _custom.remove(n)),
+              ),
+            ),
+          ),
           const SizedBox(height: 8),
           ElevatedButton(
             onPressed: _custom.isEmpty ? null : _runCustom,
@@ -179,8 +196,10 @@ class _PresetCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(preset.name,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  child: Text(
+                    preset.name,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ),
                 TextButton(onPressed: onTest, child: const Text('Test')),
               ],
@@ -190,10 +209,12 @@ class _PresetCard extends StatelessWidget {
               spacing: 6,
               runSpacing: 6,
               children: preset.nodes
-                  .map((n) => Chip(
-                        label: Text('"${n['text']}"'.replaceAll('""', '∅')),
-                        visualDensity: VisualDensity.compact,
-                      ))
+                  .map(
+                    (n) => Chip(
+                      label: Text('"${n['text']}"'.replaceAll('""', '∅')),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  )
                   .toList(),
             ),
             if (result != null) ...[
@@ -220,16 +241,16 @@ class _ResultChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: color.withValues(alpha:0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha:0.5)),
+        border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Text(
         would
             ? '✅ Would answer — matched button #$idx'
             : screen
-                ? '⚠️ Detected call screen but no answer button matched'
-                : '⛔ Not detected as an incoming-call screen',
+            ? '⚠️ Detected call screen but no answer button matched'
+            : '⛔ Not detected as an incoming-call screen',
         style: TextStyle(color: color, fontWeight: FontWeight.w600),
       ),
     );

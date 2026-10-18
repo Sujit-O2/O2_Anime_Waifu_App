@@ -1,0 +1,3 @@
+class SessionMemoryService {
+  void persistSessionState() {}
+}

@@ -43,13 +43,17 @@ class _QuestsPageState extends State<QuestsPage>
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text('Create Custom Quest',
-              style: GoogleFonts.outfit(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Text(
+            'Create Custom Quest',
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+              fontSize: 16,
+            ),
+          ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -58,38 +62,46 @@ class _QuestsPageState extends State<QuestsPage>
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
-                    children: [
-                      '🎯',
-                      '💪',
-                      '📚',
-                      '🧹',
-                      '💧',
-                      '🏃',
-                      '🎮',
-                      '💬',
-                      '🌅',
-                      '🎨'
-                    ]
-                        .map((e) => GestureDetector(
-                              onTap: () => setLocal(() => emoji = e),
-                              child: Container(
-                                margin: const EdgeInsets.only(right: 6),
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: emoji == e
-                                      ? tokens.glowColor.withValues(alpha: 0.3)
-                                      : Colors.white10,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
+                    children:
+                        [
+                              '🎯',
+                              '💪',
+                              '📚',
+                              '🧹',
+                              '💧',
+                              '🏃',
+                              '🎮',
+                              '💬',
+                              '🌅',
+                              '🎨',
+                            ]
+                            .map(
+                              (e) => GestureDetector(
+                                onTap: () => setLocal(() => emoji = e),
+                                child: Container(
+                                  margin: const EdgeInsets.only(right: 6),
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: emoji == e
+                                        ? tokens.glowColor.withValues(
+                                            alpha: 0.3,
+                                          )
+                                        : Colors.white10,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
                                       color: emoji == e
                                           ? tokens.glowColor
-                                          : Colors.transparent),
+                                          : Colors.transparent,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    e,
+                                    style: const TextStyle(fontSize: 18),
+                                  ),
                                 ),
-                                child: Text(e,
-                                    style: const TextStyle(fontSize: 18)),
                               ),
-                            ))
-                        .toList(),
+                            )
+                            .toList(),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -98,12 +110,15 @@ class _QuestsPageState extends State<QuestsPage>
                   style: GoogleFonts.outfit(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Quest Title',
-                    labelStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
+                    labelStyle: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.54),
+                    ),
                     filled: true,
                     fillColor: Colors.white10,
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none),
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -113,20 +128,27 @@ class _QuestsPageState extends State<QuestsPage>
                   style: GoogleFonts.outfit(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Description',
-                    labelStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
+                    labelStyle: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.54),
+                    ),
                     filled: true,
                     fillColor: Colors.white10,
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none),
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    Text('Reward: $pts pts',
-                        style: GoogleFonts.outfit(
-                            color: tokens.glowColor, fontSize: 13)),
+                    Text(
+                      'Reward: $pts pts',
+                      style: GoogleFonts.outfit(
+                        color: tokens.glowColor,
+                        fontSize: 13,
+                      ),
+                    ),
                     Expanded(
                       child: Slider(
                         value: pts.toDouble(),
@@ -145,14 +167,21 @@ class _QuestsPageState extends State<QuestsPage>
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text('Cancel',
-                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.38),
+                ),
+              ),
+            ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                  backgroundColor: tokens.glowColor,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12))),
+                backgroundColor: tokens.glowColor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
               onPressed: () async {
                 if (titleCtrl.text.trim().isEmpty) return;
                 await _svc.addCustomQuest(
@@ -166,8 +195,10 @@ class _QuestsPageState extends State<QuestsPage>
                 if (ctx.mounted) Navigator.pop(ctx);
                 _tabs.animateTo(1);
               },
-              child: Text('Add Quest',
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+              child: Text(
+                'Add Quest',
+                style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+              ),
             ),
           ],
         ),
@@ -198,15 +229,22 @@ class _QuestsPageState extends State<QuestsPage>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('DAILY QUESTS',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 2)),
-                        Text('$completed/$total done today',
-                            style: GoogleFonts.outfit(
-                                color: tokens.glowColor, fontSize: 12)),
+                        Text(
+                          'DAILY QUESTS',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 2,
+                          ),
+                        ),
+                        Text(
+                          '$completed/$total done today',
+                          style: GoogleFonts.outfit(
+                            color: tokens.glowColor,
+                            fontSize: 12,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -223,16 +261,23 @@ class _QuestsPageState extends State<QuestsPage>
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2, color: tokens.glowColor))
-                        : Icon(Icons.auto_awesome_rounded,
-                            color: tokens.glowColor),
+                              strokeWidth: 2,
+                              color: tokens.glowColor,
+                            ),
+                          )
+                        : Icon(
+                            Icons.auto_awesome_rounded,
+                            color: tokens.glowColor,
+                          ),
                   ),
                   // Add custom quest
                   IconButton(
                     tooltip: 'Create custom quest',
                     onPressed: _showAddDialog,
-                    icon: Icon(Icons.add_circle_outline,
-                        color: Colors.white.withValues(alpha: 0.7)),
+                    icon: Icon(
+                      Icons.add_circle_outline,
+                      color: Colors.white.withValues(alpha: 0.7),
+                    ),
                   ),
                 ],
               ),
@@ -241,16 +286,17 @@ class _QuestsPageState extends State<QuestsPage>
             // Progress bar
             if (total > 0)
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: LinearProgressIndicator(
                     value: completed / total,
                     minHeight: 6,
                     backgroundColor: Colors.white12,
-                    valueColor:
-                        AlwaysStoppedAnimation<Color>(tokens.glowColor),
+                    valueColor: AlwaysStoppedAnimation<Color>(tokens.glowColor),
                   ),
                 ),
               ),
@@ -261,8 +307,10 @@ class _QuestsPageState extends State<QuestsPage>
               indicatorColor: tokens.glowColor,
               labelColor: tokens.glowColor,
               unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
-              labelStyle:
-                  GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 13),
+              labelStyle: GoogleFonts.outfit(
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
               tabs: [
                 Tab(text: '✨ Today (${_svc.dailyQuests.length})'),
                 Tab(text: '🎯 My Quests (${_svc.customQuests.length})'),
@@ -277,43 +325,55 @@ class _QuestsPageState extends State<QuestsPage>
                   _svc.isGenerating
                       ? Center(
                           child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CircularProgressIndicator(
-                                color: tokens.glowColor),
-                            const SizedBox(height: 14),
-                            Text('Zero Two is thinking of quests for you~ 💭',
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
-                          ],
-                        ))
-                      : _svc.dailyQuests.isEmpty
-                          ? Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text('No quests yet!',
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.54), fontSize: 14)),
-                                  const SizedBox(height: 10),
-                                  ElevatedButton.icon(
-                                    style: ElevatedButton.styleFrom(
-                                        backgroundColor: tokens.glowColor),
-                                    onPressed: _svc.generateAiQuests,
-                                    icon:
-                                        const Icon(Icons.auto_awesome_rounded),
-                                    label: Text('Generate from AI',
-                                        style: GoogleFonts.outfit()),
-                                  ),
-                                ],
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CircularProgressIndicator(
+                                color: tokens.glowColor,
                               ),
-                            )
-                          : ListView.builder(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: _svc.dailyQuests.length,
-                              itemBuilder: (_, i) =>
-                                  _buildQuestCard(_svc.dailyQuests[i], primary),
-                            ),
+                              const SizedBox(height: 14),
+                              Text(
+                                'Zero Two is thinking of quests for you~ 💭',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.54),
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : _svc.dailyQuests.isEmpty
+                      ? Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'No quests yet!',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.54),
+                                  fontSize: 14,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: tokens.glowColor,
+                                ),
+                                onPressed: _svc.generateAiQuests,
+                                icon: const Icon(Icons.auto_awesome_rounded),
+                                label: Text(
+                                  'Generate from AI',
+                                  style: GoogleFonts.outfit(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: _svc.dailyQuests.length,
+                          itemBuilder: (_, i) =>
+                              _buildQuestCard(_svc.dailyQuests[i], primary),
+                        ),
 
                   // ── Custom Quests ────────────────────────────────────────
                   _svc.customQuests.isEmpty
@@ -321,17 +381,24 @@ class _QuestsPageState extends State<QuestsPage>
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text('No custom quests yet.',
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.54), fontSize: 14)),
+                              Text(
+                                'No custom quests yet.',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.54),
+                                  fontSize: 14,
+                                ),
+                              ),
                               const SizedBox(height: 10),
                               ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
-                                    backgroundColor: tokens.glowColor),
+                                  backgroundColor: tokens.glowColor,
+                                ),
                                 onPressed: _showAddDialog,
                                 icon: const Icon(Icons.add),
-                                label: Text('Create One',
-                                    style: GoogleFonts.outfit()),
+                                label: Text(
+                                  'Create One',
+                                  style: GoogleFonts.outfit(),
+                                ),
                               ),
                             ],
                           ),
@@ -340,8 +407,10 @@ class _QuestsPageState extends State<QuestsPage>
                           padding: const EdgeInsets.all(16),
                           itemCount: _svc.customQuests.length,
                           itemBuilder: (_, i) => _buildQuestCard(
-                              _svc.customQuests[i], Colors.purpleAccent,
-                              showDelete: true),
+                            _svc.customQuests[i],
+                            Colors.purpleAccent,
+                            showDelete: true,
+                          ),
                         ),
                 ],
               ),
@@ -353,8 +422,10 @@ class _QuestsPageState extends State<QuestsPage>
         onPressed: _showAddDialog,
         backgroundColor: tokens.glowColor,
         icon: const Icon(Icons.add),
-        label: Text('Custom Quest',
-            style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        label: Text(
+          'Custom Quest',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }
@@ -372,17 +443,18 @@ class _QuestsPageState extends State<QuestsPage>
           colors: q.isCompleted
               ? [
                   Colors.green.withValues(alpha: 0.15),
-                  Colors.teal.withValues(alpha: 0.08)
+                  Colors.teal.withValues(alpha: 0.08),
                 ]
               : [
                   accent.withValues(alpha: 0.12),
-                  Colors.black.withValues(alpha: 0.3)
+                  Colors.black.withValues(alpha: 0.3),
                 ],
         ),
         border: Border.all(
-            color: q.isCompleted
-                ? Colors.green.withValues(alpha: 0.4)
-                : accent.withValues(alpha: 0.3)),
+          color: q.isCompleted
+              ? Colors.green.withValues(alpha: 0.4)
+              : accent.withValues(alpha: 0.3),
+        ),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -399,7 +471,9 @@ class _QuestsPageState extends State<QuestsPage>
         title: Text(
           q.title,
           style: GoogleFonts.outfit(
-            color: q.isCompleted ? Colors.white.withValues(alpha: 0.38) : Colors.white,
+            color: q.isCompleted
+                ? Colors.white.withValues(alpha: 0.38)
+                : Colors.white,
             fontWeight: FontWeight.w700,
             fontSize: 14,
             decoration: q.isCompleted ? TextDecoration.lineThrough : null,
@@ -409,22 +483,27 @@ class _QuestsPageState extends State<QuestsPage>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 3),
-            Text(q.description,
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.54),
-                    fontSize: 12,
-                    decoration:
-                        q.isCompleted ? TextDecoration.lineThrough : null)),
+            Text(
+              q.description,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+                fontSize: 12,
+                decoration: q.isCompleted ? TextDecoration.lineThrough : null,
+              ),
+            ),
             const SizedBox(height: 6),
             Row(
               children: [
                 Icon(Icons.favorite, color: tokens.glowColor, size: 12),
                 const SizedBox(width: 4),
-                Text('+${q.rewardPoints} pts',
-                    style: GoogleFonts.outfit(
-                        color: tokens.glowColor,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600)),
+                Text(
+                  '+${q.rewardPoints} pts',
+                  style: GoogleFonts.outfit(
+                    color: tokens.glowColor,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ],
             ),
           ],
@@ -442,8 +521,11 @@ class _QuestsPageState extends State<QuestsPage>
                           color: tokens.glowColor.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Icon(Icons.check,
-                            color: tokens.glowColor, size: 18),
+                        child: Icon(
+                          Icons.check,
+                          color: tokens.glowColor,
+                          size: 18,
+                        ),
                       ),
                     ),
                   const SizedBox(width: 6),
@@ -455,33 +537,36 @@ class _QuestsPageState extends State<QuestsPage>
                         color: Colors.red.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.delete_outline,
-                          color: Colors.redAccent, size: 18),
+                      child: const Icon(
+                        Icons.delete_outline,
+                        color: Colors.redAccent,
+                        size: 18,
+                      ),
                     ),
                   ),
                 ],
               )
             : q.isCompleted
-                ? const Icon(Icons.check_circle_rounded,
-                    color: Colors.greenAccent, size: 28)
-                : GestureDetector(
-                    onTap: () => _svc.completeQuest(q.id),
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: tokens.glowColor.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                            color: tokens.glowColor.withValues(alpha: 0.5)),
-                      ),
-                      child: Icon(Icons.check,
-                          color: tokens.glowColor, size: 20),
+            ? const Icon(
+                Icons.check_circle_rounded,
+                color: Colors.greenAccent,
+                size: 28,
+              )
+            : GestureDetector(
+                onTap: () => _svc.completeQuest(q.id),
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: tokens.glowColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: tokens.glowColor.withValues(alpha: 0.5),
                     ),
                   ),
+                  child: Icon(Icons.check, color: tokens.glowColor, size: 20),
+                ),
+              ),
       ),
     );
   }
 }
-
-
-

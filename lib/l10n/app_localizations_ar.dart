@@ -476,4 +476,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminToolSystemLogsSubtitle => 'سجلات فورية وتدفق تشخيصي';
+
+  @override
+  String get no_connection => 'لا يوجد اتصال';
+
+  @override
+  String get recording_started => 'بدأ التسجيل';
+
+  @override
+  String get recording_stopped => 'توقف التسجيل';
+
+  @override
+  String get sending => 'جارٍ الإرسال...';
+
+  @override
+  String get sent => 'تم الإرسال';
+
+  @override
+  String get failed_to_send => 'فشل الإرسال';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get error_generic => 'Something went wrong. Please try again.';
+
+  @override
+  String itemCount(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString items',
+      one: 'One item',
+      zero: 'No items',
+    );
+    return '$_temp0';
+  }
 }

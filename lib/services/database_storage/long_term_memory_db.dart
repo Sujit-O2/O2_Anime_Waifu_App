@@ -3,7 +3,6 @@ import 'package:anime_waifu/core/db_clock.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:path/path.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -42,8 +41,12 @@ class LongTermMemoryDb {
           ''');
         },
       );
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] FTS5 not available, falling back to regular table: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[MemoryVault] FTS5 not available, falling back to regular table: $e',
+        );
       return await openDatabase(
         path,
         version: 1,
@@ -55,7 +58,9 @@ class LongTermMemoryDb {
               timestamp TEXT
             )
           ''');
-          await db.execute('CREATE INDEX idx_memories_timestamp ON memories(timestamp)');
+          await db.execute(
+            'CREATE INDEX idx_memories_timestamp ON memories(timestamp)',
+          );
           await db.execute('CREATE INDEX idx_memories_fact ON memories(fact)');
         },
       );
@@ -63,12 +68,16 @@ class LongTermMemoryDb {
   }
 
   /// Silent background processor that analyzes the conversation for permanent facts
-  static Future<void> extractAndSave(String userMessage, String aiResponse) async {
+  static Future<void> extractAndSave(
+    String userMessage,
+    String aiResponse,
+  ) async {
     try {
-      final apiKey = dotenv.env['API_KEY'] ?? dotenv.env['GROQ_API_KEY'] ?? '';
+      final apiKey = (const bool.hasEnvironment('API_KEY') ? const String.fromEnvironment('API_KEY') : null) ?? (const bool.hasEnvironment('GROQ_API_KEY') ? const String.fromEnvironment('GROQ_API_KEY') : null) ?? '';
       if (apiKey.isEmpty) return;
 
-      final prompt = """
+      final prompt =
+          """
 Analyze the following conversation turn between a User and their AI companion.
 Did the User explicitly state any NEW, distinct, permanent personal facts about themselves, their life, their preferences, their history, or their relationships?
 For example: "My dog is named Rufus", "I live in Texas", "I hate broccoli", "I have an interview next Tuesday".
@@ -80,36 +89,48 @@ User: $userMessage
 AI: $aiResponse
 """;
 
-      final resp = await secureHttpClient.post(
-        Uri.parse(ApiConfig.groqChatUrl),
-        headers: {'Authorization': 'Bearer $apiKey', 'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'model': 'openai/gpt-oss-120b',
-          'messages': [
-            {'role': 'user', 'content': prompt}
-          ],
-          'temperature': 0.1,
-          'max_tokens': 50,
-        }),
-      ).timeout(const Duration(seconds: 15));
+      final resp = await secureHttpClient
+          .post(
+            Uri.parse(ApiConfig.groqChatUrl),
+            headers: {
+              'Authorization': 'Bearer $apiKey',
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode({
+              'model': 'openai/gpt-oss-120b',
+              'messages': [
+                {'role': 'user', 'content': prompt},
+              ],
+              'temperature': 0.1,
+              'max_tokens': 50,
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
         final choices = (data['choices'] as List?) ?? [];
         if (choices.isEmpty) return;
         final result = choices[0]['message']['content'].toString().trim();
-        
-        if (result != 'NONE' && result.isNotEmpty && !result.toLowerCase().startsWith('none')) {
+
+        if (result != 'NONE' &&
+            result.isNotEmpty &&
+            !result.toLowerCase().startsWith('none')) {
           final db = await database;
           await db.insert('memories', {
             'fact': result,
             'timestamp': DbClock.nowIsoUtc(),
           });
-          if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] Saved permanent fact: $result');
+          if (kDebugMode)
+            AppLogger.debug(
+              'Auto',
+              '[MemoryVault] Saved permanent fact: $result',
+            );
         }
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] Failed to extract facts: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[MemoryVault] Failed to extract facts: $e');
     }
   }
 
@@ -117,13 +138,14 @@ AI: $aiResponse
   static Future<List<String>> getRelevantContext(String userMessage) async {
     try {
       final db = await database;
-      
+
       // Clean query string for FTS matching (remove punctuation, keep > 3 chars)
-      final words = userMessage.replaceAll(RegExp(r'[^\w\s]'), '')
+      final words = userMessage
+          .replaceAll(RegExp(r'[^\w\s]'), '')
           .split(' ')
           .where((w) => w.length > 3)
           .toList();
-      
+
       if (words.isEmpty) return [];
 
       // Try FTS5 MATCH query first; if it fails (table is regular, not FTS5),
@@ -140,10 +162,14 @@ AI: $aiResponse
         );
 
         return results.map((e) => e['fact'] as String).toList();
-      } catch (e, st) {
+      } catch (e) {
         // FTS5 MATCH not available — fall back to LIKE queries
-        if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] FTS MATCH failed, using LIKE fallback: $e');
-        
+        if (kDebugMode)
+          AppLogger.debug(
+            'Auto',
+            '[MemoryVault] FTS MATCH failed, using LIKE fallback: $e',
+          );
+
         // Build OR conditions: fact LIKE '%word1%' OR fact LIKE '%word2%' ...
         final whereClauses = words.map((w) => 'fact LIKE ?').join(' OR ');
         final whereArgs = words.map((w) => '%$w%').toList();
@@ -157,7 +183,7 @@ AI: $aiResponse
 
         return results.map((e) => e['fact'] as String).toList();
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] Query error: $e');
       return [];
     }
@@ -185,8 +211,9 @@ AI: $aiResponse
     try {
       final db = await database;
       await db.delete('memories');
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] clearAll failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[MemoryVault] clearAll failed: $e');
     }
   }
 
@@ -194,8 +221,9 @@ AI: $aiResponse
   static Future<void> closeForWipe() async {
     try {
       await _database?.close();
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] closeForWipe failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[MemoryVault] closeForWipe failed: $e');
     } finally {
       _database = null;
       _dbCompleter = null;

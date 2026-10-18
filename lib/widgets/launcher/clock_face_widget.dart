@@ -16,7 +16,8 @@ class ClockFaceWidget extends StatefulWidget {
   State<ClockFaceWidget> createState() => _ClockFaceWidgetState();
 }
 
-class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProviderStateMixin {
+class _ClockFaceWidgetState extends State<ClockFaceWidget>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _secondController;
   Timer? _timer;
   DateTime _now = DateTime.now();
@@ -78,13 +79,15 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProv
             children: [
               _timezonePill(
                 label: 'LOCAL',
-                time: '${_now.hour.toString().padLeft(2, '0')}:${_now.minute.toString().padLeft(2, '0')}',
+                time:
+                    '${_now.hour.toString().padLeft(2, '0')}:${_now.minute.toString().padLeft(2, '0')}',
                 color: const Color(0xFF3B82F6),
                 active: true,
               ),
               _timezonePill(
                 label: 'UTC',
-                time: '${utc.hour.toString().padLeft(2, '0')}:${utc.minute.toString().padLeft(2, '0')}',
+                time:
+                    '${utc.hour.toString().padLeft(2, '0')}:${utc.minute.toString().padLeft(2, '0')}',
                 color: LauncherColors.secondary,
                 active: false,
               ),
@@ -107,14 +110,20 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProv
         vertical: LauncherWidgetSpacing.tiny + 2,
       ),
       decoration: BoxDecoration(
-        color: active ? color.withValues(alpha: 0.1) : Colors.white.withValues(alpha: 0.04),
+        color: active
+            ? color.withValues(alpha: 0.1)
+            : Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusMedium),
         border: Border.all(
-          color: active ? color.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.06),
+          color: active
+              ? color.withValues(alpha: 0.2)
+              : Colors.white.withValues(alpha: 0.06),
           width: 0.5,
         ),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
@@ -130,7 +139,9 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProv
           Text(
             time,
             style: GoogleFonts.orbitron(
-              color: active ? color.withValues(alpha: 0.9) : Colors.white.withValues(alpha: 0.5),
+              color: active
+                  ? color.withValues(alpha: 0.9)
+                  : Colors.white.withValues(alpha: 0.5),
               fontSize: LauncherWidgetSpacing.fontBody,
               fontWeight: FontWeight.w600,
             ),
@@ -146,7 +157,11 @@ class _ClockPainter extends CustomPainter {
   final int minute;
   final int second;
 
-  _ClockPainter({required this.hour, required this.minute, required this.second});
+  _ClockPainter({
+    required this.hour,
+    required this.minute,
+    required this.second,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -183,8 +198,14 @@ class _ClockPainter extends CustomPainter {
         ..strokeWidth = isMain ? 2 : 1
         ..strokeCap = StrokeCap.round;
       canvas.drawLine(
-        Offset(center.dx + outerR * math.cos(angle), center.dy + outerR * math.sin(angle)),
-        Offset(center.dx + innerR * math.cos(angle), center.dy + innerR * math.sin(angle)),
+        Offset(
+          center.dx + outerR * math.cos(angle),
+          center.dy + outerR * math.sin(angle),
+        ),
+        Offset(
+          center.dx + innerR * math.cos(angle),
+          center.dy + innerR * math.sin(angle),
+        ),
         markerPaint,
       );
     }

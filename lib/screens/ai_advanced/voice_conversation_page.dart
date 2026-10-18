@@ -10,6 +10,7 @@ import 'package:anime_waifu/services/conversation/voice_conversation_service.dar
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/services/profile/profile_service.dart';
 
 class VoiceConversationPage extends StatefulWidget {
   /// Callback to send user transcript to AI and return the response text.
@@ -43,37 +44,55 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
 
     service.onTranscriptionReady = _handleAITranscript;
     service.addListener(_onServiceStateChanged);
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) => service.startConversation());
   }
 
   Future<String> _handleAITranscript(String transcript) async {
-    if (widget.onSendMessage != null) {
-      return widget.onSendMessage!(transcript);
-    }
+    final turnIndex = _turns.length;
     _turns.add(_ConversationTurn(userText: transcript, aiText: ''));
+    if (mounted) setState(() {});
     _scrollToBottom();
     try {
-      final response = await _callGroqApi(transcript);
-      final aiText = response.isNotEmpty ? response : 'I\'m not sure how to respond to that.';
-      _turns.last = _ConversationTurn(userText: transcript, aiText: aiText);
+      final response = widget.onSendMessage != null
+          ? await widget.onSendMessage!(transcript)
+          : await _callGroqApi(transcript);
+      if (response.trim().isEmpty) {
+        _replaceTurn(
+          turnIndex,
+          transcript,
+          'I could not get a reply. Please try again.',
+        );
+        return '';
+      }
+      _replaceTurn(turnIndex, transcript, response.trim());
       _scrollToBottom();
-      return aiText;
+      return response.trim();
     } catch (e, st) {
-      AppLogger.error(\'Error in voice_conversation_page\', error: e, stackTrace: st);
+      AppLogger.error('Error in voice_conversation_page', '', e, st);
       const errText = 'Sorry, I had trouble processing that.';
-      _turns.last = _ConversationTurn(userText: transcript, aiText: errText);
+      _replaceTurn(turnIndex, transcript, errText);
       _scrollToBottom();
-      return errText;
+      return '';
     }
+  }
+
+  void _replaceTurn(int index, String userText, String aiText) {
+    if (index < 0 || index >= _turns.length) return;
+    _turns[index] = _ConversationTurn(userText: userText, aiText: aiText);
+    if (mounted) setState(() {});
   }
 
   Future<String> _callGroqApi(String transcript) async {
     final rawKey = sl<AppConfig>().groqApiKey;
     final apiKey = rawKey.split(',').first.trim();
-    if (apiKey.isEmpty) return 'API key not configured. Set GROQ_API_KEY in .env.';
+    if (apiKey.isEmpty)
+      return 'API key not configured. Set GROQ_API_KEY in .env.';
     try {
       final uri = Uri.parse(ApiConfig.groqChatUrl);
+      final profileStyle = await ProfileService.instance
+          .getActiveConversationStyle();
+      final systemPrompt = profileStyle == null
+          ? 'You are a caring anime waifu AI companion. Respond to the user\'s voice message warmly and concisely (1-3 sentences). Keep responses natural and conversational.'
+          : 'You are a caring anime waifu AI companion. Respond to the user\'s voice message warmly and concisely (1-3 sentences). Keep responses natural and conversational.\n\n$profileStyle';
       final response = await secureHttpClient.post(
         uri,
         headers: {
@@ -83,10 +102,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) => service.startConversation())
         body: jsonEncode({
           'model': 'openai/gpt-oss-120b',
           'messages': [
-            {
-              'role': 'system',
-              'content': 'You are a caring anime waifu AI companion. Respond to the user\'s voice message warmly and concisely (1-3 sentences). Keep responses natural and conversational.',
-            },
+            {'role': 'system', 'content': systemPrompt},
             {'role': 'user', 'content': transcript},
           ],
           'temperature': 0.7,
@@ -102,7 +118,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) => service.startConversation())
         }
       }
       return '';
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Auto', '[VoiceConversation] API call failed: $e');
       return '';
     }
@@ -113,8 +129,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) => service.startConversation())
   }
 
   void _scrollToBottom() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
@@ -157,11 +172,13 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
       child: Row(
         children: [
           IconButton(
-            icon: Icon(Icons.arrow_back_rounded, color: Colors.white.withValues(alpha: 0.7)),
+            icon: Icon(
+              Icons.arrow_back_rounded,
+              color: Colors.white.withValues(alpha: 0.7),
+            ),
             onPressed: () => Navigator.pop(context),
           ),
           const Spacer(),
-          // TODO(i18n): extract string
           Text(
             'Voice Mode',
             style: GoogleFonts.outfit(
@@ -174,11 +191,12 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // TODO(i18n): extract string
               Text(
                 'Auto',
                 style: GoogleFonts.outfit(
-                  color: service.autoRelisten ? Colors.greenAccent : Colors.white.withValues(alpha: 0.38),
+                  color: service.autoRelisten
+                      ? Colors.greenAccent
+                      : Colors.white.withValues(alpha: 0.38),
                   fontSize: 11,
                 ),
               ),
@@ -240,9 +258,12 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                
                 children: [
-                  Icon(Icons.person_rounded, color: Colors.white.withValues(alpha: 0.54), size: 18),
+                  Icon(
+                    Icons.person_rounded,
+                    color: Colors.white.withValues(alpha: 0.54),
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Container(
@@ -267,7 +288,11 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.favorite_rounded, color: LauncherColors.accent, size: 18),
+                    const Icon(
+                      Icons.favorite_rounded,
+                      color: LauncherColors.accent,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Container(
@@ -296,7 +321,11 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.favorite_rounded, color: LauncherColors.accent, size: 18),
+                    const Icon(
+                      Icons.favorite_rounded,
+                      color: LauncherColors.accent,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Thinking...',
@@ -316,23 +345,32 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
   }
 
   Widget _buildStatusBar() {
-    final stateText = switch (service.state) {
-      VoiceConversationState.idle => 'Tap mic to start',
-      VoiceConversationState.listening => 'Listening...',
-      VoiceConversationState.transcribing => 'Transcribing...',
-      VoiceConversationState.thinking => 'AI is thinking...',
-      VoiceConversationState.speaking => 'Speaking...',
-    };
+    final stateText = !service.running
+        ? 'Voice chat is off'
+        : switch (service.state) {
+            VoiceConversationState.idle => 'Ready when you are',
+            VoiceConversationState.listening => 'Listening...',
+            VoiceConversationState.transcribing => 'Transcribing...',
+            VoiceConversationState.thinking => 'AI is thinking...',
+            VoiceConversationState.speaking => 'Speaking...',
+            VoiceConversationState.error => 'Voice needs attention',
+          };
 
     final icon = switch (service.state) {
       VoiceConversationState.listening => Icons.mic,
       VoiceConversationState.speaking => Icons.volume_up,
       VoiceConversationState.thinking => Icons.psychology,
+      VoiceConversationState.error => Icons.error_outline,
       _ => Icons.mic_none,
     };
+    final busy =
+        service.state == VoiceConversationState.transcribing ||
+        service.state == VoiceConversationState.thinking ||
+        service.state == VoiceConversationState.speaking;
+    final listening = service.state == VoiceConversationState.listening;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -343,36 +381,115 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
           ],
         ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          AnimatedBuilder(
-            animation: _pulseAnimation,
-            builder: (context, child) {
-              final active = service.state == VoiceConversationState.listening ||
-                  service.state == VoiceConversationState.speaking;
-              return Transform.scale(
-                scale: active ? _pulseAnimation.value : 1.0,
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: active
-                        ? LauncherColors.accent.withValues(alpha: 0.2)
-                        : Colors.white.withValues(alpha: 0.05),
-                  ),
-                  child: Icon(icon, color: active ? LauncherColors.accent : Colors.white.withValues(alpha: 0.38), size: 22),
+          Row(
+            children: [
+              AnimatedBuilder(
+                animation: _pulseAnimation,
+                builder: (context, child) {
+                  final active =
+                      service.state == VoiceConversationState.listening ||
+                      service.state == VoiceConversationState.speaking;
+                  return Transform.scale(
+                    scale: active ? _pulseAnimation.value : 1.0,
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: active
+                            ? LauncherColors.accent.withValues(alpha: 0.2)
+                            : Colors.white.withValues(alpha: 0.05),
+                      ),
+                      child: Icon(
+                        icon,
+                        color: service.state == VoiceConversationState.error
+                            ? Colors.orangeAccent
+                            : active
+                            ? LauncherColors.accent
+                            : Colors.white.withValues(alpha: 0.38),
+                        size: 22,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      stateText,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.78),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (service.errorMessage case final String error)
+                      Text(
+                        error,
+                        style: GoogleFonts.outfit(
+                          color: Colors.orangeAccent.withValues(alpha: 0.88),
+                          fontSize: 11,
+                        ),
+                      ),
+                  ],
                 ),
-              );
-            },
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
+          const SizedBox(height: 12),
+          if (!service.running)
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => service.startConversation(),
+                icon: const Icon(Icons.mic_rounded),
+                label: const Text('Start voice chat'),
+              ),
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: busy
+                        ? null
+                        : listening
+                        ? service.pauseListening
+                        : service.startListening,
+                    icon: Icon(
+                      listening ? Icons.pause_rounded : Icons.mic_rounded,
+                    ),
+                    label: Text(
+                      listening
+                          ? 'Pause mic'
+                          : service.state == VoiceConversationState.error
+                          ? 'Try again'
+                          : 'Listen now',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                OutlinedButton.icon(
+                  onPressed: () => service.stopConversation(),
+                  icon: const Icon(Icons.call_end_rounded),
+                  label: const Text('End'),
+                ),
+              ],
+            ),
+          const SizedBox(height: 4),
           Text(
-            stateText,
+            service.autoRelisten
+                ? 'Auto-listen resumes after each spoken reply.'
+                : 'Auto-listen is off. Tap Listen now for each turn.',
             style: GoogleFonts.outfit(
-              color: Colors.white.withValues(alpha: 0.54),
-              fontSize: 13,
+              color: Colors.white.withValues(alpha: 0.38),
+              fontSize: 10,
             ),
           ),
         ],

@@ -38,10 +38,13 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
     super.initState();
     unawaited(AppDB.instance.recordUsage('phantom_echo'));
     _shimmerCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 800))
-      ..repeat(reverse: true);
-    _shimmerAnim = Tween<double>(begin: 0.3, end: 1.0).animate(
-        CurvedAnimation(parent: _shimmerCtrl, curve: Curves.easeInOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    )..repeat(reverse: true);
+    _shimmerAnim = Tween<double>(
+      begin: 0.3,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _shimmerCtrl, curve: Curves.easeInOut));
   }
 
   @override
@@ -72,7 +75,10 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
   void _startCloneLife() {
     _cloneTimer?.cancel();
     _cloneTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       setState(() {
         _cloneSec--;
         if (_cloneSec <= 0) {
@@ -86,7 +92,10 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
   void _startCloneAttacks() {
     _attackTimer?.cancel();
     _attackTimer = Timer.periodic(const Duration(milliseconds: 1500), (t) {
-      if (!mounted || !_clonesActive) { t.cancel(); return; }
+      if (!mounted || !_clonesActive) {
+        t.cancel();
+        return;
+      }
       final dmg = 30 + _rng.nextInt(40);
       setState(() => _totalCloneDamage += dmg * _activeClones);
     });
@@ -95,7 +104,10 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
   void _destroyClone(int id) {
     if (!_clonesActive) return;
     setState(() {
-      final clone = _cloneList.firstWhere((c) => c['id'] == id, orElse: () => {});
+      final clone = _cloneList.firstWhere(
+        (c) => c['id'] == id,
+        orElse: () => {},
+      );
       if (clone.isNotEmpty && clone['active'] == true) {
         clone['active'] = false;
         _activeClones--;
@@ -119,7 +131,10 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
   void _startCooldown() {
     _cooldownTimer?.cancel();
     _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       setState(() {
         _cooldownSec--;
         if (_cooldownSec <= 0) {
@@ -137,26 +152,32 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text('👻 Phantom Echo',
-            style: GoogleFonts.orbitron(
-                color: const Color(0xFFCC44FF) /* TODO(i18n) */, fontWeight: FontWeight.bold)),
+        title: Text(
+          '👻 Phantom Echo',
+          style: GoogleFonts.orbitron(
+            color: const Color(0xFFCC44FF) /* TODO(i18n) */,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         iconTheme: const IconThemeData(color: Color(0xFFCC44FF)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(children: [
-          _buildCloneDisplay(),
-          const SizedBox(height: 20),
-          _buildCloneCards(),
-          const SizedBox(height: 16),
-          _buildStatusCard(),
-          const SizedBox(height: 16),
-          _buildFireButton(),
-          const SizedBox(height: 16),
-          _buildStatsCard(),
-          const SizedBox(height: 16),
-          _buildInfoCard(),
-        ]),
+        child: Column(
+          children: [
+            _buildCloneDisplay(),
+            const SizedBox(height: 20),
+            _buildCloneCards(),
+            const SizedBox(height: 16),
+            _buildStatusCard(),
+            const SizedBox(height: 16),
+            _buildFireButton(),
+            const SizedBox(height: 16),
+            _buildStatsCard(),
+            const SizedBox(height: 16),
+            _buildInfoCard(),
+          ],
+        ),
       ),
     );
   }
@@ -172,9 +193,10 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
               : [const Color(0xFF111122), const Color(0xFF0A0A1A)],
         ),
         border: Border.all(
-            color: _clonesActive
-                ? const Color(0xFFCC44FF).withAlpha(180)
-                : Colors.white12),
+          color: _clonesActive
+              ? const Color(0xFFCC44FF).withAlpha(180)
+              : Colors.white12,
+        ),
       ),
       child: AnimatedBuilder(
         animation: _shimmerAnim,
@@ -183,20 +205,23 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
           children: [
             // Original
             _avatarIcon(
-                label: 'YOU',
-                opacity: 1.0,
-                color: Colors.white,
-                active: true),
+              label: 'YOU',
+              opacity: 1.0,
+              color: Colors.white,
+              active: true,
+            ),
             // Clones
             ...List.generate(_numClones, (i) {
-              final active = _clonesActive &&
+              final active =
+                  _clonesActive &&
                   i < _cloneList.length &&
                   (_cloneList[i]['active'] as bool);
               return _avatarIcon(
-                  label: 'CLONE ${i + 1}',
-                  opacity: active ? _shimmerAnim.value : 0.2,
-                  color: const Color(0xFFCC44FF),
-                  active: active);
+                label: 'CLONE ${i + 1}',
+                opacity: active ? _shimmerAnim.value : 0.2,
+                color: const Color(0xFFCC44FF),
+                active: active,
+              );
             }),
           ],
         ),
@@ -204,22 +229,36 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
     );
   }
 
-  Widget _avatarIcon(
-      {required String label,
-      required double opacity,
-      required Color color,
-      required bool active}) {
+  Widget _avatarIcon({
+    required String label,
+    required double opacity,
+    required Color color,
+    required bool active,
+  }) {
     return Opacity(
       opacity: opacity,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.person, color: color, size: 48),
-        Text(label,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.person, color: color, size: 48),
+          Text(
+            label,
             style: GoogleFonts.orbitron(
-                color: color, fontSize: 10, fontWeight: FontWeight.bold)),
-        if (active && label != 'YOU')
-          Text('⚔️ attacking',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */, fontSize: 9)),
-      ]),
+              color: color,
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          if (active && label != 'YOU')
+            Text(
+              '⚔️ attacking',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */,
+                fontSize: 9,
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -233,12 +272,19 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
           border: Border.all(color: Colors.white12),
         ),
         child: Center(
-          child: Text('No clones active',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */, fontSize: 13)),
+          child: Text(
+            'No clones active',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */,
+              fontSize: 13,
+            ),
+          ),
         ),
       );
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: _cloneList.map((clone) {
         final active = clone['active'] as bool;
         return Padding(
@@ -251,32 +297,57 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
                   : const Color(0xFF111122),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                  color: active ? const Color(0xFFCC44FF) : Colors.white12),
-            ),
-            child: Row(children: [
-              Icon(Icons.person,
-                  color: active ? const Color(0xFFCC44FF) : Colors.white.withValues(alpha: 0.24),
-                  size: 28),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Clone ${clone['id']}',
-                      style: TextStyle(
-                          color: active ? Colors.white : Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */,
-                          fontWeight: FontWeight.bold)),
-                  Text(active ? 'Attacking enemies...' : 'Destroyed',
-                      style: TextStyle(
-                          color: active ? const Color(0xFFCC44FF) : Colors.red,
-                          fontSize: 12)),
-                ]),
+                color: active ? const Color(0xFFCC44FF) : Colors.white12,
               ),
-              if (active)
-                TextButton(
-                  onPressed: () => _destroyClone(clone['id'] as int),
-                  child: const Text('DESTROY',
-                      style: TextStyle(color: Colors.red, fontSize: 11) /* TODO(i18n) */),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.person,
+                  color: active
+                      ? const Color(0xFFCC44FF)
+                      : Colors.white.withValues(alpha: 0.24),
+                  size: 28,
                 ),
-            ]),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Clone ${clone['id']}',
+                        style: TextStyle(
+                          color: active
+                              ? Colors.white
+                              : Colors.white.withValues(
+                                  alpha: 0.38,
+                                ) /* TODO(i18n) */,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        active ? 'Attacking enemies...' : 'Destroyed',
+                        style: TextStyle(
+                          color: active ? const Color(0xFFCC44FF) : Colors.red,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (active)
+                  TextButton(
+                    onPressed: () => _destroyClone(clone['id'] as int),
+                    child: const Text(
+                      'DESTROY',
+                      style: TextStyle(
+                        color: Colors.red,
+                        fontSize: 11,
+                      ) /* TODO(i18n) */,
+                    ),
+                  ),
+              ],
+            ),
           ),
         );
       }).toList(),
@@ -295,9 +366,12 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
         _clonesActive
             ? '👻 $_activeClones clone(s) active! Confusing enemies... $_cloneSec s left'
             : _onCooldown
-                ? '⏳ Phantom energy recharging... $_cooldownSec s'
-                : '👻 Ready to split into phantom echoes!',
-        style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
+            ? '⏳ Phantom energy recharging... $_cooldownSec s'
+            : '👻 Ready to split into phantom echoes!',
+        style: TextStyle(
+          color: Colors.white.withValues(alpha: 0.7),
+          fontSize: 13,
+        ),
         textAlign: TextAlign.center,
       ),
     );
@@ -314,15 +388,21 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
           _clonesActive
               ? '👻 CLONES ACTIVE ($_cloneSec s)'
               : _onCooldown
-                  ? 'RECHARGING: $_cooldownSec s'
-                  : '👻 PHANTOM ECHO!',
+              ? 'RECHARGING: $_cooldownSec s'
+              : '👻 PHANTOM ECHO!',
           style: GoogleFonts.orbitron(fontWeight: FontWeight.bold),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: canFire ? const Color(0xFFCC44FF) : const Color(0xFF111122),
-          foregroundColor: canFire ? Colors.white : Colors.white.withValues(alpha: 0.38),
+          backgroundColor: canFire
+              ? const Color(0xFFCC44FF)
+              : const Color(0xFF111122),
+          foregroundColor: canFire
+              ? Colors.white
+              : Colors.white.withValues(alpha: 0.38),
           padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
     );
@@ -336,23 +416,35 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
-      child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-        _stat('USED', '$_timesUsed', Icons.copy),
-        _stat('CLONE DMG', '$_totalCloneDamage', Icons.flash_on),
-        _stat('CLONES', '$_numClones', Icons.person),
-      ]),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _stat('USED', '$_timesUsed', Icons.copy),
+          _stat('CLONE DMG', '$_totalCloneDamage', Icons.flash_on),
+          _stat('CLONES', '$_numClones', Icons.person),
+        ],
+      ),
     );
   }
 
   Widget _stat(String label, String value, IconData icon) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-      Icon(icon, color: const Color(0xFFCC44FF), size: 20),
-      const SizedBox(height: 4),
-      Text(value,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, color: const Color(0xFFCC44FF), size: 20),
+        const SizedBox(height: 4),
+        Text(
+          value,
           style: GoogleFonts.orbitron(
-              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-      Text(label, style: const TextStyle(color: Colors.grey, fontSize: 10)),
-    ]);
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 15,
+          ),
+        ),
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 10)),
+      ],
+    );
   }
 
   Widget _buildInfoCard() {
@@ -363,20 +455,31 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('ABILITY INFO',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'ABILITY INFO',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFFCC44FF) /* TODO(i18n) */, fontSize: 11)),
-        const SizedBox(height: 8),
-        Text(
-          '• Spawns 2 phantom clones that mimic your attacks\n'
-          '• Clones deal 30-70 damage every 1.5 seconds each\n'
-          '• Enemies may target clones instead of you!\n'
-          '• Clones last 6 seconds or until destroyed\n'
-          '• 40-second cooldown — high skill ceiling ability',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */, fontSize: 12, height: 1.6),
-        ),
-      ]),
+              color: const Color(0xFFCC44FF) /* TODO(i18n) */,
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '• Spawns 2 phantom clones that mimic your attacks\n'
+            '• Clones deal 30-70 damage every 1.5 seconds each\n'
+            '• Enemies may target clones instead of you!\n'
+            '• Clones last 6 seconds or until destroyed\n'
+            '• 40-second cooldown — high skill ceiling ability',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */,
+              fontSize: 12,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

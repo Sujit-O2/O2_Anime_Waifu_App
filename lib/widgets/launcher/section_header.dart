@@ -55,13 +55,7 @@ class SectionHeader extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: bottomSpacing),
       child: trailing != null
-          ? Row(
-              children: [
-                header,
-                const Spacer(),
-                trailing!,
-              ],
-            )
+          ? Row(children: [header, const Spacer(), trailing!])
           : header,
     );
   }

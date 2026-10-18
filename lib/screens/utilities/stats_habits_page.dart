@@ -2,13 +2,11 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-
 
 class StatsAndHabitsPage extends StatefulWidget {
   const StatsAndHabitsPage({super.key});
@@ -29,10 +27,9 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
   void initState() {
     super.initState();
     try {
-      unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('stats_habits'));
+      unawaited(AppDB.instance.recordUsage('stats_habits'));
     } catch (e, st) {
-      AppLogger.error('stats_habits_page', error: e, stackTrace: st);
+      AppLogger.error('stats_habits_page', '', e, st);
     }
     _tabController = TabController(length: 2, vsync: this);
     _loadStats();
@@ -55,7 +52,7 @@ AppDB.instance.recordUsage('stats_habits'));
       'music': 0,
       'games': 0,
       'feelings': 0,
-      'help': 0
+      'help': 0,
     };
 
     for (var s in saved) {
@@ -93,7 +90,7 @@ AppDB.instance.recordUsage('stats_habits'));
           }
         }
       } catch (e, st) {
-        AppLogger.error('stats_habits_page', error: e, stackTrace: st);
+        AppLogger.error('stats_habits_page', '', e, st);
       }
     }
 
@@ -101,8 +98,9 @@ AppDB.instance.recordUsage('stats_habits'));
       setState(() {
         // Filter out zero count topics and sort
         _topicCounts = Map.fromEntries(
-            topics.entries.where((e) => e.value > 0).toList()
-              ..sort((a, b) => b.value.compareTo(a.value)));
+          topics.entries.where((e) => e.value > 0).toList()
+            ..sort((a, b) => b.value.compareTo(a.value)),
+        );
       });
     }
   }
@@ -115,12 +113,13 @@ AppDB.instance.recordUsage('stats_habits'));
         final List<dynamic> decoded = jsonDecode(hString);
         if (!mounted) return;
         setState(() {
-          _habits =
-              decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+          _habits = decoded
+              .map((e) => Map<String, dynamic>.from(e as Map))
+              .toList();
         });
         _checkHabitResets();
       } catch (e, st) {
-        AppLogger.error('stats_habits_page', error: e, stackTrace: st);
+        AppLogger.error('stats_habits_page', '', e, st);
       }
     }
   }
@@ -171,8 +170,9 @@ AppDB.instance.recordUsage('stats_habits'));
       if (hab['isDoneToday'] == true) {
         // Undo
         hab['isDoneToday'] = false;
-        hab['streak'] =
-            (hab['streak'] as int) > 0 ? (hab['streak'] as int) - 1 : 0;
+        hab['streak'] = (hab['streak'] as int) > 0
+            ? (hab['streak'] as int) - 1
+            : 0;
         hab['lastDoneDate'] = ''; // Overly simple, but works for immediate undo
       } else {
         // Do
@@ -181,7 +181,7 @@ AppDB.instance.recordUsage('stats_habits'));
         hab['lastDoneDate'] = today;
 
         // Reward affection for completing a habit!
-AffectionService.instance.addPoints(2);
+        AffectionService.instance.addPoints(2);
       }
     });
     _saveHabits();
@@ -200,8 +200,10 @@ AffectionService.instance.addPoints(2);
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title:
-            Text('New Habit', style: GoogleFonts.outfit(color: Colors.white)),
+        title: Text(
+          'New Habit',
+          style: GoogleFonts.outfit(color: Colors.white),
+        ),
         content: TextField(
           controller: tc,
           style: const TextStyle(color: Colors.white),
@@ -215,12 +217,15 @@ AffectionService.instance.addPoints(2);
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child:
-                Text('Cancel', style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.54)),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).primaryColor),
+              backgroundColor: Theme.of(context).primaryColor,
+            ),
             onPressed: () {
               Navigator.pop(ctx);
               _addHabit(tc.text);
@@ -236,30 +241,42 @@ AffectionService.instance.addPoints(2);
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text('Relationship status',
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 16)),
+        Text(
+          'Relationship status',
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.54),
+            fontSize: 16,
+          ),
+        ),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-              color: Colors.white10, borderRadius: BorderRadius.circular(16)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+            color: Colors.white10,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 '${AffectionService.instance.points} 💖',
                 style: GoogleFonts.outfit(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color:AffectionService.instance.levelColor),
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: AffectionService.instance.levelColor,
+                ),
               ),
               const SizedBox(height: 5),
-              Text(AffectionService.instance.levelName,
-                  style: GoogleFonts.outfit(fontSize: 18, color: Colors.white)),
+              Text(
+                AffectionService.instance.levelName,
+                style: GoogleFonts.outfit(fontSize: 18, color: Colors.white),
+              ),
               const SizedBox(height: 15),
               LinearProgressIndicator(
-                value:AffectionService.instance.levelProgress,
+                value: AffectionService.instance.levelProgress,
                 backgroundColor: Colors.white12,
-                color:AffectionService.instance.levelColor,
+                color: AffectionService.instance.levelColor,
                 minHeight: 8,
                 borderRadius: BorderRadius.circular(4),
               ),
@@ -267,28 +284,37 @@ AffectionService.instance.addPoints(2);
               Text(
                 '🔥 Daily Streak: ${AffectionService.instance.streakDays} days',
                 style: GoogleFonts.outfit(
-                    color: Colors.orangeAccent, fontWeight: FontWeight.bold),
-              )
+                  color: Colors.orangeAccent,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
         ),
         const SizedBox(height: 30),
         if (_topicCounts.isNotEmpty) ...[
-          Text('Favorite Topics',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 16)),
+          Text(
+            'Favorite Topics',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontSize: 16,
+            ),
+          ),
           const SizedBox(height: 10),
           Wrap(
             spacing: 10,
             runSpacing: 10,
             children: _topicCounts.entries
-                .map((e) => Chip(
-                      label: Text('${e.key} (${e.value})'),
-                      backgroundColor: Colors.white12,
-                      labelStyle: const TextStyle(color: Colors.white),
-                    ))
+                .map(
+                  (e) => Chip(
+                    label: Text('${e.key} (${e.value})'),
+                    backgroundColor: Colors.white12,
+                    labelStyle: const TextStyle(color: Colors.white),
+                  ),
+                )
                 .toList(),
           ),
-        ]
+        ],
       ],
     );
   }
@@ -299,9 +325,14 @@ AffectionService.instance.addPoints(2);
         Expanded(
           child: _habits.isEmpty
               ? Center(
-                  child: Text('No habits yet.\nZero Two will cheer you on!',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))))
+                  child: Text(
+                    'No habits yet.\nZero Two will cheer you on!',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.54),
+                    ),
+                  ),
+                )
               : ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: _habits.length,
@@ -314,12 +345,15 @@ AffectionService.instance.addPoints(2);
                           : Colors.white10,
                       margin: const EdgeInsets.only(bottom: 12),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       child: ListTile(
                         leading: IconButton(
                           icon: Icon(
                             isDone ? Icons.check_circle : Icons.circle_outlined,
-                            color: isDone ? Colors.greenAccent : Colors.white.withValues(alpha: 0.54),
+                            color: isDone
+                                ? Colors.greenAccent
+                                : Colors.white.withValues(alpha: 0.54),
                             size: 32,
                           ),
                           onPressed: () => _toggleHabit(i),
@@ -329,17 +363,23 @@ AffectionService.instance.addPoints(2);
                           style: GoogleFonts.outfit(
                             color: Colors.white,
                             fontSize: 18,
-                            decoration:
-                                isDone ? TextDecoration.lineThrough : null,
-                            decorationColor: Colors.white.withValues(alpha: 0.54),
+                            decoration: isDone
+                                ? TextDecoration.lineThrough
+                                : null,
+                            decorationColor: Colors.white.withValues(
+                              alpha: 0.54,
+                            ),
                           ),
                         ),
-                        subtitle: Text('🔥 ${hab['streak']} day streak',
-                            style:
-                                TextStyle(color: Colors.orangeAccent.shade200)),
+                        subtitle: Text(
+                          '🔥 ${hab['streak']} day streak',
+                          style: TextStyle(color: Colors.orangeAccent.shade200),
+                        ),
                         trailing: IconButton(
-                          icon: Icon(Icons.delete_outline,
-                              color: Colors.white.withValues(alpha: 0.38)),
+                          icon: Icon(
+                            Icons.delete_outline,
+                            color: Colors.white.withValues(alpha: 0.38),
+                          ),
                           onPressed: () => _deleteHabit(i),
                         ),
                       ),
@@ -355,14 +395,17 @@ AffectionService.instance.addPoints(2);
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30)),
+                borderRadius: BorderRadius.circular(30),
+              ),
             ),
             icon: const Icon(Icons.add),
-            label: const Text('Add Habit',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            label: const Text(
+              'Add Habit',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             onPressed: _showAddHabitDialog,
           ),
-        )
+        ),
       ],
     );
   }
@@ -372,8 +415,10 @@ AffectionService.instance.addPoints(2);
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text('Stats & Habits',
-            style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        title: Text(
+          'Stats & Habits',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         bottom: TabBar(
@@ -389,10 +434,7 @@ AffectionService.instance.addPoints(2);
       ),
       body: TabBarView(
         controller: _tabController,
-        children: [
-          _buildStatsTab(),
-          _buildHabitsTab(),
-        ],
+        children: [_buildStatsTab(), _buildHabitsTab()],
       ),
     );
   }

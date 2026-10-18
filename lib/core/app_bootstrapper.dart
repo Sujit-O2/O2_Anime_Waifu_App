@@ -1,18 +1,12 @@
 import 'package:anime_waifu/core/async/safe_async.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
-import 'package:anime_waifu/core/di/service_locator.dart';
-import 'package:anime_waifu/core/repositories/user_settings_repository.dart';
-import 'package:anime_waifu/services/utilities_core/proactive_worker.dart' show callbackDispatcher;
+import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
+    show callbackDispatcher;
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:anime_waifu/core/observability/crashlytics_reporter.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'package:anime_waifu/core/constants.dart';
@@ -20,7 +14,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/services/storage_maintenance_service.dart';
 import 'package:anime_waifu/core/services/widget_refresh_coordinator.dart';
 import 'package:anime_waifu/utils/pii_sanitizer.dart';
-import 'package:anime_waifu/core/image_cache_manager.dart';
 import 'package:anime_waifu/core/di/service_locator.dart' as di;
 import 'package:anime_waifu/utils/lazy_service_loader.dart';
 import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
@@ -29,9 +22,7 @@ import 'package:anime_waifu/services/utilities_core/geofencing_service.dart';
 import 'package:anime_waifu/services/notifications_email/smart_notification_service.dart';
 import 'package:anime_waifu/services/notifications/fcm_service.dart';
 import 'package:anime_waifu/services/utilities_core/reminder_service.dart';
-import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/services/utilities_core/quote_service.dart';
-import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/analytics_monitoring/performance_monitoring_service.dart';
 import 'package:anime_waifu/services/utilities_core/adaptive_performance_engine.dart';
 import 'package:anime_waifu/services/utilities_core/geo_intelligence_service.dart';
@@ -43,12 +34,31 @@ import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
 import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
     show themeNotifier, defaultThemeMode;
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
-
-
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:anime_waifu/core/router/app_info_cache.dart';
+import 'package:anime_waifu/core/app_config.dart';
 
 class AppBootstrapper {
-  static Future<void> bootstrapAllServices() async {
+  /// BOOT-011 Stage A — the lazy services that must be registered and
+  /// initialized as part of the first-usable-frame critical path.
+  static const List<String> stageACriticalLazyServices = <String>[
+    'workmanager',
+    'smartNotification',
+  ];
+
+  /// BOOT-011 — breathing room between Stage A and Stage B so the first
+  /// frames render without competing with the deferred bootstrap work.
+  static const Duration stageBDelay = Duration(milliseconds: 400);
+
+  /// BOOT-011 Stage A (critical first-frame budget): router-ready signal, DI
+  /// container, timezone/app-version warmup, lazy platform service
+  /// registration and the init-critical lazy services only. Everything
+  /// non-critical lives in [bootstrapDeferredServices].
+  ///
+  /// Failure behavior is unchanged from pre-staging: DI init failures are
+  /// caught here; lazy loader failures are caught by their own registered
+  /// closures in [registerLazyPlatformServices].
+  static Future<void> bootstrapCriticalServices() async {
     // K1: this method is scheduled from a post-frame callback in `main.dart`,
     // so the root `MaterialApp` is already mounted and its Navigator can accept
     // a push. Signalling here unblocks `NotificationService`'s cold-start
@@ -56,27 +66,49 @@ class AppBootstrapper {
     // this bootstrap never runs). Idempotent, so warm starts are harmless.
     NotificationService().signalRouterReady();
 
-    // Initialize get_it DI container first
+    // Initialize get_it DI container first (must stay on the critical path —
+    // the chat screen resolves services via `di.sl`).
     try {
       await di.initServiceLocator();
       if (kDebugMode) AppLogger.debug('Bootstrap', 'DI container initialized');
-    } catch (e, st) {
+
+      try {
+        tzdata.initializeTimeZones();
+      } catch (e, st) {
+        if (kDebugMode) AppLogger.debug('Bootstrap', 'initializeTimeZones failed: $e\n$st');
+      }
+
+      try {
+        final packageInfo = await appPackageInfo();
+        di.sl<AppConfig>().appVersion = 'v${packageInfo.version}';
+      } catch (e, st) {
+        if (kDebugMode) AppLogger.debug('Bootstrap', 'appPackageInfo failed: $e\n$st');
+      }
+    } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Bootstrap', 'DI container init failed: $e');
     }
     registerLazyPlatformServices();
-    await LazyServiceLoader.initCritical(const [
-      'workmanager',
-      'smartNotification',
-    ]);
+    await LazyServiceLoader.initCritical(stageACriticalLazyServices);
+  }
+
+  /// BOOT-011 Stage B (deferred, after first paint + [stageBDelay]):
+  /// proactive background health, storage maintenance, widgets, FCM and the
+  /// heavy orchestrator chain. Every item keeps its pre-staging try/catch (or
+  /// `safeUnawaited`/`catchError` guard) so a Stage B failure can never crash
+  /// startup. Work is identical to the pre-BOOT-011 single-pass bootstrap —
+  /// only the start time moved.
+  static Future<void> bootstrapDeferredServices() async {
     // AL19: fire-and-forget with guaranteed error reporting (never raw
     // `unawaited` for fallible futures).
     safeUnawaited(
       () => proactive_worker.ensureProactiveBackgroundHealthy(),
       context: 'Bootstrap.proactive',
     );
-    safeUnawaited(StorageMaintenanceService.runDailyStorageMaintenance,
-        context: 'Bootstrap.storageMaintenance');
+    safeUnawaited(
+      StorageMaintenanceService.runDailyStorageMaintenance,
+      context: 'Bootstrap.storageMaintenance',
+    );
 
     unawaited(
       HomeWidgetService.updateQuoteWidget(
@@ -90,7 +122,10 @@ class AppBootstrapper {
       }),
     );
     unawaited(
-      WidgetRefreshCoordinator.refreshAllWidgets().catchError((Object e, StackTrace st) {
+      WidgetRefreshCoordinator.refreshAllWidgets().catchError((
+        Object e,
+        StackTrace st,
+      ) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'Widget bootstrap failed: $e\n$st');
       }),
@@ -105,84 +140,77 @@ class AppBootstrapper {
     unawaited(() async {
       try {
         await PerformanceMonitoringService.logAppLaunch();
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'PerformanceMonitoring failed: $e');
       }
       // ⚡ Adaptive performance engine — battery/frame-aware quality scaling
       try {
         await AdaptivePerformanceEngine().initialize();
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'AdaptivePerformanceEngine failed: $e');
       }
       // 📍 Geo Intelligence — location clustering, geo-fencing, heatmaps
       try {
         await GeoIntelligenceService().initialize();
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'GeoIntelligenceService failed: $e');
       }
       // Android Bridge — event stream for native → Flutter communication
       try {
-        await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.initialize();
-      } catch (e, st) {
+        await AndroidBridge.instance.initialize();
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'AndroidBridge init failed: $e');
       }
       // 📞 Call Monitor — AI auto-SMS on missed calls (native service handles detection)
       try {
         await CallMonitorService.instance.initialize();
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) AppLogger.debug('Bootstrap', 'CallMonitor failed: $e');
       }
       try {
         final orchestrator = MegaPowerfulServicesOrchestrator();
         await orchestrator.initializeAll();
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode) AppLogger.debug('Orchestrator', 'init failed: $e');
       }
     }());
   }
 
+  /// Original single entry point, kept for warm-restart style callers:
+  /// Stage A immediately, Stage B right after (no [stageBDelay] — callers
+  /// that want the painted-frame friendly spacing schedule the stages
+  /// individually as `main.dart` does).
+  static Future<void> bootstrapAllServices() async {
+    await bootstrapCriticalServices();
+    await bootstrapDeferredServices();
+  }
+
   /// B10: deferred FCM bootstrap. Extracted from `main()` (where it blocked the
-  /// first frame) and invoked from [bootstrapAllServices] once the first frame
-  /// has rendered. Failures stay non-fatal: push registration is optional, so
-  /// the app continues without it.
+  /// first frame) and invoked from [bootstrapDeferredServices] once the first
+  /// frame has rendered. Failures stay non-fatal: push registration is
+  /// optional, so the app continues without it.
   static Future<void> initializeNotificationService() async {
     try {
       await NotificationService().initialize();
       if (kDebugMode) AppLogger.debug('Auto', 'O2TRACE: FCM initialized');
-    } catch (fcmError, st) {
+    } catch (fcmError) {
       if (kDebugMode)
         AppLogger.debug('Auto', 'O2TRACE: FCM init failed: $fcmError');
     }
   }
 
   static Future<void> loadEnvSafely() async {
-    // Try loading from Flutter assets first (works in release APK)
-    try {
-      await dotenv.load(fileName: '.env');
-      if (kDebugMode) AppLogger.debug('Env', 'Loaded from assets');
-      return;
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Env', 'Asset load failed: $e');
-    }
-    // Fallback: load from file system (works in debug on device).
-    // AL32: Platform.environment is dart:io-only — never touch it on Web.
-    if (kIsWeb) return;
-    try {
-      await dotenv.load(fileName: '.env', mergeWith: Platform.environment);
-      if (kDebugMode) AppLogger.debug('Env', 'Loaded with platform merge');
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Env', 'All load attempts failed: $e');
-    }
+    // Relying on String.fromEnvironment instead of flutter_dotenv.
+    if (kDebugMode) AppLogger.debug('Env', 'Environment variables should be provided via --dart-define');
   }
 
   static Future<void> restoreThemePreferences() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final index = prefs.getInt(PrefsKeys.appThemeIndex) ?? 0;
 
       final savedTheme =
@@ -206,7 +234,6 @@ AndroidBridge.instance.initialize();
     }
   }
 
-
   static void disableRuntimeLogs() {
     // In debug mode, keep Flutter's default error handling so broken widgets
     // show the red error screen with full details — this makes it possible to
@@ -224,8 +251,7 @@ AndroidBridge.instance.initialize();
           details.stack,
         );
         unawaited(
-          // TODO(Architecture): Migrate FirebaseCrashlytics.instance to DI
-FirebaseCrashlytics.instance.recordError(
+          CrashlyticsReporter.recordError(
             details.exception,
             details.stack,
             reason: sanitizedMessage,
@@ -233,13 +259,11 @@ FirebaseCrashlytics.instance.recordError(
           ),
         );
       };
-      // TODO(Architecture): Migrate PlatformDispatcher.instance to DI
-PlatformDispatcher.instance.onError = (error, stack) {
+      PlatformDispatcher.instance.onError = (error, stack) {
         final sanitizedMessage = PiiSanitizer.sanitize('$error');
         AppLogger.error('PlatformError', sanitizedMessage, error, stack);
         unawaited(
-          // TODO(Architecture): Migrate FirebaseCrashlytics.instance to DI
-FirebaseCrashlytics.instance.recordError(
+          CrashlyticsReporter.recordError(
             error,
             stack,
             reason: sanitizedMessage,
@@ -323,7 +347,7 @@ FirebaseCrashlytics.instance.recordError(
     LazyServiceLoader.register('smartNotification', () async {
       try {
         await SmartNotificationService.instance.recordAppOpen();
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug(
             'Bootstrap',
@@ -333,8 +357,8 @@ FirebaseCrashlytics.instance.recordError(
     });
     LazyServiceLoader.register('reminderService', () async {
       try {
-ReminderService.instance.restoreActiveReminders();
-      } catch (e, st) {
+        ReminderService.instance.restoreActiveReminders();
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'ReminderService restore failed: $e');
       }
@@ -344,12 +368,15 @@ ReminderService.instance.restoreActiveReminders();
       try {
         // AL19 (unawaited_futures): awaited — init must complete before the
         // task configuration below runs.
-        await Workmanager().initialize(callbackDispatcher, isInDebugMode: false);
+        await Workmanager().initialize(
+          callbackDispatcher,
+          isInDebugMode: false,
+        );
         // Auto-enable background proactive on every startup
         final prefs = PrefsCache.instance;
         await prefs.setBool('true_background_proactive_enabled', true);
         await proactive_worker.configureProactiveBackgroundTask(enabled: true);
-      } catch (e, st) {
+      } catch (e) {
         if (kDebugMode)
           AppLogger.debug('Bootstrap', 'Workmanager bootstrap failed: $e');
       }

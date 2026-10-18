@@ -4,6 +4,10 @@ import android.app.AppOpsManager
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.usage.UsageStatsManager
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ContentValues
@@ -22,6 +26,8 @@ import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.os.StatFs
 import android.provider.AlarmClock
 import android.provider.CalendarContract
@@ -1037,6 +1043,10 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
 
     private fun getRecentApps(call: MethodCall, result: MethodChannel.Result) {
         try {
+            if (!hasUsageAccess()) {
+                result.success(emptyList<Map<String, Any>>())
+                return
+            }
             val limit = call.argument<Int>("limit") ?: 8
             val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
             val pm = context.packageManager
@@ -1070,7 +1080,36 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     }
 
     private fun getStepCount(result: MethodChannel.Result) {
-        result.success(0)
+        val manager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+        val sensor = manager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+        if (manager == null || sensor == null) {
+            result.success(-1)
+            return
+        }
+
+        val completed = java.util.concurrent.atomic.AtomicBoolean(false)
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                if (completed.compareAndSet(false, true)) {
+                    manager.unregisterListener(this)
+                    result.success(event.values.firstOrNull()?.toInt() ?: -1)
+                }
+            }
+
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+        }
+
+        val timeout = Runnable {
+            if (completed.compareAndSet(false, true)) {
+                manager.unregisterListener(listener)
+                result.success(-1)
+            }
+        }
+        if (!manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)) {
+            result.success(-1)
+            return
+        }
+        Handler(Looper.getMainLooper()).postDelayed(timeout, 2000)
     }
 
     // ---- Phone Black Box: read the local telemetry ring-buffer ----

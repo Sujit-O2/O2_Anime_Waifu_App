@@ -1,22 +1,128 @@
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/comick_provider.dart';
-import 'package:anime_waifu/services/manga_providers/madara_generic_provider.dart';
+import 'package:anime_waifu/services/manga_providers/mangapill_provider.dart';
+import 'package:anime_waifu/services/manga_providers/mangafire_provider.dart';
+import 'package:anime_waifu/services/manga_providers/mangabuddy_provider.dart';
+import 'package:anime_waifu/services/manga_providers/mangago_provider.dart';
 import 'package:anime_waifu/services/manga_providers/manga_dex_provider.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
-import 'package:anime_waifu/services/manga_providers/mangapark_provider.dart';
+import 'package:anime_waifu/services/manga_providers/hmanga_provider.dart';
 import 'package:anime_waifu/services/manga_providers/nhentai_provider.dart';
-import 'package:anime_waifu/services/manga_providers/raw_manhwa_provider.dart';
-import 'package:anime_waifu/services/utilities_core/robustness_wrappers.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 export 'package:anime_waifu/models/manga_models.dart';
 
-enum MangaSource { 
-  dex, comick, mangapark, nhentai, manhwa,
-  manytoon, mangatx, mangabob, webtoonxyz, mangaread, manhwa18,
-  manhwatop, zinmanga, freewebtoon, mangaweebs, reaperscans,
-  asurascans, flamescans, luminous
+enum MangaSource {
+  dex,
+  comick,
+  mangapill,
+  mangafire,
+  mangabuddy,
+  mangago,
+  mangapark,
+  // Retained only so old reading-history rows keep their original source.
+  nhentai,
+  hmanga,
+  manhwa,
+  manytoon,
+  mangatx,
+  mangabob,
+  webtoonxyz,
+  mangaread,
+  manhwa18,
+  manhwatop,
+  zinmanga,
+  freewebtoon,
+  mangaweebs,
+  reaperscans,
+  asurascans,
+  flamescans,
+  luminous,
+  isekaiscan,
+  manga347,
+  harimanga,
+  kunmanga,
+  s2manga,
+  aquamanga,
+  lilymanga,
+  nightcomic,
+  mangaclash,
+  mangachill,
+  manhuaus,
+  manhwaclan,
+  toonclash,
+  firstkissmanga,
+  hiperdex,
+  manhwa365,
+  cozmanga,
+  topmanhua,
+  manhwabuddy,
+  manga68,
+  manhwafull,
+  skymanga,
+  manhwahentai,
+  toonGod,
+  manhwalist,
+  webtoontr,
+  manhwatrend,
+  webtoonscan,
+  manhwaus,
 }
+
+/// Logical grouping of manga sources into display categories.
+extension MangaCategoryX on MangaCategory {
+  String get label {
+    switch (this) {
+      case MangaCategory.manga:
+        return 'Manga';
+      case MangaCategory.manhwa:
+        return 'Manhwa';
+      case MangaCategory.adult:
+        return 'Adult 🔞';
+      case MangaCategory.adultManhwa:
+        return 'Adult Manhwa 🔞';
+    }
+  }
+
+  String get emoji {
+    switch (this) {
+      case MangaCategory.manga:
+        return '📖';
+      case MangaCategory.manhwa:
+        return '🌸';
+      case MangaCategory.adult:
+        return '🔞';
+      case MangaCategory.adultManhwa:
+        return '🌶️';
+    }
+  }
+}
+
+/// Which [MangaSource] entries belong to each [MangaCategory].
+/// Each category exposes its curated catalog providers.
+const Map<MangaCategory, List<MangaSource>> kCategorySources = {
+  MangaCategory.manga: [
+    MangaSource.dex,
+    MangaSource.mangabuddy,
+    MangaSource.mangapill,
+    MangaSource.comick,
+    MangaSource.mangafire,
+    MangaSource.mangago,
+  ],
+  MangaCategory.manhwa: [
+    MangaSource.dex,
+    MangaSource.comick,
+    MangaSource.mangafire,
+    MangaSource.mangabuddy,
+  ],
+  MangaCategory.adult: [
+    MangaSource.nhentai,
+    MangaSource.hmanga,
+    MangaSource.dex,
+    MangaSource.comick,
+  ],
+  MangaCategory.adultManhwa: [MangaSource.dex, MangaSource.comick],
+};
 
 class _MangaTtlEntry {
   final List<MangaItem> value;
@@ -27,93 +133,108 @@ class _MangaTtlEntry {
 class MangaService {
   static MangaSource currentSource = MangaSource.dex;
 
-  static final MangaDexProvider   _dexProvider      = MangaDexProvider();
-  static final ComickProvider     _comickProvider   = ComickProvider();
-  static final MangaParkProvider  _mpProvider       = MangaParkProvider();
-  static final NhentaiProvider    _nhProvider       = NhentaiProvider();
-  static final RawManhwaProvider  _manhwaProvider   = RawManhwaProvider();
-
-  static final Map<MangaSource, MangaProvider> _madaraProviders = {
-    MangaSource.manytoon: RobustMangaWrapper(primary: MadaraGenericProvider(providerName: 'ManyToon', providerBaseUrl: 'https://manytoon.com', isAdult: true), secondary: _comickProvider),
-    MangaSource.mangatx: RobustMangaWrapper(primary: MadaraGenericProvider(providerName: 'MangaTx', providerBaseUrl: 'https://mangatx.com', isAdult: false), secondary: _dexProvider),
-    MangaSource.mangabob: RobustMangaWrapper(primary: MadaraGenericProvider(providerName: 'MangaBob', providerBaseUrl: 'https://mangabob.com', isAdult: false), secondary: _dexProvider),
-    MangaSource.webtoonxyz: RobustMangaWrapper(primary: MadaraGenericProvider(providerName: 'WebtoonXYZ', providerBaseUrl: 'https://www.webtoon.xyz', isAdult: true), secondary: _comickProvider),
-    MangaSource.mangaread: RobustMangaWrapper(primary: MadaraGenericProvider(providerName: 'MangaRead', providerBaseUrl: 'https://www.mangaread.org', isAdult: false), secondary: _dexProvider),
-    MangaSource.manhwa18: RobustMangaWrapper(primary: MadaraGenericProvider(providerName: 'Manhwa18', providerBaseUrl: 'https://manhwa18.com', isAdult: true), secondary: _nhProvider),
-    MangaSource.manhwatop: RobustMangaWrapper(primary: MadaraGenericProvider(providerName: 'ManhwaTop', providerBaseUrl: 'https://manhwatop.com', isAdult: false), secondary: _comickProvider),
-    MangaSource.zinmanga: RobustMangaWrapper(primary: MadaraGenericProvider(providerName: 'ZinManga', providerBaseUrl: 'https://zinmanga.com', isAdult: false), secondary: _dexProvider),
-    MangaSource.freewebtoon: RobustMangaWrapper(primary: MadaraGenericProvider(providerName: 'FreeWebtoons', providerBaseUrl: 'https://freewebtooncoins.com', isAdult: false), secondary: _dexProvider),
-    MangaSource.mangaweebs: RobustMangaWrapper(primary: MadaraGenericProvider(providerName: 'MangaWeebs', providerBaseUrl: 'https://mangaweebs.in', isAdult: false), secondary: _comickProvider),
-    MangaSource.reaperscans: RobustMangaWrapper(primary: MadaraGenericProvider(providerName: 'ReaperScans', providerBaseUrl: 'https://reaperscans.com', isAdult: false), secondary: _dexProvider),
-    MangaSource.asurascans: RobustMangaWrapper(primary: MadaraGenericProvider(providerName: 'AsuraScans', providerBaseUrl: 'https://asurascans.com', isAdult: false), secondary: _comickProvider),
-    MangaSource.flamescans: RobustMangaWrapper(primary: MadaraGenericProvider(providerName: 'FlameScans', providerBaseUrl: 'https://flamescans.org', isAdult: false), secondary: _dexProvider),
-    MangaSource.luminous: RobustMangaWrapper(primary: MadaraGenericProvider(providerName: 'Luminous', providerBaseUrl: 'https://luminousscans.com', isAdult: false), secondary: _comickProvider),
+  static const Map<String, String> _mangaPillCoverHeaders = {
+    'User-Agent':
+        'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36',
+    'Referer': 'https://mangapill.com/',
   };
 
-  static MangaProvider get _provider {
-    if (_madaraProviders.containsKey(currentSource)) {
-      return _madaraProviders[currentSource]!;
-    }
-    switch (currentSource) {
-      case MangaSource.dex:         return _dexProvider;
-      case MangaSource.comick:      return _comickProvider;
-      case MangaSource.mangapark:   return _mpProvider;
-      case MangaSource.nhentai:     return _nhProvider;
-      case MangaSource.manhwa:      return _manhwaProvider;
-      default:                      return _dexProvider; // Fallback
+  static Map<String, String> coverImageHeaders(MangaSource source) =>
+      source == MangaSource.mangapill ? _mangaPillCoverHeaders : const {};
+
+  static Map<String, String> coverImageHeadersForUrl(String url) =>
+      Uri.tryParse(url)?.host == 'cdn.readdetectiveconan.com'
+      ? _mangaPillCoverHeaders
+      : const {};
+
+  static final MangaDexProvider _dexProvider = MangaDexProvider();
+  static final ComickProvider _comickProvider = ComickProvider();
+  static final MangaPillProvider _mangaPillProvider = MangaPillProvider();
+  static final MangaFireProvider _mangaFireProvider = MangaFireProvider();
+  static final MangaBuddyProvider _mangaBuddyProvider = MangaBuddyProvider();
+  static final MangaGoProvider _mangaGoProvider = MangaGoProvider();
+  static final NhentaiProvider _nhentaiProvider = NhentaiProvider();
+  static final HmangaProvider _hmangaProvider = HmangaProvider();
+
+  static MangaProvider _providerFor(MangaSource source) {
+    switch (source) {
+      case MangaSource.dex:
+        return _dexProvider;
+      case MangaSource.comick:
+        return _comickProvider;
+      case MangaSource.mangapill:
+        return _mangaPillProvider;
+      case MangaSource.mangafire:
+        return _mangaFireProvider;
+      case MangaSource.mangabuddy:
+        return _mangaBuddyProvider;
+      case MangaSource.mangago:
+        return _mangaGoProvider;
+      case MangaSource.nhentai:
+        return _nhentaiProvider;
+      case MangaSource.hmanga:
+        return _hmangaProvider;
+      default:
+        throw UnsupportedError(
+          'The ${source.name} manga source is no longer available.',
+        );
     }
   }
+
+  static MangaProvider get _provider => _providerFor(currentSource);
 
   static String get sourceName => _provider.name;
 
-  static String sourceDisplayName(MangaSource s) {
-    if (_madaraProviders.containsKey(s)) {
-      final name = _madaraProviders[s]!.name;
-      // Assume _madaraProviders maps RobustMangaWrapper which exposes name.
-      // To determine isAdult, we check if primary is MadaraGenericProvider.
-      final wrapper = _madaraProviders[s] as RobustMangaWrapper;
-      final isAdult = (wrapper.primary as MadaraGenericProvider).isAdult;
-      return isAdult ? '🔞 $name' : '🌸 $name';
-    }
-    switch (s) {
-      case MangaSource.dex:         return '🟠 MangaDex';
-      case MangaSource.comick:      return '🔵 ComicK';
-      case MangaSource.mangapark:   return '🟣 MangaPark';
-      case MangaSource.nhentai:     return '🔞 NHentai';
-      case MangaSource.manhwa:      return '🌸 Toonily';
-      case MangaSource.mangatx:     return '🌸 MangaTx';
-      case MangaSource.mangabob:    return '🌸 MangaBob';
-      case MangaSource.webtoonxyz:  return '🔞 WebtoonXYZ';
-      case MangaSource.mangaread:   return '🌸 MangaRead';
-      case MangaSource.manhwa18:    return '🔞 Manhwa18';
-      case MangaSource.manhwatop:   return '🌸 ManhwaTop';
-      case MangaSource.zinmanga:    return '🌸 ZinManga';
-      case MangaSource.freewebtoon: return '🌸 FreeWebtoons';
-      case MangaSource.mangaweebs:  return '🌸 MangaWeebs';
-      case MangaSource.reaperscans: return '🌸 ReaperScans';
-      case MangaSource.asurascans:  return '🌸 AsuraScans';
-      case MangaSource.flamescans:  return '🌸 FlameScans';
-      case MangaSource.luminous:    return '🌸 Luminous';
-      default:                      return '📖 Unknown'; // Fallback
+  static String sourceDisplayName(MangaSource source) {
+    switch (source) {
+      case MangaSource.dex:
+        return 'MangaDex';
+      case MangaSource.comick:
+        return 'ComicK';
+      case MangaSource.mangapill:
+        return 'MangaPill';
+      case MangaSource.mangafire:
+        return 'MangaFire';
+      case MangaSource.mangabuddy:
+        return 'MangaBuddy';
+      case MangaSource.mangago:
+        return 'MangaGo';
+      case MangaSource.nhentai:
+        return 'NHentai';
+      case MangaSource.hmanga:
+        return 'HManga';
+      default:
+        return '${source.name} (removed)';
     }
   }
 
-  static Future<List<MangaItem>> searchManga(String title,
-      {int limit = 24}) async {
+  static Future<List<MangaItem>> searchManga(
+    String title, {
+    int limit = 24,
+    int offset = 0,
+    MangaSource? source,
+    MangaCategory? category,
+  }) async {
     // AB79/AB84-analogue: 15-min TTL cache with stale-serve on failure, so
     // flaky provider APIs degrade to last-good data instead of empty pages.
     // AB89-analogue: cap absurd query lengths before they hit provider URLs.
     final q = title.trim();
     final capped = q.length > 100 ? q.substring(0, 100) : q;
-    final key = '${currentSource.name}|${capped.toLowerCase()}|$limit';
+    final selectedSource = source ?? currentSource;
+    final key =
+        '${selectedSource.name}|${category?.name ?? 'all'}|${capped.toLowerCase()}|$offset|$limit';
     final hit = _searchCache[key];
     if (hit != null && DateTime.now().isBefore(hit.expiresAt)) {
       return hit.value;
     }
     try {
-      final res = await _provider.searchManga(capped, limit: limit);
-      _searchCache[key] =
-          _MangaTtlEntry(res, DateTime.now().add(_kSearchTtl));
+      final res = await _providerFor(
+        selectedSource,
+      ).searchManga(capped, limit: limit, offset: offset, category: category);
+      if (res.isEmpty) {
+        return hit?.value ?? res;
+      }
+      _searchCache[key] = _MangaTtlEntry(res, DateTime.now().add(_kSearchTtl));
       if (_searchCache.length > _kMaxSearchCache) {
         _searchCache.remove(_searchCache.keys.first);
       }
@@ -128,24 +249,111 @@ class MangaService {
 
   static final Map<String, _MangaTtlEntry> _searchCache =
       <String, _MangaTtlEntry>{};
+  static final Map<String, _MangaTtlEntry> _catalogCache =
+      <String, _MangaTtlEntry>{};
+  static final Map<String, Future<List<MangaItem>>> _catalogRequests =
+      <String, Future<List<MangaItem>>>{};
   static const Duration _kSearchTtl = Duration(minutes: 15);
+  static const Duration _kCatalogTtl = Duration(minutes: 5);
   static const int _kMaxSearchCache = 100;
+  static const int _kMaxCatalogCache = 120;
 
-  static Future<List<MangaItem>> getTrending({int limit = 24, int offset = 0}) =>
-      _provider.getTrending(limit: limit, offset: offset);
+  static Future<List<MangaItem>> _cachedCatalog(
+    String key,
+    Future<List<MangaItem>> Function() load,
+  ) async {
+    final hit = _catalogCache[key];
+    if (hit != null && DateTime.now().isBefore(hit.expiresAt)) {
+      return hit.value;
+    }
+    final pending = _catalogRequests[key];
+    if (pending != null) return pending;
 
-  static Future<List<MangaItem>> getByTag(String tagId, {int limit = 24, int offset = 0}) =>
-      _provider.getByTag(tagId, limit: limit, offset: offset);
+    // Keep the future so concurrent callers can share the in-flight request.
+    // ignore: unawaited_futures
+    final request = load();
+    _catalogRequests[key] = request;
+    try {
+      final result = await request;
+      if (result.isEmpty) return hit?.value ?? result;
+      _catalogCache[key] = _MangaTtlEntry(
+        result,
+        DateTime.now().add(_kCatalogTtl),
+      );
+      if (_catalogCache.length > _kMaxCatalogCache) {
+        _catalogCache.remove(_catalogCache.keys.first);
+      }
+      return result;
+    } catch (_) {
+      if (hit != null) return hit.value;
+      rethrow;
+    } finally {
+      if (identical(_catalogRequests[key], request)) {
+        final _ = _catalogRequests.remove(key);
+      }
+    }
+  }
 
-  static Future<List<ChapterItem>> getChapters(String mangaId,
-          {String lang = 'en', int limit = 100, int offset = 0}) =>
-      _provider.getChapters(mangaId, lang: lang, limit: limit, offset: offset);
+  static Future<List<MangaItem>> getTrending({
+    int limit = 24,
+    int offset = 0,
+    MangaSource? source,
+    MangaCategory? category,
+  }) {
+    final selected = source ?? currentSource;
+    final provider = _providerFor(selected);
+    final key =
+        'trending:${selected.name}:${category?.name ?? 'all'}:$offset:$limit';
+    return _cachedCatalog(
+      key,
+      () => provider.getTrending(
+        limit: limit,
+        offset: offset,
+        category: category,
+      ),
+    );
+  }
 
-  static Future<ChapterPages?> getChapterPages(String chapterId,
-          {bool dataSaver = false}) =>
-      _provider.getChapterPages(chapterId, dataSaver: dataSaver);
+  static Future<List<MangaItem>> getByTag(
+    String tagId, {
+    int limit = 24,
+    int offset = 0,
+    MangaSource? source,
+    MangaCategory? category,
+  }) {
+    final selected = source ?? currentSource;
+    final provider = _providerFor(selected);
+    final key =
+        'tag:${selected.name}:${category?.name ?? 'all'}:${tagId.toLowerCase()}:$offset:$limit';
+    return _cachedCatalog(
+      key,
+      () => provider.getByTag(
+        tagId,
+        limit: limit,
+        offset: offset,
+        category: category,
+      ),
+    );
+  }
 
-  static Future<List<TagItem>> getTags() => _provider.getTags();
+  static Future<List<ChapterItem>> getChapters(
+    String mangaId, {
+    String lang = 'en',
+    int limit = 100,
+    int offset = 0,
+    MangaSource? source,
+  }) => _providerFor(
+    source ?? currentSource,
+  ).getChapters(mangaId, lang: lang, limit: limit, offset: offset);
+
+  static Future<ChapterPages?> getChapterPages(
+    String chapterId, {
+    bool dataSaver = false,
+    MangaSource? source,
+  }) => _providerFor(
+    source ?? currentSource,
+  ).getChapterPages(chapterId, dataSaver: dataSaver);
+
+  static Future<List<TagItem>> getTags({MangaSource? source}) =>
+      _providerFor(source ?? currentSource).getTags();
 }
-
-

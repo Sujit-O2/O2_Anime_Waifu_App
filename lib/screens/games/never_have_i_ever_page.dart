@@ -73,10 +73,10 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-    _slideAnim =
-        Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero).animate(
-      CurvedAnimation(parent: _slideCtrl, curve: Curves.easeOutCubic),
-    );
+    _slideAnim = Tween<Offset>(
+      begin: const Offset(1, 0),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _slideCtrl, curve: Curves.easeOutCubic));
     // Show local deck instantly (<1 frame), animate in, then refresh from AI in background
     _slideCtrl.forward();
     // Defer AI fetch to next frame so first paint is not janked
@@ -102,7 +102,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
         setState(() => _prompts = list);
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      if (kDebugMode) AppLogger.error('Auto', '', e, st);
     }
   }
 
@@ -177,8 +177,9 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                                     ? 'Prompt deck unavailable'
                                     : 'Card ${_idx + 1} of ${_prompts.length}',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.deepOrangeAccent
-                                      .withValues(alpha: 0.7),
+                                  color: Colors.deepOrangeAccent.withValues(
+                                    alpha: 0.7,
+                                  ),
                                   fontSize: 11,
                                 ),
                               ),
@@ -200,7 +201,9 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                                 Text(
                                   'Session pulse',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.7) /* TODO(i18n) */,
+                                    color: Colors.white.withValues(
+                                      alpha: 0.7,
+                                    ) /* TODO(i18n) */,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -220,7 +223,9 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                                 Text(
                                   'Track how many prompts land on "I have" versus "I haven\'t" as the deck rolls forward.',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.60) /* TODO(i18n) */,
+                                    color: Colors.white.withValues(
+                                      alpha: 0.60,
+                                    ) /* TODO(i18n) */,
                                     fontSize: 12,
                                     height: 1.35,
                                   ),
@@ -253,7 +258,9 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                                 Text(
                                   'Answered',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.54) /* TODO(i18n) */,
+                                    color: Colors.white.withValues(
+                                      alpha: 0.54,
+                                    ) /* TODO(i18n) */,
                                     fontSize: 11,
                                   ),
                                 ),
@@ -275,8 +282,8 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                             color: V2Theme.primaryColor,
                           ),
                         ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                        const SizedBox(width: 8),
+                        Expanded(
                           child: StatCard(
                             title: "I Haven't",
                             value: '$_haventCount',
@@ -296,8 +303,8 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                             color: Colors.amberAccent,
                           ),
                         ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                        const SizedBox(width: 8),
+                        Expanded(
                           child: StatCard(
                             title: 'Card',
                             value: _prompts.isEmpty ? '--' : '${_idx + 1}',
@@ -323,11 +330,15 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                             GlassCard(
                               margin: EdgeInsets.zero,
                               padding: const EdgeInsets.all(28),
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   const Text(
                                     '🎲',
-                                    style: TextStyle(fontSize: 42) /* TODO(i18n) */,
+                                    style: TextStyle(
+                                      fontSize: 42,
+                                    ) /* TODO(i18n) */,
                                   ),
                                   const SizedBox(height: 20),
                                   Text(
@@ -365,7 +376,9 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                               Text(
                                 'Tap next when you are ready for another card.',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.38) /* TODO(i18n) */,
+                                  color: Colors.white.withValues(
+                                    alpha: 0.38,
+                                  ) /* TODO(i18n) */,
                                   fontSize: 13,
                                 ),
                               ),
@@ -418,7 +431,3 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
     );
   }
 }
-
-
-
-

@@ -6,12 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/services/games_gamification/game_sounds_service.dart';
 
-
 /// Seasonal Events Manager
 /// Limited-time events, campaigns, battle passes, exclusive rewards
 /// 🎮 Features: Gacha pulls, event completion sounds, battle pass tiers
 class SeasonalEventsManager {
-  static final SeasonalEventsManager _instance = SeasonalEventsManager._internal();
+  static final SeasonalEventsManager _instance =
+      SeasonalEventsManager._internal();
 
   factory SeasonalEventsManager() {
     return _instance;
@@ -36,7 +36,9 @@ class SeasonalEventsManager {
     final now = DateTime.now();
     return _seasons.firstWhere(
       (s) => s.startDate.isBefore(now) && s.endDate.isAfter(now),
-      orElse: () => _seasons.isEmpty ? throw Exception('No seasons defined') : _seasons.first,
+      orElse: () => _seasons.isEmpty
+          ? throw Exception('No seasons defined')
+          : _seasons.first,
     );
   }
 
@@ -96,18 +98,27 @@ class SeasonalEventsManager {
     }
   }
 
-  Future<void> updateEventProgress(String userId, String eventId, int progressAmount) async {
+  Future<void> updateEventProgress(
+    String userId,
+    String eventId,
+    int progressAmount,
+  ) async {
     final event = _campaigns[eventId];
     final userProgress = _userProgress[userId];
 
-    if (event != null && userProgress != null && userProgress.events.containsKey(eventId)) {
+    if (event != null &&
+        userProgress != null &&
+        userProgress.events.containsKey(eventId)) {
       final prog = userProgress.events[eventId]!;
-      prog.progression = (prog.progression + progressAmount).clamp(0, event.progressionRequired);
+      prog.progression = (prog.progression + progressAmount).clamp(
+        0,
+        event.progressionRequired,
+      );
 
       if (prog.progression >= event.progressionRequired && !prog.claimed) {
         prog.claimed = true;
         event.completions++;
-        
+
         // 🎮 SOUND: Event complete!
         await GameSoundsService.instance.playEventComplete();
       }
@@ -120,7 +131,10 @@ class SeasonalEventsManager {
     final event = _campaigns[eventId];
     final userProgress = _userProgress[userId];
 
-    if (event != null && userProgress != null && userProgress.events[eventId]?.claimed == true && event.rewards.isNotEmpty) {
+    if (event != null &&
+        userProgress != null &&
+        userProgress.events[eventId]?.claimed == true &&
+        event.rewards.isNotEmpty) {
       final baseReward = event.rewards.first;
       final bonusMultiplier = 1.0 + (event.completions * 0.01);
 
@@ -164,11 +178,18 @@ class SeasonalEventsManager {
       userPulls: {},
     );
 
-    await _prefs.setString('gacha_pool:${gacha.gachaId}', jsonEncode(gacha.toJson()));
+    await _prefs.setString(
+      'gacha_pool:${gacha.gachaId}',
+      jsonEncode(gacha.toJson()),
+    );
     return gacha;
   }
 
-  Future<GachaPullResult> pullFromLimitedGacha(String userId, String gachaId, {bool usePremium = false}) async {
+  Future<GachaPullResult> pullFromLimitedGacha(
+    String userId,
+    String gachaId, {
+    bool usePremium = false,
+  }) async {
     final stored = _prefs.getString('gacha_pool:$gachaId');
     if (stored == null) throw Exception('Gacha not found');
 
@@ -179,15 +200,18 @@ class SeasonalEventsManager {
     await GameSoundsService.instance.playGachaPull();
 
     // 3% chance for guaranteed, guaranteed at pity
-    bool isExclusive = (DateTime.now().millisecond % 100) < 3 || gacha.currentPity >= gacha.guaranteedPity;
+    bool isExclusive =
+        (DateTime.now().millisecond % 100) < 3 ||
+        gacha.currentPity >= gacha.guaranteedPity;
 
     final character = isExclusive
-        ? gacha.exclusiveCharacters[(DateTime.now().millisecond % gacha.exclusiveCharacters.length)]
+        ? gacha.exclusiveCharacters[(DateTime.now().millisecond %
+              gacha.exclusiveCharacters.length)]
         : 'Standard Character';
 
     if (isExclusive) {
       gacha.currentPity = 0;
-      
+
       // 🎮 SOUND: 5-star / Legendary pull - celebration!
       await GameSoundsService.instance.playGachaLegendary();
     } else {
@@ -208,7 +232,7 @@ class SeasonalEventsManager {
   Future<BattlePassSeason> getCurrentBattlePass() async {
     final season = await getCurrentSeason();
     final stored = _prefs.getString('battle_pass:${season.seasonId}');
-    
+
     if (stored != null) {
       return BattlePassSeason.fromJson(jsonDecode(stored));
     }
@@ -223,7 +247,10 @@ class SeasonalEventsManager {
       claimedRewards: {},
     );
 
-    await _prefs.setString('battle_pass:${season.seasonId}', jsonEncode(bp.toJson()));
+    await _prefs.setString(
+      'battle_pass:${season.seasonId}',
+      jsonEncode(bp.toJson()),
+    );
     return bp;
   }
 
@@ -235,17 +262,20 @@ class SeasonalEventsManager {
     while (bp.experience >= 1000 && bp.level < bp.maxLevel) {
       bp.experience -= 1000;
       bp.level++;
-      
+
       // 🎮 SOUND: Battle pass tier level up!
       await GameSoundsService.instance.playBattlePassTier();
     }
 
-    await _prefs.setString('battle_pass:${bp.seasonId}', jsonEncode(bp.toJson()));
+    await _prefs.setString(
+      'battle_pass:${bp.seasonId}',
+      jsonEncode(bp.toJson()),
+    );
   }
 
   Future<BattlePassReward?> claimBattlePassReward(int level) async {
     final bp = await getCurrentBattlePass();
-    
+
     if (bp.claimedRewards.containsKey(level) || level > bp.level) {
       return null;
     }
@@ -256,19 +286,24 @@ class SeasonalEventsManager {
     // 🎮 SOUND: Reward collected!
     await GameSoundsService.instance.playRewardCollect();
 
-    await _prefs.setString('battle_pass:${bp.seasonId}', jsonEncode(bp.toJson()));
+    await _prefs.setString(
+      'battle_pass:${bp.seasonId}',
+      jsonEncode(bp.toJson()),
+    );
     return reward;
   }
 
   // ===== DAILY/WEEKLY MISSIONS =====
   Future<List<Mission>> getDailyMissions(String userId) async {
-    final stored = _prefs.getString('daily_missions:$userId:${DateTime.now().day}');
+    final stored = _prefs.getString(
+      'daily_missions:$userId:${DateTime.now().day}',
+    );
     if (stored != null) {
       try {
         return List<Mission>.from(
-          (jsonDecode(stored) as List).map((m) => Mission.fromJson(m))
+          (jsonDecode(stored) as List).map((m) => Mission.fromJson(m)),
         );
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug('SeasonalEvents', 'getDailyMissions decode failed: $e');
       }
     }
@@ -303,16 +338,29 @@ class SeasonalEventsManager {
       ),
     ];
 
-    await _prefs.setString('daily_missions:$userId:${DateTime.now().day}', jsonEncode(missions));
+    await _prefs.setString(
+      'daily_missions:$userId:${DateTime.now().day}',
+      jsonEncode(missions),
+    );
     return missions;
   }
 
-  Future<void> progressMission(String userId, String missionId, int amount) async {
+  Future<void> progressMission(
+    String userId,
+    String missionId,
+    int amount,
+  ) async {
     final missions = await getDailyMissions(userId);
-    final mission = missions.firstWhere((m) => m.id == missionId, orElse: () => Mission.default_());
+    final mission = missions.firstWhere(
+      (m) => m.id == missionId,
+      orElse: () => Mission.default_(),
+    );
 
     mission.progress = (mission.progress + amount).clamp(0, mission.target);
-    await _prefs.setString('daily_missions:$userId:${DateTime.now().day}', jsonEncode(missions));
+    await _prefs.setString(
+      'daily_missions:$userId:${DateTime.now().day}',
+      jsonEncode(missions),
+    );
   }
 
   // ===== SEASONAL SHOP =====
@@ -369,14 +417,16 @@ class SeasonalEventsManager {
       startTime: DateTime(2026, 2, 1),
       endTime: DateTime(2026, 2, 28),
       eventType: 'story',
-      rewards: [EventReward(
-        eventId: 'campaign_valentines',
-        userId: 'sys',
-        coins: 1000,
-        premiumCurrency: 50,
-        items: ['Valentine Avatar', 'Heart Theme'],
-        claimedAt: DateTime.now(),
-      )],
+      rewards: [
+        EventReward(
+          eventId: 'campaign_valentines',
+          userId: 'sys',
+          coins: 1000,
+          premiumCurrency: 50,
+          items: ['Valentine Avatar', 'Heart Theme'],
+          claimedAt: DateTime.now(),
+        ),
+      ],
       participants: [],
       completions: 0,
       maxParticipants: 999999,
@@ -388,32 +438,38 @@ class SeasonalEventsManager {
   List<EventReward> _generateEventRewards(String eventType) {
     switch (eventType) {
       case 'story':
-        return [EventReward(
-          eventId: 'story_event',
-          userId: 'sys',
-          coins: 2000,
-          premiumCurrency: 100,
-          items: ['Story Avatar', 'Narrative Theme'],
-          claimedAt: DateTime.now(),
-        )];
+        return [
+          EventReward(
+            eventId: 'story_event',
+            userId: 'sys',
+            coins: 2000,
+            premiumCurrency: 100,
+            items: ['Story Avatar', 'Narrative Theme'],
+            claimedAt: DateTime.now(),
+          ),
+        ];
       case 'battle_event':
-        return [EventReward(
-          eventId: 'battle_event',
-          userId: 'sys',
-          coins: 3000,
-          premiumCurrency: 150,
-          items: ['Battle Trophy', 'Combat Theme'],
-          claimedAt: DateTime.now(),
-        )];
+        return [
+          EventReward(
+            eventId: 'battle_event',
+            userId: 'sys',
+            coins: 3000,
+            premiumCurrency: 150,
+            items: ['Battle Trophy', 'Combat Theme'],
+            claimedAt: DateTime.now(),
+          ),
+        ];
       default:
-        return [EventReward(
-          eventId: 'default_event',
-          userId: 'sys',
-          coins: 1000,
-          premiumCurrency: 50,
-          items: [],
-          claimedAt: DateTime.now(),
-        )];
+        return [
+          EventReward(
+            eventId: 'default_event',
+            userId: 'sys',
+            coins: 1000,
+            premiumCurrency: 50,
+            items: [],
+            claimedAt: DateTime.now(),
+          ),
+        ];
     }
   }
 
@@ -421,8 +477,14 @@ class SeasonalEventsManager {
     final isFreeTier = level % 5 == 0;
     return BattlePassReward(
       level: level + 1,
-      itemName: isFreeTier ? 'Premium Item Lv${level + 1}' : 'Free Item Lv${level + 1}',
-      rarity: level > 50 ? 'legendary' : level > 25 ? 'rare' : 'common',
+      itemName: isFreeTier
+          ? 'Premium Item Lv${level + 1}'
+          : 'Free Item Lv${level + 1}',
+      rarity: level > 50
+          ? 'legendary'
+          : level > 25
+          ? 'rare'
+          : 'common',
       isPremiumOnly: !isFreeTier,
     );
   }
@@ -547,12 +609,14 @@ class UserEventProgress {
 
   Map<String, dynamic> toJson() => {
     'userId': userId,
-    'events': events.map((k, v) => MapEntry(k, {
-      'eventId': v.eventId,
-      'progression': v.progression,
-      'claimed': v.claimed,
-      'joinedAt': v.joinedAt.toIso8601String(),
-    })),
+    'events': events.map(
+      (k, v) => MapEntry(k, {
+        'eventId': v.eventId,
+        'progression': v.progression,
+        'claimed': v.claimed,
+        'joinedAt': v.joinedAt.toIso8601String(),
+      }),
+    ),
   };
 }
 
@@ -638,15 +702,16 @@ class BattlePassSeason {
     'claimedRewards': claimedRewards,
   };
 
-  factory BattlePassSeason.fromJson(Map<String, dynamic> json) => BattlePassSeason(
-    battlePassId: json['battlePassId'],
-    seasonId: json['seasonId'],
-    level: json['level'],
-    experience: json['experience'],
-    maxLevel: json['maxLevel'],
-    rewards: [],
-    claimedRewards: Map<int, bool>.from(json['claimedRewards'] ?? {}),
-  );
+  factory BattlePassSeason.fromJson(Map<String, dynamic> json) =>
+      BattlePassSeason(
+        battlePassId: json['battlePassId'],
+        seasonId: json['seasonId'],
+        level: json['level'],
+        experience: json['experience'],
+        maxLevel: json['maxLevel'],
+        rewards: [],
+        claimedRewards: Map<int, bool>.from(json['claimedRewards'] ?? {}),
+      );
 }
 
 class BattlePassReward {
@@ -742,5 +807,3 @@ class ShopItem {
     required this.soldOut,
   });
 }
-
-

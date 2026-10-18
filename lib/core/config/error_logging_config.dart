@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/error_handler.dart';
 import 'package:anime_waifu/core/app_bootstrapper.dart';
+import 'package:anime_waifu/core/observability/crashlytics_reporter.dart';
+import 'package:anime_waifu/services/security/secure_log.dart';
 
 class ErrorLoggingConfig {
   static final Set<String> _reportedFatalFingerprints = {};
@@ -11,9 +12,10 @@ class ErrorLoggingConfig {
 
   static String _fatalFingerprint(Object error, StackTrace stack) {
     final String head = stack.toString().split('\n').take(3).join('|');
-    final String message = '$error';
-    final String shortMessage =
-        message.length > 500 ? message.substring(0, 500) : message;
+    final String message = SecureLog.redact('$error');
+    final String shortMessage = message.length > 500
+        ? message.substring(0, 500)
+        : message;
     return '${error.runtimeType}|$shortMessage|$head';
   }
 
@@ -39,13 +41,12 @@ class ErrorLoggingConfig {
   ) {
     AppLogger.error(source, '$error', error, stack);
     unawaited(
-      FirebaseCrashlytics.instance
-          .recordError(error, stack, reason: '[$source] $error', fatal: true)
-          .then<void>(
-            (_) {},
-            onError: (Object e, StackTrace s) =>
-                AppLogger.warn('Crashlytics', 'recordError failed: $e', e, s),
-          ),
+      CrashlyticsReporter.recordError(
+        error,
+        stack,
+        reason: '[$source] $error',
+        fatal: true,
+      ),
     );
   }
 
@@ -72,8 +73,7 @@ class ErrorLoggingConfig {
     final previous = FlutterError.onError;
     FlutterError.onError = (FlutterErrorDetails details) {
       if (_isLayoutError(details)) {
-        final String signature =
-            details.exceptionAsString().split('\n').first;
+        final String signature = details.exceptionAsString().split('\n').first;
         if (_reportedLayoutSignatures.add(signature)) {
           if (_reportedLayoutSignatures.length > 200) {
             _reportedLayoutSignatures

@@ -2,7 +2,6 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// 📖 Collaborative Storytelling Service
 ///
 /// Co-write stories, novels, or scripts with the AI.
@@ -22,7 +21,10 @@ class CollaborativeStorytellingService {
 
   Future<void> initialize() async {
     await _loadData();
-    AppLogger.debug('Storytelling', 'Initialized with $_totalProjects projects');
+    AppLogger.debug(
+      'Storytelling',
+      'Initialized with $_totalProjects projects',
+    );
   }
 
   Future<StoryProject> createStoryProject({
@@ -194,7 +196,10 @@ class CollaborativeStorytellingService {
 
     await _saveData();
 
-    AppLogger.debug('Storytelling', 'Updated project status: $projectId -> $status');
+    AppLogger.debug(
+      'Storytelling',
+      'Updated project status: $projectId -> $status',
+    );
   }
 
   List<StoryChapter> getChaptersByProject(String projectId) {
@@ -218,35 +223,44 @@ class CollaborativeStorytellingService {
 
     if (chapters.isEmpty) {
       suggestions.add(
-          'Start with an engaging opening scene that introduces your protagonist');
+        'Start with an engaging opening scene that introduces your protagonist',
+      );
       suggestions.add(
-          'Establish the setting and initial conflict within the first chapter');
+        'Establish the setting and initial conflict within the first chapter',
+      );
       suggestions.add(
-          'Introduce a supporting character who will play a key role later');
+        'Introduce a supporting character who will play a key role later',
+      );
     } else if (chapters.length < project.targetChapters ~/ 2) {
       suggestions.add(
-          'Develop the rising action - introduce complications and obstacles');
-      suggestions
-          .add('Deepen character relationships and reveal their motivations');
-      suggestions
-          .add('Add a plot twist that changes the direction of the story');
+        'Develop the rising action - introduce complications and obstacles',
+      );
+      suggestions.add(
+        'Deepen character relationships and reveal their motivations',
+      );
+      suggestions.add(
+        'Add a plot twist that changes the direction of the story',
+      );
     } else {
       suggestions.add('Build toward the climax - increase tension and stakes');
       suggestions.add('Resolve major plot threads and character arcs');
-      suggestions
-          .add('Craft a satisfying conclusion that ties everything together');
+      suggestions.add(
+        'Craft a satisfying conclusion that ties everything together',
+      );
     }
 
     // Genre-specific suggestions
     switch (project.genre.toLowerCase()) {
       case 'fantasy':
-        suggestions
-            .add('Expand your world-building with unique magical systems');
+        suggestions.add(
+          'Expand your world-building with unique magical systems',
+        );
         suggestions.add('Introduce mythical creatures or legendary artifacts');
         break;
       case 'mystery':
-        suggestions
-            .add('Plant subtle clues that will make sense in retrospect');
+        suggestions.add(
+          'Plant subtle clues that will make sense in retrospect',
+        );
         suggestions.add('Add red herrings to keep readers guessing');
         break;
       case 'romance':
@@ -254,10 +268,12 @@ class CollaborativeStorytellingService {
         suggestions.add('Develop emotional intimacy between characters');
         break;
       case 'sci-fi':
-        suggestions
-            .add('Explore the implications of your technology on society');
         suggestions.add(
-            'Introduce ethical dilemmas related to scientific advancement');
+          'Explore the implications of your technology on society',
+        );
+        suggestions.add(
+          'Introduce ethical dilemmas related to scientific advancement',
+        );
         break;
     }
 
@@ -319,10 +335,12 @@ class CollaborativeStorytellingService {
       return 'No story projects started yet. Begin your creative journey!';
     }
 
-    final inProgress =
-        _projects.where((p) => p.status == StoryStatus.inProgress).length;
-    final completed =
-        _projects.where((p) => p.status == StoryStatus.completed).length;
+    final inProgress = _projects
+        .where((p) => p.status == StoryStatus.inProgress)
+        .length;
+    final completed = _projects
+        .where((p) => p.status == StoryStatus.completed)
+        .length;
 
     final buffer = StringBuffer();
     buffer.writeln('📖 Storytelling Insights:');
@@ -336,7 +354,8 @@ class CollaborativeStorytellingService {
       final avgWords = _totalWords ~/ _totalChapters;
       buffer.writeln('• Average Words per Chapter: $avgWords');
       buffer.writeln(
-          '• Estimated Pages: ${(_totalWords / 250).toStringAsFixed(0)}');
+        '• Estimated Pages: ${(_totalWords / 250).toStringAsFixed(0)}',
+      );
     }
 
     // Genre breakdown
@@ -361,7 +380,8 @@ class CollaborativeStorytellingService {
   List<StoryChapter> getChapters({String? projectId}) {
     if (projectId == null) return List.unmodifiable(_chapters);
     return List.unmodifiable(
-        _chapters.where((chapter) => chapter.projectId == projectId));
+      _chapters.where((chapter) => chapter.projectId == projectId),
+    );
   }
 
   Future<void> _saveData() async {
@@ -375,7 +395,7 @@ class CollaborativeStorytellingService {
         'totalWords': _totalWords,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Storytelling', 'Save error: $e');
     }
   }
@@ -389,18 +409,24 @@ class CollaborativeStorytellingService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _projects.clear();
-        _projects.addAll((data['projects'] as List<dynamic>)
-            .map((p) => StoryProject.fromJson(p as Map<String, dynamic>)));
+        _projects.addAll(
+          (data['projects'] as List<dynamic>).map(
+            (p) => StoryProject.fromJson(p as Map<String, dynamic>),
+          ),
+        );
 
         _chapters.clear();
-        _chapters.addAll((data['chapters'] as List<dynamic>)
-            .map((c) => StoryChapter.fromJson(c as Map<String, dynamic>)));
+        _chapters.addAll(
+          (data['chapters'] as List<dynamic>).map(
+            (c) => StoryChapter.fromJson(c as Map<String, dynamic>),
+          ),
+        );
 
         _totalProjects = data['totalProjects'] as int;
         _totalChapters = data['totalChapters'] as int;
         _totalWords = data['totalWords'] as int;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Storytelling', 'Load error: $e');
     }
   }
@@ -470,48 +496,48 @@ class StoryProject {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'genre': genre,
-        'description': description,
-        'format': format.name,
-        'targetChapters': targetChapters,
-        'targetWordCount': targetWordCount,
-        'currentChapter': currentChapter,
-        'status': status.name,
-        'chapters': chapters,
-        'characters': characters.map((c) => c.toJson()).toList(),
-        'worldBuilding': worldBuilding,
-        'plotOutline': plotOutline,
-        'themes': themes,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'genre': genre,
+    'description': description,
+    'format': format.name,
+    'targetChapters': targetChapters,
+    'targetWordCount': targetWordCount,
+    'currentChapter': currentChapter,
+    'status': status.name,
+    'chapters': chapters,
+    'characters': characters.map((c) => c.toJson()).toList(),
+    'worldBuilding': worldBuilding,
+    'plotOutline': plotOutline,
+    'themes': themes,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory StoryProject.fromJson(Map<String, dynamic> json) => StoryProject(
-        id: json['id'],
-        title: json['title'],
-        genre: json['genre'],
-        description: json['description'],
-        format: StoryFormat.values.firstWhere(
-          (e) => e.name == json['format'],
-          orElse: () => StoryFormat.novel,
-        ),
-        targetChapters: json['targetChapters'],
-        targetWordCount: json['targetWordCount'],
-        currentChapter: json['currentChapter'],
-        status: StoryStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => StoryStatus.planning,
-        ),
-        chapters: List<String>.from(json['chapters'] ?? []),
-        characters: (json['characters'] as List<dynamic>? ?? [])
-            .map((c) => StoryCharacter.fromJson(c as Map<String, dynamic>))
-            .toList(),
-        worldBuilding: json['worldBuilding'] ?? '',
-        plotOutline: json['plotOutline'] ?? '',
-        themes: List<String>.from(json['themes'] ?? []),
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    genre: json['genre'],
+    description: json['description'],
+    format: StoryFormat.values.firstWhere(
+      (e) => e.name == json['format'],
+      orElse: () => StoryFormat.novel,
+    ),
+    targetChapters: json['targetChapters'],
+    targetWordCount: json['targetWordCount'],
+    currentChapter: json['currentChapter'],
+    status: StoryStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => StoryStatus.planning,
+    ),
+    chapters: List<String>.from(json['chapters'] ?? []),
+    characters: (json['characters'] as List<dynamic>? ?? [])
+        .map((c) => StoryCharacter.fromJson(c as Map<String, dynamic>))
+        .toList(),
+    worldBuilding: json['worldBuilding'] ?? '',
+    plotOutline: json['plotOutline'] ?? '',
+    themes: List<String>.from(json['themes'] ?? []),
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class StoryChapter {
@@ -567,37 +593,37 @@ class StoryChapter {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'projectId': projectId,
-        'title': title,
-        'content': content,
-        'chapterNumber': chapterNumber,
-        'summary': summary,
-        'characters': characters,
-        'themes': themes,
-        'wordCount': wordCount,
-        'status': status.name,
-        'createdAt': createdAt.toIso8601String(),
-        'updatedAt': updatedAt.toIso8601String(),
-      };
+    'id': id,
+    'projectId': projectId,
+    'title': title,
+    'content': content,
+    'chapterNumber': chapterNumber,
+    'summary': summary,
+    'characters': characters,
+    'themes': themes,
+    'wordCount': wordCount,
+    'status': status.name,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 
   factory StoryChapter.fromJson(Map<String, dynamic> json) => StoryChapter(
-        id: json['id'],
-        projectId: json['projectId'],
-        title: json['title'],
-        content: json['content'],
-        chapterNumber: json['chapterNumber'],
-        summary: json['summary'],
-        characters: List<String>.from(json['characters'] ?? []),
-        themes: List<String>.from(json['themes'] ?? []),
-        wordCount: json['wordCount'],
-        status: ChapterStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => ChapterStatus.draft,
-        ),
-        createdAt: DateTime.parse(json['createdAt']),
-        updatedAt: DateTime.parse(json['updatedAt']),
-      );
+    id: json['id'],
+    projectId: json['projectId'],
+    title: json['title'],
+    content: json['content'],
+    chapterNumber: json['chapterNumber'],
+    summary: json['summary'],
+    characters: List<String>.from(json['characters'] ?? []),
+    themes: List<String>.from(json['themes'] ?? []),
+    wordCount: json['wordCount'],
+    status: ChapterStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => ChapterStatus.draft,
+    ),
+    createdAt: DateTime.parse(json['createdAt']),
+    updatedAt: DateTime.parse(json['updatedAt']),
+  );
 }
 
 class StoryCharacter {
@@ -620,24 +646,24 @@ class StoryCharacter {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'description': description,
-        'role': role,
-        'traits': traits,
-        'backstory': backstory,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'description': description,
+    'role': role,
+    'traits': traits,
+    'backstory': backstory,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory StoryCharacter.fromJson(Map<String, dynamic> json) => StoryCharacter(
-        id: json['id'],
-        name: json['name'],
-        description: json['description'],
-        role: json['role'],
-        traits: List<String>.from(json['traits'] ?? []),
-        backstory: List<String>.from(json['backstory'] ?? []),
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    name: json['name'],
+    description: json['description'],
+    role: json['role'],
+    traits: List<String>.from(json['traits'] ?? []),
+    backstory: List<String>.from(json['backstory'] ?? []),
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 enum StoryFormat { novel, shortStory, screenplay, comic, interactive }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -8,7 +9,6 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
-
 
 enum AnimeWebSource {
   hianime,
@@ -44,11 +44,7 @@ enum AnimeWebSource {
 }
 
 class HiAnimeWebviewPage extends StatefulWidget {
-  const HiAnimeWebviewPage({
-    super.key,
-    required this.source,
-    this.animeTitle,
-  });
+  const HiAnimeWebviewPage({super.key, required this.source, this.animeTitle});
 
   final AnimeWebSource source;
   final String? animeTitle;
@@ -72,7 +68,10 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
   @override
   void initState() {
     super.initState();
-    _meta = _metaFor(widget.source, Theme.of(context).extension<AppDesignTokens>()!);
+    _meta = _metaFor(
+      widget.source,
+      Theme.of(context).extension<AppDesignTokens>()!,
+    );
     _initialUrl = _resolveInitialUrl(widget.source, widget.animeTitle);
     SystemChrome.setPreferredOrientations(<DeviceOrientation>[
       DeviceOrientation.portraitUp,
@@ -114,8 +113,9 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
     try {
       await _webViewController!.evaluateJavascript(source: jsInjection);
     } catch (e, st) {
-      AppLogger.error('Error in hianime_webview_page.dart', error: e, stackTrace: st);
-      if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] _injectCleanAdblockJs failed: $e');
+      AppLogger.error('Error in hianime_webview_page.dart', '', e, st);
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[HiAnime] _injectCleanAdblockJs failed: $e');
     }
   }
 
@@ -127,12 +127,6 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
     if (mounted) {
       Navigator.of(context).pop();
     }
-  }
-
-  Future<void> _goHome() async {
-    await _webViewController?.loadUrl(
-      urlRequest: URLRequest(url: WebUri(_initialUrl)),
-    );
   }
 
   @override
@@ -253,8 +247,8 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
                         urlString.contains('click')) {
                       return false;
                     }
-                    controller.loadUrl(
-                      urlRequest: URLRequest(url: popupUrl),
+                    unawaited(
+                      controller.loadUrl(urlRequest: URLRequest(url: popupUrl)),
                     );
                     return true;
                   },
@@ -324,7 +318,9 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.60),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.60,
+                                          ),
                                           fontSize: 11,
                                         ),
                                       ),
@@ -394,24 +390,16 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
                                 },
                               ),
                             ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                              child: _actionButton(
-                                icon: Icons.home_rounded,
-                                label: 'Home',
-                                onTap: _goHome,
-                              ),
-                            ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                            const SizedBox(width: 8),
+                            Expanded(
                               child: _actionButton(
                                 icon: Icons.refresh_rounded,
                                 label: 'Reload',
                                 onTap: () => _webViewController?.reload(),
                               ),
                             ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                            const SizedBox(width: 8),
+                            Expanded(
                               child: _actionButton(
                                 icon: Icons.visibility_rounded,
                                 label: _chromeVisible ? 'Hide' : 'Show',
@@ -502,185 +490,185 @@ class _WebSourceMeta {
 _WebSourceMeta _metaFor(AnimeWebSource source, AppDesignTokens tokens) {
   return switch (source) {
     AnimeWebSource.hianime => _WebSourceMeta(
-        title: 'HiAnime',
-        subtitle: 'Anime search and streaming shell',
-        accent: tokens.glowColor,
-        isAdult: false,
-      ),
+      title: 'HiAnime',
+      subtitle: 'Anime search and streaming shell',
+      accent: tokens.glowColor,
+      isAdult: false,
+    ),
     AnimeWebSource.animepahe => const _WebSourceMeta(
-        title: 'AnimePahe',
-        subtitle: 'Compressed anime streams',
-        accent: Colors.lightBlueAccent,
-        isAdult: false,
-      ),
+      title: 'AnimePahe',
+      subtitle: 'Compressed anime streams',
+      accent: Colors.lightBlueAccent,
+      isAdult: false,
+    ),
     AnimeWebSource.nineAnime => const _WebSourceMeta(
-        title: '9AnimeTV',
-        subtitle: 'Anime discovery shell',
-        accent: Colors.purpleAccent,
-        isAdult: false,
-      ),
+      title: '9AnimeTV',
+      subtitle: 'Anime discovery shell',
+      accent: Colors.purpleAccent,
+      isAdult: false,
+    ),
     AnimeWebSource.aniWatch => const _WebSourceMeta(
-        title: 'AniWatchTV',
-        subtitle: 'Anime browsing shell',
-        accent: Colors.orangeAccent,
-        isAdult: false,
-      ),
+      title: 'AniWatchTV',
+      subtitle: 'Anime browsing shell',
+      accent: Colors.orangeAccent,
+      isAdult: false,
+    ),
     AnimeWebSource.aniKai => const _WebSourceMeta(
-        title: 'AniKai',
-        subtitle: 'Anime browsing shell',
-        accent: Colors.tealAccent,
-        isAdult: false,
-      ),
+      title: 'AniKai',
+      subtitle: 'Anime browsing shell',
+      accent: Colors.tealAccent,
+      isAdult: false,
+    ),
     AnimeWebSource.aniZone => const _WebSourceMeta(
-        title: 'AniZone',
-        subtitle: 'Anime browsing shell',
-        accent: Colors.cyanAccent,
-        isAdult: false,
-      ),
+      title: 'AniZone',
+      subtitle: 'Anime browsing shell',
+      accent: Colors.cyanAccent,
+      isAdult: false,
+    ),
     AnimeWebSource.aniWorld => const _WebSourceMeta(
-        title: 'AniWorld',
-        subtitle: 'Anime browsing shell',
-        accent: Colors.redAccent,
-        isAdult: false,
-      ),
+      title: 'AniWorld',
+      subtitle: 'Anime browsing shell',
+      accent: Colors.redAccent,
+      isAdult: false,
+    ),
     AnimeWebSource.kickAssAnime => const _WebSourceMeta(
-        title: 'KickAssAnime',
-        subtitle: 'Anime browsing shell',
-        accent: Colors.greenAccent,
-        isAdult: false,
-      ),
+      title: 'KickAssAnime',
+      subtitle: 'Anime browsing shell',
+      accent: Colors.greenAccent,
+      isAdult: false,
+    ),
     AnimeWebSource.gogoAnime => const _WebSourceMeta(
-        title: 'GogoAnime',
-        subtitle: 'Anime browsing shell',
-        accent: Colors.yellowAccent,
-        isAdult: false,
-      ),
+      title: 'GogoAnime',
+      subtitle: 'Anime browsing shell',
+      accent: Colors.yellowAccent,
+      isAdult: false,
+    ),
     AnimeWebSource.zoroTv => const _WebSourceMeta(
-        title: 'ZoroTV',
-        subtitle: 'Anime browsing shell',
-        accent: Colors.green,
-        isAdult: false,
-      ),
+      title: 'ZoroTV',
+      subtitle: 'Anime browsing shell',
+      accent: Colors.green,
+      isAdult: false,
+    ),
     AnimeWebSource.yugenAnime => const _WebSourceMeta(
-        title: 'YugenAnime',
-        subtitle: 'Anime browsing shell',
-        accent: Colors.brown,
-        isAdult: false,
-      ),
+      title: 'YugenAnime',
+      subtitle: 'Anime browsing shell',
+      accent: Colors.brown,
+      isAdult: false,
+    ),
     AnimeWebSource.animeSuge => const _WebSourceMeta(
-        title: 'AnimeSuge',
-        subtitle: 'Anime browsing shell',
-        accent: Colors.blueAccent,
-        isAdult: false,
-      ),
+      title: 'AnimeSuge',
+      subtitle: 'Anime browsing shell',
+      accent: Colors.blueAccent,
+      isAdult: false,
+    ),
     AnimeWebSource.kaido => const _WebSourceMeta(
-        title: 'Kaido',
-        subtitle: 'Anime browsing shell',
-        accent: Colors.cyan,
-        isAdult: false,
-      ),
+      title: 'Kaido',
+      subtitle: 'Anime browsing shell',
+      accent: Colors.cyan,
+      isAdult: false,
+    ),
     AnimeWebSource.anix => const _WebSourceMeta(
-        title: 'Anix',
-        subtitle: 'Anime browsing shell',
-        accent: Colors.deepPurpleAccent,
-        isAdult: false,
-      ),
+      title: 'Anix',
+      subtitle: 'Anime browsing shell',
+      accent: Colors.deepPurpleAccent,
+      isAdult: false,
+    ),
     AnimeWebSource.animeFlix => const _WebSourceMeta(
-        title: 'AnimeFlix',
-        subtitle: 'Anime browsing shell',
-        accent: Colors.red,
-        isAdult: false,
-      ),
+      title: 'AnimeFlix',
+      subtitle: 'Anime browsing shell',
+      accent: Colors.red,
+      isAdult: false,
+    ),
     AnimeWebSource.marin => _WebSourceMeta(
-        title: 'Marin',
-        subtitle: 'Anime browsing shell',
-        accent: tokens.glowColor,
-        isAdult: false,
-      ),
+      title: 'Marin',
+      subtitle: 'Anime browsing shell',
+      accent: tokens.glowColor,
+      isAdult: false,
+    ),
     AnimeWebSource.crunchyroll => const _WebSourceMeta(
-        title: 'Crunchyroll',
-        subtitle: 'Official web client wrapper',
-        accent: Colors.orange,
-        isAdult: false,
-      ),
+      title: 'Crunchyroll',
+      subtitle: 'Official web client wrapper',
+      accent: Colors.orange,
+      isAdult: false,
+    ),
     AnimeWebSource.wcostream => const _WebSourceMeta(
-        title: 'WCOstream',
-        subtitle: 'Anime and cartoon browsing shell',
-        accent: Colors.lightGreenAccent,
-        isAdult: false,
-      ),
+      title: 'WCOstream',
+      subtitle: 'Anime and cartoon browsing shell',
+      accent: Colors.lightGreenAccent,
+      isAdult: false,
+    ),
     AnimeWebSource.animotvslash => const _WebSourceMeta(
-        title: 'AnimoTV Slash',
-        subtitle: 'Fast anime streaming with clean UI',
-        accent: Color(0xFF00E5FF),
-        isAdult: false,
-      ),
+      title: 'AnimoTV Slash',
+      subtitle: 'Fast anime streaming with clean UI',
+      accent: Color(0xFF00E5FF),
+      isAdult: false,
+    ),
     AnimeWebSource.anikoto => const _WebSourceMeta(
-        title: 'AniKoto',
-        subtitle: 'Free anime streaming with sub & dub',
-        accent: Color(0xFF7C4DFF),
-        isAdult: false,
-      ),
+      title: 'AniKoto',
+      subtitle: 'Free anime streaming with sub & dub',
+      accent: Color(0xFF7C4DFF),
+      isAdult: false,
+    ),
     AnimeWebSource.anikotoTo => const _WebSourceMeta(
-        title: 'AniKoto.to',
-        subtitle: 'Free anime streaming mirror',
-        accent: Color(0xFF7C4DFF),
-        isAdult: false,
-      ),
+      title: 'AniKoto.to',
+      subtitle: 'Free anime streaming mirror',
+      accent: Color(0xFF7C4DFF),
+      isAdult: false,
+    ),
     AnimeWebSource.hanime => _WebSourceMeta(
-        title: 'Hanime',
-        subtitle: 'Adult web source',
-        accent: tokens.glowColor,
-        isAdult: true,
-      ),
+      title: 'Hanime',
+      subtitle: 'Adult web source',
+      accent: tokens.glowColor,
+      isAdult: true,
+    ),
     AnimeWebSource.hentaiHaven => const _WebSourceMeta(
-        title: 'HentaiHaven',
-        subtitle: 'Adult web source',
-        accent: Colors.deepOrangeAccent,
-        isAdult: true,
-      ),
+      title: 'HentaiHaven',
+      subtitle: 'Adult web source',
+      accent: Colors.deepOrangeAccent,
+      isAdult: true,
+    ),
     AnimeWebSource.nhentai => const _WebSourceMeta(
-        title: 'nHentai',
-        subtitle: 'Adult web source',
-        accent: Colors.redAccent,
-        isAdult: true,
-      ),
+      title: 'nHentai',
+      subtitle: 'Adult web source',
+      accent: Colors.redAccent,
+      isAdult: true,
+    ),
     AnimeWebSource.rule34video => const _WebSourceMeta(
-        title: 'Rule34Video',
-        subtitle: 'Adult web source',
-        accent: Colors.greenAccent,
-        isAdult: true,
-      ),
+      title: 'Rule34Video',
+      subtitle: 'Adult web source',
+      accent: Colors.greenAccent,
+      isAdult: true,
+    ),
     AnimeWebSource.hentaiFox => const _WebSourceMeta(
-        title: 'HentaiFox',
-        subtitle: 'Adult web source',
-        accent: Colors.orangeAccent,
-        isAdult: true,
-      ),
+      title: 'HentaiFox',
+      subtitle: 'Adult web source',
+      accent: Colors.orangeAccent,
+      isAdult: true,
+    ),
     AnimeWebSource.hentaiMama => const _WebSourceMeta(
-        title: 'HentaiMama',
-        subtitle: 'Adult web source',
-        accent: Colors.purpleAccent,
-        isAdult: true,
-      ),
+      title: 'HentaiMama',
+      subtitle: 'Adult web source',
+      accent: Colors.purpleAccent,
+      isAdult: true,
+    ),
     AnimeWebSource.animeIdHentai => const _WebSourceMeta(
-        title: 'AnimeIdHentai',
-        subtitle: 'Adult web source',
-        accent: Colors.blueAccent,
-        isAdult: true,
-      ),
+      title: 'AnimeIdHentai',
+      subtitle: 'Adult web source',
+      accent: Colors.blueAccent,
+      isAdult: true,
+    ),
     AnimeWebSource.hentaiWorld => const _WebSourceMeta(
-        title: 'HentaiWorld',
-        subtitle: 'Adult web source',
-        accent: Colors.indigoAccent,
-        isAdult: true,
-      ),
+      title: 'HentaiWorld',
+      subtitle: 'Adult web source',
+      accent: Colors.indigoAccent,
+      isAdult: true,
+    ),
     AnimeWebSource.sixtyNineAnime => const _WebSourceMeta(
-        title: '69Anime',
-        subtitle: 'Anime browsing shell',
-        accent: Colors.redAccent,
-        isAdult: false,
-      ),
+      title: '69Anime',
+      subtitle: 'Anime browsing shell',
+      accent: Colors.redAccent,
+      isAdult: false,
+    ),
   };
 }
 
@@ -708,8 +696,7 @@ String _resolveInitialUrl(AnimeWebSource source, String? animeTitle) {
       AnimeWebSource.crunchyroll =>
         'https://www.crunchyroll.com/search?q=$query',
       AnimeWebSource.wcostream => 'https://www.wcostream.tv/search',
-      AnimeWebSource.animotvslash =>
-        'https://animotvslash.org/?s=$query',
+      AnimeWebSource.animotvslash => 'https://animotvslash.org/?s=$query',
       AnimeWebSource.anikoto => 'https://anikoto.cz/search?keyword=$query',
       AnimeWebSource.anikotoTo => 'https://anikoto.to/search?keyword=$query',
       AnimeWebSource.hanime => 'https://hanime.tv/search?q=$query',
@@ -758,6 +745,3 @@ String _resolveInitialUrl(AnimeWebSource source, String? animeTitle) {
     AnimeWebSource.sixtyNineAnime => 'https://69anime.netlify.app/',
   };
 }
-
-
-

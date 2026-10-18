@@ -1,0 +1,3 @@
+class GameAudioManager {
+  void playSafe() {}
+}

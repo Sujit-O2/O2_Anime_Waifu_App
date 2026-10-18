@@ -19,7 +19,8 @@ class OfflineAiService {
 
   /// JSON asset holding the keyword dictionary, fallback pools and mood flavors.
   /// Must be listed under `flutter: assets:` in pubspec.yaml.
-  static const String responsesAssetPath = 'assets/data/offline_ai_responses.json';
+  static const String responsesAssetPath =
+      'assets/data/offline_ai_responses.json';
 
   /// How many trailing messages are inspected for context.
   static const int historyWindow = 3;
@@ -46,7 +47,8 @@ class OfflineAiService {
   // Compiled-in fallback (used only when the JSON asset cannot be loaded).
   // ---------------------------------------------------------------------------
 
-  static const Map<String, List<String>> _fallbackDictionary = <String, List<String>>{
+  static const Map<String, List<String>>
+  _fallbackDictionary = <String, List<String>>{
     'hello': <String>[
       'Hey there! Connection is weak, but I am still here! ✨',
       'Hi! I might be offline, but you still have me!',
@@ -119,19 +121,22 @@ class OfflineAiService {
     'My online API might be down, but my local affection module is running at 100%! 😊',
   ];
 
-  static const Map<String, List<_Flavor>> _fallbackMoodFlavor = <String, List<_Flavor>>{
+  static const Map<String, List<_Flavor>>
+  _fallbackMoodFlavor = <String, List<_Flavor>>{
     'tsundere': <_Flavor>[
       _Flavor(
         mode: _Flavor.prefix,
         chance: 0.5,
-        text: 'I-It\'s not like I stayed offline just to be stuck with you! B-Baka... {response}',
+        text:
+            'I-It\'s not like I stayed offline just to be stuck with you! B-Baka... {response}',
       ),
     ],
     'yandere': <_Flavor>[
       _Flavor(
         mode: _Flavor.suffix,
         chance: 1.0,
-        text: '{response} (Good... without internet, no one else can distract you from me...)',
+        text:
+            '{response} (Good... without internet, no one else can distract you from me...)',
       ),
     ],
     'shy': <_Flavor>[
@@ -179,14 +184,25 @@ class OfflineAiService {
       final raw = await rootBundle.loadString(responsesAssetPath);
       final decoded = jsonDecode(raw);
       if (decoded is! Map<String, dynamic>) {
-        throw const FormatException('offline responses asset must be a JSON object');
+        throw const FormatException(
+          'offline responses asset must be a JSON object',
+        );
       }
-      final responses = _OfflineResponses.fromJson(decoded, source: responsesAssetPath);
+      final responses = _OfflineResponses.fromJson(
+        decoded,
+        source: responsesAssetPath,
+      );
       _responses = responses;
-      AppLogger.debug('OfflineAI', 'Loaded ${responses.keywordCount} keywords from $responsesAssetPath');
+      AppLogger.debug(
+        'OfflineAI',
+        'Loaded ${responses.keywordCount} keywords from $responsesAssetPath',
+      );
       return responses;
     } catch (e, st) {
-      AppLogger.warn('OfflineAI', 'Using compiled-in responses (asset unavailable): $e');
+      AppLogger.warn(
+        'OfflineAI',
+        'Using compiled-in responses (asset unavailable): $e',
+      );
       AppLogger.error('OfflineAI', 'Failed to load $responsesAssetPath', e, st);
       final compiled = _OfflineResponses.compiledIn();
       _responses = compiled;
@@ -221,13 +237,19 @@ class OfflineAiService {
     // 2. Recent history: recall the newest keyword the user mentioned.
     final recalled = _recallKeyword(responses, history, normalized);
     if (recalled != null) {
-      final template = _pick(responses.historyEcho).replaceAll('{keyword}', recalled);
+      final template = _pick(
+        responses.historyEcho,
+      ).replaceAll('{keyword}', recalled);
       return _applyMoodFlavor(template, mood, responses);
     }
 
     // 3. Question matching.
     if (message.contains('?')) {
-      return _applyMoodFlavor(_pick(responses.questionReplies), mood, responses);
+      return _applyMoodFlavor(
+        _pick(responses.questionReplies),
+        mood,
+        responses,
+      );
     }
 
     // 4. One-word input deserves a nudge instead of a generic fallback.
@@ -285,7 +307,9 @@ class OfflineAiService {
     _OfflineResponses responses,
   ) {
     final key = mood.trim().toLowerCase();
-    if (key.isEmpty || _noFlavorMoods.contains(key) || responses.noFlavorMoods.contains(key)) {
+    if (key.isEmpty ||
+        _noFlavorMoods.contains(key) ||
+        responses.noFlavorMoods.contains(key)) {
       return response;
     }
     final flavors = responses.moodFlavor[key];
@@ -328,11 +352,7 @@ class _Flavor {
   /// Probability in [0, 1] that this flavor is applied (1 = always).
   final double chance;
 
-  const _Flavor({
-    required this.mode,
-    required this.text,
-    required this.chance,
-  });
+  const _Flavor({required this.mode, required this.text, required this.chance});
 
   static _Flavor? parse(Object? raw) {
     if (raw is! Map<String, dynamic>) return null;
@@ -402,8 +422,14 @@ class _OfflineResponses {
     );
   }
 
-  factory _OfflineResponses.fromJson(Map<String, dynamic> json, {required String source}) {
-    final dictionary = _stringMap(json['dictionary'], OfflineAiService._fallbackDictionary);
+  factory _OfflineResponses.fromJson(
+    Map<String, dynamic> json, {
+    required String source,
+  }) {
+    final dictionary = _stringMap(
+      json['dictionary'],
+      OfflineAiService._fallbackDictionary,
+    );
     final moodFlavor = <String, List<_Flavor>>{};
     final rawFlavor = json['moodFlavor'];
     if (rawFlavor is Map<String, dynamic>) {
@@ -424,9 +450,18 @@ class _OfflineResponses {
         json['questionReplies'],
         OfflineAiService._fallbackQuestionReplies,
       ),
-      shortInput: _stringList(json['shortInput'], OfflineAiService._fallbackShortInput),
-      historyEcho: _stringList(json['historyEcho'], OfflineAiService._fallbackHistoryEcho),
-      fallbacks: _stringList(json['fallbacks'], OfflineAiService._fallbackReplies),
+      shortInput: _stringList(
+        json['shortInput'],
+        OfflineAiService._fallbackShortInput,
+      ),
+      historyEcho: _stringList(
+        json['historyEcho'],
+        OfflineAiService._fallbackHistoryEcho,
+      ),
+      fallbacks: _stringList(
+        json['fallbacks'],
+        OfflineAiService._fallbackReplies,
+      ),
       moodFlavor: moodFlavor,
       noFlavorMoods: _stringSet(
         json['noFlavorMoods'],
@@ -437,21 +472,27 @@ class _OfflineResponses {
   }
 
   /// Precompiles one word-boundary [RegExp] per keyword, longest keyword first.
-  static List<_KeywordRule> _compileDictionary(Map<String, List<String>> dictionary) {
-    final keywords = dictionary.keys
-        .map((key) => OfflineAiService._normalize(key))
-        .where((key) => key.isNotEmpty)
-        .toList()
-      ..sort((a, b) {
-        final byLength = b.length.compareTo(a.length);
-        return byLength != 0 ? byLength : a.compareTo(b);
-      });
+  static List<_KeywordRule> _compileDictionary(
+    Map<String, List<String>> dictionary,
+  ) {
+    final keywords =
+        dictionary.keys
+            .map((key) => OfflineAiService._normalize(key))
+            .where((key) => key.isNotEmpty)
+            .toList()
+          ..sort((a, b) {
+            final byLength = b.length.compareTo(a.length);
+            return byLength != 0 ? byLength : a.compareTo(b);
+          });
     return <_KeywordRule>[
       for (final keyword in keywords)
         if (dictionary[keyword] != null)
           _KeywordRule(
             keyword: keyword,
-            matcher: RegExp('\\b${RegExp.escape(keyword)}\\b', caseSensitive: false),
+            matcher: RegExp(
+              '\\b${RegExp.escape(keyword)}\\b',
+              caseSensitive: false,
+            ),
             responses: dictionary[keyword]!,
           ),
     ];
@@ -468,7 +509,10 @@ class _OfflineResponses {
     return fallback;
   }
 
-  static Map<String, List<String>> _stringMap(Object? raw, Map<String, List<String>> fallback) {
+  static Map<String, List<String>> _stringMap(
+    Object? raw,
+    Map<String, List<String>> fallback,
+  ) {
     if (raw is Map<String, dynamic>) {
       final parsed = <String, List<String>>{};
       raw.forEach((key, value) {
@@ -486,7 +530,8 @@ class _OfflineResponses {
     if (raw is List<dynamic>) {
       final parsed = <String>{
         for (final item in raw)
-          if (item is String && item.trim().isNotEmpty) item.toLowerCase().trim(),
+          if (item is String && item.trim().isNotEmpty)
+            item.toLowerCase().trim(),
       };
       if (parsed.isNotEmpty) return parsed;
     }

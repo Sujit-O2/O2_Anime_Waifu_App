@@ -32,8 +32,9 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
   String get _commentaryMood =>
       _selectedAccent == null ? 'relaxed' : 'motivated';
 
-  String get _activeLabel =>
-      _selectedAccent == null ? 'Auto personality accent' : _hex(_selectedAccent!);
+  String get _activeLabel => _selectedAccent == null
+      ? 'Auto personality accent'
+      : _hex(_selectedAccent!);
 
   @override
   void initState() {
@@ -48,7 +49,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
     });
 
     if (mounted) {
-      context.read<ThemeProvider>().setAccentColor(color);
+      await context.read<ThemeProvider>().setAccentColor(color);
     }
     if (!mounted) return;
     showSuccessSnackbar(
@@ -185,8 +186,8 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                     color: V2Theme.primaryColor,
                   ),
                 ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                const SizedBox(width: 8),
+                Expanded(
                   child: StatCard(
                     title: 'Palette',
                     value: '${_accentColors.length}',
@@ -206,8 +207,8 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                     color: Colors.amberAccent,
                   ),
                 ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                const SizedBox(width: 8),
+                Expanded(
                   child: StatCard(
                     title: 'Preview',
                     value: _selectedAccent == null ? 'Mood' : 'Glow',
@@ -260,10 +261,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                     ),
                   ),
                   if (_selectedAccent == null)
-                    const Icon(
-                      Icons.check_circle_rounded,
-                      color: Colors.white,
-                    ),
+                    const Icon(Icons.check_circle_rounded, color: Colors.white),
                 ],
               ),
             ),
@@ -289,7 +287,9 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
               itemCount: _accentColors.length,
               itemBuilder: (BuildContext context, int index) {
                 final Color rawColor = _accentColors[index];
-                final Color color = rawColor == const Color(0xFFFF4081) ? tokens.glowColor : rawColor;
+                final Color color = rawColor == const Color(0xFFFF4081)
+                    ? tokens.glowColor
+                    : rawColor;
                 final bool isSelected = _selectedAccent?.value == color.value;
 
                 return GestureDetector(
@@ -337,8 +337,9 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                       borderRadius: BorderRadius.circular(18),
                       gradient: LinearGradient(
                         colors: [
-                          (_selectedAccent ?? V2Theme.primaryColor)
-                              .withValues(alpha: 0.24),
+                          (_selectedAccent ?? V2Theme.primaryColor).withValues(
+                            alpha: 0.24,
+                          ),
                           (_selectedAccent ?? V2Theme.secondaryColor)
                               .withValues(alpha: 0.08),
                         ],
@@ -400,6 +401,3 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
     );
   }
 }
-
-
-

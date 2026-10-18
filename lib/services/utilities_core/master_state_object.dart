@@ -27,6 +27,8 @@ import 'package:anime_waifu/services/user_profile/habit_life_service.dart';
 /// This is what the user specified as the "master state object."
 /// ─────────────────────────────────────────────────────────────────────────────
 class MasterStateObject {
+  static final MasterStateObject instance = MasterStateObject();
+
   final PersonalityEngine _pe;
   final AffectionService _affSvc;
   final SimulatedLifeLoop _lifeSvc;
@@ -55,19 +57,20 @@ class MasterStateObject {
     ConversationPresenceService? presenceSvc,
     SelfInitiatedTopicsService? initiatedTopics,
     AttentionStrategy? attentionStrategy,
-  })  : _pe = pe ?? PersonalityEngine.instance,
-        _affSvc = affSvc ?? AffectionService.instance,
-        _lifeSvc = lifeSvc ?? SimulatedLifeLoop.instance,
-        _attn = attn ?? AttentionFocusSystem.instance,
-        _presence = presence ?? RealWorldPresenceEngine.instance,
-        _world = world ?? PersonalWorldBuilder.instance,
-        _habit = habit ?? HabitLifeService.instance,
-        _emotion = emotion ?? EmotionalMomentEngine.instance,
-        _threads = threads ?? ConversationThreadMemory.instance,
-        _selfReflection = selfReflection ?? SelfReflectionService.instance,
-        _presenceSvc = presenceSvc ?? ConversationPresenceService.instance,
-        _initiatedTopics = initiatedTopics ?? SelfInitiatedTopicsService.instance,
-        _attentionStrategy = attentionStrategy ?? AttentionStrategy();
+  }) : _pe = pe ?? PersonalityEngine.instance,
+       _affSvc = affSvc ?? AffectionService.instance,
+       _lifeSvc = lifeSvc ?? SimulatedLifeLoop.instance,
+       _attn = attn ?? AttentionFocusSystem.instance,
+       _presence = presence ?? RealWorldPresenceEngine.instance,
+       _world = world ?? PersonalWorldBuilder.instance,
+       _habit = habit ?? HabitLifeService.instance,
+       _emotion = emotion ?? EmotionalMomentEngine.instance,
+       _threads = threads ?? ConversationThreadMemory.instance,
+       _selfReflection = selfReflection ?? SelfReflectionService.instance,
+       _presenceSvc = presenceSvc ?? ConversationPresenceService.instance,
+       _initiatedTopics =
+           initiatedTopics ?? SelfInitiatedTopicsService.instance,
+       _attentionStrategy = attentionStrategy ?? AttentionStrategy();
 
   // ── Cached snapshot ────────────────────────────────────────────────────────
   MasterSnapshot? _lastSnapshot;
@@ -93,11 +96,11 @@ class MasterStateObject {
     final emotion = _emotion;
 
     // Collect active conversation thread topics
-    final threads = // TODO(Architecture): Migrate _threads to DI
-_threads.allThreads;
+    final threads = _threads.allThreads;
     final activeTopics = threads.entries
         .where(
-            (e) => DateTime.now().difference(e.value.lastUpdated).inHours < 24)
+          (e) => DateTime.now().difference(e.value.lastUpdated).inHours < 24,
+        )
         .map((e) => e.key)
         .take(3)
         .toList();
@@ -150,33 +153,26 @@ _threads.allThreads;
     final buf = StringBuffer();
 
     // Life state
-    buf.write(// TODO(Architecture): Migrate _lifeSvc to DI
-_lifeSvc.getLifeStateContextBlock());
+    buf.write(_lifeSvc.getLifeStateContextBlock());
 
     // Attention calibration
-    buf.write(// TODO(Architecture): Migrate _attn to DI
-_attn.getAttentionContextBlock());
+    buf.write(_attn.getAttentionContextBlock());
 
     // Conversation threads (same-topic history)
     final currentTopic = snap.activeThreadTopics.firstOrNull ?? 'general';
-    buf.write(_threads
-        .getRelevantThreadsBlock(currentTopic));
+    buf.write(_threads.getRelevantThreadsBlock(currentTopic));
 
     // World state
-    buf.write(// TODO(Architecture): Migrate _world to DI
-_world.getWorldContextBlock());
+    buf.write(_world.getWorldContextBlock());
 
     // Real-world presence (app/music/motion)
-    buf.write(// TODO(Architecture): Migrate _presence to DI
-_presence.getPresenceContextBlock());
+    buf.write(_presence.getPresenceContextBlock());
 
     // Habit pattern
-    buf.write(// TODO(Architecture): Migrate _habit to DI
-_habit.getHabitContextBlock());
+    buf.write(_habit.getHabitContextBlock());
 
     // Behaviour self-reflection
-    buf.write(// TODO(Architecture): Migrate _selfReflection to DI
-_selfReflection.getBehaviourContextBlock());
+    buf.write(_selfReflection.getBehaviourContextBlock());
 
     // Attention-based instruction
     final instruction = _attentionStrategy.getInstruction(snap.attentionLevel);
@@ -189,12 +185,14 @@ _selfReflection.getBehaviourContextBlock());
     const kSilenceThresholdMinutes = 5;
     if (silenceMins > kSilenceThresholdMinutes) {
       buf.writeln(
-          '// User has been quiet for $silenceMins minute(s). React to this naturally.');
+        '// User has been quiet for $silenceMins minute(s). React to this naturally.',
+      );
     }
 
     // World-based atmosphere hint
     buf.writeln(
-        '// Shared world: Level ${snap.worldLevel} — ${snap.worldTheme.displayName}');
+      '// Shared world: Level ${snap.worldLevel} — ${snap.worldTheme.displayName}',
+    );
 
     return buf.toString();
   }
@@ -202,42 +200,34 @@ _selfReflection.getBehaviourContextBlock());
   // ── Proactive Router ───────────────────────────────────────────────────────
   /// Single entry point for ALL proactive/autonomous messages.
   /// Returns the highest-priority message to send, or null.
-  Future<String?> checkForAutonomousMessage(
-      {required String personaName}) async {
+  Future<String?> checkForAutonomousMessage({
+    required String personaName,
+  }) async {
     final snap = await getSnapshot();
 
     // 1. Life state message (morning wake-up, late night, etc.)
-    final lifMsg = await // TODO(Architecture): Migrate _lifeSvc to DI
-_lifeSvc.checkForLifeStateMessage();
+    final lifMsg = await _lifeSvc.checkForLifeStateMessage();
     if (lifMsg != null) return lifMsg;
 
     // 2. Real-world presence reaction (app, music, battery)
-    final presenceMsg =
-        await // TODO(Architecture): Migrate _presence to DI
-_presence.checkForAutonomousReaction(
+    final presenceMsg = await _presence.checkForAutonomousReaction(
       personaName: personaName,
       silenceSince: snap.silenceDuration,
     );
     if (presenceMsg != null) return presenceMsg;
 
     // 3. Ignore reaction (no reply after AI spoke)
-    final ignoreMsg = // TODO(Architecture): Migrate _presenceSvc to DI
-_presenceSvc.checkIgnoreReaction(
-      isBusy: false,
-    );
+    final ignoreMsg = _presenceSvc.checkIgnoreReaction(isBusy: false);
     if (ignoreMsg != null) return ignoreMsg;
 
     // 4. Low attention nudge
     if (snap.attentionLevel == AttentionLevel.low) {
-      final attnMsg = // TODO(Architecture): Migrate _attn to DI
-_attn.getLowAttentionReaction();
+      final attnMsg = _attn.getLowAttentionReaction();
       if (attnMsg != null) return attnMsg;
     }
 
     // 5. Self-initiated topic / absence message
-    final initiatedMsg =
-        await // TODO(Architecture): Migrate _initiatedTopics to DI
-_initiatedTopics.checkForInitiation(
+    final initiatedMsg = await _initiatedTopics.checkForInitiation(
       silenceDuration: snap.silenceDuration,
       personaName: personaName,
     );
@@ -249,8 +239,7 @@ _initiatedTopics.checkForInitiation(
   // ── World interaction update ────────────────────────────────────────────────
   Future<WorldUpdateResult?> onExchangeComplete({required String topic}) async {
     final affSvc = _affSvc;
-    return // TODO(Architecture): Migrate _world to DI
-_world.onInteraction(
+    return _world.onInteraction(
       messageTopic: topic,
       affection: affSvc.points,
       streakDays: affSvc.streakDays,

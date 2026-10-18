@@ -2,7 +2,6 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// 🌍 Language Learning Partner Service
 ///
 /// Conversational practice with cultural context and corrections.
@@ -22,7 +21,10 @@ class LanguageLearningService {
 
   Future<void> initialize() async {
     await _loadData();
-    AppLogger.debug('LanguageLearning', 'Initialized with $_totalCourses courses');
+    AppLogger.debug(
+      'LanguageLearning',
+      'Initialized with $_totalCourses courses',
+    );
   }
 
   Future<LanguageCourse> createCourse({
@@ -105,8 +107,9 @@ class LanguageLearningService {
     required String explanation,
     required CorrectionType type,
   }) async {
-    final conversationIndex =
-        _conversations.indexWhere((c) => c.id == conversationId);
+    final conversationIndex = _conversations.indexWhere(
+      (c) => c.id == conversationId,
+    );
     if (conversationIndex == -1) return;
 
     final correction = Correction(
@@ -125,7 +128,10 @@ class LanguageLearningService {
 
     await _saveData();
 
-    AppLogger.debug('LanguageLearning', 'Added correction to conversation: $conversationId');
+    AppLogger.debug(
+      'LanguageLearning',
+      'Added correction to conversation: $conversationId',
+    );
   }
 
   Future<void> addCulturalNote({
@@ -133,8 +139,9 @@ class LanguageLearningService {
     required String note,
     required String context,
   }) async {
-    final conversationIndex =
-        _conversations.indexWhere((c) => c.id == conversationId);
+    final conversationIndex = _conversations.indexWhere(
+      (c) => c.id == conversationId,
+    );
     if (conversationIndex == -1) return;
 
     final culturalNote = CulturalNote(
@@ -151,7 +158,10 @@ class LanguageLearningService {
 
     await _saveData();
 
-    AppLogger.debug('LanguageLearning', 'Added cultural note to conversation: $conversationId');
+    AppLogger.debug(
+      'LanguageLearning',
+      'Added cultural note to conversation: $conversationId',
+    );
   }
 
   Future<VocabularySet> createVocabularySet({
@@ -211,8 +221,9 @@ class LanguageLearningService {
   }
 
   Future<void> completeConversation(String conversationId, int rating) async {
-    final conversationIndex =
-        _conversations.indexWhere((c) => c.id == conversationId);
+    final conversationIndex = _conversations.indexWhere(
+      (c) => c.id == conversationId,
+    );
     if (conversationIndex == -1) return;
 
     final conversation = _conversations[conversationIndex];
@@ -223,7 +234,10 @@ class LanguageLearningService {
 
     await _saveData();
 
-    AppLogger.debug('LanguageLearning', 'Completed conversation: $conversationId');
+    AppLogger.debug(
+      'LanguageLearning',
+      'Completed conversation: $conversationId',
+    );
   }
 
   Future<void> updateCourseProgress(String courseId, int currentLesson) async {
@@ -274,7 +288,8 @@ class LanguageLearningService {
       for (final correction in corrections) {
         buffer.writeln('• ${correction.explanation}');
         buffer.writeln(
-            '  "${correction.originalText}" → "${correction.correctedText}"');
+          '  "${correction.originalText}" → "${correction.correctedText}"',
+        );
       }
       buffer.writeln('');
     }
@@ -303,26 +318,30 @@ class LanguageLearningService {
     // Simplified correction logic
     if (language == Language.english) {
       if (text.contains(RegExp(r"\bhe don't\b", caseSensitive: false))) {
-        corrections.add(Correction(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
-          originalText: "he don't",
-          correctedText: "he doesn't",
-          explanation:
-              'Third person singular requires "doesn\'t" instead of "don\'t"',
-          type: CorrectionType.grammar,
-          createdAt: DateTime.now(),
-        ));
+        corrections.add(
+          Correction(
+            id: DateTime.now().millisecondsSinceEpoch.toString(),
+            originalText: "he don't",
+            correctedText: "he doesn't",
+            explanation:
+                'Third person singular requires "doesn\'t" instead of "don\'t"',
+            type: CorrectionType.grammar,
+            createdAt: DateTime.now(),
+          ),
+        );
       }
 
       if (text.contains(RegExp(r'\bi seen\b', caseSensitive: false))) {
-        corrections.add(Correction(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
-          originalText: 'I seen',
-          correctedText: 'I saw',
-          explanation: 'Use simple past "saw" instead of "seen" after "I"',
-          type: CorrectionType.grammar,
-          createdAt: DateTime.now(),
-        ));
+        corrections.add(
+          Correction(
+            id: DateTime.now().millisecondsSinceEpoch.toString(),
+            originalText: 'I seen',
+            correctedText: 'I saw',
+            explanation: 'Use simple past "saw" instead of "seen" after "I"',
+            type: CorrectionType.grammar,
+            createdAt: DateTime.now(),
+          ),
+        );
       }
     }
 
@@ -330,7 +349,10 @@ class LanguageLearningService {
   }
 
   List<String> _generateSuggestions(
-      String text, Language language, ProficiencyLevel level) {
+    String text,
+    Language language,
+    ProficiencyLevel level,
+  ) {
     final suggestions = <String>[];
 
     if (level == ProficiencyLevel.beginner) {
@@ -357,18 +379,21 @@ class LanguageLearningService {
     if (language == Language.japanese &&
         topic.toLowerCase().contains('thank')) {
       notes.add(
-          'In Japanese culture, expressing gratitude is very important and often more formal than in Western cultures');
+        'In Japanese culture, expressing gratitude is very important and often more formal than in Western cultures',
+      );
     }
 
     if (language == Language.spanish &&
         topic.toLowerCase().contains('greeting')) {
       notes.add(
-          'Spanish speakers often greet with kisses on the cheek in many countries');
+        'Spanish speakers often greet with kisses on the cheek in many countries',
+      );
     }
 
     if (language == Language.french && topic.toLowerCase().contains('meal')) {
       notes.add(
-          'Meals in French culture are social events and can last for hours');
+        'Meals in French culture are social events and can last for hours',
+      );
     }
 
     return notes;
@@ -376,14 +401,18 @@ class LanguageLearningService {
 
   String getLearningProgress(String courseId) {
     final course = _courses.firstWhere((c) => c.id == courseId);
-    final progress =
-        (course.currentLesson / course.totalLessons * 100).toStringAsFixed(0);
+    final progress = (course.currentLesson / course.totalLessons * 100)
+        .toStringAsFixed(0);
 
     final vocabularySets = getVocabularySetsByCourse(courseId);
-    final totalWords =
-        vocabularySets.fold<int>(0, (sum, set) => sum + set.words.length);
-    final masteredWords =
-        vocabularySets.fold<int>(0, (sum, set) => sum + set.masteredWords);
+    final totalWords = vocabularySets.fold<int>(
+      0,
+      (sum, set) => sum + set.words.length,
+    );
+    final masteredWords = vocabularySets.fold<int>(
+      0,
+      (sum, set) => sum + set.masteredWords,
+    );
 
     final buffer = StringBuffer();
     buffer.writeln('📚 Learning Progress for "${course.title}":');
@@ -393,8 +422,9 @@ class LanguageLearningService {
     buffer.writeln('');
     buffer.writeln('Vocabulary: $masteredWords/$totalWords words mastered');
     if (totalWords > 0) {
-      final vocabProgress =
-          (masteredWords / totalWords * 100).toStringAsFixed(0);
+      final vocabProgress = (masteredWords / totalWords * 100).toStringAsFixed(
+        0,
+      );
       buffer.writeln('Vocabulary Progress: $vocabProgress%');
     }
     buffer.writeln('');
@@ -469,8 +499,9 @@ class LanguageLearningService {
       return 'No language courses started yet. Begin your language learning journey!';
     }
 
-    final inProgress =
-        _courses.where((c) => c.status == CourseStatus.inProgress).length;
+    final inProgress = _courses
+        .where((c) => c.status == CourseStatus.inProgress)
+        .length;
 
     final byLanguage = <Language, int>{};
     for (final course in _courses) {
@@ -497,13 +528,15 @@ class LanguageLearningService {
   List<Conversation> getConversations({String? courseId}) {
     if (courseId == null) return List.unmodifiable(_conversations);
     return List.unmodifiable(
-        _conversations.where((c) => c.courseId == courseId));
+      _conversations.where((c) => c.courseId == courseId),
+    );
   }
 
   List<VocabularySet> getVocabularySets({String? courseId}) {
     if (courseId == null) return List.unmodifiable(_vocabularySets);
     return List.unmodifiable(
-        _vocabularySets.where((set) => set.courseId == courseId));
+      _vocabularySets.where((set) => set.courseId == courseId),
+    );
   }
 
   Future<void> _saveData() async {
@@ -511,16 +544,20 @@ class LanguageLearningService {
       final prefs = PrefsCache.instance;
       final data = {
         'courses': _courses.map((c) => c.toJson()).toList(),
-        'conversations':
-            _conversations.take(100).map((c) => c.toJson()).toList(),
-        'vocabularySets':
-            _vocabularySets.take(50).map((v) => v.toJson()).toList(),
+        'conversations': _conversations
+            .take(100)
+            .map((c) => c.toJson())
+            .toList(),
+        'vocabularySets': _vocabularySets
+            .take(50)
+            .map((v) => v.toJson())
+            .toList(),
         'totalCourses': _totalCourses,
         'totalConversations': _totalConversations,
         'totalWordsLearned': _totalWordsLearned,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('LanguageLearning', 'Save error: $e');
     }
   }
@@ -534,22 +571,31 @@ class LanguageLearningService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _courses.clear();
-        _courses.addAll((data['courses'] as List<dynamic>)
-            .map((c) => LanguageCourse.fromJson(c as Map<String, dynamic>)));
+        _courses.addAll(
+          (data['courses'] as List<dynamic>).map(
+            (c) => LanguageCourse.fromJson(c as Map<String, dynamic>),
+          ),
+        );
 
         _conversations.clear();
-        _conversations.addAll((data['conversations'] as List<dynamic>? ?? [])
-            .map((c) => Conversation.fromJson(c as Map<String, dynamic>)));
+        _conversations.addAll(
+          (data['conversations'] as List<dynamic>? ?? []).map(
+            (c) => Conversation.fromJson(c as Map<String, dynamic>),
+          ),
+        );
 
         _vocabularySets.clear();
-        _vocabularySets.addAll((data['vocabularySets'] as List<dynamic>? ?? [])
-            .map((v) => VocabularySet.fromJson(v as Map<String, dynamic>)));
+        _vocabularySets.addAll(
+          (data['vocabularySets'] as List<dynamic>? ?? []).map(
+            (v) => VocabularySet.fromJson(v as Map<String, dynamic>),
+          ),
+        );
 
         _totalCourses = data['totalCourses'] as int;
         _totalConversations = data['totalConversations'] as int;
         _totalWordsLearned = data['totalWordsLearned'] as int;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('LanguageLearning', 'Load error: $e');
     }
   }
@@ -611,45 +657,45 @@ class LanguageCourse {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'language': language.name,
-        'nativeLanguage': nativeLanguage,
-        'level': level.name,
-        'description': description,
-        'goals': goals,
-        'currentLesson': currentLesson,
-        'totalLessons': totalLessons,
-        'status': status.name,
-        'vocabularyLearned': vocabularyLearned,
-        'conversationsCompleted': conversationsCompleted,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'language': language.name,
+    'nativeLanguage': nativeLanguage,
+    'level': level.name,
+    'description': description,
+    'goals': goals,
+    'currentLesson': currentLesson,
+    'totalLessons': totalLessons,
+    'status': status.name,
+    'vocabularyLearned': vocabularyLearned,
+    'conversationsCompleted': conversationsCompleted,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory LanguageCourse.fromJson(Map<String, dynamic> json) => LanguageCourse(
-        id: json['id'],
-        title: json['title'],
-        language: Language.values.firstWhere(
-          (e) => e.name == json['language'],
-          orElse: () => Language.english,
-        ),
-        nativeLanguage: json['nativeLanguage'],
-        level: ProficiencyLevel.values.firstWhere(
-          (e) => e.name == json['level'],
-          orElse: () => ProficiencyLevel.beginner,
-        ),
-        description: json['description'],
-        goals: List<String>.from(json['goals'] ?? []),
-        currentLesson: json['currentLesson'],
-        totalLessons: json['totalLessons'],
-        status: CourseStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => CourseStatus.inProgress,
-        ),
-        vocabularyLearned: json['vocabularyLearned'],
-        conversationsCompleted: json['conversationsCompleted'],
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    language: Language.values.firstWhere(
+      (e) => e.name == json['language'],
+      orElse: () => Language.english,
+    ),
+    nativeLanguage: json['nativeLanguage'],
+    level: ProficiencyLevel.values.firstWhere(
+      (e) => e.name == json['level'],
+      orElse: () => ProficiencyLevel.beginner,
+    ),
+    description: json['description'],
+    goals: List<String>.from(json['goals'] ?? []),
+    currentLesson: json['currentLesson'],
+    totalLessons: json['totalLessons'],
+    status: CourseStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => CourseStatus.inProgress,
+    ),
+    vocabularyLearned: json['vocabularyLearned'],
+    conversationsCompleted: json['conversationsCompleted'],
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class Conversation {
@@ -705,41 +751,41 @@ class Conversation {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'courseId': courseId,
-        'topic': topic,
-        'userMessage': userMessage,
-        'aiResponse': aiResponse,
-        'difficulty': difficulty.name,
-        'corrections': corrections.map((c) => c.toJson()).toList(),
-        'suggestions': suggestions,
-        'culturalNotes': culturalNotes.map((n) => n.toJson()).toList(),
-        'rating': rating,
-        'completed': completed,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'courseId': courseId,
+    'topic': topic,
+    'userMessage': userMessage,
+    'aiResponse': aiResponse,
+    'difficulty': difficulty.name,
+    'corrections': corrections.map((c) => c.toJson()).toList(),
+    'suggestions': suggestions,
+    'culturalNotes': culturalNotes.map((n) => n.toJson()).toList(),
+    'rating': rating,
+    'completed': completed,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory Conversation.fromJson(Map<String, dynamic> json) => Conversation(
-        id: json['id'],
-        courseId: json['courseId'],
-        topic: json['topic'],
-        userMessage: json['userMessage'],
-        aiResponse: json['aiResponse'],
-        difficulty: ConversationDifficulty.values.firstWhere(
-          (e) => e.name == json['difficulty'],
-          orElse: () => ConversationDifficulty.beginner,
-        ),
-        corrections: (json['corrections'] as List<dynamic>? ?? [])
-            .map((c) => Correction.fromJson(c as Map<String, dynamic>))
-            .toList(),
-        suggestions: List<String>.from(json['suggestions'] ?? []),
-        culturalNotes: (json['culturalNotes'] as List<dynamic>? ?? [])
-            .map((n) => CulturalNote.fromJson(n as Map<String, dynamic>))
-            .toList(),
-        rating: json['rating'] ?? 0,
-        completed: json['completed'] ?? false,
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    courseId: json['courseId'],
+    topic: json['topic'],
+    userMessage: json['userMessage'],
+    aiResponse: json['aiResponse'],
+    difficulty: ConversationDifficulty.values.firstWhere(
+      (e) => e.name == json['difficulty'],
+      orElse: () => ConversationDifficulty.beginner,
+    ),
+    corrections: (json['corrections'] as List<dynamic>? ?? [])
+        .map((c) => Correction.fromJson(c as Map<String, dynamic>))
+        .toList(),
+    suggestions: List<String>.from(json['suggestions'] ?? []),
+    culturalNotes: (json['culturalNotes'] as List<dynamic>? ?? [])
+        .map((n) => CulturalNote.fromJson(n as Map<String, dynamic>))
+        .toList(),
+    rating: json['rating'] ?? 0,
+    completed: json['completed'] ?? false,
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class Correction {
@@ -760,25 +806,25 @@ class Correction {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'originalText': originalText,
-        'correctedText': correctedText,
-        'explanation': explanation,
-        'type': type.name,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'originalText': originalText,
+    'correctedText': correctedText,
+    'explanation': explanation,
+    'type': type.name,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory Correction.fromJson(Map<String, dynamic> json) => Correction(
-        id: json['id'],
-        originalText: json['originalText'],
-        correctedText: json['correctedText'],
-        explanation: json['explanation'],
-        type: CorrectionType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => CorrectionType.grammar,
-        ),
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    originalText: json['originalText'],
+    correctedText: json['correctedText'],
+    explanation: json['explanation'],
+    type: CorrectionType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => CorrectionType.grammar,
+    ),
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class CulturalNote {
@@ -795,18 +841,18 @@ class CulturalNote {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'note': note,
-        'context': context,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'note': note,
+    'context': context,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory CulturalNote.fromJson(Map<String, dynamic> json) => CulturalNote(
-        id: json['id'],
-        note: json['note'],
-        context: json['context'],
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    note: json['note'],
+    context: json['context'],
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class VocabularySet {
@@ -828,10 +874,7 @@ class VocabularySet {
     required this.createdAt,
   });
 
-  VocabularySet copyWith({
-    List<VocabularyWord>? words,
-    int? masteredWords,
-  }) {
+  VocabularySet copyWith({List<VocabularyWord>? words, int? masteredWords}) {
     return VocabularySet(
       id: id,
       courseId: courseId,
@@ -844,26 +887,26 @@ class VocabularySet {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'courseId': courseId,
-        'title': title,
-        'description': description,
-        'words': words.map((w) => w.toJson()).toList(),
-        'masteredWords': masteredWords,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'courseId': courseId,
+    'title': title,
+    'description': description,
+    'words': words.map((w) => w.toJson()).toList(),
+    'masteredWords': masteredWords,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory VocabularySet.fromJson(Map<String, dynamic> json) => VocabularySet(
-        id: json['id'],
-        courseId: json['courseId'],
-        title: json['title'],
-        description: json['description'],
-        words: (json['words'] as List<dynamic>)
-            .map((w) => VocabularyWord.fromJson(w as Map<String, dynamic>))
-            .toList(),
-        masteredWords: json['masteredWords'] ?? 0,
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    courseId: json['courseId'],
+    title: json['title'],
+    description: json['description'],
+    words: (json['words'] as List<dynamic>)
+        .map((w) => VocabularyWord.fromJson(w as Map<String, dynamic>))
+        .toList(),
+    masteredWords: json['masteredWords'] ?? 0,
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class VocabularyWord {
@@ -887,10 +930,7 @@ class VocabularyWord {
     this.masteredAt,
   });
 
-  VocabularyWord copyWith({
-    bool? mastered,
-    DateTime? masteredAt,
-  }) {
+  VocabularyWord copyWith({bool? mastered, DateTime? masteredAt}) {
     return VocabularyWord(
       id: id,
       word: word,
@@ -904,28 +944,28 @@ class VocabularyWord {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'word': word,
-        'translation': translation,
-        'pronunciation': pronunciation,
-        'example': example,
-        'partOfSpeech': partOfSpeech,
-        'mastered': mastered,
-        'masteredAt': masteredAt?.toIso8601String(),
-      };
+    'id': id,
+    'word': word,
+    'translation': translation,
+    'pronunciation': pronunciation,
+    'example': example,
+    'partOfSpeech': partOfSpeech,
+    'mastered': mastered,
+    'masteredAt': masteredAt?.toIso8601String(),
+  };
 
   factory VocabularyWord.fromJson(Map<String, dynamic> json) => VocabularyWord(
-        id: json['id'],
-        word: json['word'],
-        translation: json['translation'],
-        pronunciation: json['pronunciation'],
-        example: json['example'],
-        partOfSpeech: json['partOfSpeech'],
-        mastered: json['mastered'] ?? false,
-        masteredAt: json['masteredAt'] != null
-            ? DateTime.parse(json['masteredAt'])
-            : null,
-      );
+    id: json['id'],
+    word: json['word'],
+    translation: json['translation'],
+    pronunciation: json['pronunciation'],
+    example: json['example'],
+    partOfSpeech: json['partOfSpeech'],
+    mastered: json['mastered'] ?? false,
+    masteredAt: json['masteredAt'] != null
+        ? DateTime.parse(json['masteredAt'])
+        : null,
+  );
 }
 
 enum Language { english, spanish, french, german, japanese, chinese }

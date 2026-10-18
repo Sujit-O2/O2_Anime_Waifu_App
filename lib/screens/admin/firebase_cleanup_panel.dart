@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -84,8 +83,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
     });
 
     try {
-      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) {
         setState(() => _deletionStatus = 'Error: Not signed in');
         return;
@@ -108,15 +106,18 @@ FirebaseAuth.instance.currentUser?.uid;
 
       if (!mounted) return;
       setState(
-          () => _deletionStatus = '✅ All data deleted successfully (23 collections)');
+        () => _deletionStatus =
+            '✅ All data deleted successfully (23 collections)',
+      );
 
       // Auto close after 3 seconds
       await Future.delayed(const Duration(seconds: 3));
       if (mounted) Navigator.pop(context);
-    } catch (e, st) {
+    } catch (e) {
       if (!mounted) return;
-      setState(() =>
-          _deletionStatus = '❌ Error: ${e.toString().substring(0, 50)}...');
+      setState(
+        () => _deletionStatus = '❌ Error: ${e.toString().substring(0, 50)}...',
+      );
     } finally {
       if (mounted) setState(() => _isDeleting = false);
     }
@@ -125,8 +126,7 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> _exportAllData() async {
     setState(() => _deletionStatus = 'Exporting data...');
     try {
-      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) return;
 
       // Export would normally download JSON
@@ -143,7 +143,7 @@ FirebaseAuth.instance.currentUser?.uid;
       await Future.delayed(const Duration(seconds: 2));
       if (!mounted) return;
       setState(() => _deletionStatus = null);
-    } catch (e, st) {
+    } catch (e) {
       if (mounted) setState(() => _deletionStatus = '❌ Export failed: $e');
     }
   }
@@ -156,8 +156,7 @@ FirebaseAuth.instance.currentUser?.uid;
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: const // TODO(i18n): 🔐 Firebase Cleanup Panel
-Text('🔐 Firebase Cleanup Panel'),
+        title: const Text('🔐 Firebase Cleanup Panel'),
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.close),
@@ -177,13 +176,14 @@ Text('🔐 Firebase Cleanup Panel'),
                 decoration: BoxDecoration(
                   color: Colors.blue.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.blue.withValues(alpha: 0.25)),
+                  border: Border.all(
+                    color: Colors.blue.withValues(alpha: 0.25),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const // TODO(i18n): 📋 Data Management & GDPR Compliance
-Text(
+                    const Text(
                       '📋 Data Management & GDPR Compliance',
                       style: TextStyle(
                         color: Colors.white,
@@ -214,8 +214,7 @@ Text(
               const SizedBox(height: 20),
 
               // ── Actions ──
-              const // TODO(i18n): ⚙️ Actions
-Text(
+              const Text(
                 '⚙️ Actions',
                 style: TextStyle(
                   color: Colors.white,
@@ -230,8 +229,7 @@ Text(
               ElevatedButton.icon(
                 onPressed: _isDeleting ? null : _exportAllData,
                 icon: const Icon(Icons.download),
-                label: const // TODO(i18n): Export All Data (JSON)
-Text('Export All Data (JSON)'),
+                label: const Text('Export All Data (JSON)'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green.withValues(alpha: 0.7),
                   foregroundColor: Colors.white,
@@ -246,10 +244,12 @@ Text('Export All Data (JSON)'),
               // Delete Button
               if (_showConfirm) ...[
                 const SizedBox(height: 12),
-                // TODO(i18n): Type "DELETE" to confirm (available in ${_countdown}s):
-Text(
+                Text(
                   'Type "DELETE" to confirm (available in ${_countdown}s):',
-                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 TextField(
@@ -257,7 +257,9 @@ Text(
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
                   decoration: InputDecoration(
                     hintText: 'DELETE',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)),
+                    hintStyle: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.38),
+                    ),
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.06),
                     border: OutlineInputBorder(
@@ -269,13 +271,19 @@ Text(
                 const SizedBox(height: 10),
               ],
               ElevatedButton.icon(
-                onPressed: (_isDeleting || !_showConfirm || !_countdownDone || _confirmText != 'DELETE')
+                onPressed:
+                    (_isDeleting ||
+                        !_showConfirm ||
+                        !_countdownDone ||
+                        _confirmText != 'DELETE')
                     ? null
                     : _deleteAllData,
                 icon: Icon(_showConfirm ? Icons.warning : Icons.delete),
-                label: Text(_showConfirm
-                    ? '⚠️  Confirm: This cannot be undone!'
-                    : 'Delete All Data Permanently'),
+                label: Text(
+                  _showConfirm
+                      ? '⚠️  Confirm: This cannot be undone!'
+                      : 'Delete All Data Permanently',
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.red.withValues(alpha: 0.6),
                   foregroundColor: Colors.white,
@@ -292,12 +300,12 @@ Text(
                   child: Column(
                     children: [
                       CircularProgressIndicator(
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(tokens.glowColor),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          tokens.glowColor,
+                        ),
                       ),
                       const SizedBox(height: 12),
-                      // TODO(i18n): Processing... $_deletedCollections/23 collections
-Text(
+                      Text(
                         'Processing... $_deletedCollections/23 collections',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.7),
@@ -338,8 +346,7 @@ Text(
               const SizedBox(height: 20),
 
               // ── Audit Logs ──
-              const // TODO(i18n): 📊 Audit Trail
-Text(
+              const Text(
                 '📊 Audit Trail',
                 style: TextStyle(
                   color: Colors.white,
@@ -354,13 +361,14 @@ Text(
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.1),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // TODO(i18n): 🔒 All changes are logged in audit_logs collection
-Text(
+                    Text(
                       '🔒 All changes are logged in audit_logs collection',
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.7),
@@ -388,17 +396,17 @@ Text(
                 decoration: BoxDecoration(
                   color: Colors.orange.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: Colors.orange.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const // TODO(i18n): ⚡
-Text('⚡', style: TextStyle(fontSize: 16)),
+                    const Text('⚡', style: TextStyle(fontSize: 16)),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: // TODO(i18n): All data is encrypted end-to-end. Deletions are permanent and cannot be recovered.
-Text(
+                      child: Text(
                         'All data is encrypted end-to-end. Deletions are permanent and cannot be recovered.',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.7),
@@ -428,8 +436,7 @@ Text(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const // TODO(i18n): 📦 Your Data (23 Collections Protected)
-Text(
+          const Text(
             '📦 Your Data (23 Collections Protected)',
             style: TextStyle(
               color: Colors.white,
@@ -447,8 +454,7 @@ Text(
           _dataItem('Quests', 'Daily tasks'),
           _dataItem('Audit Logs', 'All activity trail'),
           const SizedBox(height: 8),
-          // TODO(i18n): ... and 15 more collections
-Text(
+          Text(
             '... and 15 more collections',
             style: GoogleFonts.outfit(
               color: Colors.white.withValues(alpha: 0.54),
@@ -466,10 +472,7 @@ Text(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 4,
-            backgroundColor: context.appTokens.glowColor,
-          ),
+          CircleAvatar(radius: 4, backgroundColor: context.appTokens.glowColor),
           const SizedBox(width: 8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -518,7 +521,3 @@ Text(
     );
   }
 }
-
-
-
-

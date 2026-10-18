@@ -19,27 +19,27 @@ import 'package:anime_waifu/services/utilities_core/adaptive_performance_engine.
 
 /// Available particle presets — each has unique visual style & physics.
 enum ParticlePreset {
-  sakura,       // 🌸 Drifting cherry blossom petals
-  fireflies,    // ✨ Warm glowing fireflies at night
-  snow,         // ❄️ Gentle snowfall with drift
-  embers,       // 🔥 Rising fire embers / sparks
-  neon,         // 💜 Cyberpunk neon dots
-  cosmic,       // 🌌 Deep-space cosmic dust
-  rain,         // 🌧️ Soft rain streaks
-  bubbles,      // 🫧 Rising translucent bubbles
-  petals,       // 🌷 Rose petals falling
-  starfield,    // ⭐ Twinkling star field
+  sakura, // 🌸 Drifting cherry blossom petals
+  fireflies, // ✨ Warm glowing fireflies at night
+  snow, // ❄️ Gentle snowfall with drift
+  embers, // 🔥 Rising fire embers / sparks
+  neon, // 💜 Cyberpunk neon dots
+  cosmic, // 🌌 Deep-space cosmic dust
+  rain, // 🌧️ Soft rain streaks
+  bubbles, // 🫧 Rising translucent bubbles
+  petals, // 🌷 Rose petals falling
+  starfield, // ⭐ Twinkling star field
 }
 
 /// Main widget — wraps any child with a particle overlay.
 class ParticleEffects extends StatefulWidget {
   final Widget child;
   final ParticlePreset preset;
-  final int? particleCount;    // null = use preset default
-  final Color? colorOverride;  // null = use preset color
-  final bool interactive;      // touch-reactive? (default true)
+  final int? particleCount; // null = use preset default
+  final Color? colorOverride; // null = use preset color
+  final bool interactive; // touch-reactive? (default true)
   final bool performanceAware; // scale with battery? (default true)
-  final double opacity;        // overall opacity (0.0-1.0)
+  final double opacity; // overall opacity (0.0-1.0)
 
   const ParticleEffects({
     super.key,
@@ -69,7 +69,10 @@ class _ParticleEffectsState extends State<ParticleEffects>
     if (widget.particleCount != null) return widget.particleCount!;
     if (widget.performanceAware) {
       final perf = AdaptivePerformanceEngine();
-      return (config.defaultCount * (perf.particleCount / 40)).round().clamp(3, config.defaultCount);
+      return (config.defaultCount * (perf.particleCount / 40)).round().clamp(
+        3,
+        config.defaultCount,
+      );
     }
     return config.defaultCount;
   }
@@ -79,11 +82,13 @@ class _ParticleEffectsState extends State<ParticleEffects>
     super.initState();
     final config = _configs[widget.preset]!;
     _particles = [];
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: Duration(milliseconds: config.frameDuration),
-    )..addListener(_tick)
-     ..repeat();
+    _ctrl =
+        AnimationController(
+            vsync: this,
+            duration: Duration(milliseconds: config.frameDuration),
+          )
+          ..addListener(_tick)
+          ..repeat();
   }
 
   @override
@@ -108,17 +113,25 @@ class _ParticleEffectsState extends State<ParticleEffects>
     }
 
     final x = _rng.nextDouble() * w;
-    final y = config.startsAtTop ? -10.0 - _rng.nextDouble() * 40 : _rng.nextDouble() * h;
+    final y = config.startsAtTop
+        ? -10.0 - _rng.nextDouble() * 40
+        : _rng.nextDouble() * h;
 
     return _Particle(
       x: x,
       y: y,
       vx: 0,
       vy: 0,
-      size: config.minSize + _rng.nextDouble() * (config.maxSize - config.minSize),
-      opacity: config.minOpacity + _rng.nextDouble() * (config.maxOpacity - config.minOpacity),
+      size:
+          config.minSize +
+          _rng.nextDouble() * (config.maxSize - config.minSize),
+      opacity:
+          config.minOpacity +
+          _rng.nextDouble() * (config.maxOpacity - config.minOpacity),
       rotation: _rng.nextDouble() * math.pi * 2,
-      rotationSpeed: (config.rotationSpeed * 0.5 + _rng.nextDouble() * config.rotationSpeed),
+      rotationSpeed:
+          (config.rotationSpeed * 0.5 +
+          _rng.nextDouble() * config.rotationSpeed),
       life: 0.0,
       maxLife: config.lifetime + _rng.nextDouble() * config.lifetimeVariance,
       wobblePhase: _rng.nextDouble() * math.pi * 2,
@@ -160,7 +173,8 @@ class _ParticleEffectsState extends State<ParticleEffects>
         case ParticlePreset.fireflies:
           tvx = math.sin(p.wobblePhase * 1.3 + p.hue) * 0.8;
           tvy = math.cos(p.wobblePhase * 0.9 + p.hue) * 0.6;
-          p.opacity = config.minOpacity +
+          p.opacity =
+              config.minOpacity +
               (config.maxOpacity - config.minOpacity) *
                   (0.5 + 0.5 * math.sin(p.life * 3.0 + p.hue));
           break;
@@ -170,17 +184,20 @@ class _ParticleEffectsState extends State<ParticleEffects>
           break;
         case ParticlePreset.embers:
           tvy = config.baseVy - math.sin(p.life * 2) * 0.5;
-          p.opacity = config.minOpacity +
+          p.opacity =
+              config.minOpacity +
               (config.maxOpacity - config.minOpacity) *
                   (0.5 + 0.5 * math.sin(p.life * 4.0));
           break;
         case ParticlePreset.neon:
-          p.opacity = config.minOpacity +
+          p.opacity =
+              config.minOpacity +
               (config.maxOpacity - config.minOpacity) *
                   (0.5 + 0.5 * math.sin(p.life * 2.5 + p.hue));
           break;
         case ParticlePreset.cosmic:
-          p.opacity = config.minOpacity +
+          p.opacity =
+              config.minOpacity +
               (config.maxOpacity - config.minOpacity) *
                   (0.5 + 0.5 * math.sin(p.life * 1.5 + p.hue));
           tvx *= 0.3;
@@ -189,7 +206,8 @@ class _ParticleEffectsState extends State<ParticleEffects>
         case ParticlePreset.starfield:
           tvx = 0;
           tvy = 0;
-          p.opacity = config.minOpacity +
+          p.opacity =
+              config.minOpacity +
               (config.maxOpacity - config.minOpacity) *
                   (0.5 + 0.5 * math.sin(p.life * 2.0 + p.hue * 3));
           break;
@@ -224,7 +242,11 @@ class _ParticleEffectsState extends State<ParticleEffects>
       p.rotation += p.rotationSpeed * dt;
 
       // Respawn when off-screen or expired
-      if (p.y > h + 30 || p.y < -60 || p.x < -40 || p.x > w + 40 || p.life > p.maxLife) {
+      if (p.y > h + 30 ||
+          p.y < -60 ||
+          p.x < -40 ||
+          p.x > w + 40 ||
+          p.life > p.maxLife) {
         _particles[i] = _spawnParticle(config);
       }
     }
@@ -253,7 +275,8 @@ class _ParticleEffectsState extends State<ParticleEffects>
           _regenerateParticles(config);
         }
 
-        final color = widget.colorOverride ?? _configs[widget.preset]!.defaultColor;
+        final color =
+            widget.colorOverride ?? _configs[widget.preset]!.defaultColor;
 
         return Semantics(
           label: 'Particle effects: ${widget.preset.name}',
@@ -547,9 +570,20 @@ class _Particle {
   });
 
   factory _Particle.placeholder() => _Particle(
-    x: 0, y: 0, vx: 0, vy: 0, size: 1, opacity: 0,
-    rotation: 0, rotationSpeed: 0, life: 0, maxLife: 1,
-    wobblePhase: 0, wobbleSpeed: 0, wobbleAmplitude: 0, hue: 0,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    size: 1,
+    opacity: 0,
+    rotation: 0,
+    rotationSpeed: 0,
+    life: 0,
+    maxLife: 1,
+    wobblePhase: 0,
+    wobbleSpeed: 0,
+    wobbleAmplitude: 0,
+    hue: 0,
   );
 }
 
@@ -632,7 +666,9 @@ class _ParticleEffectsPainter extends CustomPainter {
 
   void _drawSakura(Canvas canvas, _Particle p) {
     final fadeOpacity = p.life < 30 ? (p.life / 30) : 1.0;
-    final paint = Paint()..style = PaintingStyle.fill..color = color.withValues(alpha: p.opacity * fadeOpacity);
+    final paint = Paint()
+      ..style = PaintingStyle.fill
+      ..color = color.withValues(alpha: p.opacity * fadeOpacity);
     canvas.save();
     canvas.scale(p.size * 0.7);
     canvas.drawPath(_sakuraPath, paint);
@@ -641,7 +677,9 @@ class _ParticleEffectsPainter extends CustomPainter {
 
   void _drawPetal(Canvas canvas, _Particle p) {
     final fadeOpacity = p.life < 30 ? (p.life / 30) : 1.0;
-    final paint = Paint()..style = PaintingStyle.fill..color = color.withValues(alpha: p.opacity * fadeOpacity);
+    final paint = Paint()
+      ..style = PaintingStyle.fill
+      ..color = color.withValues(alpha: p.opacity * fadeOpacity);
     canvas.save();
     canvas.scale(p.size * 0.6);
     canvas.drawPath(_petalPath, paint);
@@ -649,7 +687,10 @@ class _ParticleEffectsPainter extends CustomPainter {
   }
 
   void _drawRain(Canvas canvas, _Particle p) {
-    final paint = Paint()..color = color.withValues(alpha: p.opacity)..strokeWidth = 0.8..strokeCap = StrokeCap.round;
+    final paint = Paint()
+      ..color = color.withValues(alpha: p.opacity)
+      ..strokeWidth = 0.8
+      ..strokeCap = StrokeCap.round;
     canvas.drawLine(const Offset(0, 0), Offset(0, p.size * 8), paint);
   }
 
@@ -662,7 +703,11 @@ class _ParticleEffectsPainter extends CustomPainter {
     paint
       ..color = Colors.white.withValues(alpha: p.opacity * 0.4)
       ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(-p.size * 0.3, -p.size * 0.3), p.size * 0.2, paint);
+    canvas.drawCircle(
+      Offset(-p.size * 0.3, -p.size * 0.3),
+      p.size * 0.2,
+      paint,
+    );
   }
 
   void _drawStar(Canvas canvas, _Particle p) {
@@ -688,9 +733,13 @@ class _ParticleEffectsPainter extends CustomPainter {
       ],
       [0.0, 0.4, 1.0],
     );
-    paint..shader = gradient..style = PaintingStyle.fill;
+    paint
+      ..shader = gradient
+      ..style = PaintingStyle.fill;
     canvas.drawCircle(Offset.zero, glowRadius, paint);
-    paint..shader = null..color = Colors.white.withValues(alpha: p.opacity * 0.9);
+    paint
+      ..shader = null
+      ..color = Colors.white.withValues(alpha: p.opacity * 0.9);
     canvas.drawCircle(Offset.zero, p.size * 0.6, paint);
   }
 

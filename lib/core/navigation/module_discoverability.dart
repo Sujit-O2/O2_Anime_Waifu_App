@@ -1,0 +1,3 @@
+class ModuleDiscoverability {
+  void linkModules() {}
+}

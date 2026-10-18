@@ -32,9 +32,8 @@ class _AdminPanelPageState extends State<AdminPanelPage>
     // AO11: non-admins must never reach cleanup/destructive actions.
     try {
       AdminGate.ensureAdmin();
-    } catch (_, st) {
-      // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    } catch (_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) Navigator.of(context).maybePop();
       });
       _tabCtrl = TabController(length: 4, vsync: this);
@@ -59,16 +58,16 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
       String cacheStatus = 'OK';
       // Real health check: probe Firestore connectivity.
       try {
-        await // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
+        await FirebaseFirestore.instance
             .collection('__health_probe__')
             .limit(1)
             .get()
             .timeout(const Duration(seconds: 5));
-      } catch (e, st) {
+      } catch (e) {
         dbStatus = 'Unavailable';
         status = 'degraded';
-        if (kDebugMode) AppLogger.debug('Auto', 'Health check Firestore unavailable: $e');
+        if (kDebugMode)
+          AppLogger.debug('Auto', 'Health check Firestore unavailable: $e');
       }
       if (!mounted) return;
       setState(() {
@@ -82,7 +81,7 @@ FirebaseFirestore.instance
         _loading = false;
         _hadLoadError = false;
       });
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error loading dashboard: $e');
       if (mounted) {
         setState(() {
@@ -105,16 +104,18 @@ FirebaseFirestore.instance
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: (_systemHealth['status'] == 'online'
-                    ? Colors.greenAccent
-                    : colors.primary)
-                .withValues(alpha: 0.14),
+            color:
+                (_systemHealth['status'] == 'online'
+                        ? Colors.greenAccent
+                        : colors.primary)
+                    .withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: (_systemHealth['status'] == 'online'
-                      ? Colors.greenAccent
-                      : colors.primary)
-                  .withValues(alpha: 0.24),
+              color:
+                  (_systemHealth['status'] == 'online'
+                          ? Colors.greenAccent
+                          : colors.primary)
+                      .withValues(alpha: 0.24),
             ),
           ),
           child: Text(
@@ -136,260 +137,327 @@ FirebaseFirestore.instance
                   'Pulling moderation, analytics, and system health into one view.',
             )
           : _hadLoadError
-              ? PremiumErrorState(
-                  title: 'Dashboard unavailable',
-                  subtitle:
-                      'The admin dashboard could not load right now. Try refreshing the panel.',
-                  buttonText: 'Retry',
-                  onRetry: _loadDashboard,
-                )
-              : Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: _buildOverviewHero(colors, tokens),
-                    ),
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 16),
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        gradient: tokens.glassGradient,
-                        color: tokens.panel.withValues(alpha: 0.92),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: tokens.outlineStrong),
-                      ),
-                      child: TabBar(
-                        controller: _tabCtrl,
-                        tabs: const [
-                          Tab(icon: Icon(Icons.people_outline), text: 'Users'),
-                          Tab(
-                              icon: Icon(Icons.warning_rounded),
-                              text: 'Moderation'),
-                          Tab(
-                              icon: Icon(Icons.analytics_outlined),
-                              text: 'Analytics'),
-                          Tab(
-                              icon: Icon(Icons.settings_outlined),
-                              text: 'Settings'),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: TabBarView(
-                        controller: _tabCtrl,
-                        children: [
-                          ListView(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                            children: [
-                              _buildCard(
-                                title: '👥 User Management',
-                                children: [
-                                  _buildStatRow('Total Users',
-                                      '${_systemHealth['totalUsers'] ?? 0}'),
-                                  _buildStatRow('Active Users (30d)',
-                                      '${_systemHealth['activeUsers30d'] ?? 0}'),
-                                  _buildStatRow('New Users (7d)',
-                                      '${_systemHealth['newUsers7d'] ?? 0}'),
-                                  const SizedBox(height: 16),
-                                  _buildActionButton(
-                                      'View All Users', Icons.people_outline,
-                                      () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                          content: // TODO(i18n): Loading users...
-Text('Loading users...',
-                                              style: GoogleFonts.outfit())),
-                                    );
-                                  }),
-                                ],
-                              ),
-                              const SizedBox(height: 16),
-                              _buildCard(
-                                title: '🔒 Account Controls',
-                                children: [
-                                  _buildActionButton('Suspend User',
-                                      Icons.person_remove_outlined, () {}),
-                                  const SizedBox(height: 8),
-                                  _buildActionButton(
-                                      'Ban User', Icons.block_outlined, () {}),
-                                  const SizedBox(height: 8),
-                                  _buildActionButton('Restore Access',
-                                      Icons.person_add_outlined, () {}),
-                                ],
-                              ),
-                            ],
-                          ),
-                          ListView(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                            children: [
-                              _buildCard(
-                                title: '⚠️ Reports Queue',
-                                children: [
-                                  _buildStatRow('Pending Reports',
-                                      '${_systemHealth['pendingReports'] ?? 0}'),
-                                  _buildStatRow('Urgent (24h)',
-                                      '${_systemHealth['urgentReports'] ?? 0}'),
-                                  const SizedBox(height: 16),
-                                  _buildActionButton(
-                                      'Review Reports', Icons.inbox_outlined,
-                                      () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                          content: // TODO(i18n): Loading report queue...
-Text(
-                                              'Loading report queue...',
-                                              style: GoogleFonts.outfit())),
-                                    );
-                                  }),
-                                ],
-                              ),
-                              const SizedBox(height: 16),
-                              _buildCard(
-                                title: '🚫 Warning System',
-                                children: [
-                                  _buildStatRow('Total Warnings',
-                                      '${_systemHealth['totalWarnings'] ?? 0}'),
-                                  _buildStatRow('Auto-Suspended (3 strikes)',
-                                      '${_systemHealth['autoSuspended'] ?? 0}'),
-                                  const SizedBox(height: 16),
-                                  _buildActionButton('Issue Warning',
-                                      Icons.warning_rounded, () {}),
-                                ],
-                              ),
-                              const SizedBox(height: 16),
-                              _buildCard(
-                                title: '🗑️ Content Moderation',
-                                children: [
-                                  _buildStatRow('Flagged Content',
-                                      '${_systemHealth['flaggedContent'] ?? 0}'),
-                                  _buildStatRow('Removed Today',
-                                      '${_systemHealth['removedToday'] ?? 0}'),
-                                  const SizedBox(height: 16),
-                                  _buildActionButton('Remove Content',
-                                      Icons.delete_outline, () {}),
-                                ],
-                              ),
-                            ],
-                          ),
-                          ListView(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                            children: [
-                              _buildCard(
-                                title: '📊 Today\'s Analytics',
-                                children: [
-                                  _buildStatRow('New Users',
-                                      '${_systemHealth['newUsersToday'] ?? 0}'),
-                                  _buildStatRow('Messages Sent',
-                                      '${_systemHealth['messagesToday'] ?? 0}'),
-                                  _buildStatRow('Active Users',
-                                      '${_systemHealth['activeToday'] ?? 0}'),
-                                  _buildStatRow('Avg Session (min)',
-                                      '${_systemHealth['avgSessionMinutes'] ?? 0}'),
-                                ],
-                              ),
-                              const SizedBox(height: 16),
-                              _buildCard(
-                                title: '📈 Weekly Trends',
-                                children: [
-                                  _buildStatRow('Week-over-Week Growth',
-                                      '+${_systemHealth['weeklyGrowth'] ?? 0}%'),
-                                  _buildStatRow('Message Growth',
-                                      '+${_systemHealth['messageGrowth'] ?? 0}%'),
-                                  _buildStatRow('Engagement Rate',
-                                      '${_systemHealth['engagementRate'] ?? 0}%'),
-                                ],
-                              ),
-                              const SizedBox(height: 16),
-                              _buildCard(
-                                title: '🎯 System Status',
-                                children: [
-                                  _buildStatusRow(
-                                      'Database',
-                                      _systemHealth['databaseStatus'] ?? 'OK',
-                                      Colors.green),
-                                  _buildStatusRow(
-                                      'API',
-                                      _systemHealth['apiStatus'] ?? 'OK',
-                                      Colors.green),
-                                  _buildStatusRow(
-                                      'Cache',
-                                      _systemHealth['cacheStatus'] ?? 'OK',
-                                      Colors.green),
-                                ],
-                              ),
-                            ],
-                          ),
-                          ListView(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                            children: [
-                              _buildCard(
-                                title: '⚙️ System Settings',
-                                children: [
-                                  _buildToggleOption(
-                                    'Maintenance Mode',
-                                    _maintenanceMode,
-                                    (val) {
-                                      setState(() => _maintenanceMode = val);
-                                    },
-                                  ),
-                                  const SizedBox(height: 12),
-                                  _buildToggleOption(
-                                    'Strict Content Filter',
-                                    true,
-                                    (val) {},
-                                  ),
-                                  const SizedBox(height: 12),
-                                  _buildToggleOption(
-                                    'Email Notifications',
-                                    true,
-                                    (val) {},
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 16),
-                              _buildCard(
-                                title: '🔑 Feature Flags',
-                                children: [
-                                  _buildFeatureFlagRow(
-                                      'Premium Features', true),
-                                  _buildFeatureFlagRow('Beta Features', false),
-                                  _buildFeatureFlagRow('New Dashboard', true),
-                                  const SizedBox(height: 16),
-                                  _buildActionButton('Manage Flags',
-                                      Icons.flag_outlined, () {}),
-                                ],
-                              ),
-                              const SizedBox(height: 16),
-                              _buildCard(
-                                title: '📋 Audit Log',
-                                children: [
-                                  Builder(
-                                    builder: (context) {
-                                      final tokens = context.appTokens;
-                                      return // TODO(i18n): Recent admin actions logged and tracked
-Text(
-                                        'Recent admin actions logged and tracked',
-                                        style: GoogleFonts.outfit(
-                                            color: tokens.textMuted),
-                                      );
-                                    },
-                                  ),
-                                  const SizedBox(height: 16),
-                                  _buildActionButton('View Live Logs',
-                                      Icons.terminal_rounded, () {
-                                    Navigator.pushNamed(
-                                        context, AppRouter.appLogs);
-                                  }),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+          ? PremiumErrorState(
+              title: 'Dashboard unavailable',
+              subtitle:
+                  'The admin dashboard could not load right now. Try refreshing the panel.',
+              buttonText: 'Retry',
+              onRetry: _loadDashboard,
+            )
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: _buildOverviewHero(colors, tokens),
                 ),
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    gradient: tokens.glassGradient,
+                    color: tokens.panel.withValues(alpha: 0.92),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: tokens.outlineStrong),
+                  ),
+                  child: TabBar(
+                    controller: _tabCtrl,
+                    tabs: const [
+                      Tab(icon: Icon(Icons.people_outline), text: 'Users'),
+                      Tab(
+                        icon: Icon(Icons.warning_rounded),
+                        text: 'Moderation',
+                      ),
+                      Tab(
+                        icon: Icon(Icons.analytics_outlined),
+                        text: 'Analytics',
+                      ),
+                      Tab(
+                        icon: Icon(Icons.settings_outlined),
+                        text: 'Settings',
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabCtrl,
+                    children: [
+                      ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                        children: [
+                          _buildCard(
+                            title: '👥 User Management',
+                            children: [
+                              _buildStatRow(
+                                'Total Users',
+                                '${_systemHealth['totalUsers'] ?? 0}',
+                              ),
+                              _buildStatRow(
+                                'Active Users (30d)',
+                                '${_systemHealth['activeUsers30d'] ?? 0}',
+                              ),
+                              _buildStatRow(
+                                'New Users (7d)',
+                                '${_systemHealth['newUsers7d'] ?? 0}',
+                              ),
+                              const SizedBox(height: 16),
+                              _buildActionButton(
+                                'View All Users',
+                                Icons.people_outline,
+                                () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'Loading users...',
+                                        style: GoogleFonts.outfit(),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          _buildCard(
+                            title: '🔒 Account Controls',
+                            children: [
+                              _buildActionButton(
+                                'Suspend User',
+                                Icons.person_remove_outlined,
+                                () {},
+                              ),
+                              const SizedBox(height: 8),
+                              _buildActionButton(
+                                'Ban User',
+                                Icons.block_outlined,
+                                () {},
+                              ),
+                              const SizedBox(height: 8),
+                              _buildActionButton(
+                                'Restore Access',
+                                Icons.person_add_outlined,
+                                () {},
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                        children: [
+                          _buildCard(
+                            title: '⚠️ Reports Queue',
+                            children: [
+                              _buildStatRow(
+                                'Pending Reports',
+                                '${_systemHealth['pendingReports'] ?? 0}',
+                              ),
+                              _buildStatRow(
+                                'Urgent (24h)',
+                                '${_systemHealth['urgentReports'] ?? 0}',
+                              ),
+                              const SizedBox(height: 16),
+                              _buildActionButton(
+                                'Review Reports',
+                                Icons.inbox_outlined,
+                                () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'Loading report queue...',
+                                        style: GoogleFonts.outfit(),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          _buildCard(
+                            title: '🚫 Warning System',
+                            children: [
+                              _buildStatRow(
+                                'Total Warnings',
+                                '${_systemHealth['totalWarnings'] ?? 0}',
+                              ),
+                              _buildStatRow(
+                                'Auto-Suspended (3 strikes)',
+                                '${_systemHealth['autoSuspended'] ?? 0}',
+                              ),
+                              const SizedBox(height: 16),
+                              _buildActionButton(
+                                'Issue Warning',
+                                Icons.warning_rounded,
+                                () {},
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          _buildCard(
+                            title: '🗑️ Content Moderation',
+                            children: [
+                              _buildStatRow(
+                                'Flagged Content',
+                                '${_systemHealth['flaggedContent'] ?? 0}',
+                              ),
+                              _buildStatRow(
+                                'Removed Today',
+                                '${_systemHealth['removedToday'] ?? 0}',
+                              ),
+                              const SizedBox(height: 16),
+                              _buildActionButton(
+                                'Remove Content',
+                                Icons.delete_outline,
+                                () {},
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                        children: [
+                          _buildCard(
+                            title: '📊 Today\'s Analytics',
+                            children: [
+                              _buildStatRow(
+                                'New Users',
+                                '${_systemHealth['newUsersToday'] ?? 0}',
+                              ),
+                              _buildStatRow(
+                                'Messages Sent',
+                                '${_systemHealth['messagesToday'] ?? 0}',
+                              ),
+                              _buildStatRow(
+                                'Active Users',
+                                '${_systemHealth['activeToday'] ?? 0}',
+                              ),
+                              _buildStatRow(
+                                'Avg Session (min)',
+                                '${_systemHealth['avgSessionMinutes'] ?? 0}',
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          _buildCard(
+                            title: '📈 Weekly Trends',
+                            children: [
+                              _buildStatRow(
+                                'Week-over-Week Growth',
+                                '+${_systemHealth['weeklyGrowth'] ?? 0}%',
+                              ),
+                              _buildStatRow(
+                                'Message Growth',
+                                '+${_systemHealth['messageGrowth'] ?? 0}%',
+                              ),
+                              _buildStatRow(
+                                'Engagement Rate',
+                                '${_systemHealth['engagementRate'] ?? 0}%',
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          _buildCard(
+                            title: '🎯 System Status',
+                            children: [
+                              _buildStatusRow(
+                                'Database',
+                                _systemHealth['databaseStatus'] ?? 'OK',
+                                Colors.green,
+                              ),
+                              _buildStatusRow(
+                                'API',
+                                _systemHealth['apiStatus'] ?? 'OK',
+                                Colors.green,
+                              ),
+                              _buildStatusRow(
+                                'Cache',
+                                _systemHealth['cacheStatus'] ?? 'OK',
+                                Colors.green,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                        children: [
+                          _buildCard(
+                            title: '⚙️ System Settings',
+                            children: [
+                              _buildToggleOption(
+                                'Maintenance Mode',
+                                _maintenanceMode,
+                                (val) {
+                                  setState(() => _maintenanceMode = val);
+                                },
+                              ),
+                              const SizedBox(height: 12),
+                              _buildToggleOption(
+                                'Strict Content Filter',
+                                true,
+                                (val) {},
+                              ),
+                              const SizedBox(height: 12),
+                              _buildToggleOption(
+                                'Email Notifications',
+                                true,
+                                (val) {},
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          _buildCard(
+                            title: '🔑 Feature Flags',
+                            children: [
+                              _buildFeatureFlagRow('Premium Features', true),
+                              _buildFeatureFlagRow('Beta Features', false),
+                              _buildFeatureFlagRow('New Dashboard', true),
+                              const SizedBox(height: 16),
+                              _buildActionButton(
+                                'Manage Flags',
+                                Icons.flag_outlined,
+                                () {},
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          _buildCard(
+                            title: '📋 Audit Log',
+                            children: [
+                              Builder(
+                                builder: (context) {
+                                  final tokens = context.appTokens;
+                                  return Text(
+                                    'Recent admin actions logged and tracked',
+                                    style: GoogleFonts.outfit(
+                                      color: tokens.textMuted,
+                                    ),
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 16),
+                              _buildActionButton(
+                                'View Live Logs',
+                                Icons.terminal_rounded,
+                                () {
+                                  Navigator.pushNamed(
+                                    context,
+                                    AppRouter.appLogs,
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
     );
   }
 
@@ -429,8 +497,10 @@ Text(
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
+          Text(
+            label,
+            style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
+          ),
           Text(
             value,
             style: GoogleFonts.outfit(
@@ -451,8 +521,10 @@ Text(
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
+          Text(
+            label,
+            style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
+          ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
@@ -462,7 +534,10 @@ Text(
             child: Text(
               status,
               style: GoogleFonts.outfit(
-                  color: color, fontWeight: FontWeight.w600, fontSize: 12),
+                color: color,
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+              ),
             ),
           ),
         ],
@@ -486,7 +561,8 @@ Text(
           ),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-              color: theme.colorScheme.primary.withValues(alpha: 0.22)),
+            color: theme.colorScheme.primary.withValues(alpha: 0.22),
+          ),
         ),
         child: Row(
           children: [
@@ -502,8 +578,11 @@ Text(
                 ),
               ),
             ),
-            Icon(Icons.arrow_forward_ios_rounded,
-                color: tokens.textMuted, size: 14),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              color: tokens.textMuted,
+              size: 14,
+            ),
           ],
         ),
       ),
@@ -511,15 +590,22 @@ Text(
   }
 
   Widget _buildToggleOption(
-      String label, bool value, Function(bool) onChanged) {
+    String label,
+    bool value,
+    Function(bool) onChanged,
+  ) {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label,
-            style: GoogleFonts.outfit(
-                color: theme.colorScheme.onSurface, fontSize: 13)),
+        Text(
+          label,
+          style: GoogleFonts.outfit(
+            color: theme.colorScheme.onSurface,
+            fontSize: 13,
+          ),
+        ),
         Switch(
           value: value,
           onChanged: onChanged,
@@ -536,13 +622,16 @@ Text(
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(feature,
-              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
+          Text(
+            feature,
+            style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
+          ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: (enabled ? Colors.greenAccent : Colors.red)
-                  .withValues(alpha: 0.2),
+              color: (enabled ? Colors.greenAccent : Colors.red).withValues(
+                alpha: 0.2,
+              ),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -580,19 +669,21 @@ Text(
                     ],
                   ),
                   borderRadius: BorderRadius.circular(16),
-                  border:
-                      Border.all(color: colors.primary.withValues(alpha: 0.26)),
+                  border: Border.all(
+                    color: colors.primary.withValues(alpha: 0.26),
+                  ),
                 ),
-                child:
-                    Icon(Icons.space_dashboard_rounded, color: colors.primary),
+                child: Icon(
+                  Icons.space_dashboard_rounded,
+                  color: colors.primary,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // TODO(i18n): Operations Overview
-Text(
+                    Text(
                       'Operations Overview',
                       style: GoogleFonts.outfit(
                         color: colors.onSurface,
@@ -601,8 +692,7 @@ Text(
                       ),
                     ),
                     const SizedBox(height: 4),
-                    // TODO(i18n): Monitor health, manage people, and ship admin actions without leaving this surface.
-Text(
+                    Text(
                       'Monitor health, manage people, and ship admin actions without leaving this surface.',
                       style: GoogleFonts.outfit(
                         color: tokens.textMuted,
@@ -626,8 +716,8 @@ Text(
                   color: colors.primary,
                 ),
               ),
-                          const SizedBox(width: 8),
-                          Expanded(
+              const SizedBox(width: 8),
+              Expanded(
                 child: StatCard(
                   title: 'Reports',
                   value: '${_systemHealth['pendingReports'] ?? 0}',
@@ -635,8 +725,8 @@ Text(
                   color: Colors.orangeAccent,
                 ),
               ),
-                          const SizedBox(width: 8),
-                          Expanded(
+              const SizedBox(width: 8),
+              Expanded(
                 child: StatCard(
                   title: 'Health',
                   value: (_systemHealth['status'] ?? 'ok')

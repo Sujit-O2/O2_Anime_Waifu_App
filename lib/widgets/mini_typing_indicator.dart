@@ -23,19 +23,24 @@ class _MiniTypingIndicatorState extends State<MiniTypingIndicator>
       ),
     );
     _anims = _controllers
-        .map((c) => Tween<double>(begin: 0, end: -6)
-            .animate(CurvedAnimation(parent: c, curve: Curves.easeInOut)))
+        .map(
+          (c) => Tween<double>(
+            begin: 0,
+            end: -6,
+          ).animate(CurvedAnimation(parent: c, curve: Curves.easeInOut)),
+        )
         .toList();
 
     _startBounce();
   }
 
-  void _startBounce() async {
+  Future<void> _startBounce() async {
     while (mounted) {
       for (int i = 0; i < 3; i++) {
         if (!mounted) break;
         unawaited(
-            _controllers[i].forward().then((_) => _controllers[i].reverse()));
+          _controllers[i].forward().then((_) => _controllers[i].reverse()),
+        );
         await Future.delayed(const Duration(milliseconds: 130));
       }
       await Future.delayed(const Duration(milliseconds: 400));

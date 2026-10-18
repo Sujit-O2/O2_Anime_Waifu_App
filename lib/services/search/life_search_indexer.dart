@@ -15,20 +15,20 @@ class LifeSearchItem {
   });
 
   Map<String, dynamic> toMap() => {
-        'type': type,
-        'title': title,
-        'snippet': snippet,
-        'ts': ts.millisecondsSinceEpoch,
-        'uri': uri,
-      };
+    'type': type,
+    'title': title,
+    'snippet': snippet,
+    'ts': ts.millisecondsSinceEpoch,
+    'uri': uri,
+  };
 
   factory LifeSearchItem.fromMap(Map<String, dynamic> m) => LifeSearchItem(
-        type: (m['type'] as String?) ?? 'ltm',
-        title: (m['title'] as String?) ?? '',
-        snippet: (m['snippet'] as String?) ?? '',
-        ts: DateTime.fromMillisecondsSinceEpoch((m['ts'] as num? ?? 0).toInt()),
-        uri: (m['uri'] as String?) ?? '',
-      );
+    type: (m['type'] as String?) ?? 'ltm',
+    title: (m['title'] as String?) ?? '',
+    snippet: (m['snippet'] as String?) ?? '',
+    ts: DateTime.fromMillisecondsSinceEpoch((m['ts'] as num? ?? 0).toInt()),
+    uri: (m['uri'] as String?) ?? '',
+  );
 }
 
 /// Pure ranking used by Life Search (BM25-ish + recency decay).
@@ -62,10 +62,11 @@ List<LifeSearchItem> rankItems(List<LifeSearchItem> all, String query) {
       .toList();
   if (tokens.isEmpty) return all;
   final nowMs = DateTime.now().millisecondsSinceEpoch.toDouble();
-  final scored = all
-      .map((i) => MapEntry(i, scoreItem(i, tokens, nowMs)))
-      .where((e) => e.value > 0)
-      .toList()
-    ..sort((a, b) => b.value.compareTo(a.value));
+  final scored =
+      all
+          .map((i) => MapEntry(i, scoreItem(i, tokens, nowMs)))
+          .where((e) => e.value > 0)
+          .toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
   return scored.map((e) => e.key).toList();
 }

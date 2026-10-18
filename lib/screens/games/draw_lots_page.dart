@@ -44,9 +44,10 @@ class _DrawLotsPageState extends State<DrawLotsPage>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _shakeAnim = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _shakeCtrl, curve: Curves.elasticOut),
-    );
+    _shakeAnim = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _shakeCtrl, curve: Curves.elasticOut));
     _shakeCtrl.addStatusListener((AnimationStatus status) {
       if (status == AnimationStatus.completed) {
         final int idx = _rng.nextInt(_options.length);
@@ -207,8 +208,8 @@ class _DrawLotsPageState extends State<DrawLotsPage>
                     color: V2Theme.secondaryColor,
                   ),
                 ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                const SizedBox(width: 8),
+                Expanded(
                   child: StatCard(
                     title: 'Status',
                     value: _drawing ? 'Drawing' : 'Ready',
@@ -229,7 +230,6 @@ class _DrawLotsPageState extends State<DrawLotsPage>
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              // TODO(i18n): Localize string
               child: Text(_drawing ? 'Drawing' : 'Draw a Lot'),
             ),
             const SizedBox(height: 14),
@@ -244,7 +244,9 @@ class _DrawLotsPageState extends State<DrawLotsPage>
                       cursorColor: V2Theme.primaryColor,
                       decoration: InputDecoration(
                         hintText: 'Add option',
-                        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
+                        hintStyle: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.30),
+                        ),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.04),
                         border: OutlineInputBorder(
@@ -263,8 +265,9 @@ class _DrawLotsPageState extends State<DrawLotsPage>
                   FilledButton(
                     onPressed: _addOption,
                     style: FilledButton.styleFrom(
-                      backgroundColor:
-                          V2Theme.secondaryColor.withValues(alpha: 0.2),
+                      backgroundColor: V2Theme.secondaryColor.withValues(
+                        alpha: 0.2,
+                      ),
                       foregroundColor: V2Theme.secondaryColor,
                     ),
                     child: const Icon(Icons.add_rounded),
@@ -312,6 +315,3 @@ class _DrawLotsPageState extends State<DrawLotsPage>
     );
   }
 }
-
-
-

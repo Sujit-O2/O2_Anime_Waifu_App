@@ -13,7 +13,8 @@ import 'package:flutter/foundation.dart' show VoidCallback;
 
 // ── Re-export canonical implementations ──────────────────────────────────────
 
-export 'package:anime_waifu/utils/o2_async_utils.dart' show Debouncer, Throttler;
+export 'package:anime_waifu/utils/o2_async_utils.dart'
+    show Debouncer, Throttler;
 
 // ── Async-capable throttler ───────────────────────────────────────────────────
 
@@ -68,10 +69,7 @@ class ThrottledSink<T> {
 
   DateTime? _lastFired;
 
-  ThrottledSink({
-    required this.interval,
-    required this.onEvent,
-  });
+  ThrottledSink({required this.interval, required this.onEvent});
 
   /// Forwards [value] to [onEvent] only if [interval] has elapsed since the
   /// last forwarded event. Otherwise the event is silently dropped.

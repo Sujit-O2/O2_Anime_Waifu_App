@@ -3,6 +3,7 @@
 ///
 /// Concrete services keep their existing implementations; they only need to
 /// declare `implements IXyzService` when a consumer needs the abstraction.
+library;
 
 /// Contract for services that perform a one-time startup initialization.
 abstract class IInitializableService {

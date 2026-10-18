@@ -16,6 +16,7 @@ import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/security_privacy/secure_encryption_service.dart';
 import 'package:anime_waifu/services/database_storage/local_cache_service.dart';
+import 'package:anime_waifu/services/games_gamification/achievements_service.dart';
 
 /// Single cloud-storage service. All per-user data lives here.
 /// Collections:
@@ -71,8 +72,7 @@ class FirestoreService {
   // ── Init ──────────────────────────────────────────────────────────────────
 
   /// True only when a Firebase Auth user is logged in.
-  bool get isSignedIn => // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser != null;
+  bool get isSignedIn => FirebaseAuth.instance.currentUser != null;
 
   Future<void> init() async {
     if (_initialized) return;
@@ -109,8 +109,7 @@ FirebaseAuth.instance.currentUser != null;
   // ── Helpers ───────────────────────────────────────────────────────────────
 
   DocumentReference _doc(String collection) {
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
       throw StateError('User not authenticated');
     }
@@ -128,9 +127,9 @@ FirebaseAuth.instance.currentUser?.uid;
   /// resolves later (or stays pending), so readers that need ordering use
   /// `clientUpdatedAt` until the server value lands.
   static Map<String, dynamic> _localTs() => <String, dynamic>{
-        'clientUpdatedAt': DbClock.nowMsUtc(),
-        'clientIsoAt': DbClock.nowIsoUtc(),
-      };
+    'clientUpdatedAt': DbClock.nowMsUtc(),
+    'clientIsoAt': DbClock.nowIsoUtc(),
+  };
 
   // ── AB1: exponential backoff for transient Firestore/network failures ─────
 
@@ -149,9 +148,7 @@ FirebaseAuth.instance.currentUser?.uid;
         'cancelled',
       }.contains(e.code);
     }
-    return e is SocketException ||
-        e is HttpException ||
-        e is TimeoutException;
+    return e is SocketException || e is HttpException || e is TimeoutException;
   }
 
   /// AB1: runs [fn] with exponential backoff + jitter on retryable errors.
@@ -165,12 +162,18 @@ FirebaseAuth.instance.currentUser?.uid;
       } catch (e, st) {
         if (attempt >= _maxWriteRetries || !_isRetryable(e)) {
           AppLogger.error(
-              'Firestore', '$op failed after $attempt attempt(s)', e, st);
+            'Firestore',
+            '$op failed after $attempt attempt(s)',
+            e,
+            st,
+          );
           rethrow;
         }
         final waitMs = delayMs + _jitter.nextInt(250);
-        AppLogger.warn('Firestore',
-            '$op transient failure (attempt $attempt): $e — retrying in ${waitMs}ms');
+        AppLogger.warn(
+          'Firestore',
+          '$op transient failure (attempt $attempt): $e — retrying in ${waitMs}ms',
+        );
         await Future.delayed(Duration(milliseconds: waitMs));
         delayMs *= 2;
       }
@@ -186,10 +189,7 @@ FirebaseAuth.instance.currentUser?.uid;
   /// crashing the write with an "unsupported type" error.
   static dynamic _sanitizeForFirestore(dynamic value, {int depth = 0}) {
     if (depth > 16) return value.toString();
-    if (value == null ||
-        value is String ||
-        value is bool ||
-        value is int) {
+    if (value == null || value is String || value is bool || value is int) {
       return value;
     }
     if (value is double) return value.isFinite ? value : value.toString();
@@ -218,7 +218,7 @@ FirebaseAuth.instance.currentUser?.uid;
     if (value is Enum) return value.name;
     try {
       return jsonDecode(jsonEncode(value));
-    } catch (_, st) {
+    } catch (_) {
       return value.toString();
     }
   }
@@ -233,13 +233,17 @@ FirebaseAuth.instance.currentUser?.uid;
       final roundTripped = jsonDecode(jsonEncode(raw));
       if (roundTripped is Map) {
         final sanitized = _sanitizeForFirestore(
-            Map<String, dynamic>.from(roundTripped));
+          Map<String, dynamic>.from(roundTripped),
+        );
         if (sanitized is Map) return Map<String, dynamic>.from(sanitized);
       }
     } catch (e, st) {
-      AppLogger.error('Firestore',
-          'message ${m.id} failed strict serialization — storing minimal copy',
-          e, st);
+      AppLogger.error(
+        'Firestore',
+        'message ${m.id} failed strict serialization — storing minimal copy',
+        e,
+        st,
+      );
     }
     return <String, dynamic>{
       'id': m.id,
@@ -254,7 +258,7 @@ FirebaseAuth.instance.currentUser?.uid;
   static int _estimateJsonBytes(Object value) {
     try {
       return utf8.encode(jsonEncode(value)).length;
-    } catch (_, st) {
+    } catch (_) {
       return 1 << 30; // unserializable ⇒ treat as oversized (AB9/AB10 path)
     }
   }
@@ -268,7 +272,7 @@ FirebaseAuth.instance.currentUser?.uid;
     if (raw is Map) {
       try {
         return Map<String, dynamic>.from(raw);
-      } catch (_, st) {
+      } catch (_) {
         return null;
       }
     }
@@ -281,14 +285,15 @@ FirebaseAuth.instance.currentUser?.uid;
     final map = _safeStringMap(raw);
     if (map == null) {
       AppLogger.error(
-          'Firestore', 'Skipping chat entry with unexpected shape: ${raw.runtimeType}');
+        'Firestore',
+        'Skipping chat entry with unexpected shape: ${raw.runtimeType}',
+      );
       return null;
     }
     try {
       return ChatMessage.fromJson(map);
     } catch (e, st) {
-      AppLogger.error(
-          'Firestore', 'Skipping corrupt chat entry', e, st);
+      AppLogger.error('Firestore', 'Skipping corrupt chat entry', e, st);
       return null;
     }
   }
@@ -304,36 +309,41 @@ FirebaseAuth.instance.currentUser?.uid;
   /// session existed and is now gone, sync aborts and the caller must
   /// re-authenticate.
   Future<String?> _ensureUidForChat() async {
-    final current = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+    final current = FirebaseAuth.instance.currentUser;
     if (current != null) {
       try {
-        await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setBool(_authEverSignedInKey, true);
-      } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+        await PrefsCache.instance.setBool(_authEverSignedInKey, true);
+      } catch (e, st) {
+        AppLogger.error('Error', '', e, st);
+      }
       return current.uid;
     }
     bool everSignedIn = false;
     try {
-      everSignedIn =
-          // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool(_authEverSignedInKey) ?? false;
-    } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+      everSignedIn = PrefsCache.instance.getBool(_authEverSignedInKey) ?? false;
+    } catch (e, st) {
+      AppLogger.error('Error', '', e, st);
+    }
     if (everSignedIn) {
-      AppLogger.error('Firestore',
-          'Refusing anonymous fallback: prior session expired — explicit sign-in required before cloud sync');
+      AppLogger.error(
+        'Firestore',
+        'Refusing anonymous fallback: prior session expired — explicit sign-in required before cloud sync',
+      );
       return null;
     }
     try {
-      final cred = await // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.signInAnonymously();
+      final cred = await FirebaseAuth.instance.signInAnonymously();
       final uid = cred.user?.uid;
       if (uid != null) {
         try {
-          await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setBool(_authEverSignedInKey, true);
-        } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
-        AppLogger.info('Firestore', 'Anonymous sign-in successful (first launch)');
+          await PrefsCache.instance.setBool(_authEverSignedInKey, true);
+        } catch (e, st) {
+          AppLogger.error('Error', '', e, st);
+        }
+        AppLogger.info(
+          'Firestore',
+          'Anonymous sign-in successful (first launch)',
+        );
         return uid;
       }
     } catch (e, st) {
@@ -369,8 +379,9 @@ PrefsCache.instance.setBool(_authEverSignedInKey, true);
       final lockoutMs = prefs.getInt(_pinLockoutKey);
       if (lockoutMs != null) {
         // Interpret the stored deadline on the server-anchored clock (AB22).
-        final anchorNow =
-            DbClock.nowUtc().add(Duration(milliseconds: _serverOffsetMs));
+        final anchorNow = DbClock.nowUtc().add(
+          Duration(milliseconds: _serverOffsetMs),
+        );
         _pinLockoutUntil = DateTime.fromMillisecondsSinceEpoch(lockoutMs);
         // If lockout expired, reset
         if (anchorNow.isAfter(_pinLockoutUntil!)) {
@@ -393,7 +404,9 @@ PrefsCache.instance.setBool(_authEverSignedInKey, true);
       await prefs.setInt(_serverOffsetKey, _serverOffsetMs);
       if (_pinLockoutUntil != null) {
         await prefs.setInt(
-            _pinLockoutKey, _pinLockoutUntil!.millisecondsSinceEpoch);
+          _pinLockoutKey,
+          _pinLockoutUntil!.millisecondsSinceEpoch,
+        );
       } else {
         await prefs.remove(_pinLockoutKey);
       }
@@ -412,19 +425,52 @@ PrefsCache.instance.setBool(_authEverSignedInKey, true);
   final List<_QueuedChatSave> _saveQueue = [];
   bool _isSaving = false;
 
+  /// Fire-and-forget badge grant. Never allowed to fail or delay the write path
+  /// that triggered it — a missed grant is picked up by the next evaluation of
+  /// the same threshold.
+  void _grantBadge(String badge) {
+    unawaited(() async {
+      try {
+        await unlockAchievement(badge);
+      } catch (e, st) {
+        AppLogger.warn('Firestore', 'badge grant $badge failed: $e', e, st);
+      }
+    }());
+  }
+
+  /// Number of messages the *user* actually sent in [messages]. Role-tagged on
+  /// the persisted record, so it is a real count rather than a guess, and it
+  /// survives relaunches because the snapshot comes from the cloud doc.
+  static int userMessageCount(Iterable<ChatMessage> messages) =>
+      messages.where((m) => m.role == 'user').length;
+
   /// AB2: enqueue a chat save; concurrent callers queue instead of hitting
   /// the old silent `if (_isSaving) return;` drop.
-  Future<void> saveChatHistory(List<ChatMessage> messages,
-      {String? personaId}) async {
+  Future<void> saveChatHistory(
+    List<ChatMessage> messages, {
+    String? personaId,
+  }) async {
     await init();
     _saveQueue.add(
-        _QueuedChatSave(List<ChatMessage>.from(messages), personaId));
+      _QueuedChatSave(List<ChatMessage>.from(messages), personaId),
+    );
     if (_isSaving) {
-      AppLogger.info('Firestore',
-          'saveChatHistory queued (${_saveQueue.length} pending)');
+      AppLogger.info(
+        'Firestore',
+        'saveChatHistory queued (${_saveQueue.length} pending)',
+      );
       return;
     }
     await _drainSaveQueue();
+    await _syncChatBadges(messages);
+  }
+
+  /// Real trigger for the chat badges: the count of user messages that just
+  /// reached the cloud, not a prefs counter nobody maintains.
+  Future<void> _syncChatBadges(List<ChatMessage> messages) async {
+    final sent = userMessageCount(messages);
+    if (sent >= 1) _grantBadge('first_message');
+    if (sent >= 100) _grantBadge('chat_100');
   }
 
   Future<void> _drainSaveQueue() async {
@@ -436,8 +482,10 @@ PrefsCache.instance.setBool(_authEverSignedInKey, true);
         // one (its snapshot is fresher), so skip the stale write.
         final superseded = _saveQueue.any((q) => q.personaId == job.personaId);
         if (superseded) {
-          AppLogger.info('Firestore',
-              'Skipping superseded chat save (persona=${job.personaId})');
+          AppLogger.info(
+            'Firestore',
+            'Skipping superseded chat save (persona=${job.personaId})',
+          );
           continue;
         }
         try {
@@ -446,7 +494,11 @@ PrefsCache.instance.setBool(_authEverSignedInKey, true);
           // Persist failures are logged with Crashlytics visibility; the
           // queue keeps draining so one bad batch never wedges sync (AB27).
           AppLogger.error(
-              'Firestore', 'persistChatHistory failed — continuing queue', e, st);
+            'Firestore',
+            'persistChatHistory failed — continuing queue',
+            e,
+            st,
+          );
         }
       }
     } finally {
@@ -457,8 +509,10 @@ PrefsCache.instance.setBool(_authEverSignedInKey, true);
   /// AB1+AB3+AB4+AB5+AB9: the actual chat write — guarded auth, strict
   /// serialization, archival, size-aware single-doc vs sharded writes, all
   /// under exponential backoff.
-  Future<void> _persistChatHistory(List<ChatMessage> messages,
-      {String? personaId}) async {
+  Future<void> _persistChatHistory(
+    List<ChatMessage> messages, {
+    String? personaId,
+  }) async {
     // AB5: guarded auth (no silent anonymous takeover on session expiry).
     final uid = await _ensureUidForChat();
     if (uid == null) return; // Don't save if auth cannot be established.
@@ -469,18 +523,24 @@ PrefsCache.instance.setBool(_authEverSignedInKey, true);
 
     // AB3: archive before truncating the legacy single-doc window.
     if (jsonMessages.length > _chatChunkSize) {
-      AppLogger.warn('Firestore',
-          'Chat history exceeds $_chatChunkSize — archiving older messages');
+      AppLogger.warn(
+        'Firestore',
+        'Chat history exceeds $_chatChunkSize — archiving older messages',
+      );
       final archiveDoc = '${docName}_archive_${DbClock.nowMsUtc()}';
-      final olderChunk =
-          jsonMessages.sublist(0, jsonMessages.length - _chatChunkSize);
-      await _withBackoff('archiveChatHistory:$archiveDoc',
-          () => _doc(archiveDoc).set({
-                'archivedAt': FieldValue.serverTimestamp(),
-                ..._localTs(),
-                'messages': olderChunk,
-                'totalMessages': olderChunk.length,
-              }));
+      final olderChunk = jsonMessages.sublist(
+        0,
+        jsonMessages.length - _chatChunkSize,
+      );
+      await _withBackoff(
+        'archiveChatHistory:$archiveDoc',
+        () => _doc(archiveDoc).set({
+          'archivedAt': FieldValue.serverTimestamp(),
+          ..._localTs(),
+          'messages': olderChunk,
+          'totalMessages': olderChunk.length,
+        }),
+      );
     }
 
     final recentChunk = jsonMessages.length > _chatChunkSize
@@ -490,54 +550,73 @@ PrefsCache.instance.setBool(_authEverSignedInKey, true);
     // AB9: spill to subcollections when the payload would approach the 1MB
     // document limit; otherwise do a single-doc write.
     if (_estimateJsonBytes(recentChunk) > _firestoreDocSoftCapBytes) {
-      AppLogger.warn('Firestore',
-          'Chat payload near 1MB limit — writing via shards for $docName');
-      await _writeChatShards(docName, uid, recentChunk,
-          total: jsonMessages.length);
+      AppLogger.warn(
+        'Firestore',
+        'Chat payload near 1MB limit — writing via shards for $docName',
+      );
+      await _writeChatShards(
+        docName,
+        uid,
+        recentChunk,
+        total: jsonMessages.length,
+      );
       return;
     }
 
-    await _withBackoff('saveChatHistory:$docName', () => _doc(docName).set({
-          'updatedAt': FieldValue.serverTimestamp(),
-          ..._localTs(),
-          'sharded': false,
-          'messages': recentChunk,
-          'totalMessages': jsonMessages.length,
-        }));
+    await _withBackoff(
+      'saveChatHistory:$docName',
+      () => _doc(docName).set({
+        'updatedAt': FieldValue.serverTimestamp(),
+        ..._localTs(),
+        'sharded': false,
+        'messages': recentChunk,
+        'totalMessages': jsonMessages.length,
+      }),
+    );
     // Opportunistic cleanup of stale shards from a previously sharded era.
     unawaited(_deleteChatShards(docName, uid));
     AppLogger.info(
-        'Firestore', 'Saved ${recentChunk.length} messages to $docName');
+      'Firestore',
+      'Saved ${recentChunk.length} messages to $docName',
+    );
   }
 
   /// AB9: splits a large chat array into `chats_*` subcollection shards
   /// (`shard_0000`, …) plus a lightweight manifest on the parent doc, so no
   /// single document ever approaches the 1MB limit.
-  Future<void> _writeChatShards(String docName, String uid,
-      List<Map<String, dynamic>> recent,
-      {required int total}) async {
+  Future<void> _writeChatShards(
+    String docName,
+    String uid,
+    List<Map<String, dynamic>> recent, {
+    required int total,
+  }) async {
     final shards = <List<Map<String, dynamic>>>[];
     for (var i = 0; i < recent.length; i += _shardSize) {
       shards.add(recent.sublist(i, min(i + _shardSize, recent.length)));
     }
     final shardsRef = _db.collection(docName).doc(uid).collection('shards');
-    await _withBackoff('saveChatHistory manifest:$docName',
-        () => _doc(docName).set({
-              'updatedAt': FieldValue.serverTimestamp(),
-              ..._localTs(),
-              'sharded': true,
-              'shardCount': shards.length,
-              'totalMessages': total,
-              'messages': <dynamic>[],
-            }));
+    await _withBackoff(
+      'saveChatHistory manifest:$docName',
+      () => _doc(docName).set({
+        'updatedAt': FieldValue.serverTimestamp(),
+        ..._localTs(),
+        'sharded': true,
+        'shardCount': shards.length,
+        'totalMessages': total,
+        'messages': <dynamic>[],
+      }),
+    );
     for (var i = 0; i < shards.length; i++) {
       final id = 'shard_${i.toString().padLeft(4, '0')}';
-      await _withBackoff('saveChatHistory $id', () => shardsRef.doc(id).set({
-            'index': i,
-            'messages': shards[i],
-            'updatedAt': FieldValue.serverTimestamp(),
-            ..._localTs(),
-          }));
+      await _withBackoff(
+        'saveChatHistory $id',
+        () => shardsRef.doc(id).set({
+          'index': i,
+          'messages': shards[i],
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(),
+        }),
+      );
     }
     // Delete surplus shards left over from a previously longer history.
     try {
@@ -549,13 +628,21 @@ PrefsCache.instance.setBool(_authEverSignedInKey, true);
             await d.reference.delete();
           } catch (e, st) {
             AppLogger.error(
-                'Firestore', 'Failed to delete surplus $docName/${d.id}', e, st);
+              'Firestore',
+              'Failed to delete surplus $docName/${d.id}',
+              e,
+              st,
+            );
           }
         }
       }
     } catch (e, st) {
       AppLogger.error(
-          'Firestore', 'Surplus shard cleanup failed for $docName', e, st);
+        'Firestore',
+        'Surplus shard cleanup failed for $docName',
+        e,
+        st,
+      );
     }
   }
 
@@ -569,18 +656,29 @@ PrefsCache.instance.setBool(_authEverSignedInKey, true);
           await d.reference.delete();
         } catch (e, st) {
           AppLogger.error(
-              'Firestore', 'Failed to delete stale $docName/${d.id}', e, st);
+            'Firestore',
+            'Failed to delete stale $docName/${d.id}',
+            e,
+            st,
+          );
         }
       }
     } catch (e, st) {
       AppLogger.error(
-          'Firestore', 'Stale shard cleanup failed for $docName', e, st);
+        'Firestore',
+        'Stale shard cleanup failed for $docName',
+        e,
+        st,
+      );
     }
   }
 
   /// AB9: reassembles sharded chat in index order.
-  Future<List<ChatMessage>> _loadChatShards(String docName, String uid,
-      {int? limit}) async {
+  Future<List<ChatMessage>> _loadChatShards(
+    String docName,
+    String uid, {
+    int? limit,
+  }) async {
     final out = <ChatMessage>[];
     final shardsRef = _db.collection(docName).doc(uid).collection('shards');
     final snap = await shardsRef.orderBy('index').get();
@@ -602,11 +700,14 @@ PrefsCache.instance.setBool(_authEverSignedInKey, true);
     await init();
     try {
       final docName = personaId != null ? 'chats_$personaId' : 'chats';
-      await _withBackoff('addMessage:$docName', () => _doc(docName).set({
-            'updatedAt': FieldValue.serverTimestamp(),
-            ..._localTs(),
-            'messages': FieldValue.arrayUnion([_messageToFirestoreJson(message)]),
-          }, SetOptions(merge: true)));
+      await _withBackoff(
+        'addMessage:$docName',
+        () => _doc(docName).set({
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(),
+          'messages': FieldValue.arrayUnion([_messageToFirestoreJson(message)]),
+        }, SetOptions(merge: true)),
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'addMessage failed', e, st);
     }
@@ -616,8 +717,11 @@ PrefsCache.instance.setBool(_authEverSignedInKey, true);
   /// [limit]/[offset] slice the merged history so callers can page instead of
   /// holding every message in memory. See also [loadChatHistoryPage] and
   /// [watchChatHistory] for realtime updates.
-  Future<List<ChatMessage>> loadChatHistory(
-      {String? personaId, int? limit, int? offset}) async {
+  Future<List<ChatMessage>> loadChatHistory({
+    String? personaId,
+    int? limit,
+    int? offset,
+  }) async {
     await init();
     // AB5: guarded auth (no silent anonymous takeover on session expiry).
     final uid = await _ensureUidForChat();
@@ -652,8 +756,10 @@ PrefsCache.instance.setBool(_authEverSignedInKey, true);
       if (limit != null && limit >= 0 && limit < sliced.length) {
         sliced = sliced.sublist(0, limit);
       }
-      AppLogger.info('Firestore',
-          'Loaded ${sliced.length}/${all.length} messages from $docName');
+      AppLogger.info(
+        'Firestore',
+        'Loaded ${sliced.length}/${all.length} messages from $docName',
+      );
       return sliced;
     } catch (e, st) {
       AppLogger.error('Firestore', 'loadChatHistory failed', e, st);
@@ -662,25 +768,22 @@ PrefsCache.instance.setBool(_authEverSignedInKey, true);
   }
 
   /// AB8: convenience page loader (`page` is zero-based).
-  Future<List<ChatMessage>> loadChatHistoryPage(
-          {String? personaId, int pageSize = 50, int page = 0}) =>
-      loadChatHistory(
-          personaId: personaId,
-          limit: pageSize,
-          offset: page * pageSize);
+  Future<List<ChatMessage>> loadChatHistoryPage({
+    String? personaId,
+    int pageSize = 50,
+    int page = 0,
+  }) => loadChatHistory(
+    personaId: personaId,
+    limit: pageSize,
+    offset: page * pageSize,
+  );
 
   /// AB25: realtime chat stream for multi-device sync.
-  Stream<List<ChatMessage>> watchChatHistory(
-      {String? personaId, int? limit}) {
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+  Stream<List<ChatMessage>> watchChatHistory({String? personaId, int? limit}) {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return Stream.value(const []);
     final docName = personaId != null ? 'chats_$personaId' : 'chats';
-    return _db
-        .collection(docName)
-        .doc(uid)
-        .snapshots()
-        .asyncMap((snap) async {
+    return _db.collection(docName).doc(uid).snapshots().asyncMap((snap) async {
       try {
         if (!snap.exists) return <ChatMessage>[];
         final data = _safeStringMap(snap.data());
@@ -711,8 +814,7 @@ FirebaseAuth.instance.currentUser?.uid;
 
   /// AB25: realtime profile stream for multi-device sync.
   Stream<Map<String, dynamic>> watchProfile() {
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return Stream.value(const {});
     return _db.collection('profiles').doc(uid).snapshots().map((snap) {
       if (snap.exists) {
@@ -724,13 +826,9 @@ FirebaseAuth.instance.currentUser?.uid;
 
   /// AB25: realtime vault-notes stream for multi-device sync.
   Stream<List<Map<String, String>>> watchSecretNotes() {
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return Stream.value(const []);
-    return _vaultNotes(uid)
-        .orderBy('clientTs')
-        .snapshots()
-        .map((snap) {
+    return _vaultNotes(uid).orderBy('clientTs').snapshots().map((snap) {
       final out = <Map<String, String>>[];
       for (final d in snap.docs) {
         try {
@@ -749,7 +847,11 @@ FirebaseAuth.instance.currentUser?.uid;
           });
         } catch (e, st) {
           AppLogger.error(
-              'Firestore', 'watchSecretNotes: skipping note ${d.id}', e, st);
+            'Firestore',
+            'watchSecretNotes: skipping note ${d.id}',
+            e,
+            st,
+          );
         }
       }
       return out;
@@ -760,8 +862,7 @@ FirebaseAuth.instance.currentUser?.uid;
     await init();
     try {
       final docName = personaId != null ? 'chats_$personaId' : 'chats';
-      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
       await _doc(docName).delete();
       if (uid != null) {
         await _deleteChatShards(docName, uid);
@@ -769,7 +870,9 @@ FirebaseAuth.instance.currentUser?.uid;
       // Also clear local cache to stay in sync
       await LocalCacheService.clear(personaId: personaId);
       AppLogger.info(
-          'Firestore', 'Cleared chat history and local cache for $docName');
+        'Firestore',
+        'Cleared chat history and local cache for $docName',
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'clearChatHistory failed', e, st);
     }
@@ -790,7 +893,12 @@ FirebaseAuth.instance.currentUser?.uid;
         final prefs = PrefsCache.instance;
         await prefs.remove('local_chat_cache_v1_$personaId');
       } catch (e, st) {
-        AppLogger.error('Firestore', 'deletePersonaData cache clear failed', e, st);
+        AppLogger.error(
+          'Firestore',
+          'deletePersonaData cache clear failed',
+          e,
+          st,
+        );
       }
       AppLogger.info('Firestore', 'Deleted persona data: $personaId');
     } catch (e, st) {
@@ -804,25 +912,40 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> clearAllCachedPersonas() async {
     try {
       final prefs = PrefsCache.instance;
-      final keys = prefs.getKeys().where((k) =>
-          k.startsWith('local_chat_cache_v1_') ||
-          k.startsWith('chat_cache_enc_v1') ||
-          k.startsWith('custom_persona_cache') ||
-          k == 'profile_cache_v1' ||
-          k == 'memory_facts_cache_v1').toList();
+      final keys = prefs
+          .getKeys()
+          .where(
+            (k) =>
+                k.startsWith('local_chat_cache_v1_') ||
+                k.startsWith('chat_cache_enc_v1') ||
+                k.startsWith('custom_persona_cache') ||
+                k == 'profile_cache_v1' ||
+                k == 'memory_facts_cache_v1',
+          )
+          .toList();
       for (final k in keys) {
         try {
           await prefs.remove(k);
         } catch (e, st) {
           AppLogger.error(
-              'Firestore', 'clearAllCachedPersonas: failed to remove $k', e, st);
+            'Firestore',
+            'clearAllCachedPersonas: failed to remove $k',
+            e,
+            st,
+          );
         }
       }
       AppLogger.info(
-          'Firestore', 'clearAllCachedPersonas removed ${keys.length} keys');
+        'Firestore',
+        'clearAllCachedPersonas removed ${keys.length} keys',
+      );
     } catch (e, st) {
       AppLogger.error(
-          'Firestore', 'clearAllCachedPersonas prefs sweep failed', e, st);
+        'Firestore',
+        'clearAllCachedPersonas prefs sweep failed',
+        e,
+        st,
+      );
     }
     _profileCache = null;
     _memoryCache = null;
@@ -835,26 +958,39 @@ FirebaseAuth.instance.currentUser?.uid;
   /// AB11: validates a custom persona map before any Firestore write.
   /// Throws [ValidationException] on missing/oversized fields so invalid
   /// data fails fast instead of corrupting the shared `personas` array.
-  static void validateCustomPersona(Map<String, dynamic> persona,
-      {required int existingCount, required String? selfId}) {
+  static void validateCustomPersona(
+    Map<String, dynamic> persona, {
+    required int existingCount,
+    required String? selfId,
+  }) {
     final id = persona['id']?.toString() ?? '';
     if (id.isEmpty) {
-      throw ValidationException(message: 'Custom persona requires a non-empty id');
+      throw ValidationException(
+        message: 'Custom persona requires a non-empty id',
+      );
     }
     final name = persona['name']?.toString() ?? '';
     if (name.trim().isEmpty) {
-      throw ValidationException(message: 'Custom persona requires a non-empty name');
+      throw ValidationException(
+        message: 'Custom persona requires a non-empty name',
+      );
     }
     if (name.length > 100) {
-      throw ValidationException(message: 'Custom persona name exceeds 100 characters');
+      throw ValidationException(
+        message: 'Custom persona name exceeds 100 characters',
+      );
     }
     final description = persona['description']?.toString() ?? '';
     if (description.length > 2000) {
-      throw ValidationException(message: 'Custom persona description exceeds 2000 characters');
+      throw ValidationException(
+        message: 'Custom persona description exceeds 2000 characters',
+      );
     }
     final avatar = persona['avatarUrl']?.toString() ?? '';
     if (avatar.length > 2000) {
-      throw ValidationException(message: 'Custom persona avatarUrl exceeds 2000 characters');
+      throw ValidationException(
+        message: 'Custom persona avatarUrl exceeds 2000 characters',
+      );
     }
     final isNew = selfId == null || selfId != id;
     if (isNew && existingCount >= 50) {
@@ -868,7 +1004,7 @@ FirebaseAuth.instance.currentUser?.uid;
   static int _estimateJsonBytesStatic(Object value) {
     try {
       return utf8.encode(jsonEncode(value)).length;
-    } catch (_, st) {
+    } catch (_) {
       return 1 << 30;
     }
   }
@@ -879,16 +1015,23 @@ FirebaseAuth.instance.currentUser?.uid;
     // AB11: fail fast on invalid fields (throws ValidationException).
     final existing = await loadCustomPersonas();
     final selfId = persona['id']?.toString();
-    validateCustomPersona(persona,
-        existingCount: existing.length, selfId: selfId);
+    validateCustomPersona(
+      persona,
+      existingCount: existing.length,
+      selfId: selfId,
+    );
     try {
-      final sanitized =
-          _sanitizeForFirestore(Map<String, dynamic>.from(persona));
-      await _withBackoff('saveCustomPersona', () => _doc('custom_personas').set({
-            'personas': FieldValue.arrayUnion([sanitized]),
-            'updatedAt': FieldValue.serverTimestamp(),
-            ..._localTs(),
-          }, SetOptions(merge: true)));
+      final sanitized = _sanitizeForFirestore(
+        Map<String, dynamic>.from(persona),
+      );
+      await _withBackoff(
+        'saveCustomPersona',
+        () => _doc('custom_personas').set({
+          'personas': FieldValue.arrayUnion([sanitized]),
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(),
+        }, SetOptions(merge: true)),
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveCustomPersona failed', e, st);
     }
@@ -911,8 +1054,10 @@ FirebaseAuth.instance.currentUser?.uid;
             if (m != null) {
               out.add(m);
             } else {
-              AppLogger.error('Firestore',
-                  'Skipping custom persona with unexpected shape');
+              AppLogger.error(
+                'Firestore',
+                'Skipping custom persona with unexpected shape',
+              );
             }
           }
           return out;
@@ -930,11 +1075,14 @@ FirebaseAuth.instance.currentUser?.uid;
     try {
       final current = await loadCustomPersonas();
       final updated = current.where((p) => p['id'] != personaId).toList();
-      await _withBackoff('deleteCustomPersona', () => _doc('custom_personas').set({
-            'personas': updated,
-            'updatedAt': FieldValue.serverTimestamp(),
-            ..._localTs(),
-          }));
+      await _withBackoff(
+        'deleteCustomPersona',
+        () => _doc('custom_personas').set({
+          'personas': updated,
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(),
+        }),
+      );
       // Also delete persona-specific data (chat history)
       await deletePersonaData(personaId);
     } catch (e, st) {
@@ -955,8 +1103,7 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> migrateLegacyChats(String defaultPersonaId) async {
     await init();
     try {
-      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null || uid.isEmpty) return;
       // Check if legacy doc exists
       final legacySnap = await _db.collection('chats').doc(uid).get();
@@ -980,8 +1127,7 @@ FirebaseAuth.instance.currentUser?.uid;
             final m = _safeStringMap(e);
             return m == null
                 ? <String, dynamic>{}
-                : Map<String, dynamic>.from(
-                    _sanitizeForFirestore(m) as Map);
+                : Map<String, dynamic>.from(_sanitizeForFirestore(m) as Map);
           })
           .where((m) => m.isNotEmpty)
           .toList();
@@ -990,28 +1136,37 @@ FirebaseAuth.instance.currentUser?.uid;
         return;
       }
       if (_estimateJsonBytes(sanitized) > _firestoreDocSoftCapBytes) {
-        AppLogger.warn('Firestore',
-            'migrateLegacyChats: oversized history — migrating via shards');
+        AppLogger.warn(
+          'Firestore',
+          'migrateLegacyChats: oversized history — migrating via shards',
+        );
         await _writeChatShards(
-            'chats_$defaultPersonaId', uid, sanitized,
-            total: sanitized.length);
+          'chats_$defaultPersonaId',
+          uid,
+          sanitized,
+          total: sanitized.length,
+        );
       } else {
-        await _withBackoff('migrateLegacyChats',
-            () => _doc('chats_$defaultPersonaId').set({
-                  'updatedAt': FieldValue.serverTimestamp(),
-                  ..._localTs(),
-                  'sharded': false,
-                  'messages': sanitized,
-                  'totalMessages': sanitized.length,
-                  'migratedFrom': 'legacy',
-                }));
+        await _withBackoff(
+          'migrateLegacyChats',
+          () => _doc('chats_$defaultPersonaId').set({
+            'updatedAt': FieldValue.serverTimestamp(),
+            ..._localTs(),
+            'sharded': false,
+            'messages': sanitized,
+            'totalMessages': sanitized.length,
+            'migratedFrom': 'legacy',
+          }),
+        );
       }
 
       // Delete legacy doc
       await _db.collection('chats').doc(uid).delete();
 
-      AppLogger.info('Firestore',
-          'Migrated legacy chats to chats_$defaultPersonaId (${sanitized.length} messages)');
+      AppLogger.info(
+        'Firestore',
+        'Migrated legacy chats to chats_$defaultPersonaId (${sanitized.length} messages)',
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'migrateLegacyChats failed', e, st);
     }
@@ -1019,7 +1174,10 @@ FirebaseAuth.instance.currentUser?.uid;
 
   /// Delete specific messages by their IDs, then re-save remaining to cloud.
   Future<void> deleteMessages(
-      List<ChatMessage> allMessages, Set<String> idsToDelete, {String? personaId}) async {
+    List<ChatMessage> allMessages,
+    Set<String> idsToDelete, {
+    String? personaId,
+  }) async {
     await init();
     try {
       final docName = personaId != null ? 'chats_$personaId' : 'chats';
@@ -1032,13 +1190,18 @@ FirebaseAuth.instance.currentUser?.uid;
 
       if (toRemove.isEmpty) return;
 
-      await _withBackoff('deleteMessages:$docName', () => _doc(docName).update({
-            'updatedAt': FieldValue.serverTimestamp(),
-            ..._localTs(),
-            'messages': FieldValue.arrayRemove(toRemove),
-          }));
+      await _withBackoff(
+        'deleteMessages:$docName',
+        () => _doc(docName).update({
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(),
+          'messages': FieldValue.arrayRemove(toRemove),
+        }),
+      );
       AppLogger.info(
-          'Firestore', 'Deleted ${toRemove.length} messages from $docName');
+        'Firestore',
+        'Deleted ${toRemove.length} messages from $docName',
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'deleteMessages failed', e, st);
     }
@@ -1067,21 +1230,36 @@ FirebaseAuth.instance.currentUser?.uid;
   /// values (all-same digit, strictly sequential runs, common PINs). Throws
   /// [ValidationException] before any I/O so weak PINs fail fast.
   static final Set<String> _commonPins = {
-    '0000', '1111', '2222', '3333', '4444', '5555', '6666', '7777', '8888',
-    '9999', '1234', '4321', '1212', '1004', '2000', '12345', '123456',
+    '0000',
+    '1111',
+    '2222',
+    '3333',
+    '4444',
+    '5555',
+    '6666',
+    '7777',
+    '8888',
+    '9999',
+    '1234',
+    '4321',
+    '1212',
+    '1004',
+    '2000',
+    '12345',
+    '123456',
   };
 
   static void validatePinFormat(String pin) {
     if (pin.length < _pinMinLength || pin.length > _pinMaxLength) {
       throw ValidationException(
-          message: 'PIN must be $_pinMinLength–$_pinMaxLength digits');
+        message: 'PIN must be $_pinMinLength–$_pinMaxLength digits',
+      );
     }
     if (!RegExp(r'^[0-9]+$').hasMatch(pin)) {
       throw ValidationException(message: 'PIN must contain digits only');
     }
     if (pin.split('').toSet().length == 1) {
-      throw ValidationException(
-          message: 'PIN must not repeat a single digit');
+      throw ValidationException(message: 'PIN must not repeat a single digit');
     }
     var ascending = true;
     var descending = true;
@@ -1104,15 +1282,18 @@ FirebaseAuth.instance.currentUser?.uid;
     validatePinFormat(pin);
     try {
       final encrypted = SecureEncryption.encryptData(pin, _encryptionPassword);
-      await _withBackoff('setPin', () => _doc('vault').set({
-            'pin': encrypted,
-            'pin_updated_at': FieldValue.serverTimestamp(),
-            ..._localTs(),
-            'keyVersion': vaultKeyVersion,
-          }, SetOptions(merge: true)));
-      await _logAuditEvent(
-          'pin_set', {'uid': // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid});
+      await _withBackoff(
+        'setPin',
+        () => _doc('vault').set({
+          'pin': encrypted,
+          'pin_updated_at': FieldValue.serverTimestamp(),
+          ..._localTs(),
+          'keyVersion': vaultKeyVersion,
+        }, SetOptions(merge: true)),
+      );
+      await _logAuditEvent('pin_set', {
+        'uid': FirebaseAuth.instance.currentUser?.uid,
+      });
     } catch (e, st) {
       AppLogger.error('Firestore', 'setPin failed', e, st);
       rethrow;
@@ -1126,8 +1307,10 @@ FirebaseAuth.instance.currentUser?.uid});
     // manipulation cannot bypass the 5-minute lockout.
     final now = _serverNowUtc();
     if (_pinLockoutUntil != null && now.isBefore(_pinLockoutUntil!)) {
-      AppLogger.warn('Firestore',
-          'verifyPin: locked out — try again in ${_pinLockoutUntil!.difference(now).inSeconds}s');
+      AppLogger.warn(
+        'Firestore',
+        'verifyPin: locked out — try again in ${_pinLockoutUntil!.difference(now).inSeconds}s',
+      );
       return false;
     }
     // Reset lockout if expired
@@ -1163,8 +1346,10 @@ FirebaseAuth.instance.currentUser?.uid});
         } else {
           _pinAttempts++;
           await _savePinRateLimitState();
-          AppLogger.warn('Firestore',
-              'verifyPin: failed attempt $_pinAttempts/$_maxPinAttempts');
+          AppLogger.warn(
+            'Firestore',
+            'verifyPin: failed attempt $_pinAttempts/$_maxPinAttempts',
+          );
           if (_pinAttempts >= _maxPinAttempts) {
             // AB22: anchor the lockout deadline to the server clock — write
             // a server timestamp, read it back to calibrate the local offset,
@@ -1173,12 +1358,13 @@ FirebaseAuth.instance.currentUser?.uid});
             _pinLockoutUntil = deadline;
             await _savePinRateLimitState();
             unawaited(_anchorLockoutToServer(deadline));
-            AppLogger.warn('Firestore',
-                'verifyPin: LOCKED OUT for $_pinLockoutDuration — $_maxPinAttempts failed attempts');
+            AppLogger.warn(
+              'Firestore',
+              'verifyPin: LOCKED OUT for $_pinLockoutDuration — $_maxPinAttempts failed attempts',
+            );
           }
           await _logAuditEvent('pin_verification_failed', {
-            'uid': // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid,
+            'uid': FirebaseAuth.instance.currentUser?.uid,
             'attempts': _pinAttempts,
             'locked': _pinAttempts >= _maxPinAttempts,
           });
@@ -1206,8 +1392,9 @@ FirebaseAuth.instance.currentUser?.uid,
       final mark = _safeStringMap(snap.data())?['pin_lockout_server_mark'];
       if (mark is Timestamp) {
         final after = DbClock.nowUtc();
-        final rttHalved =
-            Duration(milliseconds: after.difference(before).inMilliseconds ~/ 2);
+        final rttHalved = Duration(
+          milliseconds: after.difference(before).inMilliseconds ~/ 2,
+        );
         final offset = mark
             .toDate()
             .difference(after.subtract(rttHalved))
@@ -1216,13 +1403,18 @@ FirebaseAuth.instance.currentUser?.uid,
           _serverOffsetMs = offset;
           await _savePinRateLimitState();
           AppLogger.info(
-              'Firestore', 'Calibrated server clock offset: ${_serverOffsetMs}ms');
+            'Firestore',
+            'Calibrated server clock offset: ${_serverOffsetMs}ms',
+          );
         }
       }
     } catch (e, st) {
       AppLogger.error(
-          'Firestore', 'Server lockout anchoring failed (local fallback kept)',
-          e, st);
+        'Firestore',
+        'Server lockout anchoring failed (local fallback kept)',
+        e,
+        st,
+      );
     }
   }
 
@@ -1233,8 +1425,7 @@ FirebaseAuth.instance.currentUser?.uid,
   Future<List<Map<String, String>>> getSecretNotes() async {
     await init();
     try {
-      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) return [];
       final out = <Map<String, String>>[];
       // Preferred path: per-note subcollection (AB15).
@@ -1248,8 +1439,12 @@ FirebaseAuth.instance.currentUser?.uid;
           try {
             decrypted = SecureEncryption.decrypt(enc, _encryptionPassword);
           } catch (e, st) {
-            AppLogger.error('Firestore',
-                'Skipping undecryptable vault note ${d.id}', e, st);
+            AppLogger.error(
+              'Firestore',
+              'Skipping undecryptable vault note ${d.id}',
+              e,
+              st,
+            );
             continue;
           }
           if (decrypted == null || decrypted.isEmpty) continue;
@@ -1264,15 +1459,23 @@ FirebaseAuth.instance.currentUser?.uid;
             });
           } catch (e, st) {
             // AB21: malformed decryption payload crashes nothing.
-            AppLogger.error('Firestore',
-                'Skipping malformed vault note ${d.id}', e, st);
+            AppLogger.error(
+              'Firestore',
+              'Skipping malformed vault note ${d.id}',
+              e,
+              st,
+            );
             continue;
           }
         }
         if (out.isNotEmpty || snap.docs.isNotEmpty) return out;
       } catch (e, st) {
         AppLogger.error(
-            'Firestore', 'Per-note vault read failed — trying legacy blob', e, st);
+          'Firestore',
+          'Per-note vault read failed — trying legacy blob',
+          e,
+          st,
+        );
       }
       // Legacy path: single encrypted JSON blob, migrated forward.
       final snap = await _doc('vault').get();
@@ -1280,7 +1483,8 @@ FirebaseAuth.instance.currentUser?.uid;
         final data = _safeStringMap(snap.data());
         final raw = data?['notes'] as String?;
         if (raw != null && raw.isNotEmpty) {
-          final decrypted = SecureEncryption.decrypt(raw, _encryptionPassword) ?? '';
+          final decrypted =
+              SecureEncryption.decrypt(raw, _encryptionPassword) ?? '';
           if (decrypted.isEmpty) return out;
           try {
             final decoded = jsonDecode(decrypted);
@@ -1299,7 +1503,11 @@ FirebaseAuth.instance.currentUser?.uid;
           } catch (e, st) {
             // AB21: malformed decryption crashes nothing.
             AppLogger.error(
-                'Firestore', 'Failed to parse legacy vault blob', e, st);
+              'Firestore',
+              'Failed to parse legacy vault blob',
+              e,
+              st,
+            );
             return [];
           }
           // Best-effort forward migration: legacy blob → per-note docs.
@@ -1318,20 +1526,20 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> _migrateLegacyNotes(List<Map<String, String>> notes) async {
     if (notes.isEmpty) return;
     try {
-      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) return;
       final existing = await _vaultNotes(uid).limit(1).get();
       if (existing.docs.isNotEmpty) return; // already migrated
       for (final n in notes) {
         try {
           final encrypted = SecureEncryption.encryptData(
-              jsonEncode({
-                'title': n['title'] ?? '',
-                'content': n['content'] ?? '',
-                'ts': n['ts'] ?? DbClock.nowIsoUtc(),
-              }),
-              _encryptionPassword);
+            jsonEncode({
+              'title': n['title'] ?? '',
+              'content': n['content'] ?? '',
+              'ts': n['ts'] ?? DbClock.nowIsoUtc(),
+            }),
+            _encryptionPassword,
+          );
           await _vaultNotes(uid).doc(n['id']).set({
             'enc': encrypted,
             'keyVersion': vaultKeyVersion,
@@ -1340,11 +1548,17 @@ FirebaseAuth.instance.currentUser?.uid;
           });
         } catch (e, st) {
           AppLogger.error(
-              'Firestore', 'Legacy note migration failed for ${n['id']}', e, st);
+            'Firestore',
+            'Legacy note migration failed for ${n['id']}',
+            e,
+            st,
+          );
         }
       }
       AppLogger.info(
-          'Firestore', 'Migrated ${notes.length} legacy vault notes to per-note docs');
+        'Firestore',
+        'Migrated ${notes.length} legacy vault notes to per-note docs',
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'Legacy vault migration failed', e, st);
     }
@@ -1354,19 +1568,22 @@ FirebaseAuth.instance.currentUser?.uid;
   /// per-note doc, and any legacy blob with [newPassword]. Fails closed: a
   /// note that cannot be decrypted with [oldPassword] aborts rotation before
   /// anything is overwritten.
-  Future<void> rotateVaultEncryptionKey(
-      {required String oldPassword, required String newPassword}) async {
+  Future<void> rotateVaultEncryptionKey({
+    required String oldPassword,
+    required String newPassword,
+  }) async {
     if (oldPassword.isEmpty || newPassword.isEmpty) {
       throw ValidationException(
-          message: 'Rotation passwords must not be empty');
+        message: 'Rotation passwords must not be empty',
+      );
     }
     if (newPassword.length < 8) {
       throw ValidationException(
-          message: 'New vault password must be at least 8 characters');
+        message: 'New vault password must be at least 8 characters',
+      );
     }
     await init();
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) throw StateError('User not authenticated');
     return _enqueueVaultOp(() async {
       // Stage 1 (read-only): decrypt everything with the old password.
@@ -1386,14 +1603,20 @@ FirebaseAuth.instance.currentUser?.uid;
       for (final d in noteSnaps.docs) {
         final enc = _safeStringMap(d.data())?['enc'] as String?;
         if (enc == null || enc.isEmpty) continue;
-        rotatedNotes[d.id] =
-            SecureEncryption.rotatePassword(enc, oldPassword, newPassword);
+        rotatedNotes[d.id] = SecureEncryption.rotatePassword(
+          enc,
+          oldPassword,
+          newPassword,
+        );
       }
       String? newLegacyEnc;
       final legacy = vaultData?['notes'] as String?;
       if (legacy != null && legacy.isNotEmpty) {
-        newLegacyEnc =
-            SecureEncryption.rotatePassword(legacy, oldPassword, newPassword);
+        newLegacyEnc = SecureEncryption.rotatePassword(
+          legacy,
+          oldPassword,
+          newPassword,
+        );
       }
       // Stage 2: all decrypts succeeded — commit.
       for (final entry in rotatedNotes.entries) {
@@ -1412,8 +1635,10 @@ FirebaseAuth.instance.currentUser?.uid;
       if (newPinEnc != null) rotationPayload['pin'] = newPinEnc;
       if (newLegacyEnc != null) rotationPayload['notes'] = newLegacyEnc;
       await _doc('vault').set(rotationPayload, SetOptions(merge: true));
-      await _logAuditEvent('vault_key_rotated',
-          {'uid': uid, 'keyVersion': vaultKeyVersion});
+      await _logAuditEvent('vault_key_rotated', {
+        'uid': uid,
+        'keyVersion': vaultKeyVersion,
+      });
     });
   }
 
@@ -1424,8 +1649,10 @@ FirebaseAuth.instance.currentUser?.uid;
   /// AB20: appends [op] to the serialized vault chain with backoff retries
   /// on transient failures. Non-retryable errors (validation, auth) fail fast
   /// and propagate to the caller; a prior op's failure never poisons the chain.
-  Future<void> _enqueueVaultOp(Future<void> Function() op,
-      {int maxAttempts = 3}) {
+  Future<void> _enqueueVaultOp(
+    Future<void> Function() op, {
+    int maxAttempts = 3,
+  }) {
     final result = _vaultChain.then((_) async {
       var delayMs = _backoffBaseMs;
       for (var attempt = 1; ; attempt++) {
@@ -1436,13 +1663,19 @@ FirebaseAuth.instance.currentUser?.uid;
           final fatal = e is ValidationException || e is StateError;
           if (fatal || attempt >= maxAttempts || !_isRetryable(e)) {
             if (!fatal) {
-              AppLogger.error('Firestore',
-                  'vault op failed after $attempt attempt(s)', e, st);
+              AppLogger.error(
+                'Firestore',
+                'vault op failed after $attempt attempt(s)',
+                e,
+                st,
+              );
             }
             rethrow;
           }
-          AppLogger.warn('Firestore',
-              'vault op transient failure (attempt $attempt) — retrying in ${delayMs}ms');
+          AppLogger.warn(
+            'Firestore',
+            'vault op transient failure (attempt $attempt) — retrying in ${delayMs}ms',
+          );
           await Future.delayed(Duration(milliseconds: delayMs));
           delayMs *= 2;
         }
@@ -1463,8 +1696,7 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> saveSecretNote(String title, String content) async {
     await init();
     return _enqueueVaultOp(() async {
-      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) throw StateError('User not authenticated');
       final t = title.trim();
       if (t.isEmpty) {
@@ -1478,41 +1710,49 @@ FirebaseAuth.instance.currentUser?.uid;
       }
       if (content.length > 20000) {
         throw ValidationException(
-            message: 'Note content exceeds 20000 characters');
+          message: 'Note content exceeds 20000 characters',
+        );
       }
       String encrypted;
       try {
         encrypted = SecureEncryption.encryptData(
-            jsonEncode({
-              'title': t,
-              'content': content,
-              'ts': DbClock.nowIsoUtc(),
-            }),
-            _encryptionPassword);
+          jsonEncode({
+            'title': t,
+            'content': content,
+            'ts': DbClock.nowIsoUtc(),
+          }),
+          _encryptionPassword,
+        );
       } catch (e, st) {
         // AB14: encryption failure must never be swallowed — the note was
         // NOT saved and the caller must know.
         AppLogger.error(
-            'Firestore', 'saveSecretNote encryption failed — note NOT saved',
-            e, st);
+          'Firestore',
+          'saveSecretNote encryption failed — note NOT saved',
+          e,
+          st,
+        );
         await _logAuditEvent('secret_note_encrypt_failed', {'uid': uid});
         rethrow;
       }
       try {
         final id = DbClock.nowMsUtc().toString();
-        await _withBackoff('saveSecretNote',
-            () => _vaultNotes(uid).doc(id).set({
-                  'enc': encrypted,
-                  'keyVersion': vaultKeyVersion,
-                  'createdAt': FieldValue.serverTimestamp(),
-                  'clientTs': DbClock.nowMsUtc(),
-                }));
+        await _withBackoff(
+          'saveSecretNote',
+          () => _vaultNotes(uid).doc(id).set({
+            'enc': encrypted,
+            'keyVersion': vaultKeyVersion,
+            'createdAt': FieldValue.serverTimestamp(),
+            'clientTs': DbClock.nowMsUtc(),
+          }),
+        );
         await _doc('vault').set({
           'notes_updated_at': FieldValue.serverTimestamp(),
           ..._localTs(),
           'keyVersion': vaultKeyVersion,
         }, SetOptions(merge: true));
         await _logAuditEvent('secret_note_created', {'uid': uid});
+        _grantBadge('first_secret_note');
       } catch (e, st) {
         AppLogger.error('Firestore', 'saveSecretNote write failed', e, st);
         rethrow;
@@ -1523,8 +1763,7 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> deleteSecretNote(String id) async {
     await init();
     return _enqueueVaultOp(() async {
-      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) throw StateError('User not authenticated');
       try {
         // AB15: delete the independent per-note doc…
@@ -1532,7 +1771,11 @@ FirebaseAuth.instance.currentUser?.uid;
           await _vaultNotes(uid).doc(id).delete();
         } catch (e, st) {
           AppLogger.error(
-              'Firestore', 'deleteSecretNote doc delete failed', e, st);
+            'Firestore',
+            'deleteSecretNote doc delete failed',
+            e,
+            st,
+          );
           rethrow;
         }
         // …plus best-effort removal from any legacy blob.
@@ -1547,12 +1790,13 @@ FirebaseAuth.instance.currentUser?.uid;
                 final decoded = jsonDecode(decrypted);
                 if (decoded is List) {
                   final remaining = decoded
-                      .where((e) =>
-                          _safeStringMap(e)?['id']?.toString() != id)
+                      .where((e) => _safeStringMap(e)?['id']?.toString() != id)
                       .toList();
                   if (remaining.length != decoded.length) {
                     final encrypted = SecureEncryption.encryptData(
-                        jsonEncode(remaining), _encryptionPassword);
+                      jsonEncode(remaining),
+                      _encryptionPassword,
+                    );
                     await _doc('vault').set({
                       'notes': encrypted,
                       'notes_updated_at': FieldValue.serverTimestamp(),
@@ -1561,17 +1805,27 @@ FirebaseAuth.instance.currentUser?.uid;
                   }
                 }
               } catch (e, st) {
-                AppLogger.error('Firestore',
-                    'deleteSecretNote legacy blob update failed', e, st);
+                AppLogger.error(
+                  'Firestore',
+                  'deleteSecretNote legacy blob update failed',
+                  e,
+                  st,
+                );
               }
             }
           }
         } catch (e, st) {
           AppLogger.error(
-              'Firestore', 'deleteSecretNote legacy cleanup failed', e, st);
+            'Firestore',
+            'deleteSecretNote legacy cleanup failed',
+            e,
+            st,
+          );
         }
-        await _logAuditEvent(
-            'secret_note_deleted', {'uid': uid, 'note_id': id});
+        await _logAuditEvent('secret_note_deleted', {
+          'uid': uid,
+          'note_id': id,
+        });
       } catch (e, st) {
         AppLogger.error('Firestore', 'deleteSecretNote failed', e, st);
         rethrow;
@@ -1582,16 +1836,15 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> clearSecretNotes() async {
     await init();
     try {
-      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) throw StateError('User not authenticated');
       // AB15: delete per-note docs in batches…
       try {
         QuerySnapshot<Map<String, dynamic>> snap;
         do {
-          snap = await _vaultNotes(uid)
-              .limit(400)
-              .get() as QuerySnapshot<Map<String, dynamic>>;
+          snap =
+              await _vaultNotes(uid).limit(400).get()
+                  as QuerySnapshot<Map<String, dynamic>>;
           if (snap.docs.isEmpty) break;
           final batch = _db.batch();
           for (final d in snap.docs) {
@@ -1601,7 +1854,11 @@ FirebaseAuth.instance.currentUser?.uid;
         } while (snap.docs.isNotEmpty);
       } catch (e, st) {
         AppLogger.error(
-            'Firestore', 'clearSecretNotes per-note delete failed', e, st);
+          'Firestore',
+          'clearSecretNotes per-note delete failed',
+          e,
+          st,
+        );
         rethrow;
       }
       // …and clear any legacy blob.
@@ -1628,16 +1885,18 @@ FirebaseAuth.instance.currentUser?.uid;
   /// (TTL 5 min) are served without a Firestore round-trip.
   Future<Map<String, dynamic>> loadProfile() async {
     final nowMs = DbClock.nowMsUtc();
-    if (_profileCache != null &&
-        nowMs - _profileCacheMs < _profileCacheTtlMs) {
+    if (_profileCache != null && nowMs - _profileCacheMs < _profileCacheTtlMs) {
       return Map<String, dynamic>.from(_profileCache!);
     }
     await init();
     try {
       final snap = await _doc('profiles').get();
       if (snap.exists && snap.data() != null) {
-        final data =
-            _safeStringMap(snap.data()) ?? <String, dynamic>{};
+        final data = _safeStringMap(snap.data()) ?? <String, dynamic>{};
+        // C26: Strict schema validation and fallback values
+        data['persona'] = data['persona'] as String? ?? '';
+        data['customRules'] = data['customRules'] as String? ?? '';
+        data['promptOverride'] = data['promptOverride'] as String? ?? '';
         _profileCache = Map<String, dynamic>.from(data);
         _profileCacheMs = nowMs;
         unawaited(_persistProfileCache(data, nowMs));
@@ -1664,7 +1923,10 @@ FirebaseAuth.instance.currentUser?.uid;
     return {};
   }
 
-  Future<void> _persistProfileCache(Map<String, dynamic> data, int nowMs) async {
+  Future<void> _persistProfileCache(
+    Map<String, dynamic> data,
+    int nowMs,
+  ) async {
     try {
       final prefs = PrefsCache.instance;
       await prefs.setString('profile_cache_v1', jsonEncode(data));
@@ -1679,8 +1941,11 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> savePersona(String persona) async {
     await init();
     try {
-      await _withBackoff('savePersona',
-          () => _doc('profiles').set({'persona': persona}, SetOptions(merge: true)));
+      await _withBackoff(
+        'savePersona',
+        () =>
+            _doc('profiles').set({'persona': persona}, SetOptions(merge: true)),
+      );
       _invalidateProfileCache(); // AB17
     } catch (e, st) {
       AppLogger.error('Firestore', 'savePersona failed', e, st);
@@ -1690,8 +1955,12 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> saveCustomRules(String rules) async {
     await init();
     try {
-      await _withBackoff('saveCustomRules',
-          () => _doc('profiles').set({'customRules': rules}, SetOptions(merge: true)));
+      await _withBackoff(
+        'saveCustomRules',
+        () => _doc(
+          'profiles',
+        ).set({'customRules': rules}, SetOptions(merge: true)),
+      );
       _invalidateProfileCache(); // AB17
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveCustomRules failed', e, st);
@@ -1701,8 +1970,12 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> saveWaifuPromptOverride(String prompt) async {
     await init();
     try {
-      await _withBackoff('saveWaifuPromptOverride', () => _doc('profiles')
-          .set({'promptOverride': prompt}, SetOptions(merge: true)));
+      await _withBackoff(
+        'saveWaifuPromptOverride',
+        () => _doc(
+          'profiles',
+        ).set({'promptOverride': prompt}, SetOptions(merge: true)),
+      );
       _invalidateProfileCache(); // AB17
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveWaifuPromptOverride failed', e, st);
@@ -1724,7 +1997,15 @@ FirebaseAuth.instance.currentUser?.uid;
     try {
       final snap = await _doc('affection').get();
       if (snap.exists && snap.data() != null) {
-        return _safeStringMap(snap.data()) ?? {};
+        final data = _safeStringMap(snap.data()) ?? {};
+        // C26: Strict schema validation and fallback values
+        data['points'] = data['points'] is int ? data['points'] : (int.tryParse(data['points']?.toString() ?? '') ?? 0);
+        data['streakDays'] = data['streakDays'] is int ? data['streakDays'] : (int.tryParse(data['streakDays']?.toString() ?? '') ?? 0);
+        data['lastInteractionMs'] = data['lastInteractionMs'] is int ? data['lastInteractionMs'] : (int.tryParse(data['lastInteractionMs']?.toString() ?? '') ?? 0);
+        data['lastStreakDateMs'] = data['lastStreakDateMs'] is int ? data['lastStreakDateMs'] : (int.tryParse(data['lastStreakDateMs']?.toString() ?? '') ?? 0);
+        data['levelName'] = data['levelName']?.toString() ?? '';
+        data['levelProgress'] = data['levelProgress'] is num ? (data['levelProgress'] as num).toDouble() : (double.tryParse(data['levelProgress']?.toString() ?? '') ?? 0.0);
+        return data;
       }
     } catch (e, st) {
       AppLogger.error('Firestore', 'loadAffection failed', e, st);
@@ -1752,8 +2033,10 @@ FirebaseAuth.instance.currentUser?.uid;
       };
       if (levelName != null) payload['levelName'] = levelName;
       if (levelProgress != null) payload['levelProgress'] = levelProgress;
-      await _withBackoff('saveAffection',
-          () => _doc('affection').set(payload, SetOptions(merge: true)));
+      await _withBackoff(
+        'saveAffection',
+        () => _doc('affection').set(payload, SetOptions(merge: true)),
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveAffection failed', e, st);
     }
@@ -1765,11 +2048,11 @@ FirebaseAuth.instance.currentUser?.uid;
       final snap = await _doc('affection').get();
       if (snap.exists && snap.data() != null) {
         final data = _safeStringMap(snap.data()) ?? {};
+        // C26: Strict schema validation and fallback values
         return <String, dynamic>{
-          if (data.containsKey('trustScore')) 'trustScore': data['trustScore'],
-          if (data.containsKey('milestones')) 'milestones': data['milestones'],
-          if (data.containsKey('relationshipStateUpdatedAtMs'))
-            'updatedAtMs': data['relationshipStateUpdatedAtMs'],
+          'trustScore': data['trustScore'] is int ? data['trustScore'] : (int.tryParse(data['trustScore']?.toString() ?? '') ?? 0),
+          'milestones': data['milestones'] is Map ? data['milestones'] : <String, dynamic>{},
+          'updatedAtMs': data['relationshipStateUpdatedAtMs'] is int ? data['relationshipStateUpdatedAtMs'] : (int.tryParse(data['relationshipStateUpdatedAtMs']?.toString() ?? '') ?? 0),
         };
       }
     } catch (e, st) {
@@ -1784,19 +2067,22 @@ FirebaseAuth.instance.currentUser?.uid;
   static void validateMilestones(Map<String, dynamic> milestones) {
     if (milestones.length > _maxMilestoneEntries) {
       throw ValidationException(
-          message:
-              'Milestones exceed $_maxMilestoneEntries entries (${milestones.length})');
+        message:
+            'Milestones exceed $_maxMilestoneEntries entries (${milestones.length})',
+      );
     }
     for (final key in milestones.keys) {
       if (key.isEmpty || key.length > 128) {
         throw ValidationException(
-            message: 'Milestone key must be 1–128 characters');
+          message: 'Milestone key must be 1–128 characters',
+        );
       }
     }
     if (_estimateJsonBytesStatic(milestones) > _maxMilestoneBytes) {
       throw ValidationException(
-          message:
-              'Milestones exceed ${_maxMilestoneBytes ~/ 1024}KB encoded size');
+        message:
+            'Milestones exceed ${_maxMilestoneBytes ~/ 1024}KB encoded size',
+      );
     }
   }
 
@@ -1812,8 +2098,9 @@ FirebaseAuth.instance.currentUser?.uid;
     try {
       final payload = <String, dynamic>{
         'trustScore': trustScore.clamp(0, 100),
-        'milestones':
-            _sanitizeForFirestore(Map<String, dynamic>.from(milestones)),
+        'milestones': _sanitizeForFirestore(
+          Map<String, dynamic>.from(milestones),
+        ),
         'relationshipStateUpdatedAtMs': updatedAtMs,
         'updatedAt': FieldValue.serverTimestamp(),
         ..._localTs(), // AB16
@@ -1821,8 +2108,10 @@ FirebaseAuth.instance.currentUser?.uid;
       if (relationshipStage != null) {
         payload['relationshipStage'] = relationshipStage;
       }
-      await _withBackoff('saveRelationshipProgression',
-          () => _doc('affection').set(payload, SetOptions(merge: true)));
+      await _withBackoff(
+        'saveRelationshipProgression',
+        () => _doc('affection').set(payload, SetOptions(merge: true)),
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveRelationshipProgression failed', e, st);
       if (e is ValidationException) rethrow;
@@ -1850,23 +2139,32 @@ FirebaseAuth.instance.currentUser?.uid;
       if (snap.exists) {
         final data = _safeStringMap(snap.data());
         final raw = data?['facts'];
+        // C26: Strict schema validation and fallback values
+        if (raw == null) {
+          return {};
+        }
         if (raw is String && raw.isNotEmpty) {
           try {
             final decoded = Map<String, String>.from(
-                _safeStringMap(jsonDecode(raw)) ?? {});
+              _safeStringMap(jsonDecode(raw)) ?? {},
+            );
             _memoryCache = decoded;
             _memoryCacheMs = nowMs;
             return decoded;
           } catch (e, st) {
             AppLogger.error(
-                'Firestore', 'loadMemoryFacts: corrupt facts payload', e, st);
+              'Firestore',
+              'loadMemoryFacts: corrupt facts payload',
+              e,
+              st,
+            );
             return {};
           }
         }
         // AB18-style forward compat: native map form.
         if (raw is Map) {
           final decoded = <String, String>{
-            for (final e in raw.entries) '${e.key}': '${e.value}'
+            for (final e in raw.entries) '${e.key}': '${e.value}',
           };
           _memoryCache = decoded;
           _memoryCacheMs = nowMs;
@@ -1882,11 +2180,14 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> saveMemoryFacts(Map<String, String> facts) async {
     await init();
     try {
-      await _withBackoff('saveMemoryFacts', () => _doc('memory').set({
-            'facts': jsonEncode(facts),
-            'updatedAt': FieldValue.serverTimestamp(),
-            ..._localTs(), // AB16
-          }));
+      await _withBackoff(
+        'saveMemoryFacts',
+        () => _doc('memory').set({
+          'facts': facts,
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(), // AB16
+        }),
+      );
       _memoryCache = Map<String, String>.from(facts); // AB23
       _memoryCacheMs = DbClock.nowMsUtc();
     } catch (e, st) {
@@ -1919,8 +2220,7 @@ FirebaseAuth.instance.currentUser?.uid;
         final decoded = jsonDecode(raw);
         if (decoded is List) list = decoded;
       } catch (e, st) {
-        AppLogger.error(
-            'Firestore', 'Quest list legacy parse failed', e, st);
+        AppLogger.error('Firestore', 'Quest list legacy parse failed', e, st);
       }
     }
     if (list == null) return [];
@@ -1928,8 +2228,7 @@ FirebaseAuth.instance.currentUser?.uid;
     for (final e in list) {
       final m = _safeStringMap(e);
       if (m != null) {
-        out.add(Map<String, dynamic>.from(
-            _sanitizeForFirestore(m) as Map));
+        out.add(Map<String, dynamic>.from(_sanitizeForFirestore(m) as Map));
       }
     }
     return out;
@@ -1941,13 +2240,12 @@ FirebaseAuth.instance.currentUser?.uid;
       final snap = await _doc('quests').get();
       if (snap.exists && snap.data() != null) {
         final data = _safeStringMap(snap.data()) ?? {};
+        // C26: Strict schema validation and fallback values for lists
         return {
           ...data,
           // AB18: always surface decoded lists regardless of stored form.
-          if (data.containsKey('dailyQuests'))
-            'dailyQuests': _normalizeQuestList(data['dailyQuests']),
-          if (data.containsKey('customQuests'))
-            'customQuests': _normalizeQuestList(data['customQuests']),
+          'dailyQuests': data.containsKey('dailyQuests') ? _normalizeQuestList(data['dailyQuests']) : [],
+          'customQuests': data.containsKey('customQuests') ? _normalizeQuestList(data['customQuests']) : [],
         };
       }
     } catch (e, st) {
@@ -1957,20 +2255,28 @@ FirebaseAuth.instance.currentUser?.uid;
   }
 
   Future<void> saveDailyQuests(
-      List<Map<String, dynamic>> quests, String dateStr) async {
+    List<Map<String, dynamic>> quests,
+    String dateStr,
+  ) async {
     await init();
     try {
       // AB18: native Firestore arrays (queryable, no parse round-trip).
       final sanitized = quests
-          .map((q) => Map<String, dynamic>.from(
-              _sanitizeForFirestore(Map<String, dynamic>.from(q)) as Map))
+          .map(
+            (q) => Map<String, dynamic>.from(
+              _sanitizeForFirestore(Map<String, dynamic>.from(q)) as Map,
+            ),
+          )
           .toList();
-      await _withBackoff('saveDailyQuests', () => _doc('quests').set({
-            'dailyQuests': sanitized,
-            'lastQuestDate': dateStr,
-            'updatedAt': FieldValue.serverTimestamp(),
-            ..._localTs(), // AB16
-          }, SetOptions(merge: true)));
+      await _withBackoff(
+        'saveDailyQuests',
+        () => _doc('quests').set({
+          'dailyQuests': sanitized,
+          'lastQuestDate': dateStr,
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(), // AB16
+        }, SetOptions(merge: true)),
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveDailyQuests failed', e, st);
     }
@@ -1981,14 +2287,20 @@ FirebaseAuth.instance.currentUser?.uid;
     await init();
     try {
       final sanitized = quests
-          .map((q) => Map<String, dynamic>.from(
-              _sanitizeForFirestore(Map<String, dynamic>.from(q)) as Map))
+          .map(
+            (q) => Map<String, dynamic>.from(
+              _sanitizeForFirestore(Map<String, dynamic>.from(q)) as Map,
+            ),
+          )
           .toList();
-      await _withBackoff('saveCustomQuests', () => _doc('quests').set({
-            'customQuests': sanitized,
-            'updatedAt': FieldValue.serverTimestamp(),
-            ..._localTs(), // AB16
-          }, SetOptions(merge: true)));
+      await _withBackoff(
+        'saveCustomQuests',
+        () => _doc('quests').set({
+          'customQuests': sanitized,
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(), // AB16
+        }, SetOptions(merge: true)),
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveCustomQuests failed', e, st);
     }
@@ -2015,7 +2327,11 @@ FirebaseAuth.instance.currentUser?.uid;
             if (decoded is List) list = decoded;
           } catch (e, st) {
             AppLogger.error(
-                'Firestore', 'loadMoodEntries legacy parse failed', e, st);
+              'Firestore',
+              'loadMoodEntries legacy parse failed',
+              e,
+              st,
+            );
             return [];
           }
         }
@@ -2024,7 +2340,10 @@ FirebaseAuth.instance.currentUser?.uid;
           for (final e in list) {
             final m = _safeStringMap(e);
             if (m != null) {
-              out.add({for (final kv in m.entries) kv.key.toString(): kv.value.toString()});
+              out.add({
+                for (final kv in m.entries)
+                  kv.key.toString(): kv.value.toString(),
+              });
             }
           }
           return out;
@@ -2045,14 +2364,23 @@ FirebaseAuth.instance.currentUser?.uid;
           ? entries.sublist(entries.length - 500)
           : entries;
       final sanitized = trimmed
-          .map((e) => Map<String, String>.from(
-              _sanitizeForFirestore(Map<String, String>.from(e)) as Map))
+          .map(
+            (e) => Map<String, String>.from(
+              _sanitizeForFirestore(Map<String, String>.from(e)) as Map,
+            ),
+          )
           .toList();
-      await _withBackoff('saveMoodEntries', () => _doc('mood').set({
-            'entries': sanitized,
-            'updatedAt': FieldValue.serverTimestamp(),
-            ..._localTs(), // AB16
-          }));
+      await _withBackoff(
+        'saveMoodEntries',
+        () => _doc('mood').set({
+          'entries': sanitized,
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(), // AB16
+        }),
+      );
+      // Real trigger: entries that actually reached the cloud, counted from the
+      // same trimmed slice that was persisted.
+      if (trimmed.length >= 7) _grantBadge('mood_7_entries');
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveMoodEntries failed', e, st);
     }
@@ -2087,12 +2415,15 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> saveSettings(Map<String, dynamic> settings) async {
     await init();
     try {
-      await _withBackoff('saveSettings', () => _doc('settings').set({
-            ..._sanitizeForFirestore(Map<String, dynamic>.from(settings))
-                as Map<String, dynamic>,
-            'updatedAt': FieldValue.serverTimestamp(),
-            ..._localTs(), // AB16
-          }, SetOptions(merge: true)));
+      await _withBackoff(
+        'saveSettings',
+        () => _doc('settings').set({
+          ..._sanitizeForFirestore(Map<String, dynamic>.from(settings))
+              as Map<String, dynamic>,
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(), // AB16
+        }, SetOptions(merge: true)),
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveSettings failed', e, st);
     }
@@ -2101,11 +2432,14 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> saveSetting(String key, dynamic value) async {
     await init();
     try {
-      await _withBackoff('saveSetting:$key', () => _doc('settings').set({
-            key: _sanitizeForFirestore(value),
-            'updatedAt': FieldValue.serverTimestamp(),
-            ..._localTs(), // AB16
-          }, SetOptions(merge: true)));
+      await _withBackoff(
+        'saveSetting:$key',
+        () => _doc('settings').set({
+          key: _sanitizeForFirestore(value),
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(), // AB16
+        }, SetOptions(merge: true)),
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveSetting $key failed', e, st);
     }
@@ -2131,12 +2465,15 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> saveAlarm(Map<String, dynamic> alarmData) async {
     await init();
     try {
-      await _withBackoff('saveAlarm', () => _doc('alarm').set({
-            ..._sanitizeForFirestore(Map<String, dynamic>.from(alarmData))
-                as Map<String, dynamic>,
-            'updatedAt': FieldValue.serverTimestamp(),
-            ..._localTs(), // AB16
-          }));
+      await _withBackoff(
+        'saveAlarm',
+        () => _doc('alarm').set({
+          ..._sanitizeForFirestore(Map<String, dynamic>.from(alarmData))
+              as Map<String, dynamic>,
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(), // AB16
+        }),
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveAlarm failed', e, st);
     }
@@ -2165,12 +2502,15 @@ FirebaseAuth.instance.currentUser?.uid;
       final current = await loadScores();
       final currentBest = (current[game] as int?) ?? 0;
       if (score > currentBest) {
-        await _withBackoff('saveScore:$game', () => _doc('scores').set({
-              game: score,
-              '${game}_date': DbClock.nowIsoUtc(),
-              'updatedAt': FieldValue.serverTimestamp(),
-              ..._localTs(), // AB16
-            }, SetOptions(merge: true)));
+        await _withBackoff(
+          'saveScore:$game',
+          () => _doc('scores').set({
+            game: score,
+            '${game}_date': DbClock.nowIsoUtc(),
+            'updatedAt': FieldValue.serverTimestamp(),
+            ..._localTs(), // AB16
+          }, SetOptions(merge: true)),
+        );
       }
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveScore failed', e, st);
@@ -2181,38 +2521,147 @@ FirebaseAuth.instance.currentUser?.uid;
   // ACHIEVEMENTS / BADGES
   // ─────────────────────────────────────────────────────────────────────────
 
+  /// Canonical field on `achievements/{uid}` holding the unlocked badge ids.
+  ///
+  /// `badges` wins because every production read *and* write goes through this
+  /// service, it is what `loadAchievements` already projected (AL40), and it is
+  /// the field name the guard's recommended Cloud-Function rules reconcile
+  /// against. `unlocked` was written by exactly one page and never read back
+  /// here, which is how the two drifted apart (FIREBASE-007).
+  static const String achievementsField = 'badges';
+
+  /// Pre-v19 field written by the old gallery page. Folded into
+  /// [achievementsField] on read, then deleted — see [_migrateAchievementDoc].
+  static const String legacyAchievementsField = 'unlocked';
+
+  /// Union of the canonical and legacy badge lists, canonical order first and
+  /// de-duplicated. Pure so the migration can be unit tested without Firestore.
+  static List<String> mergeAchievementBadges(Map<String, dynamic>? data) {
+    if (data == null) return const <String>[];
+    final merged = <String>[];
+    final seen = <String>{};
+    for (final field in const [achievementsField, legacyAchievementsField]) {
+      final raw = data[field];
+      if (raw is! List) continue;
+      for (final entry in raw) {
+        if (entry == null) continue;
+        final id = entry.toString();
+        if (id.isEmpty) continue;
+        if (seen.add(id)) merged.add(id);
+      }
+    }
+    return merged;
+  }
+
+  /// True while [legacyAchievementsField] still holds ids the canonical field
+  /// is missing — the exact condition that makes gallery counts disagree.
+  static bool needsAchievementMigration(Map<String, dynamic>? data) {
+    if (data == null) return false;
+    final legacy = data[legacyAchievementsField];
+    if (legacy is! List || legacy.isEmpty) return false;
+    final raw = data[achievementsField];
+    final canonicalIds = <String>{
+      if (raw is List) ...raw.map((e) => e.toString()),
+    };
+    return legacy.any((e) => !canonicalIds.contains(e.toString()));
+  }
+
   Future<List<String>> loadAchievements() async {
     await init();
     try {
       final snap = await _doc('achievements').get();
-      if (snap.exists) {
-        final data = _safeStringMap(snap.data());
-        if (data == null) return [];
-        // AL40: read only the `badges` key instead of pulling the whole
-        // achievements map (updatedAt, progress, …) into memory.
-        final projected = FirestoreProjection.project(data, const {'badges'});
-        final list = projected['badges'];
-        if (list is List) {
-          return list.map((e) => e.toString()).toList();
-        }
-        return [];
-      }
+      if (!snap.exists) return [];
+      final data = _safeStringMap(snap.data());
+      if (data == null) return [];
+      final projected = FirestoreProjection.project(
+        data,
+        const {achievementsField, legacyAchievementsField},
+      );
+      final merged = mergeAchievementBadges(projected);
+      unawaited(_migrateAchievementDoc(projected, merged));
+      return merged;
     } catch (e, st) {
       AppLogger.error('Firestore', 'loadAchievements failed', e, st);
     }
     return [];
   }
 
-  Future<bool> unlockAchievement(String badge) async {
+  /// Idempotently unions [legacyAchievementsField] into [achievementsField].
+  ///
+  /// Order matters: the canonical field is written *first* and the legacy field
+  /// is only deleted once that write has landed, so a crash or a rejected write
+  /// can never lose a badge. Re-running is a no-op because the union is
+  /// computed from the union.
+  Future<void> _migrateAchievementDoc(
+    Map<String, dynamic> data,
+    List<String> merged,
+  ) async {
+    if (!needsAchievementMigration(data)) return;
+    try {
+      await _withBackoff(
+        'migrateAchievementBadges',
+        () => _doc('achievements').set({
+          achievementsField: FieldValue.arrayUnion(merged),
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(), // AB16
+        }, SetOptions(merge: true)),
+      );
+    } catch (e, st) {
+      AppLogger.warn(
+        'Firestore',
+        'achievement migration deferred, legacy `$legacyAchievementsField` '
+        'kept: $e',
+        e,
+        st,
+      );
+      return;
+    }
+    try {
+      await _withBackoff(
+        'dropLegacyAchievementField',
+        () => _doc('achievements').update({
+          legacyAchievementsField: FieldValue.delete(),
+        }),
+      );
+      AppLogger.info(
+        'Firestore',
+        'migrated `$legacyAchievementsField` into `$achievementsField` '
+        '(${merged.length} badges)',
+      );
+    } catch (e, st) {
+      AppLogger.warn(
+        'Firestore',
+        'legacy `$legacyAchievementsField` not removed yet: $e',
+        e,
+        st,
+      );
+    }
+  }
+
+  /// The single choke point for badge unlocks (AL10).
+  ///
+  /// Delegates to [AchievementsService.unlock] so the allow-list and the
+  /// burst throttle always apply, no matter which of the many call sites asks
+  /// and no matter how a future sixth call site is written.
+  Future<bool> unlockAchievement(String badge) =>
+      AchievementsService.instance.unlock(badge);
+
+  /// Raw `badges` write. Bypasses [AchievementGuard] on purpose — only
+  /// [AchievementsService.unlock] may call this; every other unlock path goes
+  /// through [unlockAchievement].
+  Future<bool> writeAchievementUnlock(String badge) async {
     await init();
     try {
       final existing = await loadAchievements();
       if (existing.contains(badge)) return false; // already unlocked
-      await _withBackoff('unlockAchievement', () => _doc('achievements').set({
-            'badges': FieldValue.arrayUnion([badge]),
-            'updatedAt': FieldValue.serverTimestamp(),
-            ..._localTs(), // AB16
-          }, SetOptions(merge: true)));
+      await _withBackoff(
+        'unlockAchievement',
+        () => _doc('achievements').set({
+          achievementsField: FieldValue.arrayUnion([badge]),
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(), // AB16
+        }, SetOptions(merge: true)),
+      );
       return true; // newly unlocked
     } catch (e, st) {
       AppLogger.error('Firestore', 'unlockAchievement failed', e, st);
@@ -2238,8 +2687,10 @@ FirebaseAuth.instance.currentUser?.uid;
     if (photoUrl != null) map['photoUrl'] = photoUrl;
     if (anniversaryDate != null) map['anniversaryDate'] = anniversaryDate;
     try {
-      await _withBackoff('saveUserProfile',
-          () => _doc('profiles').set(map, SetOptions(merge: true)));
+      await _withBackoff(
+        'saveUserProfile',
+        () => _doc('profiles').set(map, SetOptions(merge: true)),
+      );
       _invalidateProfileCache(); // AB17
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveUserProfile failed', e, st);
@@ -2254,7 +2705,10 @@ FirebaseAuth.instance.currentUser?.uid;
   static String _generateCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     final rng = DbClock.nowUtc().microsecondsSinceEpoch;
-    return List.generate(6, (_) => chars[rng.hashCode.abs() % chars.length]).join();
+    return List.generate(
+      6,
+      (_) => chars[rng.hashCode.abs() % chars.length],
+    ).join();
   }
 
   /// Creates a new couple room. Returns the invite code.
@@ -2263,24 +2717,25 @@ FirebaseAuth.instance.currentUser?.uid;
     String? anniversary,
   }) async {
     await init();
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) throw StateError('Not signed in');
     final code = _generateCode();
-    await _withBackoff('createCoupleRoom',
-        () => _db.collection('couples').doc(code).set({
-              'partner1Uid': uid,
-              'partner1Name': partner1Name,
-              'partner2Uid': null,
-              'partner2Name': null,
-              'anniversary': anniversary,
-              'loveStreak': 0,
-              'sharedNotes': <String>[],
-              'thinkingOfYou': <Map<String, dynamic>>[],
-              'createdAt': FieldValue.serverTimestamp(),
-              'updatedAt': FieldValue.serverTimestamp(),
-              ..._localTs(), // AB16
-            }));
+    await _withBackoff(
+      'createCoupleRoom',
+      () => _db.collection('couples').doc(code).set({
+        'partner1Uid': uid,
+        'partner1Name': partner1Name,
+        'partner2Uid': null,
+        'partner2Name': null,
+        'anniversary': anniversary,
+        'loveStreak': 0,
+        'sharedNotes': <String>[],
+        'thinkingOfYou': <Map<String, dynamic>>[],
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+        ..._localTs(), // AB16
+      }),
+    );
     // Also save the room code on the user's profile so we can look it up
     await _db.collection('profiles').doc(uid).set({
       'coupleRoomCode': code,
@@ -2290,10 +2745,12 @@ FirebaseAuth.instance.currentUser?.uid;
 
   /// Joins an existing couple room using the invite code.
   /// Returns the room data, or null if invalid.
-  Future<Map<String, dynamic>?> joinCoupleRoom(String code, String myName) async {
+  Future<Map<String, dynamic>?> joinCoupleRoom(
+    String code,
+    String myName,
+  ) async {
     await init();
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) throw StateError('Not signed in');
     final docRef = _db.collection('couples').doc(code.toUpperCase());
     final snap = await docRef.get();
@@ -2304,12 +2761,15 @@ FirebaseAuth.instance.currentUser?.uid;
     if (data['partner2Uid'] != null && data['partner2Uid'] != uid) {
       return null;
     }
-    await _withBackoff('joinCoupleRoom', () => docRef.set({
-          'partner2Uid': uid,
-          'partner2Name': myName,
-          'updatedAt': FieldValue.serverTimestamp(),
-          ..._localTs(), // AB16
-        }, SetOptions(merge: true)));
+    await _withBackoff(
+      'joinCoupleRoom',
+      () => docRef.set({
+        'partner2Uid': uid,
+        'partner2Name': myName,
+        'updatedAt': FieldValue.serverTimestamp(),
+        ..._localTs(), // AB16
+      }, SetOptions(merge: true)),
+    );
     await _db.collection('profiles').doc(uid).set({
       'coupleRoomCode': code.toUpperCase(),
     }, SetOptions(merge: true));
@@ -2319,8 +2779,7 @@ FirebaseAuth.instance.currentUser?.uid;
   /// Looks up the current user's couple room code from their profile.
   Future<String?> getCoupleRoomCode() async {
     await init();
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     try {
       final snap = await _db.collection('profiles').doc(uid).get();
@@ -2345,35 +2804,45 @@ FirebaseAuth.instance.currentUser?.uid;
   }
 
   /// Saves full couple data to the shared room document.
-  Future<void> saveCoupleData(String roomCode, Map<String, dynamic> data) async {
+  Future<void> saveCoupleData(
+    String roomCode,
+    Map<String, dynamic> data,
+  ) async {
     await init();
     try {
-      await _withBackoff('saveCoupleData', () => _db.collection('couples').doc(roomCode).set({
-            ..._sanitizeForFirestore(Map<String, dynamic>.from(data))
-                as Map<String, dynamic>,
-            'updatedAt': FieldValue.serverTimestamp(),
-            ..._localTs(), // AB16
-          }, SetOptions(merge: true)));
+      await _withBackoff(
+        'saveCoupleData',
+        () => _db.collection('couples').doc(roomCode).set({
+          ..._sanitizeForFirestore(Map<String, dynamic>.from(data))
+              as Map<String, dynamic>,
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(), // AB16
+        }, SetOptions(merge: true)),
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'saveCoupleData failed', e, st);
     }
   }
 
   /// Sends a "thinking of you" message to the shared room.
-  Future<void> sendThinkingOfYou(String roomCode, String fromName, String message) async {
+  Future<void> sendThinkingOfYou(
+    String roomCode,
+    String fromName,
+    String message,
+  ) async {
     await init();
     try {
-      await _withBackoff('sendThinkingOfYou',
-          () => _db.collection('couples').doc(roomCode).set({
-                'thinkingOfYou': FieldValue.arrayUnion([{
-                  'message': message,
-                  'from': fromName,
-                  'time': DbClock.nowMsUtc(),
-                }]),
-                'loveStreak': FieldValue.increment(1),
-                'updatedAt': FieldValue.serverTimestamp(),
-                ..._localTs(), // AB16
-              }, SetOptions(merge: true)));
+      await _withBackoff(
+        'sendThinkingOfYou',
+        () => _db.collection('couples').doc(roomCode).set({
+          'thinkingOfYou': FieldValue.arrayUnion([
+            {'message': message, 'from': fromName, 'time': DbClock.nowMsUtc()},
+          ]),
+          'loveStreak': FieldValue.increment(1),
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(), // AB16
+        }, SetOptions(merge: true)),
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'sendThinkingOfYou failed', e, st);
     }
@@ -2383,12 +2852,14 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> addSharedNote(String roomCode, String note) async {
     await init();
     try {
-      await _withBackoff('addSharedNote',
-          () => _db.collection('couples').doc(roomCode).set({
-                'sharedNotes': FieldValue.arrayUnion([note]),
-                'updatedAt': FieldValue.serverTimestamp(),
-                ..._localTs(), // AB16
-              }, SetOptions(merge: true)));
+      await _withBackoff(
+        'addSharedNote',
+        () => _db.collection('couples').doc(roomCode).set({
+          'sharedNotes': FieldValue.arrayUnion([note]),
+          'updatedAt': FieldValue.serverTimestamp(),
+          ..._localTs(), // AB16
+        }, SetOptions(merge: true)),
+      );
     } catch (e, st) {
       AppLogger.error('Firestore', 'addSharedNote failed', e, st);
     }
@@ -2399,11 +2870,12 @@ FirebaseAuth.instance.currentUser?.uid;
   // ─────────────────────────────────────────────────────────────────────────
 
   Future<void> _logAuditEvent(
-      String event, Map<String, dynamic> details) async {
+    String event,
+    Map<String, dynamic> details,
+  ) async {
     await init();
     try {
-      final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) return;
 
       await _db.collection('audit_logs').add({
@@ -2426,8 +2898,7 @@ FirebaseAuth.instance.currentUser?.uid;
   /// Cascade delete all user data. Called when account is deleted.
   Future<void> deleteAllUserData() async {
     await init();
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
 
     try {
@@ -2461,8 +2932,7 @@ FirebaseAuth.instance.currentUser?.uid;
           try {
             await _db.collection(collection).doc(uid).delete();
           } catch (e, st) {
-            AppLogger.error(
-                'Firestore', 'Error deleting $collection', e, st);
+            AppLogger.error('Firestore', 'Error deleting $collection', e, st);
           }
         }),
       );
@@ -2496,7 +2966,11 @@ FirebaseAuth.instance.currentUser?.uid;
             }
           } catch (e, st) {
             AppLogger.error(
-                'Firestore', 'Error deleting nested $nestedCol', e, st);
+              'Firestore',
+              'Error deleting nested $nestedCol',
+              e,
+              st,
+            );
           }
         }
 
@@ -2526,8 +3000,7 @@ FirebaseAuth.instance.currentUser?.uid;
   /// Export all user data as JSON. Used for GDPR data portability.
   Future<String> exportUserData() async {
     await init();
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return '{}';
 
     try {

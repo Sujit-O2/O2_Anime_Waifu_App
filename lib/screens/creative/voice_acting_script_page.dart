@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -22,7 +21,15 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
   bool _loading = false;
   String _selectedGenre = 'Romance';
 
-  static const _genres = ['Romance', 'Action', 'Comedy', 'Drama', 'Horror', 'Sci-Fi', 'Fantasy'];
+  static const _genres = [
+    'Romance',
+    'Action',
+    'Comedy',
+    'Drama',
+    'Horror',
+    'Sci-Fi',
+    'Fantasy',
+  ];
 
   @override
   void dispose() {
@@ -38,31 +45,42 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
     });
 
     try {
-      final resp = await secureHttpClient.post(
-        Uri.parse(ApiConfig.groqChatUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
-        },
-        body: jsonEncode({
-          'model': 'openai/gpt-oss-120b',
-          'messages': [
-            {
-              'role': 'system',
-              'content': 'You are a professional voice acting script writer for anime. Generate detailed scripts with character names, emotional cues, and line deliveries. Include stage directions in brackets. Format neatly with clear character labels.'
+      final resp = await secureHttpClient
+          .post(
+            Uri.parse(ApiConfig.groqChatUrl),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
             },
-            {'role': 'user', 'content': 'Create a $_selectedGenre voice acting script based on: ${_scenarioCtrl.text.trim()}'}
-          ],
-          'temperature': 0.7,
-          'max_tokens': 1500,
-        }),
-      ).timeout(const Duration(seconds: 30));
+            body: jsonEncode({
+              'model': 'openai/gpt-oss-120b',
+              'messages': [
+                {
+                  'role': 'system',
+                  'content':
+                      'You are a professional voice acting script writer for anime. Generate detailed scripts with character names, emotional cues, and line deliveries. Include stage directions in brackets. Format neatly with clear character labels.',
+                },
+                {
+                  'role': 'user',
+                  'content':
+                      'Create a $_selectedGenre voice acting script based on: ${_scenarioCtrl.text.trim()}',
+                },
+              ],
+              'temperature': 0.7,
+              'max_tokens': 1500,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
-        setState(() => _generatedScript = data['choices']?[0]?['message']?['content'] ?? 'No script generated.');
+        setState(
+          () => _generatedScript =
+              data['choices']?[0]?['message']?['content'] ??
+              'No script generated.',
+        );
       }
-    } catch (e, st) {
+    } catch (e) {
       setState(() => _generatedScript = 'Error: $e');
     } finally {
       setState(() => _loading = false);
@@ -105,7 +123,8 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
                         width: double.infinity,
                       ),
                       const SizedBox(height: 16),
-                      if (_generatedScript.isNotEmpty) _buildOutput(tokens, theme),
+                      if (_generatedScript.isNotEmpty)
+                        _buildOutput(tokens, theme),
                     ],
                   ),
                 ),
@@ -124,7 +143,11 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Container(
@@ -136,7 +159,14 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
             child: Icon(Icons.mic, color: theme.colorScheme.primary, size: 20),
           ),
           const SizedBox(width: 10),
-          Text('Voice Acting Script', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            'Voice Acting Script',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );
@@ -158,12 +188,21 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(18),
-                color: selected ? theme.colorScheme.primary.withValues(alpha: 0.2) : tokens.panelElevated,
-                border: Border.all(color: selected ? theme.colorScheme.primary : tokens.outline),
+                color: selected
+                    ? theme.colorScheme.primary.withValues(alpha: 0.2)
+                    : tokens.panelElevated,
+                border: Border.all(
+                  color: selected ? theme.colorScheme.primary : tokens.outline,
+                ),
               ),
-              child: Text(_genres[i], style: GoogleFonts.outfit(
-                color: selected ? theme.colorScheme.primary : tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600,
-              )),
+              child: Text(
+                _genres[i],
+                style: GoogleFonts.outfit(
+                  color: selected ? theme.colorScheme.primary : tokens.textSoft,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           );
         },
@@ -179,7 +218,8 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
         maxLines: 4,
         style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14),
         decoration: InputDecoration(
-          hintText: 'Describe your scene or scenario...\n\nExample: "Two rivals meet at a café after years apart"',
+          hintText:
+              'Describe your scene or scenario...\n\nExample: "Two rivals meet at a café after years apart"',
           hintStyle: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.all(12),
@@ -201,30 +241,60 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: theme.colorScheme.primary.withValues(alpha: 0.12)),
-                    child: Icon(Icons.movie_creation, size: 14, color: theme.colorScheme.primary),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                    ),
+                    child: Icon(
+                      Icons.movie_creation,
+                      size: 14,
+                      color: theme.colorScheme.primary,
+                    ),
                   ),
                   const SizedBox(width: 8),
-                  Text('Generated Script', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+                  Text(
+                    'Generated Script',
+                    style: GoogleFonts.outfit(
+                      color: tokens.onSurface,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
                 ],
               ),
               GestureDetector(
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: _generatedScript));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Script copied!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)),
+                    SnackBar(
+                      content: Text(
+                        'Script copied!',
+                        style: GoogleFonts.outfit(),
+                      ),
+                      backgroundColor: const Color(0xFF4CAF50),
+                    ),
                   );
                 },
                 child: Container(
                   padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: tokens.panelElevated),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: tokens.panelElevated,
+                  ),
                   child: Icon(Icons.copy, color: tokens.textMuted, size: 16),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          SelectableText(_generatedScript, style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14, height: 1.6)),
+          SelectableText(
+            _generatedScript,
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 14,
+              height: 1.6,
+            ),
+          ),
         ],
       ),
     );

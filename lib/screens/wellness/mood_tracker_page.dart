@@ -37,17 +37,17 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
   int _selectedMood = -1;
 
   String? get _uid => _repo.uid;
-  String get _selectedMoodLabel => _selectedMood < 0
-      ? 'Waiting'
-      : MoodType.values[_selectedMood].label;
+  String get _selectedMoodLabel =>
+      _selectedMood < 0 ? 'Waiting' : MoodType.values[_selectedMood].label;
 
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('mood_tracker'));
+    unawaited(AppDB.instance.recordUsage('mood_tracker'));
     _fadeCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 400));
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
     _scrollCtrl.addListener(_onScroll); // V10
     _loadEntries();
   }
@@ -69,8 +69,7 @@ AppDB.instance.recordUsage('mood_tracker'));
     if (pos.pixels >= pos.maxScrollExtent - 400 &&
         _visibleCount < _entries.length) {
       setState(() {
-        _visibleCount =
-            (_visibleCount + _kPageSize).clamp(0, _entries.length);
+        _visibleCount = (_visibleCount + _kPageSize).clamp(0, _entries.length);
       });
     }
   }
@@ -78,13 +77,18 @@ AppDB.instance.recordUsage('mood_tracker'));
   void _refreshDerived() {
     // V3 (sorted invariant) + V13 (cached weekly count).
     _entries.sort(
-        (a, b) => (b['time'] as int? ?? 0).compareTo(a['time'] as int? ?? 0));
-    final cutoff =
-        DateTime.now().subtract(const Duration(days: 7)).millisecondsSinceEpoch;
-    _cachedWeeklyCount =
-        _entries.where((e) => (e['time'] as int? ?? 0) >= cutoff).length;
-    _visibleCount = _visibleCount.clamp(0,
-        _entries.isEmpty ? _kPageSize : _entries.length.clamp(1, 1 << 30));
+      (a, b) => (b['time'] as int? ?? 0).compareTo(a['time'] as int? ?? 0),
+    );
+    final cutoff = DateTime.now()
+        .subtract(const Duration(days: 7))
+        .millisecondsSinceEpoch;
+    _cachedWeeklyCount = _entries
+        .where((e) => (e['time'] as int? ?? 0) >= cutoff)
+        .length;
+    _visibleCount = _visibleCount.clamp(
+      0,
+      _entries.isEmpty ? _kPageSize : _entries.length.clamp(1, 1 << 30),
+    );
     if (_entries.length <= _kPageSize) {
       _visibleCount = _entries.length;
     } else if (_visibleCount < _kPageSize) {
@@ -105,10 +109,12 @@ AppDB.instance.recordUsage('mood_tracker'));
       _refreshDerived();
     }
     // V4 — best-effort retry of offline queue when back online.
-    unawaited(_repo.syncPending().catchError((Object e, StackTrace st) {
-      AppLogger.error('MoodTracker', 'syncPending failed', e, st);
-      return 0;
-    }));
+    unawaited(
+      _repo.syncPending().catchError((Object e, StackTrace st) {
+        AppLogger.error('MoodTracker', 'syncPending failed', e, st);
+        return 0;
+      }),
+    );
     if (mounted) {
       setState(() => _loading = false);
       _fadeCtrl.forward();
@@ -169,8 +175,10 @@ AppDB.instance.recordUsage('mood_tracker'));
     ScaffoldMessenger.of(context).clearSnackBars();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Deleted " /* TODO(i18n): extract string */${removed['label']}".',
-            style: GoogleFonts.outfit(color: Colors.white)),
+        content: Text(
+          'Deleted " /* TODO(i18n): extract string */${removed['label']}".',
+          style: GoogleFonts.outfit(color: Colors.white),
+        ),
         backgroundColor: const Color(0xFF2A2A3A),
         behavior: SnackBarBehavior.floating,
         action: SnackBarAction(
@@ -203,9 +211,13 @@ AppDB.instance.recordUsage('mood_tracker'));
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF23232F),
-        title: Text('Edit note — ${entry[' /* TODO(i18n): extract string */label']}',
-            style: GoogleFonts.outfit(
-                color: Colors.white, fontWeight: FontWeight.w700)),
+        title: Text(
+          'Edit note — ${entry[' /* TODO(i18n): extract string */label']}',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         content: TextField(
           controller: ctrl,
           autofocus: true,
@@ -213,19 +225,21 @@ AppDB.instance.recordUsage('mood_tracker'));
           style: GoogleFonts.outfit(color: Colors.white),
           decoration: InputDecoration(
             hintText: 'Update your note…',
-            hintStyle:
-                GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.35)),
-            border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12)),
+            hintStyle: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.35),
+            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel' /* TODO(i18n): extract string */)),
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel' /* TODO(i18n): extract string */),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-              child: const Text('Save' /* TODO(i18n): extract string */)),
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+            child: const Text('Save' /* TODO(i18n): extract string */),
+          ),
         ],
       ),
     );
@@ -265,7 +279,7 @@ AppDB.instance.recordUsage('mood_tracker'));
     if (diff.inDays < 7) return '${diff.inDays}d ago';
     try {
       return DateFormat.yMMMd().format(d);
-    } catch (_, st) {
+    } catch (_) {
       return '${d.day}/${d.month}/${d.year}';
     }
   }
@@ -278,13 +292,16 @@ AppDB.instance.recordUsage('mood_tracker'));
         opacity: 0.09,
         tint: Theme.of(context).scaffoldBackgroundColor,
         child: SafeArea(
-            child: Column(children: [
-          _buildHeader(),
-          _buildSnapshotCard(),
-          _buildComposer(),
-          const SizedBox(height: 16),
-          Expanded(child: _buildHistory()),
-        ])),
+          child: Column(
+            children: [
+              _buildHeader(),
+              _buildSnapshotCard(),
+              _buildComposer(),
+              const SizedBox(height: 16),
+              Expanded(child: _buildHistory()),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -292,50 +309,66 @@ AppDB.instance.recordUsage('mood_tracker'));
   Widget _buildHeader() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-      child: Row(children: [
-        GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white12),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: () => Navigator.pop(context),
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.white12),
+              ),
+              child: Icon(
+                Icons.arrow_back_ios_new,
+                color: Colors.white.withValues(alpha: 0.60),
+                size: 16,
+              ),
             ),
-            child: Icon(Icons.arrow_back_ios_new,
-                color: Colors.white.withValues(alpha: 0.60), size: 16),
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('MOOD TRACKER' /* TODO(i18n): extract string */,
-                    style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.5)),
-                Text('${_entries.length} entries synced to your timeline' /* TODO(i18n): extract string */,
-                    style: GoogleFonts.outfit(
-                        color: Colors.greenAccent.withValues(alpha: 0.6),
-                        fontSize: 11)),
-              ]),
-        ),
-        GestureDetector(
-          onTap: _loadEntries,
-          child: Icon(Icons.refresh_rounded,
-              color: Colors.white.withValues(alpha: 0.38), size: 20),
-        ),
-      ]),
+                Text(
+                  'MOOD TRACKER' /* TODO(i18n): extract string */,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                Text(
+                  '${_entries.length} entries synced to your timeline' /* TODO(i18n): extract string */,
+                  style: GoogleFonts.outfit(
+                    color: Colors.greenAccent.withValues(alpha: 0.6),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          GestureDetector(
+            onTap: _loadEntries,
+            child: Icon(
+              Icons.refresh_rounded,
+              color: Colors.white.withValues(alpha: 0.38),
+              size: 20,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildSnapshotCard() {
-    final selectedEmoji =
-        _selectedMood < 0 ? '🙂' : MoodType.values[_selectedMood].emoji;
+    final selectedEmoji = _selectedMood < 0
+        ? '🙂'
+        : MoodType.values[_selectedMood].emoji;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Column(
@@ -349,20 +382,24 @@ AppDB.instance.recordUsage('mood_tracker'));
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Mood snapshot' /* TODO(i18n): extract string */,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.7),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600)),
+                      Text(
+                        'Mood snapshot' /* TODO(i18n): extract string */,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       Text(
                         _selectedMood < 0
                             ? 'Check in with yourself'
                             : 'Ready to log $_selectedMoodLabel',
                         style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800),
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -370,9 +407,10 @@ AppDB.instance.recordUsage('mood_tracker'));
                             ? 'Start your first mood entry and build a clearer emotional history over time.'
                             : 'You logged $_cachedWeeklyCount entries in the last 7 days. Short notes help the pattern make sense later.',
                         style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.60),
-                            fontSize: 12,
-                            height: 1.35),
+                          color: Colors.white.withValues(alpha: 0.60),
+                          fontSize: 12,
+                          height: 1.35,
+                        ),
                       ),
                     ],
                   ),
@@ -384,18 +422,23 @@ AppDB.instance.recordUsage('mood_tracker'));
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(selectedEmoji,
-                          style: const TextStyle(fontSize: 30)),
+                      Text(selectedEmoji, style: const TextStyle(fontSize: 30)),
                       const SizedBox(height: 6),
-                      Text('${_entries.length}' /* TODO(i18n): extract string */,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800)),
-                      Text('Entries' /* TODO(i18n): extract string */,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.54),
-                              fontSize: 11)),
+                      Text(
+                        '${_entries.length}' /* TODO(i18n): extract string */,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        'Entries' /* TODO(i18n): extract string */,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.54),
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -407,18 +450,20 @@ AppDB.instance.recordUsage('mood_tracker'));
             children: [
               Expanded(
                 child: StatCard(
-                    title: 'Entries',
-                    value: '${_entries.length}',
-                    icon: Icons.timeline_rounded,
-                    color: V2Theme.primaryColor),
+                  title: 'Entries',
+                  value: '${_entries.length}',
+                  icon: Icons.timeline_rounded,
+                  color: V2Theme.primaryColor,
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: StatCard(
-                    title: 'This Week',
-                    value: '$_cachedWeeklyCount',
-                    icon: Icons.calendar_view_week_rounded,
-                    color: V2Theme.secondaryColor),
+                  title: 'This Week',
+                  value: '$_cachedWeeklyCount',
+                  icon: Icons.calendar_view_week_rounded,
+                  color: V2Theme.secondaryColor,
+                ),
               ),
             ],
           ),
@@ -426,18 +471,20 @@ AppDB.instance.recordUsage('mood_tracker'));
             children: [
               Expanded(
                 child: StatCard(
-                    title: 'Selected',
-                    value: _selectedMoodLabel,
-                    icon: Icons.emoji_emotions_outlined,
-                    color: Colors.amberAccent),
+                  title: 'Selected',
+                  value: _selectedMoodLabel,
+                  icon: Icons.emoji_emotions_outlined,
+                  color: Colors.amberAccent,
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: StatCard(
-                    title: 'Storage',
-                    value: _uid == null ? 'Local' : 'Cloud',
-                    icon: Icons.cloud_done_outlined,
-                    color: Colors.lightGreenAccent),
+                  title: 'Storage',
+                  value: _uid == null ? 'Local' : 'Cloud',
+                  icon: Icons.cloud_done_outlined,
+                  color: Colors.lightGreenAccent,
+                ),
               ),
             ],
           ),
@@ -454,148 +501,185 @@ AppDB.instance.recordUsage('mood_tracker'));
   Widget _buildComposer() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('How are you feeling?' /* TODO(i18n): extract string */,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'How are you feeling?' /* TODO(i18n): extract string */,
             style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.54),
-                fontSize: 12,
-                fontWeight: FontWeight.w700)),
-        const SizedBox(height: 10),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: List.generate(MoodType.values.length, (i) {
-              final mood = MoodType.values[i];
-              final sel = _selectedMood == i;
-              // V12 — label uses precomputed readable color on selection.
-              final labelColor =
-                  sel ? mood.readableTextColor : Colors.white.withValues(alpha: 0.38);
-              return Semantics(
-                button: true,
-                selected: sel,
-                label: 'Mood ${mood.label}',
-                child: GestureDetector(
-                  onTap: () {
-                    HapticGate.run(HapticFeedback.selectionClick);
-                    setState(() => _selectedMood = i);
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    width: 50,
-                    height: 56,
-                    margin: const EdgeInsets.only(right: 8),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: sel
-                          ? mood.color.withValues(alpha: 0.85)
-                          : Colors.white.withValues(alpha: 0.04),
-                      border: Border.all(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: List.generate(MoodType.values.length, (i) {
+                final mood = MoodType.values[i];
+                final sel = _selectedMood == i;
+                // V12 — label uses precomputed readable color on selection.
+                final labelColor = sel
+                    ? mood.readableTextColor
+                    : Colors.white.withValues(alpha: 0.38);
+                return Semantics(
+                  button: true,
+                  selected: sel,
+                  label: 'Mood ${mood.label}',
+                  child: GestureDetector(
+                    onTap: () {
+                      HapticGate.run(HapticFeedback.selectionClick);
+                      setState(() => _selectedMood = i);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      width: 50,
+                      height: 56,
+                      margin: const EdgeInsets.only(right: 8),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: sel
+                            ? mood.color.withValues(alpha: 0.85)
+                            : Colors.white.withValues(alpha: 0.04),
+                        border: Border.all(
                           color: sel ? mood.color : Colors.white12,
-                          width: sel ? 2 : 1),
-                    ),
-                    child: Column(
+                          width: sel ? 2 : 1,
+                        ),
+                      ),
+                      child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(mood.emoji,
-                              style: const TextStyle(fontSize: 22)),
+                          Text(
+                            mood.emoji,
+                            style: const TextStyle(fontSize: 22),
+                          ),
                           const SizedBox(height: 2),
-                          Text(mood.label,
-                              style: GoogleFonts.outfit(
-                                  color: labelColor, fontSize: 8)),
-                        ]),
+                          Text(
+                            mood.label,
+                            style: GoogleFonts.outfit(
+                              color: labelColor,
+                              fontSize: 8,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _noteCtrl,
+            focusNode: _noteFocus, // V7
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _saveEntry(),
+            style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
+            cursorColor: V2Theme.primaryColor,
+            decoration: InputDecoration(
+              hintText: 'Add a note... (optional)',
+              hintStyle: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.30),
+                fontSize: 12,
+              ),
+              filled: true,
+              fillColor: Colors.white.withValues(alpha: 0.04),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: V2Theme.primaryColor.withValues(alpha: 0.2),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: V2Theme.primaryColor.withValues(alpha: 0.5),
+                ),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 10,
+              ),
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: (_selectedMood < 0 || _saving) ? null : _saveEntry,
+              // V14 — native WidgetStateProperty for disabled state.
+              style: ButtonStyle(
+                backgroundColor: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.disabled)) {
+                    return Colors.white12;
+                  }
+                  if (states.contains(WidgetState.pressed)) {
+                    return V2Theme.primaryColor.withValues(alpha: 0.8);
+                  }
+                  return V2Theme.primaryColor;
+                }),
+                foregroundColor: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.disabled)) {
+                    return Colors.white.withValues(alpha: 0.38);
+                  }
+                  return Colors.white;
+                }),
+                elevation: WidgetStateProperty.all(0),
+                shape: WidgetStateProperty.all(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-              );
-            }),
-          ),
-        ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: _noteCtrl,
-          focusNode: _noteFocus, // V7
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _saveEntry(),
-          style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-          cursorColor: V2Theme.primaryColor,
-          decoration: InputDecoration(
-            hintText: 'Add a note... (optional)',
-            hintStyle: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
-            filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.04),
-            border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide:
-                  BorderSide(color: V2Theme.primaryColor.withValues(alpha: 0.2)),
+                padding: WidgetStateProperty.all(
+                  const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+              child: _saving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      'Save Mood' /* TODO(i18n): extract string */,
+                      style: GoogleFonts.outfit(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide:
-                  BorderSide(color: V2Theme.primaryColor.withValues(alpha: 0.5)),
-            ),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            isDense: true,
           ),
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: (_selectedMood < 0 || _saving) ? null : _saveEntry,
-            // V14 — native WidgetStateProperty for disabled state.
-            style: ButtonStyle(
-              backgroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.disabled)) {
-                  return Colors.white12;
-                }
-                if (states.contains(WidgetState.pressed)) {
-                  return V2Theme.primaryColor.withValues(alpha: 0.8);
-                }
-                return V2Theme.primaryColor;
-              }),
-              foregroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.disabled)) {
-                  return Colors.white.withValues(alpha: 0.38);
-                }
-                return Colors.white;
-              }),
-              elevation: WidgetStateProperty.all(0),
-              shape: WidgetStateProperty.all(RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12))),
-              padding: WidgetStateProperty.all(
-                  const EdgeInsets.symmetric(vertical: 12)),
-            ),
-            child: _saving
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white))
-                : Text('Save Mood' /* TODO(i18n): extract string */,
-                    style: GoogleFonts.outfit(
-                        fontSize: 14, fontWeight: FontWeight.w800)),
-          ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 
   Widget _buildHistory() {
     if (_loading) {
       return const Center(
-          child: CircularProgressIndicator(
-              strokeWidth: 2, color: V2Theme.primaryColor));
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          color: V2Theme.primaryColor,
+        ),
+      );
     }
     if (_entries.isEmpty) {
       return const EmptyState(
-          icon: Icons.sentiment_satisfied_alt_outlined,
-          title: 'No moods tracked yet',
-          subtitle:
-              'Log your first mood entry and this screen will start building your emotional timeline.');
+        icon: Icons.sentiment_satisfied_alt_outlined,
+        title: 'No moods tracked yet',
+        subtitle:
+            'Log your first mood entry and this screen will start building your emotional timeline.',
+      );
     }
     // V10 — paginated window over the cached sorted list.
     final visible = _entries.take(_visibleCount).toList();
@@ -610,8 +694,9 @@ AppDB.instance.recordUsage('mood_tracker'));
         findChildIndexCallback: (Key key) {
           if (key is! ValueKey) return null;
           final target = key.value;
-          final idx =
-              _entries.indexWhere((e) => (e['id'] ?? e['time']) == target);
+          final idx = _entries.indexWhere(
+            (e) => (e['id'] ?? e['time']) == target,
+          );
           if (idx < 0 || idx >= _visibleCount) return null;
           return idx;
         },
@@ -623,14 +708,18 @@ AppDB.instance.recordUsage('mood_tracker'));
                 child: TextButton(
                   onPressed: () {
                     setState(() {
-                      _visibleCount = (_visibleCount + _kPageSize)
-                          .clamp(0, _entries.length);
+                      _visibleCount = (_visibleCount + _kPageSize).clamp(
+                        0,
+                        _entries.length,
+                      );
                     });
                   },
                   child: Text(
-                      'Load more (${_entries.length - _visibleCount} remaining)' /* TODO(i18n): extract string */,
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.6))),
+                    'Load more (${_entries.length - _visibleCount} remaining)' /* TODO(i18n): extract string */,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.6),
+                    ),
+                  ),
                 ),
               ),
             );
@@ -653,8 +742,9 @@ AppDB.instance.recordUsage('mood_tracker'));
               padding: const EdgeInsets.only(left: 16),
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: Colors.blueAccent.withValues(alpha: 0.15)),
+                borderRadius: BorderRadius.circular(14),
+                color: Colors.blueAccent.withValues(alpha: 0.15),
+              ),
               child: const Icon(Icons.edit_outlined, color: Colors.blueAccent),
             ),
             secondaryBackground: Container(
@@ -662,14 +752,18 @@ AppDB.instance.recordUsage('mood_tracker'));
               padding: const EdgeInsets.only(right: 16),
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: Colors.redAccent.withValues(alpha: 0.15)),
-              child: const Icon(Icons.delete_outline_rounded,
-                  color: Colors.redAccent),
+                borderRadius: BorderRadius.circular(14),
+                color: Colors.redAccent.withValues(alpha: 0.15),
+              ),
+              child: const Icon(
+                Icons.delete_outline_rounded,
+                color: Colors.redAccent,
+              ),
             ),
             onDismissed: (_) {
-              final realIdx =
-                  _entries.indexWhere((x) => x['id']?.toString() == id);
+              final realIdx = _entries.indexWhere(
+                (x) => x['id']?.toString() == id,
+              );
               unawaited(_deleteEntryById(id, realIdx));
             },
             child: Container(
@@ -678,37 +772,49 @@ AppDB.instance.recordUsage('mood_tracker'));
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
                 color: Colors.white.withValues(alpha: 0.04),
-                border:
-                    Border.all(color: Colors.white.withValues(alpha: 0.07)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
               ),
-              child: Row(children: [
-                Text(e['emoji']?.toString() ?? '😐',
-                    style: const TextStyle(fontSize: 28)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
+              child: Row(
+                children: [
+                  Text(
+                    e['emoji']?.toString() ?? '😐',
+                    style: const TextStyle(fontSize: 28),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(e['label']?.toString() ?? 'Unknown',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700)),
+                        Text(
+                          e['label']?.toString() ?? 'Unknown',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         if ((e['note']?.toString() ?? '').isNotEmpty)
-                          Text(e['note'].toString(),
-                              style: GoogleFonts.outfit(
-                                  color:
-                                      Colors.white.withValues(alpha: 0.54),
-                                  fontSize: 12),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis),
-                      ]),
-                ),
-                Text(_formatTime((e['time'] as int?) ?? 0),
+                          Text(
+                            e['note'].toString(),
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.54),
+                              fontSize: 12,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    _formatTime((e['time'] as int?) ?? 0),
                     style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.24),
-                        fontSize: 10)),
-              ]),
+                      color: Colors.white.withValues(alpha: 0.24),
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -742,8 +848,8 @@ class _WeeklyTrendChart extends StatelessWidget {
     final counts = _counts();
     final maxY =
         (counts.isEmpty ? 0 : counts.reduce((a, b) => a > b ? a : b))
-                .toDouble() +
-            1;
+            .toDouble() +
+        1;
     const dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     final weekday = DateTime.now().weekday; // 1 = Mon
     return GlassCard(
@@ -751,11 +857,14 @@ class _WeeklyTrendChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Weekly trend' /* TODO(i18n): extract string */,
-              style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.7),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700)),
+          Text(
+            'Weekly trend' /* TODO(i18n): extract string */,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.7),
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 8),
           SizedBox(
             height: 140,
@@ -766,23 +875,32 @@ class _WeeklyTrendChart extends StatelessWidget {
                 barTouchData: const BarTouchData(enabled: false),
                 titlesData: FlTitlesData(
                   leftTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
                   rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
                   topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
                       getTitlesWidget: (value, meta) {
                         final i = value.toInt();
-                        if (i < 0 || i >= 7) return const Text('' /* TODO(i18n): extract string */);
+                        if (i < 0 || i >= 7)
+                          return const Text(
+                            '' /* TODO(i18n): extract string */,
+                          );
                         // Map bar index back to weekday label.
                         final label = dayLabels[(weekday - 7 + i + 70) % 7];
-                        return Text(label,
-                            style: GoogleFonts.outfit(
-                                fontSize: 10,
-                                color: Colors.white.withValues(alpha: 0.54)));
+                        return Text(
+                          label,
+                          style: GoogleFonts.outfit(
+                            fontSize: 10,
+                            color: Colors.white.withValues(alpha: 0.54),
+                          ),
+                        );
                       },
                     ),
                   ),

@@ -23,7 +23,9 @@ abstract final class AppContrast {
   static double luminance(Color color) {
     double channel(double c) {
       c /= 255.0;
-      return c <= 0.03928 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
+      return c <= 0.03928
+          ? c / 12.92
+          : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
     }
 
     final r = channel(color.r * 255.0);
@@ -46,16 +48,13 @@ abstract final class AppContrast {
     Color foreground,
     Color background, {
     double minRatio = aaText,
-  }) =>
-      ratio(foreground, background) >= minRatio;
+  }) => ratio(foreground, background) >= minRatio;
 
   /// Returns black or white, whichever meets AA on [background] (AL28).
   static Color readableOn(Color background) {
     const black = Color(0xFF000000);
     const white = Color(0xFFFFFFFF);
-    return ratio(white, background) >= ratio(black, background)
-        ? white
-        : black;
+    return ratio(white, background) >= ratio(black, background) ? white : black;
   }
 
   /// Null-safe [Color.lerp] (AD2).
@@ -75,17 +74,22 @@ abstract final class AppContrast {
   static Map<String, double> auditScheme(ColorScheme scheme) {
     final pairs = <String, (Color, Color)>{
       'onSurfaceOnSurface': (scheme.onSurface, scheme.surface),
-      'onSurfaceVariantOnSurface':
-          (scheme.onSurfaceVariant, scheme.surface),
+      'onSurfaceVariantOnSurface': (scheme.onSurfaceVariant, scheme.surface),
       'onPrimaryOnPrimary': (scheme.onPrimary, scheme.primary),
-      'onPrimaryContainerOnPrimaryContainer':
-          (scheme.onPrimaryContainer, scheme.primaryContainer),
+      'onPrimaryContainerOnPrimaryContainer': (
+        scheme.onPrimaryContainer,
+        scheme.primaryContainer,
+      ),
       'onSecondaryOnSecondary': (scheme.onSecondary, scheme.secondary),
-      'onSecondaryContainerOnSecondaryContainer':
-          (scheme.onSecondaryContainer, scheme.secondaryContainer),
+      'onSecondaryContainerOnSecondaryContainer': (
+        scheme.onSecondaryContainer,
+        scheme.secondaryContainer,
+      ),
       'onErrorOnError': (scheme.onError, scheme.error),
-      'onErrorContainerOnErrorContainer':
-          (scheme.onErrorContainer, scheme.errorContainer),
+      'onErrorContainerOnErrorContainer': (
+        scheme.onErrorContainer,
+        scheme.errorContainer,
+      ),
       'tertiaryOnSurface': (scheme.tertiary, scheme.surface),
       'errorOnSurface': (scheme.error, scheme.surface),
     };
@@ -111,8 +115,6 @@ extension ThemeAwareOverlay on BuildContext {
       Theme.of(this).colorScheme.scrim.withValues(alpha: alpha);
 
   /// Muted veil over surfaces (dialogs, sheets).
-  Color surfaceVeil(double alpha) => Theme.of(this)
-      .colorScheme
-      .onSurface
-      .withValues(alpha: alpha);
+  Color surfaceVeil(double alpha) =>
+      Theme.of(this).colorScheme.onSurface.withValues(alpha: alpha);
 }

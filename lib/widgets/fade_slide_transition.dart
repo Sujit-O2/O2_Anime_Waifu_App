@@ -47,8 +47,10 @@ class _FadeSlideTransitionState extends State<FadeSlideTransition>
     _ctrl = AnimationController(vsync: this, duration: widget.duration);
     final curved = CurvedAnimation(parent: _ctrl, curve: widget.curve);
     _fade = Tween<double>(begin: 0, end: 1).animate(curved);
-    _slide = Tween<Offset>(begin: widget.slideBegin, end: Offset.zero)
-        .animate(curved);
+    _slide = Tween<Offset>(
+      begin: widget.slideBegin,
+      end: Offset.zero,
+    ).animate(curved);
 
     if (widget.delay == Duration.zero) {
       _ctrl.forward();
@@ -70,10 +72,7 @@ class _FadeSlideTransitionState extends State<FadeSlideTransition>
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _fade,
-      child: SlideTransition(
-        position: _slide,
-        child: widget.child,
-      ),
+      child: SlideTransition(position: _slide, child: widget.child),
     );
   }
 }
@@ -87,15 +86,17 @@ extension StaggeredListBuilder on List<Widget> {
     Offset slideBegin = const Offset(0, 0.05),
   }) {
     return asMap()
-        .map((i, child) => MapEntry(
-              i,
-              FadeSlideTransition(
-                delay: interval * i,
-                duration: duration,
-                slideBegin: slideBegin,
-                child: child,
-              ),
-            ))
+        .map(
+          (i, child) => MapEntry(
+            i,
+            FadeSlideTransition(
+              delay: interval * i,
+              duration: duration,
+              slideBegin: slideBegin,
+              child: child,
+            ),
+          ),
+        )
         .values
         .toList();
   }

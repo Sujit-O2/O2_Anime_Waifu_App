@@ -15,6 +15,7 @@ import 'package:crypto/crypto.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 
 class AppLockWrapper extends StatefulWidget {
   final Widget child;
@@ -46,8 +47,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this);
     _checkLockStatus();
   }
 
@@ -66,8 +66,7 @@ WidgetsBinding.instance.addObserver(this);
 
   @override
   void dispose() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     _pinController.dispose();
     super.dispose();
   }
@@ -179,13 +178,14 @@ WidgetsBinding.instance.removeObserver(this);
         authenticated = true;
       } else {
         authenticated = await _auth.authenticate(
-          localizedReason: 'Please authenticate to access ${WaifuProfiles.current.name}',
+          localizedReason:
+              'Please authenticate to access ${WaifuProfiles.current.name}',
         );
       }
-    } on PlatformException catch (e, st) {
+    } on PlatformException catch (e) {
       _authError = _friendlyAuthError(e);
       if (kDebugMode) AppLogger.debug('Auto', 'AppLock auth error: $e');
-    } catch (e, st) {
+    } catch (e) {
       _authError = 'Authentication was interrupted. Try again.';
       if (kDebugMode) AppLogger.debug('Auto', 'AppLock auth error: $e');
       authenticated = false;
@@ -239,8 +239,10 @@ WidgetsBinding.instance.removeObserver(this);
 
     final theme = Theme.of(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final entranceDuration =
-        reduceMotion ? Duration.zero : const Duration(milliseconds: 720);
+    final entranceDuration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 720);
+    final wallpaperDecodeWidth = fullBleedImageCacheWidth(context);
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -249,9 +251,10 @@ WidgetsBinding.instance.removeObserver(this);
         children: [
           RepaintBoundary(
             child: Image.asset(
-              WaifuProfiles.current.outfit, cacheWidth: 300,
+              WaifuProfiles.current.outfit,
+              cacheWidth: wallpaperDecodeWidth,
               fit: BoxFit.cover,
-              filterQuality: FilterQuality.low,
+              filterQuality: FilterQuality.medium,
               errorBuilder: (_, _, _) => DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -311,7 +314,7 @@ WidgetsBinding.instance.removeObserver(this);
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
-                    colors: [tokens.glowColor, tokens.tertiary],
+                  colors: [tokens.glowColor, tokens.tertiary],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -346,10 +349,7 @@ WidgetsBinding.instance.removeObserver(this);
         Text(
           'Authenticate to continue, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~',
           textAlign: TextAlign.center,
-          style: GoogleFonts.outfit(
-            color: Colors.white70,
-            fontSize: 14,
-          ),
+          style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14),
         ),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 220),
@@ -382,26 +382,17 @@ WidgetsBinding.instance.removeObserver(this);
                       color: Colors.white,
                     ),
                   )
-                : const Icon(
-                    Icons.fingerprint,
-                    key: ValueKey('fingerprint'),
-                  ),
+                : const Icon(Icons.fingerprint, key: ValueKey('fingerprint')),
           ),
           label: Text(
-      // TODO(i18n): Translate this string
             _isAuthenticating ? 'Checking...' : 'Unlock',
-            style: GoogleFonts.outfit(
-              fontWeight: FontWeight.w800,
-            ),
+            style: GoogleFonts.outfit(fontWeight: FontWeight.w800),
           ),
           style: FilledButton.styleFrom(
             backgroundColor: tokens.glowColor,
             foregroundColor: Colors.white,
             disabledBackgroundColor: tokens.glowColor.withValues(alpha: 0.55),
-            padding: const EdgeInsets.symmetric(
-              horizontal: 28,
-              vertical: 14,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
@@ -462,8 +453,9 @@ WidgetsBinding.instance.removeObserver(this);
             fillColor: Colors.white.withValues(alpha: 0.06),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide:
-                  BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+              borderSide: BorderSide(
+                color: Colors.white.withValues(alpha: 0.15),
+              ),
             ),
           ),
         ),
@@ -484,27 +476,36 @@ WidgetsBinding.instance.removeObserver(this);
                   _pinController.clear();
                 });
               },
-              child: Text('Back',
-                  style: GoogleFonts.outfit(color: Colors.white54)),
+              child: Text(
+                'Back',
+                style: GoogleFonts.outfit(color: Colors.white54),
+              ),
             ),
             const Spacer(),
             TextButton(
               onPressed: _disableAppLock,
-              child: Text('Disable',
-                  style: GoogleFonts.outfit(color: Colors.white38)),
+              child: Text(
+                'Disable',
+                style: GoogleFonts.outfit(color: Colors.white38),
+              ),
             ),
             ElevatedButton(
               onPressed: _verifyPin,
               style: ElevatedButton.styleFrom(
                 backgroundColor: tokens.glowColor,
                 foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-              child: Text('Unlock',
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+              child: Text(
+                'Unlock',
+                style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+              ),
             ),
           ],
         ),

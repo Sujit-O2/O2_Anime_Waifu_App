@@ -29,24 +29,53 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
   late Animation<double> _canvasGlow;
 
   static const _prompts = [
-    'Cat', 'House', 'Tree', 'Sun', 'Car', 'Fish', 'Star', 'Heart',
-    'Flower', 'Bird', 'Moon', 'Cloud', 'Rocket', 'Alien', 'Robot',
-    'Diamond', 'Crown', 'Skull', 'Rainbow', 'Castle',
+    'Cat',
+    'House',
+    'Tree',
+    'Sun',
+    'Car',
+    'Fish',
+    'Star',
+    'Heart',
+    'Flower',
+    'Bird',
+    'Moon',
+    'Cloud',
+    'Rocket',
+    'Alien',
+    'Robot',
+    'Diamond',
+    'Crown',
+    'Skull',
+    'Rainbow',
+    'Castle',
   ];
 
   static List<Color> _drawColors(AppDesignTokens tokens) => [
-    Colors.white, Colors.red, Colors.blue, Colors.green,
-    Colors.yellow, Colors.orange, Colors.purple, tokens.glowColor,
+    Colors.white,
+    Colors.red,
+    Colors.blue,
+    Colors.green,
+    Colors.yellow,
+    Colors.orange,
+    Colors.purple,
+    tokens.glowColor,
   ];
 
   @override
   void initState() {
     super.initState();
-    _timerPulseCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..repeat(reverse: true);
+    _timerPulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    )..repeat(reverse: true);
     _timerPulse = Tween<double>(begin: 1.0, end: 1.1).animate(
       CurvedAnimation(parent: _timerPulseCtrl, curve: Curves.easeInOut),
     );
-    _canvasGlowCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat(reverse: true);
+    _canvasGlowCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
     _canvasGlow = Tween<double>(begin: 0.2, end: 0.5).animate(
       CurvedAnimation(parent: _canvasGlowCtrl, curve: Curves.easeInOut),
     );
@@ -68,7 +97,10 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
     _points.clear();
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       if (_timeLeft > 0) {
         setState(() => _timeLeft--);
       } else {
@@ -83,10 +115,18 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
     // AI "scores" based on complexity
     final aiComplexity = Random().nextInt(40) + 30;
     final playerComplexity = _points.length;
-      setState(() {
-        _playerScore += playerComplexity > 20 ? 10 : playerComplexity > 10 ? 5 : 2;
-        _aiScore += aiComplexity > 50 ? 10 : aiComplexity > 30 ? 5 : 2;
-      });
+    setState(() {
+      _playerScore += playerComplexity > 20
+          ? 10
+          : playerComplexity > 10
+          ? 5
+          : 2;
+      _aiScore += aiComplexity > 50
+          ? 10
+          : aiComplexity > 30
+          ? 5
+          : 2;
+    });
     if (_round < 5) {
       _showRoundResult();
     } else {
@@ -99,8 +139,10 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        // TODO(i18n): Localize string
-        title: Text('Round $_round Complete!', style: GoogleFonts.outfit(color: Colors.white)),
+        title: Text(
+          'Round $_round Complete!',
+          style: GoogleFonts.outfit(color: Colors.white),
+        ),
         content: Text(
           'You: $_playerScore | ${WaifuProfiles.current.name}: $_aiScore',
           style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
@@ -112,8 +154,10 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
               setState(() => _round++);
               _startRound();
             },
-            // TODO(i18n): Localize string
-            child: Text('Next Round', style: TextStyle(color: context.appTokens.glowColor)),
+            child: Text(
+              'Next Round',
+              style: TextStyle(color: context.appTokens.glowColor),
+            ),
           ),
         ],
       ),
@@ -134,7 +178,10 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
       barrierDismissible: false,
       builder: (_) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text(result, style: GoogleFonts.outfit(color: Colors.white, fontSize: 22)),
+        title: Text(
+          result,
+          style: GoogleFonts.outfit(color: Colors.white, fontSize: 22),
+        ),
         content: Text(
           'Final Score\nYou: $_playerScore\n${WaifuProfiles.current.name}: $_aiScore',
           style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
@@ -150,8 +197,10 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
               });
               _startRound();
             },
-            // TODO(i18n): Localize string
-            child: Text('Play Again', style: TextStyle(color: context.appTokens.glowColor)),
+            child: Text(
+              'Play Again',
+              style: TextStyle(color: context.appTokens.glowColor),
+            ),
           ),
         ],
       ),
@@ -173,7 +222,9 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               _buildPrompt(tokens, theme),
@@ -200,7 +251,10 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
               return Transform.scale(
                 scale: isLow ? _timerPulse.value : 1.0,
                 child: GlassCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   child: Text(
                     '⏱ $_timeLeft',
                     style: GoogleFonts.outfit(
@@ -213,18 +267,39 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
               );
             },
           ),
-          _scoreChip(WaifuProfiles.current.name, _aiScore, tokens.glowColor, tokens),
+          _scoreChip(
+            WaifuProfiles.current.name,
+            _aiScore,
+            tokens.glowColor,
+            tokens,
+          ),
         ],
       ),
     );
   }
 
-  Widget _scoreChip(String label, int score, Color color, AppDesignTokens tokens) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+  Widget _scoreChip(
+    String label,
+    int score,
+    Color color,
+    AppDesignTokens tokens,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10)),
-        // TODO(i18n): Localize string
-        Text('$score', style: GoogleFonts.outfit(color: color, fontSize: 18, fontWeight: FontWeight.w800)),
+        Text(
+          label,
+          style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
+        ),
+        Text(
+          '$score',
+          style: GoogleFonts.outfit(
+            color: color,
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ],
     );
   }
@@ -274,11 +349,22 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             color: tokens.panelMuted,
-            border: Border.all(color: theme.colorScheme.primary.withValues(alpha: _canvasGlow.value), width: 1.5),
+            border: Border.all(
+              color: theme.colorScheme.primary.withValues(
+                alpha: _canvasGlow.value,
+              ),
+              width: 1.5,
+            ),
             boxShadow: [
-              BoxShadow(color: tokens.shadowColor, blurRadius: 16, offset: const Offset(0, 8)),
               BoxShadow(
-                color: theme.colorScheme.primary.withValues(alpha: _canvasGlow.value * 0.3),
+                color: tokens.shadowColor,
+                blurRadius: 16,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: theme.colorScheme.primary.withValues(
+                  alpha: _canvasGlow.value * 0.3,
+                ),
                 blurRadius: 24,
                 spreadRadius: 4,
               ),
@@ -287,7 +373,11 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
           child: ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: CustomPaint(
-              painter: _DrawPainter(points: _points, color: _currentColor, brushSize: _brushSize),
+              painter: _DrawPainter(
+                points: _points,
+                color: _currentColor,
+                brushSize: _brushSize,
+              ),
               size: Size.infinite,
             ),
           ),
@@ -319,11 +409,18 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
                       shape: BoxShape.circle,
                       color: c,
                       border: Border.all(
-                        color: _currentColor == c ? Colors.white : Colors.transparent,
+                        color: _currentColor == c
+                            ? Colors.white
+                            : Colors.transparent,
                         width: 3,
                       ),
                       boxShadow: _currentColor == c
-                          ? [BoxShadow(color: c.withValues(alpha: 0.5), blurRadius: 8)]
+                          ? [
+                              BoxShadow(
+                                color: c.withValues(alpha: 0.5),
+                                blurRadius: 8,
+                              ),
+                            ]
                           : null,
                     ),
                   ),
@@ -375,7 +472,11 @@ class _DrawPainter extends CustomPainter {
   final List<Offset?> points;
   final Color color;
   final double brushSize;
-  _DrawPainter({required this.points, required this.color, required this.brushSize});
+  _DrawPainter({
+    required this.points,
+    required this.color,
+    required this.brushSize,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {

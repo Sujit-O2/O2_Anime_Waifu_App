@@ -1,0 +1,3 @@
+class InteractionService {
+  void makeAlive() {}
+}

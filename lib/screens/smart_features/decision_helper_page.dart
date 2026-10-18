@@ -37,10 +37,11 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('decision_helper'));
+    unawaited(AppDB.instance.recordUsage('decision_helper'));
     _animCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 800));
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
     _fadeAnim = CurvedAnimation(parent: _animCtrl, curve: Curves.easeInOut);
     _loadHistory();
   }
@@ -72,12 +73,14 @@ AppDB.instance.recordUsage('decision_helper'));
         : _consCtrl.text.split(',').map((e) => e.trim()).toList();
 
     setState(() {
-      _options.add(DecisionOption(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        text: text,
-        pros: pros,
-        cons: cons,
-      ));
+      _options.add(
+        DecisionOption(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          text: text,
+          pros: pros,
+          cons: cons,
+        ),
+      );
       _optionCtrl.clear();
       _prosCtrl.clear();
       _consCtrl.clear();
@@ -96,7 +99,10 @@ AppDB.instance.recordUsage('decision_helper'));
     setState(() => _analyzing = true);
 
     try {
-      final result = await _service.analyzeDecision(_questionCtrl.text, _options);
+      final result = await _service.analyzeDecision(
+        _questionCtrl.text,
+        _options,
+      );
       final record = DecisionRecord(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         question: _questionCtrl.text,
@@ -122,7 +128,6 @@ AppDB.instance.recordUsage('decision_helper'));
         setState(() => _analyzing = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            // TODO(i18n): Extract hardcoded string
             content: Text('Analysis failed', style: GoogleFonts.outfit()),
             backgroundColor: Colors.redAccent,
             behavior: SnackBarBehavior.floating,
@@ -145,9 +150,10 @@ AppDB.instance.recordUsage('decision_helper'));
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        // TODO(i18n): Extract hardcoded string
-        title: Text('AI Decision Helper',
-            style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        title: Text(
+          'AI Decision Helper',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         actions: [
@@ -204,9 +210,13 @@ AppDB.instance.recordUsage('decision_helper'));
             children: [
               const Icon(Icons.help_outline, color: _accent, size: 20),
               const SizedBox(width: 8),
-              // TODO(i18n): Extract hardcoded string
-              Text('Your Decision Question',
-                  style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13)),
+              Text(
+                'Your Decision Question',
+                style: GoogleFonts.outfit(
+                  color: Colors.grey[400],
+                  fontSize: 13,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -239,9 +249,13 @@ AppDB.instance.recordUsage('decision_helper'));
             children: [
               const Icon(Icons.add_circle_outline, color: _accent, size: 20),
               const SizedBox(width: 8),
-              // TODO(i18n): Extract hardcoded string
-              Text('Add Options (min 2)',
-                  style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13)),
+              Text(
+                'Add Options (min 2)',
+                style: GoogleFonts.outfit(
+                  color: Colors.grey[400],
+                  fontSize: 13,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -268,7 +282,10 @@ AppDB.instance.recordUsage('decision_helper'));
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 12),
                   decoration: InputDecoration(
                     hintText: 'Pros (comma-separated)',
-                    hintStyle: GoogleFonts.outfit(color: Colors.grey[600], fontSize: 11),
+                    hintStyle: GoogleFonts.outfit(
+                      color: Colors.grey[600],
+                      fontSize: 11,
+                    ),
                     filled: true,
                     fillColor: Theme.of(context).scaffoldBackgroundColor,
                     border: OutlineInputBorder(
@@ -285,7 +302,10 @@ AppDB.instance.recordUsage('decision_helper'));
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 12),
                   decoration: InputDecoration(
                     hintText: 'Cons (comma-separated)',
-                    hintStyle: GoogleFonts.outfit(color: Colors.grey[600], fontSize: 11),
+                    hintStyle: GoogleFonts.outfit(
+                      color: Colors.grey[600],
+                      fontSize: 11,
+                    ),
                     filled: true,
                     fillColor: Theme.of(context).scaffoldBackgroundColor,
                     border: OutlineInputBorder(
@@ -303,8 +323,10 @@ AppDB.instance.recordUsage('decision_helper'));
             child: ElevatedButton.icon(
               onPressed: _addOption,
               icon: const Icon(Icons.add, size: 16),
-              // TODO(i18n): Extract hardcoded string
-              label: Text('Add Option', style: GoogleFonts.outfit(fontSize: 13)),
+              label: Text(
+                'Add Option',
+                style: GoogleFonts.outfit(fontSize: 13),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _accent.withValues(alpha: 0.2),
                 foregroundColor: _accent,
@@ -326,9 +348,10 @@ AppDB.instance.recordUsage('decision_helper'));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // TODO(i18n): Extract hardcoded string
-        Text('Options (${_options.length})',
-            style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13)),
+        Text(
+          'Options (${_options.length})',
+          style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13),
+        ),
         const SizedBox(height: 8),
         ...List.generate(_options.length, (i) {
           final opt = _options[i];
@@ -343,16 +366,21 @@ AppDB.instance.recordUsage('decision_helper'));
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 28, height: 28,
+                  width: 28,
+                  height: 28,
                   decoration: BoxDecoration(
                     color: _accent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Center(
-                    // TODO(i18n): Extract hardcoded string
-                    child: Text('${i + 1}',
-                        style: GoogleFonts.outfit(
-                            color: _accent, fontWeight: FontWeight.bold, fontSize: 13)),
+                    child: Text(
+                      '${i + 1}',
+                      style: GoogleFonts.outfit(
+                        color: _accent,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -360,20 +388,32 @@ AppDB.instance.recordUsage('decision_helper'));
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(opt.text,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white, fontWeight: FontWeight.w600)),
+                      Text(
+                        opt.text,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       if (opt.pros.isNotEmpty) ...[
                         const SizedBox(height: 4),
-                        // TODO(i18n): Extract hardcoded string
-                        Text('✅ ${opt.pros.join(", ")}',
-                            style: GoogleFonts.outfit(color: Colors.green[400], fontSize: 11)),
+                        Text(
+                          '✅ ${opt.pros.join(", ")}',
+                          style: GoogleFonts.outfit(
+                            color: Colors.green[400],
+                            fontSize: 11,
+                          ),
+                        ),
                       ],
                       if (opt.cons.isNotEmpty) ...[
                         const SizedBox(height: 2),
-                        // TODO(i18n): Extract hardcoded string
-                        Text('⚠️ ${opt.cons.join(", ")}',
-                            style: GoogleFonts.outfit(color: Colors.orange[400], fontSize: 11)),
+                        Text(
+                          '⚠️ ${opt.cons.join(", ")}',
+                          style: GoogleFonts.outfit(
+                            color: Colors.orange[400],
+                            fontSize: 11,
+                          ),
+                        ),
                       ],
                     ],
                   ),
@@ -402,7 +442,9 @@ AppDB.instance.recordUsage('decision_helper'));
           backgroundColor: _accent,
           disabledBackgroundColor: Colors.grey[800],
           padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
         child: Text(
           _analyzing ? 'Analyzing...' : 'Analyze with AI',
@@ -424,9 +466,10 @@ AppDB.instance.recordUsage('decision_helper'));
           valueColor: AlwaysStoppedAnimation<Color>(_accent),
         ),
         const SizedBox(height: 12),
-        // TODO(i18n): Extract hardcoded string
-        Text('AI is analyzing your options...',
-            style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13)),
+        Text(
+          'AI is analyzing your options...',
+          style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13),
+        ),
       ],
     );
   }
@@ -438,7 +481,8 @@ AppDB.instance.recordUsage('decision_helper'));
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [_accent.withValues(alpha: 0.15), _surface],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _accent.withValues(alpha: 0.3)),
@@ -448,39 +492,62 @@ AppDB.instance.recordUsage('decision_helper'));
         children: [
           Row(
             children: [
-              const Icon(Icons.emoji_events, color: Color(0xFFFFD700), size: 24),
+              const Icon(
+                Icons.emoji_events,
+                color: Color(0xFFFFD700),
+                size: 24,
+              ),
               const SizedBox(width: 8),
-              // TODO(i18n): Extract hardcoded string
-              Text('Recommendation',
-                  style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13)),
+              Text(
+                'Recommendation',
+                style: GoogleFonts.outfit(
+                  color: Colors.grey[400],
+                  fontSize: 13,
+                ),
+              ),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: r.riskLevel == 'Low'
                       ? Colors.green.withValues(alpha: 0.2)
                       : r.riskLevel == 'Medium'
-                          ? Colors.orange.withValues(alpha: 0.2)
-                          : Colors.red.withValues(alpha: 0.2),
+                      ? Colors.orange.withValues(alpha: 0.2)
+                      : Colors.red.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                    '${_service.getRiskColor(r.riskLevel)} ${r.riskLevel} Risk',
-                    style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.w600)),
+                  '${_service.getRiskColor(r.riskLevel)} ${r.riskLevel} Risk',
+                  style: GoogleFonts.outfit(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Text(r.recommendation,
-              style: GoogleFonts.outfit(
-                  color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+          Text(
+            r.recommendation,
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 12),
-          Text(r.reasoning,
-              style: GoogleFonts.outfit(color: Colors.grey[300], fontSize: 13)),
+          Text(
+            r.reasoning,
+            style: GoogleFonts.outfit(color: Colors.grey[300], fontSize: 13),
+          ),
           const SizedBox(height: 16),
-          // TODO(i18n): Extract hardcoded string
-          Text('Score Breakdown',
-              style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 12)),
+          Text(
+            'Score Breakdown',
+            style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 12),
+          ),
           const SizedBox(height: 8),
           ...r.scores.entries.map((e) {
             final opt = _options.firstWhere((o) => o.id == e.key);
@@ -489,13 +556,22 @@ AppDB.instance.recordUsage('decision_helper'));
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(opt.text,
-                        style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
-                  ),
-                  // TODO(i18n): Extract hardcoded string
-                  Text('${e.value.toStringAsFixed(0)}/100',
+                    child: Text(
+                      opt.text,
                       style: GoogleFonts.outfit(
-                          color: _accent, fontWeight: FontWeight.w600, fontSize: 12)),
+                        color: Colors.white,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${e.value.toStringAsFixed(0)}/100',
+                    style: GoogleFonts.outfit(
+                      color: _accent,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                  ),
                 ],
               ),
             );
@@ -509,9 +585,10 @@ AppDB.instance.recordUsage('decision_helper'));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // TODO(i18n): Extract hardcoded string
-        Text('Recent Decisions',
-            style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13)),
+        Text(
+          'Recent Decisions',
+          style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 13),
+        ),
         const SizedBox(height: 8),
         ...List.generate(_history.take(3).length, (i) {
           final rec = _history[i];
@@ -530,12 +607,22 @@ AppDB.instance.recordUsage('decision_helper'));
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(rec.question,
-                          style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
-                      // TODO(i18n): Extract hardcoded string
-                      Text('${rec.options.length} options • ${rec.createdAt.day}/${rec.createdAt.month}',
-                          style: GoogleFonts.outfit(color: Colors.grey[500], fontSize: 11)),
+                      Text(
+                        rec.question,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 13,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        '${rec.options.length} options • ${rec.createdAt.day}/${rec.createdAt.month}',
+                        style: GoogleFonts.outfit(
+                          color: Colors.grey[500],
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),
