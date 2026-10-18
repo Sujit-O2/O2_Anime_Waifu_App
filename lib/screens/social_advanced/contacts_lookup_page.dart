@@ -106,10 +106,10 @@ class _ContactsLookupPageState extends State<ContactsLookupPage> {
             expandedHeight: 120,
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
-              title: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Contacts Lookup',
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
+              title:Text(
+                    'Contacts Lookup',
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                  ),
               background: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -146,7 +146,8 @@ class _ContactsLookupPageState extends State<ContactsLookupPage> {
                             )
                           : null,
                       border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       filled: true,
                       fillColor: cs.surfaceContainerLow,
                     ),
@@ -155,10 +156,11 @@ class _ContactsLookupPageState extends State<ContactsLookupPage> {
 
                   if (_loading)
                     const Center(
-                        child: Padding(
-                      padding: EdgeInsets.all(32),
-                      child: CircularProgressIndicator(),
-                    ))
+                      child: Padding(
+                        padding: EdgeInsets.all(32),
+                        child: CircularProgressIndicator(),
+                      ),
+                    )
                   else if (_ctrl.text.isEmpty)
                     _SearchHint(cs: cs)
                   else if (_hasResult)
@@ -221,15 +223,20 @@ class _ContactCard extends StatelessWidget {
               child: Text(
                 _initials,
                 style: GoogleFonts.outfit(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: cs.primary),
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  color: cs.primary,
+                ),
               ),
             ),
             const SizedBox(height: 12),
-            Text(name,
-                style: GoogleFonts.outfit(
-                    fontSize: 20, fontWeight: FontWeight.w700)),
+            Text(
+              name,
+              style: GoogleFonts.outfit(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 16),
             if (phone != null) ...[
               _InfoRow(
@@ -259,12 +266,10 @@ class _ContactCard extends StatelessWidget {
                     child: FilledButton.icon(
                       onPressed: onCall,
                       icon: const Icon(Icons.call, size: 18),
-                      label: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Call', style: GoogleFonts.outfit()),
+                      label: Text('Call', style: GoogleFonts.outfit()),
                       style: FilledButton.styleFrom(
-                          backgroundColor: Colors.green),
+                        backgroundColor: Colors.green,
+                      ),
                     ),
                   ),
                 if (onCall != null && onMessage != null)
@@ -274,12 +279,10 @@ class _ContactCard extends StatelessWidget {
                     child: FilledButton.icon(
                       onPressed: onMessage,
                       icon: const Icon(Icons.message, size: 18),
-                      label: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Message', style: GoogleFonts.outfit()),
+                      label: Text('Message', style: GoogleFonts.outfit()),
                       style: FilledButton.styleFrom(
-                          backgroundColor: cs.primary),
+                        backgroundColor: cs.primary,
+                      ),
                     ),
                   ),
                 if (onEmail != null) ...[
@@ -288,10 +291,7 @@ class _ContactCard extends StatelessWidget {
                     child: OutlinedButton.icon(
                       onPressed: onEmail,
                       icon: const Icon(Icons.mail_outline, size: 18),
-                      label: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Email', style: GoogleFonts.outfit()),
+                      label: Text('Email', style: GoogleFonts.outfit()),
                     ),
                   ),
                 ],
@@ -307,11 +307,9 @@ class _ContactCard extends StatelessWidget {
     Clipboard.setData(ClipboardData(text: value));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-          content: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Copied to clipboard', style: GoogleFonts.outfit()),
-          duration: const Duration(seconds: 2)),
+        content: Text('Copied', style: GoogleFonts.outfit()),
+        duration: const Duration(seconds: 2),
+      ),
     );
   }
 }
@@ -346,12 +344,20 @@ class _InfoRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: GoogleFonts.outfit(
-                        fontSize: 11, color: cs.onSurfaceVariant)),
-                Text(value,
-                    style: GoogleFonts.outfit(
-                        fontSize: 14, fontWeight: FontWeight.w500)),
+                Text(
+                  label,
+                  style: GoogleFonts.outfit(
+                    fontSize: 11,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                Text(
+                  value,
+                  style: GoogleFonts.outfit(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ],
             ),
           ),
@@ -378,21 +384,26 @@ class _SearchHint extends StatelessWidget {
         padding: const EdgeInsets.all(32),
         child: Column(
           children: [
-            Icon(Icons.contacts_outlined,
-                size: 72, color: cs.onSurfaceVariant.withAlpha(80)),
-            const SizedBox(height: 16),
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            Text('Search your contacts',
-                style: GoogleFonts.outfit(
-                    fontSize: 16, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            Text('Type a name to find contact details,\nphone numbers and emails.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(
-                    fontSize: 13, color: cs.onSurfaceVariant)),
+            Icon(
+              Icons.contacts_outlined,
+              size: 72,
+              color: cs.onSurfaceVariant.withAlpha(80),
+            ),
+            const SizedBox(height: 16),Text(
+              'Search your contacts',
+              style: GoogleFonts.outfit(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),Text(
+              'Type a name to find contact details,\nphone numbers and emails.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.outfit(
+                fontSize: 13,
+                color: cs.onSurfaceVariant,
+              ),
+            ),
           ],
         ),
       ),
@@ -413,15 +424,19 @@ class _NoResult extends StatelessWidget {
         padding: const EdgeInsets.all(32),
         child: Column(
           children: [
-            Icon(Icons.person_search_outlined,
-                size: 64, color: cs.onSurfaceVariant.withAlpha(80)),
-            const SizedBox(height: 16),
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            Text('No contact found for "$query"',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(
-                    fontSize: 15, color: cs.onSurfaceVariant)),
+            Icon(
+              Icons.person_search_outlined,
+              size: 64,
+              color: cs.onSurfaceVariant.withAlpha(80),
+            ),
+            const SizedBox(height: 16),Text(
+              'No contact found for "$query"',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.outfit(
+                fontSize: 15,
+                color: cs.onSurfaceVariant,
+              ),
+            ),
           ],
         ),
       ),

@@ -33,15 +33,25 @@ class _WhackAMolePageState extends State<WhackAMolePage>
   @override
   void initState() {
     super.initState();
-    _hitCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 200));
-    _moleSpringCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+    _hitCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 200),
+    );
+    _moleSpringCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
     _moleSpring = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _moleSpringCtrl, curve: Curves.elasticOut),
     );
-    _comboFireCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..repeat(reverse: true);
-    _comboFire = Tween<double>(begin: 1.0, end: 1.3).animate(
-      CurvedAnimation(parent: _comboFireCtrl, curve: Curves.easeInOut),
-    );
+    _comboFireCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    )..repeat(reverse: true);
+    _comboFire = Tween<double>(
+      begin: 1.0,
+      end: 1.3,
+    ).animate(CurvedAnimation(parent: _comboFireCtrl, curve: Curves.easeInOut));
   }
 
   @override
@@ -66,7 +76,10 @@ class _WhackAMolePageState extends State<WhackAMolePage>
       _activeMole = -1;
     });
     _gameTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       if (_timeLeft > 0) {
         setState(() => _timeLeft--);
       } else {
@@ -82,7 +95,10 @@ class _WhackAMolePageState extends State<WhackAMolePage>
     final speed = max(300, 800 - _level * 50);
 
     _moleTimer = Timer.periodic(Duration(milliseconds: speed), (t) {
-      if (!mounted || !_playing) { t.cancel(); return; }
+      if (!mounted || !_playing) {
+        t.cancel();
+        return;
+      }
       setState(() {
         _activeMole = Random().nextInt(9);
       });
@@ -128,7 +144,13 @@ class _WhackAMolePageState extends State<WhackAMolePage>
       barrierDismissible: false,
       builder: (_) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text('🎮 Game Over', style: GoogleFonts.outfit(color: Theme.of(context).colorScheme.error, fontSize: 22)),
+        title: Text(
+          '🎮 Game Over',
+          style: GoogleFonts.outfit(
+            color: Theme.of(context).colorScheme.error,
+            fontSize: 22,
+          ),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -139,8 +161,14 @@ class _WhackAMolePageState extends State<WhackAMolePage>
         ),
         actions: [
           TextButton(
-            onPressed: () { Navigator.pop(context); _startGame(); },
-            child: const Text('Play Again', style: TextStyle(color: Color(0xFFFFD700))),
+            onPressed: () {
+              Navigator.pop(context);
+              _startGame();
+            },
+            child: const Text(
+              'Play Again',
+              style: TextStyle(color: Color(0xFFFFD700)),
+            ),
           ),
         ],
       ),
@@ -149,10 +177,19 @@ class _WhackAMolePageState extends State<WhackAMolePage>
 
   Widget _resultRow(String l, String v, Color c) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Text(l, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
-      Text(v, style: GoogleFonts.outfit(color: c, fontWeight: FontWeight.w700)),
-    ]),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          l,
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
+        ),
+        Text(
+          v,
+          style: GoogleFonts.outfit(color: c, fontWeight: FontWeight.w700),
+        ),
+      ],
+    ),
   );
 
   @override
@@ -166,11 +203,17 @@ class _WhackAMolePageState extends State<WhackAMolePage>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [const Color(0xFF1B0D0D), tokens.panel, const Color(0xFF0D1B0D)],
+            colors: [
+              const Color(0xFF1B0D0D),
+              tokens.panel,
+              const Color(0xFF0D1B0D),
+            ],
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHUD(tokens, theme),
               const SizedBox(height: 8),
@@ -191,14 +234,29 @@ class _WhackAMolePageState extends State<WhackAMolePage>
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 4),
           Icon(Icons.touch_app, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          Text('Whack-a-Mole', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(
+            'Whack-a-Mole',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const Spacer(),
-          _hudItem('⏱', '$_timeLeft', _timeLeft <= 10 ? tokens.glowColor : tokens.onSurface),
+          _hudItem(
+            '⏱',
+            '$_timeLeft',
+            _timeLeft <= 10 ? tokens.glowColor : tokens.onSurface,
+          ),
           const SizedBox(width: 12),
           _hudItem('🏆', '$_score', const Color(0xFFFFD700)),
           const SizedBox(width: 12),
@@ -218,28 +276,39 @@ class _WhackAMolePageState extends State<WhackAMolePage>
             Text('🔥', style: TextStyle(fontSize: isFire ? 22 : 18)),
             isFire
                 ? Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 1,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFF6D00).withValues(alpha: _comboFire.value * 0.5),
+                          color: const Color(
+                            0xFFFF6D00,
+                          ).withValues(alpha: _comboFire.value * 0.5),
                           blurRadius: 12,
                           spreadRadius: 2,
                         ),
                       ],
                     ),
-                    child: Text('$_combo', style: GoogleFonts.outfit(
-                      color: const Color(0xFFFF6D00),
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                    )),
+                    child: Text(
+                      '$_combo',
+                      style: GoogleFonts.outfit(
+                        color: const Color(0xFFFF6D00),
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   )
-                : Text('$_combo', style: GoogleFonts.outfit(
-                    color: const Color(0xFFFF6D00),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                  )),
+                : Text(
+                    '$_combo',
+                    style: GoogleFonts.outfit(
+                      color: const Color(0xFFFF6D00),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
           ],
         );
       },
@@ -250,7 +319,14 @@ class _WhackAMolePageState extends State<WhackAMolePage>
     return Column(
       children: [
         Text(emoji, style: const TextStyle(fontSize: 18)),
-        Text(value, style: GoogleFonts.outfit(color: color, fontSize: 16, fontWeight: FontWeight.w800)),
+        Text(
+          value,
+          style: GoogleFonts.outfit(
+            color: color,
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ],
     );
   }
@@ -259,14 +335,17 @@ class _WhackAMolePageState extends State<WhackAMolePage>
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
-        children: List.generate(3, (i) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3),
-          child: Icon(
-            i < _lives ? Icons.favorite : Icons.favorite_border,
-            color: i < _lives ? tokens.glowColor : tokens.textMuted,
-            size: 20,
+        children: List.generate(
+          3,
+          (i) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: Icon(
+              i < _lives ? Icons.favorite : Icons.favorite_border,
+              color: i < _lives ? tokens.glowColor : tokens.textMuted,
+              size: 20,
+            ),
           ),
-        )),
+        ),
       ),
     );
   }
@@ -276,16 +355,35 @@ class _WhackAMolePageState extends State<WhackAMolePage>
       return Center(
         child: GlassCard(
           padding: const EdgeInsets.all(32),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text('🐹', style: TextStyle(fontSize: 64)),
               const SizedBox(height: 12),
-              Text('Whack-a-Mole', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 22, fontWeight: FontWeight.w800)),
+              Text(
+                'Whack-a-Mole',
+                style: GoogleFonts.outfit(
+                  color: tokens.onSurface,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 8),
-              Text('Tap the moles before they hide!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
+              Text(
+                'Tap the moles before they hide!',
+                style: GoogleFonts.outfit(
+                  color: tokens.textMuted,
+                  fontSize: 13,
+                ),
+              ),
               const SizedBox(height: 20),
-              PremiumButton(text: 'Start Game', icon: Icons.play_arrow, onPressed: _startGame),
+              PremiumButton(
+                text: 'Start Game',
+                icon: Icons.play_arrow,
+                onPressed: _startGame,
+              ),
             ],
           ),
         ),
@@ -319,8 +417,7 @@ class _WhackAMolePageState extends State<WhackAMolePage>
           final stretch = active ? 1.0 + (1.0 - _moleSpring.value) * 0.15 : 1.0;
           return Transform(
             alignment: Alignment.bottomCenter,
-            transform: Matrix4.identity()
-              ..scale(squash, stretch),
+            transform: Matrix4.identity()..scale(squash, stretch),
             child: child,
           );
         },
@@ -332,7 +429,10 @@ class _WhackAMolePageState extends State<WhackAMolePage>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: active
-                  ? [const Color(0xFF4CAF50).withValues(alpha: 0.3), const Color(0xFF4CAF50).withValues(alpha: 0.1)]
+                  ? [
+                      const Color(0xFF4CAF50).withValues(alpha: 0.3),
+                      const Color(0xFF4CAF50).withValues(alpha: 0.1),
+                    ]
                   : [tokens.panelElevated, tokens.panelMuted],
             ),
             border: Border.all(
@@ -340,7 +440,13 @@ class _WhackAMolePageState extends State<WhackAMolePage>
               width: active ? 2 : 1,
             ),
             boxShadow: active
-                ? [BoxShadow(color: const Color(0xFF4CAF50).withValues(alpha: 0.3), blurRadius: 16, spreadRadius: 2)]
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFF4CAF50).withValues(alpha: 0.3),
+                      blurRadius: 16,
+                      spreadRadius: 2,
+                    ),
+                  ]
                 : null,
           ),
           child: AnimatedSwitcher(
@@ -361,8 +467,17 @@ class _WhackAMolePageState extends State<WhackAMolePage>
               return child;
             },
             child: active
-                ? const Text('🐹', key: ValueKey('mole'), style: TextStyle(fontSize: 48))
-                : Icon(Icons.circle_outlined, color: tokens.textMuted, size: 32, key: const ValueKey('hole')),
+                ? const Text(
+                    '🐹',
+                    key: ValueKey('mole'),
+                    style: TextStyle(fontSize: 48),
+                  )
+                : Icon(
+                    Icons.circle_outlined,
+                    color: tokens.textMuted,
+                    size: 32,
+                    key: const ValueKey('hole'),
+                  ),
           ),
         ),
       ),

@@ -1,0 +1,3 @@
+class LifestyleService {
+  void suggestActivity() {}
+}

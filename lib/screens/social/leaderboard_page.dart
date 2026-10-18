@@ -24,8 +24,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
   List<Map<String, dynamic>> _streakBoard = <Map<String, dynamic>>[];
   bool _loading = true;
   String? _errorMessage;
-  final String _myUid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid ?? '';
+  final String _myUid = FirebaseAuth.instance.currentUser?.uid ?? '';
 
   int get _myXpRank => _xpBoard.indexWhere((item) => item['uid'] == _myUid) + 1;
 
@@ -44,38 +43,35 @@ FirebaseAuth.instance.currentUser?.uid ?? '';
   }
 
   Future<void> _publishMyScore() async {
-    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+    final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       return;
     }
     final aff = AffectionService.instance;
     try {
-      await // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
+      await FirebaseFirestore.instance
           .collection('leaderboard')
           .doc(user.uid)
           .set(<String, dynamic>{
-        'uid': user.uid,
-        'name': user.displayName ?? user.email?.split('@').first ?? 'Darling',
-        'photoUrl': user.photoURL ?? '',
-        'xp': aff.points,
-        'affection': aff.points,
-        'streak': aff.streakDays,
-        'level': aff.levelName,
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-    } catch (error, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Leaderboard publish error: $error');
+            'uid': user.uid,
+            'name':
+                user.displayName ?? user.email?.split('@').first ?? 'Darling',
+            'photoUrl': user.photoURL ?? '',
+            'xp': aff.points,
+            'affection': aff.points,
+            'streak': aff.streakDays,
+            'level': aff.levelName,
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+    } catch (error) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'Leaderboard publish error: $error');
     }
   }
 
   Future<void> _load() async {
     try {
-      final ref = // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance to DI
-// TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance.collection('leaderboard');
+      final ref = FirebaseFirestore.instance.collection('leaderboard');
       final [xp, affection, streak] = await Future.wait([
         ref.orderBy('xp', descending: true).limit(50).get(),
         ref.orderBy('affection', descending: true).limit(50).get(),
@@ -91,7 +87,7 @@ FirebaseFirestore.instance.collection('leaderboard');
         _streakBoard = streak.docs.map((doc) => doc.data()).toList();
         _loading = false;
       });
-    } catch (error, st) {
+    } catch (error) {
       if (kDebugMode) AppLogger.debug('Auto', 'Leaderboard load error: $error');
       if (mounted) {
         setState(() => _loading = false);
@@ -157,7 +153,9 @@ FirebaseFirestore.instance.collection('leaderboard');
                                   Text(
                                     'Competitive snapshot',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.7),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.7,
+                                      ),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -177,7 +175,9 @@ FirebaseFirestore.instance.collection('leaderboard');
                                   Text(
                                     'Track top XP, affection, and streak players in one place and watch where your bond currently lands.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.60),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.60,
+                                      ),
                                       fontSize: 12,
                                       height: 1.35,
                                     ),
@@ -190,11 +190,11 @@ FirebaseFirestore.instance.collection('leaderboard');
                               progress: _xpBoard.isEmpty
                                   ? 0
                                   : 1 -
-                                      ((_myXpRank <= 0
-                                                  ? _xpBoard.length
-                                                  : _myXpRank) /
-                                              _xpBoard.length)
-                                          .clamp(0, 1),
+                                        ((_myXpRank <= 0
+                                                    ? _xpBoard.length
+                                                    : _myXpRank) /
+                                                _xpBoard.length)
+                                            .clamp(0, 1),
                               foreground: V2Theme.primaryColor,
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
@@ -216,7 +216,9 @@ FirebaseFirestore.instance.collection('leaderboard');
                                   Text(
                                     'XP Rank',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.54),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -273,7 +275,9 @@ FirebaseFirestore.instance.collection('leaderboard');
                         controller: _tabCtrl,
                         indicatorColor: V2Theme.primaryColor,
                         labelColor: V2Theme.primaryColor,
-                        unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
+                        unselectedLabelColor: Colors.white.withValues(
+                          alpha: 0.38,
+                        ),
                         labelStyle: GoogleFonts.outfit(
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
@@ -294,10 +298,16 @@ FirebaseFirestore.instance.collection('leaderboard');
                     children: [
                       _buildBoard(_xpBoard, 'xp', 'XP'),
                       _buildBoard(_affectionBoard, 'affection', 'Love'),
-                      _buildBoard(_streakBoard, 'streak', 'Streak',
-                          suffix: ' days'),
+                      _buildBoard(
+                        _streakBoard,
+                        'streak',
+                        'Streak',
+                        suffix: ' days',
+                      ),
                       const BestRecordsDisplay(
-                          compact: false, showHeader: false),
+                        compact: false,
+                        showHeader: false,
+                      ),
                     ],
                   ),
                 ),
@@ -306,8 +316,12 @@ FirebaseFirestore.instance.collection('leaderboard');
     );
   }
 
-  Widget _buildBoard(List<Map<String, dynamic>> data, String key, String label,
-      {String suffix = ''}) {
+  Widget _buildBoard(
+    List<Map<String, dynamic>> data,
+    String key,
+    String label, {
+    String suffix = '',
+  }) {
     if (data.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -349,18 +363,21 @@ FirebaseFirestore.instance.collection('leaderboard');
                     rank,
                     style: TextStyle(
                       fontSize: i < 3 ? 22 : 14,
-                      color: i < 3 ? null : Colors.white.withValues(alpha: 0.38),
+                      color: i < 3
+                          ? null
+                          : Colors.white.withValues(alpha: 0.38),
                     ),
                   ),
                   const SizedBox(width: 12),
                   CircleAvatar(
                     radius: 20,
-                    backgroundColor:
-                        V2Theme.primaryColor.withValues(alpha: 0.3),
+                    backgroundColor: V2Theme.primaryColor.withValues(
+                      alpha: 0.3,
+                    ),
                     backgroundImage:
                         (item['photoUrl'] as String?)?.isNotEmpty == true
-                            ? NetworkImage(item['photoUrl'].toString())
-                            : null,
+                        ? NetworkImage(item['photoUrl'].toString())
+                        : null,
                     child: (item['photoUrl'] as String?)?.isNotEmpty != true
                         ? Text(
                             name[0].toUpperCase(),

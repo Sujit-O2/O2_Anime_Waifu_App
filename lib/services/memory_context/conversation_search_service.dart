@@ -6,12 +6,14 @@ class ConversationSearchService {
     required String query,
   }) {
     if (query.isEmpty) return messages;
-    
+
     final lowerQuery = query.toLowerCase();
     return messages
-        .where((m) => 
-            m.content.toLowerCase().contains(lowerQuery) ||
-            m.role.toLowerCase().contains(lowerQuery))
+        .where(
+          (m) =>
+              m.content.toLowerCase().contains(lowerQuery) ||
+              m.role.toLowerCase().contains(lowerQuery),
+        )
         .toList();
   }
 
@@ -20,8 +22,9 @@ class ConversationSearchService {
     required DateTime start,
     required DateTime end,
   }) {
-    return messages.where((m) => 
-        m.timestamp.isAfter(start) && m.timestamp.isBefore(end)).toList();
+    return messages
+        .where((m) => m.timestamp.isAfter(start) && m.timestamp.isBefore(end))
+        .toList();
   }
 
   static List<String> extractUniqueTerms(List<ChatMessage> messages) {

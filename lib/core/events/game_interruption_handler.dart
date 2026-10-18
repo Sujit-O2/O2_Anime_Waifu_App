@@ -1,0 +1,3 @@
+class GameInterruptionHandler {
+  void handleInterruption() {}
+}

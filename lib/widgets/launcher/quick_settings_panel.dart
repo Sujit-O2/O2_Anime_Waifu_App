@@ -67,7 +67,9 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
         color: Color(0xFF0D0020),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
@@ -136,8 +138,8 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
                       activeColor: LauncherColors.cyan,
                       onTap: () async {
                         HapticGate.run(HapticFeedback.lightImpact);
-                        final result = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.toggleWifi();
+                        final result = await AndroidBridge.instance
+                            .toggleWifi();
                         if (mounted) setState(() => _wifiEnabled = result);
                       },
                     ),
@@ -151,8 +153,8 @@ AndroidBridge.instance.toggleWifi();
                       activeColor: const Color(0xFF3B82F6),
                       onTap: () async {
                         HapticGate.run(HapticFeedback.lightImpact);
-                        final result = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.toggleBluetooth();
+                        final result = await AndroidBridge.instance
+                            .toggleBluetooth();
                         if (mounted) setState(() => _bluetoothEnabled = result);
                       },
                     ),
@@ -166,8 +168,8 @@ AndroidBridge.instance.toggleBluetooth();
                       activeColor: LauncherColors.gold,
                       onTap: () async {
                         HapticGate.run(HapticFeedback.lightImpact);
-                        final newState = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.toggleFlashlight();
+                        final newState = await AndroidBridge.instance
+                            .toggleFlashlight();
                         if (mounted) setState(() => _flashlightOn = newState);
                       },
                     ),
@@ -185,8 +187,7 @@ AndroidBridge.instance.toggleFlashlight();
               value: _brightness,
               onChanged: (v) async {
                 setState(() => _brightness = v);
-                await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.setBrightness(v);
+                await AndroidBridge.instance.setBrightness(v);
               },
             ),
 
@@ -199,8 +200,7 @@ AndroidBridge.instance.setBrightness(v);
               value: _volume / 100,
               onChanged: (v) async {
                 setState(() => _volume = (v * 100).toInt());
-                await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.setVolume((v * 100).toInt());
+                await AndroidBridge.instance.setVolume((v * 100).toInt());
               },
             ),
 
@@ -237,15 +237,14 @@ AndroidBridge.instance.setVolume((v * 100).toInt());
                 overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
                 trackHeight: 3,
               ),
-              child: Slider(
-                value: value.clamp(0.0, 1.0),
-                onChanged: onChanged,
-              ),
+              child: Slider(value: value.clamp(0.0, 1.0), onChanged: onChanged),
             ),
           ),
           const SizedBox(width: 8),
           Text(
-            label == 'Volume' ? '${(value * 100).toInt()}%' : '${(value * 100).toInt()}',
+            label == 'Volume'
+                ? '${(value * 100).toInt()}%'
+                : '${(value * 100).toInt()}',
             style: GoogleFonts.outfit(
               color: Colors.white.withValues(alpha: 0.6),
               fontSize: 11,
@@ -291,11 +290,15 @@ class _ToggleTile extends StatelessWidget {
                 : Colors.white.withValues(alpha: 0.08),
           ),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               icon,
-              color: isActive ? activeColor : Colors.white.withValues(alpha: 0.5),
+              color: isActive
+                  ? activeColor
+                  : Colors.white.withValues(alpha: 0.5),
               size: 24,
             ),
             const SizedBox(height: 8),

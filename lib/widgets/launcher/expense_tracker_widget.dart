@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -33,7 +32,7 @@ class _ExpenseTrackerWidgetState extends State<ExpenseTrackerWidget> {
           _loading = false;
         });
       }
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -73,7 +72,8 @@ class _ExpenseTrackerWidgetState extends State<ExpenseTrackerWidget> {
                       decoration: BoxDecoration(
                         color: Colors.amber.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(
-                            LauncherWidgetSpacing.radiusXLarge),
+                          LauncherWidgetSpacing.radiusXLarge,
+                        ),
                       ),
                       child: Text(
                         '+ Add',
@@ -97,7 +97,9 @@ class _ExpenseTrackerWidgetState extends State<ExpenseTrackerWidget> {
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white38),
+                      strokeWidth: 2,
+                      color: Colors.white38,
+                    ),
                   ),
                 ),
               )
@@ -117,7 +119,8 @@ class _ExpenseTrackerWidgetState extends State<ExpenseTrackerWidget> {
                   const SizedBox(width: LauncherWidgetSpacing.small - 2),
                   Padding(
                     padding: const EdgeInsets.only(
-                        bottom: LauncherWidgetSpacing.tiny),
+                      bottom: LauncherWidgetSpacing.tiny,
+                    ),
                     child: Text(
                       _summary?.period ?? '',
                       style: GoogleFonts.outfit(
@@ -127,32 +130,33 @@ class _ExpenseTrackerWidgetState extends State<ExpenseTrackerWidget> {
                     ),
                   ),
                   const Spacer(),
-                  if (_summary != null &&
-                      _summary!.byCategory.isNotEmpty)
-                    ..._summary!.byCategory.entries.take(3).map(
+                  if (_summary != null && _summary!.byCategory.isNotEmpty)
+                    ..._summary!.byCategory.entries
+                        .take(3)
+                        .map(
                           (e) => Padding(
                             padding: const EdgeInsets.only(
-                                left: LauncherWidgetSpacing.tiny),
+                              left: LauncherWidgetSpacing.tiny,
+                            ),
                             child: Tooltip(
                               message:
                                   '${e.key}: \$${e.value.toStringAsFixed(0)}',
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal:
-                                      LauncherWidgetSpacing.small - 2,
+                                  horizontal: LauncherWidgetSpacing.small - 2,
                                   vertical: LauncherWidgetSpacing.tiny / 2,
                                 ),
                                 decoration: BoxDecoration(
                                   color: Colors.white.withValues(alpha: 0.06),
                                   borderRadius: BorderRadius.circular(
-                                      LauncherWidgetSpacing.radiusSmall),
+                                    LauncherWidgetSpacing.radiusSmall,
+                                  ),
                                 ),
                                 child: Text(
                                   '${_service.getCategoryIcon(e.key)} \$${e.value.toStringAsFixed(0)}',
                                   style: GoogleFonts.outfit(
                                     color: Colors.white54,
-                                    fontSize:
-                                        LauncherWidgetSpacing.fontTiny,
+                                    fontSize: LauncherWidgetSpacing.fontTiny,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -166,19 +170,24 @@ class _ExpenseTrackerWidgetState extends State<ExpenseTrackerWidget> {
               // Recent expense rows
               if (_summary != null && _summary!.recent.isNotEmpty) ...[
                 const SizedBox(height: LauncherWidgetSpacing.small),
-                ..._summary!.recent.take(3).map(
+                ..._summary!.recent
+                    .take(3)
+                    .map(
                       (e) => Padding(
                         padding: const EdgeInsets.only(
-                            bottom: LauncherWidgetSpacing.tiny),
+                          bottom: LauncherWidgetSpacing.tiny,
+                        ),
                         child: Row(
                           children: [
                             Text(
                               _service.getCategoryIcon(e.category),
                               style: const TextStyle(
-                                  fontSize: LauncherWidgetSpacing.fontBody),
+                                fontSize: LauncherWidgetSpacing.fontBody,
+                              ),
                             ),
                             const SizedBox(
-                                width: LauncherWidgetSpacing.small - 2),
+                              width: LauncherWidgetSpacing.small - 2,
+                            ),
                             Expanded(
                               child: Text(
                                 e.title,
@@ -229,7 +238,8 @@ class _ExpenseTrackerWidgetState extends State<ExpenseTrackerWidget> {
             decoration: const BoxDecoration(
               color: Color(0xFF0A0B14),
               borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(LauncherWidgetSpacing.large)),
+                top: Radius.circular(LauncherWidgetSpacing.large),
+              ),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -243,7 +253,8 @@ class _ExpenseTrackerWidgetState extends State<ExpenseTrackerWidget> {
                     decoration: BoxDecoration(
                       color: Colors.white24,
                       borderRadius: BorderRadius.circular(
-                          LauncherWidgetSpacing.tiny / 2),
+                        LauncherWidgetSpacing.tiny / 2,
+                      ),
                     ),
                   ),
                 ),
@@ -251,9 +262,10 @@ class _ExpenseTrackerWidgetState extends State<ExpenseTrackerWidget> {
                 Text(
                   'Quick Add Expense',
                   style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: LauncherWidgetSpacing.fontLarge + 2,
-                      fontWeight: FontWeight.w600),
+                    color: Colors.white,
+                    fontSize: LauncherWidgetSpacing.fontLarge + 2,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: LauncherWidgetSpacing.large),
                 TextField(
@@ -275,18 +287,19 @@ class _ExpenseTrackerWidgetState extends State<ExpenseTrackerWidget> {
                   children: ExpenseAnalyzerService.categories.map((cat) {
                     final sel = cat == selectedCategory;
                     return GestureDetector(
-                      onTap: () =>
-                          setSheetState(() => selectedCategory = cat),
+                      onTap: () => setSheetState(() => selectedCategory = cat),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: LauncherWidgetSpacing.small + 2,
-                            vertical: LauncherWidgetSpacing.tiny + 1),
+                          horizontal: LauncherWidgetSpacing.small + 2,
+                          vertical: LauncherWidgetSpacing.tiny + 1,
+                        ),
                         decoration: BoxDecoration(
                           color: sel
                               ? Colors.amber.withValues(alpha: 0.25)
                               : Colors.white.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(
-                              LauncherWidgetSpacing.radiusLarge),
+                            LauncherWidgetSpacing.radiusLarge,
+                          ),
                           border: sel
                               ? Border.all(color: Colors.amber, width: 1)
                               : null,
@@ -308,37 +321,40 @@ class _ExpenseTrackerWidgetState extends State<ExpenseTrackerWidget> {
                   child: ElevatedButton(
                     onPressed: () async {
                       final name = nameCtrl.text.trim();
-                      final amount =
-                          double.tryParse(amountCtrl.text.trim());
+                      final amount = double.tryParse(amountCtrl.text.trim());
                       if (name.isEmpty || amount == null || amount <= 0) {
                         return;
                       }
-                      await _service.addExpense(ExpenseItem(
-                        id: DateTime.now()
-                            .millisecondsSinceEpoch
-                            .toString(),
-                        title: name,
-                        amount: amount,
-                        category: selectedCategory,
-                        date: DateTime.now(),
-                      ));
+                      await _service.addExpense(
+                        ExpenseItem(
+                          id: DateTime.now().millisecondsSinceEpoch.toString(),
+                          title: name,
+                          amount: amount,
+                          category: selectedCategory,
+                          date: DateTime.now(),
+                        ),
+                      );
                       if (ctx.mounted) Navigator.of(ctx).pop();
-                      if (mounted) _load();
+                      if (mounted) await _load();
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.amber,
                       foregroundColor: Colors.black,
                       padding: const EdgeInsets.symmetric(
-                          vertical: LauncherWidgetSpacing.medium + 2),
+                        vertical: LauncherWidgetSpacing.medium + 2,
+                      ),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                              LauncherWidgetSpacing.radiusXLarge - 2)),
+                        borderRadius: BorderRadius.circular(
+                          LauncherWidgetSpacing.radiusXLarge - 2,
+                        ),
+                      ),
                     ),
                     child: Text(
                       'Save Expense',
                       style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w600,
-                          fontSize: LauncherWidgetSpacing.fontSubtitle + 2),
+                        fontWeight: FontWeight.w600,
+                        fontSize: LauncherWidgetSpacing.fontSubtitle + 2,
+                      ),
                     ),
                   ),
                 ),
@@ -407,7 +423,7 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
           _loading = false;
         });
       }
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -418,36 +434,43 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
       backgroundColor: const Color(0xFF0A0B14),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0A0B14),
-        title: Text('Expense Tracker',
-            style: GoogleFonts.outfit(
-                color: Colors.white, fontWeight: FontWeight.w600)),
+        title: Text(
+          'Expense Tracker',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
       body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: Colors.amber))
+          ? const Center(child: CircularProgressIndicator(color: Colors.amber))
           : Column(
               children: [
                 if (_summary != null) _buildSummaryCard(),
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: LauncherWidgetSpacing.large,
-                      vertical: LauncherWidgetSpacing.small),
+                    horizontal: LauncherWidgetSpacing.large,
+                    vertical: LauncherWidgetSpacing.small,
+                  ),
                   child: TextField(
                     style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
                       hintText: 'Search expenses...',
                       hintStyle: const TextStyle(color: Colors.white24),
-                      prefixIcon: const Icon(Icons.search,
-                          color: Colors.white38),
+                      prefixIcon: const Icon(
+                        Icons.search,
+                        color: Colors.white38,
+                      ),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.05),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(
-                            LauncherWidgetSpacing.radiusLarge),
+                          LauncherWidgetSpacing.radiusLarge,
+                        ),
                         borderSide: BorderSide.none,
                       ),
                     ),
@@ -463,8 +486,10 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
         foregroundColor: Colors.black,
         onPressed: () => _showAddExpense(context),
         icon: const Icon(Icons.add),
-        label: Text('Add Expense',
-            style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
+        label: Text(
+          'Add Expense',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+        ),
       ),
     );
   }
@@ -479,34 +504,41 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius:
-            BorderRadius.circular(LauncherWidgetSpacing.radiusXLarge + 4),
+        borderRadius: BorderRadius.circular(
+          LauncherWidgetSpacing.radiusXLarge + 4,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text('Total Spent',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white54,
-                      fontSize: LauncherWidgetSpacing.fontSubtitle)),
+              Text(
+                'Total Spent',
+                style: GoogleFonts.outfit(
+                  color: Colors.white54,
+                  fontSize: LauncherWidgetSpacing.fontSubtitle,
+                ),
+              ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: LauncherWidgetSpacing.small + 2,
-                    vertical: LauncherWidgetSpacing.tiny),
+                  horizontal: LauncherWidgetSpacing.small + 2,
+                  vertical: LauncherWidgetSpacing.tiny,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.amber.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(
-                      LauncherWidgetSpacing.radiusLarge),
+                    LauncherWidgetSpacing.radiusLarge,
+                  ),
                 ),
                 child: Text(
                   _summary!.period,
                   style: GoogleFonts.outfit(
-                      color: Colors.amber,
-                      fontSize: LauncherWidgetSpacing.fontMedium,
-                      fontWeight: FontWeight.w600),
+                    color: Colors.amber,
+                    fontSize: LauncherWidgetSpacing.fontMedium,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -515,9 +547,10 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
           Text(
             '\$${_summary!.total.toStringAsFixed(0)}',
             style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontSize: LauncherWidgetSpacing.fontLarge + 20,
-                fontWeight: FontWeight.w700),
+              color: Colors.white,
+              fontSize: LauncherWidgetSpacing.fontLarge + 20,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           if (_summary!.byCategory.isNotEmpty) ...[
             const SizedBox(height: LauncherWidgetSpacing.large),
@@ -532,18 +565,21 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
                     : '0';
                 return Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: LauncherWidgetSpacing.small + 2,
-                      vertical: LauncherWidgetSpacing.tiny + 1),
+                    horizontal: LauncherWidgetSpacing.small + 2,
+                    vertical: LauncherWidgetSpacing.tiny + 1,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(
-                        LauncherWidgetSpacing.radiusLarge),
+                      LauncherWidgetSpacing.radiusLarge,
+                    ),
                   ),
                   child: Text(
                     '${_service.getCategoryIcon(e.key)} ${e.key} \$${e.value.toStringAsFixed(0)} ($pct%)',
                     style: GoogleFonts.outfit(
-                        color: Colors.white70,
-                        fontSize: LauncherWidgetSpacing.fontSmall),
+                      color: Colors.white70,
+                      fontSize: LauncherWidgetSpacing.fontSmall,
+                    ),
                   ),
                 );
               }).toList(),
@@ -558,30 +594,38 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
     final list = _searchQuery.isEmpty
         ? _expenses
         : _expenses
-            .where((e) =>
-                e.title.toLowerCase().contains(_searchQuery) ||
-                e.category.toLowerCase().contains(_searchQuery))
-            .toList();
+              .where(
+                (e) =>
+                    e.title.toLowerCase().contains(_searchQuery) ||
+                    e.category.toLowerCase().contains(_searchQuery),
+              )
+              .toList();
     if (list.isEmpty) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.account_balance_wallet_rounded,
-                size: LauncherWidgetSpacing.iconContainerLarge + 12,
-                color: Colors.white24),
+            const Icon(
+              Icons.account_balance_wallet_rounded,
+              size: LauncherWidgetSpacing.iconContainerLarge + 12,
+              color: Colors.white24,
+            ),
             const SizedBox(height: LauncherWidgetSpacing.medium),
-            Text('No expenses yet',
-                style: GoogleFonts.outfit(
-                    color: Colors.white38,
-                    fontSize: LauncherWidgetSpacing.fontLarge)),
+            Text(
+              'No expenses yet',
+              style: GoogleFonts.outfit(
+                color: Colors.white38,
+                fontSize: LauncherWidgetSpacing.fontLarge,
+              ),
+            ),
           ],
         ),
       );
     }
     return ListView.builder(
       padding: const EdgeInsets.symmetric(
-          horizontal: LauncherWidgetSpacing.large),
+        horizontal: LauncherWidgetSpacing.large,
+      ),
       itemCount: list.length,
       itemBuilder: (_, i) {
         final e = list[i];
@@ -590,27 +634,29 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
           direction: DismissDirection.endToStart,
           background: Container(
             alignment: Alignment.centerRight,
-            padding: const EdgeInsets.only(
-                right: LauncherWidgetSpacing.xlarge),
+            padding: const EdgeInsets.only(right: LauncherWidgetSpacing.xlarge),
             decoration: BoxDecoration(
               color: Colors.red.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(
-                  LauncherWidgetSpacing.radiusXLarge - 2),
+                LauncherWidgetSpacing.radiusXLarge - 2,
+              ),
             ),
             child: const Icon(Icons.delete_outline, color: Colors.red),
           ),
           onDismissed: (_) async {
             await _service.deleteExpense(e.id);
-            _load();
+            await _load();
           },
           child: Container(
             margin: const EdgeInsets.only(
-                bottom: LauncherWidgetSpacing.small - 2),
+              bottom: LauncherWidgetSpacing.small - 2,
+            ),
             padding: const EdgeInsets.all(LauncherWidgetSpacing.medium + 2),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(
-                  LauncherWidgetSpacing.radiusXLarge - 2),
+                LauncherWidgetSpacing.radiusXLarge - 2,
+              ),
             ),
             child: Row(
               children: [
@@ -620,13 +666,15 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
                   decoration: BoxDecoration(
                     color: Colors.amber.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(
-                        LauncherWidgetSpacing.radiusMedium),
+                      LauncherWidgetSpacing.radiusMedium,
+                    ),
                   ),
                   child: Center(
                     child: Text(
                       _service.getCategoryIcon(e.category),
                       style: const TextStyle(
-                          fontSize: LauncherWidgetSpacing.fontLarge + 2),
+                        fontSize: LauncherWidgetSpacing.fontLarge + 2,
+                      ),
                     ),
                   ),
                 ),
@@ -635,21 +683,25 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(e.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: LauncherWidgetSpacing.fontTitle,
-                              fontWeight: FontWeight.w500)),
+                      Text(
+                        e.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: LauncherWidgetSpacing.fontTitle,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                       const SizedBox(height: LauncherWidgetSpacing.tiny / 2),
                       Text(
                         '${e.merchant ?? e.category} · ${_formatDate(e.date)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.outfit(
-                            color: Colors.white38,
-                            fontSize: LauncherWidgetSpacing.fontMedium),
+                          color: Colors.white38,
+                          fontSize: LauncherWidgetSpacing.fontMedium,
+                        ),
                       ),
                     ],
                   ),
@@ -657,9 +709,10 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
                 Text(
                   '\$${e.amount.toStringAsFixed(0)}',
                   style: GoogleFonts.outfit(
-                      color: Colors.amber,
-                      fontSize: LauncherWidgetSpacing.fontLarge,
-                      fontWeight: FontWeight.w700),
+                    color: Colors.amber,
+                    fontSize: LauncherWidgetSpacing.fontLarge,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
@@ -690,7 +743,8 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
             decoration: const BoxDecoration(
               color: Color(0xFF0A0B14),
               borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(LauncherWidgetSpacing.large)),
+                top: Radius.circular(LauncherWidgetSpacing.large),
+              ),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -704,7 +758,8 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
                     decoration: BoxDecoration(
                       color: Colors.white24,
                       borderRadius: BorderRadius.circular(
-                          LauncherWidgetSpacing.tiny / 2),
+                        LauncherWidgetSpacing.tiny / 2,
+                      ),
                     ),
                   ),
                 ),
@@ -712,9 +767,10 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
                 Text(
                   'Add Expense',
                   style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: LauncherWidgetSpacing.fontLarge + 2,
-                      fontWeight: FontWeight.w600),
+                    color: Colors.white,
+                    fontSize: LauncherWidgetSpacing.fontLarge + 2,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: LauncherWidgetSpacing.large),
                 TextField(
@@ -736,18 +792,19 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
                   children: ExpenseAnalyzerService.categories.map((cat) {
                     final sel = cat == selectedCategory;
                     return GestureDetector(
-                      onTap: () =>
-                          setSheetState(() => selectedCategory = cat),
+                      onTap: () => setSheetState(() => selectedCategory = cat),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: LauncherWidgetSpacing.small + 2,
-                            vertical: LauncherWidgetSpacing.tiny + 1),
+                          horizontal: LauncherWidgetSpacing.small + 2,
+                          vertical: LauncherWidgetSpacing.tiny + 1,
+                        ),
                         decoration: BoxDecoration(
                           color: sel
                               ? Colors.amber.withValues(alpha: 0.25)
                               : Colors.white.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(
-                              LauncherWidgetSpacing.radiusLarge),
+                            LauncherWidgetSpacing.radiusLarge,
+                          ),
                           border: sel
                               ? Border.all(color: Colors.amber, width: 1)
                               : null,
@@ -769,37 +826,40 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
                   child: ElevatedButton(
                     onPressed: () async {
                       final name = nameCtrl.text.trim();
-                      final amount =
-                          double.tryParse(amountCtrl.text.trim());
+                      final amount = double.tryParse(amountCtrl.text.trim());
                       if (name.isEmpty || amount == null || amount <= 0) {
                         return;
                       }
-                      await _service.addExpense(ExpenseItem(
-                        id: DateTime.now()
-                            .millisecondsSinceEpoch
-                            .toString(),
-                        title: name,
-                        amount: amount,
-                        category: selectedCategory,
-                        date: DateTime.now(),
-                      ));
+                      await _service.addExpense(
+                        ExpenseItem(
+                          id: DateTime.now().millisecondsSinceEpoch.toString(),
+                          title: name,
+                          amount: amount,
+                          category: selectedCategory,
+                          date: DateTime.now(),
+                        ),
+                      );
                       if (ctx.mounted) Navigator.of(ctx).pop();
-                      if (mounted) _load();
+                      if (mounted) await _load();
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.amber,
                       foregroundColor: Colors.black,
                       padding: const EdgeInsets.symmetric(
-                          vertical: LauncherWidgetSpacing.medium + 2),
+                        vertical: LauncherWidgetSpacing.medium + 2,
+                      ),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                              LauncherWidgetSpacing.radiusXLarge - 2)),
+                        borderRadius: BorderRadius.circular(
+                          LauncherWidgetSpacing.radiusXLarge - 2,
+                        ),
+                      ),
                     ),
                     child: Text(
                       'Save Expense',
                       style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w600,
-                          fontSize: LauncherWidgetSpacing.fontSubtitle + 2),
+                        fontWeight: FontWeight.w600,
+                        fontSize: LauncherWidgetSpacing.fontSubtitle + 2,
+                      ),
                     ),
                   ),
                 ),

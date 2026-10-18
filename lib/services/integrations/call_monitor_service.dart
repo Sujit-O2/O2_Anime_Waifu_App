@@ -69,7 +69,12 @@ class CallMonitorService {
       _loadPrefs();
     } catch (e, st) {
       _prefs = null;
-      AppLogger.warn('CallMonitor', 'prefs unavailable, using defaults: $e', e, st);
+      AppLogger.warn(
+        'CallMonitor',
+        'prefs unavailable, using defaults: $e',
+        e,
+        st,
+      );
     }
 
     final String? raw = _prefs?.getString(_prefReplies);
@@ -79,15 +84,14 @@ class CallMonitorService {
         if (decoded is List) {
           _replies.addAll(
             decoded.whereType<Map<String, Object?>>().map(
-                  (Map<String, Object?> entry) =>
-                      Map<String, dynamic>.from(entry),
-                ),
+              (Map<String, Object?> entry) => Map<String, dynamic>.from(entry),
+            ),
           );
         } else {
           AppLogger.warn(
             'CallMonitor',
             'Cached replies were not a JSON list (${decoded.runtimeType}) — '
-            'starting with an empty history',
+                'starting with an empty history',
           );
         }
       } catch (e, st) {
@@ -95,8 +99,7 @@ class CallMonitorService {
       }
     }
 
-    _eventSub = // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.events.listen(
+    _eventSub = AndroidBridge.instance.events.listen(
       _onBridgeEvent,
       onError: (Object e, StackTrace st) => _resubscribe(e, st),
     );
@@ -120,8 +123,7 @@ AndroidBridge.instance.events.listen(
       stack,
     );
     unawaited(_eventSub?.cancel());
-    _eventSub = // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.events.listen(
+    _eventSub = AndroidBridge.instance.events.listen(
       _onBridgeEvent,
       onError: (Object e, StackTrace st) =>
           AppLogger.debug('CallMonitor', 'event stream error: $e', e, st),
@@ -169,8 +171,7 @@ AndroidBridge.instance.events.listen(
     _enabled = v;
     final prefs = await _prefsOrNull();
     if (prefs != null) await prefs.setBool(_prefEnabled, v);
-    unawaited(// TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.setCallMonitorEnabled(v));
+    unawaited(AndroidBridge.instance.setCallMonitorEnabled(v));
   }
 
   Future<void> setStyle(String v) async {
@@ -200,20 +201,17 @@ AndroidBridge.instance.setCallMonitorEnabled(v));
   /// Requests the runtime permissions needed for call monitoring.
   /// Returns a map of permission name -> granted.
   Future<Map<String, bool>> requestPermissions() =>
-      // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.requestCallMonitorPermissions();
+      AndroidBridge.instance.requestCallMonitorPermissions();
 
   /// Returns the current permission grant state without prompting the user.
   Future<Map<String, bool>> permissionStatus() =>
-      // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.checkCallMonitorPermissions();
+      AndroidBridge.instance.checkCallMonitorPermissions();
 
   /// Sends a plain test SMS to verify the SMS pipeline works end-to-end.
   Future<bool> sendTestSms(String number, String body) async {
     final clean = number.trim();
     if (clean.isEmpty || body.trim().isEmpty) return false;
-    return // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.sendSms(number: clean, body: body);
+    return AndroidBridge.instance.sendSms(number: clean, body: body);
   }
 
   /// Simulates a missed call from [number] and runs the full auto-reply
@@ -225,8 +223,7 @@ AndroidBridge.instance.sendSms(number: clean, body: body);
     if (clean.isEmpty) return false;
     final message = await _generateMissedCallMessage(clean, clean);
     if (message.isEmpty) return false;
-    final smsSent = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.sendSms(
+    final smsSent = await AndroidBridge.instance.sendSms(
       number: clean,
       body: message,
     );
@@ -251,7 +248,9 @@ AndroidBridge.instance.sendSms(
     if (prefs == null) return;
     try {
       await prefs.setString(_prefReplies, jsonEncode(_replies));
-    } catch (e, st) { AppLogger.warn('CallMonitor', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('CallMonitor', 'Caught: $e', e, st);
+    }
   }
 
   Future<void> clearReplies() async {
@@ -281,7 +280,7 @@ AndroidBridge.instance.sendSms(
       AppLogger.warn(
         'CallMonitor',
         'missed_call event had no usable number (got '
-        '${rawNumber.runtimeType}) — skipping',
+            '${rawNumber.runtimeType}) — skipping',
       );
       return;
     }
@@ -290,13 +289,14 @@ AndroidBridge.instance.sendSms(
 
     if (_respectDnd) {
       try {
-        final dnd = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.isDndActive();
+        final dnd = await AndroidBridge.instance.isDndActive();
         if (dnd) {
           AppLogger.debug('CallMonitor', 'DND active, skipping');
           return;
         }
-      } catch (e, st) { AppLogger.warn('CallMonitor', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('CallMonitor', 'Caught: $e', e, st);
+      }
     }
 
     // Resolve caller name from contacts
@@ -311,7 +311,8 @@ AndroidBridge.instance.isDndActive();
         for (final c in contacts) {
           for (final p in c.phones) {
             final cleanContact = p.number.replaceAll(_nonDigitChars, '');
-            if (cleanNum.endsWith(cleanContact) || cleanContact.endsWith(cleanNum)) {
+            if (cleanNum.endsWith(cleanContact) ||
+                cleanContact.endsWith(cleanNum)) {
               final name = c.displayName;
               if (name != null && name.isNotEmpty) callerName = name;
               break;
@@ -327,7 +328,9 @@ AndroidBridge.instance.isDndActive();
     if (!_enabled) return;
 
     if (_delaySec > 0) {
-      final cancelled = await _waitWithCancellation(Duration(seconds: _delaySec));
+      final cancelled = await _waitWithCancellation(
+        Duration(seconds: _delaySec),
+      );
       if (cancelled) {
         AppLogger.debug('CallMonitor', 'cancelled during delay');
         return;
@@ -340,17 +343,19 @@ AndroidBridge.instance.isDndActive();
     if (message.isEmpty) return;
 
     // Send REAL SMS via the phone's SIM (SmsManager) — not just in-app storage
-    final smsSent = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.sendSms(
+    final smsSent = await AndroidBridge.instance.sendSms(
       number: number,
       body: message,
     );
-    AppLogger.debug('CallMonitor', 'SMS sent=$smsSent to $number via SmsManager (body=${message.length} chars)');
+    AppLogger.debug(
+      'CallMonitor',
+      'SMS sent=$smsSent to $number via SmsManager (body=${message.length} chars)',
+    );
     if (!smsSent) {
       AppLogger.warn(
         'CallMonitor',
         'SMS send failed — likely SEND_SMS permission not granted. '
-        'User must grant via Dashboard > Grant / Check Permissions',
+            'User must grant via Dashboard > Grant / Check Permissions',
       );
     }
     _recordReply(callerName, number, message);
@@ -387,9 +392,12 @@ AndroidBridge.instance.sendSms(
   Future<bool> _ensureContactsPermission() async {
     if (_contactsPermissionCached) return _contactsPermGranted;
     try {
-      final status = await FlutterContacts.permissions.request(PermissionType.read);
+      final status = await FlutterContacts.permissions.request(
+        PermissionType.read,
+      );
       _contactsPermissionCached = true;
-      _contactsPermGranted = status == PermissionStatus.granted ||
+      _contactsPermGranted =
+          status == PermissionStatus.granted ||
           status == PermissionStatus.limited;
       return _contactsPermGranted;
     } catch (e, st) {
@@ -412,14 +420,8 @@ AndroidBridge.instance.sendSms(
       final userPrompt = _buildUserPrompt(callerName, number);
 
       final response = await api.sendConversation(<Map<String, dynamic>>[
-        {
-          'role': 'system',
-          'content': systemPrompt,
-        },
-        {
-          'role': 'user',
-          'content': userPrompt,
-        },
+        {'role': 'system', 'content': systemPrompt},
+        {'role': 'user', 'content': userPrompt},
       ]);
 
       final trimmed = response.trim();
@@ -468,7 +470,9 @@ AndroidBridge.instance.sendSms(
   }
 
   String _defaultMessage(String callerName) {
-    final name = callerName.isNotEmpty ? callerName : WaifuProfiles.currentPetName;
+    final name = callerName.isNotEmpty
+        ? callerName
+        : WaifuProfiles.currentPetName;
     return _style == 'waifu'
         ? 'Oops~ missed your call, $name! 📞 I\'ll reach you soon, I promise! 💕'
         : 'Sorry $name, I missed your call. I\'m busy right now — I\'ll call you back later!';
@@ -487,18 +491,24 @@ AndroidBridge.instance.sendSms(
     }
   }
 
-  Future<void> _logToChat(String callerName, String number, String sentMessage) async {
+  Future<void> _logToChat(
+    String callerName,
+    String number,
+    String sentMessage,
+  ) async {
     try {
       final displayName = callerName != number
           ? callerName
           : '${number.substring(0, number.length > 4 ? number.length - 4 : 0)}****';
       final msg = ChatMessage(
         role: 'system',
-        content: '📞 Missed call from $displayName — auto-replied:\n"$sentMessage"',
+        content:
+            '📞 Missed call from $displayName — auto-replied:\n"$sentMessage"',
         timestamp: DateTime.now(),
       );
-      final personaId = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? 'zero_two';
+      final personaId =
+          PrefsCache.instance.getString(PrefsKeys.selectedPersona) ??
+          'zero_two';
       await FirestoreService().addMessage(msg, personaId: personaId);
     } catch (e, st) {
       // The SMS was already delivered — a failed chat log must not surface as

@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+
 // --- Models ------------------------------------------------------------------
 
 class HubFeature {
@@ -67,7 +68,9 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     _fadeCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 400));
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
     _fadeCtrl.forward();
     _searchCtrl.addListener(() {
@@ -178,11 +181,9 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
             ),
           ),
           const SizedBox(width: 12),
-          // TODO(i18n): Wrap with AppLocalizations
           Text(widget.hubEmoji, style: const TextStyle(fontSize: 24)),
           const SizedBox(width: 8),
           Expanded(
-            // TODO(i18n): Wrap with AppLocalizations
             child: Text(
               widget.hubTitle,
               style: GoogleFonts.outfit(
@@ -198,10 +199,10 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
             decoration: BoxDecoration(
               color: widget.hubColor.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(20),
-              border:
-                  Border.all(color: widget.hubColor.withValues(alpha: 0.34)),
+              border: Border.all(
+                color: widget.hubColor.withValues(alpha: 0.34),
+              ),
             ),
-            // TODO(i18n): Wrap with AppLocalizations
             child: Text(
               '$_totalFeatures Features',
               style: GoogleFonts.outfit(
@@ -254,10 +255,13 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
         child: Row(
           children: [
             const SizedBox(width: 12),
-            Icon(Icons.search_rounded,
-                color:
-                    _searchQuery.isNotEmpty ? widget.hubColor : tokens.textSoft,
-                size: 18),
+            Icon(
+              Icons.search_rounded,
+              color: _searchQuery.isNotEmpty
+                  ? widget.hubColor
+                  : tokens.textSoft,
+              size: 18,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: TextField(
@@ -271,8 +275,10 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   hintText: 'Search features...',
-                  hintStyle:
-                      GoogleFonts.outfit(color: tokens.textSoft, fontSize: 13),
+                  hintStyle: GoogleFonts.outfit(
+                    color: tokens.textSoft,
+                    fontSize: 13,
+                  ),
                   isDense: true,
                   contentPadding: EdgeInsets.zero,
                 ),
@@ -286,8 +292,11 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Icon(Icons.close_rounded,
-                      color: Colors.white.withValues(alpha: 0.38), size: 16),
+                  child: Icon(
+                    Icons.close_rounded,
+                    color: Colors.white.withValues(alpha: 0.38),
+                    size: 16,
+                  ),
                 ),
               ),
           ],
@@ -303,11 +312,11 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
       child: Row(
         children: [
           Icon(
-              isSearching ? Icons.filter_list_rounded : Icons.touch_app_rounded,
-              color: tokens.textSoft,
-              size: 13),
+            isSearching ? Icons.filter_list_rounded : Icons.touch_app_rounded,
+            color: tokens.textSoft,
+            size: 13,
+          ),
           const SizedBox(width: 6),
-          // TODO(i18n): Wrap with AppLocalizations
           Text(
             isSearching
                 ? '${filtered.fold<int>(0, (s, g) => s + g.features.length)} results for "$_searchQuery"'
@@ -326,17 +335,20 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // TODO(i18n): Wrap with AppLocalizations
           const Text('??', style: TextStyle(fontSize: 48)),
           const SizedBox(height: 12),
-          // TODO(i18n): Wrap with AppLocalizations
-          Text('No features found',
-              style: GoogleFonts.outfit(
-                  color: theme.colorScheme.onSurface, fontSize: 16)),
+          Text(
+            'No features found',
+            style: GoogleFonts.outfit(
+              color: theme.colorScheme.onSurface,
+              fontSize: 16,
+            ),
+          ),
           const SizedBox(height: 4),
-          // TODO(i18n): Wrap with AppLocalizations
-          Text('Try a different search term',
-              style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12)),
+          Text(
+            'Try a different search term',
+            style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12),
+          ),
           const SizedBox(height: 24),
         ],
       ),
@@ -376,14 +388,16 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
         boxShadow: isOpen
             ? [
                 BoxShadow(
-                    color: group.accent.withValues(alpha: 0.15),
-                    blurRadius: 20,
-                    spreadRadius: 2),
+                  color: group.accent.withValues(alpha: 0.15),
+                  blurRadius: 20,
+                  spreadRadius: 2,
+                ),
                 BoxShadow(
-                    color: group.accent.withValues(alpha: 0.06),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                    spreadRadius: -1),
+                  color: group.accent.withValues(alpha: 0.06),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                  spreadRadius: -1,
+                ),
               ]
             : [
                 BoxShadow(
@@ -418,38 +432,44 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
                       ),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                          color: group.accent
-                              .withValues(alpha: isOpen ? 0.5 : 0.3)),
+                        color: group.accent.withValues(
+                          alpha: isOpen ? 0.5 : 0.3,
+                        ),
+                      ),
                       boxShadow: [
                         BoxShadow(
-                          color: group.accent
-                              .withValues(alpha: isOpen ? 0.2 : 0.08),
+                          color: group.accent.withValues(
+                            alpha: isOpen ? 0.2 : 0.08,
+                          ),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
                       ],
                     ),
                     child: Center(
-                        // TODO(i18n): Wrap with AppLocalizations
-                        child: Text(group.emoji,
-                            style: const TextStyle(fontSize: 18))),
+                      child: Text(
+                        group.emoji,
+                        style: const TextStyle(fontSize: 18),
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // TODO(i18n): Wrap with AppLocalizations
-                        Text(group.title,
-                            style: GoogleFonts.outfit(
-                              color: isOpen
-                                  ? theme.colorScheme.onSurface
-                                  : theme.colorScheme.onSurface
-                                      .withValues(alpha: 0.84),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                            )),
-                        // TODO(i18n): Wrap with AppLocalizations
+                        Text(
+                          group.title,
+                          style: GoogleFonts.outfit(
+                            color: isOpen
+                                ? theme.colorScheme.onSurface
+                                : theme.colorScheme.onSurface.withValues(
+                                    alpha: 0.84,
+                                  ),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                         Text(
                           '${group.features.length} features',
                           style: GoogleFonts.outfit(
@@ -466,9 +486,11 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
                     AnimatedRotation(
                       turns: isOpen ? 0.5 : 0,
                       duration: const Duration(milliseconds: 250),
-                      child: Icon(Icons.keyboard_arrow_down_rounded,
-                          color: isOpen ? group.accent : tokens.textSoft,
-                          size: 22),
+                      child: Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: isOpen ? group.accent : tokens.textSoft,
+                        size: 22,
+                      ),
                     ),
                 ],
               ),
@@ -479,8 +501,9 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
           AnimatedCrossFade(
             firstChild: const SizedBox.shrink(),
             secondChild: _buildFeatureList(group),
-            crossFadeState:
-                isOpen ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+            crossFadeState: isOpen
+                ? CrossFadeState.showSecond
+                : CrossFadeState.showFirst,
             duration: const Duration(milliseconds: 260),
             sizeCurve: Curves.easeInOut,
           ),
@@ -529,8 +552,9 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
                   ],
                 ),
                 borderRadius: BorderRadius.circular(10),
-                border:
-                    Border.all(color: feature.color.withValues(alpha: 0.35)),
+                border: Border.all(
+                  color: feature.color.withValues(alpha: 0.35),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: feature.color.withValues(alpha: 0.15),
@@ -543,13 +567,14 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
             ),
             const SizedBox(width: 12),
             Expanded(
-              // TODO(i18n): Wrap with AppLocalizations
-              child: Text(feature.label,
-                  style: GoogleFonts.outfit(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.84),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  )),
+              child: Text(
+                feature.label,
+                style: GoogleFonts.outfit(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.84),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
             if (feature.badge != null) ...[
               Container(
@@ -562,8 +587,9 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
                     ],
                   ),
                   borderRadius: BorderRadius.circular(8),
-                  border:
-                      Border.all(color: feature.color.withValues(alpha: 0.4)),
+                  border: Border.all(
+                    color: feature.color.withValues(alpha: 0.4),
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: feature.color.withValues(alpha: 0.15),
@@ -572,13 +598,14 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
                     ),
                   ],
                 ),
-                // TODO(i18n): Wrap with AppLocalizations
-                child: Text(feature.badge!,
-                    style: GoogleFonts.outfit(
-                      color: feature.color,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                    )),
+                child: Text(
+                  feature.badge!,
+                  style: GoogleFonts.outfit(
+                    color: feature.color,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               const SizedBox(width: 6),
             ],

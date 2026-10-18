@@ -1,5 +1,4 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/core/prefs_keys.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
@@ -13,13 +12,12 @@ class UserSettingsRepository implements IUserSettingsRepository {
 
   @override
   String get defaultCity {
-    final envCity = dotenv.env['DEFAULT_CITY']?.trim();
+    final envCity = (const bool.hasEnvironment('DEFAULT_CITY') ? const String.fromEnvironment('DEFAULT_CITY') : null)?.trim();
     if (envCity != null && envCity.isNotEmpty) return envCity;
     try {
-      final stored = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(PrefsKeys.defaultCityPrefs);
+      final stored = PrefsCache.instance.getString(PrefsKeys.defaultCityPrefs);
       if (stored != null && stored.trim().isNotEmpty) return stored.trim();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(
         'UserSettings',
         'Failed to read default city, using fallback: $e',
@@ -31,12 +29,11 @@ PrefsCache.instance.getString(PrefsKeys.defaultCityPrefs);
   @override
   Future<void> setDefaultCity(String city) async {
     try {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(
+      await PrefsCache.instance.setString(
         PrefsKeys.defaultCityPrefs,
         city.trim(),
       );
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn('UserSettings', 'Failed to persist default city: $e');
     }
   }

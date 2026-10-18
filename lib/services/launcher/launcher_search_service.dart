@@ -26,7 +26,9 @@ class LauncherSearchService {
         includeIcons: false,
       );
       _appsLoaded = true;
-    } catch (e, st) { AppLogger.warn('LauncherSearch', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('LauncherSearch', 'Caught: $e', e, st);
+    }
   }
 
   void invalidateCache() {
@@ -51,13 +53,15 @@ class LauncherSearchService {
 
       if (appName.contains(lower) || pkg.contains(lower)) {
         final score = _calculateScore(lower, appName, pkg);
-        results.add(SearchResult(
-          type: SearchResultType.app,
-          title: app.appName ?? '',
-          subtitle: app.packageName ?? '',
-          packageName: app.packageName,
-          score: score,
-        ));
+        results.add(
+          SearchResult(
+            type: SearchResultType.app,
+            title: app.appName ?? '',
+            subtitle: app.packageName ?? '',
+            packageName: app.packageName,
+            score: score,
+          ),
+        );
       }
     }
 
@@ -70,17 +74,20 @@ class LauncherSearchService {
     // ── Contacts (async, via bridge) ───────────────────────────────
     if (lower.length >= 2) {
       try {
-        final contacts = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.lookupContact(lower);
+        final contacts = await AndroidBridge.instance.lookupContact(lower);
         for (final c in contacts) {
-          results.add(SearchResult(
-            type: SearchResultType.contact,
-            title: c.name,
-            subtitle: c.phone,
-            score: 0.7,
-          ));
+          results.add(
+            SearchResult(
+              type: SearchResultType.contact,
+              title: c.name,
+              subtitle: c.phone,
+              score: 0.7,
+            ),
+          );
         }
-      } catch (e, st) { AppLogger.warn('LauncherSearch', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('LauncherSearch', 'Caught: $e', e, st);
+      }
     }
 
     // Sort by score descending
@@ -125,14 +132,22 @@ AndroidBridge.instance.lookupContact(lower);
     final settings = [
       const _SettingItem('WiFi Settings', 'wifi', Icons.wifi_rounded),
       const _SettingItem('Bluetooth', 'bluetooth', Icons.bluetooth_rounded),
-      const _SettingItem('Brightness', 'brightness', Icons.brightness_6_rounded),
+      const _SettingItem(
+        'Brightness',
+        'brightness',
+        Icons.brightness_6_rounded,
+      ),
       const _SettingItem('Volume', 'volume', Icons.volume_up_rounded),
       const _SettingItem('Battery', 'battery', Icons.battery_std_rounded),
       const _SettingItem('Display', 'display', Icons.display_settings_rounded),
       const _SettingItem('Sound', 'sound', Icons.equalizer_rounded),
       const _SettingItem('Storage', 'storage', Icons.storage_rounded),
       const _SettingItem('Apps', 'apps', Icons.apps_rounded),
-      const _SettingItem('Notifications', 'notifications', Icons.notifications_rounded),
+      const _SettingItem(
+        'Notifications',
+        'notifications',
+        Icons.notifications_rounded,
+      ),
       const _SettingItem('Location', 'location', Icons.location_on_rounded),
       const _SettingItem('Security', 'security', Icons.security_rounded),
       const _SettingItem('Privacy', 'privacy', Icons.privacy_tip_rounded),
@@ -141,13 +156,15 @@ AndroidBridge.instance.lookupContact(lower);
 
     return settings
         .where((s) => s.name.toLowerCase().contains(query))
-        .map((s) => SearchResult(
-              type: SearchResultType.setting,
-              title: s.name,
-              subtitle: 'System Settings',
-              iconData: s.icon,
-              score: 0.6,
-            ))
+        .map(
+          (s) => SearchResult(
+            type: SearchResultType.setting,
+            title: s.name,
+            subtitle: 'System Settings',
+            iconData: s.icon,
+            score: 0.6,
+          ),
+        )
         .toList();
   }
 
@@ -155,26 +172,44 @@ AndroidBridge.instance.lookupContact(lower);
 
   List<SearchResult> _searchQuickActions(String query) {
     final actions = [
-      const _QuickActionItem('Flashlight', 'flashlight', Icons.flashlight_on_rounded),
-      const _QuickActionItem('Calculator', 'calculator', Icons.calculate_rounded),
+      const _QuickActionItem(
+        'Flashlight',
+        'flashlight',
+        Icons.flashlight_on_rounded,
+      ),
+      const _QuickActionItem(
+        'Calculator',
+        'calculator',
+        Icons.calculate_rounded,
+      ),
       const _QuickActionItem('Clock', 'clock', Icons.access_time_rounded),
-      const _QuickActionItem('Calendar', 'calendar', Icons.calendar_month_rounded),
+      const _QuickActionItem(
+        'Calendar',
+        'calendar',
+        Icons.calendar_month_rounded,
+      ),
       const _QuickActionItem('Camera', 'camera', Icons.camera_alt_rounded),
       const _QuickActionItem('Record Audio', 'record', Icons.mic_rounded),
-      const _QuickActionItem('QR Scanner', 'qr_scan', Icons.qr_code_scanner_rounded),
+      const _QuickActionItem(
+        'QR Scanner',
+        'qr_scan',
+        Icons.qr_code_scanner_rounded,
+      ),
       const _QuickActionItem('Timer', 'timer', Icons.timer_rounded),
     ];
 
     return actions
         .where((a) => a.name.toLowerCase().contains(query))
-        .map((a) => SearchResult(
-              type: SearchResultType.action,
-              title: a.name,
-              subtitle: 'Quick Action',
-              actionKey: a.key,
-              iconData: a.icon,
-              score: 0.5,
-            ))
+        .map(
+          (a) => SearchResult(
+            type: SearchResultType.action,
+            title: a.name,
+            subtitle: 'Quick Action',
+            actionKey: a.key,
+            iconData: a.icon,
+            score: 0.5,
+          ),
+        )
         .toList();
   }
 }
@@ -183,12 +218,7 @@ AndroidBridge.instance.lookupContact(lower);
 // Search Result Models
 // ═══════════════════════════════════════════════════════════════════════════
 
-enum SearchResultType {
-  app,
-  contact,
-  setting,
-  action,
-}
+enum SearchResultType { app, contact, setting, action }
 
 class SearchResult {
   final SearchResultType type;

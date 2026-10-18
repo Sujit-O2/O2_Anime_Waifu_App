@@ -20,7 +20,8 @@ class MultiTurnReasoningPage extends StatefulWidget {
   State<MultiTurnReasoningPage> createState() => _MultiTurnReasoningPageState();
 }
 
-class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with TickerProviderStateMixin {
+class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage>
+    with TickerProviderStateMixin {
   // TODO: Ensure TextEditingController is disposed
 
   final _inputCtrl = TextEditingController();
@@ -35,8 +36,14 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
   @override
   void initState() {
     super.initState();
-    _emptyStateCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 10))..repeat();
-    _bubbleSlideCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+    _emptyStateCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 10),
+    )..repeat();
+    _bubbleSlideCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
   }
 
   @override
@@ -67,41 +74,55 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
       final List<Map<String, String>> apiMessages = [
         {
           'role': 'system',
-          'content': 'You are a reasoning assistant. Think step by step. Break down complex problems into clear logical steps. Show your reasoning chain. Be thorough but concise. Use numbered steps for clarity.'
+          'content':
+              'You are a reasoning assistant. Think step by step. Break down complex problems into clear logical steps. Show your reasoning chain. Be thorough but concise. Use numbered steps for clarity.',
         },
         ..._messages.map((m) => {'role': m['role']!, 'content': m['content']!}),
       ];
 
-      final resp = await secureHttpClient.post(
-        Uri.parse(ApiConfig.groqChatUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
-        },
-        body: jsonEncode({
-          'model': 'openai/gpt-oss-120b',
-          'messages': apiMessages,
-          'temperature': 0.4,
-          'max_tokens': 2000,
-        }),
-      ).timeout(const Duration(seconds: 30));
+      final resp = await secureHttpClient
+          .post(
+            Uri.parse(ApiConfig.groqChatUrl),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
+            },
+            body: jsonEncode({
+              'model': 'openai/gpt-oss-120b',
+              'messages': apiMessages,
+              'temperature': 0.4,
+              'max_tokens': 2000,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
-        final content = data['choices']?[0]?['message']?['content'] ?? 'No response generated.';
+        final content =
+            data['choices']?[0]?['message']?['content'] ??
+            'No response generated.';
         if (mounted) {
-          setState(() => _messages.add({'role': 'assistant', 'content': content}));
+          setState(
+            () => _messages.add({'role': 'assistant', 'content': content}),
+          );
           _bubbleSlideCtrl.forward(from: 0);
         }
       } else {
         if (mounted) {
-          setState(() => _messages.add({'role': 'assistant', 'content': 'Error: Failed to get response (${resp.statusCode})'}));
+          setState(
+            () => _messages.add({
+              'role': 'assistant',
+              'content': 'Error: Failed to get response (${resp.statusCode})',
+            }),
+          );
         }
       }
     } catch (e, st) {
       AppLogger.error('Error', 'Exception caught', e, st);
       if (mounted) {
-        setState(() => _messages.add({'role': 'assistant', 'content': 'Error: $e'}));
+        setState(
+          () => _messages.add({'role': 'assistant', 'content': 'Error: $e'}),
+        );
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -112,7 +133,11 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
   void _scrollToBottom() {
     Future.delayed(const Duration(milliseconds: 100), () {
       if (_scrollCtrl.hasClients) {
-        _scrollCtrl.animateTo(_scrollCtrl.position.maxScrollExtent, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+        _scrollCtrl.animateTo(
+          _scrollCtrl.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
       }
     });
   }
@@ -139,7 +164,9 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               _buildTurnCounter(tokens, theme),
@@ -159,21 +186,33 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Icon(Icons.psychology, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
           Expanded(
-            child: // TODO(i18n): Multi-Turn Reasoning
-      Text('Multi-Turn Reasoning',
-              style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 18, fontWeight: FontWeight.w800),
+            child: Text(
+              'Multi-Turn Reasoning',
+              style: GoogleFonts.outfit(
+                color: tokens.onSurface,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
           if (_messages.isNotEmpty)
             IconButton(
               onPressed: _clearChat,
-              icon: Icon(Icons.delete_outline, color: tokens.textMuted, size: 20),
+              icon: Icon(
+                Icons.delete_outline,
+                color: tokens.textMuted,
+                size: 20,
+              ),
             ),
         ],
       ),
@@ -189,9 +228,13 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
         children: [
           Icon(Icons.timeline, color: theme.colorScheme.primary, size: 16),
           const SizedBox(width: 8),
-          // TODO(i18n): Turn $_turnCount • Chain of Thought
-      Text('Turn $_turnCount • Chain of Thought',
-            style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600),
+          Text(
+            'Turn $_turnCount • Chain of Thought',
+            style: GoogleFonts.outfit(
+              color: tokens.textSoft,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -236,24 +279,45 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
                         cos(_emptyStateCtrl.value * 2 * pi + i * pi / 2.5) * 25,
                       ),
                       child: Opacity(
-                        opacity: 0.12 + 0.06 * sin(_emptyStateCtrl.value * 2 * pi + i),
+                        opacity:
+                            0.12 +
+                            0.06 * sin(_emptyStateCtrl.value * 2 * pi + i),
                         child: Icon(
-                          [Icons.help_outline, Icons.psychology, Icons.lightbulb_outline, Icons.arrow_forward_ios, Icons.check_circle_outline][i],
+                          [
+                            Icons.help_outline,
+                            Icons.psychology,
+                            Icons.lightbulb_outline,
+                            Icons.arrow_forward_ios,
+                            Icons.check_circle_outline,
+                          ][i],
                           size: 24,
                           color: tokens.textMuted,
                         ),
                       ),
                     ),
-                  Icon(Icons.lightbulb_outline, size: 64, color: tokens.textMuted),
+                  Icon(
+                    Icons.lightbulb_outline,
+                    size: 64,
+                    color: tokens.textMuted,
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
-              // TODO(i18n): Complex questions, broken down
-      Text('Complex questions, broken down', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(
+                'Complex questions, broken down',
+                style: GoogleFonts.outfit(
+                  color: tokens.textMuted,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 8),
-              // TODO(i18n): Ask anything that benefits from step-by-step reasoning.
-      Text('Ask anything that benefits from step-by-step reasoning.',
-                style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+              Text(
+                'Ask anything that benefits from step-by-step reasoning.',
+                style: GoogleFonts.outfit(
+                  color: tokens.textMuted,
+                  fontSize: 12,
+                ),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -263,7 +327,12 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
     );
   }
 
-  Widget _buildMessageBubble(String text, bool isUser, AppDesignTokens tokens, int index) {
+  Widget _buildMessageBubble(
+    String text,
+    bool isUser,
+    AppDesignTokens tokens,
+    int index,
+  ) {
     final theme = Theme.of(context);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
@@ -278,17 +347,30 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
       child: Align(
         alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
         child: Container(
-          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.85),
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.85,
+          ),
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             gradient: isUser
-                ? LinearGradient(colors: [Theme.of(context).colorScheme.primary.withValues(alpha: 0.2), Theme.of(context).colorScheme.secondary.withValues(alpha: 0.15)])
+                ? LinearGradient(
+                    colors: [
+                      Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.2),
+                      Theme.of(
+                        context,
+                      ).colorScheme.secondary.withValues(alpha: 0.15),
+                    ],
+                  )
                 : null,
             color: isUser ? null : tokens.panelElevated,
             border: Border.all(
-              color: isUser ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3) : tokens.outline,
+              color: isUser
+                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)
+                  : tokens.outline,
             ),
             boxShadow: [
               BoxShadow(
@@ -308,8 +390,14 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
                     children: [
                       Icon(Icons.smart_toy, size: 14, color: tokens.textMuted),
                       const SizedBox(width: 4),
-                      // TODO(i18n): Reasoning Chain
-      Text('Reasoning Chain', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10, fontWeight: FontWeight.w600)),
+                      Text(
+                        'Reasoning Chain',
+                        style: GoogleFonts.outfit(
+                          color: tokens.textMuted,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -345,11 +433,16 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
             SizedBox(
               width: 16,
               height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2, color: tokens.textMuted),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: tokens.textMuted,
+              ),
             ),
             const SizedBox(width: 8),
-            // TODO(i18n): Thinking step by step...
-      Text('Thinking step by step...', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
+            Text(
+              'Thinking step by step...',
+              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
+            ),
           ],
         ),
       ),
@@ -387,16 +480,26 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
-                  colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)],
+                  colors: [
+                    theme.colorScheme.primary,
+                    theme.colorScheme.primary.withValues(alpha: 0.8),
+                  ],
                 ),
                 boxShadow: [
-                  BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 2)),
+                  BoxShadow(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
                 ],
               ),
               child: _loading
                   ? const Padding(
                       padding: EdgeInsets.all(12),
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : const Icon(Icons.send, color: Colors.white, size: 20),
             ),

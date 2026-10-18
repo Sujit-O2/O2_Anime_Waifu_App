@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// Emotional AI Service
 /// Detects user emotional state and generates comfort/motivation
 class EmotionalAIService {
@@ -32,12 +31,50 @@ class EmotionalAIService {
   // Locale-aware emotion keyword config (#160)
   // Default English keywords; callers can override via setEmotionKeywordsForLocale
   // or inject l10n strings. Locale codes: 'en','ja','hi','ar'.
-  static const Map<String, Map<String, List<String>>> _emotionKeywordsByLocale = {
+  static const Map<String, Map<String, List<String>>>
+  _emotionKeywordsByLocale = {
     'en': {
-      'sad': ['sad', 'depressed', 'lonely', 'empty', 'worthless', 'cry', 'painful', 'hurt', 'grief', 'miserable'],
-      'happy': ['happy', 'excited', 'joyful', 'blessed', 'grateful', 'amazing', 'wonderful', 'love', 'smile'],
-      'anxious': ['anxious', 'worried', 'scared', 'nervous', 'panic', 'stress', 'overwhelmed', 'unsure'],
-      'angry': ['angry', 'furious', 'hate', 'annoyed', 'irritated', 'frustrated'],
+      'sad': [
+        'sad',
+        'depressed',
+        'lonely',
+        'empty',
+        'worthless',
+        'cry',
+        'painful',
+        'hurt',
+        'grief',
+        'miserable',
+      ],
+      'happy': [
+        'happy',
+        'excited',
+        'joyful',
+        'blessed',
+        'grateful',
+        'amazing',
+        'wonderful',
+        'love',
+        'smile',
+      ],
+      'anxious': [
+        'anxious',
+        'worried',
+        'scared',
+        'nervous',
+        'panic',
+        'stress',
+        'overwhelmed',
+        'unsure',
+      ],
+      'angry': [
+        'angry',
+        'furious',
+        'hate',
+        'annoyed',
+        'irritated',
+        'frustrated',
+      ],
       'calm': ['relax', 'calm', 'peace', 'serene', 'quiet', 'rest'],
     },
     'ja': {
@@ -49,23 +86,52 @@ class EmotionalAIService {
     },
     'hi': {
       'sad': ['sad', 'depressed', 'lonely', 'उदास', 'अकेला', 'दुखी', 'रोना'],
-      'happy': ['happy', 'excited', 'joyful', 'खुश', 'प्रसन्न', 'आनंद', 'मुस्कान'],
-      'anxious': ['anxious', 'worried', 'scared', 'चिंतित', 'घबराया', 'डरा', 'तनाव'],
+      'happy': [
+        'happy',
+        'excited',
+        'joyful',
+        'खुश',
+        'प्रसन्न',
+        'आनंद',
+        'मुस्कान',
+      ],
+      'anxious': [
+        'anxious',
+        'worried',
+        'scared',
+        'चिंतित',
+        'घबराया',
+        'डरा',
+        'तनाव',
+      ],
       'angry': ['angry', 'furious', 'गुस्सा', 'नाराज', 'क्रोध', 'नफरत'],
       'calm': ['relax', 'calm', 'peace', 'शांत', 'आराम', 'सुकून', 'स्थिर'],
     },
     'ar': {
       'sad': ['sad', 'depressed', 'lonely', 'حزين', 'وحيد', 'يبكي', 'ألم'],
-      'happy': ['happy', 'excited', 'joyful', 'سعيد', 'فرح', 'مبهج', 'حب', 'ابتسامة'],
+      'happy': [
+        'happy',
+        'excited',
+        'joyful',
+        'سعيد',
+        'فرح',
+        'مبهج',
+        'حب',
+        'ابتسامة',
+      ],
       'anxious': ['anxious', 'worried', 'scared', 'قلق', 'خائف', 'توتر', 'ذعر'],
       'angry': ['angry', 'furious', 'غاضب', 'يكره', 'منزعج', 'محبط'],
       'calm': ['relax', 'calm', 'peace', 'هادئ', 'سلام', 'استرخاء', 'سكون'],
     },
   };
-  static final Map<String, Map<String, List<String>>> _customKeywordsByLocale = {};
+  static final Map<String, Map<String, List<String>>> _customKeywordsByLocale =
+      {};
 
   /// Override keywords for a given locale (e.g. from l10n arb or remote config).
-  static void setEmotionKeywordsForLocale(String locale, Map<String, List<String>> keywords) {
+  static void setEmotionKeywordsForLocale(
+    String locale,
+    Map<String, List<String>> keywords,
+  ) {
     _customKeywordsByLocale[locale] = keywords;
   }
 
@@ -78,9 +144,12 @@ class EmotionalAIService {
 
   // ===== EMOTION DETECTION =====
   /// Detect emotional state from user input. Locale-aware via config/l10n (#160).
-  Future<DetectedEmotion> detectEmotion(String userInput, {String locale = 'en'}) async {
+  Future<DetectedEmotion> detectEmotion(
+    String userInput, {
+    String locale = 'en',
+  }) async {
     final cleanInput = userInput.toLowerCase();
-    
+
     // Analyze text for emotional markers — locale-aware lookup
     double sadness = 0, happiness = 0, anxiety = 0, anger = 0, calm = 0;
 
@@ -133,7 +202,9 @@ class EmotionalAIService {
       'calm': calm,
     };
 
-    final primaryEmotion = emotions.entries.reduce((a, b) => a.value > b.value ? a : b).key;
+    final primaryEmotion = emotions.entries
+        .reduce((a, b) => a.value > b.value ? a : b)
+        .key;
 
     // Store in history
     final state = EmotionalState(
@@ -162,9 +233,8 @@ class EmotionalAIService {
     final response = _comfortResponses[emotion];
     if (response != null) {
       // Rotate through responses
-      return response.responses[
-        DateTime.now().millisecond % response.responses.length
-      ];
+      return response.responses[DateTime.now().millisecond %
+          response.responses.length];
     }
     return 'I\'m here for you. Tell me what\'s on your mind.';
   }
@@ -259,11 +329,13 @@ class EmotionalAIService {
       );
     }
 
-    final avgIntensity = relevant.fold<double>(0, (a, b) => a + b.intensity) / relevant.length;
-    
+    final avgIntensity =
+        relevant.fold<double>(0, (a, b) => a + b.intensity) / relevant.length;
+
     final emotionCounts = <String, int>{};
     for (final state in relevant) {
-      emotionCounts[state.primaryEmotion] = (emotionCounts[state.primaryEmotion] ?? 0) + 1;
+      emotionCounts[state.primaryEmotion] =
+          (emotionCounts[state.primaryEmotion] ?? 0) + 1;
     }
 
     final dominantEmotion = emotionCounts.entries
@@ -271,9 +343,13 @@ class EmotionalAIService {
         .key;
 
     // Calculate emotional stability (lower variance = more stable)
-    final variance = relevant.fold<double>(0, (sum, e) => 
-      sum + (e.intensity - avgIntensity) * (e.intensity - avgIntensity)
-    ) / relevant.length;
+    final variance =
+        relevant.fold<double>(
+          0,
+          (sum, e) =>
+              sum + (e.intensity - avgIntensity) * (e.intensity - avgIntensity),
+        ) /
+        relevant.length;
     final stability = 1.0 - (variance.clamp(0.0, 1.0));
 
     return EmotionalTrend(
@@ -293,7 +369,8 @@ class EmotionalAIService {
 
     final breakdown = <String, double>{};
     for (final state in relevant) {
-      breakdown[state.primaryEmotion] = (breakdown[state.primaryEmotion] ?? 0) + 1;
+      breakdown[state.primaryEmotion] =
+          (breakdown[state.primaryEmotion] ?? 0) + 1;
     }
 
     if (breakdown.isEmpty) return {};
@@ -394,12 +471,16 @@ ${trend.emotionalStability > 0.7 ? '✓ Your emotional state is stable and healt
   String _extractTrigger(String input) {
     if (input.contains('anime')) return 'anime';
     if (input.contains('work') || input.contains('job')) return 'work';
-    if (input.contains('friend') || input.contains('family')) return 'relationship';
+    if (input.contains('friend') || input.contains('family'))
+      return 'relationship';
     if (input.contains('sleep') || input.contains('tired')) return 'fatigue';
     return 'unknown';
   }
 
-  Future<String> _generateRecommendation(String emotion, double intensity) async {
+  Future<String> _generateRecommendation(
+    String emotion,
+    double intensity,
+  ) async {
     if (intensity < 0.3) {
       return 'You seem to be doing well. Want to chat or watch your favorite anime?';
     }
@@ -425,8 +506,10 @@ ${trend.emotionalStability > 0.7 ? '✓ Your emotional state is stable and healt
     final recent = states.sublist((states.length * 0.7).toInt());
     final older = states.sublist(0, (states.length * 0.3).toInt());
 
-    final avgRecent = recent.fold<double>(0, (a, b) => a + b.intensity) / recent.length;
-    final avgOlder = older.fold<double>(0, (a, b) => a + b.intensity) / older.length;
+    final avgRecent =
+        recent.fold<double>(0, (a, b) => a + b.intensity) / recent.length;
+    final avgOlder =
+        older.fold<double>(0, (a, b) => a + b.intensity) / older.length;
 
     if (avgRecent > avgOlder + 0.1) return 'worsening';
     if (avgRecent < avgOlder - 0.1) return 'improving';
@@ -471,16 +554,21 @@ ${trend.emotionalStability > 0.7 ? '✓ Your emotional state is stable and healt
     // Cap history to prevent unbounded growth
     if (_emotionalHistory.length > _maxHistoryEntries) {
       final sortedKeys = _emotionalHistory.keys.toList()..sort();
-      final keysToRemove = sortedKeys.sublist(0, _emotionalHistory.length - _maxHistoryEntries);
+      final keysToRemove = sortedKeys.sublist(
+        0,
+        _emotionalHistory.length - _maxHistoryEntries,
+      );
       for (final key in keysToRemove) {
         _emotionalHistory.remove(key);
       }
     }
     final data = _emotionalHistory.entries
-        .map((e) => jsonEncode({
-          'date': e.key.toIso8601String(),
-          'state': e.value.toJson(),
-        }))
+        .map(
+          (e) => jsonEncode({
+            'date': e.key.toIso8601String(),
+            'state': e.value.toJson(),
+          }),
+        )
         .toList();
     await _prefs.setStringList('emotional_history', data);
   }
@@ -491,9 +579,11 @@ ${trend.emotionalStability > 0.7 ? '✓ Your emotional state is stable and healt
       try {
         final decoded = jsonDecode(item) as Map<String, dynamic>;
         final date = DateTime.parse(decoded['date'] as String);
-        final state = EmotionalState.fromJson(decoded['state'] as Map<String, dynamic>);
+        final state = EmotionalState.fromJson(
+          decoded['state'] as Map<String, dynamic>,
+        );
         _emotionalHistory[date] = state;
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug('EmotionalAI', 'Error loading state: $e');
       }
     }
@@ -553,7 +643,9 @@ class EmotionalState {
       timestamp: DateTime.parse(json['timestamp'] as String),
       primaryEmotion: json['primaryEmotion'] as String,
       emotionScores: Map<String, double>.from(
-        (json['emotionScores'] as Map).map((k, v) => MapEntry(k as String, (v as num).toDouble()))
+        (json['emotionScores'] as Map).map(
+          (k, v) => MapEntry(k as String, (v as num).toDouble()),
+        ),
       ),
       intensity: (json['intensity'] as num).toDouble(),
       trigger: json['trigger'] as String? ?? 'unknown',
@@ -593,10 +685,5 @@ class ComfortResponse {
   final String emotion;
   final List<String> responses;
 
-  ComfortResponse({
-    required this.emotion,
-    required this.responses,
-  });
+  ComfortResponse({required this.emotion, required this.responses});
 }
-
-

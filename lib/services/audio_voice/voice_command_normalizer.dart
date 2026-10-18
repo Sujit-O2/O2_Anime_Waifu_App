@@ -9,6 +9,7 @@
 ///
 /// STRICT TRIGGER GUARANTEE:
 library;
+
 /// Uses strict regex pattern matching, word boundary guards, and an extensive
 /// conversational query filter so normal waifu conversation, questions, roleplay,
 /// affectionate talk, or casual phrases NEVER trigger false positive device actions.
@@ -115,17 +116,38 @@ class VoiceCommandNormalizer {
     ];
 
     for (final phrase in casualPhrases) {
-      if (t == phrase || t.startsWith('$phrase ') || t.endsWith(' $phrase') || t.contains(' $phrase ')) {
+      if (t == phrase ||
+          t.startsWith('$phrase ') ||
+          t.endsWith(' $phrase') ||
+          t.contains(' $phrase ')) {
         return true;
       }
     }
 
     // 3. Question starter patterns (must pass to LLM)
     final questionStarters = [
-      'who ', 'what ', 'where ', 'when ', 'why ', 'how ',
-      'is ', 'are ', 'do ', 'does ', 'did ', 'can ', 'could ',
-      'would ', 'will ', 'should ', 'may ', 'might ', 'shall ',
-      'explain ', 'describe ', 'define ',
+      'who ',
+      'what ',
+      'where ',
+      'when ',
+      'why ',
+      'how ',
+      'is ',
+      'are ',
+      'do ',
+      'does ',
+      'did ',
+      'can ',
+      'could ',
+      'would ',
+      'will ',
+      'should ',
+      'may ',
+      'might ',
+      'shall ',
+      'explain ',
+      'describe ',
+      'define ',
     ];
 
     for (final starter in questionStarters) {
@@ -159,19 +181,28 @@ class VoiceCommandNormalizer {
 
   static String? _tryMusic(String t) {
     // PAUSE
-    if (RegExp(r'\b(pause|stop)\s+(music|song|playback)\b', caseSensitive: false).hasMatch(t) ||
+    if (RegExp(
+          r'\b(pause|stop)\s+(music|song|playback)\b',
+          caseSensitive: false,
+        ).hasMatch(t) ||
         t == 'pause music' ||
         t == 'stop music') {
       return 'Action: MUSIC_PAUSE';
     }
     // NEXT
-    if (RegExp(r'\b(next|skip)\s+(song|track)\b', caseSensitive: false).hasMatch(t) ||
+    if (RegExp(
+          r'\b(next|skip)\s+(song|track)\b',
+          caseSensitive: false,
+        ).hasMatch(t) ||
         t == 'skip song' ||
         t == 'next song') {
       return 'Action: MUSIC_NEXT';
     }
     // PREVIOUS
-    if (RegExp(r'\b(previous|prev)\s+(song|track)\b', caseSensitive: false).hasMatch(t) ||
+    if (RegExp(
+          r'\b(previous|prev)\s+(song|track)\b',
+          caseSensitive: false,
+        ).hasMatch(t) ||
         t == 'previous song') {
       return 'Action: MUSIC_PREV';
     }
@@ -184,7 +215,10 @@ class VoiceCommandNormalizer {
     if (playMatch != null) {
       var query = playMatch.group(1)?.trim() ?? '';
       // Guard against non-music phrases
-      if (RegExp(r'\b(game|with|roleplay|around)\b', caseSensitive: false).hasMatch(query)) {
+      if (RegExp(
+        r'\b(game|with|roleplay|around)\b',
+        caseSensitive: false,
+      ).hasMatch(query)) {
         return null;
       }
       query = _stripNoise(query);
@@ -192,10 +226,20 @@ class VoiceCommandNormalizer {
         String app = '';
         if (query.contains('spotify')) {
           app = 'Spotify';
-          query = query.replaceAll(RegExp(r'\s*(on|in)?\s*spotify', caseSensitive: false), '').trim();
+          query = query
+              .replaceAll(
+                RegExp(r'\s*(on|in)?\s*spotify', caseSensitive: false),
+                '',
+              )
+              .trim();
         } else if (query.contains('youtube')) {
           app = 'YouTube';
-          query = query.replaceAll(RegExp(r'\s*(on|in)?\s*youtube', caseSensitive: false), '').trim();
+          query = query
+              .replaceAll(
+                RegExp(r'\s*(on|in)?\s*youtube', caseSensitive: false),
+                '',
+              )
+              .trim();
         }
         if (query.isNotEmpty) {
           return 'Action: MUSIC_PLAY\nQuery: $query${app.isNotEmpty ? '\nApp: $app' : ''}';
@@ -276,8 +320,23 @@ class VoiceCommandNormalizer {
 
     // Guard against conversational "call me...", "call you...", "what do you call"
     final forbiddenTargets = [
-      'me', 'you', WaifuProfiles.currentPetName, 'baby', 'hero', 'user', WaifuProfiles.current.name.toLowerCase(), '02',
-      'back', 'it', 'this', 'that', 'again', 'later', 'him', 'her', 'them'
+      'me',
+      'you',
+      WaifuProfiles.currentPetName,
+      'baby',
+      'hero',
+      'user',
+      WaifuProfiles.current.name.toLowerCase(),
+      '02',
+      'back',
+      'it',
+      'this',
+      'that',
+      'again',
+      'later',
+      'him',
+      'her',
+      'them',
     ];
 
     if (forbiddenTargets.contains(target.toLowerCase()) ||
@@ -384,7 +443,9 @@ class VoiceCommandNormalizer {
       return 'Action: GET_WEATHER\nCity: $city';
     }
 
-    if (t == 'what is the weather' || t == 'weather forecast' || t == 'outside weather') {
+    if (t == 'what is the weather' ||
+        t == 'weather forecast' ||
+        t == 'outside weather') {
       return 'Action: GET_WEATHER\nCity: current location';
     }
 
@@ -605,8 +666,8 @@ class VoiceCommandNormalizer {
         .replaceAll(
           RegExp(
             r'\b(please|bro|yaar|na|now|for me|can you|hey|ok|okay|buddy|darling|zero two)\b'
-            .replaceAll('darling', petName)
-            .replaceAll('zero two', '$currentName|zero two'),
+                .replaceAll('darling', petName)
+                .replaceAll('zero two', '$currentName|zero two'),
             caseSensitive: false,
           ),
           '',

@@ -1,0 +1,3 @@
+class PluginUpgradeChecker {
+  void checkSafety() {}
+}

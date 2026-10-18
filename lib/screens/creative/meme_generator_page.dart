@@ -26,13 +26,21 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
     {'name': 'Cool', 'emoji': '😎', 'color': 0xFFFFEB3B, 'bg': 0xFF1B1B0D},
     {'name': 'Confused', 'emoji': '🤔', 'color': 0xFF9C27B0, 'bg': 0xFF1B0D1B},
     {'name': 'Love', 'emoji': '🥰', 'color': 0xFFFF0057, 'bg': 0xFF1B0D15},
-    {'name': 'Mind Blown', 'emoji': '🤯', 'color': 0xFF00BCD4, 'bg': 0xFF0D1B1B},
+    {
+      'name': 'Mind Blown',
+      'emoji': '🤯',
+      'color': 0xFF00BCD4,
+      'bg': 0xFF0D1B1B,
+    },
   ];
 
   @override
   void initState() {
     super.initState();
-    _shareAnimCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+    _shareAnimCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
   }
 
   @override
@@ -66,7 +74,9 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               _buildPreview(tokens, theme, template),
@@ -90,18 +100,33 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Icon(Icons.mood, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          Text('Meme Generator', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            'Meme Generator',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildPreview(AppDesignTokens tokens, ThemeData theme, Map<String, dynamic> template) {
+  Widget _buildPreview(
+    AppDesignTokens tokens,
+    ThemeData theme,
+    Map<String, dynamic> template,
+  ) {
     return GlassCard(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(24),
@@ -119,7 +144,10 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
             ),
           ],
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
             if (_topCtrl.text.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -132,7 +160,9 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
                       color: Colors.white,
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
-                      shadows: const [Shadow(color: Colors.black, blurRadius: 4)],
+                      shadows: const [
+                        Shadow(color: Colors.black, blurRadius: 4),
+                      ],
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -142,8 +172,12 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
               tween: Tween(begin: 0.8, end: 1.0),
               duration: const Duration(milliseconds: 400),
               curve: Curves.elasticOut,
-              builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
-              child: Text(template['emoji'] as String, style: const TextStyle(fontSize: 72)),
+              builder: (_, scale, child) =>
+                  Transform.scale(scale: scale, child: child),
+              child: Text(
+                template['emoji'] as String,
+                style: const TextStyle(fontSize: 72),
+              ),
             ),
             if (_bottomCtrl.text.isNotEmpty)
               Padding(
@@ -157,7 +191,9 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
                       color: Colors.white,
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
-                      shadows: const [Shadow(color: Colors.black, blurRadius: 4)],
+                      shadows: const [
+                        Shadow(color: Colors.black, blurRadius: 4),
+                      ],
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -185,7 +221,8 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
               tween: Tween(begin: 1.0, end: selected ? 1.15 : 1.0),
               duration: const Duration(milliseconds: 300),
               curve: Curves.elasticOut,
-              builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+              builder: (_, scale, child) =>
+                  Transform.scale(scale: scale, child: child),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 width: 56,
@@ -194,22 +231,37 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
                   borderRadius: BorderRadius.circular(12),
                   color: Color(t['bg'] as int),
                   border: Border.all(
-                    color: selected ? Color(t['color'] as int) : Colors.transparent,
+                    color: selected
+                        ? Color(t['color'] as int)
+                        : Colors.transparent,
                     width: 2,
                   ),
-                  boxShadow: selected ? [
-                    BoxShadow(
-                      color: Color(t['color'] as int).withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      spreadRadius: 1,
-                    ),
-                  ] : null,
+                  boxShadow: selected
+                      ? [
+                          BoxShadow(
+                            color: Color(
+                              t['color'] as int,
+                            ).withValues(alpha: 0.3),
+                            blurRadius: 8,
+                            spreadRadius: 1,
+                          ),
+                        ]
+                      : null,
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(t['emoji'] as String, style: const TextStyle(fontSize: 20)),
-                    Text(t['name'] as String, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 8)),
+                    Text(
+                      t['emoji'] as String,
+                      style: const TextStyle(fontSize: 20),
+                    ),
+                    Text(
+                      t['name'] as String,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        fontSize: 8,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -220,7 +272,10 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
     );
   }
 
-  Widget _buildTextInput(AppDesignTokens tokens, Map<String, dynamic> template) {
+  Widget _buildTextInput(
+    AppDesignTokens tokens,
+    Map<String, dynamic> template,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -257,7 +312,11 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
     );
   }
 
-  Widget _buildActionButtons(AppDesignTokens tokens, ThemeData theme, Map<String, dynamic> template) {
+  Widget _buildActionButtons(
+    AppDesignTokens tokens,
+    ThemeData theme,
+    Map<String, dynamic> template,
+  ) {
     final memeText = _topCtrl.text.isNotEmpty || _bottomCtrl.text.isNotEmpty
         ? '${_topCtrl.text}\n${_bottomCtrl.text}'
         : 'Tap a template and add text!';
@@ -273,7 +332,13 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: memeText));
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Meme text copied!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)),
+                  SnackBar(
+                    content: Text(
+                      'Meme text copied!',
+                      style: GoogleFonts.outfit(),
+                    ),
+                    backgroundColor: const Color(0xFF4CAF50),
+                  ),
                 );
               },
             ),
@@ -290,7 +355,13 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
                     _triggerShareAnimation();
                     Clipboard.setData(ClipboardData(text: memeText));
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Copied! Paste anywhere to share.', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF2196F3)),
+                      SnackBar(
+                        content: Text(
+                          'Copied! Paste anywhere to share.',
+                          style: GoogleFonts.outfit(),
+                        ),
+                        backgroundColor: const Color(0xFF2196F3),
+                      ),
                     );
                   },
                 ),
@@ -345,5 +416,6 @@ class _ShareRipplePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ShareRipplePainter old) => old.progress != progress;
+  bool shouldRepaint(covariant _ShareRipplePainter old) =>
+      old.progress != progress;
 }

@@ -2,7 +2,6 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// 🧠 Debate & Critical Thinking Trainer Service
 ///
 /// Practice arguments with logical feedback.
@@ -22,7 +21,10 @@ class DebateCriticalThinkingService {
 
   Future<void> initialize() async {
     await _loadData();
-    AppLogger.debug('DebateCriticalThinking', 'Initialized with $_totalDebates debates');
+    AppLogger.debug(
+      'DebateCriticalThinking',
+      'Initialized with $_totalDebates debates',
+    );
   }
 
   Future<DebateTopic> createDebateTopic({
@@ -97,7 +99,10 @@ class DebateCriticalThinkingService {
 
     await _saveData();
 
-    AppLogger.debug('DebateCriticalThinking', 'Added argument to topic: $topicId');
+    AppLogger.debug(
+      'DebateCriticalThinking',
+      'Added argument to topic: $topicId',
+    );
     return argument;
   }
 
@@ -131,12 +136,14 @@ class DebateCriticalThinkingService {
     if (argument.claim.toLowerCase().contains('always') ||
         argument.claim.toLowerCase().contains('never')) {
       weaknesses.add(
-          'Watch for absolute statements - they may indicate overgeneralization');
+        'Watch for absolute statements - they may indicate overgeneralization',
+      );
       logicalValidity -= 0.5;
     }
 
-    if (argument.evidence
-        .any((e) => e.toLowerCase().contains('everyone knows'))) {
+    if (argument.evidence.any(
+      (e) => e.toLowerCase().contains('everyone knows'),
+    )) {
       weaknesses.add('Appeal to common belief is not strong evidence');
       logicalValidity -= 0.5;
     }
@@ -144,7 +151,8 @@ class DebateCriticalThinkingService {
     // Check confidence vs evidence
     if (argument.confidence > 0.8 && argument.evidence.length < 2) {
       weaknesses.add(
-          'High confidence with limited evidence - consider being more cautious');
+        'High confidence with limited evidence - consider being more cautious',
+      );
       logicalValidity -= 0.5;
     }
 
@@ -214,7 +222,10 @@ class DebateCriticalThinkingService {
 
     await _saveData();
 
-    AppLogger.debug('DebateCriticalThinking', 'Added response to exercise: $exerciseId');
+    AppLogger.debug(
+      'DebateCriticalThinking',
+      'Added response to exercise: $exerciseId',
+    );
   }
 
   String getArgumentFeedback(String argumentId) {
@@ -224,9 +235,11 @@ class DebateCriticalThinkingService {
     buffer.writeln('📝 Argument Analysis for: "${argument.claim}"');
     buffer.writeln('');
     buffer.writeln(
-        'Logical Validity Score: ${argument.logicalValidity.toStringAsFixed(1)}/10');
+      'Logical Validity Score: ${argument.logicalValidity.toStringAsFixed(1)}/10',
+    );
     buffer.writeln(
-        'Confidence Level: ${(argument.confidence * 100).toStringAsFixed(0)}%');
+      'Confidence Level: ${(argument.confidence * 100).toStringAsFixed(0)}%',
+    );
     buffer.writeln('');
 
     if (argument.strengths.isNotEmpty) {
@@ -260,22 +273,26 @@ class DebateCriticalThinkingService {
 
     if (argument.reasoning.length < 30) {
       suggestions.add(
-          'Expand your reasoning to show how evidence supports your claim');
+        'Expand your reasoning to show how evidence supports your claim',
+      );
     }
 
     if (argument.logicalValidity < 6.0) {
       suggestions.add(
-          'Review your argument for logical consistency and potential fallacies');
+        'Review your argument for logical consistency and potential fallacies',
+      );
     }
 
     if (argument.confidence > 0.8 && argument.evidence.length < 3) {
       suggestions.add(
-          'Consider lowering confidence or finding more supporting evidence');
+        'Consider lowering confidence or finding more supporting evidence',
+      );
     }
 
     if (suggestions.isEmpty) {
       suggestions.add(
-          'This is a well-constructed argument. Consider anticipating counter-arguments');
+        'This is a well-constructed argument. Consider anticipating counter-arguments',
+      );
     }
 
     return suggestions.map((s) => '• $s').join('\n');
@@ -331,18 +348,21 @@ class DebateCriticalThinkingService {
       return 'No debate topics created yet. Start practicing your critical thinking!';
     }
 
-    final inPreparation =
-        _topics.where((t) => t.status == DebateStatus.preparation).length;
-    final inProgress =
-        _topics.where((t) => t.status == DebateStatus.inProgress).length;
+    final inPreparation = _topics
+        .where((t) => t.status == DebateStatus.preparation)
+        .length;
+    final inProgress = _topics
+        .where((t) => t.status == DebateStatus.inProgress)
+        .length;
 
     final byCategory = <DebateCategory, int>{};
     for (final topic in _topics) {
       byCategory[topic.category] = (byCategory[topic.category] ?? 0) + 1;
     }
 
-    final avgArgumentsPerTopic =
-        _topics.isNotEmpty ? _totalArguments / _topics.length : 0;
+    final avgArgumentsPerTopic = _topics.isNotEmpty
+        ? _totalArguments / _topics.length
+        : 0;
 
     final buffer = StringBuffer();
     buffer.writeln('🎯 Debate & Critical Thinking Insights:');
@@ -351,7 +371,8 @@ class DebateCriticalThinkingService {
     buffer.writeln('• In Progress: $inProgress');
     buffer.writeln('• Total Arguments: $_totalArguments');
     buffer.writeln(
-        '• Avg Arguments per Topic: ${avgArgumentsPerTopic.toStringAsFixed(1)}');
+      '• Avg Arguments per Topic: ${avgArgumentsPerTopic.toStringAsFixed(1)}',
+    );
     buffer.writeln('');
     buffer.writeln('Topics by Category:');
     for (final entry in byCategory.entries) {
@@ -366,7 +387,8 @@ class DebateCriticalThinkingService {
   List<Argument> getArguments({String? topicId}) {
     if (topicId == null) return List.unmodifiable(_arguments);
     return List.unmodifiable(
-        _arguments.where((argument) => argument.topicId == topicId));
+      _arguments.where((argument) => argument.topicId == topicId),
+    );
   }
 
   Future<void> _saveData() async {
@@ -380,7 +402,7 @@ class DebateCriticalThinkingService {
         'totalArguments': _totalArguments,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('DebateCriticalThinking', 'Save error: $e');
     }
   }
@@ -394,21 +416,30 @@ class DebateCriticalThinkingService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _topics.clear();
-        _topics.addAll((data['topics'] as List<dynamic>? ?? [])
-            .map((t) => DebateTopic.fromJson(t as Map<String, dynamic>)));
+        _topics.addAll(
+          (data['topics'] as List<dynamic>? ?? []).map(
+            (t) => DebateTopic.fromJson(t as Map<String, dynamic>),
+          ),
+        );
 
         _arguments.clear();
-        _arguments.addAll((data['arguments'] as List<dynamic>? ?? [])
-            .map((a) => Argument.fromJson(a as Map<String, dynamic>)));
+        _arguments.addAll(
+          (data['arguments'] as List<dynamic>? ?? []).map(
+            (a) => Argument.fromJson(a as Map<String, dynamic>),
+          ),
+        );
 
         _exercises.clear();
-        _exercises.addAll((data['exercises'] as List<dynamic>? ?? []).map((e) =>
-            CriticalThinkingExercise.fromJson(e as Map<String, dynamic>)));
+        _exercises.addAll(
+          (data['exercises'] as List<dynamic>? ?? []).map(
+            (e) => CriticalThinkingExercise.fromJson(e as Map<String, dynamic>),
+          ),
+        );
 
         _totalDebates = data['totalDebates'] as int? ?? 0;
         _totalArguments = data['totalArguments'] as int? ?? 0;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('DebateCriticalThinking', 'Load error: $e');
     }
   }
@@ -470,45 +501,45 @@ class DebateTopic {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'category': category.name,
-        'difficulty': difficulty.name,
-        'position': position,
-        'keyPoints': keyPoints,
-        'arguments': arguments,
-        'counterArguments': counterArguments,
-        'status': status.name,
-        'score': score,
-        'feedback': feedback,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'category': category.name,
+    'difficulty': difficulty.name,
+    'position': position,
+    'keyPoints': keyPoints,
+    'arguments': arguments,
+    'counterArguments': counterArguments,
+    'status': status.name,
+    'score': score,
+    'feedback': feedback,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory DebateTopic.fromJson(Map<String, dynamic> json) => DebateTopic(
-        id: json['id'],
-        title: json['title'],
-        description: json['description'],
-        category: DebateCategory.values.firstWhere(
-          (e) => e.name == json['category'],
-          orElse: () => DebateCategory.philosophy,
-        ),
-        difficulty: DifficultyLevel.values.firstWhere(
-          (e) => e.name == json['difficulty'],
-          orElse: () => DifficultyLevel.intermediate,
-        ),
-        position: json['position'],
-        keyPoints: List<String>.from(json['keyPoints'] ?? []),
-        arguments: List<String>.from(json['arguments'] ?? []),
-        counterArguments: List<String>.from(json['counterArguments'] ?? []),
-        status: DebateStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => DebateStatus.preparation,
-        ),
-        score: (json['score'] as num).toDouble(),
-        feedback: json['feedback'] ?? '',
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    description: json['description'],
+    category: DebateCategory.values.firstWhere(
+      (e) => e.name == json['category'],
+      orElse: () => DebateCategory.philosophy,
+    ),
+    difficulty: DifficultyLevel.values.firstWhere(
+      (e) => e.name == json['difficulty'],
+      orElse: () => DifficultyLevel.intermediate,
+    ),
+    position: json['position'],
+    keyPoints: List<String>.from(json['keyPoints'] ?? []),
+    arguments: List<String>.from(json['arguments'] ?? []),
+    counterArguments: List<String>.from(json['counterArguments'] ?? []),
+    status: DebateStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => DebateStatus.preparation,
+    ),
+    score: (json['score'] as num).toDouble(),
+    feedback: json['feedback'] ?? '',
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class Argument {
@@ -559,35 +590,35 @@ class Argument {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'topicId': topicId,
-        'claim': claim,
-        'evidence': evidence,
-        'reasoning': reasoning,
-        'type': type.name,
-        'confidence': confidence,
-        'strengths': strengths,
-        'weaknesses': weaknesses,
-        'logicalValidity': logicalValidity,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'topicId': topicId,
+    'claim': claim,
+    'evidence': evidence,
+    'reasoning': reasoning,
+    'type': type.name,
+    'confidence': confidence,
+    'strengths': strengths,
+    'weaknesses': weaknesses,
+    'logicalValidity': logicalValidity,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory Argument.fromJson(Map<String, dynamic> json) => Argument(
-        id: json['id'],
-        topicId: json['topicId'],
-        claim: json['claim'],
-        evidence: List<String>.from(json['evidence'] ?? []),
-        reasoning: json['reasoning'],
-        type: ArgumentType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => ArgumentType.thesis,
-        ),
-        confidence: (json['confidence'] as num).toDouble(),
-        strengths: List<String>.from(json['strengths'] ?? []),
-        weaknesses: List<String>.from(json['weaknesses'] ?? []),
-        logicalValidity: (json['logicalValidity'] as num).toDouble(),
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    topicId: json['topicId'],
+    claim: json['claim'],
+    evidence: List<String>.from(json['evidence'] ?? []),
+    reasoning: json['reasoning'],
+    type: ArgumentType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => ArgumentType.thesis,
+    ),
+    confidence: (json['confidence'] as num).toDouble(),
+    strengths: List<String>.from(json['strengths'] ?? []),
+    weaknesses: List<String>.from(json['weaknesses'] ?? []),
+    logicalValidity: (json['logicalValidity'] as num).toDouble(),
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class CriticalThinkingExercise {
@@ -639,18 +670,18 @@ class CriticalThinkingExercise {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'scenario': scenario,
-        'questions': questions,
-        'type': type.name,
-        'difficulty': difficulty.name,
-        'responses': responses.map((r) => r.toJson()).toList(),
-        'score': score,
-        'feedback': feedback,
-        'completed': completed,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'scenario': scenario,
+    'questions': questions,
+    'type': type.name,
+    'difficulty': difficulty.name,
+    'responses': responses.map((r) => r.toJson()).toList(),
+    'score': score,
+    'feedback': feedback,
+    'completed': completed,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory CriticalThinkingExercise.fromJson(Map<String, dynamic> json) =>
       CriticalThinkingExercise(
@@ -690,11 +721,11 @@ class ExerciseResponse {
   });
 
   Map<String, dynamic> toJson() => {
-        'questionId': questionId,
-        'response': response,
-        'score': score,
-        'feedback': feedback,
-      };
+    'questionId': questionId,
+    'response': response,
+    'score': score,
+    'feedback': feedback,
+  };
 
   factory ExerciseResponse.fromJson(Map<String, dynamic> json) =>
       ExerciseResponse(

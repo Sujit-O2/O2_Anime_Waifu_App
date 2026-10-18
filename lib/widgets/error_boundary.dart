@@ -33,7 +33,10 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
     FlutterError.onError = (FlutterErrorDetails details) {
       _previousHandler?.call(details);
       if (!kDebugMode) {
-        AppLogger.debug('Auto', '[ErrorBoundary] Widget build error (isolated): ${details.exceptionAsString()}');
+        AppLogger.debug(
+          'Auto',
+          '[ErrorBoundary] Widget build error (isolated): ${details.exceptionAsString()}',
+        );
       }
     };
   }
@@ -57,7 +60,7 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
     super.dispose();
   }
 
-  void _reset() async {
+  Future<void> _reset() async {
     if (_retryCount >= _maxRetries) {
       // Auto-recovery: add delay to prevent rapid error loops
       await Future.delayed(const Duration(milliseconds: 500));
@@ -117,7 +120,9 @@ class _ErrorRecoveryScreen extends StatelessWidget {
           child: Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Semantics(
@@ -143,96 +148,100 @@ class _ErrorRecoveryScreen extends StatelessWidget {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                    if (kDebugMode) ...[
-                      const SizedBox(height: 20),
-                      Container(
-                        width: double.infinity,
-                        constraints: const BoxConstraints(maxHeight: 150),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.white12),
-                        ),
-                        child: SingleChildScrollView(
-                          child: Text(
-                            '$error',
-                            style: GoogleFonts.firaCode(
-                              color: Colors.redAccent,
-                              fontSize: 11,
-                            ),
+                  if (kDebugMode) ...[
+                    const SizedBox(height: 20),
+                    Container(
+                      width: double.infinity,
+                      constraints: const BoxConstraints(maxHeight: 150),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.white12),
+                      ),
+                      child: SingleChildScrollView(
+                        child: Text(
+                          '$error',
+                          style: GoogleFonts.firaCode(
+                            color: Colors.redAccent,
+                            fontSize: 11,
                           ),
                         ),
                       ),
-                    ],
-                    const SizedBox(height: 12),
-                    if (retriesRemaining > 0)
-                      Text(
-                        '$retriesRemaining ${retriesRemaining == 1 ? 'attempt' : 'attempts'} remaining',
-                        style: GoogleFonts.outfit(
-                          color: Colors.white38,
-                          fontSize: 11,
-                        ),
-                      )
-                    else
-                      Text(
-                        'Auto-recovering...',
-                        style: GoogleFonts.outfit(
-                          color: Colors.white38,
-                          fontSize: 11,
-                        ),
-                      ),
-                    const SizedBox(height: 16),
-                    if (retriesRemaining > 0)
-                      GestureDetector(
-                        onTap: onReset,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 32, vertical: 14),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [tokens.glowColor, tokens.tertiary],
-                            ),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Text(
-                            'Try Again ($retriesRemaining left)',
-                            style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      )
-                    else
-                      GestureDetector(
-                        onTap: onReset,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 32, vertical: 14),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [tokens.glowColor, tokens.tertiary],
-                            ),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Text(
-                            'Auto-Recover',
-                            style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
+                    ),
                   ],
-                ),
+                  const SizedBox(height: 12),
+                  if (retriesRemaining > 0)
+                    Text(
+                      '$retriesRemaining ${retriesRemaining == 1 ? 'attempt' : 'attempts'} remaining',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white38,
+                        fontSize: 11,
+                      ),
+                    )
+                  else
+                    Text(
+                      'Auto-recovering...',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white38,
+                        fontSize: 11,
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                  if (retriesRemaining > 0)
+                    GestureDetector(
+                      onTap: onReset,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 32,
+                          vertical: 14,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [tokens.glowColor, tokens.tertiary],
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          'Try Again ($retriesRemaining left)',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    GestureDetector(
+                      onTap: onReset,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 32,
+                          vertical: 14,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [tokens.glowColor, tokens.tertiary],
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          'Auto-Recover',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
         ),
-      );
+      ),
+    );
   }
 }

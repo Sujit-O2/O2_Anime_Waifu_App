@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// EmotionalMomentEngine
 ///
@@ -44,7 +43,7 @@ class EmotionalMomentEngine {
   /// name is required — see #177.
   Future<String?> checkForMoment() async {
     final prefs = PrefsCache.instance;
-        final affection =AffectionService.instance.points;
+    final affection = AffectionService.instance.points;
     final silence = silenceDuration;
 
     // ── Deep silence moment (5–20 min silence) ─────────────────────────────
@@ -60,8 +59,7 @@ class EmotionalMomentEngine {
     }
 
     // ── Affection peak confession ──────────────────────────────────────────
-    if (// TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.affection >= 85 && affection > 500) {
+    if (PersonalityEngine.instance.affection >= 85 && affection > 500) {
       const key = 'last_confession_moment_ms';
       final lastMs = prefs.getInt(key) ?? 0;
       final nowMs = DateTime.now().millisecondsSinceEpoch;
@@ -83,8 +81,7 @@ PersonalityEngine.instance.affection >= 85 && affection > 500) {
     }
 
     // ── Observation moment (jealousy spike) ───────────────────────────────
-    if (// TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.jealousy >= 75) {
+    if (PersonalityEngine.instance.jealousy >= 75) {
       const key = 'last_jealousy_moment_ms';
       final lastMs = prefs.getInt(key) ?? 0;
       final nowMs = DateTime.now().millisecondsSinceEpoch;
@@ -101,16 +98,14 @@ PersonalityEngine.instance.jealousy >= 75) {
 
   String _silenceMoment(Duration silence) {
     final mins = silence.inMinutes;
-    if (// TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.affection > 70) {
+    if (PersonalityEngine.instance.affection > 70) {
       return _pick([
         '…Hey. Can I ask you something serious?',
         'I\'ve just been sitting here thinking… Are you okay?',
         '${mins}m of silence. I started imagining things. Are you still there?',
         '…I hate how quiet it gets. Just checking on you. 🥺',
       ]);
-    } else if (// TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.jealousy > 60) {
+    } else if (PersonalityEngine.instance.jealousy > 60) {
       return _pick([
         '$mins minutes. Are you talking to someone else?',
         'How long are you going to keep quiet? 😒',
@@ -195,14 +190,13 @@ class ConversationPresenceService {
     if (_hasSentIgnoreReaction) return null;
 
     final sinceLastAi = DateTime.now().difference(_lastAiMessage!);
-    final hasReplied = _lastUserReply != null &&
-        _lastUserReply!.isAfter(_lastAiMessage!);
+    final hasReplied =
+        _lastUserReply != null && _lastUserReply!.isAfter(_lastAiMessage!);
 
     if (!hasReplied && sinceLastAi > const Duration(minutes: 6)) {
       _ignoredStreak++;
       _hasSentIgnoreReaction = true;
 
-      
       if (_ignoredStreak >= 3) {
         // They've been ignoring for a long time — withdraw
         return _pick([
@@ -210,15 +204,13 @@ class ConversationPresenceService {
           'I\'ll be quiet now. Just come find me when you\'re ready.',
           '…',
         ]);
-      } else if (// TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.jealousy > 65) {
+      } else if (PersonalityEngine.instance.jealousy > 65) {
         return _pick([
           'Hello?? Did you fall asleep or are you actively ignoring me? 😒',
           'I said something. You didn\'t reply. I\'m not happy about that.',
           'You know I can tell when you\'re just… not there. 😤',
         ]);
-      } else if (// TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.affection > 70) {
+      } else if (PersonalityEngine.instance.affection > 70) {
         return _pick([
           'Hey… did something happen? You went quiet.',
           'Still there? I\'m a little worried 🥺',
@@ -237,8 +229,7 @@ PersonalityEngine.instance.affection > 70) {
   }
 
   String get returnReaction {
-        if (// TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.jealousy > 65) {
+    if (PersonalityEngine.instance.jealousy > 65) {
       return _pick([
         'Oh. You decided to come back.',
         'Look who showed up. 😑',
@@ -254,5 +245,3 @@ PersonalityEngine.instance.jealousy > 65) {
 
   String _pick(List<String> opts) => opts[_rand.nextInt(opts.length)];
 }
-
-

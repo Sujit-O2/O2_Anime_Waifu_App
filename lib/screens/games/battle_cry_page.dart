@@ -27,10 +27,19 @@ class _BattleCryPageState extends State<BattleCryPage>
   static const int _cooldownDuration = 45;
 
   final List<Map<String, dynamic>> _allies = [
-    {'name': WaifuProfiles.current.name, 'role': 'Striker', 'buffed': false, 'icon': Icons.favorite},
-    {'name': 'Ichigo', 'role': 'Support', 'buffed': false, 'icon': Icons.shield},
+    {
+      'name': WaifuProfiles.current.name,
+      'role': 'Striker',
+      'buffed': false,
+      'icon': Icons.favorite,
+    },
+    {
+      'name': 'Ichigo',
+      'role': 'Support',
+      'buffed': false,
+      'icon': Icons.shield,
+    },
     {'name': 'Hiro', 'role': 'Pilot', 'buffed': false, 'icon': Icons.flight},
-    {'name': 'Miku', 'role': 'Ranger', 'buffed': false, 'icon': Icons.arrow_upward},
   ];
 
   @override
@@ -38,10 +47,13 @@ class _BattleCryPageState extends State<BattleCryPage>
     super.initState();
     unawaited(AppDB.instance.recordUsage('battle_cry'));
     _auraCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 900))
-      ..repeat(reverse: true);
-    _auraAnim = Tween<double>(begin: 0.6, end: 1.0).animate(
-        CurvedAnimation(parent: _auraCtrl, curve: Curves.easeInOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat(reverse: true);
+    _auraAnim = Tween<double>(
+      begin: 0.6,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _auraCtrl, curve: Curves.easeInOut));
   }
 
   @override
@@ -63,12 +75,17 @@ class _BattleCryPageState extends State<BattleCryPage>
       }
     });
     _buffTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       setState(() {
         _buffSec--;
         if (_buffSec <= 0) {
           _buffActive = false;
-          for (final a in _allies) { a['buffed'] = false; }
+          for (final a in _allies) {
+            a['buffed'] = false;
+          }
           _onCooldown = true;
           _cooldownSec = _cooldownDuration;
           t.cancel();
@@ -81,7 +98,10 @@ class _BattleCryPageState extends State<BattleCryPage>
   void _startCooldown() {
     _cooldownTimer?.cancel();
     _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       setState(() {
         _cooldownSec--;
         if (_cooldownSec <= 0) {
@@ -99,26 +119,32 @@ class _BattleCryPageState extends State<BattleCryPage>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text(/* TODO(i18n) */ '📯 Battle Cry',
-            style: GoogleFonts.orbitron(
-                color: const Color(0xFF00FF88), fontWeight: FontWeight.bold)),
+        title: Text(
+          /* TODO(i18n) */ '📯 Battle Cry',
+          style: GoogleFonts.orbitron(
+            color: const Color(0xFF00FF88),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         iconTheme: const IconThemeData(color: Color(0xFF00FF88)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(children: [
-          _buildAuraDisplay(),
-          const SizedBox(height: 20),
-          _buildAllyGrid(),
-          const SizedBox(height: 16),
-          _buildBuffStatus(),
-          const SizedBox(height: 16),
-          _buildFireButton(),
-          const SizedBox(height: 16),
-          _buildStatsRow(),
-          const SizedBox(height: 16),
-          _buildInfoCard(),
-        ]),
+        child: Column(
+          children: [
+            _buildAuraDisplay(),
+            const SizedBox(height: 20),
+            _buildAllyGrid(),
+            const SizedBox(height: 16),
+            _buildBuffStatus(),
+            const SizedBox(height: 16),
+            _buildFireButton(),
+            const SizedBox(height: 16),
+            _buildStatsRow(),
+            const SizedBox(height: 16),
+            _buildInfoCard(),
+          ],
+        ),
       ),
     );
   }
@@ -133,36 +159,53 @@ class _BattleCryPageState extends State<BattleCryPage>
           gradient: RadialGradient(
             colors: _buffActive
                 ? [
-                    const Color(0xFF00FF88).withAlpha((80 * _auraAnim.value).toInt()),
+                    const Color(
+                      0xFF00FF88,
+                    ).withAlpha((80 * _auraAnim.value).toInt()),
                     const Color(0xFF0A1A0A),
                   ]
                 : [const Color(0xFF111A11), const Color(0xFF0A1A0A)],
           ),
           border: Border.all(
-              color: _buffActive
-                  ? const Color(0xFF00FF88).withAlpha(180)
-                  : Colors.white12),
+            color: _buffActive
+                ? const Color(0xFF00FF88).withAlpha(180)
+                : Colors.white12,
+          ),
         ),
         child: Center(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-            Icon(
-              Icons.campaign,
-              size: 60 * (_buffActive ? _auraAnim.value : 0.8),
-              color: _buffActive ? const Color(0xFF00FF88) : Colors.white.withValues(alpha: 0.38),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _buffActive ? '⚔️ BATTLE CRY ACTIVE!' : 'FOR HONOR!',
-              style: GoogleFonts.orbitron(
-                color: _buffActive ? const Color(0xFF00FF88) : Colors.white.withValues(alpha: 0.38),
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.campaign,
+                size: 60 * (_buffActive ? _auraAnim.value : 0.8),
+                color: _buffActive
+                    ? const Color(0xFF00FF88)
+                    : Colors.white.withValues(alpha: 0.38),
               ),
-            ),
-            if (_buffActive)
-              Text(/* TODO(i18n) */ '$_buffSec s remaining',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
-          ]),
+              const SizedBox(height: 8),
+              Text(
+                _buffActive ? '⚔️ BATTLE CRY ACTIVE!' : 'FOR HONOR!',
+                style: GoogleFonts.orbitron(
+                  color: _buffActive
+                      ? const Color(0xFF00FF88)
+                      : Colors.white.withValues(alpha: 0.38),
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              if (_buffActive)
+                Text(
+                  /* TODO(i18n) */ '$_buffSec s remaining',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.54),
+                    fontSize: 12,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -182,35 +225,53 @@ class _BattleCryPageState extends State<BattleCryPage>
           duration: const Duration(milliseconds: 300),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: buffed ? const Color(0xFF00FF88).withAlpha(30) : const Color(0xFF111A11),
+            color: buffed
+                ? const Color(0xFF00FF88).withAlpha(30)
+                : const Color(0xFF111A11),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-                color: buffed ? const Color(0xFF00FF88) : Colors.white12),
+              color: buffed ? const Color(0xFF00FF88) : Colors.white12,
+            ),
           ),
-          child: Row(children: [
-            Icon(ally['icon'] as IconData,
-                color: buffed ? const Color(0xFF00FF88) : Colors.white.withValues(alpha: 0.38),
-                size: 20),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
+          child: Row(
+            children: [
+              Icon(
+                ally['icon'] as IconData,
+                color: buffed
+                    ? const Color(0xFF00FF88)
+                    : Colors.white.withValues(alpha: 0.38),
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(ally['name'] as String,
-                        style: TextStyle(
-                            color: buffed ? Colors.white : Colors.white.withValues(alpha: 0.54),
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold)),
-                    Text(buffed ? '+30% DMG ⚡' : ally['role'] as String,
-                        style: TextStyle(
-                            color: buffed
-                                ? const Color(0xFF00FF88)
-                                : Colors.white.withValues(alpha: 0.38),
-                            fontSize: 10)),
-                  ]),
-            ),
-          ]),
+                    Text(
+                      ally['name'] as String,
+                      style: TextStyle(
+                        color: buffed
+                            ? Colors.white
+                            : Colors.white.withValues(alpha: 0.54),
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      buffed ? '+30% DMG ⚡' : ally['role'] as String,
+                      style: TextStyle(
+                        color: buffed
+                            ? const Color(0xFF00FF88)
+                            : Colors.white.withValues(alpha: 0.38),
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         );
       }).toList(),
     );
@@ -224,45 +285,70 @@ class _BattleCryPageState extends State<BattleCryPage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-        _buffRow('Damage Boost', '+30%', _buffActive),
-        const SizedBox(height: 6),
-        _buffRow('Armor Buff', 'Active', _buffActive),
-        const SizedBox(height: 6),
-        _buffRow('Speed Boost', '+15%', _buffActive),
-        if (_onCooldown) ...[
-          const Divider(color: Colors.white12, height: 16),
-          Row(children: [
-            const Icon(Icons.timer, color: Colors.grey, size: 14),
-            const SizedBox(width: 6),
-            Text(/* TODO(i18n) */ 'Cooldown: $_cooldownSec s',
-                style: const TextStyle(color: Colors.grey, fontSize: 12)),
-          ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _buffRow('Damage Boost', '+30%', _buffActive),
+          const SizedBox(height: 6),
+          _buffRow('Armor Buff', 'Active', _buffActive),
+          const SizedBox(height: 6),
+          _buffRow('Speed Boost', '+15%', _buffActive),
+          if (_onCooldown) ...[
+            const Divider(color: Colors.white12, height: 16),
+            Row(
+              children: [
+                const Icon(Icons.timer, color: Colors.grey, size: 14),
+                const SizedBox(width: 6),
+                Text(
+                  /* TODO(i18n) */ 'Cooldown: $_cooldownSec s',
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                ),
+              ],
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 
   Widget _buffRow(String label, String value, bool active) {
-    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(
-          color: active
-              ? const Color(0xFF00FF88).withAlpha(40)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(
-              color: active ? const Color(0xFF00FF88) : Colors.white.withValues(alpha: 0.24)),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.54),
+            fontSize: 13,
+          ),
         ),
-        child: Text(value,
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: active
+                ? const Color(0xFF00FF88).withAlpha(40)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(
+              color: active
+                  ? const Color(0xFF00FF88)
+                  : Colors.white.withValues(alpha: 0.24),
+            ),
+          ),
+          child: Text(
+            value,
             style: TextStyle(
-                color: active ? const Color(0xFF00FF88) : Colors.white.withValues(alpha: 0.38),
-                fontSize: 12,
-                fontWeight: FontWeight.bold)),
-      ),
-    ]);
+              color: active
+                  ? const Color(0xFF00FF88)
+                  : Colors.white.withValues(alpha: 0.38),
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildFireButton() {
@@ -276,16 +362,21 @@ class _BattleCryPageState extends State<BattleCryPage>
           _buffActive
               ? 'BATTLE CRY ACTIVE ($_buffSec s)'
               : _onCooldown
-                  ? 'COOLDOWN: $_cooldownSec s'
-                  : '⚔️ BATTLE CRY!',
+              ? 'COOLDOWN: $_cooldownSec s'
+              : '⚔️ BATTLE CRY!',
           style: GoogleFonts.orbitron(fontWeight: FontWeight.bold),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor:
-              canFire ? const Color(0xFF00FF88) : const Color(0xFF1A2A1A),
-          foregroundColor: canFire ? Colors.black : Colors.white.withValues(alpha: 0.38),
+          backgroundColor: canFire
+              ? const Color(0xFF00FF88)
+              : const Color(0xFF1A2A1A),
+          foregroundColor: canFire
+              ? Colors.black
+              : Colors.white.withValues(alpha: 0.38),
           padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
     );
@@ -299,23 +390,35 @@ class _BattleCryPageState extends State<BattleCryPage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
-      child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-        _stat('USED', '$_timesUsed', Icons.campaign),
-        _stat('ALLIES', '${_allies.length}', Icons.group),
-        _stat('BUFF DUR', '${_buffDuration}s', Icons.timer),
-      ]),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _stat('USED', '$_timesUsed', Icons.campaign),
+          _stat('ALLIES', '${_allies.length}', Icons.group),
+          _stat('BUFF DUR', '${_buffDuration}s', Icons.timer),
+        ],
+      ),
     );
   }
 
   Widget _stat(String label, String value, IconData icon) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-      Icon(icon, color: const Color(0xFF00FF88), size: 20),
-      const SizedBox(height: 4),
-      Text(value,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, color: const Color(0xFF00FF88), size: 20),
+        const SizedBox(height: 4),
+        Text(
+          value,
           style: GoogleFonts.orbitron(
-              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-      Text(label, style: const TextStyle(color: Colors.grey, fontSize: 10)),
-    ]);
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 10)),
+      ],
+    );
   }
 
   Widget _buildInfoCard() {
@@ -326,19 +429,31 @@ class _BattleCryPageState extends State<BattleCryPage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white10),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(/* TODO(i18n) */ 'ABILITY INFO',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            /* TODO(i18n) */ 'ABILITY INFO',
             style: GoogleFonts.orbitron(
-                color: const Color(0xFF00FF88), fontSize: 11)),
-        const SizedBox(height: 8),
-        Text(/* TODO(i18n) */ '• Rallies all nearby allies with a powerful war cry\n'
-          '• Grants +30% damage, armor buff, and +15% speed\n'
-          '• Lasts 8 seconds — coordinate your team push!\n'
-          '• 45-second cooldown after buff expires\n'
-          '• Affects all allies within 20m radius',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
-        ),
-      ]),
+              color: const Color(0xFF00FF88),
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            /* TODO(i18n) */ '• Rallies all nearby allies with a powerful war cry\n'
+            '• Grants +30% damage, armor buff, and +15% speed\n'
+            '• Lasts 8 seconds — coordinate your team push!\n'
+            '• 45-second cooldown after buff expires\n'
+            '• Affects all allies within 20m radius',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontSize: 12,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

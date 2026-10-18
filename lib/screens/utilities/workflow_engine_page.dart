@@ -8,7 +8,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
-
 /// Auto Workflow Engine — "Start coding session" → AI opens IDE, sets timer, blocks distractions.
 class WorkflowEnginePage extends StatefulWidget {
   const WorkflowEnginePage({super.key});
@@ -28,8 +27,8 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
         'Set 25min focus timer',
         'Block social media',
         'Play lo-fi music',
-        'Start coding'
-      ]
+        'Start coding',
+      ],
     },
     {
       'name': '📚 Study Mode',
@@ -38,8 +37,8 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
         'Set 45min timer',
         'Block notifications',
         'Review flashcards',
-        'Take quiz'
-      ]
+        'Take quiz',
+      ],
     },
     {
       'name': '🧘 Morning Routine',
@@ -48,8 +47,8 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
         'Quick stretch 5min',
         'Review goals',
         'Check calendar',
-        'Plan top 3 tasks'
-      ]
+        'Plan top 3 tasks',
+      ],
     },
     {
       'name': '🌙 Night Wind-Down',
@@ -58,8 +57,8 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
         'Journal 5 min',
         'Review day accomplishments',
         'Set tomorrow alarm',
-        'Sleep mode ON'
-      ]
+        'Sleep mode ON',
+      ],
     },
     {
       'name': '🏋️ Workout Flow',
@@ -68,8 +67,8 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
         'Start playlist',
         'Warm up 5min',
         'Main workout 30min',
-        'Cool down & stretch'
-      ]
+        'Cool down & stretch',
+      ],
     },
     {
       'name': '📦 Deploy Pipeline',
@@ -78,16 +77,15 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
         'Build production',
         'Check staging',
         'Deploy to prod',
-        'Monitor logs'
-      ]
+        'Monitor logs',
+      ],
     },
   ];
 
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('workflow_engine'));
+    unawaited(AppDB.instance.recordUsage('workflow_engine'));
     _load();
   }
 
@@ -96,17 +94,22 @@ AppDB.instance.recordUsage('workflow_engine'));
     final d = prefs.getString('workflow_engine');
     if (d != null) {
       if (!mounted) return;
-      setState(() =>
-          _workflows = (jsonDecode(d) as List).cast<Map<String, dynamic>>());
+      setState(
+        () => _workflows = (jsonDecode(d) as List).cast<Map<String, dynamic>>(),
+      );
     } else {
-      setState(() => _workflows = _presets
-          .map((p) => {
+      setState(
+        () => _workflows = _presets
+            .map(
+              (p) => {
                 ...p,
                 'progress': 0,
-                'created': DateTime.now().toIso8601String()
-              })
-          .toList());
-      _save();
+                'created': DateTime.now().toIso8601String(),
+              },
+            )
+            .toList(),
+      );
+      await _save();
     }
   }
 
@@ -118,7 +121,8 @@ AppDB.instance.recordUsage('workflow_engine'));
   void _toggleStep(int wIdx, int sIdx) {
     setState(() {
       final steps = (_workflows[wIdx]['steps'] as List).cast<String>();
-      final completed = (_workflows[wIdx]['completed'] as List?) ??
+      final completed =
+          (_workflows[wIdx]['completed'] as List?) ??
           List.filled(steps.length, false);
       while (completed.length < steps.length) {
         completed.add(false);
@@ -149,16 +153,18 @@ AppDB.instance.recordUsage('workflow_engine'));
         final match = RegExp(r'(\d+)min').firstMatch(lower);
         final mins = match != null ? match.group(1) : '25';
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('⏱ OS Timer starting: $mins minutes'),
-          backgroundColor: Colors.greenAccent,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('⏱ OS Timer starting: $mins minutes'),
+            backgroundColor: Colors.greenAccent,
+          ),
+        );
       } else if (lower.contains('notes')) {
         await launchUrl(Uri.parse('obsidian://open'));
       } else if (lower.contains('calendar')) {
         await launchUrl(Uri.parse('content://com.android.calendar/time/'));
       }
-    } catch (e, st) {
+    } catch (e) {
       // Just fail silently if app is not installed
       if (kDebugMode) AppLogger.debug('Auto', 'Intent failed: \$e');
     }
@@ -168,8 +174,10 @@ AppDB.instance.recordUsage('workflow_engine'));
     setState(() {
       _activeIdx = _activeIdx == idx ? null : idx;
       if (_activeIdx != null) {
-        _workflows[idx]['completed'] =
-            List.filled((_workflows[idx]['steps'] as List).length, false);
+        _workflows[idx]['completed'] = List.filled(
+          (_workflows[idx]['steps'] as List).length,
+          false,
+        );
         _workflows[idx]['progress'] = 0;
       }
     });
@@ -184,13 +192,20 @@ AppDB.instance.recordUsage('workflow_engine'));
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
-            onPressed: () => Navigator.pop(context)),
-        title: Text('WORKFLOW ENGINE',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.5)),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'WORKFLOW ENGINE',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.5,
+          ),
+        ),
         centerTitle: true,
       ),
       body: ListView.builder(
@@ -210,90 +225,118 @@ AppDB.instance.recordUsage('workflow_engine'));
             decoration: BoxDecoration(
               color: c.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(14),
-              border:
-                  Border.all(color: c.withValues(alpha: isActive ? 0.4 : 0.12)),
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-              // Header
-              ListTile(
-                title: Text(w['name'],
-                    style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700)),
-                subtitle: Text('${steps.length} steps',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-                trailing: ElevatedButton(
-                  onPressed: () => _activate(i),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        (isActive ? Colors.redAccent : Colors.greenAccent)
-                            .withValues(alpha: 0.15),
-                    foregroundColor:
-                        isActive ? Colors.redAccent : Colors.greenAccent,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                  ),
-                  child: Text(isActive ? 'STOP' : '▶ START',
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w800, fontSize: 11)),
-                ),
+              border: Border.all(
+                color: c.withValues(alpha: isActive ? 0.4 : 0.12),
               ),
-              if (isActive) ...[
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Header
+                ListTile(
+                  title: Text(
+                    w['name'],
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    '${steps.length} steps',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.38),
+                      fontSize: 11,
+                    ),
+                  ),
+                  trailing: ElevatedButton(
+                    onPressed: () => _activate(i),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor:
+                          (isActive ? Colors.redAccent : Colors.greenAccent)
+                              .withValues(alpha: 0.15),
+                      foregroundColor: isActive
+                          ? Colors.redAccent
+                          : Colors.greenAccent,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
+                    ),
+                    child: Text(
+                      isActive ? 'STOP' : '▶ START',
+                      style: GoogleFonts.outfit(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
+                ),
+                if (isActive) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
                         value: progress,
                         minHeight: 4,
                         backgroundColor: Colors.white.withValues(alpha: 0.06),
-                        valueColor: AlwaysStoppedAnimation(c)),
+                        valueColor: AlwaysStoppedAnimation(c),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 6),
-                ...steps.asMap().entries.map((e) {
-                  final done =
-                      e.key < completed.length && completed[e.key] == true;
-                  return ListTile(
-                    dense: true,
-                    visualDensity: VisualDensity.compact,
-                    leading: GestureDetector(
-                      onTap: () => _toggleStep(i, e.key),
-                      child: Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: done
-                              ? Colors.greenAccent.withValues(alpha: 0.2)
-                              : Colors.white.withValues(alpha: 0.05),
-                          border: Border.all(
-                              color:
-                                  done ? Colors.greenAccent : Colors.white.withValues(alpha: 0.24)),
+                  const SizedBox(height: 6),
+                  ...steps.asMap().entries.map((e) {
+                    final done =
+                        e.key < completed.length && completed[e.key] == true;
+                    return ListTile(
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
+                      leading: GestureDetector(
+                        onTap: () => _toggleStep(i, e.key),
+                        child: Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: done
+                                ? Colors.greenAccent.withValues(alpha: 0.2)
+                                : Colors.white.withValues(alpha: 0.05),
+                            border: Border.all(
+                              color: done
+                                  ? Colors.greenAccent
+                                  : Colors.white.withValues(alpha: 0.24),
+                            ),
+                          ),
+                          child: done
+                              ? const Icon(
+                                  Icons.check_rounded,
+                                  size: 14,
+                                  color: Colors.greenAccent,
+                                )
+                              : null,
                         ),
-                        child: done
-                            ? const Icon(Icons.check_rounded,
-                                size: 14, color: Colors.greenAccent)
-                            : null,
                       ),
-                    ),
-                    title: Text(
-                      e.value,
-                      style: GoogleFonts.outfit(
-                        color: done ? Colors.white.withValues(alpha: 0.30) : Colors.white.withValues(alpha: 0.7),
-                        fontSize: 12,
-                        decoration: done ? TextDecoration.lineThrough : null,
+                      title: Text(
+                        e.value,
+                        style: GoogleFonts.outfit(
+                          color: done
+                              ? Colors.white.withValues(alpha: 0.30)
+                              : Colors.white.withValues(alpha: 0.7),
+                          fontSize: 12,
+                          decoration: done ? TextDecoration.lineThrough : null,
+                        ),
                       ),
-                    ),
-                  );
-                }),
-                const SizedBox(height: 8),
+                    );
+                  }),
+                  const SizedBox(height: 8),
+                ],
               ],
-            ]),
+            ),
           );
         },
       ),

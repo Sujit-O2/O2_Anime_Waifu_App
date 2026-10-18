@@ -1,0 +1,3 @@
+class EditorialService {
+  void generateHighlights() {}
+}

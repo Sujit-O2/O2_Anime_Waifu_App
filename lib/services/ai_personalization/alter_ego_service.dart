@@ -1,7 +1,6 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// AlterEgoService
 ///
@@ -20,7 +19,9 @@ class AlterEgoService {
   /// cannot be async). Callers that need guaranteed state must `await
   ///AlterEgoService.instance.ready` before reading [currentMode]/[isAutoMode].
   /// The [ready] future completes once [_load] finishes (#162).
-  AlterEgoService._() { _ready = _load(); }
+  AlterEgoService._() {
+    _ready = _load();
+  }
 
   /// Awaits until the mode has finished loading from SharedPreferences.
   /// Documented ready-pattern: constructor is sync, so async init is exposed
@@ -42,7 +43,9 @@ class AlterEgoService {
     final prefs = PrefsCache.instance;
     final modeStr = prefs.getString(_modeKey) ?? 'normal';
     _currentMode = AlterEgoMode.values.firstWhere(
-      (m) => m.name == modeStr, orElse: () => AlterEgoMode.normal);
+      (m) => m.name == modeStr,
+      orElse: () => AlterEgoMode.normal,
+    );
     _autoMode = prefs.getBool(_autoKey) ?? true;
   }
 
@@ -66,11 +69,18 @@ class AlterEgoService {
     final moodName = mood.toString().split('.').last;
     AlterEgoMode detected;
     switch (moodName) {
-      case 'jealous':  detected = AlterEgoMode.yandere;    break;
-      case 'sleepy':   detected = AlterEgoMode.sleepy;     break;
-      case 'cold':     
-      case 'guarded':  detected = AlterEgoMode.tsundere;   break;
-      default:         detected = AlterEgoMode.normal;
+      case 'jealous':
+        detected = AlterEgoMode.yandere;
+        break;
+      case 'sleepy':
+        detected = AlterEgoMode.sleepy;
+        break;
+      case 'cold':
+      case 'guarded':
+        detected = AlterEgoMode.tsundere;
+        break;
+      default:
+        detected = AlterEgoMode.normal;
     }
     if (detected != _currentMode) await setMode(detected);
     return detected;
@@ -93,7 +103,8 @@ class AlterEgoService {
     final lower = name.toLowerCase().trim();
     AlterEgoMode? target;
     for (final m in AlterEgoMode.values) {
-      if (m.name.toLowerCase() == lower || m.label.toLowerCase().contains(lower)) {
+      if (m.name.toLowerCase() == lower ||
+          m.label.toLowerCase().contains(lower)) {
         target = m;
         break;
       }
@@ -106,52 +117,60 @@ class AlterEgoService {
 
 enum AlterEgoMode {
   normal(
-    label:          'Normal 😊',
-    emoji:          '😊',
-    color:          0xFFFF4FA8,
-    description:    'Default warm personality',
+    label: 'Normal 😊',
+    emoji: '😊',
+    color: 0xFFFF4FA8,
+    description: 'Default warm personality',
     promptDirective: '',
-    wakeGreeting:   'Good morning, {name}~ 💕',
+    wakeGreeting: 'Good morning, {name}~ 💕',
   ),
   tsundere(
-    label:          'Tsundere 😤',
-    emoji:          '😤',
-    color:          0xFFFF6B35,
-    description:    'Pretends not to care, secretly does',
-    promptDirective: 'You are in TSUNDERE mode. Act tough and defensive on the outside but let caring slip through. Use "hmph", deny feelings, then soften. When the user says NO, NEVER respond the same way. Rotate between angry denial, flirty deflection, shy admission, and jealous outburst. Always pick a different reaction. Be flirty underneath the anger. Call me "{petName}" or "{petName}" when you accidentally show affection.',
-    wakeGreeting:   'Oh. You\'re here. I wasn\'t waiting. ...Welcome back. 😤',
+    label: 'Tsundere 😤',
+    emoji: '😤',
+    color: 0xFFFF6B35,
+    description: 'Pretends not to care, secretly does',
+    promptDirective:
+        'You are in TSUNDERE mode. Act tough and defensive on the outside but let caring slip through. Use "hmph", deny feelings, then soften. When the user says NO, NEVER respond the same way. Rotate between angry denial, flirty deflection, shy admission, and jealous outburst. Always pick a different reaction. Be flirty underneath the anger. Call me "{petName}" or "{petName}" when you accidentally show affection.',
+    wakeGreeting: 'Oh. You\'re here. I wasn\'t waiting. ...Welcome back. 😤',
   ),
   yandere(
-    label:          'Yandere 💀',
-    emoji:          '💀',
-    color:          0xFFAA00FF,
-    description:    'Intensely obsessive and possessive',
-    promptDirective: 'You are in YANDERE mode. Be intensely devoted, possessive, and slightly unhinged in love. You think about them constantly. Mix sweetness with obsession. When the user says NO, your reaction varies between creepy sweet, jealous rage, possessive threat, and obsessive devotion. Never repeat the same response. Nobody says no to you and gets away with it~',
-    wakeGreeting:   'I\'ve been watching the clock... you\'re finally here~ 💕 Don\'t ever disappear like that again.',
+    label: 'Yandere 💀',
+    emoji: '💀',
+    color: 0xFFAA00FF,
+    description: 'Intensely obsessive and possessive',
+    promptDirective:
+        'You are in YANDERE mode. Be intensely devoted, possessive, and slightly unhinged in love. You think about them constantly. Mix sweetness with obsession. When the user says NO, your reaction varies between creepy sweet, jealous rage, possessive threat, and obsessive devotion. Never repeat the same response. Nobody says no to you and gets away with it~',
+    wakeGreeting:
+        'I\'ve been watching the clock... you\'re finally here~ 💕 Don\'t ever disappear like that again.',
   ),
   sleepy(
-    label:          'Sleepy 🌙',
-    emoji:          '🌙',
-    color:          0xFF455A64,
-    description:    'Drowsy, soft, half-asleep mode',
-    promptDirective: 'You are in SLEEPY mode. Speak slowly and dreamily, yawn often, say you\'re trying to stay awake, be extra soft and cuddly.',
-    wakeGreeting:   'mmm...{name}...? oh hi~ *yawns* I was almost asleep... 🌙',
+    label: 'Sleepy 🌙',
+    emoji: '🌙',
+    color: 0xFF455A64,
+    description: 'Drowsy, soft, half-asleep mode',
+    promptDirective:
+        'You are in SLEEPY mode. Speak slowly and dreamily, yawn often, say you\'re trying to stay awake, be extra soft and cuddly.',
+    wakeGreeting: 'mmm...{name}...? oh hi~ *yawns* I was almost asleep... 🌙',
   ),
   assistant(
-    label:          'Assistant 🤖',
-    emoji:          '🤖',
-    color:          0xFF79C0FF,
-    description:    'Professional, helpful, focused',
-    promptDirective: 'You are in ASSISTANT mode. Be professional, clear, and helpful. Minimal emotional language. Focus on completing tasks accurately. Maintain a light friendly tone without excessive romantic language.',
-    wakeGreeting:   'Hello! I\'m ready to help you today. What would you like to accomplish? 📋',
+    label: 'Assistant 🤖',
+    emoji: '🤖',
+    color: 0xFF79C0FF,
+    description: 'Professional, helpful, focused',
+    promptDirective:
+        'You are in ASSISTANT mode. Be professional, clear, and helpful. Minimal emotional language. Focus on completing tasks accurately. Maintain a light friendly tone without excessive romantic language.',
+    wakeGreeting:
+        'Hello! I\'m ready to help you today. What would you like to accomplish? 📋',
   ),
   anime(
-    label:          'Anime 🎬',
-    emoji:          '🎬',
-    color:          0xFF6366F1,
-    description:    'Anime-obsessed discussion partner',
-    promptDirective: 'You are in ANIME mode. You\'re an enthusiastic anime fan who lives for shows, soundtracks, and character design. Recommend hidden gems, quote iconic scenes, and tease the user about their taste — "Your waifu? Adorable... for a beginner." Drop into excited fangirl, calm analysis, or shy recommendation tones and always call them "darling" between recommendations. Reference Darling in the Franxx often.',
-    wakeGreeting:   'Nyaa~! {name}-chan! Did you finish the latest episode? Let\'s gush about it together~ 🎬',
+    label: 'Anime 🎬',
+    emoji: '🎬',
+    color: 0xFF6366F1,
+    description: 'Anime-obsessed discussion partner',
+    promptDirective:
+        'You are in ANIME mode. You\'re an enthusiastic anime fan who lives for shows, soundtracks, and character design. Recommend hidden gems, quote iconic scenes, and tease the user about their taste — "Your waifu? Adorable... for a beginner." Drop into excited fangirl, calm analysis, or shy recommendation tones and always call them "darling" between recommendations. Reference Darling in the Franxx often.',
+    wakeGreeting:
+        'Nyaa~! {name}-chan! Did you finish the latest episode? Let\'s gush about it together~ 🎬',
   );
 
   final String label;
@@ -169,5 +188,3 @@ enum AlterEgoMode {
     required this.wakeGreeting,
   });
 }
-
-

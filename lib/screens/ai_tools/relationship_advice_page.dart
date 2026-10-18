@@ -11,7 +11,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class RelationshipAdvicePage extends StatefulWidget {
   // TODO: Ensure TextEditingController is disposed
@@ -22,7 +22,8 @@ class RelationshipAdvicePage extends StatefulWidget {
   State<RelationshipAdvicePage> createState() => _RelationshipAdvicePageState();
 }
 
-class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with SingleTickerProviderStateMixin {
+class _RelationshipAdvicePageState extends State<RelationshipAdvicePage>
+    with SingleTickerProviderStateMixin {
   // TODO: Ensure TextEditingController is disposed
 
   static const String _historyKey = 'relationship_advice_history_v2';
@@ -54,15 +55,17 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
     }
     return 'neutral';
   }
-  late AnimationController _animCtrl;
 
+  late AnimationController _animCtrl;
 
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('relationship_advice'));
-    _animCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..forward();
+    unawaited(AppDB.instance.recordUsage('relationship_advice'));
+    _animCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    )..forward();
     _loadHistory();
   }
 
@@ -92,7 +95,8 @@ AppDB.instance.recordUsage('relationship_advice'));
       }
     } catch (e, st) {
       AppLogger.error('Error', 'Exception caught', e, st);
-      if (kDebugMode) AppLogger.debug('Auto', '[RelationshipAdvice] _loadHistory failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[RelationshipAdvice] _loadHistory failed: $e');
     }
   }
 
@@ -122,16 +126,13 @@ AppDB.instance.recordUsage('relationship_advice'));
       if (!mounted) return;
       setState(() {
         _result = reply;
-        _history.insert(
-          0,
-          <String, String>{
-            'topic': chosen,
-            'answer': reply,
-          },
-        );
+        _history.insert(0, <String, String>{'topic': chosen, 'answer': reply});
       });
       await _saveHistory();
-AffectionService.instance.addPoints(2);
+      safeUnawaited(
+        () => AffectionService.instance.addPoints(2),
+        context: 'relationship_advice_page.addPoints',
+      );
     } catch (e, st) {
       AppLogger.error('Error', 'Exception caught', e, st);
       if (mounted) {
@@ -147,18 +148,15 @@ AffectionService.instance.addPoints(2);
   }
 
   void _clearHistory() {
-    final List<Map<String, String>> removed =
-        List<Map<String, String>>.from(_history);
+    final List<Map<String, String>> removed = List<Map<String, String>>.from(
+      _history,
+    );
     setState(() => _history.clear());
     _saveHistory();
-    showUndoSnackbar(
-      context,
-      'Advice history cleared.',
-      () {
-        setState(() => _history = removed);
-        _saveHistory();
-      },
-    );
+    showUndoSnackbar(context, 'Advice history cleared.', () {
+      setState(() => _history = removed);
+      _saveHistory();
+    });
   }
 
   @override
@@ -182,8 +180,8 @@ AffectionService.instance.addPoints(2);
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      // TODO(i18n): RELATIONSHIP ADVICE
-      Text('RELATIONSHIP ADVICE',
+                      Text(
+                        'RELATIONSHIP ADVICE',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -191,8 +189,8 @@ AffectionService.instance.addPoints(2);
                           letterSpacing: 0.8,
                         ),
                       ),
-                      // TODO(i18n): Ask for warm, practical guidance
-      Text('Ask for warm, practical guidance',
+                      Text(
+                        'Ask for warm, practical guidance',
                         style: GoogleFonts.outfit(
                           color: V2Theme.primaryColor,
                           fontSize: 11,
@@ -204,12 +202,8 @@ AffectionService.instance.addPoints(2);
                 if (_history.isNotEmpty)
                   TextButton.icon(
                     onPressed: _clearHistory,
-                    icon: const Icon(
-                      Icons.delete_outline_rounded,
-                      size: 16,
-                    ),
-                    label: const // TODO(i18n): Clear
-      Text('Clear'),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                    label: const Text('Clear'),
                     style: TextButton.styleFrom(
                       foregroundColor: Colors.white.withValues(alpha: 0.54),
                     ),
@@ -228,8 +222,8 @@ AffectionService.instance.addPoints(2);
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          // TODO(i18n): Heart check-in
-      Text('Heart check-in',
+                          Text(
+                            'Heart check-in',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
@@ -248,8 +242,8 @@ AffectionService.instance.addPoints(2);
                             ),
                           ),
                           const SizedBox(height: 8),
-                          // TODO(i18n): Pick a topic for a quick prompt or describe your exact situation for more personal advice.
-      Text('Pick a topic for a quick prompt or describe your exact situation for more personal advice.',
+                          Text(
+                            'Pick a topic for a quick prompt or describe your exact situation for more personal advice.',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 12,
@@ -272,16 +266,16 @@ AffectionService.instance.addPoints(2);
                             size: 28,
                           ),
                           const SizedBox(height: 6),
-                          // TODO(i18n): ${_history.length}
-      Text('${_history.length}',
+                          Text(
+                            '${_history.length}',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          // TODO(i18n): Logs
-      Text('Logs',
+                          Text(
+                            'Logs',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.54),
                               fontSize: 11,
@@ -309,8 +303,8 @@ AffectionService.instance.addPoints(2);
                     color: V2Theme.primaryColor,
                   ),
                 ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                const SizedBox(width: 8),
+                Expanded(
                   child: StatCard(
                     title: 'History',
                     value: '${_history.length}',
@@ -330,8 +324,8 @@ AffectionService.instance.addPoints(2);
                     color: Colors.amberAccent,
                   ),
                 ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                const SizedBox(width: 8),
+                Expanded(
                   child: StatCard(
                     title: 'Mode',
                     value: _loading ? 'Thinking' : 'Ready',
@@ -342,8 +336,8 @@ AffectionService.instance.addPoints(2);
               ],
             ),
             const SizedBox(height: 12),
-            // TODO(i18n): QUICK TOPICS
-      Text('QUICK TOPICS',
+            Text(
+              'QUICK TOPICS',
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.60),
                 fontSize: 11,
@@ -402,7 +396,9 @@ AffectionService.instance.addPoints(2);
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.zero,
                   hintText: 'Describe your situation in detail...',
-                  hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
+                  hintStyle: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.24),
+                  ),
                 ),
               ),
             ),
@@ -441,8 +437,8 @@ AffectionService.instance.addPoints(2);
                             color: Colors.white,
                           ),
                         )
-                      : // TODO(i18n): Ask Zero Two
-      Text('Ask Zero Two',
+                      : Text(
+                          'Ask Zero Two',
                           style: GoogleFonts.outfit(
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
@@ -477,8 +473,8 @@ AffectionService.instance.addPoints(2);
                 ),
               )
             else ...<Widget>[
-              // TODO(i18n): RECENT SESSIONS
-      Text('RECENT SESSIONS',
+              Text(
+                'RECENT SESSIONS',
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.38),
                   fontSize: 11,
@@ -487,42 +483,44 @@ AffectionService.instance.addPoints(2);
                 ),
               ),
               const SizedBox(height: 10),
-              ..._history.take(4).map(
-                (Map<String, String> entry) => Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.08),
+              ..._history
+                  .take(4)
+                  .map(
+                    (Map<String, String> entry) => Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.04),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.08),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            entry['topic'] ?? '',
+                            style: GoogleFonts.outfit(
+                              color: V2Theme.primaryColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            entry['answer'] ?? '',
+                            maxLines: 4,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.60),
+                              fontSize: 12,
+                              height: 1.45,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        entry['topic'] ?? '',
-                        style: GoogleFonts.outfit(
-                          color: V2Theme.primaryColor,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        entry['answer'] ?? '',
-                        maxLines: 4,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.60),
-                          fontSize: 12,
-                          height: 1.45,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ],
         ),
@@ -530,7 +528,3 @@ AffectionService.instance.addPoints(2);
     );
   }
 }
-
-
-
-

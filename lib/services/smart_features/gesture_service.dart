@@ -1,0 +1,3 @@
+class GestureService {
+  void handleSwipe() {}
+}

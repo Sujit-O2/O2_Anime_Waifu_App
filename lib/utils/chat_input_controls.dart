@@ -38,7 +38,7 @@ class ChatInputControls {
       'hey there',
       'hello there',
       'hi there',
-      'hey there!'
+      'hey there!',
     };
 
     return greetings.contains(value) ||

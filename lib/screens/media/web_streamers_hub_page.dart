@@ -8,7 +8,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'hianime_webview_page.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 class WebStreamersHubPage extends StatefulWidget {
   const WebStreamersHubPage({super.key});
 
@@ -48,15 +47,15 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
   }
 
   bool get _adultVisible =>
-      // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
+      PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
 
   List<_StreamerSite> _visibleSites(AppDesignTokens tokens) {
     final query = _query.trim().toLowerCase();
     return _sites(tokens).where((site) {
       final adultAllowed = _adultVisible || site.group != 'Adult';
       final filterMatches = _filter == 'All' || site.group == _filter;
-      final queryMatches = query.isEmpty ||
+      final queryMatches =
+          query.isEmpty ||
           site.name.toLowerCase().contains(query) ||
           site.description.toLowerCase().contains(query);
       return adultAllowed && filterMatches && queryMatches;
@@ -65,7 +64,7 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>() !;
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final visible = _visibleSites(tokens);
 
     return Scaffold(
@@ -123,7 +122,9 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
                                   Text(
                                     /* TODO(i18n) */ 'Launch a site inside the app browser with the clean ad-block shell.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.54),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
                                       fontSize: 12,
                                     ),
                                   ),
@@ -169,7 +170,9 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
                                     Text(
                                       /* TODO(i18n) */ 'Pick a source, browse inside the in-app shell, and keep the navigation consistent.',
                                       style: GoogleFonts.outfit(
-                                        color: Colors.white.withValues(alpha: 0.7),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.7,
+                                        ),
                                         height: 1.4,
                                       ),
                                     ),
@@ -192,8 +195,8 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
                                 color: V2Theme.primaryColor,
                               ),
                             ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                            const SizedBox(width: 8),
+                            Expanded(
                               child: StatCard(
                                 title: 'Anime',
                                 value:
@@ -215,8 +218,8 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
                                 color: Colors.orangeAccent,
                               ),
                             ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                            const SizedBox(width: 8),
+                            Expanded(
                               child: StatCard(
                                 title: 'Visible',
                                 value: '${visible.length}',
@@ -239,33 +242,39 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
-                          children: <String>['All', 'Anime', if (_adultVisible) 'Adult']
-                              .map((filter) {
-                            final selected = _filter == filter;
-                            return ChoiceChip(
-                              selected: selected,
-                              onSelected: (_) {
-                                setState(() => _filter = filter);
-                                _persistState();
-                              },
-                              selectedColor:
-                                  V2Theme.primaryColor.withValues(alpha: 0.22),
-                              backgroundColor: Colors.white10,
-                              label: Text(filter),
-                              labelStyle: GoogleFonts.outfit(
-                                color: selected ? Colors.white : Colors.white.withValues(alpha: 0.7),
-                                fontWeight: FontWeight.w600,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(999),
-                                side: BorderSide(
-                                  color: selected
-                                      ? V2Theme.primaryColor
-                                      : Colors.white12,
-                                ),
-                              ),
-                            );
-                          }).toList(),
+                          children:
+                              <String>[
+                                'All',
+                                'Anime',
+                                if (_adultVisible) 'Adult',
+                              ].map((filter) {
+                                final selected = _filter == filter;
+                                return ChoiceChip(
+                                  selected: selected,
+                                  onSelected: (_) {
+                                    setState(() => _filter = filter);
+                                    _persistState();
+                                  },
+                                  selectedColor: V2Theme.primaryColor
+                                      .withValues(alpha: 0.22),
+                                  backgroundColor: Colors.white10,
+                                  label: Text(filter),
+                                  labelStyle: GoogleFonts.outfit(
+                                    color: selected
+                                        ? Colors.white
+                                        : Colors.white.withValues(alpha: 0.7),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(999),
+                                    side: BorderSide(
+                                      color: selected
+                                          ? V2Theme.primaryColor
+                                          : Colors.white12,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
                         ),
                       ],
                     ),
@@ -285,92 +294,88 @@ PrefsCache.instance.getBool('adult_mode_enabled') ?? false;
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                     sliver: SliverGrid(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final site = visible[index];
-                          return AnimatedEntry(
-                            index: index,
-                            child: GlassCard(
-                              margin: EdgeInsets.zero,
-                              onTap: () {
-                                HapticGate.run(HapticFeedback.lightImpact);
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => HiAnimeWebviewPage(
-                                      source: site.source,
-                                    ),
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final site = visible[index];
+                        return AnimatedEntry(
+                          index: index,
+                          child: GlassCard(
+                            margin: EdgeInsets.zero,
+                            onTap: () {
+                              HapticGate.run(HapticFeedback.lightImpact);
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      HiAnimeWebviewPage(source: site.source),
+                                ),
+                              );
+                            },
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: site.color.withValues(alpha: 0.18),
+                                    borderRadius: BorderRadius.circular(16),
                                   ),
-                                );
-                              },
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Container(
-                                    width: 48,
-                                    height: 48,
-                                    decoration: BoxDecoration(
-                                      color: site.color.withValues(alpha: 0.18),
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: Icon(
-                                      Icons.play_circle_fill_rounded,
-                                      color: site.color,
-                                      size: 28,
-                                    ),
+                                  child: Icon(
+                                    Icons.play_circle_fill_rounded,
+                                    color: site.color,
+                                    size: 28,
                                   ),
-                                  const Spacer(),
-                                  Text(
-                                    site.name,
+                                ),
+                                const Spacer(),
+                                Text(
+                                  site.name,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  site.description,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white.withValues(alpha: 0.7),
+                                    fontSize: 12,
+                                    height: 1.4,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: site.color.withValues(alpha: 0.14),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    site.group,
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white,
-                                      fontSize: 17,
+                                      color: site.color,
+                                      fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    site.description,
-                                    maxLines: 3,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.7),
-                                      fontSize: 12,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: site.color.withValues(alpha: 0.14),
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                    child: Text(
-                                      site.group,
-                                      style: GoogleFonts.outfit(
-                                        color: site.color,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          );
-                        },
-                        childCount: visible.length,
-                      ),
+                          ),
+                        );
+                      }, childCount: visible.length),
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        childAspectRatio: 0.88,
-                      ),
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                            childAspectRatio: 0.88,
+                          ),
                     ),
                   ),
               ],
@@ -403,7 +408,8 @@ List<_StreamerSite> _sites(AppDesignTokens tokens) => <_StreamerSite>[
     name: 'AnimoTV Slash',
     source: AnimeWebSource.animotvslash,
     color: Color(0xFF00E5FF),
-    description: 'Fast, clean anime streaming. Sub & dub with a modern interface.',
+    description:
+        'Fast, clean anime streaming. Sub & dub with a modern interface.',
     group: 'Anime',
   ),
   const _StreamerSite(
@@ -547,6 +553,3 @@ List<_StreamerSite> _sites(AppDesignTokens tokens) => <_StreamerSite>[
     group: 'Anime',
   ),
 ];
-
-
-

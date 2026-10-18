@@ -73,26 +73,32 @@ class _ThemesPageState extends State<ThemesPage> {
         physics: const BouncingScrollPhysics(),
         cacheExtent: 250,
         slivers: [
-          SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).top + 60)),
+          SliverToBoxAdapter(
+            child: SizedBox(height: MediaQuery.paddingOf(context).top + 60),
+          ),
           // ── Header ────────────────────────────────────────────────────
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
               child: Column(
                 children: [
-                  Text('ATMOSPHERE',
-                      style: GoogleFonts.outfit(
-                        color: theme.colorScheme.onSurface,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 2.5,
-                      )),
+                  Text(
+                    'ATMOSPHERE',
+                    style: GoogleFonts.outfit(
+                      color: theme.colorScheme.onSurface,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 2.5,
+                    ),
+                  ),
                   const SizedBox(height: 6),
-                  Text('10 premium themes with unique fonts, effects & vibes',
-                      style: GoogleFonts.outfit(
-                        color: tokens.textMuted,
-                        fontSize: 11,
-                      )),
+                  Text(
+                    '10 premium themes with unique fonts, effects & vibes',
+                    style: GoogleFonts.outfit(
+                      color: tokens.textMuted,
+                      fontSize: 11,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -139,13 +145,15 @@ class _ThemesPageState extends State<ThemesPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('CREATE CUSTOM',
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 2,
-                      )),
+                  Text(
+                    'CREATE CUSTOM',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 2,
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   GestureDetector(
                     onTap: _showCreateThemeDialog,
@@ -184,12 +192,14 @@ class _ThemesPageState extends State<ThemesPage> {
                             size: 24,
                           ),
                           const SizedBox(width: 12),
-                          Text('Create New Theme',
-                              style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.54),
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              )),
+                          Text(
+                            'Create New Theme',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.54),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -213,13 +223,15 @@ class _ThemesPageState extends State<ThemesPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('YOUR CUSTOM THEMES (${customThemes.length})',
-                          style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.5,
-                          )),
+                      Text(
+                        'YOUR CUSTOM THEMES (${customThemes.length})',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       SizedBox(
                         height: 120,
@@ -270,8 +282,10 @@ class _ThemesPageState extends State<ThemesPage> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
                   gradient: selected
@@ -314,8 +328,9 @@ class _ThemesPageState extends State<ThemesPage> {
                             ? theme.colorScheme.onSurface
                             : tokens.textMuted,
                         fontSize: 12,
-                        fontWeight:
-                            selected ? FontWeight.w700 : FontWeight.w600,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w600,
                       ),
                     ),
                   ],
@@ -339,9 +354,12 @@ class _ThemesPageState extends State<ThemesPage> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: Colors.grey[900],
-        title: Text('Create New Theme',
-            style: GoogleFonts.outfit(color: Colors.white)),
+        backgroundColor: const Color(0xFF12121A),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'Create New Theme',
+          style: GoogleFonts.outfit(color: Colors.white),
+        ),
         content: StatefulBuilder(
           builder: (dialogCtx, setState) => SingleChildScrollView(
             child: Column(
@@ -352,58 +370,86 @@ class _ThemesPageState extends State<ThemesPage> {
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     hintText: 'Theme name',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
+                    hintStyle: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.30),
+                    ),
                     enabledBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
+                      borderSide: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.24),
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
                 ValueListenableBuilder<Color>(
                   valueListenable: primaryColorNotifier,
-                  builder: (_, pc, _) => _colorPickerRow(
-                    'Primary',
-                    pc,
-                    (c) {
-                      primaryColorNotifier.value = c;
-                      setState(() {});
-                    },
-                  ),
+                  builder: (_, pc, _) => _colorPickerRow('Primary', pc, (c) {
+                    primaryColorNotifier.value = c;
+                    setState(() {});
+                  }),
                 ),
                 const SizedBox(height: 8),
                 ValueListenableBuilder<Color>(
                   valueListenable: accentColorNotifier,
-                  builder: (_, ac, _) => _colorPickerRow(
-                    'Accent',
-                    ac,
-                    (c) {
-                      accentColorNotifier.value = c;
-                      setState(() {});
-                    },
-                  ),
+                  builder: (_, ac, _) => _colorPickerRow('Accent', ac, (c) {
+                    accentColorNotifier.value = c;
+                    setState(() {});
+                  }),
                 ),
                 const SizedBox(height: 8),
                 ValueListenableBuilder<Color>(
                   valueListenable: backgroundColorNotifier,
-                  builder: (_, bc, _) => _colorPickerRow(
-                    'Background',
-                    bc,
-                    (c) {
-                      backgroundColorNotifier.value = c;
-                      setState(() {});
-                    },
-                  ),
+                  builder: (_, bc, _) => _colorPickerRow('Background', bc, (c) {
+                    backgroundColorNotifier.value = c;
+                    setState(() {});
+                  }),
                 ),
                 const SizedBox(height: 8),
                 ValueListenableBuilder<Color>(
                   valueListenable: secondaryColorNotifier,
-                  builder: (_, sc, _) => _colorPickerRow(
-                    'Secondary',
-                    sc,
-                    (c) {
-                      secondaryColorNotifier.value = c;
-                      setState(() {});
-                    },
+                  builder: (_, sc, _) => _colorPickerRow('Secondary', sc, (c) {
+                    secondaryColorNotifier.value = c;
+                    setState(() {});
+                  }),
+                ),
+                const SizedBox(height: 12),
+                ValueListenableBuilder<Color>(
+                  valueListenable: primaryColorNotifier,
+                  builder: (_, pc, _) => ValueListenableBuilder<Color>(
+                    valueListenable: accentColorNotifier,
+                    builder: (_, ac, _) => ValueListenableBuilder<Color>(
+                      valueListenable: backgroundColorNotifier,
+                      builder: (_, bc, _) => ValueListenableBuilder<Color>(
+                        valueListenable: secondaryColorNotifier,
+                        builder: (_, sc, _) => Container(
+                          height: 72,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [bc, sc.withValues(alpha: 0.6)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: pc.withValues(alpha: 0.6),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              nameCtrl.text.trim().isEmpty
+                                  ? 'Preview'
+                                  : nameCtrl.text.trim(),
+                              style: GoogleFonts.outfit(
+                                color: pc,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -413,8 +459,10 @@ class _ThemesPageState extends State<ThemesPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child:
-                Text('Cancel', style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.54)),
+            ),
           ),
           TextButton(
             onPressed: () async {
@@ -439,8 +487,10 @@ class _ThemesPageState extends State<ThemesPage> {
                 }
               }
             },
-            child: const Text('Create',
-                style: TextStyle(color: Colors.greenAccent)),
+            child: const Text(
+              'Create',
+              style: TextStyle(color: Colors.greenAccent),
+            ),
           ),
         ],
       ),
@@ -452,17 +502,30 @@ class _ThemesPageState extends State<ThemesPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label,
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+        Text(
+          label,
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.7),
+            fontSize: 12,
+          ),
+        ),
         GestureDetector(
           onTap: () {
             final colors = [
               Colors.red,
+              Colors.pinkAccent,
+              Colors.deepPurpleAccent,
               Colors.blue,
+              Colors.cyanAccent,
+              Colors.tealAccent,
               Colors.green,
-              Colors.purple,
+              Colors.limeAccent,
+              Colors.amber,
               Colors.orange,
-              tokens.glowColor
+              Colors.deepOrangeAccent,
+              tokens.glowColor,
+              Colors.white,
+              Colors.black,
             ];
             int currentIndex = 0;
             for (int i = 0; i < colors.length; i++) {
@@ -498,28 +561,33 @@ class _ThemesPageState extends State<ThemesPage> {
         border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
         color: Colors.white.withValues(alpha: 0.03),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
-        
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+
         children: [
-          Text(theme.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-              )),
+          Text(
+            theme.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _swatch(
-                  Color(
-                      int.parse(theme.primaryColor.replaceFirst('#', '0xff'))),
-                  12),
+                Color(int.parse(theme.primaryColor.replaceFirst('#', '0xff'))),
+                12,
+              ),
               const SizedBox(width: 4),
               _swatch(
-                  Color(int.parse(theme.accentColor.replaceFirst('#', '0xff'))),
-                  10),
+                Color(int.parse(theme.accentColor.replaceFirst('#', '0xff'))),
+                10,
+              ),
             ],
           ),
           Row(
@@ -529,10 +597,16 @@ class _ThemesPageState extends State<ThemesPage> {
                 onTap: () async {
                   // Apply custom theme
                   if (kDebugMode)
-                    AppLogger.debug('Auto', 'Applying custom theme: ${theme.name}');
+                    AppLogger.debug(
+                      'Auto',
+                      'Applying custom theme: ${theme.name}',
+                    );
                 },
-                child: const Icon(Icons.check_circle_outline,
-                    color: Colors.greenAccent, size: 16),
+                child: const Icon(
+                  Icons.check_circle_outline,
+                  color: Colors.greenAccent,
+                  size: 16,
+                ),
               ),
               const SizedBox(width: 8),
               GestureDetector(
@@ -541,8 +615,11 @@ class _ThemesPageState extends State<ThemesPage> {
                   if (!mounted) return;
                   setState(() {});
                 },
-                child: const Icon(Icons.delete_outline,
-                    color: Colors.redAccent, size: 16),
+                child: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.redAccent,
+                  size: 16,
+                ),
               ),
             ],
           ),
@@ -587,27 +664,33 @@ class _ThemesPageState extends State<ThemesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('ACTIVE THEME',
-                    style: GoogleFonts.outfit(
-                      color: primary,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
-                    )),
+                Text(
+                  'ACTIVE THEME',
+                  style: GoogleFonts.outfit(
+                    color: primary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 2,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(name,
-                    style: GoogleFonts.outfit(
-                      color: theme.colorScheme.onSurface,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                    )),
+                Text(
+                  name,
+                  style: GoogleFonts.outfit(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(_themeDescriptions[mode] ?? '',
-                    style: GoogleFonts.outfit(
-                      color: tokens.textMuted,
-                      fontSize: 11,
-                      height: 1.3,
-                    )),
+                Text(
+                  _themeDescriptions[mode] ?? '',
+                  style: GoogleFonts.outfit(
+                    color: tokens.textMuted,
+                    fontSize: 11,
+                    height: 1.3,
+                  ),
+                ),
               ],
             ),
           ),
@@ -617,7 +700,10 @@ class _ThemesPageState extends State<ThemesPage> {
   }
 
   Widget _buildThemeCard(
-      AppThemeMode mode, AppThemeMode current, ThemeProvider tp) {
+    AppThemeMode mode,
+    AppThemeMode current,
+    ThemeProvider tp,
+  ) {
     final isActive = mode == current;
     final td = AppThemes.getRawTheme(mode);
     final primary = td.colorScheme.primary;
@@ -637,165 +723,180 @@ class _ThemesPageState extends State<ThemesPage> {
           await tp.setMode(mode);
         },
         child: AnimatedContainer(
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOutCubic,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: LinearGradient(
-            colors: [
-              gradient[0],
-              gradient[1],
-              gradient[2],
-              gradient.length > 3 ? gradient[3] : gradient[2],
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          border: Border.all(
-            color: isActive ? primary.withValues(alpha: 0.8) : tokens.outline,
-            width: isActive ? 2.5 : 1,
-          ),
-          boxShadow: isActive
-              ? [
-                  BoxShadow(
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: LinearGradient(
+              colors: [
+                gradient[0],
+                gradient[1],
+                gradient[2],
+                gradient.length > 3 ? gradient[3] : gradient[2],
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            border: Border.all(
+              color: isActive ? primary.withValues(alpha: 0.8) : tokens.outline,
+              width: isActive ? 2.5 : 1,
+            ),
+            boxShadow: isActive
+                ? [
+                    BoxShadow(
                       color: primary.withValues(alpha: 0.45),
                       blurRadius: 24,
-                      spreadRadius: 2),
-                  BoxShadow(
+                      spreadRadius: 2,
+                    ),
+                    BoxShadow(
                       color: primary.withValues(alpha: 0.2),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
-                      spreadRadius: -2),
-                ]
-              : [
-                  BoxShadow(
-                    color: tokens.shadowColor,
-                    blurRadius: 16,
-                    offset: const Offset(0, 10),
-                    spreadRadius: -10,
-                  ),
-                ],
-        ),
-        child: Stack(
-          children: [
-            // Content
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Emoji + active badge
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(emoji, style: const TextStyle(fontSize: 28)),
-                      if (isActive)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                primary.withValues(alpha: 0.4),
-                                primary.withValues(alpha: 0.2),
+                      spreadRadius: -2,
+                    ),
+                  ]
+                : [
+                    BoxShadow(
+                      color: tokens.shadowColor,
+                      blurRadius: 16,
+                      offset: const Offset(0, 10),
+                      spreadRadius: -10,
+                    ),
+                  ],
+          ),
+          child: Stack(
+            children: [
+              // Content
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Emoji + active badge
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(emoji, style: const TextStyle(fontSize: 28)),
+                        if (isActive)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  primary.withValues(alpha: 0.4),
+                                  primary.withValues(alpha: 0.2),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: primary.withValues(alpha: 0.7),
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: primary.withValues(alpha: 0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
                               ],
                             ),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                                color: primary.withValues(alpha: 0.7)),
-                            boxShadow: [
-                              BoxShadow(
-                                color: primary.withValues(alpha: 0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Text('ACTIVE',
+                            child: Text(
+                              'ACTIVE',
                               style: GoogleFonts.outfit(
                                 color: primary,
                                 fontSize: 8,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 1,
-                              )),
-                        ),
-                    ],
-                  ),
-                  const Spacer(),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const Spacer(),
 
-                  // Theme name
-                  Text(name,
+                    // Theme name
+                    Text(
+                      name,
                       style: GoogleFonts.outfit(
                         color: theme.colorScheme.onSurface,
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                      )),
-                  const SizedBox(height: 4),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
 
-                  // Description
-                  Text(_themeDescriptions[mode] ?? '',
+                    // Description
+                    Text(
+                      _themeDescriptions[mode] ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
                         color: tokens.textMuted,
                         fontSize: 9.5,
                         height: 1.3,
-                      )),
-                  const SizedBox(height: 10),
-
-                  // Color swatches
-                  Row(
-                    children: [
-                      _swatch(primary, 18),
-                      const SizedBox(width: 4),
-                      _swatch(secondary, 14),
-                      const SizedBox(width: 4),
-                      _swatch(accent, 14),
-                      const Spacer(),
-                      // Style badge
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: tokens.panelMuted,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          _particleName(particle),
-                          style: GoogleFonts.outfit(
-                            color: tokens.textSoft,
-                            fontSize: 8,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-
-                  // Font preview
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      color: tokens.panelMuted,
-                      child: Text(
-                        style.hintText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: style.font(9, tokens.textSoft),
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+
+                    // Color swatches
+                    Row(
+                      children: [
+                        _swatch(primary, 18),
+                        const SizedBox(width: 4),
+                        _swatch(secondary, 14),
+                        const SizedBox(width: 4),
+                        _swatch(accent, 14),
+                        const Spacer(),
+                        // Style badge
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: tokens.panelMuted,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            _particleName(particle),
+                            style: GoogleFonts.outfit(
+                              color: tokens.textSoft,
+                              fontSize: 8,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+
+                    // Font preview
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        color: tokens.panelMuted,
+                        child: Text(
+                          style.hintText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: style.font(9, tokens.textSoft),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    )
     );
   }
 
@@ -807,8 +908,10 @@ class _ThemesPageState extends State<ThemesPage> {
         shape: BoxShape.circle,
         color: c,
         boxShadow: [BoxShadow(color: c.withValues(alpha: 0.4), blurRadius: 6)],
-        border:
-            Border.all(color: Colors.white.withValues(alpha: 0.15), width: 1),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.15),
+          width: 1,
+        ),
       ),
     );
   }

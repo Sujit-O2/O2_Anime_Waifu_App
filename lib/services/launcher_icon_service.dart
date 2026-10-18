@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 
 /// ─────────────────────────────────────────────────────────────
@@ -17,12 +16,11 @@ class LauncherIconService {
   /// Returns true on success (Android only).
   static Future<bool> switchIcon(String waifuId) async {
     try {
-      final result = await _channel.invokeMethod<bool>(
-        'switchLauncherIcon',
-        {'waifuId': waifuId},
-      );
+      final result = await _channel.invokeMethod<bool>('switchLauncherIcon', {
+        'waifuId': waifuId,
+      });
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -34,7 +32,7 @@ class LauncherIconService {
         'getActiveLauncherIcon',
       );
       return result ?? 'zero_two';
-    } catch (_, st) {
+    } catch (_) {
       return 'zero_two';
     }
   }
@@ -43,12 +41,11 @@ class LauncherIconService {
   /// Android only — some launchers cache the label.
   static Future<bool> setAppName(String name) async {
     try {
-      final result = await _channel.invokeMethod<bool>(
-        'setLauncherAppName',
-        {'name': name},
-      );
+      final result = await _channel.invokeMethod<bool>('setLauncherAppName', {
+        'name': name,
+      });
       return result ?? false;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }

@@ -1,0 +1,3 @@
+class ProfileFields {
+  void getRequiredFields() {}
+}

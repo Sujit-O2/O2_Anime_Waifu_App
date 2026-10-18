@@ -36,8 +36,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('meeting_intel'));
+    unawaited(AppDB.instance.recordUsage('meeting_intel'));
     unawaited(_service.initialize());
   }
 
@@ -65,18 +64,25 @@ AppDB.instance.recordUsage('meeting_intel'));
       setState(() => _creating = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(/* TODO(i18n) */ 'Meeting created! 🤝',
-              style: GoogleFonts.outfit(color: Colors.white)),
+          content: Text(
+            /* TODO(i18n) */ 'Meeting created! 🤝',
+            style: GoogleFonts.outfit(color: Colors.white),
+          ),
           backgroundColor: Colors.deepPurple.shade700,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
     }
   }
 
   Future<void> _pickTime(bool isStart) async {
-    final picked = await showDateTimePicker(context, isStart ? _startTime : _endTime);
+    final picked = await showDateTimePicker(
+      context,
+      isStart ? _startTime : _endTime,
+    );
     if (picked != null) {
       setState(() {
         if (isStart) {
@@ -91,7 +97,10 @@ AppDB.instance.recordUsage('meeting_intel'));
     }
   }
 
-  Future<DateTime?> showDateTimePicker(BuildContext ctx, DateTime initial) async {
+  Future<DateTime?> showDateTimePicker(
+    BuildContext ctx,
+    DateTime initial,
+  ) async {
     final date = await showDatePicker(
       context: ctx,
       initialDate: initial,
@@ -134,237 +143,328 @@ AppDB.instance.recordUsage('meeting_intel'));
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 18),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.60),
+            size: 18,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(/* TODO(i18n) */ '🤝 Meeting Intelligence',
-            style: GoogleFonts.outfit(
-                color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18)),
+        title: Text(
+          /* TODO(i18n) */ '🤝 Meeting Intelligence',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+          ),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
-          child: Column(children: [
-            // Insights card
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [
-                  Colors.deepPurpleAccent.withValues(alpha: 0.1),
-                  Colors.transparent,
-                ]),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                    color: Colors.deepPurpleAccent.withValues(alpha: 0.3)),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.insights_rounded,
-                      color: Colors.deepPurpleAccent, size: 20),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(_service.getMeetingInsights(),
-                        style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.4)),
+          child: Column(
+            children: [
+              // Insights card
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.deepPurpleAccent.withValues(alpha: 0.1),
+                      Colors.transparent,
+                    ],
                   ),
-                ],
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Colors.deepPurpleAccent.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.insights_rounded,
+                      color: Colors.deepPurpleAccent,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        _service.getMeetingInsights(),
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 13,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-            // Form card
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(/* TODO(i18n) */ 'New Meeting',
+              // Form card
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.04),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.08),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      /* TODO(i18n) */ 'New Meeting',
                       style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16)),
-                  const SizedBox(height: 16),
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
 
-                  // Title
-                  _field(_titleCtrl, 'Meeting Title', Icons.title_rounded,
+                    // Title
+                    _field(
+                      _titleCtrl,
+                      'Meeting Title',
+                      Icons.title_rounded,
                       validator: (v) =>
-                          v?.isEmpty ?? true ? 'Title required' : null),
-                  const SizedBox(height: 12),
+                          v?.isEmpty ?? true ? 'Title required' : null,
+                    ),
+                    const SizedBox(height: 12),
 
-                  // Participants
-                  _field(_participantsCtrl, 'Participants (comma separated)',
+                    // Participants
+                    _field(
+                      _participantsCtrl,
+                      'Participants (comma separated)',
                       Icons.people_rounded,
                       validator: (v) =>
-                          v?.isEmpty ?? true ? 'Add participants' : null),
-                  const SizedBox(height: 16),
+                          v?.isEmpty ?? true ? 'Add participants' : null,
+                    ),
+                    const SizedBox(height: 16),
 
-                  // Meeting type
-                  Text(/* TODO(i18n) */ 'Meeting Type',
+                    // Meeting type
+                    Text(
+                      /* TODO(i18n) */ 'Meeting Type',
                       style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: MeetingType.values.map((t) {
-                      final sel = _type == t;
-                      final c = _typeColor(t);
-                      return GestureDetector(
-                        onTap: () {
-                          HapticGate.run(HapticFeedback.selectionClick);
-                          setState(() => _type = t);
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: sel
-                                ? c.withValues(alpha: 0.15)
-                                : Colors.white.withValues(alpha: 0.04),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.54),
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: MeetingType.values.map((t) {
+                        final sel = _type == t;
+                        final c = _typeColor(t);
+                        return GestureDetector(
+                          onTap: () {
+                            HapticGate.run(HapticFeedback.selectionClick);
+                            setState(() => _type = t);
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: sel
+                                  ? c.withValues(alpha: 0.15)
+                                  : Colors.white.withValues(alpha: 0.04),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
                                 color: sel
                                     ? c.withValues(alpha: 0.5)
                                     : Colors.white12,
-                                width: 1.5),
-                          ),
-                          child: Text(t.name.toUpperCase(),
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Text(
+                              t.name.toUpperCase(),
                               style: GoogleFonts.outfit(
-                                  color: sel ? c : Colors.white.withValues(alpha: 0.54),
-                                  fontSize: 10,
-                                  fontWeight: sel
-                                      ? FontWeight.w700
-                                      : FontWeight.normal)),
+                                color: sel
+                                    ? c
+                                    : Colors.white.withValues(alpha: 0.54),
+                                fontSize: 10,
+                                fontWeight: sel
+                                    ? FontWeight.w700
+                                    : FontWeight.normal,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Time pickers
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => _pickTime(true),
+                            child: _timeChip(
+                              'Start',
+                              _fmt(_startTime),
+                              Icons.play_arrow_rounded,
+                              activeColor,
+                            ),
+                          ),
                         ),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Time pickers
-                  Row(children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => _pickTime(true),
-                        child: _timeChip('Start', _fmt(_startTime),
-                            Icons.play_arrow_rounded, activeColor),
-                      ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => _pickTime(false),
+                            child: _timeChip(
+                              'End',
+                              _fmt(_endTime),
+                              Icons.stop_rounded,
+                              Colors.redAccent,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => _pickTime(false),
-                        child: _timeChip('End', _fmt(_endTime),
-                            Icons.stop_rounded, Colors.redAccent),
-                      ),
-                    ),
-                  ]),
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
-                  // Duration display
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: activeColor.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                          color: activeColor.withValues(alpha: 0.3)),
-                    ),
-                    child: Row(children: [
-                      Icon(Icons.timer_rounded, color: activeColor, size: 18),
-                      const SizedBox(width: 10),
-                      Text(
-                        /* TODO(i18n) */ 'Duration: ${_endTime.difference(_startTime).inMinutes} min',
-                        style: GoogleFonts.outfit(
-                            color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                    // Duration display
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
                       ),
-                    ]),
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Create button
-                  SizedBox(
-                    width: double.infinity,
-                    child: Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF7C4DFF), Color(0xFF512DA8)],
+                        color: activeColor.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: activeColor.withValues(alpha: 0.3),
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                              color: Colors.deepPurpleAccent.withValues(alpha: 0.3),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4))
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.timer_rounded,
+                            color: activeColor,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            /* TODO(i18n) */ 'Duration: ${_endTime.difference(_startTime).inMinutes} min',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ],
                       ),
-                      child: ElevatedButton(
-                        onPressed: _creating ? null : _create,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Create button
+                    SizedBox(
+                      width: double.infinity,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF7C4DFF), Color(0xFF512DA8)],
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.deepPurpleAccent.withValues(
+                                alpha: 0.3,
+                              ),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
-                        child: Text(
+                        child: ElevatedButton(
+                          onPressed: _creating ? null : _create,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          child: Text(
                             _creating ? 'CREATING...' : 'CREATE MEETING',
                             style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 14,
-                                letterSpacing: 1.2)),
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 32),
-          ]),
+              const SizedBox(height: 32),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _field(TextEditingController ctrl, String hint, IconData icon,
-      {String? Function(String?)? validator}) {
+  Widget _field(
+    TextEditingController ctrl,
+    String hint,
+    IconData icon, {
+    String? Function(String?)? validator,
+  }) {
     return TextFormField(
       controller: ctrl,
       validator: validator,
       style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
-        prefixIcon: Icon(icon, color: Colors.white.withValues(alpha: 0.38), size: 18),
+        hintStyle: GoogleFonts.outfit(
+          color: Colors.white.withValues(alpha: 0.30),
+          fontSize: 12,
+        ),
+        prefixIcon: Icon(
+          icon,
+          color: Colors.white.withValues(alpha: 0.38),
+          size: 18,
+        ),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.04),
         border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide.none),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide.none,
+        ),
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(
-                color: Colors.white.withValues(alpha: 0.08))),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+        ),
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(
-                color: Colors.deepPurpleAccent.withValues(alpha: 0.5))),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(
+            color: Colors.deepPurpleAccent.withValues(alpha: 0.5),
+          ),
+        ),
         errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: Colors.redAccent)),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: Colors.redAccent),
+        ),
         isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
       ),
     );
   }
@@ -377,22 +477,39 @@ AppDB.instance.recordUsage('meeting_intel'));
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
-      child: Row(children: [
-        Icon(icon, color: color, size: 16),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label,
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
-            Text(value,
-                style: GoogleFonts.outfit(
+      child: Row(
+        children: [
+          Icon(icon, color: color, size: 16),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 10,
+                  ),
+                ),
+                Text(
+                  value,
+                  style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
-                    fontSize: 12)),
-          ]),
-        ),
-        Icon(Icons.edit_rounded, color: color.withValues(alpha: 0.5), size: 14),
-      ]),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.edit_rounded,
+            color: color.withValues(alpha: 0.5),
+            size: 14,
+          ),
+        ],
+      ),
     );
   }
 }

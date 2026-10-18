@@ -25,15 +25,20 @@ import 'package:provider/provider.dart';
 
 const AppThemeMode defaultThemeMode = AppThemeMode.zeroTwo;
 
-final ValueNotifier<AppThemeMode> themeNotifier =
-    ValueNotifier(defaultThemeMode);
+final ValueNotifier<AppThemeMode> themeNotifier = ValueNotifier(
+  defaultThemeMode,
+);
 
 /// InheritedWidget wrapper that exposes [themeNotifier] via Provider tree.
 /// Prefer `context.watch<ThemeProvider>()` — this wrapper exists to document
 /// the Provider alternative and to allow test overrides.
 class ThemeNotifierScope extends InheritedWidget {
   final ValueNotifier<AppThemeMode> notifier;
-  const ThemeNotifierScope({super.key, required this.notifier, required super.child});
+  const ThemeNotifierScope({
+    super.key,
+    required this.notifier,
+    required super.child,
+  });
   static ThemeNotifierScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ThemeNotifierScope>();
   static ValueNotifier<AppThemeMode> of(BuildContext context) =>
@@ -45,6 +50,8 @@ class ThemeNotifierScope extends InheritedWidget {
 
 /// Helper to provide theme via Provider for tests / new code.
 Widget wrapWithThemeProvider(Widget child, ThemeProvider provider) {
-  return ChangeNotifierProvider<ThemeProvider>.value(value: provider, child: child);
+  return ChangeNotifierProvider<ThemeProvider>.value(
+    value: provider,
+    child: child,
+  );
 }
-

@@ -14,8 +14,11 @@ class GameProgressDB {
 
   Future<Database> _open() async {
     final path = join(await getDatabasesPath(), 'game_progress.db');
-    return openDatabase(path, version: 1, onCreate: (db, _) {
-      return db.execute('''
+    return openDatabase(
+      path,
+      version: 1,
+      onCreate: (db, _) {
+        return db.execute('''
         CREATE TABLE progress (
           gameId TEXT PRIMARY KEY,
           level INTEGER NOT NULL DEFAULT 1,
@@ -23,21 +26,32 @@ class GameProgressDB {
           totalPlayed INTEGER NOT NULL DEFAULT 0
         )
       ''');
-    });
+      },
+    );
   }
 
   Future<Map<String, dynamic>> load(String gameId) async {
     final d = await db;
-    final rows = await d.query('progress', where: 'gameId = ?', whereArgs: [gameId]);
+    final rows = await d.query(
+      'progress',
+      where: 'gameId = ?',
+      whereArgs: [gameId],
+    );
     if (rows.isEmpty) return {'level': 1, 'bestScore': 0, 'totalPlayed': 0};
     return rows.first;
   }
 
-  Future<void> save(String gameId, {required int level, required int bestScore, int? totalPlayed}) async {
+  Future<void> save(
+    String gameId, {
+    required int level,
+    required int bestScore,
+    int? totalPlayed,
+  }) async {
     final d = await db;
     final current = await load(gameId);
     // If totalPlayed is not provided, increment from existing value
-    final effectivePlayed = totalPlayed ?? ((current['totalPlayed'] as int?) ?? 0);
+    final effectivePlayed =
+        totalPlayed ?? ((current['totalPlayed'] as int?) ?? 0);
     await d.insert('progress', {
       'gameId': gameId,
       'level': level,
@@ -64,19 +78,27 @@ class GameProgressDB {
     final best = (current['bestScore'] as int?) ?? 0;
     final level = (current['level'] as int?) ?? 1;
     final played = ((current['totalPlayed'] as int?) ?? 0) + 1;
-    await save(gameId, level: level, bestScore: score > best ? score : best, totalPlayed: played);
+    await save(
+      gameId,
+      level: level,
+      bestScore: score > best ? score : best,
+      totalPlayed: played,
+    );
   }
 
   Future<void> updateLevel(String gameId, int newLevel) async {
     final current = await load(gameId);
-    await save(gameId,
+    await save(
+      gameId,
       level: newLevel,
       bestScore: current['bestScore'] as int,
       totalPlayed: current['totalPlayed'] as int,
     );
   }
 
-  Future<Map<String, Map<String, dynamic>>> loadAll(List<String> gameIds) async {
+  Future<Map<String, Map<String, dynamic>>> loadAll(
+    List<String> gameIds,
+  ) async {
     final result = <String, Map<String, dynamic>>{};
     for (final id in gameIds) {
       result[id] = await load(id);

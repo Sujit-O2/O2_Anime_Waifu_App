@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -64,7 +63,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
           _isLoading = false;
         });
       }
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -74,31 +73,26 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
     bool newState;
     switch (key) {
       case 'WiFi':
-        newState = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.toggleWifi();
+        newState = await AndroidBridge.instance.toggleWifi();
         break;
       case 'Bluetooth':
-        newState = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.toggleBluetooth();
+        newState = await AndroidBridge.instance.toggleBluetooth();
         break;
       case 'Flashlight':
-        newState = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.toggleFlashlight();
+        newState = await AndroidBridge.instance.toggleFlashlight();
         break;
       case 'Airplane':
         try {
-          newState = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.toggleAirplaneMode();
-        } catch (_, st) {
+          newState = await AndroidBridge.instance.toggleAirplaneMode();
+        } catch (_) {
           newState = !current;
         }
         break;
       case 'DND':
         try {
-          await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.toggleDnd();
+          await AndroidBridge.instance.toggleDnd();
           newState = !current;
-        } catch (_, st) {
+        } catch (_) {
           newState = !current;
         }
         break;
@@ -168,7 +162,7 @@ AndroidBridge.instance.toggleDnd();
                       Uri.parse('android.settings.SETTINGS'),
                       mode: LaunchMode.externalApplication,
                     );
-                  } catch (_, st) {
+                  } catch (_) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
@@ -215,7 +209,9 @@ class _ToggleTile extends StatelessWidget {
           color: isOn
               ? LauncherColors.cyan.withValues(alpha: 0.12)
               : Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
+          borderRadius: BorderRadius.circular(
+            LauncherWidgetSpacing.radiusLarge,
+          ),
           border: Border.all(
             color: isOn
                 ? LauncherColors.cyan.withValues(alpha: 0.2)

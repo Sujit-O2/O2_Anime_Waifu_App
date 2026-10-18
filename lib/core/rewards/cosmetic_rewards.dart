@@ -1,0 +1,3 @@
+class CosmeticRewards {
+  void unlockCosmetic() {}
+}

@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -6,7 +5,7 @@ import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:anime_waifu/utils/full_bleed_image_resolution.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:video_player/video_player.dart';
 import 'package:flutter/services.dart';
@@ -46,34 +45,59 @@ class _VideosPageState extends State<VideosPage> {
   }
 
   String _resolveCloudinaryCloudName() {
-    final fromEnv = (dotenv.env['CLOUDINARY_CLOUD_NAME'] ?? '').trim();
+    final fromEnv =
+        ((const bool.hasEnvironment('CLOUDINARY_CLOUD_NAME')
+                    ? const String.fromEnvironment('CLOUDINARY_CLOUD_NAME')
+                    : null) ??
+                '')
+            .trim();
     if (fromEnv.isNotEmpty) return fromEnv;
     return 'dqj7dm5h2';
   }
 
   String _resolveCloudinaryPrefix() {
-    final fromEnv = (dotenv.env['CLOUDINARY_VIDEO_PREFIX'] ?? '').trim();
+    final fromEnv =
+        ((const bool.hasEnvironment('CLOUDINARY_VIDEO_PREFIX')
+                    ? const String.fromEnvironment('CLOUDINARY_VIDEO_PREFIX')
+                    : null) ??
+                '')
+            .trim();
     if (fromEnv.isNotEmpty) return fromEnv;
     return 'zero_two/episode_';
   }
 
   String _resolveCloudinaryApiKey() {
-    final fromEnv = (dotenv.env['CLOUDINARY_API_KEY'] ?? '').trim();
+    final fromEnv =
+        ((const bool.hasEnvironment('CLOUDINARY_API_KEY')
+                    ? const String.fromEnvironment('CLOUDINARY_API_KEY')
+                    : null) ??
+                '')
+            .trim();
     if (fromEnv.isNotEmpty) return fromEnv;
     return '';
   }
 
   String _resolveCloudinaryApiSecret() {
-    final fromEnv = (dotenv.env['CLOUDINARY_API_SECRET'] ?? '').trim();
+    final fromEnv =
+        ((const bool.hasEnvironment('CLOUDINARY_API_SECRET')
+                    ? const String.fromEnvironment('CLOUDINARY_API_SECRET')
+                    : null) ??
+                '')
+            .trim();
     if (fromEnv.isNotEmpty) return fromEnv;
     return '';
   }
 
   String _resolveCloudinaryVideoFolder() {
-    final envFolder = (dotenv.env['CLOUDINARY_VIDEO_FOLDER'] ??
-            dotenv.env['CLOUDINARY_FOLDER'] ??
-            '')
-        .trim();
+    final envFolder =
+        ((const bool.hasEnvironment('CLOUDINARY_VIDEO_FOLDER')
+                    ? const String.fromEnvironment('CLOUDINARY_VIDEO_FOLDER')
+                    : null) ??
+                (const bool.hasEnvironment('CLOUDINARY_FOLDER')
+                    ? const String.fromEnvironment('CLOUDINARY_FOLDER')
+                    : null) ??
+                '')
+            .trim();
     if (envFolder.isNotEmpty) {
       return envFolder.endsWith('/') ? envFolder : '$envFolder/';
     }
@@ -111,14 +135,16 @@ class _VideosPageState extends State<VideosPage> {
     for (int i = 1; i <= 24; i++) {
       final num = i.toString().padLeft(2, '0');
       final publicId = '$prefix$num';
-      items.add(_EpisodeVideoItem(
-        title: 'Episode $num',
-        publicId: publicId,
-        urls: _buildCloudinaryCandidateUrls(
-          cloudName: cloudName,
+      items.add(
+        _EpisodeVideoItem(
+          title: 'Episode $num',
           publicId: publicId,
+          urls: _buildCloudinaryCandidateUrls(
+            cloudName: cloudName,
+            publicId: publicId,
+          ),
         ),
-      ));
+      );
     }
     return items;
   }
@@ -136,31 +162,40 @@ class _VideosPageState extends State<VideosPage> {
           ? 'Episode ${episode.toString().padLeft(2, '0')}'
           : 'Episode ${(i + 1).toString().padLeft(2, '0')}';
       final title = part != null ? '$baseTitle - Part $part' : baseTitle;
-      items.add(_EpisodeVideoItem(
-        title: title,
-        publicId: publicId,
-        urls: _buildCloudinaryCandidateUrls(
-          cloudName: cloudName,
+      items.add(
+        _EpisodeVideoItem(
+          title: title,
           publicId: publicId,
+          urls: _buildCloudinaryCandidateUrls(
+            cloudName: cloudName,
+            publicId: publicId,
+          ),
         ),
-      ));
+      );
     }
     return items;
   }
 
   int? _extractEpisodeNumberFromId(String publicId) {
-    final match = RegExp(r'[_-]E(\d{1,2})(?:[_-]|$)', caseSensitive: false)
-            .firstMatch(publicId) ??
-        RegExp(r'episode[_-]?(\d{1,2})', caseSensitive: false)
-            .firstMatch(publicId);
+    final match =
+        RegExp(
+          r'[_-]E(\d{1,2})(?:[_-]|$)',
+          caseSensitive: false,
+        ).firstMatch(publicId) ??
+        RegExp(
+          r'episode[_-]?(\d{1,2})',
+          caseSensitive: false,
+        ).firstMatch(publicId);
     if (match == null) return null;
     return int.tryParse(match.group(1) ?? '');
   }
 
   int? _extractPartNumberFromId(String publicId) {
     final patterns = <RegExp>[
-      RegExp(r'[_\-\s]part[_\-\s]?(\d{1,2})(?:[_\-\s]|$)',
-          caseSensitive: false),
+      RegExp(
+        r'[_\-\s]part[_\-\s]?(\d{1,2})(?:[_\-\s]|$)',
+        caseSensitive: false,
+      ),
       RegExp(r'[_\-\s]pt[_\-\s]?(\d{1,2})(?:[_\-\s]|$)', caseSensitive: false),
       RegExp(r'[_\-\s]p(\d{1,2})(?:[_\-\s]|$)', caseSensitive: false),
     ];
@@ -178,8 +213,10 @@ class _VideosPageState extends State<VideosPage> {
     required String cloudName,
     required String publicId,
   }) {
-    final encodedPublicId =
-        publicId.split('/').map(Uri.encodeComponent).join('/');
+    final encodedPublicId = publicId
+        .split('/')
+        .map(Uri.encodeComponent)
+        .join('/');
     return [
       'https://res.cloudinary.com/$cloudName/video/upload/f_mp4,q_auto/$encodedPublicId.mp4',
       'https://res.cloudinary.com/$cloudName/video/upload/f_mp4,q_auto/$encodedPublicId',
@@ -189,7 +226,14 @@ class _VideosPageState extends State<VideosPage> {
   }
 
   List<String> _resolveCloudinaryVideoIds() {
-    final raw = (dotenv.env['CLOUDINARY_VIDEO_PUBLIC_IDS'] ?? '').trim();
+    final raw =
+        ((const bool.hasEnvironment('CLOUDINARY_VIDEO_PUBLIC_IDS')
+                    ? const String.fromEnvironment(
+                        'CLOUDINARY_VIDEO_PUBLIC_IDS',
+                      )
+                    : null) ??
+                '')
+            .trim();
     if (raw.isEmpty) return const [];
     return raw
         .split(RegExp(r'[\n,]'))
@@ -199,14 +243,19 @@ class _VideosPageState extends State<VideosPage> {
   }
 
   List<String> _resolveCloudinaryVideoUrls() {
-    final raw = (dotenv.env['CLOUDINARY_VIDEO_URLS'] ?? '').trim();
+    final raw =
+        ((const bool.hasEnvironment('CLOUDINARY_VIDEO_URLS')
+                    ? const String.fromEnvironment('CLOUDINARY_VIDEO_URLS')
+                    : null) ??
+                '')
+            .trim();
     if (raw.isEmpty) return const [];
     return raw
         .split(RegExp(r'[\n,]'))
         .map((e) => e.trim())
         .where((e) => e.isNotEmpty)
         .toList();
-}
+  }
 }
 
 class _EpisodeVideoItem {
@@ -264,8 +313,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this);
     _episodes = List<_EpisodeVideoItem>.from(widget.episodes);
     _sourceLabel = widget.usingExplicitIds
         ? 'CLOUDINARY_VIDEO_PUBLIC_IDS'
@@ -275,8 +323,7 @@ WidgetsBinding.instance.addObserver(this);
 
   @override
   void dispose() {
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeObserver(this);
     _detachController(disposeController: true);
     super.dispose();
   }
@@ -331,15 +378,19 @@ WidgetsBinding.instance.removeObserver(this);
   }
 
   int? _extractSeasonNumber(String publicId) {
-    final match = RegExp(r'[_-]S(\d{1,2})[_-]', caseSensitive: false)
-        .firstMatch(publicId);
+    final match = RegExp(
+      r'[_-]S(\d{1,2})[_-]',
+      caseSensitive: false,
+    ).firstMatch(publicId);
     return match == null ? null : int.tryParse(match.group(1) ?? '');
   }
 
   int? _extractPartNumber(String publicId) {
     final patterns = <RegExp>[
-      RegExp(r'[_\-\s]part[_\-\s]?(\d{1,2})(?:[_\-\s]|$)',
-          caseSensitive: false),
+      RegExp(
+        r'[_\-\s]part[_\-\s]?(\d{1,2})(?:[_\-\s]|$)',
+        caseSensitive: false,
+      ),
       RegExp(r'[_\-\s]pt[_\-\s]?(\d{1,2})(?:[_\-\s]|$)', caseSensitive: false),
       RegExp(r'[_\-\s]p(\d{1,2})(?:[_\-\s]|$)', caseSensitive: false),
     ];
@@ -435,7 +486,8 @@ WidgetsBinding.instance.removeObserver(this);
     var sourceLabel = _sourceLabel;
     String? sourceError;
 
-    final canUseAdminApi = widget.cloudinaryApiKey.isNotEmpty &&
+    final canUseAdminApi =
+        widget.cloudinaryApiKey.isNotEmpty &&
         widget.cloudinaryApiSecret.isNotEmpty;
     if (canUseAdminApi) {
       try {
@@ -447,7 +499,7 @@ WidgetsBinding.instance.removeObserver(this);
           sourceError =
               'Cloudinary folder is empty: ${widget.cloudinaryFolder}';
         }
-      } catch (e, st) {
+      } catch (e) {
         sourceError = 'Cloudinary API error: $e';
       }
     }
@@ -490,7 +542,9 @@ WidgetsBinding.instance.removeObserver(this);
             ? 'folder:$normalizedFolder AND resource_type:video'
             : 'resource_type:video',
         'max_results': 100,
-        'sort_by': [{'public_id': 'asc'}],
+        'sort_by': [
+          {'public_id': 'asc'},
+        ],
         if (nextCursor != null && nextCursor.isNotEmpty)
           'next_cursor': nextCursor,
       };
@@ -498,11 +552,13 @@ WidgetsBinding.instance.removeObserver(this);
         'api.cloudinary.com',
         '/v1_1/${widget.cloudName}/resources/search',
       );
-      final response = await secureHttpClient.post(uri,
-          headers: headers, body: jsonEncode(bodyMap)).timeout(const Duration(seconds: 15));
+      final response = await secureHttpClient
+          .post(uri, headers: headers, body: jsonEncode(bodyMap))
+          .timeout(const Duration(seconds: 15));
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw Exception(
-            'Cloudinary Search HTTP ${response.statusCode}: ${response.body}');
+          'Cloudinary Search HTTP ${response.statusCode}: ${response.body}',
+        );
       }
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) break;
@@ -516,8 +572,9 @@ WidgetsBinding.instance.removeObserver(this);
         }
       }
       nextCursor = (decoded['next_cursor'] as String?)?.trim();
-    } while (
-        nextCursor != null && nextCursor.isNotEmpty && resources.length < 500);
+    } while (nextCursor != null &&
+        nextCursor.isNotEmpty &&
+        resources.length < 500);
 
     // ── Strategy 2: Fallback to Admin API without prefix ────────────────
     if (resources.isEmpty) {
@@ -534,7 +591,9 @@ WidgetsBinding.instance.removeObserver(this);
           '/v1_1/${widget.cloudName}/resources/video/upload',
           queryParams,
         );
-        final response = await secureHttpClient.get(uri, headers: fallbackHeaders).timeout(const Duration(seconds: 15));
+        final response = await secureHttpClient
+            .get(uri, headers: fallbackHeaders)
+            .timeout(const Duration(seconds: 15));
         if (response.statusCode < 200 || response.statusCode >= 300) break;
         final decoded = jsonDecode(response.body);
         if (decoded is! Map<String, dynamic>) break;
@@ -545,8 +604,9 @@ WidgetsBinding.instance.removeObserver(this);
           }
         }
         fbCursor = (decoded['next_cursor'] as String?)?.trim();
-      } while (
-          fbCursor != null && fbCursor.isNotEmpty && resources.length < 500);
+      } while (fbCursor != null &&
+          fbCursor.isNotEmpty &&
+          resources.length < 500);
     }
 
     final episodes = <_EpisodeVideoItem>[];
@@ -567,15 +627,15 @@ WidgetsBinding.instance.removeObserver(this);
       if (secureUrl.isNotEmpty) {
         urls.add(secureUrl);
       }
-      urls.addAll(_buildCloudinaryCandidateUrls(
-        cloudName: widget.cloudName,
-        publicId: publicId,
-      ));
-      episodes.add(_EpisodeVideoItem(
-        title: title,
-        publicId: publicId,
-        urls: urls,
-      ));
+      urls.addAll(
+        _buildCloudinaryCandidateUrls(
+          cloudName: widget.cloudName,
+          publicId: publicId,
+        ),
+      );
+      episodes.add(
+        _EpisodeVideoItem(title: title, publicId: publicId, urls: urls),
+      );
     }
 
     episodes.sort((a, b) {
@@ -597,10 +657,15 @@ WidgetsBinding.instance.removeObserver(this);
   }
 
   int? _extractEpisodeNumber(String publicId) {
-    final match = RegExp(r'[_-]E(\d{1,2})(?:[_-]|$)', caseSensitive: false)
-            .firstMatch(publicId) ??
-        RegExp(r'episode[_-]?(\d{1,2})', caseSensitive: false)
-            .firstMatch(publicId);
+    final match =
+        RegExp(
+          r'[_-]E(\d{1,2})(?:[_-]|$)',
+          caseSensitive: false,
+        ).firstMatch(publicId) ??
+        RegExp(
+          r'episode[_-]?(\d{1,2})',
+          caseSensitive: false,
+        ).firstMatch(publicId);
     if (match == null) return null;
     return int.tryParse(match.group(1) ?? '');
   }
@@ -609,8 +674,10 @@ WidgetsBinding.instance.removeObserver(this);
     required String cloudName,
     required String publicId,
   }) {
-    final encodedPublicId =
-        publicId.split('/').map(Uri.encodeComponent).join('/');
+    final encodedPublicId = publicId
+        .split('/')
+        .map(Uri.encodeComponent)
+        .join('/');
     return [
       'https://res.cloudinary.com/$cloudName/video/upload/f_mp4,q_auto/$encodedPublicId.mp4',
       'https://res.cloudinary.com/$cloudName/video/upload/f_mp4,q_auto/$encodedPublicId',
@@ -644,7 +711,7 @@ WidgetsBinding.instance.removeObserver(this);
         workingController = c;
         workingUrl = url;
         break;
-      } catch (_, st) {
+      } catch (_) {
         await c.dispose();
       }
     }
@@ -798,8 +865,9 @@ WidgetsBinding.instance.removeObserver(this);
     final isPlaying = hasVideo && controller.value.isPlaying;
     final isEnded = hasVideo ? _isAtEnd(controller) : false;
     final position = hasVideo ? _safePosition(controller) : Duration.zero;
-    final duration =
-        hasVideo ? controller.value.duration : const Duration(minutes: 24);
+    final duration = hasVideo
+        ? controller.value.duration
+        : const Duration(minutes: 24);
     return SafeArea(
       child: Column(
         children: [
@@ -808,7 +876,7 @@ WidgetsBinding.instance.removeObserver(this);
             child: Row(
               children: [
                 Text(
-                   '${WaifuProfiles.current.aiLabel} EPISODES',
+                  '${WaifuProfiles.current.aiLabel} EPISODES',
                   style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 16,
@@ -843,14 +911,20 @@ WidgetsBinding.instance.removeObserver(this);
                         VideoPlayer(controller)
                       else
                         Image.asset(
-                          WaifuProfiles.current.outfit, cacheWidth: 300,
+                          WaifuProfiles.current.outfit,
+                          cacheWidth: fullBleedImageCacheWidth(
+                            context,
+                            heightFactor: 0.5625,
+                          ),
                           fit: BoxFit.cover,
+                          filterQuality: FilterQuality.medium,
                           width: double.infinity,
                           height: double.infinity,
                         ),
                       if (_episodesLoading || _loading)
                         const CircularProgressIndicator(
-                            color: Colors.redAccent),
+                          color: Colors.redAccent,
+                        ),
                       if (_error != null && !_loading && !_episodesLoading)
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -883,8 +957,8 @@ WidgetsBinding.instance.removeObserver(this);
                     isEnded
                         ? Icons.replay_circle_filled
                         : (isPlaying
-                            ? Icons.pause_circle_filled
-                            : Icons.play_circle_fill),
+                              ? Icons.pause_circle_filled
+                              : Icons.play_circle_fill),
                     color: Colors.white,
                     size: 33,
                   ),
@@ -898,7 +972,11 @@ WidgetsBinding.instance.removeObserver(this);
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
                   ),
-                  icon: Icon(Icons.replay_10, color: Colors.white.withValues(alpha: 0.7), size: 27),
+                  icon: Icon(
+                    Icons.replay_10,
+                    color: Colors.white.withValues(alpha: 0.7),
+                    size: 27,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 IconButton(
@@ -909,8 +987,11 @@ WidgetsBinding.instance.removeObserver(this);
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
                   ),
-                  icon: Icon(Icons.skip_previous_rounded,
-                      color: Colors.white.withValues(alpha: 0.7), size: 27),
+                  icon: Icon(
+                    Icons.skip_previous_rounded,
+                    color: Colors.white.withValues(alpha: 0.7),
+                    size: 27,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 IconButton(
@@ -921,7 +1002,11 @@ WidgetsBinding.instance.removeObserver(this);
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
                   ),
-                  icon: Icon(Icons.forward_10, color: Colors.white.withValues(alpha: 0.7), size: 27),
+                  icon: Icon(
+                    Icons.forward_10,
+                    color: Colors.white.withValues(alpha: 0.7),
+                    size: 27,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 IconButton(
@@ -932,8 +1017,11 @@ WidgetsBinding.instance.removeObserver(this);
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
                   ),
-                  icon: Icon(Icons.skip_next_rounded,
-                      color: Colors.white.withValues(alpha: 0.7), size: 27),
+                  icon: Icon(
+                    Icons.skip_next_rounded,
+                    color: Colors.white.withValues(alpha: 0.7),
+                    size: 27,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 IconButton(
@@ -942,7 +1030,11 @@ WidgetsBinding.instance.removeObserver(this);
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
                   ),
-                  icon: Icon(Icons.fullscreen, color: Colors.white.withValues(alpha: 0.7), size: 27),
+                  icon: Icon(
+                    Icons.fullscreen,
+                    color: Colors.white.withValues(alpha: 0.7),
+                    size: 27,
+                  ),
                 ),
                 Expanded(
                   child: Text(
@@ -977,16 +1069,19 @@ WidgetsBinding.instance.removeObserver(this);
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 7, vertical: 2),
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .primaryColor
-                              .withValues(alpha: 0.15),
+                          color: Theme.of(
+                            context,
+                          ).primaryColor.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                              color: Theme.of(context)
-                                  .primaryColor
-                                  .withValues(alpha: 0.3)),
+                            color: Theme.of(
+                              context,
+                            ).primaryColor.withValues(alpha: 0.3),
+                          ),
                         ),
                         child: Text(
                           _controller?.value.playbackSpeed == 1.0
@@ -1012,33 +1107,37 @@ WidgetsBinding.instance.removeObserver(this);
                   SliderTheme(
                     data: SliderThemeData(
                       trackHeight: 4,
-                      thumbShape:
-                          const RoundSliderThumbShape(enabledThumbRadius: 7),
-                      overlayShape:
-                          const RoundSliderOverlayShape(overlayRadius: 16),
+                      thumbShape: const RoundSliderThumbShape(
+                        enabledThumbRadius: 7,
+                      ),
+                      overlayShape: const RoundSliderOverlayShape(
+                        overlayRadius: 16,
+                      ),
                       activeTrackColor: Theme.of(context).primaryColor,
                       inactiveTrackColor: Colors.white12,
                       thumbColor: Colors.white,
-                      overlayColor:
-                          Theme.of(context).primaryColor.withValues(alpha: 0.2),
+                      overlayColor: Theme.of(
+                        context,
+                      ).primaryColor.withValues(alpha: 0.2),
                       valueIndicatorShape:
                           const PaddleSliderValueIndicatorShape(),
                       valueIndicatorColor: Theme.of(context).primaryColor,
                       valueIndicatorTextStyle: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700),
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
                       showValueIndicator: ShowValueIndicator.onlyForDiscrete,
                     ),
                     child: Slider(
                       value: duration.inMilliseconds > 0
                           ? (position.inMilliseconds / duration.inMilliseconds)
-                              .clamp(0.0, 1.0)
+                                .clamp(0.0, 1.0)
                           : 0.0,
                       onChanged: (v) {
                         final target = Duration(
-                            milliseconds:
-                                (v * duration.inMilliseconds).round());
+                          milliseconds: (v * duration.inMilliseconds).round(),
+                        );
                         controller.seekTo(target);
                       },
                     ),
@@ -1047,11 +1146,12 @@ WidgetsBinding.instance.removeObserver(this);
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
-                      value: duration.inMilliseconds > 0 &&
+                      value:
+                          duration.inMilliseconds > 0 &&
                               controller.value.buffered.isNotEmpty
                           ? (controller.value.buffered.last.end.inMilliseconds /
-                                  duration.inMilliseconds)
-                              .clamp(0.0, 1.0)
+                                    duration.inMilliseconds)
+                                .clamp(0.0, 1.0)
                           : 0.0,
                       backgroundColor: Colors.white.withValues(alpha: 0.06),
                       color: Colors.white.withValues(alpha: 0.24),
@@ -1092,16 +1192,16 @@ WidgetsBinding.instance.removeObserver(this);
                     ),
                     decoration: BoxDecoration(
                       color: selected
-                          ? Theme.of(context)
-                              .primaryColor
-                              .withValues(alpha: 0.16)
+                          ? Theme.of(
+                              context,
+                            ).primaryColor.withValues(alpha: 0.16)
                           : Colors.white.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: selected
-                            ? Theme.of(context)
-                                .primaryColor
-                                .withValues(alpha: 0.45)
+                            ? Theme.of(
+                                context,
+                              ).primaryColor.withValues(alpha: 0.45)
                             : Colors.white10,
                       ),
                     ),
@@ -1122,8 +1222,9 @@ WidgetsBinding.instance.removeObserver(this);
                             style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 13,
-                              fontWeight:
-                                  selected ? FontWeight.w700 : FontWeight.w500,
+                              fontWeight: selected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                             ),
                           ),
                         ),
@@ -1223,8 +1324,9 @@ class _LandscapeEpisodePlayerPageState
   }
 
   Future<void> _initPlayer() async {
-    final controller =
-        VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
+    final controller = VideoPlayerController.networkUrl(
+      Uri.parse(widget.videoUrl),
+    );
     try {
       await controller.initialize();
       await controller.setLooping(false);
@@ -1244,7 +1346,7 @@ class _LandscapeEpisodePlayerPageState
         _loading = false;
       });
       _showControlsTemporarily();
-    } catch (_, st) {
+    } catch (_) {
       await controller.dispose();
       if (!mounted) return;
       setState(() {
@@ -1508,7 +1610,10 @@ class _LandscapeEpisodePlayerPageState
   }
 
   void _handlePanUpdate(
-      DragUpdateDetails details, double screenWidth, double screenHeight) {
+    DragUpdateDetails details,
+    double screenWidth,
+    double screenHeight,
+  ) {
     if (!_isPanning) return;
 
     final dx = details.globalPosition.dx - _panStartX;
@@ -1533,8 +1638,10 @@ class _LandscapeEpisodePlayerPageState
       final offsetMs = (seekRatio * 60000).toInt();
       final target = _panStartPosition + Duration(milliseconds: offsetMs);
       final clampedTarget = Duration(
-        milliseconds: target.inMilliseconds
-            .clamp(0, controller.value.duration.inMilliseconds),
+        milliseconds: target.inMilliseconds.clamp(
+          0,
+          controller.value.duration.inMilliseconds,
+        ),
       );
 
       controller.seekTo(clampedTarget);
@@ -1542,8 +1649,9 @@ class _LandscapeEpisodePlayerPageState
       final sign = dx > 0 ? '+' : '';
       final secondsStr = (offsetMs / 1000).toStringAsFixed(0);
       _showFeedback(
-          dx > 0 ? Icons.fast_forward_rounded : Icons.fast_rewind_rounded,
-          '[$sign${secondsStr}s] ${_fmtTime(clampedTarget)}');
+        dx > 0 ? Icons.fast_forward_rounded : Icons.fast_rewind_rounded,
+        '[$sign${secondsStr}s] ${_fmtTime(clampedTarget)}',
+      );
     } else if (_isVerticalPan) {
       // Swipe up reduces Y, so we subtract dy for positive increase
       final delta = -(dy / (screenHeight / 2));
@@ -1582,8 +1690,9 @@ class _LandscapeEpisodePlayerPageState
     final isPlaying = hasVideo && controller.value.isPlaying;
     final isEnded = hasVideo ? _isAtEnd(controller) : false;
     final position = hasVideo ? _safePosition(controller) : Duration.zero;
-    final duration =
-        hasVideo ? controller.value.duration : const Duration(minutes: 24);
+    final duration = hasVideo
+        ? controller.value.duration
+        : const Duration(minutes: 24);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, _) async {
@@ -1609,8 +1718,9 @@ class _LandscapeEpisodePlayerPageState
               Positioned.fill(
                 child: IgnorePointer(
                   child: Container(
-                    color: Colors.black
-                        .withValues(alpha: (1.0 - _brightnessLevel) * 0.72),
+                    color: Colors.black.withValues(
+                      alpha: (1.0 - _brightnessLevel) * 0.72,
+                    ),
                   ),
                 ),
               ),
@@ -1626,7 +1736,8 @@ class _LandscapeEpisodePlayerPageState
                     : (d) => _handlePanUpdate(
                         d,
                         MediaQuery.sizeOf(context).width,
-                        MediaQuery.sizeOf(context).height),
+                        MediaQuery.sizeOf(context).height,
+                      ),
                 onHorizontalDragEnd: _isLocked ? null : _handlePanEnd,
                 onVerticalDragStart: _isLocked ? null : _handlePanStart,
                 onVerticalDragUpdate: _isLocked
@@ -1634,7 +1745,8 @@ class _LandscapeEpisodePlayerPageState
                     : (d) => _handlePanUpdate(
                         d,
                         MediaQuery.sizeOf(context).width,
-                        MediaQuery.sizeOf(context).height),
+                        MediaQuery.sizeOf(context).height,
+                      ),
                 onVerticalDragEnd: _isLocked ? null : _handlePanEnd,
                 child: const SizedBox.expand(),
               ),
@@ -1642,13 +1754,17 @@ class _LandscapeEpisodePlayerPageState
             if (_feedbackIcon != null && _feedbackText != null)
               Center(
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.75),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(_feedbackIcon, color: Colors.white, size: 48),
@@ -1673,8 +1789,10 @@ class _LandscapeEpisodePlayerPageState
               Center(
                 child: Text(
                   _error!,
-                  style:
-                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 13,
+                  ),
                 ),
               ),
             Positioned.fill(
@@ -1694,8 +1812,10 @@ class _LandscapeEpisodePlayerPageState
                             children: [
                               IconButton(
                                 onPressed: _close,
-                                icon: const Icon(Icons.close,
-                                    color: Colors.white),
+                                icon: const Icon(
+                                  Icons.close,
+                                  color: Colors.white,
+                                ),
                               ),
                               const SizedBox(width: 4),
                               Text(
@@ -1718,7 +1838,9 @@ class _LandscapeEpisodePlayerPageState
                             borderRadius: BorderRadius.circular(12),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 8),
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
                               color: Colors.black.withValues(alpha: 0.45),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
@@ -1732,7 +1854,9 @@ class _LandscapeEpisodePlayerPageState
                                       allowScrubbing: true,
                                       colors: VideoProgressColors(
                                         playedColor: Colors.redAccent,
-                                        bufferedColor: Colors.white.withValues(alpha: 0.30),
+                                        bufferedColor: Colors.white.withValues(
+                                          alpha: 0.30,
+                                        ),
                                         backgroundColor: Colors.white12,
                                       ),
                                     ),
@@ -1743,24 +1867,34 @@ class _LandscapeEpisodePlayerPageState
                                       IconButton(
                                         onPressed: _toggleLock,
                                         icon: Icon(
-                                            Icons.lock_open_rounded,
-                                            color: Colors.white.withValues(alpha: 0.7),
-                                            size: 22),
+                                          Icons.lock_open_rounded,
+                                          color: Colors.white.withValues(
+                                            alpha: 0.7,
+                                          ),
+                                          size: 22,
+                                        ),
                                       ),
                                       const Spacer(),
                                       IconButton(
                                         onPressed: widget.onPrevious,
-                                        icon: Icon(Icons.skip_previous_rounded,
-                                            color: widget.onPrevious != null
-                                                ? Colors.white
-                                                : Colors.white.withValues(alpha: 0.24),
-                                            size: 28),
+                                        icon: Icon(
+                                          Icons.skip_previous_rounded,
+                                          color: widget.onPrevious != null
+                                              ? Colors.white
+                                              : Colors.white.withValues(
+                                                  alpha: 0.24,
+                                                ),
+                                          size: 28,
+                                        ),
                                       ),
                                       IconButton(
                                         onPressed: () => _seekBy(
-                                            const Duration(seconds: -10)),
-                                        icon: const Icon(Icons.replay_10,
-                                            color: Colors.white),
+                                          const Duration(seconds: -10),
+                                        ),
+                                        icon: const Icon(
+                                          Icons.replay_10,
+                                          color: Colors.white,
+                                        ),
                                       ),
                                       IconButton(
                                         onPressed: _togglePlayPause,
@@ -1768,25 +1902,32 @@ class _LandscapeEpisodePlayerPageState
                                           isEnded
                                               ? Icons.replay_circle_filled
                                               : (isPlaying
-                                                  ? Icons.pause_circle_filled
-                                                  : Icons.play_circle_fill),
+                                                    ? Icons.pause_circle_filled
+                                                    : Icons.play_circle_fill),
                                           color: Colors.white,
                                           size: 32,
                                         ),
                                       ),
                                       IconButton(
                                         onPressed: () => _seekBy(
-                                            const Duration(seconds: 10)),
-                                        icon: const Icon(Icons.forward_10,
-                                            color: Colors.white),
+                                          const Duration(seconds: 10),
+                                        ),
+                                        icon: const Icon(
+                                          Icons.forward_10,
+                                          color: Colors.white,
+                                        ),
                                       ),
                                       IconButton(
                                         onPressed: widget.onNext,
-                                        icon: Icon(Icons.skip_next_rounded,
-                                            color: widget.onNext != null
-                                                ? Colors.white
-                                                : Colors.white.withValues(alpha: 0.24),
-                                            size: 28),
+                                        icon: Icon(
+                                          Icons.skip_next_rounded,
+                                          color: widget.onNext != null
+                                              ? Colors.white
+                                              : Colors.white.withValues(
+                                                  alpha: 0.24,
+                                                ),
+                                          size: 28,
+                                        ),
                                       ),
                                       const Spacer(),
                                       TextButton(
@@ -1794,21 +1935,26 @@ class _LandscapeEpisodePlayerPageState
                                         style: TextButton.styleFrom(
                                           minimumSize: Size.zero,
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 8, vertical: 4),
+                                            horizontal: 8,
+                                            vertical: 4,
+                                          ),
                                         ),
                                         child: Text(
                                           '${_playbackSpeed}x',
                                           style: GoogleFonts.outfit(
-                                              color: Colors.white,
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.bold),
+                                            color: Colors.white,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
                                       ),
                                       const SizedBox(width: 8),
                                       Text(
                                         '${_fmtTime(position)} / ${_fmtTime(duration)}',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.7),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.7,
+                                          ),
                                           fontSize: 11,
                                         ),
                                       ),
@@ -1830,10 +1976,15 @@ class _LandscapeEpisodePlayerPageState
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.5),
                                 shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.30),
+                                ),
                               ),
-                              child: const Icon(Icons.lock_rounded,
-                                  color: Colors.white, size: 28),
+                              child: const Icon(
+                                Icons.lock_rounded,
+                                color: Colors.white,
+                                size: 28,
+                              ),
                             ),
                           ),
                         ),
@@ -1848,6 +1999,3 @@ class _LandscapeEpisodePlayerPageState
     );
   }
 }
-
-
-

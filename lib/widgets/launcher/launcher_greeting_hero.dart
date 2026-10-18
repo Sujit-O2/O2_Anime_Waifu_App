@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 // TODO(#74,#298) Launcher God Object extraction — this file was split from
 // lib/screens/launcher/o2_launcher_home.dart (2800+ lines, #74).
 // _buildBeastGreetingHero (280 lines) moved here to demonstrate incremental
@@ -39,7 +38,7 @@ class LauncherGreetingHero extends StatelessWidget {
     AppLocalizations? l10n;
     try {
       l10n = AppLocalizations.of(context);
-    } catch (_, st) {
+    } catch (_) {
       l10n = null;
     }
     final hour = now.hour;
@@ -61,7 +60,7 @@ class LauncherGreetingHero extends StatelessWidget {
     AppLocalizations? l10n;
     try {
       l10n = AppLocalizations.of(context);
-    } catch (_, st) {
+    } catch (_) {
       l10n = null;
     }
     final hour = now.hour;
@@ -196,7 +195,8 @@ class LauncherGreetingHero extends StatelessWidget {
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: Image.asset(
-                              WaifuProfiles.current.avatar, cacheWidth: 300,
+                              WaifuProfiles.current.avatar,
+                              cacheWidth: 300,
                               fit: BoxFit.cover,
                               errorBuilder: (_, _, _) => Container(
                                 color: LauncherColors.avatarFallback,
@@ -342,80 +342,6 @@ class LauncherGreetingHero extends StatelessWidget {
                                             fontSize: 10,
                                           ),
                                         ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  profile.accentColor.withValues(alpha: 0.18),
-                                  profile.accentColor.withValues(alpha: 0.06),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.06),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 28,
-                                  height: 28,
-                                  decoration: BoxDecoration(
-                                    color: profile.accentColor.withValues(
-                                      alpha: 0.15,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Icon(
-                                    Icons.wb_sunny_rounded,
-                                    color: profile.accentColor,
-                                    size: 14,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${profile.name} OS',
-                                        style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.85,
-                                          ),
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      Text(
-                                        hasEvents
-                                            ? 'Tap for forecast'
-                                            : 'Weather preview',
-                                        style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.38,
-                                          ),
-                                          fontSize: 10,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
                                     ],
                                   ),
                                 ),

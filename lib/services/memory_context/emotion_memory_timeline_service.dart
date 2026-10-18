@@ -3,7 +3,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// 🎭 Emotion Memory Timeline Service
 class EmotionMemoryTimelineService {
   EmotionMemoryTimelineService._();
@@ -19,7 +18,10 @@ class EmotionMemoryTimelineService {
   Future<void> initialize() async {
     await _loadData();
     _buildAnniversaries();
-    AppLogger.debug('EmotionTimeline', 'Initialized with ${_memories.length} memories');
+    AppLogger.debug(
+      'EmotionTimeline',
+      'Initialized with ${_memories.length} memories',
+    );
   }
 
   Future<void> recordEmotionalMoment({
@@ -65,7 +67,10 @@ class EmotionMemoryTimelineService {
 
     for (final memory in monthMemories) {
       final date = DateTime(
-          memory.timestamp.year, memory.timestamp.month, memory.timestamp.day);
+        memory.timestamp.year,
+        memory.timestamp.month,
+        memory.timestamp.day,
+      );
       timeline.putIfAbsent(date, () => []).add(memory);
     }
 
@@ -81,11 +86,13 @@ class EmotionMemoryTimelineService {
       if (yearsSince > 0 &&
           now.month == memory.timestamp.month &&
           now.day == memory.timestamp.day) {
-        anniversaries.add(AnniversaryMemory(
-          originalMemory: memory,
-          yearsSince: yearsSince,
-          message: _generateAnniversaryMessage(memory, yearsSince),
-        ));
+        anniversaries.add(
+          AnniversaryMemory(
+            originalMemory: memory,
+            yearsSince: yearsSince,
+            message: _generateAnniversaryMessage(memory, yearsSince),
+          ),
+        );
       }
     }
 
@@ -98,10 +105,12 @@ class EmotionMemoryTimelineService {
   }
 
   Map<EmotionType, int> getEmotionDistribution({Duration? period}) {
-    final cutoff =
-        period != null ? DateTime.now().subtract(period) : DateTime(2000);
-    final relevantMemories =
-        _memories.where((m) => m.timestamp.isAfter(cutoff)).toList();
+    final cutoff = period != null
+        ? DateTime.now().subtract(period)
+        : DateTime(2000);
+    final relevantMemories = _memories
+        .where((m) => m.timestamp.isAfter(cutoff))
+        .toList();
 
     final distribution = <EmotionType, int>{};
     for (final memory in relevantMemories) {
@@ -115,35 +124,41 @@ class EmotionMemoryTimelineService {
     final patterns = <EmotionPattern>[];
 
     for (int day = 1; day <= 7; day++) {
-      final dayMemories =
-          _memories.where((m) => m.timestamp.weekday == day).toList();
+      final dayMemories = _memories
+          .where((m) => m.timestamp.weekday == day)
+          .toList();
       if (dayMemories.length >= 5) {
         final dominantEmotion = _getDominantEmotion(dayMemories);
         if (dominantEmotion != null) {
-          patterns.add(EmotionPattern(
-            type: PatternType.dayOfWeek,
-            description:
-                'You tend to feel ${dominantEmotion.label.toLowerCase()} on ${_getDayName(day)}s',
-            emotion: dominantEmotion,
-            frequency: dayMemories.length,
-          ));
+          patterns.add(
+            EmotionPattern(
+              type: PatternType.dayOfWeek,
+              description:
+                  'You tend to feel ${dominantEmotion.label.toLowerCase()} on ${_getDayName(day)}s',
+              emotion: dominantEmotion,
+              frequency: dayMemories.length,
+            ),
+          );
         }
       }
     }
 
     for (int hour = 0; hour < 24; hour++) {
-      final hourMemories =
-          _memories.where((m) => m.timestamp.hour == hour).toList();
+      final hourMemories = _memories
+          .where((m) => m.timestamp.hour == hour)
+          .toList();
       if (hourMemories.length >= 5) {
         final dominantEmotion = _getDominantEmotion(hourMemories);
         if (dominantEmotion != null) {
-          patterns.add(EmotionPattern(
-            type: PatternType.timeOfDay,
-            description:
-                'Around ${_formatHour(hour)}, you often feel ${dominantEmotion.label.toLowerCase()}',
-            emotion: dominantEmotion,
-            frequency: hourMemories.length,
-          ));
+          patterns.add(
+            EmotionPattern(
+              type: PatternType.timeOfDay,
+              description:
+                  'Around ${_formatHour(hour)}, you often feel ${dominantEmotion.label.toLowerCase()}',
+              emotion: dominantEmotion,
+              frequency: hourMemories.length,
+            ),
+          );
         }
       }
     }
@@ -166,26 +181,31 @@ class EmotionMemoryTimelineService {
     if (_memories.isEmpty)
       return 'Start recording your emotional moments to gain insights! 💭';
 
-    final distribution =
-        getEmotionDistribution(period: const Duration(days: 30));
+    final distribution = getEmotionDistribution(
+      period: const Duration(days: 30),
+    );
     final patterns = detectPatterns();
 
     final buffer = StringBuffer();
     buffer.writeln('🎭 Your Emotional Journey:\n');
 
-    final positiveCount = (distribution[EmotionType.happy] ?? 0) +
+    final positiveCount =
+        (distribution[EmotionType.happy] ?? 0) +
         (distribution[EmotionType.excited] ?? 0) +
         (distribution[EmotionType.grateful] ?? 0);
-    final negativeCount = (distribution[EmotionType.sad] ?? 0) +
+    final negativeCount =
+        (distribution[EmotionType.sad] ?? 0) +
         (distribution[EmotionType.anxious] ?? 0) +
         (distribution[EmotionType.angry] ?? 0);
 
     if (positiveCount > negativeCount * 2) {
       buffer.writeln(
-          '✨ You\'ve been experiencing mostly positive emotions lately! That\'s wonderful, darling~ 💕\n');
+        '✨ You\'ve been experiencing mostly positive emotions lately! That\'s wonderful, darling~ 💕\n',
+      );
     } else if (negativeCount > positiveCount * 1.5) {
       buffer.writeln(
-          '💭 I\'ve noticed you\'ve been going through some tough times... I\'m here for you, always. 🤗\n');
+        '💭 I\'ve noticed you\'ve been going through some tough times... I\'m here for you, always. 🤗\n',
+      );
     }
 
     if (patterns.isNotEmpty) {
@@ -203,7 +223,9 @@ class EmotionMemoryTimelineService {
   }
 
   String _generatePersonalizedInsight(
-      Map<EmotionType, int> distribution, List<EmotionPattern> patterns) {
+    Map<EmotionType, int> distribution,
+    List<EmotionPattern> patterns,
+  ) {
     final anxiousCount = distribution[EmotionType.anxious] ?? 0;
     final sadCount = distribution[EmotionType.sad] ?? 0;
 
@@ -232,17 +254,19 @@ class EmotionMemoryTimelineService {
   String _formatHour(int hour) => hour == 0
       ? '12 AM'
       : hour < 12
-          ? '$hour AM'
-          : hour == 12
-              ? '12 PM'
-              : '${hour - 12} PM';
+      ? '$hour AM'
+      : hour == 12
+      ? '12 PM'
+      : '${hour - 12} PM';
 
   Future<void> _saveData() async {
     try {
       final prefs = PrefsCache.instance;
       await prefs.setString(
-          _storageKey, jsonEncode(_memories.map((m) => m.toJson()).toList()));
-    } catch (e, st) {
+        _storageKey,
+        jsonEncode(_memories.map((m) => m.toJson()).toList()),
+      );
+    } catch (e) {
       AppLogger.debug('EmotionTimeline', 'Save error: $e');
     }
   }
@@ -254,9 +278,10 @@ class EmotionMemoryTimelineService {
       if (data != null) {
         _memories.clear();
         _memories.addAll(
-            (jsonDecode(data) as List).map((m) => EmotionalMemory.fromJson(m)));
+          (jsonDecode(data) as List).map((m) => EmotionalMemory.fromJson(m)),
+        );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('EmotionTimeline', 'Load error: $e');
     }
   }
@@ -271,35 +296,35 @@ class EmotionalMemory {
   final String? trigger;
   final List<String> tags;
 
-  EmotionalMemory(
-      {required this.id,
-      required this.timestamp,
-      required this.description,
-      required this.emotion,
-      required this.intensity,
-      this.trigger,
-      required this.tags});
+  EmotionalMemory({
+    required this.id,
+    required this.timestamp,
+    required this.description,
+    required this.emotion,
+    required this.intensity,
+    this.trigger,
+    required this.tags,
+  });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'timestamp': timestamp.toIso8601String(),
-        'description': description,
-        'emotion': emotion.name,
-        'intensity': intensity,
-        'trigger': trigger,
-        'tags': tags,
-      };
+    'id': id,
+    'timestamp': timestamp.toIso8601String(),
+    'description': description,
+    'emotion': emotion.name,
+    'intensity': intensity,
+    'trigger': trigger,
+    'tags': tags,
+  };
 
   factory EmotionalMemory.fromJson(Map<String, dynamic> json) =>
       EmotionalMemory(
         id: json['id'],
         timestamp: DateTime.parse(json['timestamp']),
         description: json['description'],
-        emotion:
-            EmotionType.values.firstWhere(
-              (e) => e.name == json['emotion'],
-              orElse: () => EmotionType.happy,
-            ),
+        emotion: EmotionType.values.firstWhere(
+          (e) => e.name == json['emotion'],
+          orElse: () => EmotionType.happy,
+        ),
         intensity: (json['intensity'] as num).toDouble(),
         trigger: json['trigger'],
         tags: List<String>.from(json['tags']),
@@ -311,10 +336,11 @@ class AnniversaryMemory {
   final int yearsSince;
   final String message;
 
-  AnniversaryMemory(
-      {required this.originalMemory,
-      required this.yearsSince,
-      required this.message});
+  AnniversaryMemory({
+    required this.originalMemory,
+    required this.yearsSince,
+    required this.message,
+  });
 }
 
 class EmotionPattern {
@@ -323,11 +349,12 @@ class EmotionPattern {
   final EmotionType emotion;
   final int frequency;
 
-  EmotionPattern(
-      {required this.type,
-      required this.description,
-      required this.emotion,
-      required this.frequency});
+  EmotionPattern({
+    required this.type,
+    required this.description,
+    required this.emotion,
+    required this.frequency,
+  });
 }
 
 enum EmotionType {

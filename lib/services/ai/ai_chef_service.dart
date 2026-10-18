@@ -79,26 +79,27 @@ class AiChefRequest {
 
   /// Serializes to the Groq `/chat/completions` body.
   Map<String, Object?> toGroqBody({String? model}) => {
-        'model': model ?? ApiConfig.defaultModel,
-        'messages': [
-          {
-            'role': 'system',
-            'content':
-                'You are a professional chef. Generate detailed recipes with '
-                    'clear steps, ingredients list, cooking times, and tips. '
-                    'Format with emojis and clear sections.',
-          },
-          {
-            'role': 'user',
-            'content': 'Create a $cuisine recipe'
-                '${diet != 'None' ? ' ($diet)' : ''}'
-                '${servings != null ? ' for $servings servings' : ''} '
-                'using these ingredients: ${ingredients.trim()}',
-          },
-        ],
-        'temperature': 0.6,
-        'max_tokens': 1500,
-      };
+    'model': model ?? ApiConfig.defaultModel,
+    'messages': [
+      {
+        'role': 'system',
+        'content':
+            'You are a professional chef. Generate detailed recipes with '
+            'clear steps, ingredients list, cooking times, and tips. '
+            'Format with emojis and clear sections.',
+      },
+      {
+        'role': 'user',
+        'content':
+            'Create a $cuisine recipe'
+            '${diet != 'None' ? ' ($diet)' : ''}'
+            '${servings != null ? ' for $servings servings' : ''} '
+            'using these ingredients: ${ingredients.trim()}',
+      },
+    ],
+    'temperature': 0.6,
+    'max_tokens': 1500,
+  };
 }
 
 /// U2 — Tolerant parser for the LLM's recipe payload.
@@ -133,52 +134,64 @@ class ChefRecipeResponse {
         ? text.substring(braceStart, text.lastIndexOf('}') + 1)
         : null;
     if (jsonCandidate != null && jsonCandidate.length > 2) {
-      try {
-        final decoded = jsonDecode(jsonCandidate);
-        if (decoded is Map) {
-          final map = decoded;
-          final recipeField =
-              _asString(map['recipe']) ??
-              _asString(map['markdown']) ??
-              _asString(map['content']) ??
-              _asString(map['text']) ??
-              _asString(map['answer']);
-          if (recipeField != null && recipeField.trim().isNotEmpty) {
-            return ChefRecipeResponse(
-              recipe: recipeField.trim(),
-              title: _asString(map['title']) ?? _asString(map['name']),
-              notes: _asString(map['notes']) ?? _asString(map['tips']),
-            );
-          }
+      final map = decodeAiOutput(jsonCandidate);
+      if (map['error'] != true) {
+        final recipeField =
+            _asString(map['recipe']) ??
+            _asString(map['markdown']) ??
+            _asString(map['content']) ??
+            _asString(map['text']) ??
+            _asString(map['answer']);
+        if (recipeField != null && recipeField.trim().isNotEmpty) {
+          return ChefRecipeResponse(
+            recipe: recipeField.trim(),
+            title: _asString(map['title']) ?? _asString(map['name']),
+            notes: _asString(map['notes']) ?? _asString(map['tips']),
+          );
         }
-      } catch (_, st) {
-        // Not JSON — fall through and treat as markdown.
       }
     }
     // Also accept JSON wrapped in ``` fences embedded mid-text.
     final fenceAnywhere = RegExp(r'```(?:json)?\s*([\s\S]*?)```');
     final inner = fenceAnywhere.firstMatch(content)?.group(1)?.trim();
     if (inner != null && inner.isNotEmpty && inner != text) {
-      try {
-        final decoded = jsonDecode(inner);
-        if (decoded is Map) {
-          final recipeField = _asString(decoded['recipe']) ??
-              _asString(decoded['markdown']) ??
-              _asString(decoded['content']);
-          if (recipeField != null && recipeField.trim().isNotEmpty) {
-            return ChefRecipeResponse(
-              recipe: recipeField.trim(),
-              title: _asString(decoded['title']),
-              notes: _asString(decoded['notes']),
-            );
-          }
+      final map = decodeAiOutput(inner);
+      if (map['error'] != true) {
+        final recipeField =
+            _asString(map['recipe']) ??
+            _asString(map['markdown']) ??
+            _asString(map['content']);
+        if (recipeField != null && recipeField.trim().isNotEmpty) {
+          return ChefRecipeResponse(
+            recipe: recipeField.trim(),
+            title: _asString(map['title']),
+            notes: _asString(map['notes']),
+          );
         }
-      } catch (_, st) {
-        // fall through
       }
     }
     return ChefRecipeResponse(recipe: text);
   }
+
+  /// C54 — Decodes AI output JSON.
+  /// Wraps `jsonDecode` in a `try...catch (e)` block catching `FormatException`.
+  /// If caught, returns a fallback map `{ "error": true }`.
+  static Map<String, dynamic> decodeAiOutput(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) return decoded;
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+      return {'error': true};
+    } on FormatException catch (e) {
+      AppLogger.warn('AiChef', 'Failed to parse AI output JSON: $e');
+      return {'error': true};
+    } catch (_) {
+      return {'error': true};
+    }
+  }
+
+  /// C54 — Alias for [decodeAiOutput].
+  static Map<String, dynamic> parseAiJson(String raw) => decodeAiOutput(raw);
 
   static String? _asString(Object? v) {
     if (v is String) return v;
@@ -200,7 +213,7 @@ class ChefRecipeResponse {
       if (message is! Map) return null;
       final content = message['content'];
       return content is String ? content : null;
-    } catch (_, st) {
+    } catch (_) {
       return null;
     }
   }
@@ -219,7 +232,9 @@ class ChefCancelToken {
     for (final l in List.of(_listeners)) {
       try {
         l();
-      } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+      } catch (e, st) {
+        AppLogger.error('Error', '', e, st);
+      }
     }
   }
 
@@ -242,11 +257,11 @@ class AiChefException implements Exception {
   });
 
   const AiChefException.cancelled()
-      : message = 'Generation stopped.',
-        isRateLimited = false,
-        isCancelled = true,
-        isRetryable = false,
-        retryAfterSeconds = null;
+    : message = 'Generation stopped.',
+      isRateLimited = false,
+      isCancelled = true,
+      isRetryable = false,
+      retryAfterSeconds = null;
 
   final String message;
   final bool isRateLimited;
@@ -273,11 +288,11 @@ class AiChefCachedRecipe {
   final String diet;
 
   Map<String, String> toJson() => {
-        'title': title,
-        'recipe': recipe,
-        'cuisine': cuisine,
-        'diet': diet,
-      };
+    'title': title,
+    'recipe': recipe,
+    'cuisine': cuisine,
+    'diet': diet,
+  };
 
   static AiChefCachedRecipe? fromJson(Map<String, dynamic> json) {
     final recipe = json['recipe'];
@@ -328,7 +343,7 @@ class AiChefService {
   }
 
   /// U16 — Cheap pre-flight connectivity check via [ConnectivityService].
-  Future<bool> isOnline() =>ConnectivityService.instance.isOnline;
+  Future<bool> isOnline() => ConnectivityService.instance.isOnline;
 
   /// U4 — resolve PrefsCache or fall back to the in-memory store.
   Future<SharedPreferences?> _prefs() async {
@@ -372,16 +387,29 @@ class AiChefService {
     final limit = timeout ?? ApiConfig.chefTimeout;
 
     try {
-      final resp = await client
-          .post(
-            uri,
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ${apiKey.trim()}',
-            },
-            body: jsonEncode(request.toGroqBody()),
-          )
-          .timeout(limit);
+      http.Response? _resp;
+      for (int attempt = 1; attempt <= 3; attempt++) {
+        try {
+          _resp = await client
+              .post(
+                uri,
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': 'Bearer ${apiKey.trim()}',
+                },
+                body: jsonEncode(request.toGroqBody()),
+              )
+              .timeout(limit);
+          break;
+        } on TimeoutException {
+          if (attempt == 3) rethrow;
+          await Future.delayed(Duration(seconds: 1 << (attempt - 1)));
+        } on SocketException {
+          if (attempt == 3) rethrow;
+          await Future.delayed(Duration(seconds: 1 << (attempt - 1)));
+        }
+      }
+      final resp = _resp!;
       cancelToken?.throwIfCancelled();
 
       // U10 — explicit 429 handling with Retry-After support.
@@ -476,7 +504,7 @@ class AiChefService {
       final when = HttpDate.parse(raw);
       final delta = when.difference(DateTime.now().toUtc()).inSeconds;
       return delta < 0 ? 0 : delta;
-    } catch (_, st) {
+    } catch (_) {
       return null;
     }
   }
@@ -485,7 +513,8 @@ class AiChefService {
   Future<void> saveRecipe(AiChefRequest request, String recipe) async {
     try {
       final prefs = await _prefs();
-      final raw = prefs?.getStringList(_kRecentKey) ??
+      final raw =
+          prefs?.getStringList(_kRecentKey) ??
           _memoryRecent.map((e) => jsonEncode(e.toJson())).toList();
       final entries = <AiChefCachedRecipe?>[
         AiChefCachedRecipe(
@@ -495,9 +524,7 @@ class AiChefService {
           diet: request.diet,
         ),
         for (final item in raw)
-          AiChefCachedRecipe.fromJson(
-            jsonDecode(item) as Map<String, dynamic>,
-          ),
+          AiChefCachedRecipe.fromJson(jsonDecode(item) as Map<String, dynamic>),
       ].whereType<AiChefCachedRecipe>().take(_kMaxCached).toList();
       final seen = <String>{};
       final unique = entries.where((e) => seen.add(e.recipe)).toList();
@@ -528,7 +555,7 @@ class AiChefService {
               return AiChefCachedRecipe.fromJson(
                 jsonDecode(item) as Map<String, dynamic>,
               );
-            } catch (_, st) {
+            } catch (_) {
               return null;
             }
           })
@@ -558,7 +585,7 @@ class AiChefService {
         cuisine: prefs.getString(_kCuisineKey) ?? fallback.cuisine,
         diet: prefs.getString(_kDietKey) ?? fallback.diet,
       );
-    } catch (_, st) {
+    } catch (_) {
       return fallback;
     }
   }
@@ -601,4 +628,14 @@ class AiChefService {
   /// U20 — Generates the dish image using the shared [ImageGenService].
   static Future<ImageGenResult?> generateDishImage(String recipe) =>
       ImageGenService.generateImage(dishImagePrompt(recipe));
+
+  /// C54 — Decodes AI output JSON.
+  /// Wraps `jsonDecode` in a `try...catch (e)` block catching `FormatException`.
+  /// If caught, returns a fallback map `{ "error": true }`.
+  static Map<String, dynamic> decodeAiOutput(String raw) =>
+      ChefRecipeResponse.decodeAiOutput(raw);
+
+  /// C54 — Alias for [decodeAiOutput].
+  static Map<String, dynamic> parseAiJson(String raw) =>
+      ChefRecipeResponse.decodeAiOutput(raw);
 }

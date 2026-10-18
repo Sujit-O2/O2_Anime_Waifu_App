@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 
-
 /// 📚 Academic Research Assistant Service
 ///
 /// Help with literature reviews, citation management, and study planning.
@@ -25,7 +24,10 @@ class AcademicResearchService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      AppLogger.debug('Auto', '[AcademicResearch] Initialized with $_totalProjects projects');
+      AppLogger.debug(
+        'Auto',
+        '[AcademicResearch] Initialized with $_totalProjects projects',
+      );
   }
 
   Future<ResearchProject> createResearchProject({
@@ -53,7 +55,8 @@ class AcademicResearchService {
 
     await _saveData();
 
-    if (kDebugMode) AppLogger.debug('Auto', '[AcademicResearch] Created project: $title');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[AcademicResearch] Created project: $title');
     return project;
   }
 
@@ -99,7 +102,8 @@ class AcademicResearchService {
 
     await _saveData();
 
-    if (kDebugMode) AppLogger.debug('Auto', '[AcademicResearch] Added source: $title');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[AcademicResearch] Added source: $title');
     return source;
   }
 
@@ -152,7 +156,10 @@ class AcademicResearchService {
     await _saveData();
 
     if (kDebugMode)
-      AppLogger.debug('Auto', '[AcademicResearch] Started study session: $focusArea');
+      AppLogger.debug(
+        'Auto',
+        '[AcademicResearch] Started study session: $focusArea',
+      );
   }
 
   Future<void> endStudySession({
@@ -176,11 +183,16 @@ class AcademicResearchService {
     await _saveData();
 
     if (kDebugMode)
-      AppLogger.debug('Auto', '[AcademicResearch] Completed study session: ${actualDurationMinutes}min');
+      AppLogger.debug(
+        'Auto',
+        '[AcademicResearch] Completed study session: ${actualDurationMinutes}min',
+      );
   }
 
   Future<void> updateProjectStatus(
-      String projectId, ResearchStatus status) async {
+    String projectId,
+    ResearchStatus status,
+  ) async {
     final projectIndex = _projects.indexWhere((p) => p.id == projectId);
     if (projectIndex == -1) return;
 
@@ -191,8 +203,9 @@ class AcademicResearchService {
   }
 
   String getLiteratureReview(String projectId) {
-    final projectSources =
-        _sources.where((s) => s.projectId == projectId).toList();
+    final projectSources = _sources
+        .where((s) => s.projectId == projectId)
+        .toList();
 
     if (projectSources.isEmpty) {
       return 'No sources added to this project yet.';
@@ -214,7 +227,8 @@ class AcademicResearchService {
       buffer.writeln('${entry.key.label}: ${entry.value.length}');
       for (final source in entry.value.take(5)) {
         buffer.writeln(
-            '  • ${source.author} (${source.publicationYear}): ${source.title}');
+          '  • ${source.author} (${source.publicationYear}): ${source.title}',
+        );
       }
       if (entry.value.length > 5) {
         buffer.writeln('  ... and ${entry.value.length - 5} more');
@@ -223,11 +237,10 @@ class AcademicResearchService {
     }
 
     // Top relevant sources
-    final topSources = projectSources
-        .where((s) => s.relevanceScore != null)
-        .toList()
-      ..sort(
-          (a, b) => (b.relevanceScore ?? 0).compareTo(a.relevanceScore ?? 0));
+    final topSources =
+        projectSources.where((s) => s.relevanceScore != null).toList()..sort(
+          (a, b) => (b.relevanceScore ?? 0).compareTo(a.relevanceScore ?? 0),
+        );
 
     if (topSources.isNotEmpty) {
       buffer.writeln('🎯 Top Relevant Sources:');
@@ -240,8 +253,9 @@ class AcademicResearchService {
   }
 
   String getCitationBibliography(String projectId, CitationStyle style) {
-    final projectSources =
-        _sources.where((s) => s.projectId == projectId).toList();
+    final projectSources = _sources
+        .where((s) => s.projectId == projectId)
+        .toList();
 
     final buffer = StringBuffer();
     buffer.writeln('📄 Bibliography (${style.name})');
@@ -276,7 +290,9 @@ class AcademicResearchService {
         .where((s) => s.status == StudySessionStatus.completed)
         .toList();
     final totalMinutes = completedSessions.fold<int>(
-        0, (sum, s) => sum + s.actualDurationMinutes);
+      0,
+      (sum, s) => sum + s.actualDurationMinutes,
+    );
     final avgDuration = completedSessions.isNotEmpty
         ? totalMinutes / completedSessions.length
         : 0;
@@ -292,9 +308,11 @@ class AcademicResearchService {
     buffer.writeln('');
     buffer.writeln('Total Sessions: ${completedSessions.length}');
     buffer.writeln(
-        'Total Study Time: ${totalMinutes ~/ 60}h ${totalMinutes % 60}m');
-    buffer
-        .writeln('Average Session: ${avgDuration.toStringAsFixed(0)} minutes');
+      'Total Study Time: ${totalMinutes ~/ 60}h ${totalMinutes % 60}m',
+    );
+    buffer.writeln(
+      'Average Session: ${avgDuration.toStringAsFixed(0)} minutes',
+    );
     buffer.writeln('');
     buffer.writeln('Time by Project:');
     for (final entry in byProject.entries) {
@@ -306,15 +324,17 @@ class AcademicResearchService {
   }
 
   String getResearchRecommendations(String projectId) {
-    final projectSources =
-        _sources.where((s) => s.projectId == projectId).toList();
+    final projectSources = _sources
+        .where((s) => s.projectId == projectId)
+        .toList();
     final project = _projects.firstWhere((p) => p.id == projectId);
 
     final recommendations = <String>[];
 
     if (projectSources.length < 5) {
       recommendations.add(
-          'Add more sources to strengthen your literature review (aim for 10+)');
+        'Add more sources to strengthen your literature review (aim for 10+)',
+      );
     }
 
     final recentSources = projectSources.where((s) {
@@ -324,15 +344,19 @@ class AcademicResearchService {
 
     if (recentSources < 3) {
       recommendations.add(
-          'Include more recent sources (last 5 years) for current perspectives');
+        'Include more recent sources (last 5 years) for current perspectives',
+      );
     }
 
-    final hasPrimary = projectSources.any((s) =>
-        s.type == SourceType.journalArticle ||
-        s.type == SourceType.conferencePaper);
+    final hasPrimary = projectSources.any(
+      (s) =>
+          s.type == SourceType.journalArticle ||
+          s.type == SourceType.conferencePaper,
+    );
     if (!hasPrimary) {
       recommendations.add(
-          'Include primary research sources (journal articles, conference papers)');
+        'Include primary research sources (journal articles, conference papers)',
+      );
     }
 
     if (project.citations.isEmpty) {
@@ -340,8 +364,9 @@ class AcademicResearchService {
     }
 
     if (recommendations.isEmpty) {
-      recommendations
-          .add('Great progress! Your research project looks well-developed.');
+      recommendations.add(
+        'Great progress! Your research project looks well-developed.',
+      );
     }
 
     return '📋 Research Recommendations:\n${recommendations.map((r) => '• $r').join('\n')}';
@@ -349,19 +374,21 @@ class AcademicResearchService {
 
   String _getProjectTitle(String projectId) {
     return _projects
-        .firstWhere((p) => p.id == projectId,
-            orElse: () => ResearchProject(
-                  id: '',
-                  title: 'Unknown',
-                  topic: '',
-                  description: '',
-                  deadline: DateTime.now(),
-                  level: ResearchLevel.undergraduate,
-                  status: ResearchStatus.planning,
-                  sources: [],
-                  citations: [],
-                  createdAt: DateTime.now(),
-                ))
+        .firstWhere(
+          (p) => p.id == projectId,
+          orElse: () => ResearchProject(
+            id: '',
+            title: 'Unknown',
+            topic: '',
+            description: '',
+            deadline: DateTime.now(),
+            level: ResearchLevel.undergraduate,
+            status: ResearchStatus.planning,
+            sources: [],
+            citations: [],
+            createdAt: DateTime.now(),
+          ),
+        )
         .title;
   }
 
@@ -371,15 +398,18 @@ class AcademicResearchService {
       final data = {
         'projects': _projects.map((p) => p.toJson()).toList(),
         'sources': _sources.take(100).map((s) => s.toJson()).toList(),
-        'studySessions':
-            _studySessions.take(100).map((s) => s.toJson()).toList(),
+        'studySessions': _studySessions
+            .take(100)
+            .map((s) => s.toJson())
+            .toList(),
         'totalProjects': _totalProjects,
         'totalSources': _totalSources,
         'totalStudyHours': _totalStudyHours,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AcademicResearch] Save error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AcademicResearch] Save error: $e');
     }
   }
 
@@ -392,23 +422,33 @@ class AcademicResearchService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _projects.clear();
-        _projects.addAll((data['projects'] as List<dynamic>)
-            .map((p) => ResearchProject.fromJson(p as Map<String, dynamic>)));
+        _projects.addAll(
+          (data['projects'] as List<dynamic>).map(
+            (p) => ResearchProject.fromJson(p as Map<String, dynamic>),
+          ),
+        );
 
         _sources.clear();
-        _sources.addAll((data['sources'] as List<dynamic>)
-            .map((s) => LiteratureSource.fromJson(s as Map<String, dynamic>)));
+        _sources.addAll(
+          (data['sources'] as List<dynamic>).map(
+            (s) => LiteratureSource.fromJson(s as Map<String, dynamic>),
+          ),
+        );
 
         _studySessions.clear();
-        _studySessions.addAll((data['studySessions'] as List<dynamic>)
-            .map((s) => StudySession.fromJson(s as Map<String, dynamic>)));
+        _studySessions.addAll(
+          (data['studySessions'] as List<dynamic>).map(
+            (s) => StudySession.fromJson(s as Map<String, dynamic>),
+          ),
+        );
 
         _totalProjects = data['totalProjects'] as int;
         _totalSources = data['totalSources'] as int;
         _totalStudyHours = data['totalStudyHours'] as int;
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AcademicResearch] Load error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AcademicResearch] Load error: $e');
     }
   }
 }
@@ -463,17 +503,17 @@ class ResearchProject {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'topic': topic,
-        'description': description,
-        'deadline': deadline.toIso8601String(),
-        'level': level.name,
-        'status': status.name,
-        'sources': sources,
-        'citations': citations.map((c) => c.toJson()).toList(),
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'topic': topic,
+    'description': description,
+    'deadline': deadline.toIso8601String(),
+    'level': level.name,
+    'status': status.name,
+    'sources': sources,
+    'citations': citations.map((c) => c.toJson()).toList(),
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory ResearchProject.fromJson(Map<String, dynamic> json) =>
       ResearchProject(
@@ -526,18 +566,18 @@ class LiteratureSource {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'projectId': projectId,
-        'title': title,
-        'author': author,
-        'publicationYear': publicationYear,
-        'type': type.name,
-        'urlOrDoi': urlOrDoi,
-        'abstract': abstract,
-        'notes': notes,
-        'relevanceScore': relevanceScore,
-        'addedAt': addedAt.toIso8601String(),
-      };
+    'id': id,
+    'projectId': projectId,
+    'title': title,
+    'author': author,
+    'publicationYear': publicationYear,
+    'type': type.name,
+    'urlOrDoi': urlOrDoi,
+    'abstract': abstract,
+    'notes': notes,
+    'relevanceScore': relevanceScore,
+    'addedAt': addedAt.toIso8601String(),
+  };
 
   factory LiteratureSource.fromJson(Map<String, dynamic> json) =>
       LiteratureSource(
@@ -576,25 +616,25 @@ class Citation {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'sourceId': sourceId,
-        'citationText': citationText,
-        'style': style.name,
-        'context': context,
-        'addedAt': addedAt.toIso8601String(),
-      };
+    'id': id,
+    'sourceId': sourceId,
+    'citationText': citationText,
+    'style': style.name,
+    'context': context,
+    'addedAt': addedAt.toIso8601String(),
+  };
 
   factory Citation.fromJson(Map<String, dynamic> json) => Citation(
-        id: json['id'],
-        sourceId: json['sourceId'],
-        citationText: json['citationText'],
-        style: CitationStyle.values.firstWhere(
-          (e) => e.name == json['style'],
-          orElse: () => CitationStyle.apa,
-        ),
-        context: json['context'],
-        addedAt: DateTime.parse(json['addedAt']),
-      );
+    id: json['id'],
+    sourceId: json['sourceId'],
+    citationText: json['citationText'],
+    style: CitationStyle.values.firstWhere(
+      (e) => e.name == json['style'],
+      orElse: () => CitationStyle.apa,
+    ),
+    context: json['context'],
+    addedAt: DateTime.parse(json['addedAt']),
+  );
 }
 
 class StudySession {
@@ -641,32 +681,31 @@ class StudySession {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'projectId': projectId,
-        'focusArea': focusArea,
-        'plannedDurationMinutes': plannedDurationMinutes,
-        'actualDurationMinutes': actualDurationMinutes,
-        'status': status.name,
-        'startTime': startTime.toIso8601String(),
-        'endTime': endTime?.toIso8601String(),
-        'notes': notes,
-      };
+    'id': id,
+    'projectId': projectId,
+    'focusArea': focusArea,
+    'plannedDurationMinutes': plannedDurationMinutes,
+    'actualDurationMinutes': actualDurationMinutes,
+    'status': status.name,
+    'startTime': startTime.toIso8601String(),
+    'endTime': endTime?.toIso8601String(),
+    'notes': notes,
+  };
 
   factory StudySession.fromJson(Map<String, dynamic> json) => StudySession(
-        id: json['id'],
-        projectId: json['projectId'],
-        focusArea: json['focusArea'],
-        plannedDurationMinutes: json['plannedDurationMinutes'],
-        actualDurationMinutes: json['actualDurationMinutes'],
-        status: StudySessionStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => StudySessionStatus.inProgress,
-        ),
-        startTime: DateTime.parse(json['startTime']),
-        endTime:
-            json['endTime'] != null ? DateTime.parse(json['endTime']) : null,
-        notes: json['notes'],
-      );
+    id: json['id'],
+    projectId: json['projectId'],
+    focusArea: json['focusArea'],
+    plannedDurationMinutes: json['plannedDurationMinutes'],
+    actualDurationMinutes: json['actualDurationMinutes'],
+    status: StudySessionStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => StudySessionStatus.inProgress,
+    ),
+    startTime: DateTime.parse(json['startTime']),
+    endTime: json['endTime'] != null ? DateTime.parse(json['endTime']) : null,
+    notes: json['notes'],
+  );
 }
 
 enum ResearchLevel { undergraduate, masters, doctoral, postdoc }

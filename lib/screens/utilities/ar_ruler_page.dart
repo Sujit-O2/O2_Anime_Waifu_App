@@ -22,49 +22,57 @@ class _ArRulerPageState extends State<ArRulerPage> {
     '⚖️ Weight',
     '🌡️ Temperature',
     '🚗 Speed',
-    '💧 Volume'
+    '💧 Volume',
   ];
 
   static const List<List<Map<String, dynamic>>> _units =
       <List<Map<String, dynamic>>>[
-    // Length
-    <Map<String, dynamic>>[
-      <String, dynamic>{'name': 'cm', 'label': 'Centimeters', 'toCm': 1.0},
-      <String, dynamic>{'name': 'in', 'label': 'Inches', 'toCm': 2.54},
-      <String, dynamic>{'name': 'm', 'label': 'Meters', 'toCm': 100.0},
-      <String, dynamic>{'name': 'ft', 'label': 'Feet', 'toCm': 30.48},
-      <String, dynamic>{'name': 'km', 'label': 'Kilometers', 'toCm': 100000.0},
-      <String, dynamic>{'name': 'mi', 'label': 'Miles', 'toCm': 160934.4}
-    ],
-    // Weight
-    <Map<String, dynamic>>[
-      <String, dynamic>{'name': 'g', 'label': 'Grams', 'toG': 1.0},
-      <String, dynamic>{'name': 'kg', 'label': 'Kilograms', 'toG': 1000.0},
-      <String, dynamic>{'name': 'oz', 'label': 'Ounces', 'toG': 28.3495},
-      <String, dynamic>{'name': 'lbs', 'label': 'Pounds', 'toG': 453.592}
-    ],
-    // Temperature (special handling)
-    <Map<String, dynamic>>[
-      <String, dynamic>{'name': '°C', 'label': 'Celsius'},
-      <String, dynamic>{'name': '°F', 'label': 'Fahrenheit'},
-      <String, dynamic>{'name': 'K', 'label': 'Kelvin'}
-    ],
-    // Speed
-    <Map<String, dynamic>>[
-      <String, dynamic>{'name': 'km/h', 'label': 'km/h', 'toKmh': 1.0},
-      <String, dynamic>{'name': 'mph', 'label': 'mph', 'toKmh': 1.60934},
-      <String, dynamic>{'name': 'm/s', 'label': 'm/s', 'toKmh': 3.6},
-      <String, dynamic>{'name': 'knots', 'label': 'Knots', 'toKmh': 1.852}
-    ],
-    // Volume
-    <Map<String, dynamic>>[
-      <String, dynamic>{'name': 'ml', 'label': 'Milliliters', 'toMl': 1.0},
-      <String, dynamic>{'name': 'L', 'label': 'Liters', 'toMl': 1000.0},
-      <String, dynamic>{'name': 'gal', 'label': 'Gallons (US)', 'toMl': 3785.41},
-      <String, dynamic>{'name': 'oz', 'label': 'Fluid Oz', 'toMl': 29.5735},
-      <String, dynamic>{'name': 'cup', 'label': 'Cups', 'toMl': 236.588}
-    ],
-  ];
+        // Length
+        <Map<String, dynamic>>[
+          <String, dynamic>{'name': 'cm', 'label': 'Centimeters', 'toCm': 1.0},
+          <String, dynamic>{'name': 'in', 'label': 'Inches', 'toCm': 2.54},
+          <String, dynamic>{'name': 'm', 'label': 'Meters', 'toCm': 100.0},
+          <String, dynamic>{'name': 'ft', 'label': 'Feet', 'toCm': 30.48},
+          <String, dynamic>{
+            'name': 'km',
+            'label': 'Kilometers',
+            'toCm': 100000.0,
+          },
+          <String, dynamic>{'name': 'mi', 'label': 'Miles', 'toCm': 160934.4},
+        ],
+        // Weight
+        <Map<String, dynamic>>[
+          <String, dynamic>{'name': 'g', 'label': 'Grams', 'toG': 1.0},
+          <String, dynamic>{'name': 'kg', 'label': 'Kilograms', 'toG': 1000.0},
+          <String, dynamic>{'name': 'oz', 'label': 'Ounces', 'toG': 28.3495},
+          <String, dynamic>{'name': 'lbs', 'label': 'Pounds', 'toG': 453.592},
+        ],
+        // Temperature (special handling)
+        <Map<String, dynamic>>[
+          <String, dynamic>{'name': '°C', 'label': 'Celsius'},
+          <String, dynamic>{'name': '°F', 'label': 'Fahrenheit'},
+          <String, dynamic>{'name': 'K', 'label': 'Kelvin'},
+        ],
+        // Speed
+        <Map<String, dynamic>>[
+          <String, dynamic>{'name': 'km/h', 'label': 'km/h', 'toKmh': 1.0},
+          <String, dynamic>{'name': 'mph', 'label': 'mph', 'toKmh': 1.60934},
+          <String, dynamic>{'name': 'm/s', 'label': 'm/s', 'toKmh': 3.6},
+          <String, dynamic>{'name': 'knots', 'label': 'Knots', 'toKmh': 1.852},
+        ],
+        // Volume
+        <Map<String, dynamic>>[
+          <String, dynamic>{'name': 'ml', 'label': 'Milliliters', 'toMl': 1.0},
+          <String, dynamic>{'name': 'L', 'label': 'Liters', 'toMl': 1000.0},
+          <String, dynamic>{
+            'name': 'gal',
+            'label': 'Gallons (US)',
+            'toMl': 3785.41,
+          },
+          <String, dynamic>{'name': 'oz', 'label': 'Fluid Oz', 'toMl': 29.5735},
+          <String, dynamic>{'name': 'cup', 'label': 'Cups', 'toMl': 236.588},
+        ],
+      ];
 
   @override
   void dispose() {
@@ -91,8 +99,9 @@ class _ArRulerPageState extends State<ArRulerPage> {
         }
         double converted;
         if (from['name'] == '°C') {
-          converted =
-              unitList[i]['name'] == '°F' ? val * 9 / 5 + 32 : val + 273.15;
+          converted = unitList[i]['name'] == '°F'
+              ? val * 9 / 5 + 32
+              : val + 273.15;
         } else if (from['name'] == '°F') {
           final double c = (val - 32) * 5 / 9;
           converted = unitList[i]['name'] == '°C' ? c : c + 273.15;
@@ -106,10 +115,10 @@ class _ArRulerPageState extends State<ArRulerPage> {
       final String baseKey = cat == 0
           ? 'toCm'
           : cat == 1
-              ? 'toG'
-              : cat == 3
-                  ? 'toKmh'
-                  : 'toMl';
+          ? 'toG'
+          : cat == 3
+          ? 'toKmh'
+          : 'toMl';
       final double inBase = val * (from[baseKey] as num).toDouble();
       for (int i = 0; i < unitList.length; i++) {
         if (i == _selectedUnit) {
@@ -205,7 +214,9 @@ class _ArRulerPageState extends State<ArRulerPage> {
                         duration: const Duration(milliseconds: 150),
                         margin: const EdgeInsets.only(right: 8),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 6),
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(18),
                           color: _selectedCat == i
@@ -263,8 +274,9 @@ class _ArRulerPageState extends State<ArRulerPage> {
                                 fontWeight: FontWeight.w900,
                               ),
                               filled: true,
-                              fillColor: Colors.orangeAccent
-                                  .withValues(alpha: 0.05),
+                              fillColor: Colors.orangeAccent.withValues(
+                                alpha: 0.05,
+                              ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(18),
                                 borderSide: BorderSide.none,
@@ -272,12 +284,14 @@ class _ArRulerPageState extends State<ArRulerPage> {
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(18),
                                 borderSide: BorderSide(
-                                  color: Colors.orangeAccent
-                                      .withValues(alpha: 0.2),
+                                  color: Colors.orangeAccent.withValues(
+                                    alpha: 0.2,
+                                  ),
                                 ),
                               ),
                               contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 18),
+                                vertical: 18,
+                              ),
                             ),
                           ),
                         ),
@@ -289,41 +303,55 @@ class _ArRulerPageState extends State<ArRulerPage> {
                         child: Wrap(
                           spacing: 6,
                           runSpacing: 6,
-                          children: unitList.asMap().entries.map((MapEntry<int, Map<String, dynamic>> e) =>
-                              GestureDetector(
-                            onTap: () {
-                              HapticGate.run(HapticFeedback.lightImpact);
-                              setState(() => _selectedUnit = e.key);
-                              _convert();
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 150),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 8),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: _selectedUnit == e.key
-                                    ? Colors.orangeAccent
-                                        .withValues(alpha: 0.2)
-                                    : Colors.white.withValues(alpha: 0.04),
-                                border: Border.all(
-                                  color: _selectedUnit == e.key
-                                      ? Colors.orangeAccent
-                                      : Colors.white12,
+                          children: unitList
+                              .asMap()
+                              .entries
+                              .map(
+                                (
+                                  MapEntry<int, Map<String, dynamic>> e,
+                                ) => GestureDetector(
+                                  onTap: () {
+                                    HapticGate.run(HapticFeedback.lightImpact);
+                                    setState(() => _selectedUnit = e.key);
+                                    _convert();
+                                  },
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 150),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      color: _selectedUnit == e.key
+                                          ? Colors.orangeAccent.withValues(
+                                              alpha: 0.2,
+                                            )
+                                          : Colors.white.withValues(
+                                              alpha: 0.04,
+                                            ),
+                                      border: Border.all(
+                                        color: _selectedUnit == e.key
+                                            ? Colors.orangeAccent
+                                            : Colors.white12,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      e.value['label']?.toString() ?? '',
+                                      style: GoogleFonts.outfit(
+                                        color: _selectedUnit == e.key
+                                            ? Colors.orangeAccent
+                                            : Colors.white.withValues(
+                                                alpha: 0.54,
+                                              ),
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              child: Text(
-                                e.value['label']?.toString() ?? '',
-                                style: GoogleFonts.outfit(
-                                  color: _selectedUnit == e.key
-                                      ? Colors.orangeAccent
-                                      : Colors.white.withValues(alpha: 0.54),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          )).toList(),
+                              )
+                              .toList(),
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -347,42 +375,52 @@ class _ArRulerPageState extends State<ArRulerPage> {
                                   ),
                                 ),
                                 const SizedBox(height: 10),
-                                ..._result.split('\n').map(
-                                  (String line) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 8),
-                                    child: Row(
-                                      children: <Widget>[
-                                        const Icon(
-                                            Icons.arrow_forward_rounded,
-                                            color: Colors.orangeAccent,
-                                            size: 16),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Text(
-                                            line,
-                                            style: GoogleFonts.outfit(
-                                              color: Colors.white,
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.w700,
+                                ..._result
+                                    .split('\n')
+                                    .map(
+                                      (String line) => Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 8,
+                                        ),
+                                        child: Row(
+                                          children: <Widget>[
+                                            const Icon(
+                                              Icons.arrow_forward_rounded,
+                                              color: Colors.orangeAccent,
+                                              size: 16,
                                             ),
-                                          ),
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: Text(
+                                                line,
+                                                style: GoogleFonts.outfit(
+                                                  color: Colors.white,
+                                                  fontSize: 18,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ),
+                                            GestureDetector(
+                                              onTap: () {
+                                                Clipboard.setData(
+                                                  ClipboardData(text: line),
+                                                );
+                                                HapticGate.run(
+                                                  HapticFeedback.lightImpact,
+                                                );
+                                              },
+                                              child: Icon(
+                                                Icons.copy_rounded,
+                                                color: Colors.white.withValues(
+                                                  alpha: 0.24,
+                                                ),
+                                                size: 16,
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                        GestureDetector(
-                                          onTap: () {
-                                            Clipboard.setData(
-                                                ClipboardData(text: line));
-                                            HapticGate.run(HapticFeedback.lightImpact);
-                                          },
-                                          child: Icon(
-                                            Icons.copy_rounded,
-                                            color: Colors.white.withValues(alpha: 0.24),
-                                            size: 16,
-                                          ),
-                                        ),
-                                      ],
+                                      ),
                                     ),
-                                  ),
-                                ),
                               ],
                             ),
                           ),
@@ -430,29 +468,26 @@ class _ArRulerPageState extends State<ArRulerPage> {
   }
 
   Widget _refRow(String l, String r) => Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Text(
-              l,
-              style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.38),
-                fontSize: 11,
-              ),
-            ),
-            Text(
-              r,
-              style: GoogleFonts.outfit(
-                color: Colors.orangeAccent,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: <Widget>[
+        Text(
+          l,
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.38),
+            fontSize: 11,
+          ),
         ),
-      );
+        Text(
+          r,
+          style: GoogleFonts.outfit(
+            color: Colors.orangeAccent,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    ),
+  );
 }
-
-
-

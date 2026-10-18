@@ -3,15 +3,15 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// 🌙 Enhanced Dream Journal Service
-/// 
+///
 /// Voice record dreams immediately after waking.
 /// Zero Two interprets symbolism + patterns.
 /// "You've dreamed about exams 3 times this week - stressed?"
 class EnhancedDreamJournalService {
   EnhancedDreamJournalService._();
-  static final EnhancedDreamJournalService instance = EnhancedDreamJournalService._();
+  static final EnhancedDreamJournalService instance =
+      EnhancedDreamJournalService._();
 
   final List<DreamEntry> _dreams = [];
   final Map<String, int> _symbolFrequency = {};
@@ -23,7 +23,10 @@ class EnhancedDreamJournalService {
   Future<void> initialize() async {
     await _loadDreams();
     _analyzePatterns();
-    AppLogger.debug('DreamJournal', 'Initialized with ${_dreams.length} dreams');
+    AppLogger.debug(
+      'DreamJournal',
+      'Initialized with ${_dreams.length} dreams',
+    );
   }
 
   /// Add a new dream entry
@@ -65,10 +68,10 @@ class EnhancedDreamJournalService {
     if (dreamIndex == -1) return '';
 
     final dream = _dreams[dreamIndex];
-    
+
     // Extract key insights from AI response
     final analysis = _buildAnalysis(dream, aiResponse);
-    
+
     dream.aiAnalysis = analysis;
     _dreams[dreamIndex] = dream;
     await _saveDreams();
@@ -79,15 +82,17 @@ class EnhancedDreamJournalService {
   /// Build comprehensive analysis
   String _buildAnalysis(DreamEntry dream, String aiResponse) {
     final buffer = StringBuffer();
-    
+
     buffer.writeln('🔮 Dream Analysis\n');
     buffer.writeln('Mood: ${dream.mood.emoji} ${dream.mood.label}\n');
-    
+
     if (dream.symbols.isNotEmpty) {
       buffer.writeln('Symbols detected:');
       for (final symbol in dream.symbols) {
         final frequency = _symbolFrequency[symbol] ?? 1;
-        buffer.writeln('  • $symbol ${frequency > 1 ? "(appears $frequency times)" : ""}');
+        buffer.writeln(
+          '  • $symbol ${frequency > 1 ? "(appears $frequency times)" : ""}',
+        );
       }
       buffer.writeln();
     }
@@ -190,23 +195,27 @@ class EnhancedDreamJournalService {
 
     _symbolFrequency.forEach((symbol, count) {
       if (count >= minOccurrences) {
-        patterns.add(DreamPattern(
-          type: PatternType.symbol,
-          name: symbol,
-          occurrences: count,
-          lastSeen: _getLastOccurrence(symbol, isSymbol: true),
-        ));
+        patterns.add(
+          DreamPattern(
+            type: PatternType.symbol,
+            name: symbol,
+            occurrences: count,
+            lastSeen: _getLastOccurrence(symbol, isSymbol: true),
+          ),
+        );
       }
     });
 
     _themeFrequency.forEach((theme, count) {
       if (count >= minOccurrences) {
-        patterns.add(DreamPattern(
-          type: PatternType.theme,
-          name: theme,
-          occurrences: count,
-          lastSeen: _getLastOccurrence(theme, isSymbol: false),
-        ));
+        patterns.add(
+          DreamPattern(
+            type: PatternType.theme,
+            name: theme,
+            occurrences: count,
+            lastSeen: _getLastOccurrence(theme, isSymbol: false),
+          ),
+        );
       }
     });
 
@@ -250,7 +259,7 @@ class EnhancedDreamJournalService {
       buffer.writeln('🔄 Recurring Patterns:');
       for (final pattern in patterns.take(5)) {
         buffer.writeln('  • ${pattern.name}: ${pattern.occurrences} times');
-        
+
         // Add interpretation
         if (pattern.occurrences >= 3) {
           buffer.writeln('    ${_getPatternInterpretation(pattern.name)}');
@@ -299,14 +308,15 @@ class EnhancedDreamJournalService {
   DreamEntry? getDream(String id) {
     try {
       return _dreams.firstWhere((d) => d.id == id);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('DreamJournal', 'getDream failed: $e');
       return null;
     }
   }
 
   /// Update dream
-  Future<void> updateDream(String id, {
+  Future<void> updateDream(
+    String id, {
     String? title,
     String? description,
     List<String>? tags,
@@ -324,7 +334,9 @@ class EnhancedDreamJournalService {
       tags: tags ?? dream.tags,
       mood: mood ?? dream.mood,
       timestamp: dream.timestamp,
-      symbols: description != null ? _extractSymbols(description) : dream.symbols,
+      symbols: description != null
+          ? _extractSymbols(description)
+          : dream.symbols,
       themes: description != null ? _extractThemes(description) : dream.themes,
       aiAnalysis: dream.aiAnalysis,
     );
@@ -345,7 +357,7 @@ class EnhancedDreamJournalService {
       final prefs = PrefsCache.instance;
       final jsonList = _dreams.map((d) => d.toJson()).toList();
       await prefs.setString(_storageKey, jsonEncode(jsonList));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('DreamJournal', 'Save error: $e');
     }
   }
@@ -354,15 +366,17 @@ class EnhancedDreamJournalService {
     try {
       final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
-      
+
       if (jsonString != null && jsonString.isNotEmpty) {
         final jsonList = jsonDecode(jsonString) as List<dynamic>;
         _dreams.clear();
         _dreams.addAll(
-          jsonList.map((json) => DreamEntry.fromJson(json as Map<String, dynamic>))
+          jsonList.map(
+            (json) => DreamEntry.fromJson(json as Map<String, dynamic>),
+          ),
         );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('DreamJournal', 'Load error: $e');
     }
   }
@@ -434,25 +448,39 @@ enum DreamMood {
 
   String get label {
     switch (this) {
-      case DreamMood.peaceful: return 'Peaceful';
-      case DreamMood.exciting: return 'Exciting';
-      case DreamMood.scary: return 'Scary';
-      case DreamMood.sad: return 'Sad';
-      case DreamMood.happy: return 'Happy';
-      case DreamMood.weird: return 'Weird';
-      case DreamMood.neutral: return 'Neutral';
+      case DreamMood.peaceful:
+        return 'Peaceful';
+      case DreamMood.exciting:
+        return 'Exciting';
+      case DreamMood.scary:
+        return 'Scary';
+      case DreamMood.sad:
+        return 'Sad';
+      case DreamMood.happy:
+        return 'Happy';
+      case DreamMood.weird:
+        return 'Weird';
+      case DreamMood.neutral:
+        return 'Neutral';
     }
   }
 
   String get emoji {
     switch (this) {
-      case DreamMood.peaceful: return '🌙';
-      case DreamMood.exciting: return '✨';
-      case DreamMood.scary: return '😱';
-      case DreamMood.sad: return '😢';
-      case DreamMood.happy: return '😊';
-      case DreamMood.weird: return '🤔';
-      case DreamMood.neutral: return '😐';
+      case DreamMood.peaceful:
+        return '🌙';
+      case DreamMood.exciting:
+        return '✨';
+      case DreamMood.scary:
+        return '😱';
+      case DreamMood.sad:
+        return '😢';
+      case DreamMood.happy:
+        return '😊';
+      case DreamMood.weird:
+        return '🤔';
+      case DreamMood.neutral:
+        return '😐';
     }
   }
 }

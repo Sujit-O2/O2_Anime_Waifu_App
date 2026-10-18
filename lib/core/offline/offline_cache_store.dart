@@ -34,33 +34,39 @@ class AppDbOfflineCacheStore implements OfflineCacheStore {
   @override
   Future<Map<String, String>> load(String collectionName) async {
     try {
-      final decoded =
-          await // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.getMap(_key(collectionName));
+      final decoded = await AppDB.instance.getMap(_key(collectionName));
       return decoded.map((k, v) => MapEntry(k, v is String ? v : '$v'));
     } catch (e, st) {
-      AppLogger.warn('OfflineStore',
-          'sqflite load failed, using memory fallback: $e', e, st);
+      AppLogger.warn(
+        'OfflineStore',
+        'sqflite load failed, using memory fallback: $e',
+        e,
+        st,
+      );
       return Map<String, String>.from(
-          _memoryFallback[_key(collectionName)] ?? const {});
+        _memoryFallback[_key(collectionName)] ?? const {},
+      );
     }
   }
 
   @override
-  Future<void> save(
-      String collectionName, Map<String, String> entries) async {
+  Future<void> save(String collectionName, Map<String, String> entries) async {
     try {
-      await AppDB.instance
-          .setMap(_key(collectionName), <String, dynamic>{...entries});
+      await AppDB.instance.setMap(_key(collectionName), <String, dynamic>{
+        ...entries,
+      });
     } catch (e, st) {
-      AppLogger.warn('OfflineStore',
-          'sqflite save failed, using memory fallback: $e', e, st);
+      AppLogger.warn(
+        'OfflineStore',
+        'sqflite save failed, using memory fallback: $e',
+        e,
+        st,
+      );
       _memoryFallback[_key(collectionName)] = Map<String, String>.from(entries);
     }
   }
 
-  static String _key(String collectionName) =>
-      'offline_cache_$collectionName';
+  static String _key(String collectionName) => 'offline_cache_$collectionName';
 }
 
 /// In-memory store for tests and fault injection.
@@ -71,9 +77,8 @@ class InMemoryOfflineCacheStore implements OfflineCacheStore {
   /// When true, [load]/[save] throw to simulate disk failure.
   bool failNext = false;
 
-  InMemoryOfflineCacheStore(
-      [Map<String, Map<String, String>>? backing])
-      : backing = backing ?? <String, Map<String, String>>{};
+  InMemoryOfflineCacheStore([Map<String, Map<String, String>>? backing])
+    : backing = backing ?? <String, Map<String, String>>{};
 
   @override
   Future<Map<String, String>> load(String collectionName) async {
@@ -82,17 +87,18 @@ class InMemoryOfflineCacheStore implements OfflineCacheStore {
       throw StateError('injected load failure');
     }
     return Map<String, String>.from(
-        backing['offline_cache_$collectionName'] ?? const {});
+      backing['offline_cache_$collectionName'] ?? const {},
+    );
   }
 
   @override
-  Future<void> save(
-      String collectionName, Map<String, String> entries) async {
+  Future<void> save(String collectionName, Map<String, String> entries) async {
     if (failNext) {
       failNext = false;
       throw StateError('injected save failure');
     }
-    backing['offline_cache_$collectionName'] =
-        Map<String, String>.from(entries);
+    backing['offline_cache_$collectionName'] = Map<String, String>.from(
+      entries,
+    );
   }
 }

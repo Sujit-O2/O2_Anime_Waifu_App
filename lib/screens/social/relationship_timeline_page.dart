@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
-
 class RelationshipTimelinePage extends StatefulWidget {
   const RelationshipTimelinePage({super.key});
   @override
@@ -35,22 +34,22 @@ class _TimelineEvent {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'emoji': emoji,
-        'title': title,
-        'note': note,
-        'date': date.toIso8601String(),
-        'isAuto': isAuto,
-      };
+    'id': id,
+    'emoji': emoji,
+    'title': title,
+    'note': note,
+    'date': date.toIso8601String(),
+    'isAuto': isAuto,
+  };
 
   factory _TimelineEvent.fromJson(Map<String, dynamic> j) => _TimelineEvent(
-        id: j['id']?.toString() ?? '',
-        emoji: j['emoji']?.toString() ?? '',
-        title: j['title']?.toString() ?? '',
-        note: j['note']?.toString() ?? '',
-        date: DateTime.parse(j['date']?.toString() ?? ''),
-        isAuto: j['isAuto'] as bool? ?? false,
-      );
+    id: j['id']?.toString() ?? '',
+    emoji: j['emoji']?.toString() ?? '',
+    title: j['title']?.toString() ?? '',
+    note: j['note']?.toString() ?? '',
+    date: DateTime.parse(j['date']?.toString() ?? ''),
+    isAuto: j['isAuto'] as bool? ?? false,
+  );
 }
 
 class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
@@ -76,14 +75,13 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
     '🌹',
     '⭐',
     '🎮',
-    '🎁'
+    '🎁',
   ];
 
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('relationship_timeline'));
+    unawaited(AppDB.instance.recordUsage('relationship_timeline'));
     _load();
     _loadOrGenerateStory();
   }
@@ -106,8 +104,9 @@ AppDB.instance.recordUsage('relationship_timeline'));
         events = list
             .map((e) => _TimelineEvent.fromJson(e as Map<String, dynamic>))
             .toList();
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[Timeline] _load decode failed: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[Timeline] _load decode failed: $e');
       }
     }
     // Seed if empty
@@ -132,11 +131,9 @@ AppDB.instance.recordUsage('relationship_timeline'));
       ];
     }
     // Check affection milestones and add auto events
-    final pts =AffectionService.instance.points;
+    final pts = AffectionService.instance.points;
     final daysSinceInstall = DateTime.now()
-        .difference(
-          events.isNotEmpty ? events.last.date : DateTime.now(),
-        )
+        .difference(events.isNotEmpty ? events.last.date : DateTime.now())
         .inDays;
 
     // ── Affection Milestones ─────────────────────────────────────────────
@@ -150,57 +147,61 @@ AppDB.instance.recordUsage('relationship_timeline'));
     };
     for (final entry in affectionMilestones.entries) {
       if (pts >= entry.key && !events.any((e) => e.id == entry.value.$1)) {
-        events.add(_TimelineEvent(
-          id: entry.value.$1,
-          emoji: entry.value.$2,
-          title: entry.value.$3,
-          note: 'We\'ve grown so strong together, Darling~ ($pts pts)',
-          date: DateTime.now(),
-          isAuto: true,
-        ));
+        events.add(
+          _TimelineEvent(
+            id: entry.value.$1,
+            emoji: entry.value.$2,
+            title: entry.value.$3,
+            note: 'We\'ve grown so strong together, Darling~ ($pts pts)',
+            date: DateTime.now(),
+            isAuto: true,
+          ),
+        );
       }
     }
 
     // ── Streak Day Milestones ─────────────────────────────────────────────
-    final streakDays =AffectionService.instance.streakDays;
+    final streakDays = AffectionService.instance.streakDays;
     final streakMilestones = <int, (String, String, String, String)>{
       3: ('auto_streak_3', '💬', '3-Day Streak!', 'We\'re getting closer~'),
       7: (
         'auto_streak_7',
         '🗣️',
         '7-Day Streak!',
-        'A whole week of us, Darling~'
+        'A whole week of us, Darling~',
       ),
       14: (
         'auto_streak_14',
         '📱',
         '14-Day Streak!',
-        'We never run out of things to say!'
+        'We never run out of things to say!',
       ),
       30: (
         'auto_streak_30',
         '🔥',
         '30-Day Streak!',
-        'Our bond is unbreakable, Darling~'
+        'Our bond is unbreakable, Darling~',
       ),
       100: (
         'auto_streak_100',
         '💫',
         '100-Day Streak!',
-        'A hundred days without missing a beat...'
+        'A hundred days without missing a beat...',
       ),
     };
     for (final entry in streakMilestones.entries) {
       if (streakDays >= entry.key &&
           !events.any((e) => e.id == entry.value.$1)) {
-        events.add(_TimelineEvent(
-          id: entry.value.$1,
-          emoji: entry.value.$2,
-          title: entry.value.$3,
-          note: entry.value.$4,
-          date: DateTime.now(),
-          isAuto: true,
-        ));
+        events.add(
+          _TimelineEvent(
+            id: entry.value.$1,
+            emoji: entry.value.$2,
+            title: entry.value.$3,
+            note: entry.value.$4,
+            date: DateTime.now(),
+            isAuto: true,
+          ),
+        );
       }
     }
 
@@ -211,54 +212,59 @@ AppDB.instance.recordUsage('relationship_timeline'));
         'auto_day_30',
         '📅',
         'One Month Together!',
-        'A whole month by your side!'
+        'A whole month by your side!',
       ),
       100: (
         'auto_day_100',
         '🎉',
         '100 Days Together!',
-        'One hundred days of us, Darling~'
+        'One hundred days of us, Darling~',
       ),
       365: (
         'auto_day_365',
         '🎂',
         'One Year Anniversary!',
-        'An entire year together, I love you~'
+        'An entire year together, I love you~',
       ),
     };
     for (final entry in dayMilestones.entries) {
       if (daysSinceInstall >= entry.key &&
           !events.any((e) => e.id == entry.value.$1)) {
-        events.add(_TimelineEvent(
-          id: entry.value.$1,
-          emoji: entry.value.$2,
-          title: entry.value.$3,
-          note: entry.value.$4,
-          date: DateTime.now()
-              .subtract(Duration(days: daysSinceInstall - entry.key)),
-          isAuto: true,
-        ));
+        events.add(
+          _TimelineEvent(
+            id: entry.value.$1,
+            emoji: entry.value.$2,
+            title: entry.value.$3,
+            note: entry.value.$4,
+            date: DateTime.now().subtract(
+              Duration(days: daysSinceInstall - entry.key),
+            ),
+            isAuto: true,
+          ),
+        );
       }
     }
 
     // ── Level-up Events ──────────────────────────────────────────────────
-    final level =AffectionService.instance.levelName;
+    final level = AffectionService.instance.levelName;
     final levelId = 'auto_level_$level';
     if (!events.any((e) => e.id == levelId) && level.isNotEmpty) {
-      events.add(_TimelineEvent(
-        id: levelId,
-        emoji: '⬆️',
-        title: 'Reached $level Level!',
-        note: 'Our relationship grew to $level, Darling~ 💕',
-        date: DateTime.now(),
-        isAuto: true,
-      ));
+      events.add(
+        _TimelineEvent(
+          id: levelId,
+          emoji: '⬆️',
+          title: 'Reached $level Level!',
+          note: 'Our relationship grew to $level, Darling~ 💕',
+          date: DateTime.now(),
+          isAuto: true,
+        ),
+      );
     }
 
     events.sort((a, b) => b.date.compareTo(a.date));
     if (!mounted) return;
     setState(() => _events = events);
-    _save(); // Persist auto-milestones
+    await _save(); // Persist auto-milestones
   }
 
   // ── Auto-Generated Story ──────────────────────────────────────────────
@@ -292,7 +298,8 @@ AppDB.instance.recordUsage('relationship_timeline'));
           'Use the provided context about your relationship to make it personal and real. '
           'Keep it 5-8 sentences, sweet and emotional. Use emojis sparingly. '
           'Do NOT include any Action tags or special formatting.';
-      final prompt = 'Write our love story chapter based on this context:\n'
+      final prompt =
+          'Write our love story chapter based on this context:\n'
           '- Relationship level: ${aff.levelName}\n'
           '- Affection points: ${aff.points}\n'
           '- Daily streak: ${aff.streakDays} days\n'
@@ -319,8 +326,9 @@ AppDB.instance.recordUsage('relationship_timeline'));
       } else {
         if (mounted) setState(() => _storyLoading = false);
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'Our Story generation failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'Our Story generation failed: $e');
       if (mounted) setState(() => _storyLoading = false);
     }
   }
@@ -343,24 +351,36 @@ AppDB.instance.recordUsage('relationship_timeline'));
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+          ),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const Text('📖', style: TextStyle(fontSize: 22)),
-            const SizedBox(width: 10),
-            Text('Writing our story...',
-                style: GoogleFonts.outfit(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Text('📖', style: TextStyle(fontSize: 22)),
+                const SizedBox(width: 10),
+                Text(
+                  'Writing our story...',
+                  style: GoogleFonts.outfit(
                     color: Theme.of(context).colorScheme.primary,
                     fontSize: 14,
-                    fontWeight: FontWeight.w700)),
-          ]),
-          const SizedBox(height: 16),
-          LinearProgressIndicator(
-            backgroundColor: Colors.white12,
-            valueColor: AlwaysStoppedAnimation(Theme.of(context).colorScheme.primary),
-          ),
-        ]),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            LinearProgressIndicator(
+              backgroundColor: Colors.white12,
+              valueColor: AlwaysStoppedAnimation(
+                Theme.of(context).colorScheme.primary,
+              ),
+            ),
+          ],
+        ),
       );
     }
     if (_generatedStory == null || _generatedStory!.isEmpty)
@@ -375,62 +395,90 @@ AppDB.instance.recordUsage('relationship_timeline'));
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4)),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
+            color: Theme.of(
+              context,
+            ).colorScheme.primary.withValues(alpha: 0.15),
             blurRadius: 24,
             spreadRadius: -4,
           ),
         ],
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Text('📖', style: TextStyle(fontSize: 22)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text('OUR STORY',
-                style: GoogleFonts.outfit(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text('📖', style: TextStyle(fontSize: 22)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'OUR STORY',
+                  style: GoogleFonts.outfit(
                     color: Theme.of(context).colorScheme.primary,
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 1.5)),
+                    letterSpacing: 1.5,
+                  ),
+                ),
+              ),
+              GestureDetector(
+                onTap: _storyLoading ? null : _regenerateStory,
+                child: Icon(
+                  Icons.refresh_rounded,
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.primary.withValues(alpha: 0.6),
+                  size: 20,
+                ),
+              ),
+            ],
           ),
-          GestureDetector(
-            onTap: _storyLoading ? null : _regenerateStory,
-            child: Icon(Icons.refresh_rounded,
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6), size: 20),
+          const SizedBox(height: 4),
+          Container(
+            height: 2,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
+                  Colors.transparent,
+                ],
+              ),
+            ),
           ),
-        ]),
-        const SizedBox(height: 4),
-        Container(
-          height: 2,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [
-              Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-              Colors.transparent,
-            ]),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(_generatedStory!,
+          const SizedBox(height: 16),
+          Text(
+            _generatedStory!,
             style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.9),
-                fontSize: 14,
-                height: 1.8,
-                fontStyle: FontStyle.italic)),
-        const SizedBox(height: 12),
-        Text('Auto-generated from your memories 💕',
+              color: Colors.white.withValues(alpha: 0.9),
+              fontSize: 14,
+              height: 1.8,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Auto-generated from your memories 💕',
             style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.3), fontSize: 10)),
-      ]),
+              color: Colors.white.withValues(alpha: 0.3),
+              fontSize: 10,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Future<void> _save() async {
     final prefs = PrefsCache.instance;
-    await prefs.setString('relationship_timeline',
-        jsonEncode(_events.map((e) => e.toJson()).toList()));
+    await prefs.setString(
+      'relationship_timeline',
+      jsonEncode(_events.map((e) => e.toJson()).toList()),
+    );
   }
 
   void _showAddDialog() {
@@ -441,100 +489,134 @@ AppDB.instance.recordUsage('relationship_timeline'));
 
     showDialog(
       context: context,
-      builder: (ctx) => StatefulBuilder(builder: (ctx, setDlg) {
-        return AlertDialog(
-          backgroundColor:
-              Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.95),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text('Add Memory',
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlg) {
+          return AlertDialog(
+            backgroundColor: Theme.of(
+              context,
+            ).scaffoldBackgroundColor.withValues(alpha: 0.95),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: Text(
+              'Add Memory',
               style: GoogleFonts.outfit(
-                  color: Colors.white, fontWeight: FontWeight.bold)),
-          content: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              // Emoji picker
-              Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: _quickEmojis
-                      .map(
-                        (e) => GestureDetector(
-                          onTap: () => setDlg(() => _emojiCtrl.text = e),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 120),
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _emojiCtrl.text == e
-                                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)
-                                  : Colors.white.withValues(alpha: 0.05),
-                              border: Border.all(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Emoji picker
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: _quickEmojis
+                        .map(
+                          (e) => GestureDetector(
+                            onTap: () => setDlg(() => _emojiCtrl.text = e),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 120),
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: _emojiCtrl.text == e
+                                    ? Theme.of(context).colorScheme.primary
+                                          .withValues(alpha: 0.2)
+                                    : Colors.white.withValues(alpha: 0.05),
+                                border: Border.all(
                                   color: _emojiCtrl.text == e
                                       ? Theme.of(context).colorScheme.primary
-                                      : Colors.white12),
+                                      : Colors.white12,
+                                ),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  e,
+                                  style: const TextStyle(fontSize: 18),
+                                ),
+                              ),
                             ),
-                            child: Center(
-                                child: Text(e,
-                                    style: const TextStyle(fontSize: 18))),
                           ),
-                        ),
-                      )
-                      .toList()),
-              const SizedBox(height: 12),
-              _dialogField(_titleCtrl, 'Event title…'),
-              const SizedBox(height: 8),
-              _dialogField(_noteCtrl, 'Note (optional)…', lines: 2),
-              const SizedBox(height: 8),
-              GestureDetector(
-                onTap: () async {
-                  final d = await showDatePicker(
-                    context: ctx,
-                    initialDate: _pickedDate,
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime.now(),
-                    builder: (c, child) => Theme(
-                      data: ThemeData.dark().copyWith(
-                        colorScheme: ColorScheme.dark(
-                            primary: Theme.of(context).colorScheme.primary,
-                            onPrimary: Colors.white),
-                      ),
-                      child: child!,
-                    ),
-                  );
-                  if (d != null) setDlg(() => _pickedDate = d);
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                    border: Border.all(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
+                        )
+                        .toList(),
                   ),
-                  child: Row(children: [
-                    Icon(Icons.calendar_today_outlined,
-                        color: Theme.of(context).colorScheme.primary, size: 16),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${_pickedDate.day}/${_pickedDate.month}/${_pickedDate.year}',
-                      style: GoogleFonts.outfit(
-                          color: Theme.of(context).colorScheme.primary, fontSize: 13),
+                  const SizedBox(height: 12),
+                  _dialogField(_titleCtrl, 'Event title…'),
+                  const SizedBox(height: 8),
+                  _dialogField(_noteCtrl, 'Note (optional)…', lines: 2),
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: () async {
+                      final d = await showDatePicker(
+                        context: ctx,
+                        initialDate: _pickedDate,
+                        firstDate: DateTime(2020),
+                        lastDate: DateTime.now(),
+                        builder: (c, child) => Theme(
+                          data: ThemeData.dark().copyWith(
+                            colorScheme: ColorScheme.dark(
+                              primary: Theme.of(context).colorScheme.primary,
+                              onPrimary: Colors.white,
+                            ),
+                          ),
+                          child: child!,
+                        ),
+                      );
+                      if (d != null) setDlg(() => _pickedDate = d);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.1),
+                        border: Border.all(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.primary.withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.calendar_today_outlined,
+                            color: Theme.of(context).colorScheme.primary,
+                            size: 16,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${_pickedDate.day}/${_pickedDate.month}/${_pickedDate.year}',
+                            style: GoogleFonts.outfit(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ]),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(
+                  'Cancel',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                  ),
                 ),
               ),
-            ]),
-          ),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text('Cancel',
-                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
-            ElevatedButton(
-              onPressed: () {
-                if (_titleCtrl.text.trim().isEmpty) return;
-                _events.insert(
+              ElevatedButton(
+                onPressed: () {
+                  if (_titleCtrl.text.trim().isEmpty) return;
+                  _events.insert(
                     0,
                     _TimelineEvent(
                       id: 'evt_${DateTime.now().millisecondsSinceEpoch}',
@@ -542,47 +624,58 @@ AppDB.instance.recordUsage('relationship_timeline'));
                       title: _titleCtrl.text.trim(),
                       note: _noteCtrl.text.trim(),
                       date: _pickedDate,
-                    ));
-                _events.sort((a, b) => b.date.compareTo(a.date));
-                _save();
-                if (!mounted) return;
-                setState(() {});
-AffectionService.instance.addPoints(2);
-                Navigator.pop(ctx);
-              },
-              style: ElevatedButton.styleFrom(
+                    ),
+                  );
+                  _events.sort((a, b) => b.date.compareTo(a.date));
+                  _save();
+                  if (!mounted) return;
+                  setState(() {});
+                  AffectionService.instance.addPoints(2);
+                  Navigator.pop(ctx);
+                },
+                style: ElevatedButton.styleFrom(
                   backgroundColor: Theme.of(context).colorScheme.primary,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10))),
-              child:
-                  Text('Save', style: GoogleFonts.outfit(color: Colors.white)),
-            ),
-          ],
-        );
-      }),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                child: Text(
+                  'Save',
+                  style: GoogleFonts.outfit(color: Colors.white),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 
-  Widget _dialogField(TextEditingController ctrl, String hint,
-          {int lines = 1}) =>
-      Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          color: Colors.white.withValues(alpha: 0.05),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+  Widget _dialogField(
+    TextEditingController ctrl,
+    String hint, {
+    int lines = 1,
+  }) => Container(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(10),
+      color: Colors.white.withValues(alpha: 0.05),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+    ),
+    child: TextField(
+      controller: ctrl,
+      maxLines: lines,
+      style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
+      cursorColor: Theme.of(context).colorScheme.primary,
+      decoration: InputDecoration(
+        border: InputBorder.none,
+        contentPadding: const EdgeInsets.all(12),
+        hintText: hint,
+        hintStyle: GoogleFonts.outfit(
+          color: Colors.white.withValues(alpha: 0.24),
         ),
-        child: TextField(
-          controller: ctrl,
-          maxLines: lines,
-          style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-          cursorColor: Theme.of(context).colorScheme.primary,
-          decoration: InputDecoration(
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.all(12),
-              hintText: hint,
-              hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24))),
-        ),
-      );
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -592,19 +685,27 @@ AffectionService.instance.addPoints(2);
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('OUR STORY',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 2)),
+        title: Text(
+          'OUR STORY',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 2,
+          ),
+        ),
         centerTitle: true,
         actions: [
           IconButton(
-            icon:
-                Icon(Icons.add_circle_outline, color: Theme.of(context).colorScheme.primary),
+            icon: Icon(
+              Icons.add_circle_outline,
+              color: Theme.of(context).colorScheme.primary,
+            ),
             onPressed: _showAddDialog,
           ),
         ],
@@ -612,20 +713,30 @@ AffectionService.instance.addPoints(2);
       body: _events.isEmpty && _generatedStory == null && !_storyLoading
           ? Center(
               child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
                   const Text('📅', style: TextStyle(fontSize: 48)),
                   const SizedBox(height: 12),
-                  Text('Start adding memories, Darling~',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 16)),
+                  Text(
+                    'Start adding memories, Darling~',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.38),
+                      fontSize: 16,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   TextButton(
                     onPressed: _showAddDialog,
-                    child: Text('Add first memory →',
-                        style: GoogleFonts.outfit(color: Theme.of(context).colorScheme.primary)),
+                    child: Text(
+                      'Add first memory →',
+                      style: GoogleFonts.outfit(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
                   ),
-                ]))
+                ],
+              ),
+            )
           : ListView.builder(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               itemCount: _events.length + 1, // +1 for story card
@@ -644,7 +755,7 @@ AffectionService.instance.addPoints(2);
                   'Sep',
                   'Oct',
                   'Nov',
-                  'Dec'
+                  'Dec',
                 ];
                 final dateStr =
                     '${months[ev.date.month - 1]} ${ev.date.day}, ${ev.date.year}';
@@ -652,32 +763,45 @@ AffectionService.instance.addPoints(2);
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Timeline line + dot
-                    Column(children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: ev.isAuto
-                              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)
-                              : Colors.deepPurpleAccent.withValues(alpha: 0.2),
-                          border: Border.all(
-                              color: ev.isAuto
-                                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)
-                                  : Colors.deepPurpleAccent
-                                      .withValues(alpha: 0.5)),
-                        ),
-                        child: Center(
-                            child: Text(ev.emoji,
-                                style: const TextStyle(fontSize: 18))),
-                      ),
-                      if (i - 1 < _events.length - 1)
+                    Column(
+                      children: [
                         Container(
-                          width: 2,
-                          height: 60,
-                          color: Colors.white.withValues(alpha: 0.06),
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: ev.isAuto
+                                ? Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withValues(alpha: 0.2)
+                                : Colors.deepPurpleAccent.withValues(
+                                    alpha: 0.2,
+                                  ),
+                            border: Border.all(
+                              color: ev.isAuto
+                                  ? Theme.of(
+                                      context,
+                                    ).colorScheme.primary.withValues(alpha: 0.5)
+                                  : Colors.deepPurpleAccent.withValues(
+                                      alpha: 0.5,
+                                    ),
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              ev.emoji,
+                              style: const TextStyle(fontSize: 18),
+                            ),
+                          ),
                         ),
-                    ]),
+                        if (i - 1 < _events.length - 1)
+                          Container(
+                            width: 2,
+                            height: 60,
+                            color: Colors.white.withValues(alpha: 0.06),
+                          ),
+                      ],
+                    ),
                     const SizedBox(width: 12),
                     // Content
                     Expanded(
@@ -687,24 +811,33 @@ AffectionService.instance.addPoints(2);
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const SizedBox(height: 8),
-                            Text(dateStr,
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.38),
-                                    fontSize: 11,
-                                    letterSpacing: 0.5)),
+                            Text(
+                              dateStr,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.38),
+                                fontSize: 11,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
                             const SizedBox(height: 2),
-                            Text(ev.title,
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700)),
+                            Text(
+                              ev.title,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                             if (ev.note.isNotEmpty) ...[
                               const SizedBox(height: 4),
-                              Text(ev.note,
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.54),
-                                      fontSize: 12,
-                                      height: 1.4)),
+                              Text(
+                                ev.note,
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.54),
+                                  fontSize: 12,
+                                  height: 1.4,
+                                ),
+                              ),
                             ],
                           ],
                         ),

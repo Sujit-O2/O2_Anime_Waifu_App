@@ -22,7 +22,7 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
     final progress = level >= _thresholds.length - 1
         ? 1.0
         : (points - currentLevelPoints) /
-            (nextLevelPoints - currentLevelPoints);
+              (nextLevelPoints - currentLevelPoints);
     final hourActivity = _hourActivity();
     final peakHour = hourActivity.entries.reduce(
       (left, right) => left.value >= right.value ? left : right,
@@ -30,8 +30,8 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
     final mood = points >= 1200
         ? 'achievement'
         : streak >= 4
-            ? 'motivated'
-            : 'neutral';
+        ? 'motivated'
+        : 'neutral';
 
     return Scaffold(
       backgroundColor: V2Theme.surfaceDark,
@@ -72,8 +72,7 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          // TODO(i18n): Analytics Dashboard
-Text(
+                          Text(
                             'Analytics Dashboard',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
@@ -81,8 +80,7 @@ Text(
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          // TODO(i18n): Momentum, affection, and relationship health at a glance.
-Text(
+                          Text(
                             'Momentum, affection, and relationship health at a glance.',
                             style: GoogleFonts.outfit(
                               color: Colors.white.withValues(alpha: 0.54),
@@ -104,11 +102,12 @@ Text(
                       ProgressRing(
                         progress: progress.clamp(0.0, 1.0),
                         size: 116,
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            // TODO(i18n): $level
-Text(
+                            Text(
                               '$level',
                               style: GoogleFonts.outfit(
                                 color: Colors.white,
@@ -116,8 +115,7 @@ Text(
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            // TODO(i18n): Level
-Text(
+                            Text(
                               'Level',
                               style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.54),
@@ -132,8 +130,7 @@ Text(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            // TODO(i18n): Relationship Overview
-Text(
+                            Text(
                               'Relationship Overview',
                               style: GoogleFonts.outfit(
                                 color: Colors.white,
@@ -181,8 +178,8 @@ Text(
                         color: V2Theme.primaryColor,
                       ),
                     ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                    const SizedBox(width: 8),
+                    Expanded(
                       child: StatCard(
                         title: 'Current Streak',
                         value: '$streak d',
@@ -202,8 +199,8 @@ Text(
                         color: V2Theme.secondaryColor,
                       ),
                     ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                    const SizedBox(width: 8),
+                    Expanded(
                       child: StatCard(
                         title: 'Affinity Tier',
                         value: _tierLabel(points),
@@ -219,8 +216,7 @@ Text(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      // TODO(i18n): Weekly Intensity
-Text(
+                      Text(
                         'Weekly Intensity',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
@@ -229,8 +225,7 @@ Text(
                         ),
                       ),
                       const SizedBox(height: 8),
-                      // TODO(i18n): A lightweight pulse view of how often you tend to show up across the week.
-Text(
+                      Text(
                         'A lightweight pulse view of how often you tend to show up across the week.',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.60),
@@ -240,13 +235,15 @@ Text(
                       const SizedBox(height: 16),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
-                        children:
-                            List<Widget>.generate(_weeklyPulse.length, (index) {
+                        children: List<Widget>.generate(_weeklyPulse.length, (
+                          index,
+                        ) {
                           final value = _weeklyPulse[index];
                           return Expanded(
                             child: Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: <Widget>[
@@ -269,7 +266,9 @@ Text(
                                   Text(
                                     _weekDays[index],
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.38),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.38,
+                                      ),
                                       fontSize: 10,
                                     ),
                                   ),
@@ -288,8 +287,7 @@ Text(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      // TODO(i18n): Peak Hours
-Text(
+                      Text(
                         'Peak Hours',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
@@ -298,8 +296,7 @@ Text(
                         ),
                       ),
                       const SizedBox(height: 8),
-                      // TODO(i18n): The brighter columns show when you are most likely to interact.
-Text(
+                      Text(
                         'The brighter columns show when you are most likely to interact.',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.60),
@@ -314,8 +311,9 @@ Text(
                             final value = hourActivity[hour]!;
                             return Expanded(
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 1),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 1,
+                                ),
                                 child: Tooltip(
                                   message:
                                       '${hour.toString().padLeft(2, '0')}:00',
@@ -346,8 +344,7 @@ Text(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      // TODO(i18n): Growth Signals
-Text(
+                      Text(
                         'Growth Signals',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
@@ -494,19 +491,11 @@ Text(
           ),
         ),
         const SizedBox(width: 10),
-        // TODO(i18n): ${(value.clamp(0.0, 1.0) * 100).round()}%
-Text(
+        Text(
           '${(value.clamp(0.0, 1.0) * 100).round()}%',
-          style: GoogleFonts.outfit(
-            color: color,
-            fontWeight: FontWeight.w700,
-          ),
+          style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w700),
         ),
       ],
     );
   }
 }
-
-
-
-

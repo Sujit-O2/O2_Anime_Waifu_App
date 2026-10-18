@@ -35,6 +35,7 @@ import com.ryanheise.audioservice.AudioServiceFragmentActivity
 
 class MainActivity : AudioServiceFragmentActivity() {
     private lateinit var onnxHelper: OnnxInferenceHelper
+    private var paymentHandoffPending = false
     private val channelName = "anime_waifu/assistant_mode"
     private val assistantChannelId = "assistant_mode_channel_silent_v3"
     private val assistantStatusChannelId = "assistant_status_channel_v2"
@@ -73,6 +74,13 @@ class MainActivity : AudioServiceFragmentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (paymentHandoffPending) {
+            paymentHandoffPending = false
+            AssistantOverlayController.endPaymentProtection(
+                "upi_flutter",
+                applicationContext
+            )
+        }
         // (Re)start the call monitor whenever the app returns to the foreground
         // (e.g. after the user granted READ_CALL_LOG in Settings) so it
         // re-registers its listeners/observers with the new permissions.
@@ -125,6 +133,19 @@ class MainActivity : AudioServiceFragmentActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "beginPaymentHandoff" -> {
+                        paymentHandoffPending = true
+                        AssistantOverlayController.beginPaymentProtection("upi_flutter")
+                        result.success(true)
+                    }
+                    "endPaymentHandoff" -> {
+                        paymentHandoffPending = false
+                        AssistantOverlayController.endPaymentProtection(
+                            "upi_flutter",
+                            applicationContext
+                        )
+                        result.success(true)
+                    }
                     "start" -> {
                         val apiKey = call.argument<String>("apiKey")
                         val apiUrl = call.argument<String>("apiUrl")

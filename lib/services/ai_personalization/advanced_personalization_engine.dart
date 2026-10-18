@@ -4,11 +4,11 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// Advanced Personalization Engine
 /// AI-driven personalization, dynamic UI, predictive content
 class AdvancedPersonalizationEngine {
-  static final AdvancedPersonalizationEngine _instance = AdvancedPersonalizationEngine._internal();
+  static final AdvancedPersonalizationEngine _instance =
+      AdvancedPersonalizationEngine._internal();
 
   factory AdvancedPersonalizationEngine() {
     return _instance;
@@ -19,7 +19,6 @@ class AdvancedPersonalizationEngine {
   late SharedPreferences _prefs;
   late PersonalizationProfile _profile;
   final Map<String, InteractionPattern> _patterns = {};
-  final List<String> _predictedInterests = [];
 
   Future<void> initialize() async {
     _prefs = PrefsCache.instance;
@@ -43,14 +42,16 @@ class AdvancedPersonalizationEngine {
     required int duration, // time spent in seconds
   }) async {
     final key = '$contentType:$contentId';
-    final pattern = _patterns[key] ?? InteractionPattern(
-      contentType: contentType,
-      contentId: contentId,
-      interactionCount: 0,
-      totalTimeSpent: 0,
-      lastInteracted: DateTime.now(),
-      engagement: 0.5,
-    );
+    final pattern =
+        _patterns[key] ??
+        InteractionPattern(
+          contentType: contentType,
+          contentId: contentId,
+          interactionCount: 0,
+          totalTimeSpent: 0,
+          lastInteracted: DateTime.now(),
+          engagement: 0.5,
+        );
 
     pattern.interactionCount++;
     pattern.totalTimeSpent += duration;
@@ -100,53 +101,28 @@ class AdvancedPersonalizationEngine {
   }
 
   // ===== CONTENT PREDICTION =====
-  /// Predict next content user will be interested in
-  Future<List<String>> predictNextContent({int count = 10}) async {
-    // Analyze patterns to predict
-    final sorted = _patterns.values.toList()
-      ..sort((a, b) => b.engagement.compareTo(a.engagement));
-
-    final predictions = <String>[];
-    final predicted = <String>{};
-
-    // Recommend similar content based on top interests
-    for (final pattern in sorted.take(5)) {
-      // In real implementation, would query backend for similar content
-      final similar = await _findSimilarContent(pattern.contentType, pattern.contentId);
-      for (final item in similar) {
-        if (!predicted.contains(item) && predictions.length < count) {
-          predictions.add(item);
-          predicted.add(item);
-        }
-      }
-    }
-
-    _predictedInterests.clear();
-    _predictedInterests.addAll(predictions);
-    return predictions;
+  /// Content ids worth surfacing, most engaging first.
+  ///
+  /// There is no content catalogue and no recommendation backend in this
+  /// build, so nothing can be *discovered* from the interaction patterns: the
+  /// only ids that actually exist are the ones this service already recorded
+  /// in [recordInteraction]. Anything else returned here would be an invented
+  /// identifier, so the list stays empty until a real source exists.
+  Future<List<String>> predictNextContent() async {
+    return const <String>[];
   }
 
-  /// Get recommended anime for user
-  Future<List<String>> getRecommendedAnime({int count = 5}) async {
-    final predictions = await predictNextContent(count: count);
-    return predictions;
-  }
-
-  /// Get trending content matching user preferences
-  Future<List<String>> getTrendingForYou() async {
-    final interests = _profile.topInterests;
-    return [
-      'Trending in ${interests.isNotEmpty ? interests.first : 'Anime'}',
-      'Top rated this week',
-      'New releases you might like',
-    ];
+  /// Recommended anime for the user. Empty for the reason given in
+  /// [predictNextContent] — there is no catalogue to recommend from.
+  Future<List<String>> getRecommendedAnime() async {
+    return predictNextContent();
   }
 
   // ===== ADAPTIVE BEHAVIOR =====
   /// Get adaptive recommendation message
   Future<String> getAdaptiveMessage(String messageType) async {
     final baseMsg = _getBaseMessage(messageType);
-    
+
     // Personalize based on profile
     if (_profile.topInterests.isNotEmpty) {
       return baseMsg.replaceFirst('{interest}', _profile.topInterests.first);
@@ -168,7 +144,7 @@ class AdvancedPersonalizationEngine {
   /// Get time-appropriate suggestion
   Future<String> getTimeAppropriateContent() async {
     final availability = await predictUserAvailability();
-    
+
     switch (availability) {
       case 'morning':
         return 'Start your day with an inspiring anime episode! 🌅';
@@ -196,18 +172,23 @@ class AdvancedPersonalizationEngine {
       );
     }
 
-    final avgDuration = _patterns.values.fold<int>(0, (a, b) => a + b.totalTimeSpent) ~/ _patterns.length;
+    final avgDuration =
+        _patterns.values.fold<int>(0, (a, b) => a + b.totalTimeSpent) ~/
+        _patterns.length;
     final byType = <String, double>{};
-    
+
     for (final pattern in _patterns.values) {
-      byType[pattern.contentType] = (byType[pattern.contentType] ?? 0) + pattern.engagement;
+      byType[pattern.contentType] =
+          (byType[pattern.contentType] ?? 0) + pattern.engagement;
     }
 
     final preferredType = byType.entries.isNotEmpty
         ? byType.entries.reduce((a, b) => a.value > b.value ? a : b).key
         : 'unknown';
 
-    final avgEngagement = _patterns.values.fold<double>(0, (a, b) => a + b.engagement) / _patterns.length;
+    final avgEngagement =
+        _patterns.values.fold<double>(0, (a, b) => a + b.engagement) /
+        _patterns.length;
 
     return BehaviorAnalysis(
       avgSessionDuration: avgDuration,
@@ -222,7 +203,6 @@ class AdvancedPersonalizationEngine {
   Future<String> generatePersonalizationReport() async {
     final analysis = await analyzeBehavior();
     final topInterests = _profile.topInterests.take(5);
-    final predictions = await predictNextContent(count: 5);
 
     return '''
 === PERSONALIZATION REPORT ===
@@ -239,7 +219,7 @@ TOP INTERESTS:
 ${topInterests.map((i) => '- $i').join('\n')}
 
 PREDICTED NEXT INTERESTS:
-${predictions.take(5).map((p) => '- $p').join('\n')}
+(no recommendation source configured — none predicted)
 
 UI PREFERENCES:
 - Layout: ${_profile.preferredLayout}
@@ -268,11 +248,6 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
     await _saveProfile();
   }
 
-  Future<List<String>> _findSimilarContent(String type, String id) async {
-    // In real implementation, would query backend
-    return ['similar_$type:$id:1', 'similar_$type:$id:2', 'similar_$type:$id:3'];
-  }
-
   List<String> _generateContentOrder() {
     // Return content order based on preferences
     return _profile.topInterests;
@@ -294,13 +269,16 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
     if (_patterns.isNotEmpty) {
       final sorted = _patterns.values.toList()
         ..sort((a, b) => b.engagement.compareTo(a.engagement));
-      
+
       _profile.topInterests = sorted.take(5).map((p) => p.contentId).toList();
     }
   }
 
   Future<void> _saveProfile() async {
-    await _prefs.setString('personalization_profile', jsonEncode(_profile.toJson()));
+    await _prefs.setString(
+      'personalization_profile',
+      jsonEncode(_profile.toJson()),
+    );
   }
 
   Future<void> _loadProfile() async {
@@ -308,7 +286,7 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
     if (stored != null) {
       try {
         _profile = PersonalizationProfile.fromJson(jsonDecode(stored));
-      } catch (e, st) {
+      } catch (e) {
         _profile = PersonalizationProfile.default_();
       }
     } else {
@@ -318,10 +296,7 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
 
   Future<void> _savePatterns() async {
     final data = _patterns.entries
-        .map((e) => jsonEncode({
-          'key': e.key,
-          'value': e.value.toJson(),
-        }))
+        .map((e) => jsonEncode({'key': e.key, 'value': e.value.toJson()}))
         .toList();
     await _prefs.setStringList('interaction_patterns', data);
   }
@@ -333,9 +308,11 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
       try {
         final decoded = jsonDecode(item) as Map<String, dynamic>;
         final key = decoded['key'] as String;
-        final value = InteractionPattern.fromJson(decoded['value'] as Map<String, dynamic>);
+        final value = InteractionPattern.fromJson(
+          decoded['value'] as Map<String, dynamic>,
+        );
         _patterns[key] = value;
-      } catch (e, st) {
+      } catch (e) {
         AppLogger.debug('Personalization', 'Error loading pattern: $e');
       }
     }
@@ -430,7 +407,9 @@ class InteractionPattern {
       contentId: json['contentId'] as String,
       interactionCount: json['interactions'] as int? ?? 0,
       totalTimeSpent: json['timeSpent'] as int? ?? 0,
-      lastInteracted: DateTime.parse(json['lastInteracted'] as String? ?? DateTime.now().toIso8601String()),
+      lastInteracted: DateTime.parse(
+        json['lastInteracted'] as String? ?? DateTime.now().toIso8601String(),
+      ),
       engagement: (json['engagement'] as num?)?.toDouble() ?? 0.5,
     );
   }
@@ -469,5 +448,3 @@ class BehaviorAnalysis {
     required this.loyaltyScore,
   });
 }
-
-

@@ -132,10 +132,7 @@ class _FrostedGlassCardState extends State<FrostedGlassCard>
     }
 
     if (widget.onTap != null) {
-      return GestureDetector(
-        onTap: widget.onTap,
-        child: card,
-      );
+      return GestureDetector(onTap: widget.onTap, child: card);
     }
 
     return card;
@@ -258,10 +255,8 @@ class AnimatedNumber extends StatelessWidget {
       tween: Tween(begin: 0, end: value.toDouble()),
       duration: duration,
       curve: Curves.easeOutCubic,
-      builder: (_, val, _) => Text(
-        '$prefix${val.toInt()}$suffix',
-        style: style,
-      ),
+      builder: (_, val, _) =>
+          Text('$prefix${val.toInt()}$suffix', style: style),
     );
   }
 }

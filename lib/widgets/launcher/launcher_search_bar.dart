@@ -25,13 +25,16 @@ class LauncherSearchBar extends StatefulWidget {
           return FadeTransition(
             opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
             child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, -0.05),
-                end: Offset.zero,
-              ).animate(CurvedAnimation(
-                parent: animation,
-                curve: Curves.easeOutCubic,
-              )),
+              position:
+                  Tween<Offset>(
+                    begin: const Offset(0, -0.05),
+                    end: Offset.zero,
+                  ).animate(
+                    CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                    ),
+                  ),
               child: child,
             ),
           );
@@ -54,9 +57,9 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
   final Map<String, Uint8List?> _appIconCache = {};
 
   Future<Uint8List?> _getAppIcon(String packageName) async {
-    if (_appIconCache.containsKey(packageName)) return _appIconCache[packageName];
-    final icon = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getAppIcon(packageName);
+    if (_appIconCache.containsKey(packageName))
+      return _appIconCache[packageName];
+    final icon = await AndroidBridge.instance.getAppIcon(packageName);
     _appIconCache[packageName] = icon;
     return icon;
   }
@@ -64,8 +67,7 @@ AndroidBridge.instance.getAppIcon(packageName);
   @override
   void initState() {
     super.initState();
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       _focusNode.requestFocus();
     });
   }
@@ -112,8 +114,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
         break;
       case SearchResultType.contact:
         if (result.subtitle.isNotEmpty) {
-          // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.makeCall(result.subtitle);
+          AndroidBridge.instance.makeCall(result.subtitle);
         }
         break;
       case SearchResultType.setting:
@@ -128,38 +129,30 @@ AndroidBridge.instance.makeCall(result.subtitle);
   void _openSetting(String title) {
     final lower = title.toLowerCase();
     if (lower.contains('wifi')) {
-      // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openApp('com.android.settings');
+      AndroidBridge.instance.openApp('com.android.settings');
     } else if (lower.contains('bluetooth')) {
-      // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openApp('com.android.settings');
+      AndroidBridge.instance.openApp('com.android.settings');
     } else if (lower.contains('brightness')) {
-      // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openApp('com.android.settings');
+      AndroidBridge.instance.openApp('com.android.settings');
     }
   }
 
   void _handleQuickAction(String key) {
     switch (key) {
       case 'flashlight':
-        // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.toggleFlashlight();
+        AndroidBridge.instance.toggleFlashlight();
         break;
       case 'calculator':
-        // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openApp('com.android.calculator2');
+        AndroidBridge.instance.openApp('com.android.calculator2');
         break;
       case 'clock':
-        // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openApp('com.google.android.deskclock');
+        AndroidBridge.instance.openApp('com.google.android.deskclock');
         break;
       case 'calendar':
-        // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openApp('com.google.android.calendar');
+        AndroidBridge.instance.openApp('com.google.android.calendar');
         break;
       case 'camera':
-        // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openApp('com.android.camera');
+        AndroidBridge.instance.openApp('com.android.camera');
         break;
       case 'record':
         break;
@@ -253,14 +246,14 @@ AndroidBridge.instance.openApp('com.android.camera');
                         ),
                       )
                     : _results.isEmpty
-                        ? _buildEmptyState()
-                        : ListView.builder(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            itemCount: _results.length,
-                            itemBuilder: (context, index) {
-                              return _buildResultTile(_results[index]);
-                            },
-                          ),
+                    ? _buildEmptyState()
+                    : ListView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: _results.length,
+                        itemBuilder: (context, index) {
+                          return _buildResultTile(_results[index]);
+                        },
+                      ),
               ),
             ],
           ),

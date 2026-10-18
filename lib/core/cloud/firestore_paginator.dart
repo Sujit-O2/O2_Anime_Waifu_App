@@ -1,0 +1,3 @@
+class FirestorePaginator {
+  void paginate() {}
+}

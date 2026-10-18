@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:anime_waifu/widgets/launcher/music_player_widget.dart';
+import 'package:anime_waifu/widgets/launcher/recent_apps_widget.dart';
+import 'package:anime_waifu/widgets/launcher/combined_date_weather_widget.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  group('Launcher Widget Configuration', () {
+    test('SettingsProvider removes obsolete launcher widgets', () {
+      final sp = SettingsProvider();
+
+      // quick_settings and countdown removed
+      expect(sp.launcherWidgetsEnabled.containsKey('quick_settings'), isFalse);
+      expect(sp.launcherWidgetsEnabled.containsKey('countdown'), isFalse);
+      expect(sp.launcherWidgetOrder.contains('quick_settings'), isFalse);
+      expect(sp.launcherWidgetOrder.contains('countdown'), isFalse);
+
+      // conversation_context and quick_notes removed
+      expect(sp.launcherWidgetsEnabled.containsKey('conversation_context'), isFalse);
+      expect(sp.launcherWidgetsEnabled.containsKey('quick_notes'), isFalse);
+      expect(sp.launcherWidgetOrder.contains('conversation_context'), isFalse);
+      expect(sp.launcherWidgetOrder.contains('quick_notes'), isFalse);
+
+      // music_player and recent_apps configured as large widgets
+      expect(sp.launcherWidgetSizes['music_player'], 'large');
+      expect(sp.launcherWidgetSizes['recent_apps'], 'large');
+    });
+  });
+
+  group('Redesigned MusicPlayerWidget', () {
+    testWidgets('renders larger player with vinyl art, slider, and full controls',
+        (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: MusicPlayerWidget(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Header
+      expect(find.text('MUSIC PLAYER'), findsOneWidget);
+
+      // Full controls: shuffle, previous, play/pause, next, repeat
+      expect(find.byIcon(Icons.shuffle_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.skip_previous_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.skip_next_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.repeat_rounded), findsOneWidget);
+
+      // Seeking slider
+      expect(find.byType(Slider), findsOneWidget);
+
+      // Library / shortcut
+      expect(find.text('Open Player'), findsOneWidget);
+    });
+  });
+
+  group('Redesigned RecentAppsWidget (List Format)', () {
+    testWidgets('renders recent apps header and container cleanly',
+        (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: RecentAppsWidget(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('RECENT APPS'), findsOneWidget);
+      expect(find.byIcon(Icons.history_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.refresh_rounded), findsOneWidget);
+    });
+  });
+
+  group('CombinedDateWeatherWidget', () {
+    testWidgets('renders unified single card with date and weather sections',
+        (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: CombinedDateWeatherWidget(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('DATE & WEATHER'), findsOneWidget);
+      expect(find.byIcon(Icons.calendar_today_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.refresh_rounded), findsOneWidget);
+    });
+  });
+}

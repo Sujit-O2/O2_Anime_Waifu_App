@@ -47,7 +47,8 @@ class ResponsiveLayout extends StatelessWidget {
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(
-                  maxWidth: AppBreakpoints.maxContentWidth * 2),
+                maxWidth: AppBreakpoints.maxContentWidth * 2,
+              ),
               child: desktop!(context),
             ),
           );

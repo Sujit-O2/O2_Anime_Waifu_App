@@ -63,8 +63,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('anime_matchmaker'));
+    unawaited(AppDB.instance.recordUsage('anime_matchmaker'));
     _fadeCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 450),
@@ -110,7 +109,9 @@ AppDB.instance.recordUsage('anime_matchmaker'));
     }
     return _matches.where((match) {
       final query = _searchQuery.toLowerCase();
-      final common = (match['common'] as List<String>? ?? []).join(' ').toLowerCase();
+      final common = (match['common'] as List<String>? ?? [])
+          .join(' ')
+          .toLowerCase();
       return match['name'].toString().toLowerCase().contains(query) ||
           match['bio'].toString().toLowerCase().contains(query) ||
           common.contains(query);
@@ -134,10 +135,10 @@ AppDB.instance.recordUsage('anime_matchmaker'));
     final averageSimilarity = _matches.isEmpty
         ? 0
         : (_matches
-                    .map((match) => match['similarity'] as int)
-                    .reduce((a, b) => a + b) /
-                _matches.length)
-            .round();
+                      .map((match) => match['similarity'] as int)
+                      .reduce((a, b) => a + b) /
+                  _matches.length)
+              .round();
 
     return Scaffold(
       backgroundColor: const Color(0xFF0D0A13),
@@ -165,8 +166,7 @@ AppDB.instance.recordUsage('anime_matchmaker'));
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              // TODO(i18n):
-'ANIME MATCHMAKER',
+                              'ANIME MATCHMAKER',
                               style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontSize: 16,
@@ -175,8 +175,7 @@ AppDB.instance.recordUsage('anime_matchmaker'));
                               ),
                             ),
                             Text(
-                              // TODO(i18n):
-'Find your next binge soulmate',
+                              'Find your next binge soulmate',
                               style: GoogleFonts.outfit(
                                 color: tokens.glowColor.withValues(alpha: 0.7),
                                 fontSize: 11,
@@ -191,8 +190,7 @@ AppDB.instance.recordUsage('anime_matchmaker'));
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: V2SearchBar(
-                    hintText: // TODO(i18n):
-'Search by vibe, anime, or name...',
+                    hintText: 'Search by vibe, anime, or name...',
                     onChanged: (value) {
                       if (!mounted) return;
                       setState(() => _searchQuery = value.trim());
@@ -229,9 +227,7 @@ AppDB.instance.recordUsage('anime_matchmaker'));
                     ],
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-                ),
+                const Padding(padding: EdgeInsets.fromLTRB(16, 12, 16, 0)),
                 const SizedBox(height: 12),
                 Expanded(
                   child: filtered.isEmpty
@@ -294,7 +290,10 @@ AppDB.instance.recordUsage('anime_matchmaker'));
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.38),
+              fontSize: 10,
+            ),
           ),
         ],
       ),
@@ -347,15 +346,16 @@ AppDB.instance.recordUsage('anime_matchmaker'));
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.greenAccent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Text(
-                  // TODO(i18n):
-'${match['similarity']}%',
+                  '${match['similarity']}%',
                   style: GoogleFonts.outfit(
                     color: Colors.greenAccent,
                     fontWeight: FontWeight.w700,
@@ -371,8 +371,10 @@ AppDB.instance.recordUsage('anime_matchmaker'));
             children: common
                 .map(
                   (anime) => Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: tokens.glowColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
@@ -394,8 +396,7 @@ AppDB.instance.recordUsage('anime_matchmaker'));
             children: <Widget>[
               Expanded(
                 child: Text(
-                  // TODO(i18n):
-'${match['energy']} energy',
+                  '${match['energy']} energy',
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 11,
@@ -409,8 +410,9 @@ AppDB.instance.recordUsage('anime_matchmaker'));
                 ),
                 label: Text(requested ? 'Sent' : 'Match & Chat'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      requested ? Colors.white12 : tokens.glowColor,
+                  backgroundColor: requested
+                      ? Colors.white12
+                      : tokens.glowColor,
                   foregroundColor: Colors.white,
                 ),
               ),

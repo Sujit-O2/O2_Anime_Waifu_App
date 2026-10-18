@@ -4,8 +4,7 @@ import 'dart:ui' show Color;
 
 import 'package:anime_waifu/utils/app_logger.dart';
 
-export 'package:anime_waifu/widgets/pinboard_widget.dart'
-    show PinboardWidget;
+export 'package:anime_waifu/widgets/pinboard_widget.dart' show PinboardWidget;
 
 class PinboardService {
   static const String _pinboardKey = 'conversation_pinboard_v1';
@@ -15,9 +14,16 @@ class PinboardService {
     final raw = prefs.getString(_pinboardKey) ?? '[]';
     try {
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
-      return decoded.map((e) => PinnedMoment.fromJson(e as Map<String, dynamic>)).toList();
+      return decoded
+          .map((e) => PinnedMoment.fromJson(e as Map<String, dynamic>))
+          .toList();
     } catch (e, st) {
-      AppLogger.error('PinboardService', e, st);
+      AppLogger.error(
+        'PinboardService',
+        'Failed to load pinned moments',
+        e,
+        st,
+      );
       return [];
     }
   }
@@ -26,14 +32,20 @@ class PinboardService {
     final moments = await loadPinnedMoments();
     moments.add(moment);
     final prefs = PrefsCache.instance;
-    await prefs.setString(_pinboardKey, jsonEncode(moments.map((m) => m.toJson()).toList()));
+    await prefs.setString(
+      _pinboardKey,
+      jsonEncode(moments.map((m) => m.toJson()).toList()),
+    );
   }
 
   static Future<void> removePinnedMoment(String id) async {
     final moments = await loadPinnedMoments();
     moments.removeWhere((m) => m.id == id);
     final prefs = PrefsCache.instance;
-    await prefs.setString(_pinboardKey, jsonEncode(moments.map((m) => m.toJson()).toList()));
+    await prefs.setString(
+      _pinboardKey,
+      jsonEncode(moments.map((m) => m.toJson()).toList()),
+    );
   }
 }
 

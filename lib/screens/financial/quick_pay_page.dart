@@ -96,17 +96,21 @@ class _QuickPayPageState extends State<QuickPayPage>
         final list = jsonDecode(payeesRaw) as List<dynamic>;
         _payees.clear();
         _payees.addAll(
-            list.map((e) => SavedPayee.fromJson(e as Map<String, dynamic>)));
+          list.map((e) => SavedPayee.fromJson(e as Map<String, dynamic>)),
+        );
       }
 
       final recvRaw = prefs.getString(_receivedKey);
       if (recvRaw != null && recvRaw.isNotEmpty) {
         final list = jsonDecode(recvRaw) as List<dynamic>;
         _receivedPayments.clear();
-        _receivedPayments.addAll(list.map(
-            (e) => ReceivedPayment.fromJson(e as Map<String, dynamic>)));
+        _receivedPayments.addAll(
+          list.map((e) => ReceivedPayment.fromJson(e as Map<String, dynamic>)),
+        );
       }
-    } catch (e, st) { AppLogger.error('QuickPayPage', error: e, stackTrace: st); }
+    } catch (e, st) {
+      AppLogger.error('QuickPayPage', '', e, st);
+    }
     if (mounted) setState(() => _loading = false);
   }
 
@@ -115,7 +119,9 @@ class _QuickPayPageState extends State<QuickPayPage>
       final prefs = PrefsCache.instance;
       final data = _payees.map((p) => p.toJson()).toList();
       await prefs.setString(_payeesKey, jsonEncode(data));
-    } catch (e, st) { AppLogger.error('QuickPayPage', error: e, stackTrace: st); }
+    } catch (e, st) {
+      AppLogger.error('QuickPayPage', '', e, st);
+    }
   }
 
   Future<void> _saveReceived() async {
@@ -123,7 +129,9 @@ class _QuickPayPageState extends State<QuickPayPage>
       final prefs = PrefsCache.instance;
       final data = _receivedPayments.map((r) => r.toJson()).toList();
       await prefs.setString(_receivedKey, jsonEncode(data));
-    } catch (e, st) { AppLogger.error('QuickPayPage', error: e, stackTrace: st); }
+    } catch (e, st) {
+      AppLogger.error('QuickPayPage', '', e, st);
+    }
   }
 
   Future<void> _saveMyUpiId(String upiId, String name) async {
@@ -147,7 +155,8 @@ class _QuickPayPageState extends State<QuickPayPage>
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => _buildAddPayeeSheet(ctx, setSheetState),
+        builder: (ctx, setSheetState) =>
+            _buildAddPayeeSheet(ctx, setSheetState),
       ),
     );
   }
@@ -164,13 +173,16 @@ class _QuickPayPageState extends State<QuickPayPage>
       return;
     }
 
-    _payees.insert(0, SavedPayee(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      name: name,
-      upiId: upiId,
-      phone: _phoneCtrl.text.trim().isEmpty ? null : _phoneCtrl.text.trim(),
-      createdAt: DateTime.now(),
-    ));
+    _payees.insert(
+      0,
+      SavedPayee(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        name: name,
+        upiId: upiId,
+        phone: _phoneCtrl.text.trim().isEmpty ? null : _phoneCtrl.text.trim(),
+        createdAt: DateTime.now(),
+      ),
+    );
     await _savePayees();
     if (!mounted) return;
     Navigator.pop(context);
@@ -187,22 +199,36 @@ class _QuickPayPageState extends State<QuickPayPage>
           borderRadius: BorderRadius.circular(24),
           side: BorderSide(color: _red.withValues(alpha: 0.3)),
         ),
-        title: Text(/* TODO(i18n) */ 'Delete Payee',
-            style: GoogleFonts.outfit(
-                color: Colors.white, fontWeight: FontWeight.w800)),
-        content: Text(/* TODO(i18n) */ 'Remove ${payee.name} from your payees?',
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
+        title: Text(
+          /* TODO(i18n) */ 'Delete Payee',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: Text(
+          /* TODO(i18n) */ 'Remove ${payee.name} from your payees?',
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(/* TODO(i18n) */ 'Cancel',
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
+            child: Text(
+              /* TODO(i18n) */ 'Cancel',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+              ),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(/* TODO(i18n) */ 'Delete',
-                style: GoogleFonts.outfit(
-                    color: _red, fontWeight: FontWeight.w700)),
+            child: Text(
+              /* TODO(i18n) */ 'Delete',
+              style: GoogleFonts.outfit(
+                color: _red,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ],
       ),
@@ -262,13 +288,17 @@ class _QuickPayPageState extends State<QuickPayPage>
 
       final amount = amountStr != null ? double.tryParse(amountStr) : null;
       _showPayWithUpiId(upiId, name, amount, note: note);
-    } catch (_, st) {
+    } catch (_) {
       _showSnackBar('Invalid QR code format.');
     }
   }
 
-  void _showPayWithUpiId(String upiId, String name, double? amount,
-      {String? note}) {
+  void _showPayWithUpiId(
+    String upiId,
+    String name,
+    double? amount, {
+    String? note,
+  }) {
     _payAmountCtrl.clear();
     _payNoteCtrl.clear();
     if (amount != null) _payAmountCtrl.text = amount.toStringAsFixed(0);
@@ -301,7 +331,10 @@ class _QuickPayPageState extends State<QuickPayPage>
   }
 
   Future<void> _processPayment(
-      BuildContext sheetContext, String upiId, String name) async {
+    BuildContext sheetContext,
+    String upiId,
+    String name,
+  ) async {
     final amount = double.tryParse(_payAmountCtrl.text.trim());
     if (amount == null || amount <= 0) {
       _showSnackBar('Enter a valid amount.');
@@ -330,8 +363,7 @@ class _QuickPayPageState extends State<QuickPayPage>
     if (launched) {
       _showPaymentConfirmDialog(amount, name, upiId);
     } else {
-      _showSnackBar(
-          'No UPI app found. Install Google Pay, PhonePe, or Paytm.');
+      _showSnackBar('No UPI app found. Install Google Pay, PhonePe, or Paytm.');
     }
   }
 
@@ -344,13 +376,20 @@ class _QuickPayPageState extends State<QuickPayPage>
           borderRadius: BorderRadius.circular(24),
           side: BorderSide(color: _accent.withValues(alpha: 0.3)),
         ),
-        title: Text(/* TODO(i18n) */ 'Payment Sent?',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                fontSize: 20)),
-        content: Text(/* TODO(i18n) */ 'Did you complete ₹${amount.toStringAsFixed(2)} to $name?',
-          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14),
+        title: Text(
+          /* TODO(i18n) */ 'Payment Sent?',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 20,
+          ),
+        ),
+        content: Text(
+          /* TODO(i18n) */ 'Did you complete ₹${amount.toStringAsFixed(2)} to $name?',
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.7),
+            fontSize: 14,
+          ),
         ),
         actions: [
           TextButton(
@@ -358,19 +397,26 @@ class _QuickPayPageState extends State<QuickPayPage>
               Navigator.pop(ctx);
               _updateLastPayment(UpiPaymentStatus.failed);
             },
-            child: Text(/* TODO(i18n) */ 'Failed',
-                style: GoogleFonts.outfit(
-                    color: _red, fontWeight: FontWeight.w700)),
+            child: Text(
+              /* TODO(i18n) */ 'Failed',
+              style: GoogleFonts.outfit(
+                color: _red,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               _updateLastPayment(UpiPaymentStatus.cancelled);
             },
-            child: Text(/* TODO(i18n) */ 'Cancelled',
-                style: GoogleFonts.outfit(
-                    color: Colors.amberAccent,
-                    fontWeight: FontWeight.w700)),
+            child: Text(
+              /* TODO(i18n) */ 'Cancelled',
+              style: GoogleFonts.outfit(
+                color: Colors.amberAccent,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -381,10 +427,13 @@ class _QuickPayPageState extends State<QuickPayPage>
               backgroundColor: _green,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
-            child: Text(/* TODO(i18n) */ 'Yes, Paid!',
-                style: GoogleFonts.outfit(fontWeight: FontWeight.w800)),
+            child: Text(
+              /* TODO(i18n) */ 'Yes, Paid!',
+              style: GoogleFonts.outfit(fontWeight: FontWeight.w800),
+            ),
           ),
         ],
       ),
@@ -410,9 +459,11 @@ class _QuickPayPageState extends State<QuickPayPage>
       }
     }
     setState(() {});
-    _showSnackBar(status == UpiPaymentStatus.completed
-        ? 'Payment completed & synced to budget!'
-        : 'Payment marked as ${status.name}.');
+    _showSnackBar(
+      status == UpiPaymentStatus.completed
+          ? 'Payment completed & synced to budget!'
+          : 'Payment marked as ${status.name}.',
+    );
   }
 
   // ── Receive ───────────────────────────────────────────────────────────────
@@ -424,7 +475,8 @@ class _QuickPayPageState extends State<QuickPayPage>
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => _buildSetupMyUpiSheet(ctx, setSheetState),
+        builder: (ctx, setSheetState) =>
+            _buildSetupMyUpiSheet(ctx, setSheetState),
       ),
     );
   }
@@ -438,7 +490,8 @@ class _QuickPayPageState extends State<QuickPayPage>
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => _buildLogReceivedSheet(ctx, setSheetState),
+        builder: (ctx, setSheetState) =>
+            _buildLogReceivedSheet(ctx, setSheetState),
       ),
     );
   }
@@ -458,13 +511,16 @@ class _QuickPayPageState extends State<QuickPayPage>
 
     final note = _recvNoteCtrl.text.trim();
 
-    _receivedPayments.insert(0, ReceivedPayment(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      fromName: from,
-      amount: amount,
-      note: note.isNotEmpty ? note : null,
-      receivedAt: DateTime.now(),
-    ));
+    _receivedPayments.insert(
+      0,
+      ReceivedPayment(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        fromName: from,
+        amount: amount,
+        note: note.isNotEmpty ? note : null,
+        receivedAt: DateTime.now(),
+      ),
+    );
     await _saveReceived();
 
     // Auto-sync to Budget Coach as income
@@ -480,7 +536,9 @@ class _QuickPayPageState extends State<QuickPayPage>
     if (!mounted) return;
     Navigator.pop(context);
     setState(() {});
-    _showSnackBar('₹${amount.toStringAsFixed(0)} from $from recorded & synced!');
+    _showSnackBar(
+      '₹${amount.toStringAsFixed(0)} from $from recorded & synced!',
+    );
   }
 
   Future<void> _deleteReceivedPayment(ReceivedPayment payment) async {
@@ -499,8 +557,7 @@ class _QuickPayPageState extends State<QuickPayPage>
         content: Text(msg, style: GoogleFonts.outfit()),
         backgroundColor: _accent.withValues(alpha: 0.8),
         behavior: SnackBarBehavior.floating,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
@@ -519,10 +576,10 @@ class _QuickPayPageState extends State<QuickPayPage>
   }
 
   String _money(num amount) => NumberFormat.currency(
-        locale: 'en_IN',
-        symbol: '₹',
-        decimalDigits: 0,
-      ).format(amount);
+    locale: 'en_IN',
+    symbol: '₹',
+    decimalDigits: 0,
+  ).format(amount);
 
   // ── Build ─────────────────────────────────────────────────────────────────
   @override
@@ -533,23 +590,31 @@ class _QuickPayPageState extends State<QuickPayPage>
         backgroundColor: _bg,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new,
-              color: Colors.white.withValues(alpha: 0.7), size: 20),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white.withValues(alpha: 0.7),
+            size: 20,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(/* TODO(i18n) */ 'Quick Pay',
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                fontSize: 22)),
+        title: Text(
+          /* TODO(i18n) */ 'Quick Pay',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 22,
+          ),
+        ),
         bottom: TabBar(
           controller: _tabs,
           indicatorColor: Colors.greenAccent,
           indicatorSize: TabBarIndicatorSize.label,
           labelColor: Colors.greenAccent,
           unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
-          labelStyle:
-              GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 14),
+          labelStyle: GoogleFonts.outfit(
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+          ),
           tabs: const [
             Tab(text: 'Send'),
             Tab(text: 'Receive'),
@@ -570,17 +635,18 @@ class _QuickPayPageState extends State<QuickPayPage>
         ),
         child: _loading
             ? const Center(
-                child: CircularProgressIndicator(color: Colors.greenAccent))
+                child: CircularProgressIndicator(color: Colors.greenAccent),
+              )
             : _scannerActive
-                ? _buildScannerView()
-                : TabBarView(
-                    controller: _tabs,
-                    children: [
-                      _buildSendTab(),
-                      _buildReceiveTab(),
-                      _buildHistoryTab(),
-                    ],
-                  ),
+            ? _buildScannerView()
+            : TabBarView(
+                controller: _tabs,
+                children: [
+                  _buildSendTab(),
+                  _buildReceiveTab(),
+                  _buildHistoryTab(),
+                ],
+              ),
       ),
       floatingActionButton: _tabs.index == 0
           ? FloatingActionButton.extended(
@@ -588,21 +654,29 @@ class _QuickPayPageState extends State<QuickPayPage>
               backgroundColor: Colors.greenAccent,
               foregroundColor: Colors.black,
               icon: const Icon(Icons.person_add_rounded, size: 22),
-              label: Text(/* TODO(i18n) */ 'Add Payee',
-                  style: GoogleFonts.outfit(
-                      fontWeight: FontWeight.w800, fontSize: 15)),
+              label: Text(
+                /* TODO(i18n) */ 'Add Payee',
+                style: GoogleFonts.outfit(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                ),
+              ),
             )
           : _tabs.index == 1
-              ? FloatingActionButton.extended(
-                  onPressed: _showLogReceivedSheet,
-                  backgroundColor: _accent,
-                  foregroundColor: Colors.white,
-                  icon: const Icon(Icons.add_rounded, size: 22),
-                  label: Text(/* TODO(i18n) */ 'Log Received',
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w800, fontSize: 15)),
-                )
-              : null,
+          ? FloatingActionButton.extended(
+              onPressed: _showLogReceivedSheet,
+              backgroundColor: _accent,
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.add_rounded, size: 22),
+              label: Text(
+                /* TODO(i18n) */ 'Log Received',
+                style: GoogleFonts.outfit(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                ),
+              ),
+            )
+          : null,
     );
   }
 
@@ -619,15 +693,22 @@ class _QuickPayPageState extends State<QuickPayPage>
           child: Column(
             children: [
               const SizedBox(height: 100),
-              Text(/* TODO(i18n) */ 'Scan UPI QR Code',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800)),
+              Text(
+                /* TODO(i18n) */ 'Scan UPI QR Code',
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 10),
-              Text(/* TODO(i18n) */ 'Point camera at any UPI QR code',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
+              Text(
+                /* TODO(i18n) */ 'Point camera at any UPI QR code',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.7),
+                  fontSize: 14,
+                ),
+              ),
               const Spacer(),
               Container(
                 width: 260,
@@ -644,18 +725,24 @@ class _QuickPayPageState extends State<QuickPayPage>
                   onTap: _stopScanner,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 32, vertical: 14),
+                      horizontal: 32,
+                      vertical: 14,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.2)),
+                        color: Colors.white.withValues(alpha: 0.2),
+                      ),
                     ),
-                    child: Text(/* TODO(i18n) */ 'Cancel',
-                        style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16)),
+                    child: Text(
+                      /* TODO(i18n) */ 'Cancel',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -676,17 +763,23 @@ class _QuickPayPageState extends State<QuickPayPage>
         const SizedBox(height: 28),
         Row(
           children: [
-            Text(/* TODO(i18n) */ 'Saved Payees',
-                style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800)),
+            Text(
+              /* TODO(i18n) */ 'Saved Payees',
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const Spacer(),
-            Text(/* TODO(i18n) */ '${_payees.length}',
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.38),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              /* TODO(i18n) */ '${_payees.length}',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 20),
@@ -729,29 +822,41 @@ class _QuickPayPageState extends State<QuickPayPage>
                 color: Colors.greenAccent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const Icon(Icons.qr_code_scanner_rounded,
-                  color: Colors.greenAccent, size: 28),
+              child: const Icon(
+                Icons.qr_code_scanner_rounded,
+                color: Colors.greenAccent,
+                size: 28,
+              ),
             ),
             const SizedBox(width: 16),
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(/* TODO(i18n) */ 'Scan & Pay',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18)),
+                Text(
+                  /* TODO(i18n) */ 'Scan & Pay',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(/* TODO(i18n) */ 'Scan any UPI QR code to pay instantly',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
+                Text(
+                  /* TODO(i18n) */ 'Scan any UPI QR code to pay instantly',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
             const Spacer(),
-            Icon(Icons.chevron_right_rounded,
-                color: Colors.greenAccent.withValues(alpha: 0.6),
-                size: 28),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: Colors.greenAccent.withValues(alpha: 0.6),
+              size: 28,
+            ),
           ],
         ),
       ),
@@ -764,19 +869,25 @@ class _QuickPayPageState extends State<QuickPayPage>
         padding: const EdgeInsets.all(40),
         child: Column(
           children: [
-            const Icon(Icons.contacts_rounded,
-                color: Colors.white10, size: 70),
+            const Icon(Icons.contacts_rounded, color: Colors.white10, size: 70),
             const SizedBox(height: 20),
-            Text(/* TODO(i18n) */ 'No Payees Yet',
-                style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 18)),
+            Text(
+              /* TODO(i18n) */ 'No Payees Yet',
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 18,
+              ),
+            ),
             const SizedBox(height: 8),
-            Text(/* TODO(i18n) */ 'Add people you pay frequently for one-tap payments.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.38), fontSize: 14)),
+            Text(
+              /* TODO(i18n) */ 'Add people you pay frequently for one-tap payments.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 14,
+              ),
+            ),
           ],
         ),
       ),
@@ -798,8 +909,10 @@ class _QuickPayPageState extends State<QuickPayPage>
         child: Material(
           color: Colors.transparent,
           child: ListTile(
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 8,
+            ),
             leading: Container(
               width: 50,
               height: 50,
@@ -811,20 +924,28 @@ class _QuickPayPageState extends State<QuickPayPage>
                 child: Text(
                   payee.name[0].toUpperCase(),
                   style: GoogleFonts.outfit(
-                      color: color,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 22),
+                    color: color,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 22,
+                  ),
                 ),
               ),
             ),
-            title: Text(payee.name,
-                style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16)),
-            subtitle: Text(payee.upiId,
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
+            title: Text(
+              payee.name,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+              ),
+            ),
+            subtitle: Text(
+              payee.upiId,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 12,
+              ),
+            ),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -832,19 +953,24 @@ class _QuickPayPageState extends State<QuickPayPage>
                   onTap: () => _showPayForPayee(payee),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 10),
+                      horizontal: 18,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.greenAccent.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                          color:
-                              Colors.greenAccent.withValues(alpha: 0.2)),
+                        color: Colors.greenAccent.withValues(alpha: 0.2),
+                      ),
                     ),
-                    child: Text(/* TODO(i18n) */ 'Pay',
-                        style: GoogleFonts.outfit(
-                            color: Colors.greenAccent,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 14)),
+                    child: Text(
+                      /* TODO(i18n) */ 'Pay',
+                      style: GoogleFonts.outfit(
+                        color: Colors.greenAccent,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -856,8 +982,11 @@ class _QuickPayPageState extends State<QuickPayPage>
                       color: _red.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(Icons.delete_outline_rounded,
-                        color: _red.withValues(alpha: 0.6), size: 18),
+                    child: Icon(
+                      Icons.delete_outline_rounded,
+                      color: _red.withValues(alpha: 0.6),
+                      size: 18,
+                    ),
                   ),
                 ),
               ],
@@ -884,17 +1013,23 @@ class _QuickPayPageState extends State<QuickPayPage>
         // Recent received
         Row(
           children: [
-            Text(/* TODO(i18n) */ 'Money Received',
-                style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800)),
+            Text(
+              /* TODO(i18n) */ 'Money Received',
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const Spacer(),
-            Text(/* TODO(i18n) */ '${_receivedPayments.length}',
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.38),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              /* TODO(i18n) */ '${_receivedPayments.length}',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -921,14 +1056,9 @@ class _QuickPayPageState extends State<QuickPayPage>
         ],
       ),
       borderGradient: LinearGradient(
-        colors: [
-          _accent.withValues(alpha: 0.35),
-          Colors.transparent,
-        ],
+        colors: [_accent.withValues(alpha: 0.35), Colors.transparent],
       ),
-      child: _myUpiId.isEmpty
-          ? _buildSetupUpiPrompt()
-          : _buildQrCodeDisplay(),
+      child: _myUpiId.isEmpty ? _buildSetupUpiPrompt() : _buildQrCodeDisplay(),
     );
   }
 
@@ -944,19 +1074,29 @@ class _QuickPayPageState extends State<QuickPayPage>
               color: _accent.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Icon(Icons.qr_code_2_rounded,
-                color: _accent, size: 32),
+            child: const Icon(
+              Icons.qr_code_2_rounded,
+              color: _accent,
+              size: 32,
+            ),
           ),
           const SizedBox(height: 14),
-          Text(/* TODO(i18n) */ 'Set Up Your UPI ID',
-              style: GoogleFonts.outfit(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16)),
+          Text(
+            /* TODO(i18n) */ 'Set Up Your UPI ID',
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(/* TODO(i18n) */ 'Add your UPI ID to generate a QR code',
-              style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
+          Text(
+            /* TODO(i18n) */ 'Add your UPI ID to generate a QR code',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.38),
+              fontSize: 12,
+            ),
+          ),
         ],
       ),
     );
@@ -985,15 +1125,23 @@ class _QuickPayPageState extends State<QuickPayPage>
             ),
           ),
           const SizedBox(height: 12),
-          Text(_myName,
-              style: GoogleFonts.outfit(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16)),
+          Text(
+            _myName,
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(_myUpiId,
-              style: GoogleFonts.outfit(
-                  color: _accent, fontSize: 13, fontWeight: FontWeight.w600)),
+          Text(
+            _myUpiId,
+            style: GoogleFonts.outfit(
+              color: _accent,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 10),
           // Edit / Share buttons
           Row(
@@ -1003,16 +1151,21 @@ class _QuickPayPageState extends State<QuickPayPage>
                 onTap: _showSetupMyUpiSheet,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 8),
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(/* TODO(i18n) */ 'Edit',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.54),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700)),
+                  child: Text(
+                    /* TODO(i18n) */ 'Edit',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.54),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -1037,10 +1190,7 @@ class _QuickPayPageState extends State<QuickPayPage>
         ],
       ),
       borderGradient: LinearGradient(
-        colors: [
-          Colors.greenAccent.withValues(alpha: 0.2),
-          Colors.transparent,
-        ],
+        colors: [Colors.greenAccent.withValues(alpha: 0.2), Colors.transparent],
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -1052,31 +1202,44 @@ class _QuickPayPageState extends State<QuickPayPage>
                 color: Colors.greenAccent.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.account_balance_wallet_rounded,
-                  color: Colors.greenAccent, size: 22),
+              child: const Icon(
+                Icons.account_balance_wallet_rounded,
+                color: Colors.greenAccent,
+                size: 22,
+              ),
             ),
             const SizedBox(width: 16),
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(/* TODO(i18n) */ 'TOTAL RECEIVED',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.38),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1)),
-                Text(_money(_totalReceived),
-                    style: GoogleFonts.outfit(
-                        color: Colors.greenAccent,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 24)),
+                Text(
+                  /* TODO(i18n) */ 'TOTAL RECEIVED',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
+                  ),
+                ),
+                Text(
+                  _money(_totalReceived),
+                  style: GoogleFonts.outfit(
+                    color: Colors.greenAccent,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 24,
+                  ),
+                ),
               ],
             ),
             const Spacer(),
-            Text(/* TODO(i18n) */ '${_receivedPayments.length} payments',
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
+            Text(
+              /* TODO(i18n) */ '${_receivedPayments.length} payments',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 12,
+              ),
+            ),
           ],
         ),
       ),
@@ -1089,19 +1252,29 @@ class _QuickPayPageState extends State<QuickPayPage>
         padding: const EdgeInsets.all(30),
         child: Column(
           children: [
-            const Icon(Icons.south_west_rounded,
-                color: Colors.white10, size: 60),
+            const Icon(
+              Icons.south_west_rounded,
+              color: Colors.white10,
+              size: 60,
+            ),
             const SizedBox(height: 16),
-            Text(/* TODO(i18n) */ 'No Payments Received Yet',
-                style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16)),
+            Text(
+              /* TODO(i18n) */ 'No Payments Received Yet',
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+              ),
+            ),
             const SizedBox(height: 6),
-            Text(/* TODO(i18n) */ 'Share your QR code or log money you receive.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
+            Text(
+              /* TODO(i18n) */ 'Share your QR code or log money you receive.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 13,
+              ),
+            ),
           ],
         ),
       ),
@@ -1115,8 +1288,7 @@ class _QuickPayPageState extends State<QuickPayPage>
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-            color: Colors.greenAccent.withValues(alpha: 0.08)),
+        border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.08)),
       ),
       child: ListTile(
         contentPadding: EdgeInsets.zero,
@@ -1131,35 +1303,47 @@ class _QuickPayPageState extends State<QuickPayPage>
             child: Text(
               payment.fromName[0].toUpperCase(),
               style: GoogleFonts.outfit(
-                  color: Colors.greenAccent,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 18),
+                color: Colors.greenAccent,
+                fontWeight: FontWeight.w900,
+                fontSize: 18,
+              ),
             ),
           ),
         ),
-        title: Text(payment.fromName,
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-                fontSize: 15)),
+        title: Text(
+          payment.fromName,
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+          ),
+        ),
         subtitle: Text(
-            DateFormat('MMM dd, yyyy • HH:mm')
-                .format(payment.receivedAt),
-            style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
+          DateFormat('MMM dd, yyyy • HH:mm').format(payment.receivedAt),
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.38),
+            fontSize: 11,
+          ),
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(/* TODO(i18n) */ '+${_money(payment.amount)}',
-                style: GoogleFonts.outfit(
-                    color: Colors.greenAccent,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 17)),
+            Text(
+              /* TODO(i18n) */ '+${_money(payment.amount)}',
+              style: GoogleFonts.outfit(
+                color: Colors.greenAccent,
+                fontWeight: FontWeight.w900,
+                fontSize: 17,
+              ),
+            ),
             const SizedBox(width: 8),
             GestureDetector(
               onTap: () => _deleteReceivedPayment(payment),
-              child: Icon(Icons.close_rounded,
-                  color: Colors.white.withValues(alpha: 0.24), size: 16),
+              child: Icon(
+                Icons.close_rounded,
+                color: Colors.white.withValues(alpha: 0.24),
+                size: 16,
+              ),
             ),
           ],
         ),
@@ -1172,32 +1356,37 @@ class _QuickPayPageState extends State<QuickPayPage>
     final sent = _upiService.getRecentPayments(limit: 30);
     if (sent.isEmpty && _receivedPayments.isEmpty) {
       return _buildEmptyState(
-          Icons.receipt_long_rounded,
-          'No Transaction History',
-          'Your sent and received payments will appear here.');
+        Icons.receipt_long_rounded,
+        'No Transaction History',
+        'Your sent and received payments will appear here.',
+      );
     }
 
     // Merge and sort by date
     final allItems = <_HistoryItem>[];
     for (final p in sent) {
-      allItems.add(_HistoryItem(
-        title: 'Sent to ${p.recipientName}',
-        subtitle: p.recipientUpiId,
-        amount: -p.amount,
-        date: p.timestamp,
-        isSent: true,
-        status: p.status.name,
-      ));
+      allItems.add(
+        _HistoryItem(
+          title: 'Sent to ${p.recipientName}',
+          subtitle: p.recipientUpiId,
+          amount: -p.amount,
+          date: p.timestamp,
+          isSent: true,
+          status: p.status.name,
+        ),
+      );
     }
     for (final r in _receivedPayments) {
-      allItems.add(_HistoryItem(
-        title: 'Received from ${r.fromName}',
-        subtitle: r.note ?? '',
-        amount: r.amount,
-        date: r.receivedAt,
-        isSent: false,
-        status: 'completed',
-      ));
+      allItems.add(
+        _HistoryItem(
+          title: 'Received from ${r.fromName}',
+          subtitle: r.note ?? '',
+          amount: r.amount,
+          date: r.receivedAt,
+          isSent: false,
+          status: 'completed',
+        ),
+      );
     }
     allItems.sort((a, b) => b.date.compareTo(a.date));
 
@@ -1221,31 +1410,40 @@ class _QuickPayPageState extends State<QuickPayPage>
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: (isInc ? Colors.greenAccent : _red)
-                    .withValues(alpha: 0.1),
+                color: (isInc ? Colors.greenAccent : _red).withValues(
+                  alpha: 0.1,
+                ),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
-                  isInc
-                      ? Icons.south_west_rounded
-                      : Icons.north_east_rounded,
-                  color: isInc ? Colors.greenAccent : _red,
-                  size: 20),
+                isInc ? Icons.south_west_rounded : Icons.north_east_rounded,
+                color: isInc ? Colors.greenAccent : _red,
+                size: 20,
+              ),
             ),
-            title: Text(item.title,
-                style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14)),
+            title: Text(
+              item.title,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+              ),
+            ),
             subtitle: Text(
-                DateFormat('MMM dd, yyyy').format(item.date),
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-            trailing: Text(/* TODO(i18n) */ '${isInc ? '+' : ''}${_money(item.amount)}',
-                style: GoogleFonts.outfit(
-                    color: isInc ? Colors.greenAccent : _red,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 16)),
+              DateFormat('MMM dd, yyyy').format(item.date),
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 11,
+              ),
+            ),
+            trailing: Text(
+              /* TODO(i18n) */ '${isInc ? '+' : ''}${_money(item.amount)}',
+              style: GoogleFonts.outfit(
+                color: isInc ? Colors.greenAccent : _red,
+                fontWeight: FontWeight.w900,
+                fontSize: 16,
+              ),
+            ),
           ),
         );
       },
@@ -1261,16 +1459,23 @@ class _QuickPayPageState extends State<QuickPayPage>
           children: [
             Icon(icon, color: Colors.white10, size: 70),
             const SizedBox(height: 20),
-            Text(title,
-                style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 17)),
+            Text(
+              title,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 17,
+              ),
+            ),
             const SizedBox(height: 8),
-            Text(sub,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
+            Text(
+              sub,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 13,
+              ),
+            ),
           ],
         ),
       ),
@@ -1279,11 +1484,13 @@ class _QuickPayPageState extends State<QuickPayPage>
 
   // ── Sheets ────────────────────────────────────────────────────────────────
   Widget _buildAddPayeeSheet(
-      BuildContext sheetContext,
-      void Function(void Function()) setSheetState) {
+    BuildContext sheetContext,
+    void Function(void Function()) setSheetState,
+  ) {
     return SingleChildScrollView(
       padding: EdgeInsets.only(
-          bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
+        bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+      ),
       child: GlassmorphicContainer(
         width: double.infinity,
         height: MediaQuery.of(sheetContext).size.height * 0.55,
@@ -1294,54 +1501,71 @@ class _QuickPayPageState extends State<QuickPayPage>
         linearGradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
+          colors: [_bg.withValues(alpha: 0.96), _bg.withValues(alpha: 0.88)],
+        ),
+        borderGradient: LinearGradient(
           colors: [
-            _bg.withValues(alpha: 0.96),
-            _bg.withValues(alpha: 0.88)
+            Colors.greenAccent.withValues(alpha: 0.45),
+            Colors.transparent,
           ],
         ),
-        borderGradient: LinearGradient(colors: [
-          Colors.greenAccent.withValues(alpha: 0.45),
-          Colors.transparent
-        ]),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
-                  child: Container(
-                      width: 45,
-                      height: 5,
-                      decoration: BoxDecoration(
-                          color: Colors.white12,
-                          borderRadius: BorderRadius.circular(10)))),
+                child: Container(
+                  width: 45,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.white12,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
               const SizedBox(height: 24),
               Row(
                 children: [
-                  const Icon(Icons.person_add_rounded,
-                      color: Colors.greenAccent, size: 26),
+                  const Icon(
+                    Icons.person_add_rounded,
+                    color: Colors.greenAccent,
+                    size: 26,
+                  ),
                   const SizedBox(width: 12),
-                  Text(/* TODO(i18n) */ 'Add Payee',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900)),
+                  Text(
+                    /* TODO(i18n) */ 'Add Payee',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                   const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.pop(sheetContext),
-                    icon: Icon(Icons.close_rounded,
-                        color: Colors.white.withValues(alpha: 0.54)),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      color: Colors.white.withValues(alpha: 0.54),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 20),
               _field(_nameCtrl, 'Name', Icons.person_rounded),
               const SizedBox(height: 14),
-              _field(_upiIdCtrl, 'UPI ID (e.g. name@okaxis)',
-                  Icons.alternate_email_rounded),
+              _field(
+                _upiIdCtrl,
+                'UPI ID (e.g. name@okaxis)',
+                Icons.alternate_email_rounded,
+              ),
               const SizedBox(height: 14),
-              _field(_phoneCtrl, 'Phone (optional)', Icons.phone_rounded,
-                  type: TextInputType.phone),
+              _field(
+                _phoneCtrl,
+                'Phone (optional)',
+                Icons.phone_rounded,
+                type: TextInputType.phone,
+              ),
               const Spacer(),
               SizedBox(
                 width: double.infinity,
@@ -1352,12 +1576,17 @@ class _QuickPayPageState extends State<QuickPayPage>
                     foregroundColor: Colors.black,
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20)),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     elevation: 0,
                   ),
-                  child: Text(/* TODO(i18n) */ 'Save Payee',
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w900, fontSize: 16)),
+                  child: Text(
+                    /* TODO(i18n) */ 'Save Payee',
+                    style: GoogleFonts.outfit(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 16,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -1368,11 +1597,13 @@ class _QuickPayPageState extends State<QuickPayPage>
   }
 
   Widget _buildSetupMyUpiSheet(
-      BuildContext sheetContext,
-      void Function(void Function()) setSheetState) {
+    BuildContext sheetContext,
+    void Function(void Function()) setSheetState,
+  ) {
     return SingleChildScrollView(
       padding: EdgeInsets.only(
-          bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
+        bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+      ),
       child: GlassmorphicContainer(
         width: double.infinity,
         height: MediaQuery.of(sheetContext).size.height * 0.48,
@@ -1383,53 +1614,63 @@ class _QuickPayPageState extends State<QuickPayPage>
         linearGradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            _bg.withValues(alpha: 0.96),
-            _bg.withValues(alpha: 0.88)
-          ],
+          colors: [_bg.withValues(alpha: 0.96), _bg.withValues(alpha: 0.88)],
         ),
-        borderGradient: LinearGradient(colors: [
-          _accent.withValues(alpha: 0.45),
-          Colors.transparent
-        ]),
+        borderGradient: LinearGradient(
+          colors: [_accent.withValues(alpha: 0.45), Colors.transparent],
+        ),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
-                  child: Container(
-                      width: 45,
-                      height: 5,
-                      decoration: BoxDecoration(
-                          color: Colors.white12,
-                          borderRadius: BorderRadius.circular(10)))),
+                child: Container(
+                  width: 45,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.white12,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
               const SizedBox(height: 24),
               Row(
                 children: [
-                  const Icon(Icons.qr_code_2_rounded,
-                      color: _accent, size: 26),
+                  const Icon(Icons.qr_code_2_rounded, color: _accent, size: 26),
                   const SizedBox(width: 12),
-                  Text(/* TODO(i18n) */ 'My UPI ID',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900)),
+                  Text(
+                    /* TODO(i18n) */ 'My UPI ID',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                   const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.pop(sheetContext),
-                    icon: Icon(Icons.close_rounded,
-                        color: Colors.white.withValues(alpha: 0.54)),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      color: Colors.white.withValues(alpha: 0.54),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 6),
-              Text(/* TODO(i18n) */ 'Others can scan your QR to pay you.',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
+              Text(
+                /* TODO(i18n) */ 'Others can scan your QR to pay you.',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.38),
+                  fontSize: 13,
+                ),
+              ),
               const SizedBox(height: 20),
-              _field(_upiIdCtrl, 'Your UPI ID (e.g. name@okaxis)',
-                  Icons.alternate_email_rounded),
+              _field(
+                _upiIdCtrl,
+                'Your UPI ID (e.g. name@okaxis)',
+                Icons.alternate_email_rounded,
+              ),
               const SizedBox(height: 14),
               _field(_nameCtrl, 'Your Name', Icons.person_rounded),
               const Spacer(),
@@ -1457,12 +1698,17 @@ class _QuickPayPageState extends State<QuickPayPage>
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20)),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     elevation: 0,
                   ),
-                  child: Text(/* TODO(i18n) */ 'Save & Generate QR',
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w900, fontSize: 16)),
+                  child: Text(
+                    /* TODO(i18n) */ 'Save & Generate QR',
+                    style: GoogleFonts.outfit(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 16,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -1473,11 +1719,13 @@ class _QuickPayPageState extends State<QuickPayPage>
   }
 
   Widget _buildLogReceivedSheet(
-      BuildContext sheetContext,
-      void Function(void Function()) setSheetState) {
+    BuildContext sheetContext,
+    void Function(void Function()) setSheetState,
+  ) {
     return SingleChildScrollView(
       padding: EdgeInsets.only(
-          bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
+        bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+      ),
       child: GlassmorphicContainer(
         width: double.infinity,
         height: MediaQuery.of(sheetContext).size.height * 0.55,
@@ -1488,60 +1736,79 @@ class _QuickPayPageState extends State<QuickPayPage>
         linearGradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
+          colors: [_bg.withValues(alpha: 0.96), _bg.withValues(alpha: 0.88)],
+        ),
+        borderGradient: LinearGradient(
           colors: [
-            _bg.withValues(alpha: 0.96),
-            _bg.withValues(alpha: 0.88)
+            Colors.greenAccent.withValues(alpha: 0.45),
+            Colors.transparent,
           ],
         ),
-        borderGradient: LinearGradient(colors: [
-          Colors.greenAccent.withValues(alpha: 0.45),
-          Colors.transparent
-        ]),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
-                  child: Container(
-                      width: 45,
-                      height: 5,
-                      decoration: BoxDecoration(
-                          color: Colors.white12,
-                          borderRadius: BorderRadius.circular(10)))),
+                child: Container(
+                  width: 45,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.white12,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
               const SizedBox(height: 24),
               Row(
                 children: [
-                  const Icon(Icons.south_west_rounded,
-                      color: Colors.greenAccent, size: 26),
+                  const Icon(
+                    Icons.south_west_rounded,
+                    color: Colors.greenAccent,
+                    size: 26,
+                  ),
                   const SizedBox(width: 12),
-                  Text(/* TODO(i18n) */ 'Log Received',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900)),
+                  Text(
+                    /* TODO(i18n) */ 'Log Received',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                   const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.pop(sheetContext),
-                    icon: Icon(Icons.close_rounded,
-                        color: Colors.white.withValues(alpha: 0.54)),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      color: Colors.white.withValues(alpha: 0.54),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 6),
-              Text(/* TODO(i18n) */ 'Record money someone sent you.',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
+              Text(
+                /* TODO(i18n) */ 'Record money someone sent you.',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.38),
+                  fontSize: 13,
+                ),
+              ),
               const SizedBox(height: 20),
-              _field(_recvAmountCtrl, 'Amount (₹)',
-                  Icons.payments_rounded,
-                  type: TextInputType.number),
-              const SizedBox(height: 14),
-              _field(_recvFromCtrl, 'From (person / name)',
-                  Icons.person_rounded),
+              _field(
+                _recvAmountCtrl,
+                'Amount (₹)',
+                Icons.payments_rounded,
+                type: TextInputType.number,
+              ),
               const SizedBox(height: 14),
               _field(
-                  _recvNoteCtrl, 'Note (optional)', Icons.notes_rounded),
+                _recvFromCtrl,
+                'From (person / name)',
+                Icons.person_rounded,
+              ),
+              const SizedBox(height: 14),
+              _field(_recvNoteCtrl, 'Note (optional)', Icons.notes_rounded),
               const Spacer(),
               SizedBox(
                 width: double.infinity,
@@ -1552,12 +1819,17 @@ class _QuickPayPageState extends State<QuickPayPage>
                     foregroundColor: Colors.black,
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20)),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     elevation: 0,
                   ),
-                  child: Text(/* TODO(i18n) */ 'Save Received Payment',
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w900, fontSize: 16)),
+                  child: Text(
+                    /* TODO(i18n) */ 'Save Received Payment',
+                    style: GoogleFonts.outfit(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 16,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -1575,7 +1847,8 @@ class _QuickPayPageState extends State<QuickPayPage>
   ) {
     return SingleChildScrollView(
       padding: EdgeInsets.only(
-          bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
+        bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+      ),
       child: GlassmorphicContainer(
         width: double.infinity,
         height: MediaQuery.of(sheetContext).size.height * 0.5,
@@ -1586,27 +1859,29 @@ class _QuickPayPageState extends State<QuickPayPage>
         linearGradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
+          colors: [_bg.withValues(alpha: 0.96), _bg.withValues(alpha: 0.88)],
+        ),
+        borderGradient: LinearGradient(
           colors: [
-            _bg.withValues(alpha: 0.96),
-            _bg.withValues(alpha: 0.88)
+            Colors.greenAccent.withValues(alpha: 0.45),
+            Colors.transparent,
           ],
         ),
-        borderGradient: LinearGradient(colors: [
-          Colors.greenAccent.withValues(alpha: 0.45),
-          Colors.transparent
-        ]),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
-                  child: Container(
-                      width: 45,
-                      height: 5,
-                      decoration: BoxDecoration(
-                          color: Colors.white12,
-                          borderRadius: BorderRadius.circular(10)))),
+                child: Container(
+                  width: 45,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.white12,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
               const SizedBox(height: 20),
               Row(
                 children: [
@@ -1619,13 +1894,12 @@ class _QuickPayPageState extends State<QuickPayPage>
                     ),
                     child: Center(
                       child: Text(
-                        name.isNotEmpty
-                            ? name[0].toUpperCase()
-                            : '?',
+                        name.isNotEmpty ? name[0].toUpperCase() : '?',
                         style: GoogleFonts.outfit(
-                            color: Colors.greenAccent,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 20),
+                          color: Colors.greenAccent,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 20,
+                        ),
                       ),
                     ),
                   ),
@@ -1635,39 +1909,46 @@ class _QuickPayPageState extends State<QuickPayPage>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                            name.isNotEmpty ? name : 'Unknown',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 16)),
-                        Text(upiId,
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.38),
-                                fontSize: 12)),
+                          name.isNotEmpty ? name : 'Unknown',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                          ),
+                        ),
+                        Text(
+                          upiId,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.38),
+                            fontSize: 12,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 20),
-              _field(_payAmountCtrl, 'Amount (₹)',
-                  Icons.payments_rounded,
-                  type: TextInputType.number),
-              const SizedBox(height: 14),
               _field(
-                  _payNoteCtrl, 'Note (optional)', Icons.notes_rounded),
+                _payAmountCtrl,
+                'Amount (₹)',
+                Icons.payments_rounded,
+                type: TextInputType.number,
+              ),
+              const SizedBox(height: 14),
+              _field(_payNoteCtrl, 'Note (optional)', Icons.notes_rounded),
               const Spacer(),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () =>
-                      _processPayment(sheetContext, upiId, name),
+                  onPressed: () => _processPayment(sheetContext, upiId, name),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.greenAccent,
                     foregroundColor: Colors.black,
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20)),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     elevation: 0,
                   ),
                   child: Row(
@@ -1675,11 +1956,14 @@ class _QuickPayPageState extends State<QuickPayPage>
                     children: [
                       const Icon(Icons.send_rounded, size: 20),
                       const SizedBox(width: 10),
-                      Text(/* TODO(i18n) */ 'Pay ₹${_payAmountCtrl.text.isEmpty ? '0' : _payAmountCtrl.text}',
-                          style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 16,
-                              letterSpacing: 0.5)),
+                      Text(
+                        /* TODO(i18n) */ 'Pay ₹${_payAmountCtrl.text.isEmpty ? '0' : _payAmountCtrl.text}',
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 16,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1691,34 +1975,48 @@ class _QuickPayPageState extends State<QuickPayPage>
     );
   }
 
-  Widget _field(TextEditingController ctrl, String hint, IconData icon,
-      {TextInputType type = TextInputType.text}) {
+  Widget _field(
+    TextEditingController ctrl,
+    String hint,
+    IconData icon, {
+    TextInputType type = TextInputType.text,
+  }) {
     return TextField(
       controller: ctrl,
       keyboardType: type,
       onChanged: (_) => setState(() {}),
       style: GoogleFonts.outfit(
-          color: Colors.white,
-          fontSize: 15,
-          fontWeight: FontWeight.w600),
+        color: Colors.white,
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+      ),
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.24), fontWeight: FontWeight.w400),
-        prefixIcon: Icon(icon,
-            color: Colors.greenAccent.withValues(alpha: 0.5), size: 20),
+          color: Colors.white.withValues(alpha: 0.24),
+          fontWeight: FontWeight.w400,
+        ),
+        prefixIcon: Icon(
+          icon,
+          color: Colors.greenAccent.withValues(alpha: 0.5),
+          size: 20,
+        ),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.05),
-        contentPadding:
-            const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 18,
+          horizontal: 20,
+        ),
         border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: BorderSide.none),
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide.none,
+        ),
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: BorderSide(
-                color:
-                    Colors.greenAccent.withValues(alpha: 0.3))),
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide(
+            color: Colors.greenAccent.withValues(alpha: 0.3),
+          ),
+        ),
       ),
     );
   }
@@ -1741,20 +2039,20 @@ class SavedPayee {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'upiId': upiId,
-        'phone': phone,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'upiId': upiId,
+    'phone': phone,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory SavedPayee.fromJson(Map<String, dynamic> json) => SavedPayee(
-        id: json['id'],
-        name: json['name'],
-        upiId: json['upiId'],
-        phone: json['phone'],
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    name: json['name'],
+    upiId: json['upiId'],
+    phone: json['phone'],
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class ReceivedPayment {
@@ -1773,12 +2071,12 @@ class ReceivedPayment {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'fromName': fromName,
-        'amount': amount,
-        'note': note,
-        'receivedAt': receivedAt.toIso8601String(),
-      };
+    'id': id,
+    'fromName': fromName,
+    'amount': amount,
+    'note': note,
+    'receivedAt': receivedAt.toIso8601String(),
+  };
 
   factory ReceivedPayment.fromJson(Map<String, dynamic> json) =>
       ReceivedPayment(

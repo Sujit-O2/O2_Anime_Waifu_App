@@ -3,12 +3,10 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
-
 
 class FriendsPage extends StatefulWidget {
   const FriendsPage({super.key});
@@ -23,10 +21,8 @@ class _FriendsPageState extends State<FriendsPage>
   List<Map<String, dynamic>> _friends = <Map<String, dynamic>>[];
   List<Map<String, dynamic>> _requests = <Map<String, dynamic>>[];
   bool _loading = true;
-  final String _myUid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid ?? '';
-  final User? _user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+  final String _myUid = FirebaseAuth.instance.currentUser?.uid ?? '';
+  final User? _user = FirebaseAuth.instance.currentUser;
 
   @override
   void initState() {
@@ -49,10 +45,7 @@ FirebaseAuth.instance.currentUser;
     }
     try {
       final aff = AffectionService.instance;
-      await // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance to DI
-// TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance.collection('users').doc(_myUid).set({
+      await FirebaseFirestore.instance.collection('users').doc(_myUid).set({
         'uid': _myUid,
         'name': user.displayName ?? user.email?.split('@').first ?? 'Darling',
         'photoUrl': user.photoURL ?? '',
@@ -62,7 +55,7 @@ FirebaseFirestore.instance.collection('users').doc(_myUid).set({
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     } catch (e, st) {
-      AppLogger.error('FriendsPage._publishSelf', error: e, stackTrace: st);
+      AppLogger.error('FriendsPage._publishSelf', '', e, st);
     }
   }
 
@@ -72,23 +65,20 @@ FirebaseFirestore.instance.collection('users').doc(_myUid).set({
       return;
     }
     try {
-      final friendsSnap = await // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
+      final friendsSnap = await FirebaseFirestore.instance
           .collection('friends')
           .doc(_myUid)
           .get();
 
       if (friendsSnap.exists) {
-        final friendIds =
-            List<String>.from((friendsSnap.data()?['friends'] as List?) ?? []);
+        final friendIds = List<String>.from(
+          (friendsSnap.data()?['friends'] as List?) ?? [],
+        );
         if (friendIds.isNotEmpty) {
           final friendDocs = await Future.wait(
             friendIds.map(
               (id) =>
-                  // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance to DI
-// TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance.collection('users').doc(id).get(),
+                  FirebaseFirestore.instance.collection('users').doc(id).get(),
             ),
           );
           _friends = friendDocs
@@ -98,16 +88,14 @@ FirebaseFirestore.instance.collection('users').doc(id).get(),
               .toList();
         }
 
-        final reqIds =
-            List<String>.from((friendsSnap.data()?['requests'] as List?) ?? []);
+        final reqIds = List<String>.from(
+          (friendsSnap.data()?['requests'] as List?) ?? [],
+        );
         if (reqIds.isNotEmpty) {
           final reqDocs = await Future.wait(
             reqIds.map(
               (id) =>
-                  // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance to DI
-// TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance.collection('users').doc(id).get(),
+                  FirebaseFirestore.instance.collection('users').doc(id).get(),
             ),
           );
           _requests = reqDocs
@@ -118,7 +106,7 @@ FirebaseFirestore.instance.collection('users').doc(id).get(),
         }
       }
     } catch (e, st) {
-      AppLogger.error('FriendsPage._load', error: e, stackTrace: st);
+      AppLogger.error('FriendsPage._load', '', e, st);
     }
     if (mounted) {
       setState(() => _loading = false);
@@ -133,8 +121,7 @@ FirebaseFirestore.instance.collection('users').doc(id).get(),
     }
     HapticGate.run(HapticFeedback.lightImpact);
     try {
-      final snap = await // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
+      final snap = await FirebaseFirestore.instance
           .collection('users')
           .where('email', isEqualTo: email.trim())
           .limit(1)
@@ -148,19 +135,21 @@ FirebaseFirestore.instance
         _snack('That is your own account.');
         return;
       }
-      await // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance
-          .collection('friends')
-          .doc(targetUid)
-          .set({
-        'requests': FieldValue.arrayUnion([_myUid]),
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      await FirebaseFirestore.instance.collection('friends').doc(targetUid).set(
+        {
+          'requests': FieldValue.arrayUnion([_myUid]),
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
       if (mounted) {
-        showSuccessSnackbar(context, 'Friend request sent.'); // TODO(i18n): Friend request sent
+        showSuccessSnackbar(
+          context,
+          'Friend request sent.',
+        ); // TODO(i18n): Friend request sent
       }
     } catch (e, st) {
-      AppLogger.error('FriendsPage._addFriendByEmail', error: e, stackTrace: st);
+      AppLogger.error('FriendsPage._addFriendByEmail', '', e, st);
       _snack('Error: $e');
     }
   }
@@ -168,18 +157,12 @@ FirebaseFirestore.instance
   Future<void> _acceptRequest(String uid) async {
     HapticGate.run(HapticFeedback.mediumImpact);
     try {
-      await // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance to DI
-// TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance.collection('friends').doc(_myUid).set({
+      await FirebaseFirestore.instance.collection('friends').doc(_myUid).set({
         'friends': FieldValue.arrayUnion([uid]),
         'requests': FieldValue.arrayRemove([uid]),
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-      await // TODO(Architecture): Migrate // TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance to DI
-// TODO(Architecture): Abstract direct Firebase call to Repository
-FirebaseFirestore.instance.collection('friends').doc(uid).set({
+      await FirebaseFirestore.instance.collection('friends').doc(uid).set({
         'friends': FieldValue.arrayUnion([_myUid]),
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
@@ -195,10 +178,13 @@ FirebaseFirestore.instance.collection('friends').doc(uid).set({
             _requests.removeWhere((request) => request['uid'] == uid);
           });
         }
-        showSuccessSnackbar(context, 'Friend added.'); // TODO(i18n): Friend added
+        showSuccessSnackbar(
+          context,
+          'Friend added.',
+        ); // TODO(i18n): Friend added
       }
     } catch (e, st) {
-      AppLogger.error('FriendsPage._acceptRequest', error: e, stackTrace: st);
+      AppLogger.error('FriendsPage._acceptRequest', '', e, st);
       _snack('Error: $e');
     }
   }
@@ -211,7 +197,7 @@ FirebaseFirestore.instance.collection('friends').doc(uid).set({
         backgroundColor: V2Theme.surfaceLight,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: Text(
-          'Add Friend', // TODO(i18n): Add Friend
+          'Add Friend',
           style: GoogleFonts.outfit(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -221,8 +207,11 @@ FirebaseFirestore.instance.collection('friends').doc(uid).set({
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Enter their email address', // TODO(i18n): Enter their email address
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
+              'Enter their email address',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -231,16 +220,22 @@ FirebaseFirestore.instance.collection('friends').doc(uid).set({
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'friend@example.com',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
+                hintStyle: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.38),
+                ),
                 filled: true,
                 fillColor: Colors.white.withValues(alpha: 0.06),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
+                  borderSide: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.24),
+                  ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
+                  borderSide: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.24),
+                  ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -254,8 +249,10 @@ FirebaseFirestore.instance.collection('friends').doc(uid).set({
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
-              'Cancel', // TODO(i18n): Cancel
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)),
+              'Cancel',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+              ),
             ),
           ),
           TextButton(
@@ -264,7 +261,7 @@ FirebaseFirestore.instance.collection('friends').doc(uid).set({
               _addFriendByEmail(ctrl.text);
             },
             child: Text(
-              'Send Request', // TODO(i18n): Send Request
+              'Send Request',
               style: GoogleFonts.outfit(
                 color: V2Theme.primaryColor,
                 fontWeight: FontWeight.bold,
@@ -314,13 +311,20 @@ FirebaseFirestore.instance.collection('friends').doc(uid).set({
         GestureDetector(
           onTap: _shareMyCode,
           child: Container(
-            width: 36, height: 36,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
               color: V2Theme.primaryColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: V2Theme.primaryColor.withValues(alpha: 0.4)),
+              border: Border.all(
+                color: V2Theme.primaryColor.withValues(alpha: 0.4),
+              ),
             ),
-            child: const Icon(Icons.share_outlined, color: V2Theme.primaryColor, size: 18),
+            child: const Icon(
+              Icons.share_outlined,
+              color: V2Theme.primaryColor,
+              size: 18,
+            ),
           ),
         ),
       ],
@@ -328,7 +332,9 @@ FirebaseFirestore.instance.collection('friends').doc(uid).set({
           ? const Center(
               child: CircularProgressIndicator(color: V2Theme.primaryColor),
             )
-          : Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
@@ -346,7 +352,9 @@ FirebaseFirestore.instance.collection('friends').doc(uid).set({
                                   Text(
                                     'Social snapshot',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.7),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.7,
+                                      ),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -368,7 +376,9 @@ FirebaseFirestore.instance.collection('friends').doc(uid).set({
                                         ? 'Share your account email and start comparing progress with other players.'
                                         : 'You have ${_requests.length} pending requests waiting for a response.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.60),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.60,
+                                      ),
                                       fontSize: 12,
                                       height: 1.35,
                                     ),
@@ -400,7 +410,9 @@ FirebaseFirestore.instance.collection('friends').doc(uid).set({
                                   Text(
                                     'Friends',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.54),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -453,7 +465,9 @@ FirebaseFirestore.instance.collection('friends').doc(uid).set({
                       ),
                       dividerColor: Colors.transparent,
                       labelColor: Colors.white,
-                      unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
+                      unselectedLabelColor: Colors.white.withValues(
+                        alpha: 0.38,
+                      ),
                       labelStyle: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
@@ -509,10 +523,8 @@ FirebaseFirestore.instance.collection('friends').doc(uid).set({
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       itemCount: _friends.length,
-      itemBuilder: (ctx, i) => AnimatedEntry(
-        index: i,
-        child: _friendCard(_friends[i]),
-      ),
+      itemBuilder: (ctx, i) =>
+          AnimatedEntry(index: i, child: _friendCard(_friends[i])),
     );
   }
 
@@ -646,6 +658,3 @@ FirebaseFirestore.instance.collection('friends').doc(uid).set({
     );
   }
 }
-
-
-

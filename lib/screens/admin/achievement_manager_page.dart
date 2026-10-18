@@ -43,8 +43,10 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: // TODO(i18n): Achievement Manager
-Text('Achievement Manager', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        title: Text(
+          'Achievement Manager',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+        ),
       ),
       body: _loading
           ? const ListSkeleton()
@@ -67,15 +69,21 @@ Text('Achievement Manager', style: GoogleFonts.outfit(fontWeight: FontWeight.w70
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [const Color(0xFFEAB308).withValues(alpha: 0.1), Colors.transparent],
+          colors: [
+            const Color(0xFFEAB308).withValues(alpha: 0.1),
+            Colors.transparent,
+          ],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEAB308).withValues(alpha: 0.15)),
+        border: Border.all(
+          color: const Color(0xFFEAB308).withValues(alpha: 0.15),
+        ),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Row(
-            
             children: [
               _stat(Icons.emoji_events_rounded, '$unlocked', 'Unlocked'),
               _stat(Icons.lock_rounded, '${total - unlocked}', 'Locked'),
@@ -88,7 +96,9 @@ Text('Achievement Manager', style: GoogleFonts.outfit(fontWeight: FontWeight.w70
             child: LinearProgressIndicator(
               value: total > 0 ? unlocked / total : 0,
               backgroundColor: Colors.white.withValues(alpha: 0.06),
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFEAB308)),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFFEAB308),
+              ),
               minHeight: 6,
             ),
           ),
@@ -100,10 +110,27 @@ Text('Achievement Manager', style: GoogleFonts.outfit(fontWeight: FontWeight.w70
   Widget _stat(IconData icon, String value, String label) {
     return Column(
       children: [
-        Icon(icon, color: const Color(0xFFEAB308).withValues(alpha: 0.7), size: 20),
+        Icon(
+          icon,
+          color: const Color(0xFFEAB308).withValues(alpha: 0.7),
+          size: 20,
+        ),
         const SizedBox(height: 4),
-        Text(value, style: GoogleFonts.orbitron(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
-        Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
+        Text(
+          value,
+          style: GoogleFonts.orbitron(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        ),
+        Text(
+          label,
+          style: GoogleFonts.outfit(
+            fontSize: 10,
+            color: Colors.white.withValues(alpha: 0.38),
+          ),
+        ),
       ],
     );
   }
@@ -115,10 +142,19 @@ Text('Achievement Manager', style: GoogleFonts.outfit(fontWeight: FontWeight.w70
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.emoji_events_outlined, size: 48, color: Colors.white.withValues(alpha: 0.24)),
+            Icon(
+              Icons.emoji_events_outlined,
+              size: 48,
+              color: Colors.white.withValues(alpha: 0.24),
+            ),
             const SizedBox(height: 8),
-            // TODO(i18n): No achievements configured
-Text('No achievements configured', style: GoogleFonts.outfit(fontSize: 14, color: Colors.white.withValues(alpha: 0.38))),
+            Text(
+              'No achievements configured',
+              style: GoogleFonts.outfit(
+                fontSize: 14,
+                color: Colors.white.withValues(alpha: 0.38),
+              ),
+            ),
           ],
         ),
       ),
@@ -134,7 +170,9 @@ Text('No achievements configured', style: GoogleFonts.outfit(fontSize: 14, color
         color: Colors.white.withValues(alpha: isUnlocked ? 0.06 : 0.02),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isUnlocked ? const Color(0xFFEAB308).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.06),
+          color: isUnlocked
+              ? const Color(0xFFEAB308).withValues(alpha: 0.2)
+              : Colors.white.withValues(alpha: 0.06),
         ),
       ),
       child: Row(
@@ -145,15 +183,32 @@ Text('No achievements configured', style: GoogleFonts.outfit(fontSize: 14, color
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(a.title, style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: isUnlocked ? Colors.white : Colors.white.withValues(alpha: 0.54))),
+                Text(
+                  a.title,
+                  style: GoogleFonts.outfit(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: isUnlocked
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.54),
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(a.description, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
+                Text(
+                  a.description,
+                  style: GoogleFonts.outfit(
+                    fontSize: 10,
+                    color: Colors.white.withValues(alpha: 0.38),
+                  ),
+                ),
               ],
             ),
           ),
           Icon(
             isUnlocked ? Icons.check_circle_rounded : Icons.lock_rounded,
-            color: isUnlocked ? const Color(0xFF22C55E) : Colors.white.withValues(alpha: 0.24),
+            color: isUnlocked
+                ? const Color(0xFF22C55E)
+                : Colors.white.withValues(alpha: 0.24),
             size: 20,
           ),
         ],

@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// PersonalWorldBuilder
 ///
@@ -37,7 +36,7 @@ class PersonalWorldBuilder {
         _world = WorldState.fromJson(jsonDecode(raw) as Map<String, dynamic>);
       }
     } catch (e, st) {
-      AppLogger.error('PersonalWorldBuilder.load', error: e, stackTrace: st);
+      AppLogger.error('PersonalWorldBuilder.load', '', e, st);
     }
   }
 
@@ -72,7 +71,12 @@ class PersonalWorldBuilder {
     }
 
     // Unlock objects based on interactions + topics
-    final newObjects = _checkObjectUnlocks(messageTopic, affection, streakDays, pe);
+    final newObjects = _checkObjectUnlocks(
+      messageTopic,
+      affection,
+      streakDays,
+      pe,
+    );
     if (newObjects.isNotEmpty) {
       for (final obj in newObjects) {
         if (!_world.unlockedObjects.contains(obj)) {
@@ -81,7 +85,8 @@ class PersonalWorldBuilder {
             leveledUp: false,
             newLevel: _world.level,
             newTheme: _world.theme,
-            message: 'A new item appeared in your shared space: ${obj.emoji} ${obj.name}!',
+            message:
+                'A new item appeared in your shared space: ${obj.emoji} ${obj.name}!',
           );
         }
       }
@@ -98,14 +103,14 @@ class PersonalWorldBuilder {
   // ── Level System ──────────────────────────────────────────────────────────
   int _calculateLevel(int interactions) {
     if (interactions >= 1000) return 10;
-    if (interactions >= 500)  return 9;
-    if (interactions >= 250)  return 8;
-    if (interactions >= 100)  return 7;
-    if (interactions >= 60)   return 6;
-    if (interactions >= 30)   return 5;
-    if (interactions >= 15)   return 4;
-    if (interactions >= 8)    return 3;
-    if (interactions >= 3)    return 2;
+    if (interactions >= 500) return 9;
+    if (interactions >= 250) return 8;
+    if (interactions >= 100) return 7;
+    if (interactions >= 60) return 6;
+    if (interactions >= 30) return 5;
+    if (interactions >= 15) return 4;
+    if (interactions >= 8) return 3;
+    if (interactions >= 3) return 2;
     return 1;
   }
 
@@ -152,20 +157,20 @@ class PersonalWorldBuilder {
     }
 
     // Topic-based unlocks
-    tryUnlock(WorldObjects.animePoster,    topic == 'anime');
-    tryUnlock(WorldObjects.musicPlayer,    topic == 'music');
+    tryUnlock(WorldObjects.animePoster, topic == 'anime');
+    tryUnlock(WorldObjects.musicPlayer, topic == 'music');
     tryUnlock(WorldObjects.gameController, topic == 'gaming');
-    tryUnlock(WorldObjects.bookshelf,      topic == 'academics');
-    tryUnlock(WorldObjects.coffeeTable,    topic == 'food');
-    tryUnlock(WorldObjects.starMap,        topic == 'travel');
+    tryUnlock(WorldObjects.bookshelf, topic == 'academics');
+    tryUnlock(WorldObjects.coffeeTable, topic == 'food');
+    tryUnlock(WorldObjects.starMap, topic == 'travel');
 
     // Relationship milestone unlocks
-    tryUnlock(WorldObjects.photoFrame,   affection >= 200);
-    tryUnlock(WorldObjects.flowerVase,   streak >= 3);
-    tryUnlock(WorldObjects.heartLamp,    affection >= 500);
-    tryUnlock(WorldObjects.sharedDiary,  _world.totalInteractions >= 50);
-    tryUnlock(WorldObjects.starJar,      streak >= 7);
-    tryUnlock(WorldObjects.galaxyClock,  _world.level >= 7);
+    tryUnlock(WorldObjects.photoFrame, affection >= 200);
+    tryUnlock(WorldObjects.flowerVase, streak >= 3);
+    tryUnlock(WorldObjects.heartLamp, affection >= 500);
+    tryUnlock(WorldObjects.sharedDiary, _world.totalInteractions >= 50);
+    tryUnlock(WorldObjects.starJar, streak >= 7);
+    tryUnlock(WorldObjects.galaxyClock, _world.level >= 7);
 
     return unlocked;
   }
@@ -173,17 +178,17 @@ class PersonalWorldBuilder {
   // ── Lighting & Ambiance ────────────────────────────────────────────────────
   RoomLighting _calcLighting(double affection, WaifuMood mood) {
     if (mood == WaifuMood.cold || affection < 25) return RoomLighting.dim;
-    if (mood == WaifuMood.jealous)                return RoomLighting.redTint;
-    if (affection > 80)                           return RoomLighting.warmGlow;
-    if (mood == WaifuMood.playful)                return RoomLighting.pastelColour;
+    if (mood == WaifuMood.jealous) return RoomLighting.redTint;
+    if (affection > 80) return RoomLighting.warmGlow;
+    if (mood == WaifuMood.playful) return RoomLighting.pastelColour;
     return RoomLighting.soft;
   }
 
   RoomAmbiance _calcAmbiance(WaifuMood mood, double playfulness) {
-    if (mood == WaifuMood.cold)    return RoomAmbiance.silent;
+    if (mood == WaifuMood.cold) return RoomAmbiance.silent;
     if (mood == WaifuMood.jealous) return RoomAmbiance.tense;
-    if (playfulness > 70)           return RoomAmbiance.lively;
-    if (mood == WaifuMood.clingy)  return RoomAmbiance.intimate;
+    if (playfulness > 70) return RoomAmbiance.lively;
+    if (mood == WaifuMood.clingy) return RoomAmbiance.intimate;
     return RoomAmbiance.peaceful;
   }
 
@@ -192,7 +197,9 @@ class PersonalWorldBuilder {
     final buf = StringBuffer();
     buf.writeln('\n// [SHARED WORLD STATE]:');
     buf.writeln('World level: ${_world.level} (${_world.theme.displayName})');
-    buf.writeln('Mood of the space: ${_world.ambiance.name}, ${_world.lighting.name} lighting');
+    buf.writeln(
+      'Mood of the space: ${_world.ambiance.name}, ${_world.lighting.name} lighting',
+    );
     if (_world.unlockedObjects.isNotEmpty) {
       final objs = _world.unlockedObjects.take(4).map((o) => o.name).join(', ');
       buf.writeln('Room contains: $objs');
@@ -230,18 +237,21 @@ class WorldState {
   );
 
   factory WorldState.fromJson(Map<String, dynamic> j) => WorldState(
-    level:             j['level'] as int? ?? 1,
+    level: j['level'] as int? ?? 1,
     totalInteractions: j['total'] as int? ?? 0,
-    theme:             WorldTheme.values.firstWhere(
-                         (t) => t.name == j['theme'],
-                         orElse: () => WorldTheme.simpleRoom),
-    lighting:          RoomLighting.values.firstWhere(
-                         (t) => t.name == j['lighting'],
-                         orElse: () => RoomLighting.soft),
-    ambiance:          RoomAmbiance.values.firstWhere(
-                         (t) => t.name == j['ambiance'],
-                         orElse: () => RoomAmbiance.peaceful),
-    unlockedObjects:   (j['objects'] as List<dynamic>? ?? [])
+    theme: WorldTheme.values.firstWhere(
+      (t) => t.name == j['theme'],
+      orElse: () => WorldTheme.simpleRoom,
+    ),
+    lighting: RoomLighting.values.firstWhere(
+      (t) => t.name == j['lighting'],
+      orElse: () => RoomLighting.soft,
+    ),
+    ambiance: RoomAmbiance.values.firstWhere(
+      (t) => t.name == j['ambiance'],
+      orElse: () => RoomAmbiance.peaceful,
+    ),
+    unlockedObjects: (j['objects'] as List<dynamic>? ?? [])
         .map((n) => WorldObjects.fromName(n as String))
         .whereType<WorldObject>()
         .toList(),
@@ -284,6 +294,7 @@ enum WorldTheme {
 }
 
 enum RoomLighting { soft, warmGlow, dim, redTint, pastelColour, moonlight }
+
 enum RoomAmbiance { peaceful, lively, intimate, silent, tense }
 
 // ── World Objects ───────────────────────────────────────────────────────────
@@ -300,28 +311,39 @@ class WorldObject {
 }
 
 class WorldObjects {
-  static const animePoster    = WorldObject('Anime Poster', '🖼️');
-  static const musicPlayer    = WorldObject('Music Player', '🎵');
+  static const animePoster = WorldObject('Anime Poster', '🖼️');
+  static const musicPlayer = WorldObject('Music Player', '🎵');
   static const gameController = WorldObject('Game Controller', '🎮');
-  static const bookshelf      = WorldObject('Bookshelf', '📚');
-  static const coffeeTable    = WorldObject('Coffee Table', '☕');
-  static const starMap        = WorldObject('Star Map', '🗺️');
-  static const photoFrame     = WorldObject('Photo Frame', '🖼️');
-  static const flowerVase     = WorldObject('Flower Vase', '🌸');
-  static const heartLamp      = WorldObject('Heart Lamp', '💕');
-  static const sharedDiary    = WorldObject('Shared Diary', '📖');
-  static const starJar        = WorldObject('Star Jar', '⭐');
-  static const galaxyClock    = WorldObject('Galaxy Clock', '🌌');
+  static const bookshelf = WorldObject('Bookshelf', '📚');
+  static const coffeeTable = WorldObject('Coffee Table', '☕');
+  static const starMap = WorldObject('Star Map', '🗺️');
+  static const photoFrame = WorldObject('Photo Frame', '🖼️');
+  static const flowerVase = WorldObject('Flower Vase', '🌸');
+  static const heartLamp = WorldObject('Heart Lamp', '💕');
+  static const sharedDiary = WorldObject('Shared Diary', '📖');
+  static const starJar = WorldObject('Star Jar', '⭐');
+  static const galaxyClock = WorldObject('Galaxy Clock', '🌌');
 
   static WorldObject? fromName(String name) {
-    const all = [animePoster, musicPlayer, gameController, bookshelf,
-      coffeeTable, starMap, photoFrame, flowerVase, heartLamp,
-      sharedDiary, starJar, galaxyClock];
-    try { return all.firstWhere((o) => o.name == name); } catch (e, st) {
-      AppLogger.error('WorldObjects.fromName', error: e, stackTrace: st);
+    const all = [
+      animePoster,
+      musicPlayer,
+      gameController,
+      bookshelf,
+      coffeeTable,
+      starMap,
+      photoFrame,
+      flowerVase,
+      heartLamp,
+      sharedDiary,
+      starJar,
+      galaxyClock,
+    ];
+    try {
+      return all.firstWhere((o) => o.name == name);
+    } catch (e, st) {
+      AppLogger.error('WorldObjects.fromName', '', e, st);
       return null;
     }
   }
 }
-
-
