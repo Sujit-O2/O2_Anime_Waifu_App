@@ -221,12 +221,16 @@ class ChapterItem extends Equatable {
 class ChapterPages extends Equatable {
   final String chapterId;
   final List<String> pageUrls;
+  final String? readerUrl;
 
-  ChapterPages({required this.chapterId, required List<String> pageUrls})
-    : pageUrls = List<String>.unmodifiable(pageUrls);
+  ChapterPages({
+    required this.chapterId,
+    required List<String> pageUrls,
+    this.readerUrl,
+  }) : pageUrls = List<String>.unmodifiable(pageUrls);
 
   @override
-  List<Object?> get props => [chapterId, pageUrls];
+  List<Object?> get props => [chapterId, pageUrls, readerUrl];
 }
 
 class TagItem extends Equatable {

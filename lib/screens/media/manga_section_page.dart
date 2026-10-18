@@ -13,6 +13,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'manga_detail_page.dart';
@@ -59,6 +60,23 @@ const _comickGenres = <String, String>{
   '🔞 Adult': '47',
 };
 
+const _mangaPillGenres = <String, String>{
+  '🔥 Action': 'Action',
+  '💕 Romance': 'Romance',
+  '😂 Comedy': 'Comedy',
+  '🧙 Fantasy': 'Fantasy',
+  '🚀 Sci-Fi': 'Sci-Fi',
+  '🎭 Drama': 'Drama',
+  '🗡️ Adventure': 'Adventure',
+  '😱 Horror': 'Horror',
+  '🔮 Supernatural': 'Supernatural',
+  '🏫 School': 'School',
+  '🌸 Harem': 'Harem',
+  '⚔️ Historical': 'Historical',
+  '🏃 Sports': 'Sports',
+  '💻 Slice of Life': 'Slice of Life',
+};
+
 const _nhentaiGenres = <String, String>{
   '🇺🇸 English': 'language:english',
   '🇯🇵 Japanese': 'language:japanese',
@@ -85,6 +103,12 @@ Map<String, String> _genresFor(MangaSource source) {
       return _mdxGenres;
     case MangaSource.comick:
       return _comickGenres;
+    case MangaSource.mangapill:
+      return _mangaPillGenres;
+    case MangaSource.mangafire:
+    case MangaSource.mangabuddy:
+    case MangaSource.mangago:
+      return const {};
     case MangaSource.nhentai:
       return _nhentaiGenres;
     case MangaSource.hmanga:
@@ -100,6 +124,14 @@ Color _srcColor(MangaSource source) {
       return const Color(0xFFFF6740);
     case MangaSource.comick:
       return const Color(0xFF3EB8FF);
+    case MangaSource.mangapill:
+      return const Color(0xFFFFB84D);
+    case MangaSource.mangafire:
+      return const Color(0xFFEE4D6A);
+    case MangaSource.mangabuddy:
+      return const Color(0xFF7C5CFC);
+    case MangaSource.mangago:
+      return const Color(0xFF42A5F5);
     case MangaSource.nhentai:
       return const Color(0xFFFF3B72);
     case MangaSource.hmanga:
@@ -790,6 +822,21 @@ class _MangaTabBodyState extends State<_MangaTabBody>
 
   void _switchSource(MangaSource src) {
     if (_activeSource == src) return;
+    if (src == MangaSource.mangafire) {
+      HapticGate.run(HapticFeedback.selectionClick);
+      final type = widget.category == MangaCategory.manhwa ? 'manhwa' : 'manga';
+      unawaited(
+        Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => _MangaFireBrowserPage(
+              category: widget.category,
+              initialUrl: Uri.https('mangafire.to', '/browse', {'types': type}),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
     _debounce?.cancel();
     HapticGate.run(HapticFeedback.selectionClick);
     setState(() {
@@ -2248,4 +2295,22 @@ class _BgPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BgPainter old) => old.t != t || old.ct != ct;
+}
+
+class _MangaFireBrowserPage extends StatelessWidget {
+  const _MangaFireBrowserPage({
+    required this.category,
+    required this.initialUrl,
+  });
+
+  final MangaCategory category;
+  final Uri initialUrl;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text('MangaFire - ${category.label}')),
+    body: InAppWebView(
+      initialUrlRequest: URLRequest(url: WebUri.uri(initialUrl)),
+    ),
+  );
 }
