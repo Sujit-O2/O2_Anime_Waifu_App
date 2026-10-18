@@ -20,11 +20,13 @@ class EmptyChatState extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final waifu = WaifuProfiles.current;
     return Center(
-      child: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+      child: Transform.translate(
+        offset: const Offset(0, -30),
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // BEAST Zero Two halo
             Semantics(
@@ -129,8 +131,9 @@ class EmptyChatState extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _suggestedChip(BuildContext context, String text, Color accent) {
     final theme = Theme.of(context);
