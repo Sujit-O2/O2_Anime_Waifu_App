@@ -5126,7 +5126,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         final tokens = context.appTokens;
         final colors = theme.colorScheme;
         final wallpaperDimOpacity =
-            ((1.0 - _wallpaperBrightness).clamp(0.0, 1.0) * 0.65).toDouble();
+            ((1.0 - _wallpaperBrightness).clamp(0.0, 1.0) * 0.45).toDouble();
         return PopScope(
           canPop: false,
           onPopInvokedWithResult: (bool didPop, _) {
@@ -5212,30 +5212,200 @@ class _ChatHomePageState extends State<ChatHomePage>
                                   ),
                                 ],
                               ),
-                              child: Row(
+                              child: Stack(
+                                alignment: Alignment.center,
                                 children: [
-                                  // Menu — frosted 42px
-                                  Builder(
-                                    builder: (ctx) => GestureDetector(
+                                  // Actions Row (Left menu + Right streak & bell)
+                                  Row(
+                                    children: [
+                                      // Menu — frosted 42px
+                                      Builder(
+                                        builder: (ctx) => GestureDetector(
+                                          onTap: () {
+                                            if (_hapticFeedbackEnabled) {
+                                              HapticGate.run(
+                                                HapticFeedback.selectionClick,
+                                              );
+                                            }
+                                            Scaffold.of(ctx).openDrawer();
+                                          },
+                                          child: Container(
+                                            width: 42,
+                                            height: 42,
+                                            decoration: BoxDecoration(
+                                              gradient: LinearGradient(
+                                                colors: [
+                                                  primary.withValues(alpha: 0.14),
+                                                  primary.withValues(alpha: 0.06),
+                                                ],
+                                              ),
+                                              borderRadius: BorderRadius.circular(
+                                                12,
+                                              ),
+                                              border: Border.all(
+                                                color: primary.withValues(
+                                                  alpha: 0.18,
+                                                ),
+                                                width: 0.8,
+                                              ),
+                                            ),
+                                            child: Icon(
+                                              Icons.menu_rounded,
+                                              color: primary,
+                                              size: 20,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      // Streak — hide text label on very narrow, keep pill
+                                      if (AffectionService.instance.streakDays >=
+                                          2) ...[
+                                        AnimatedStreakBadge(
+                                          streak:
+                                              AffectionService.instance.streakDays,
+                                        ),
+                                        const SizedBox(width: 6),
+                                      ],
+                                      // Notif bell — 42px glass, never clipped
+                                      GestureDetector(
+                                        onTap: () {
+                                          if (_hapticFeedbackEnabled) {
+                                            HapticGate.run(
+                                              HapticFeedback.selectionClick,
+                                            );
+                                          }
+                                          setState(() {
+                                            _navIndex = 1;
+                                            _hasUnreadNotifs = false;
+                                          });
+                                        },
+                                        child: Container(
+                                          width: 42,
+                                          height: 42,
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              colors: _hasUnreadNotifs
+                                                  ? [
+                                                      primary.withValues(
+                                                        alpha: 0.18,
+                                                      ),
+                                                      primary.withValues(
+                                                        alpha: 0.08,
+                                                      ),
+                                                    ]
+                                                  : [
+                                                      tokens.panelElevated
+                                                          .withValues(alpha: 0.9),
+                                                      tokens.panel.withValues(
+                                                        alpha: 0.85,
+                                                      ),
+                                                    ],
+                                            ),
+                                            borderRadius: BorderRadius.circular(12),
+                                            border: Border.all(
+                                              color: _hasUnreadNotifs
+                                                  ? primary.withValues(alpha: 0.32)
+                                                  : tokens.outline.withValues(
+                                                      alpha: 0.22,
+                                                    ),
+                                              width: 0.8,
+                                            ),
+                                            boxShadow: _hasUnreadNotifs
+                                                ? [
+                                                    BoxShadow(
+                                                      color: primary.withValues(
+                                                        alpha: 0.22,
+                                                      ),
+                                                      blurRadius: 14,
+                                                      spreadRadius: -4,
+                                                    ),
+                                                  ]
+                                                : null,
+                                          ),
+                                          child: Stack(
+                                            alignment: Alignment.center,
+                                            children: [
+                                              Icon(
+                                                _hasUnreadNotifs
+                                                    ? Icons
+                                                          .notifications_active_rounded
+                                                    : Icons.notifications_outlined,
+                                                color: _hasUnreadNotifs
+                                                    ? primary
+                                                    : colors.onSurface.withValues(
+                                                        alpha: 0.85,
+                                                      ),
+                                                size: 20,
+                                              ),
+                                              if (_navIndex != 1 &&
+                                                  _hasUnreadNotifs)
+                                                Positioned(
+                                                  top: 8,
+                                                  right: 8,
+                                                  child: Container(
+                                                    width: 9,
+                                                    height: 9,
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.redAccent,
+                                                      shape: BoxShape.circle,
+                                                      border: Border.all(
+                                                        color: tokens.panelElevated,
+                                                        width: 1.4,
+                                                      ),
+                                                      boxShadow: [
+                                                        BoxShadow(
+                                                          color: Colors.redAccent
+                                                              .withValues(
+                                                                alpha: 0.5,
+                                                              ),
+                                                          blurRadius: 6,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+
+                                  // Persona title — truly centered in the nav bar
+                                  Center(
+                                    child: GestureDetector(
                                       onTap: () {
-                                        if (_hapticFeedbackEnabled)
+                                        if (_hapticFeedbackEnabled) {
                                           HapticGate.run(
                                             HapticFeedback.selectionClick,
                                           );
-                                        Scaffold.of(ctx).openDrawer();
+                                        }
+                                        final homeAction =
+                                            LauncherHomeActionScope.maybeOf(
+                                              context,
+                                            );
+                                        if (homeAction != null) {
+                                          homeAction.onHome();
+                                        } else {
+                                          _onTitleTap();
+                                        }
                                       },
+                                      onLongPress: _openDevConfigSheet,
                                       child: Container(
-                                        width: 42,
-                                        height: 42,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 7,
+                                        ),
                                         decoration: BoxDecoration(
                                           gradient: LinearGradient(
                                             colors: [
-                                              primary.withValues(alpha: 0.14),
-                                              primary.withValues(alpha: 0.06),
+                                              primary.withValues(alpha: 0.13),
+                                              primary.withValues(alpha: 0.04),
                                             ],
                                           ),
                                           borderRadius: BorderRadius.circular(
-                                            12,
+                                            20,
                                           ),
                                           border: Border.all(
                                             color: primary.withValues(
@@ -5244,205 +5414,45 @@ class _ChatHomePageState extends State<ChatHomePage>
                                             width: 0.8,
                                           ),
                                         ),
-                                        child: Icon(
-                                          Icons.menu_rounded,
-                                          color: primary,
-                                          size: 20,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  // ZERO TWO — centered, flexible, never compressed
-                                  Expanded(
-                                    child: Center(
-                                      child: GestureDetector(
-                                        onTap: () {
-                                          if (_hapticFeedbackEnabled)
-                                            HapticGate.run(
-                                              HapticFeedback.selectionClick,
-                                            );
-                                          final homeAction =
-                                              LauncherHomeActionScope.maybeOf(
-                                                context,
-                                              );
-                                          if (homeAction != null) {
-                                            homeAction.onHome();
-                                          } else {
-                                            _onTitleTap();
-                                          }
-                                        },
-                                        onLongPress: _openDevConfigSheet,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 14,
-                                            vertical: 7,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              colors: [
-                                                primary.withValues(alpha: 0.13),
-                                                primary.withValues(alpha: 0.04),
-                                              ],
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              20,
-                                            ),
-                                            border: Border.all(
-                                              color: primary.withValues(
-                                                alpha: 0.18,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.all(
+                                                4,
                                               ),
-                                              width: 0.8,
+                                              decoration: BoxDecoration(
+                                                color: primary.withValues(
+                                                  alpha: 0.16,
+                                                ),
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: Icon(
+                                                Icons.favorite_rounded,
+                                                size: 11,
+                                                color: primary,
+                                              ),
                                             ),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Container(
-                                                padding: const EdgeInsets.all(
-                                                  4,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: primary.withValues(
-                                                    alpha: 0.16,
-                                                  ),
-                                                  shape: BoxShape.circle,
-                                                ),
-                                                child: Icon(
-                                                  Icons.favorite_rounded,
-                                                  size: 11,
-                                                  color: primary,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 7),
-                                              Flexible(
-                                                child: Text(
-                                                  WaifuProfiles.current.aiLabel,
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: GoogleFonts.outfit(
-                                                    fontWeight: FontWeight.w800,
-                                                    letterSpacing: 1.4,
-                                                    color: colors.onSurface,
-                                                    fontSize: 13.5,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  // Streak — hide text label on very narrow, keep pill
-                                  if (AffectionService.instance.streakDays >=
-                                      2) ...[
-                                    AnimatedStreakBadge(
-                                      streak:
-                                          AffectionService.instance.streakDays,
-                                    ),
-                                    const SizedBox(width: 6),
-                                  ],
-                                  // Notif bell — 42px glass, never clipped
-                                  GestureDetector(
-                                    onTap: () {
-                                      if (_hapticFeedbackEnabled)
-                                        HapticGate.run(
-                                          HapticFeedback.selectionClick,
-                                        );
-                                      setState(() {
-                                        _navIndex = 1;
-                                        _hasUnreadNotifs = false;
-                                      });
-                                    },
-                                    child: Container(
-                                      width: 42,
-                                      height: 42,
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          colors: _hasUnreadNotifs
-                                              ? [
-                                                  primary.withValues(
-                                                    alpha: 0.18,
-                                                  ),
-                                                  primary.withValues(
-                                                    alpha: 0.08,
-                                                  ),
-                                                ]
-                                              : [
-                                                  tokens.panelElevated
-                                                      .withValues(alpha: 0.9),
-                                                  tokens.panel.withValues(
-                                                    alpha: 0.85,
-                                                  ),
-                                                ],
-                                        ),
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color: _hasUnreadNotifs
-                                              ? primary.withValues(alpha: 0.32)
-                                              : tokens.outline.withValues(
-                                                  alpha: 0.22,
-                                                ),
-                                          width: 0.8,
-                                        ),
-                                        boxShadow: _hasUnreadNotifs
-                                            ? [
-                                                BoxShadow(
-                                                  color: primary.withValues(
-                                                    alpha: 0.22,
-                                                  ),
-                                                  blurRadius: 14,
-                                                  spreadRadius: -4,
-                                                ),
-                                              ]
-                                            : null,
-                                      ),
-                                      child: Stack(
-                                        alignment: Alignment.center,
-                                        children: [
-                                          Icon(
-                                            _hasUnreadNotifs
-                                                ? Icons
-                                                      .notifications_active_rounded
-                                                : Icons.notifications_outlined,
-                                            color: _hasUnreadNotifs
-                                                ? primary
-                                                : colors.onSurface.withValues(
-                                                    alpha: 0.85,
-                                                  ),
-                                            size: 20,
-                                          ),
-                                          if (_navIndex != 1 &&
-                                              _hasUnreadNotifs)
-                                            Positioned(
-                                              top: 8,
-                                              right: 8,
-                                              child: Container(
-                                                width: 9,
-                                                height: 9,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.redAccent,
-                                                  shape: BoxShape.circle,
-                                                  border: Border.all(
-                                                    color: tokens.panelElevated,
-                                                    width: 1.4,
-                                                  ),
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color: Colors.redAccent
-                                                          .withValues(
-                                                            alpha: 0.5,
-                                                          ),
-                                                      blurRadius: 6,
-                                                    ),
-                                                  ],
+                                            const SizedBox(width: 7),
+                                            Flexible(
+                                              child: Text(
+                                                WaifuProfiles.current.aiLabel,
+                                                maxLines: 1,
+                                                overflow:
+                                                    TextOverflow.ellipsis,
+                                                style: GoogleFonts.outfit(
+                                                  fontWeight: FontWeight.w800,
+                                                  letterSpacing: 1.4,
+                                                  color: colors.onSurface,
+                                                  fontSize: 13.5,
                                                 ),
                                               ),
                                             ),
-                                        ],
+                                            const SizedBox(width: 7),
+                                            // 19px balancing spacer matching the 19px leading heart circle
+                                            const SizedBox(width: 19),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -5877,7 +5887,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     final navPadding = MediaQuery.paddingOf(context).bottom;
     final bottomInset = keyboardHeight > 0
         ? 8.0
-        : (navPadding > 0 ? navPadding + 8.0 : 18.0);
+        : (navPadding > 0 ? navPadding + 2.0 : 8.0);
 
     return GestureDetector(
       onHorizontalDragEnd: (d) {
@@ -5907,7 +5917,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 8, 0, 6),
+            padding: const EdgeInsets.fromLTRB(0, 8, 0, 2),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

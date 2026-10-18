@@ -105,6 +105,8 @@ class MainBottomNav extends StatelessWidget {
                 ],
               ),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: List.generate(
                   navItems.length,
                   (i) => Expanded(
@@ -237,6 +239,7 @@ class _NavButtonState extends State<_NavButton>
             animation: _ctrl,
             builder: (_, _) => Column(
               mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Stack(
                   alignment: Alignment.center,
@@ -311,6 +314,7 @@ class _NavButtonState extends State<_NavButton>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     softWrap: false,
+                    textAlign: TextAlign.center,
                   ),
                 ),
                 const SizedBox(height: 4),

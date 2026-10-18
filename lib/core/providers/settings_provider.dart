@@ -112,7 +112,7 @@ class SettingsProvider extends ChangeNotifier {
   bool wakePopupEnabled = true;
   bool soundOnWake = true;
   bool showChatHint = true;
-  double wallpaperBrightness = 0.5;
+  double wallpaperBrightness = 0.7;
   String responseLengthMode = 'Normal';
   String chatTextSize = 'Medium';
   bool autoScrollChat = true;
@@ -401,7 +401,7 @@ class SettingsProvider extends ChangeNotifier {
     wakePopupEnabled = prefs.getBool(_wakePopupPrefKey) ?? true;
     soundOnWake = prefs.getBool(_soundOnWakePrefKey) ?? true;
     showChatHint = prefs.getBool(_showChatHintPrefKey) ?? true;
-    wallpaperBrightness = (prefs.getDouble(_wallpaperBrightnessPrefKey) ?? 0.5)
+    wallpaperBrightness = (prefs.getDouble(_wallpaperBrightnessPrefKey) ?? 0.7)
         .clamp(0.0, 1.0);
     responseLengthMode = prefs.getString(_responseLengthPrefKey) ?? 'Normal';
     chatTextSize = prefs.getString(_chatTextSizePrefKey) ?? 'Medium';
