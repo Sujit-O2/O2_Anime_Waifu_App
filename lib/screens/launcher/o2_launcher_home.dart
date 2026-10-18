@@ -133,10 +133,10 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   bool _orbMenuOpen = false;
   Timer? _orbMenuTimer;
   final Set<int> _dismissedNotifs = {};
-  bool _showScrollToTop = false;
+  final ValueNotifier<bool> _showScrollToTopNotifier = ValueNotifier<bool>(false);
   double _topSearchPullDistance = 0;
   bool _topSearchPullTriggered = false;
-  double _scrollOffset = 0;
+  final ValueNotifier<double> _scrollOffsetNotifier = ValueNotifier<double>(0.0);
   bool _isLoadingData = false;
   Timer? _loadDataDebounce;
 
@@ -184,9 +184,15 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         state == AppLifecycleState.hidden) {
       if (_orbPulseController.isAnimating) _orbPulseController.stop();
       if (_colonController.isAnimating) _colonController.stop();
+      _clockTimer?.cancel();
+      _clockTimer = null;
     } else if (state == AppLifecycleState.resumed) {
       if (!_orbPulseController.isAnimating) _orbPulseController.repeat();
       if (!_colonController.isAnimating) _colonController.repeat(reverse: true);
+      if (_clockTimer == null || !_clockTimer!.isActive) {
+        _now = DateTime.now();
+        _startClock();
+      }
     }
   }
 
@@ -309,6 +315,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     _orbPulseController.dispose();
     _colonController.dispose();
     _scrollController.dispose();
+    _showScrollToTopNotifier.dispose();
+    _scrollOffsetNotifier.dispose();
     super.dispose();
   }
 
@@ -331,9 +339,12 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           children: [
             // Ambient aurora — scroll reactive
             Positioned.fill(
-              child: AuroraBackground(
-                scrollOffset: _scrollOffset,
-                child: const SizedBox.expand(),
+              child: ValueListenableBuilder<double>(
+                valueListenable: _scrollOffsetNotifier,
+                builder: (context, offset, child) => AuroraBackground(
+                  scrollOffset: offset,
+                  child: const SizedBox.expand(),
+                ),
               ),
             ),
             // Zero Two character hero — anchored top, melts into the dashboard.
@@ -497,52 +508,58 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             PositionedDirectional(
               end: 20,
               bottom: 100,
-              child: AnimatedOpacity(
-                opacity: _showScrollToTop ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 300),
-                child: AnimatedScale(
-                  scale: _showScrollToTop ? 1.0 : 0.5,
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOutBack,
-                  child: IgnorePointer(
-                    ignoring: !_showScrollToTop,
-                    child: GestureDetector(
-                      onTap: _scrollToTop,
-                      child: Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              LauncherColors.secondary.withValues(alpha: 0.3),
-                              LauncherColors.accent.withValues(alpha: 0.2),
-                            ],
-                          ),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: LauncherColors.secondary.withValues(
-                              alpha: 0.2,
-                            ),
-                            width: 0.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: LauncherColors.secondary.withValues(
-                                alpha: 0.2,
-                              ),
-                              blurRadius: 16,
-                              spreadRadius: -2,
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.keyboard_arrow_up_rounded,
-                          color: Colors.white.withValues(alpha: 0.8),
-                          size: 22,
-                        ),
+              child: ValueListenableBuilder<bool>(
+                valueListenable: _showScrollToTopNotifier,
+                builder: (context, show, child) {
+                  return AnimatedOpacity(
+                    opacity: show ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 300),
+                    child: AnimatedScale(
+                      scale: show ? 1.0 : 0.5,
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOutBack,
+                      child: IgnorePointer(
+                        ignoring: !show,
+                        child: child,
                       ),
+                    ),
+                  );
+                },
+                child: GestureDetector(
+                  onTap: _scrollToTop,
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          LauncherColors.secondary.withValues(alpha: 0.3),
+                          LauncherColors.accent.withValues(alpha: 0.2),
+                        ],
+                      ),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: LauncherColors.secondary.withValues(
+                          alpha: 0.2,
+                        ),
+                        width: 0.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: LauncherColors.secondary.withValues(
+                            alpha: 0.2,
+                          ),
+                          blurRadius: 16,
+                          spreadRadius: -2,
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.keyboard_arrow_up_rounded,
+                      color: Colors.white.withValues(alpha: 0.8),
+                      size: 22,
                     ),
                   ),
                 ),
@@ -829,23 +846,28 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     });
   }
 
-  Widget _buildAiOrbWithVisualizer() => LauncherAiOrbWithVisualizer(
-    orbPulseController: _orbPulseController,
-    isListening: widget.isListening,
-    onTap: _onOrbTap,
-    onLongPress: _onOrbLongPress,
+  Widget _buildAiOrbWithVisualizer() => RepaintBoundary(
+    child: LauncherAiOrbWithVisualizer(
+      orbPulseController: _orbPulseController,
+      isListening: widget.isListening,
+      onTap: _onOrbTap,
+      onLongPress: _onOrbLongPress,
+    ),
   );
 
   // A3: extracted to LauncherAudioVisualizer5 (same file as above).
-  Widget _buildAudioVisualizer5() =>
-      LauncherAudioVisualizer5(orbPulseController: _orbPulseController);
+  Widget _buildAudioVisualizer5() => RepaintBoundary(
+    child: LauncherAudioVisualizer5(orbPulseController: _orbPulseController),
+  );
 
   // A3: extracted to lib/screens/launcher/widgets/launcher_ai_orb.dart.
-  Widget _buildAiOrb() => LauncherAiOrb(
-    orbPulseController: _orbPulseController,
-    isListening: widget.isListening,
-    onTap: _onOrbTap,
-    onLongPress: _onOrbLongPress,
+  Widget _buildAiOrb() => RepaintBoundary(
+    child: LauncherAiOrb(
+      orbPulseController: _orbPulseController,
+      isListening: widget.isListening,
+      onTap: _onOrbTap,
+      onLongPress: _onOrbLongPress,
+    ),
   );
 
   DateTime? _lastOrbTap;
@@ -1114,12 +1136,14 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
   // A3: extracted to lib/screens/launcher/widgets/launcher_widget_grid.dart.
   // Registry, packed rows, and drag-swap moved verbatim; behavior identical.
-  Widget _buildWidgetGrid() => LauncherWidgetGrid(
-    onOpenChat: widget.onOpenChat,
-    onCommand: widget.onCommand,
-    onVoiceActivate: () =>
-        context.read<VoiceProvider>().startManualMicCallback?.call(),
-    onOpenCustomize: _openCustomizeSheet,
+  Widget _buildWidgetGrid() => RepaintBoundary(
+    child: LauncherWidgetGrid(
+      onOpenChat: widget.onOpenChat,
+      onCommand: widget.onCommand,
+      onVoiceActivate: () =>
+          context.read<VoiceProvider>().startManualMicCallback?.call(),
+      onOpenCustomize: _openCustomizeSheet,
+    ),
   );
 
   // A3: _buildPackedWidgetRows moved verbatim to
@@ -1572,12 +1596,12 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       _scrollUpdatePending = false;
       if (mounted) {
         final offset = _scrollController.offset;
-        if ((offset - _scrollOffset).abs() > 8) {
-          setState(() => _scrollOffset = offset);
+        if ((offset - _scrollOffsetNotifier.value).abs() > 8) {
+          _scrollOffsetNotifier.value = offset;
         }
         final shouldShow = offset > 200;
-        if (shouldShow != _showScrollToTop) {
-          setState(() => _showScrollToTop = shouldShow);
+        if (shouldShow != _showScrollToTopNotifier.value) {
+          _showScrollToTopNotifier.value = shouldShow;
         }
       }
     });

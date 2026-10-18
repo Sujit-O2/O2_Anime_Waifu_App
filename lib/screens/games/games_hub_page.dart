@@ -89,13 +89,11 @@ class _GamesHubPageState extends State<GamesHubPage> {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Stack(
           children: [
-            ExcludeSemantics(
-              // Decorative backdrop, skipped by screen readers.
-              child: GameBackdrop(
-                asset: _bannerAsset,
-                glowColor: primary,
-                surfaceTint: Theme.of(context).scaffoldBackgroundColor,
-              ),
+            // Decorative backdrop (GameBackdrop uses Positioned.fill internally).
+            GameBackdrop(
+              asset: _bannerAsset,
+              glowColor: primary,
+              surfaceTint: Theme.of(context).scaffoldBackgroundColor,
             ),
             CustomScrollView(
               physics: const BouncingScrollPhysics(),
@@ -110,22 +108,26 @@ class _GamesHubPageState extends State<GamesHubPage> {
                     context,
                   ).scaffoldBackgroundColor.withValues(alpha: 0.95),
                   elevation: 0,
-                  leading: IconButton(
-                    icon: Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.8),
-                      size: 22,
+                  leading: Semantics(
+                    label: 'Back',
+                    button: true,
+                    child: IconButton(
+                      icon: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.8),
+                        size: 22,
+                      ),
+                      tooltip: 'Back',
+                      onPressed: () => Navigator.canPop(context)
+                          ? Navigator.pop(context)
+                          : Navigator.pushNamedAndRemoveUntil(
+                              context,
+                              AppRouter.chat,
+                              (r) => false,
+                            ),
                     ),
-                    tooltip: 'Back',
-                    onPressed: () => Navigator.canPop(context)
-                        ? Navigator.pop(context)
-                        : Navigator.pushNamedAndRemoveUntil(
-                            context,
-                            AppRouter.chat,
-                            (r) => false,
-                          ),
                   ),
                   flexibleSpace: FlexibleSpaceBar(
                     centerTitle: false,
@@ -220,7 +222,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                             ),
                           ),
                         ),
-                        // Decorative ambient orbs, skipped by screen readers
+                        // Decorative ambient orbs
                         Positioned(
                           top: -20,
                           right: -15,

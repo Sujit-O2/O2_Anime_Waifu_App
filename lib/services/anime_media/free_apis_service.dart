@@ -306,6 +306,27 @@ class FreeApisService {
     }
   }
 
+  /// Offloads JSON parsing of large responses (>10KB) to a background isolate (PERF-004, PERF-012).
+  Future<dynamic> _safeJsonDecodeAsync(String body, String method) async {
+    final trimmed = body.trimLeft();
+    if (trimmed.startsWith('<')) {
+      AppLogger.warn(
+        'FreeAPIs',
+        '[$method] 200 OK with HTML body — probable intercept/captive page, ignoring',
+      );
+      return null;
+    }
+    if (body.length > 10 * 1024) {
+      try {
+        return await compute(jsonDecode, body);
+      } catch (e, st) {
+        AppLogger.error('FreeAPIs', '[$method] isolate jsonDecode failed', e, st);
+        return null;
+      }
+    }
+    return _safeJsonDecode(body, method);
+  }
+
   /// AB85: route API failures to AppLogger telemetry (not debug-only prints).
   void _apiError(String method, Object e, [StackTrace? st]) {
     AppLogger.error('FreeAPIs', '[$method] failed', e, st);
@@ -500,7 +521,7 @@ class FreeApisService {
         );
         _logStatus(method, res);
         if (res.statusCode == 200) {
-          final data = _safeJsonDecode(res.body, method);
+          final data = await _safeJsonDecodeAsync(res.body, method);
           final list = data is Map<String, dynamic>
               ? data['data'] as List? ?? []
               : [];
@@ -516,7 +537,7 @@ class FreeApisService {
       }
       final disk = await _loadLastSuccess('top_anime');
       if (disk != null) {
-        final data = _safeJsonDecode(disk, '$method/disk');
+        final data = await _safeJsonDecodeAsync(disk, '$method/disk');
         final list = data is Map<String, dynamic>
             ? data['data'] as List? ?? []
             : [];
@@ -565,7 +586,7 @@ class FreeApisService {
         );
         _logStatus(method, response);
         if (response.statusCode == 200) {
-          final data = _safeJsonDecode(response.body, method);
+          final data = await _safeJsonDecodeAsync(response.body, method);
           final list = data is Map<String, dynamic>
               ? data['data'] as List? ?? const <dynamic>[]
               : const <dynamic>[];
@@ -582,7 +603,7 @@ class FreeApisService {
 
       final disk = await _loadLastSuccess(ttlKey);
       if (disk != null) {
-        final data = _safeJsonDecode(disk, '$method/disk');
+        final data = await _safeJsonDecodeAsync(disk, '$method/disk');
         final list = data is Map<String, dynamic>
             ? data['data'] as List? ?? const <dynamic>[]
             : const <dynamic>[];

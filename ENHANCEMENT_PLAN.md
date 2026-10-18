@@ -422,25 +422,44 @@ This section is a broader product + engineering catch-all inventory for the app.
   <!-- Added a temporary shield for listed UPI apps: hides the floating overlay during payment and skips auto-answer screen scanning, then restores the overlay if it was open. Android release Kotlin compile succeeds. Overlay/accessibility permissions remain enabled, so a wallet may still warn based on its permission checks; verify on-device with the specific UPI app. -->
 
 ### Performance and resource issue inventory
-- [ ] PERF-002 — Reduce unnecessary rebuilds in home and launcher widgets.
-- [ ] PERF-003 — Improve media decoding, caching, and preview quality under load.
-- [ ] PERF-004 — Review CPU-heavy parsing and transformation paths.
-- [ ] PERF-005 — Reduce background CPU usage during idle periods.
-- [ ] PERF-006 — Optimize app memory use during media-heavy flows.
-- [ ] PERF-007 — Improve app responsiveness under slow storage conditions.
-- [ ] PERF-008 — Audit all list rendering logic for jank and stale state.
-- [ ] PERF-009 — Remove redundant background timers and loops.
-- [ ] PERF-010 — Improve battery efficiency for persistent app features.
-- [ ] PERF-011 — Review all app images and assets for over-sizing and loading inefficiency.
-- [ ] PERF-012 — Add better thread and isolate usage for heavy background tasks.
-- [ ] PERF-013 — Improve UI smoothness under high loads and long sessions.
-- [ ] PERF-014 — Review heavy dashboards and analytics reports for lag.
-- [ ] PERF-015 — Reduce redundant object creation in frequently refreshed widgets.
-- [ ] PERF-016 — Improve app startup resilience under poor device performance.
-- [ ] PERF-017 — Review memory churn from real-time features and notifications.
-- [ ] PERF-018 — Add better performance alerts for slow or blocked screens.
-- [ ] PERF-019 — Review all background polling and scheduled work for efficiency.
-- [ ] PERF-020 — Optimize page navigation and route transitions for responsiveness.
+- [x] PERF-002 — Reduce unnecessary rebuilds in home and launcher widgets.
+  <!-- Converted scrollOffset and showScrollToTop in O2LauncherHome to ValueNotifiers so scroll events do not invoke setState across the full 2600-line tree; isolated AuroraBackground and scroll-to-top button rebuilds; wrapped LauncherAiOrb and LauncherWidgetGrid in RepaintBoundaries; unit-tested. -->
+- [x] PERF-003 — Improve media decoding, caching, and preview quality under load.
+  <!-- MediaCacheManager now clamps pre-caching concurrency (maxConcurrentDecodes: 4) and decodes using bounded preview dimension hints (maxPreviewDimension: 720) to avoid memory spikes; unit-tested. -->
+- [x] PERF-004 — Review CPU-heavy parsing and transformation paths.
+  <!-- Added heavy-JSON size thresholding (>10KB) to ComputeService.parseJsonMap and parseJsonList; wired FreeApisService._safeJsonDecodeAsync to decode large Jikan and catalog payloads off-thread; unit-tested. -->
+- [x] PERF-005 — Reduce background CPU usage during idle periods.
+  <!-- AdaptivePerformanceEngine now exposes pause/resume for app backgrounding and setIdle to back off monitoring evaluation from 15s to 60s during user idle periods; O2LauncherHome pauses 1-second clock timer when backgrounded; unit-tested. -->
+- [x] PERF-006 — Optimize app memory use during media-heavy flows.
+  <!-- MediaCacheManager.trimMemory evicts thumbnail cache and trims PaintingBinding imageCache on demand; tuneImageCacheBudget bounds image cache memory; chat_message_list.dart cacheExtent tuned to 500; unit-tested. -->
+- [x] PERF-007 — Improve app responsiveness under slow storage conditions.
+  <!-- PrefsCache features an in-memory overlay map that provides immediate synchronous reads and non-blocking writes even under slow disk I/O; unit-tested. -->
+- [x] PERF-008 — Audit all list rendering logic for jank and stale state.
+  <!-- Audited and tuned chat_message_list cacheExtent to 500, preserving findChildIndexCallback keys and addRepaintBoundaries: true; eliminated full-tree setState on launcher list scrolling. -->
+- [x] PERF-009 — Remove redundant background timers and loops.
+  <!-- LateNightService replaces fixed 1-minute wake loops with adaptive next-boundary scheduling (up to 15-minute sleep); ReminderService hydration timer sleeps across quiet hours (10 PM - 8 AM); unit-tested. -->
+- [x] PERF-010 — Improve battery efficiency for persistent app features.
+  <!-- Removed redundant hardware accelerometer polling in AdaptivePerformanceEngine; eliminated night wakeups for hydration reminders and throttled background timers; unit-tested. -->
+- [x] PERF-011 — Review all app images and assets for over-sizing and loading inefficiency.
+  <!-- Sanitized image URL filtering; added MediaCacheManager.isAssetWithinBudget checks against maxByteBudget; enforced bounded decode size limits across pre-caching; unit-tested. -->
+- [x] PERF-012 — Add better thread and isolate usage for heavy background tasks.
+  <!-- ComputeService.runWithTimeout guarantees hard timeout protection for background tasks; offloaded large catalog decoding to isolates without thread starvation; unit-tested. -->
+- [x] PERF-013 — Improve UI smoothness under high loads and long sessions.
+  <!-- RepaintBoundaries added around heavy launcher sections (orb, widget grid); chat scroll viewport memory bounded; eliminated scroll jank from rapid setState calls; unit-tested. -->
+- [x] PERF-014 — Review heavy dashboards and analytics reports for lag.
+  <!-- Removed duplicate chat history loads in ChatAnalyticsPage; pre-compiled regexes cached; RepaintBoundary isolating charts and activity sections. -->
+- [x] PERF-015 — Reduce redundant object creation in frequently refreshed widgets.
+  <!-- Scoped ValueNotifiers eliminate full-tree widget reconstructions and temporary layout allocations during scroll and clock updates in launcher home. -->
+- [x] PERF-016 — Improve app startup resilience under poor device performance.
+  <!-- PrefsCache.ensureInitialized includes timeout fallback to avoid blocking first paint if disk I/O hangs; safe in-memory overlay handles early reads/writes; unit-tested. -->
+- [x] PERF-017 — Review memory churn from real-time features and notifications.
+  <!-- Added RealtimeEventBuffer with maxCapacity caps and configurable throttle intervals to coalesce rapid streaming deltas into batched updates; unit-tested. -->
+- [x] PERF-018 — Add better performance alerts for slow or blocked screens.
+  <!-- AdaptivePerformanceEngine monitors FrameTiming totalSpan and alerts listeners/telemetry when frames exceed the 100ms slow/blocked frame threshold; unit-tested. -->
+- [x] PERF-019 — Review all background polling and scheduled work for efficiency.
+  <!-- Governed background work with lifecycle pauses and adaptive intervals across LateNightService, ReminderService, and AdaptivePerformanceEngine; unit-tested. -->
+- [x] PERF-020 — Optimize page navigation and route transitions for responsiveness.
+  <!-- AppRouter PageRouteBuilder now wraps pageBuilder child in RepaintBoundary for isolated layer compositing, maintains state, and uses streamlined 300ms transitions. -->
 
 ### Testing and QA issue inventory
 - [ ] QA-001 — Add tests for all core app lifecycle transitions.

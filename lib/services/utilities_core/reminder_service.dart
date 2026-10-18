@@ -242,8 +242,23 @@ class ReminderService {
   Future<void> _startHydrationTimer() async {
     _hydrationTimer?.cancel();
     await _tickHydration();
-    _hydrationTimer = Timer.periodic(const Duration(minutes: 30), (_) {
+    _scheduleNextHydrationTick();
+  }
+
+  void _scheduleNextHydrationTick() {
+    _hydrationTimer?.cancel();
+    final now = DateTime.now();
+    Duration delay = const Duration(minutes: 30);
+    if (now.hour >= 22) {
+      final tomorrowEight = DateTime(now.year, now.month, now.day + 1, 8);
+      delay = tomorrowEight.difference(now);
+    } else if (now.hour < 8) {
+      final todayEight = DateTime(now.year, now.month, now.day, 8);
+      delay = todayEight.difference(now);
+    }
+    _hydrationTimer = Timer(delay, () {
       safeUnawaited(_tickHydration, context: 'ReminderService.hydrationTick');
+      _scheduleNextHydrationTick();
     });
   }
 

@@ -4,7 +4,6 @@ import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:sensors_plus/sensors_plus.dart';
 
 export 'package:anime_waifu/widgets/adaptive_widgets.dart'
     show AdaptiveWidget, BatteryAwareParticles;
@@ -121,28 +120,44 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
   PerformanceTier? _overrideTier;
 
   Timer? _monitorTimer;
-  StreamSubscription<AccelerometerEvent>? _accelSub;
   final List<double> _frameTimes = [];
+  bool _isPaused = false;
+  bool _isIdle = false;
+  String _currentScreenName = 'home';
+  final List<void Function(String screen, double frameMs)> _slowScreenListeners = [];
+
+  static const double slowFrameThresholdMs = 100.0;
 
   PerformanceProfile get profile => _profile;
   PerformanceTier get tier => _tier;
   double get batteryLevel => _batteryLevel;
   bool get isCharging => _isCharging;
+  bool get isIdle => _isIdle;
+  bool get isPaused => _isPaused;
+  String get currentScreenName => _currentScreenName;
 
   // ── Init ──────────────────────────────────────────────────────────────────
 
   Future<void> initialize() async {
     await _loadPrefs();
     _startFrameMonitor();
-    _startThermalMonitor();
-    _monitorTimer = Timer.periodic(
-      const Duration(seconds: 15),
-      (_) => _evaluate(),
-    );
+    _restartMonitorTimer();
     _evaluate();
   }
 
-  // ── Frame Monitor ─────────────────────────────────────────────────────────
+  // ── Frame Monitor & Performance Alerts (PERF-018) ─────────────────────────
+
+  void updateCurrentScreen(String screen) {
+    _currentScreenName = screen;
+  }
+
+  void addSlowScreenListener(void Function(String screen, double frameMs) listener) {
+    _slowScreenListeners.add(listener);
+  }
+
+  void removeSlowScreenListener(void Function(String screen, double frameMs) listener) {
+    _slowScreenListeners.remove(listener);
+  }
 
   void _startFrameMonitor() {
     SchedulerBinding.instance.addTimingsCallback(_onFrameTimings);
@@ -153,6 +168,19 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
       final ms = t.totalSpan.inMicroseconds / 1000.0;
       _frameTimes.add(ms);
       if (_frameTimes.length > 60) _frameTimes.removeAt(0);
+
+      // PERF-018: Alert on slow or blocked frames (>100ms)
+      if (ms > slowFrameThresholdMs) {
+        AppLogger.warn(
+          'AdaptivePerformanceEngine',
+          'Slow/blocked frame detected on $_currentScreenName: ${ms.toStringAsFixed(1)}ms',
+        );
+        for (final listener in List.of(_slowScreenListeners)) {
+          try {
+            listener(_currentScreenName, ms);
+          } catch (_) {}
+        }
+      }
     }
   }
 
@@ -171,14 +199,36 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
     return sum / _frameTimes.length;
   }
 
-  // ── Thermal Monitor (via accelerometer variance as proxy) ─────────────────
+  // ── Idle & Background CPU Management (PERF-005, PERF-009, PERF-010, PERF-019) ───
 
-  void _startThermalMonitor() {
-    // Use accelerometer noise as a rough thermal proxy:
-    // high-end devices throttle CPU when hot, causing jitter.
-    // Real thermal API not available in Flutter without platform channel.
-    // We use frame time variance instead.
-    _accelSub = accelerometerEventStream().listen((_) {});
+  /// Pauses background monitoring when the app is inactive or hidden (PERF-005).
+  void pause() {
+    _isPaused = true;
+    _monitorTimer?.cancel();
+    _monitorTimer = null;
+  }
+
+  /// Resumes monitoring on app resume (PERF-005).
+  void resume() {
+    _isPaused = false;
+    _restartMonitorTimer();
+    _evaluate();
+  }
+
+  /// Adjusts polling frequency when user is idle to conserve battery (PERF-010, PERF-019).
+  void setIdle(bool idle) {
+    if (_isIdle == idle) return;
+    _isIdle = idle;
+    _restartMonitorTimer();
+  }
+
+  void _restartMonitorTimer() {
+    _monitorTimer?.cancel();
+    if (_isPaused) return;
+    final interval = _isIdle
+        ? const Duration(seconds: 60)
+        : const Duration(seconds: 15);
+    _monitorTimer = Timer.periodic(interval, (_) => _evaluate());
   }
 
   // ── Battery (via SharedPreferences cache from platform) ───────────────────
@@ -310,7 +360,7 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
   void dispose() {
     SchedulerBinding.instance.removeTimingsCallback(_onFrameTimings);
     _monitorTimer?.cancel();
-    _accelSub?.cancel();
+    _slowScreenListeners.clear();
     super.dispose();
   }
 }

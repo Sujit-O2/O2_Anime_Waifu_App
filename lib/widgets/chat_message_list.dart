@@ -192,7 +192,7 @@ class ChatMessageList extends StatelessWidget {
                                 ? null
                                 : scrollController,
                             physics: const BouncingScrollPhysics(),
-                            cacheExtent: 1200,
+                            cacheExtent: 500,
                             addAutomaticKeepAlives: false,
                             addRepaintBoundaries: true,
                             padding: const EdgeInsets.symmetric(

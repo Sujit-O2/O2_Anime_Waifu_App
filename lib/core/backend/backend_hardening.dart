@@ -161,6 +161,66 @@ abstract final class ComputeService {
       }).toList(),
     );
   }
+
+  /// Size threshold (10KB) above which JSON parsing is offloaded to a background isolate (PERF-004).
+  static const int heavyJsonThresholdChars = 10 * 1024;
+
+  /// Parses a JSON map off-thread if [raw] exceeds [heavyJsonThresholdChars] (PERF-004, PERF-012).
+  static Future<Map<String, dynamic>?> parseJsonMap(String raw) async {
+    if (raw.isEmpty) return null;
+    if (raw.length < heavyJsonThresholdChars) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) return decoded;
+        if (decoded is Map) return Map<String, dynamic>.from(decoded);
+        return null;
+      } catch (_) {
+        return null;
+      }
+    }
+    return run(() {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) return decoded;
+        if (decoded is Map) return Map<String, dynamic>.from(decoded);
+        return null;
+      } catch (_) {
+        return null;
+      }
+    });
+  }
+
+  /// Parses a JSON list off-thread if [raw] exceeds [heavyJsonThresholdChars] (PERF-004, PERF-012).
+  static Future<List<dynamic>?> parseJsonList(String raw) async {
+    if (raw.isEmpty) return null;
+    if (raw.length < heavyJsonThresholdChars) {
+      try {
+        final decoded = jsonDecode(raw);
+        return decoded is List ? decoded : null;
+      } catch (_) {
+        return null;
+      }
+    }
+    return run(() {
+      try {
+        final decoded = jsonDecode(raw);
+        return decoded is List ? decoded : null;
+      } catch (_) {
+        return null;
+      }
+    });
+  }
+
+  /// Runs [task] on a background isolate with a hard timeout guard (PERF-012).
+  static Future<R> runWithTimeout<R>(
+    FutureOr<R> Function() task, {
+    Duration timeout = const Duration(seconds: 10),
+  }) async {
+    return run(task).timeout(
+      timeout,
+      onTimeout: () => throw TimeoutException('Compute task timed out after $timeout'),
+    );
+  }
 }
 
 // ── AB118: vector clocks ────────────────────────────────────────────────────
