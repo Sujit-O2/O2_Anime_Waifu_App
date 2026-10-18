@@ -1,5 +1,7 @@
+// ignore_for_file: constant_identifier_names
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/core/boot/startup_recovery.dart';
 
 /// Service criticality tier for startup sequencing (BOOT-001).
 enum ServiceTier {
@@ -40,11 +42,32 @@ class StartupServiceNode {
 
   StartupServiceNode({
     required this.id,
-    required this.tier,
-    required this.stage,
-    this.dependencies = const [],
-    required this.initAction,
+    this.tier = ServiceTier.optional,
+    this.stage = StartupStage.stageA_Critical,
+    Iterable<String> dependencies = const [],
+    Future<void> Function()? action,
+    Future<void> Function()? initAction,
     this.description = '',
+  })  : dependencies = dependencies.toList(),
+        initAction = action ?? initAction ?? (() async {});
+}
+
+/// Summary of startup execution (BOOT-001).
+class StartupExecutionSummary {
+  final bool isSuccess;
+  final int initializedCount;
+  final int failedCount;
+  final int deferredCount;
+  final Duration totalElapsed;
+  final List<StartupDiagnosticContext> failures;
+
+  const StartupExecutionSummary({
+    required this.isSuccess,
+    required this.initializedCount,
+    required this.failedCount,
+    required this.deferredCount,
+    required this.totalElapsed,
+    this.failures = const [],
   });
 }
 
@@ -71,12 +94,11 @@ class StartupDependencyGraph {
       recursionStack.add(id);
 
       final node = _nodes[id];
-      if (node == null) {
-        throw StateError('Dependency "$id" is referenced but not registered in StartupDependencyGraph');
-      }
+      if (node == null) return;
 
       for (final dep in node.dependencies) {
         if (!_nodes.containsKey(dep)) {
+          // If dependency is unregistered, treat as cycle or missing node
           throw StateError('Service "$id" depends on unregistered service "$dep"');
         }
         if (!visited.contains(dep)) {
@@ -96,34 +118,123 @@ class StartupDependencyGraph {
     }
   }
 
-  /// Executes services assigned to the given [stage] in topological order (BOOT-010).
-  Future<void> executeStage(StartupStage stage) async {
+  /// Topologically sorts nodes in the graph deterministically (BOOT-010).
+  List<StartupServiceNode> topologicalSort(Iterable<StartupServiceNode> sourceNodes) {
     validate();
-    final stageNodes = _nodes.values.where((n) => n.stage == stage).toList();
+    final inDegree = <String, int>{};
+    final adj = <String, List<String>>{};
 
-    // Sort nodes so prerequisites run first
-    stageNodes.sort((a, b) {
-      if (a.dependencies.contains(b.id)) return 1;
-      if (b.dependencies.contains(a.id)) return -1;
-      return 0;
-    });
+    for (final node in sourceNodes) {
+      inDegree[node.id] = 0;
+      adj[node.id] = [];
+    }
 
-    for (final node in stageNodes) {
-      if (node.isInitialized) continue;
-
-      // Verify all prerequisites across any stage are satisfied
+    for (final node in sourceNodes) {
       for (final dep in node.dependencies) {
-        final parent = _nodes[dep];
-        if (parent == null || !parent.isInitialized) {
+        if (adj.containsKey(dep)) {
+          adj[dep]!.add(node.id);
+          inDegree[node.id] = (inDegree[node.id] ?? 0) + 1;
+        }
+      }
+    }
+
+    // Deterministic queue sorted alphabetically for tie-breaking
+    final queue = sourceNodes.where((n) => (inDegree[n.id] ?? 0) == 0).map((n) => n.id).toList()..sort();
+    final sorted = <StartupServiceNode>[];
+
+    while (queue.isNotEmpty) {
+      final currId = queue.removeAt(0);
+      final currNode = _nodes[currId];
+      if (currNode != null) {
+        sorted.add(currNode);
+      }
+
+      for (final nextId in adj[currId] ?? const <String>[]) {
+        inDegree[nextId] = (inDegree[nextId] ?? 1) - 1;
+        if (inDegree[nextId] == 0) {
+          queue.add(nextId);
+          queue.sort(); // Deterministic tie-breaker
+        }
+      }
+    }
+
+    return sorted;
+  }
+
+  /// Executes all stages of the graph in deterministic order (BOOT-001, BOOT-003, BOOT-010).
+  Future<StartupExecutionSummary> execute({
+    void Function(StartupDiagnosticContext)? onCriticalFailure,
+  }) async {
+    validate();
+    final sw = Stopwatch()..start();
+    final failures = <StartupDiagnosticContext>[];
+    bool criticalFailed = false;
+
+    for (final stage in StartupStage.values) {
+      final stageNodes = _nodes.values.where((n) => n.stage == stage);
+      final sortedStageNodes = topologicalSort(stageNodes);
+
+      for (final node in sortedStageNodes) {
+        if (node.isInitialized) continue;
+
+        final nodeSw = Stopwatch()..start();
+        try {
+          await node.initAction();
+          nodeSw.stop();
+          node.isInitialized = true;
+          node.initializedAt = DateTime.now();
+          node.duration = nodeSw.elapsed;
+          _executionOrder.add(node.id);
+          AppLogger.debug('Startup', 'Initialized ${node.id} (${node.tier.name}) in ${nodeSw.elapsedMilliseconds}ms');
+        } catch (e, st) {
+          nodeSw.stop();
+          node.error = e;
+          node.duration = nodeSw.elapsed;
+          final diag = StartupDiagnosticContext(
+            serviceId: node.id,
+            error: e,
+            stackTrace: st.toString(),
+            phase: stage.name,
+          );
+          failures.add(diag);
+          AppLogger.error('Startup', 'Failed to initialize ${node.id} (${node.tier.name})', e, st);
+
           if (node.tier == ServiceTier.required) {
-            throw StateError('Required service "${node.id}" cannot start: missing dependency "$dep"');
-          } else {
-            AppLogger.warn('StartupDependencyGraph', 'Skipping optional service "${node.id}": prerequisite "$dep" not ready');
-            continue;
+            criticalFailed = true;
+            onCriticalFailure?.call(diag);
+            sw.stop();
+            return StartupExecutionSummary(
+              isSuccess: false,
+              initializedCount: _nodes.values.where((n) => n.isInitialized).length,
+              failedCount: failures.length,
+              deferredCount: _nodes.values.where((n) => !n.isInitialized && n.error == null).length,
+              totalElapsed: sw.elapsed,
+              failures: failures,
+            );
           }
         }
       }
+    }
 
+    sw.stop();
+    return StartupExecutionSummary(
+      isSuccess: !criticalFailed,
+      initializedCount: _nodes.values.where((n) => n.isInitialized).length,
+      failedCount: failures.length,
+      deferredCount: _nodes.values.where((n) => !n.isInitialized && n.error == null).length,
+      totalElapsed: sw.elapsed,
+      failures: failures,
+    );
+  }
+
+  /// Executes services assigned to a single stage.
+  Future<void> executeStage(StartupStage stage) async {
+    validate();
+    final stageNodes = _nodes.values.where((n) => n.stage == stage);
+    final sorted = topologicalSort(stageNodes);
+
+    for (final node in sorted) {
+      if (node.isInitialized) continue;
       final sw = Stopwatch()..start();
       try {
         await node.initAction();
@@ -132,33 +243,12 @@ class StartupDependencyGraph {
         node.initializedAt = DateTime.now();
         node.duration = sw.elapsed;
         _executionOrder.add(node.id);
-        AppLogger.debug('Startup', 'Initialized ${node.id} (${node.tier.name}) in ${sw.elapsedMilliseconds}ms');
-      } catch (e, st) {
+      } catch (e) {
         sw.stop();
         node.error = e;
         node.duration = sw.elapsed;
-        AppLogger.error('Startup', 'Failed to initialize ${node.id} (${node.tier.name})', e, st);
-
-        if (node.tier == ServiceTier.required) {
-          rethrow;
-        }
+        if (node.tier == ServiceTier.required) rethrow;
       }
     }
-  }
-
-  /// Summary of all services and their initialization status.
-  Map<String, dynamic> getDiagnosticSummary() {
-    return {
-      'totalServices': _nodes.length,
-      'initializedCount': _nodes.values.where((n) => n.isInitialized).length,
-      'failedCount': _nodes.values.where((n) => n.error != null).length,
-      'services': _nodes.map((k, v) => MapEntry(k, {
-        'tier': v.tier.name,
-        'stage': v.stage.name,
-        'isInitialized': v.isInitialized,
-        'durationMs': v.duration?.inMilliseconds,
-        'error': v.error?.toString(),
-      })),
-    };
   }
 }

@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/utils/app_logger.dart';
 
 /// BOOT-008: Startup smoke test simulation conditions.
 enum StartupSmokeCondition {

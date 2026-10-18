@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:anime_waifu/core/assets/asset_manifest.dart';
 
 /// Validation finding severity.
