@@ -406,7 +406,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                       child: SingleChildScrollView(
                         controller: _scrollController,
                         physics: const AlwaysScrollableScrollPhysics(
-                          parent: BouncingScrollPhysics(),
+                          parent: BouncingScrollPhysics(
+                            decelerationRate: ScrollDecelerationRate.normal,
+                          ),
                         ),
                         padding: EdgeInsets.symmetric(
                           horizontal: getHorizontalPadding(context),
@@ -1503,8 +1505,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     );
   }
 
-  // ── scroll haptics ──
-  int _lastDividerIndex = -1;
   bool _scrollUpdatePending = false;
 
   void _onScrollUpdate() {
@@ -1535,8 +1535,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   bool _onLauncherScrollNotification(ScrollNotification notification) {
-    _onScrollHaptic(notification);
-
     if (notification is OverscrollNotification &&
         notification.metrics.axis == Axis.vertical &&
         notification.metrics.pixels <=
@@ -1556,18 +1554,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       _topSearchPullTriggered = false;
     }
     return false;
-  }
-
-  void _onScrollHaptic(ScrollNotification notification) {
-    if (notification is ScrollUpdateNotification && notification.depth == 0) {
-      final pixels = notification.metrics.pixels;
-      const dividerSpacing = 200.0;
-      final currentDivider = (pixels / dividerSpacing).floor();
-      if (currentDivider != _lastDividerIndex && currentDivider >= 0) {
-        _lastDividerIndex = currentDivider;
-        HapticGate.run(HapticFeedback.selectionClick);
-      }
-    }
   }
 
   void _openAppDrawer() {
