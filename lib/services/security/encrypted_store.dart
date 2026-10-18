@@ -42,8 +42,9 @@ abstract final class EncryptedStore {
     return enc.Key(base64Decode(b64));
   }
 
-  static Future<enc.Encrypter> _enc() async =>
-      _encrypter ??= enc.Encrypter(enc.AES(await _vaultKey(), mode: enc.AESMode.gcm));
+  static Future<enc.Encrypter> _enc() async => _encrypter ??= enc.Encrypter(
+    enc.AES(await _vaultKey(), mode: enc.AESMode.gcm),
+  );
 
   /// Encrypts [plaintext] → `base64(nonce‖cipher+tag)`.
   static Future<String> seal(String plaintext) async {
@@ -51,7 +52,7 @@ abstract final class EncryptedStore {
       final iv = enc.IV.fromSecureRandom(12);
       final out = (await _enc()).encrypt(plaintext, iv: iv);
       return base64Encode(<int>[...iv.bytes, ...out.bytes]);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('EncryptedStore', 'seal failed: $e');
       rethrow;
     }
@@ -65,14 +66,16 @@ abstract final class EncryptedStore {
       final iv = enc.IV(raw.sublist(0, 12));
       final cipher = enc.Encrypted(raw.sublist(12));
       return (await _enc()).decrypt(cipher, iv: iv);
-    } catch (_, st) {
+    } catch (_) {
       return null;
     }
   }
 
   // ── AO13+AO14: encrypted chat cache with TTL + count eviction ──
   static String _chatKey(String? personaId) =>
-      personaId == null || personaId.isEmpty ? 'chat_cache_enc_v1' : 'chat_cache_enc_v1_$personaId';
+      personaId == null || personaId.isEmpty
+      ? 'chat_cache_enc_v1'
+      : 'chat_cache_enc_v1_$personaId';
 
   /// Saves pre-encoded message JSON list (already `jsonEncode`d by caller).
   static Future<void> saveChatJson(String jsonList, {String? personaId}) async {
@@ -92,24 +95,50 @@ abstract final class EncryptedStore {
     try {
       final env = jsonDecode(raw) as Map<String, dynamic>;
       final savedAt = (env['savedAt'] as num?)?.toInt() ?? 0;
-      if (DateTime.now().millisecondsSinceEpoch - savedAt > chatTtl.inMilliseconds) {
+      if (DateTime.now().millisecondsSinceEpoch - savedAt >
+          chatTtl.inMilliseconds) {
         await prefs.remove(_chatKey(personaId)); // AO14: TTL eviction
         return null;
       }
       return await open(env['data'] as String? ?? '');
-    } catch (_, st) {
+    } catch (_) {
       await prefs.remove(_chatKey(personaId));
       return null;
     }
   }
 
+  /// Remove the encrypted offline chat cache for one companion (or the legacy
+  /// default cache when [personaId] is omitted).
+  static Future<void> clearChatJson({String? personaId}) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_chatKey(personaId));
+  }
+
   static String _enforceCountCap(String jsonList) {
     try {
-      final list = jsonDecode(jsonList) as List<dynamic>;
-      if (list.length > chatMaxPerPersona) {
-        return jsonEncode(list.sublist(list.length - chatMaxPerPersona));
+      final decoded = jsonDecode(jsonList);
+      if (decoded is List) {
+        if (decoded.length > chatMaxPerPersona) {
+          return jsonEncode(
+            decoded.sublist(decoded.length - chatMaxPerPersona),
+          );
+        }
+      } else if (decoded is Map<String, dynamic> && decoded['data'] is List) {
+        final list = decoded['data'] as List;
+        if (list.length > chatMaxPerPersona) {
+          final trimmed = list.sublist(list.length - chatMaxPerPersona);
+          decoded['data'] = trimmed;
+          if (decoded.containsKey('checksum')) {
+            decoded['checksum'] = sha256
+                .convert(utf8.encode(jsonEncode(trimmed)))
+                .toString();
+          }
+          return jsonEncode(decoded);
+        }
       }
-    } catch (_, st) {/* keep original on shape skew */}
+    } catch (_) {
+      /* keep original on shape skew */
+    }
     return jsonList;
   }
 
@@ -131,8 +160,9 @@ abstract final class EncryptedStore {
         }
         await prefs.remove(k);
         if (prefs.containsKey(k)) leftover.add(k);
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('EncryptedStore', 'migrate $k failed: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('EncryptedStore', 'migrate $k failed: $e');
         leftover.add(k);
       }
     }
@@ -178,7 +208,7 @@ abstract final class EncryptedStore {
         persistAcrossBackgrounding: true,
       );
       return ok;
-    } catch (_, st) {
+    } catch (_) {
       return false; // AO35 fail-closed: no auth → no data.
     }
   }

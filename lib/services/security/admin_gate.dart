@@ -16,8 +16,7 @@ abstract final class AdminGate {
 
   /// True only for signed-in allowlisted admins.
   static bool get isAdmin {
-    final user = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser;
+    final user = FirebaseAuth.instance.currentUser;
     if (user == null || user.uid.isEmpty) return false;
     // Custom-claim path (preferred when set by backend):
     // final adminClaim = user... -> kept simple: UID allowlist.

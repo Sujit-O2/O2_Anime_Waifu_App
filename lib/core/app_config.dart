@@ -1,6 +1,4 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/constants.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// Centralized runtime configuration.
@@ -33,6 +31,10 @@ class AppConfig {
 
   String appVersion = fallbackAppVersion;
 
+  /// Default OpenWeather endpoint used for widget refreshes and manual syncs.
+  String get openWeatherBaseUrl =>
+      'https://api.openweathermap.org/data/2.5/weather';
+
   bool _versionInitialized = false;
 
   /// Whether [init] has resolved [appVersion] already.
@@ -50,7 +52,7 @@ class AppConfig {
       if (raw.isNotEmpty) {
         appVersion = raw.startsWith('v') ? raw : 'v$raw';
       }
-    } catch (_, st) {
+    } catch (_) {
       appVersion = fallbackAppVersion;
     }
     _versionInitialized = true;
@@ -85,43 +87,49 @@ class AppConfig {
   // in APK. Checked first; .env acts as fallback for local development.
   // Usage: flutter run --dart-define-from-file=dart_defines.json
   static const _dartDefines = <String, String>{
-    'API_KEY':                    String.fromEnvironment('API_KEY'),
-    'GROQ_API_KEY':               String.fromEnvironment('GROQ_API_KEY'),
-    'OPENAI_API_KEY':             String.fromEnvironment('OPENAI_API_KEY'),
-    'OPENWEATHER_API_KEY':        String.fromEnvironment('OPENWEATHER_API_KEY'),
-    'DEFAULT_CITY':               String.fromEnvironment('DEFAULT_CITY'),
-    'BREVO_API_KEY':              String.fromEnvironment('BREVO_API_KEY'),
-    'CLOUDINARY_API_KEY':         String.fromEnvironment('CLOUDINARY_API_KEY'),
-    'CLOUDINARY_API_SECRET':      String.fromEnvironment('CLOUDINARY_API_SECRET'),
-    'CLOUDINARY_CLOUD_NAME':      String.fromEnvironment('CLOUDINARY_CLOUD_NAME'),
-    'CLOUDINARY_FOLDER':          String.fromEnvironment('CLOUDINARY_FOLDER'),
-    'CLOUDINARY_VIDEO_FOLDER':    String.fromEnvironment('CLOUDINARY_VIDEO_FOLDER'),
-    'CLOUDINARY_VIDEO_PREFIX':    String.fromEnvironment('CLOUDINARY_VIDEO_PREFIX'),
-    'CLOUDINARY_VIDEO_PUBLIC_IDS':String.fromEnvironment('CLOUDINARY_VIDEO_PUBLIC_IDS'),
-    'CLOUDINARY_VIDEO_URLS':      String.fromEnvironment('CLOUDINARY_VIDEO_URLS'),
-    'SENDER_EMAIL':               String.fromEnvironment('SENDER_EMAIL'),
-    'MODEL':                      String.fromEnvironment('MODEL'),
-    'API_URL':                    String.fromEnvironment('API_URL'),
+    'API_KEY': String.fromEnvironment('API_KEY'),
+    'GROQ_API_KEY': String.fromEnvironment('GROQ_API_KEY'),
+    'OPENAI_API_KEY': String.fromEnvironment('OPENAI_API_KEY'),
+    'OPENWEATHER_API_KEY': String.fromEnvironment('OPENWEATHER_API_KEY'),
+    'DEFAULT_CITY': String.fromEnvironment('DEFAULT_CITY'),
+    'BREVO_API_KEY': String.fromEnvironment('BREVO_API_KEY'),
+    'CLOUDINARY_API_KEY': String.fromEnvironment('CLOUDINARY_API_KEY'),
+    'CLOUDINARY_API_SECRET': String.fromEnvironment('CLOUDINARY_API_SECRET'),
+    'CLOUDINARY_CLOUD_NAME': String.fromEnvironment('CLOUDINARY_CLOUD_NAME'),
+    'CLOUDINARY_FOLDER': String.fromEnvironment('CLOUDINARY_FOLDER'),
+    'CLOUDINARY_VIDEO_FOLDER': String.fromEnvironment(
+      'CLOUDINARY_VIDEO_FOLDER',
+    ),
+    'CLOUDINARY_VIDEO_PREFIX': String.fromEnvironment(
+      'CLOUDINARY_VIDEO_PREFIX',
+    ),
+    'CLOUDINARY_VIDEO_PUBLIC_IDS': String.fromEnvironment(
+      'CLOUDINARY_VIDEO_PUBLIC_IDS',
+    ),
+    'CLOUDINARY_VIDEO_URLS': String.fromEnvironment('CLOUDINARY_VIDEO_URLS'),
+    'SENDER_EMAIL': String.fromEnvironment('SENDER_EMAIL'),
+    'MODEL': String.fromEnvironment('MODEL'),
+    'API_URL': String.fromEnvironment('API_URL'),
   };
 
-  /// Dual-read: checks --dart-define first (AJ7), then .env fallback (local dev).
+  /// Dual-read: checks --dart-define first (AJ7), then fallback (local dev).
+  /// NOTE: flutter_dotenv is NOT a dependency (AO1: .env must not be bundled
+  /// in APK) — so there is no dotenv lookup here by design.
   String _read(String key, {String fallback = ''}) {
     final defined = _dartDefines[key];
     if (defined != null && defined.isNotEmpty) return defined.trim();
-    return (dotenv.env[key] ?? fallback).replaceAll('"', '').trim();
+    return fallback.replaceAll('"', '').trim();
   }
 
-  String get primaryAiApiKey => _read('API_KEY');
+  String get primaryAiApiKey =>
+      _read('API_KEY', fallback: ApiConfig.fallbackApiKey);
   String get groqApiKey => _read('GROQ_API_KEY', fallback: primaryAiApiKey);
   String get openAiApiKey => _read('OPENAI_API_KEY');
   String get openWeatherApiKey => _read('OPENWEATHER_API_KEY');
   String get defaultCity => _read('DEFAULT_CITY', fallback: 'Bhubaneswar');
 
   String get aiModel => _read('MODEL', fallback: defaultAiModel);
-  String get aiApiUrl => _read(
-        'API_URL',
-        fallback: ApiConfig.groqChatUrl,
-      );
+  String get aiApiUrl => _read('API_URL', fallback: ApiConfig.groqChatUrl);
 
   List<String> get aiApiKeys {
     final raw = primaryAiApiKey;

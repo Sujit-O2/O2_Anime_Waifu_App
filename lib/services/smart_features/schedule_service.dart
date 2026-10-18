@@ -1,0 +1,3 @@
+class ScheduleService {
+  void planDay() {}
+}

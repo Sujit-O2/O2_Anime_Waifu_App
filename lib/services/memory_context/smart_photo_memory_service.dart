@@ -3,7 +3,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// 💕 Smart Photo Memory Album
 ///
 /// Auto-organizes photos shared with Zero Two with AI-generated captions,
@@ -33,8 +32,11 @@ class SmartPhotoMemoryService {
     try {
       await _loadMemories();
       _isInitialized = true;
-      AppLogger.debug('PhotoMemory', 'Initialized with ${_memories.length} memories');
-    } catch (e, st) {
+      AppLogger.debug(
+        'PhotoMemory',
+        'Initialized with ${_memories.length} memories',
+      );
+    } catch (e) {
       AppLogger.debug('PhotoMemory', 'Init error: $e');
     }
   }
@@ -222,8 +224,9 @@ class SmartPhotoMemoryService {
 
       // Use most recent mood for each day
       if (!timeline.containsKey(date) ||
-          memory.timestamp
-              .isAfter(timeline.keys.firstWhere((d) => d == date))) {
+          memory.timestamp.isAfter(
+            timeline.keys.firstWhere((d) => d == date),
+          )) {
         timeline[date] = memory.detectedMood;
       }
     }
@@ -245,25 +248,35 @@ class SmartPhotoMemoryService {
     }
 
     final recentHappyCount = recentMemories
-        .where((m) =>
-            m.detectedMood == MoodType.happy ||
-            m.detectedMood == MoodType.playful)
+        .where(
+          (m) =>
+              m.detectedMood == MoodType.happy ||
+              m.detectedMood == MoodType.playful,
+        )
         .length;
 
     final olderHappyCount = olderMemories
-        .where((m) =>
-            m.detectedMood == MoodType.happy ||
-            m.detectedMood == MoodType.playful)
+        .where(
+          (m) =>
+              m.detectedMood == MoodType.happy ||
+              m.detectedMood == MoodType.playful,
+        )
         .length;
 
     final recentSadCount = recentMemories
-        .where((m) =>
-            m.detectedMood == MoodType.sad || m.detectedMood == MoodType.tired)
+        .where(
+          (m) =>
+              m.detectedMood == MoodType.sad ||
+              m.detectedMood == MoodType.tired,
+        )
         .length;
 
     final olderSadCount = olderMemories
-        .where((m) =>
-            m.detectedMood == MoodType.sad || m.detectedMood == MoodType.tired)
+        .where(
+          (m) =>
+              m.detectedMood == MoodType.sad ||
+              m.detectedMood == MoodType.tired,
+        )
         .length;
 
     if (recentHappyCount > olderHappyCount * 1.5) {
@@ -390,14 +403,18 @@ class SmartPhotoMemoryService {
     highlights.addAll(yearMemories.where((m) => m.isFavorite));
 
     // Add happy moments
-    highlights.addAll(yearMemories
-        .where((m) => m.detectedMood == MoodType.happy && !m.isFavorite)
-        .take(5));
+    highlights.addAll(
+      yearMemories
+          .where((m) => m.detectedMood == MoodType.happy && !m.isFavorite)
+          .take(5),
+    );
 
     // Add loving moments
-    highlights.addAll(yearMemories
-        .where((m) => m.detectedMood == MoodType.loving && !m.isFavorite)
-        .take(5));
+    highlights.addAll(
+      yearMemories
+          .where((m) => m.detectedMood == MoodType.loving && !m.isFavorite)
+          .take(5),
+    );
 
     // Remove duplicates and limit to 20
     final uniqueHighlights = highlights.toSet().toList();
@@ -476,7 +493,7 @@ class SmartPhotoMemoryService {
       final prefs = PrefsCache.instance;
       final jsonList = _memories.map((m) => m.toJson()).toList();
       await prefs.setString(_storageKey, jsonEncode(jsonList));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('PhotoMemory', 'Save error: $e');
     }
   }
@@ -490,10 +507,13 @@ class SmartPhotoMemoryService {
       if (jsonString != null && jsonString.isNotEmpty) {
         final jsonList = jsonDecode(jsonString) as List<dynamic>;
         _memories.clear();
-        _memories.addAll(jsonList
-            .map((json) => PhotoMemory.fromJson(json as Map<String, dynamic>)));
+        _memories.addAll(
+          jsonList.map(
+            (json) => PhotoMemory.fromJson(json as Map<String, dynamic>),
+          ),
+        );
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('PhotoMemory', 'Load error: $e');
     }
   }

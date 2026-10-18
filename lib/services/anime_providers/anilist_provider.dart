@@ -31,7 +31,8 @@ class AniListProvider implements AnimeProvider {
   Future<void> _rateLimit() async {
     final last = _lastCallAt;
     if (last != null) {
-      final waitMs = _kMinGap.inMilliseconds -
+      final waitMs =
+          _kMinGap.inMilliseconds -
           DateTime.now().difference(last).inMilliseconds;
       if (waitMs > 0) {
         await Future<void>.delayed(Duration(milliseconds: waitMs));
@@ -41,9 +42,9 @@ class AniListProvider implements AnimeProvider {
   }
 
   Map<String, String> get _headers => const {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      };
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+  };
 
   @override
   String get name => 'AniList';
@@ -71,7 +72,9 @@ class AniListProvider implements AnimeProvider {
       final trimmed = resp.body.trimLeft();
       if (trimmed.startsWith('<')) {
         AppLogger.warn(
-            'AniList', '_gql 200 OK with HTML body — probable intercept, ignoring');
+          'AniList',
+          '_gql 200 OK with HTML body — probable intercept, ignoring',
+        );
         return [];
       }
       dynamic decoded;
@@ -109,9 +112,11 @@ class AniListProvider implements AnimeProvider {
   Future<List<AnimeItem>> searchAnime(String title, {int limit = 24}) async {
     // AB94: claim a token; AB89: cap the query length.
     final token = ++_searchToken;
-    final capped =
-        title.trim().length > _kMaxQueryLength ? title.trim().substring(0, _kMaxQueryLength) : title.trim();
-    const query = '''
+    final capped = title.trim().length > _kMaxQueryLength
+        ? title.trim().substring(0, _kMaxQueryLength)
+        : title.trim();
+    const query =
+        '''
       query(\$search: String, \$perPage: Int) {
         Page(perPage: \$perPage) {
           media(search: \$search, type: ANIME, sort: SEARCH_MATCH) {
@@ -130,7 +135,8 @@ class AniListProvider implements AnimeProvider {
 
   @override
   Future<List<AnimeItem>> getTrending({int limit = 24}) async {
-    const query = '''
+    const query =
+        '''
       query(\$perPage: Int) {
         Page(perPage: \$perPage) {
           media(type: ANIME, sort: TRENDING_DESC) {
@@ -144,7 +150,8 @@ class AniListProvider implements AnimeProvider {
 
   @override
   Future<List<AnimeItem>> getPopular({int limit = 24}) async {
-    const query = '''
+    const query =
+        '''
       query(\$perPage: Int) {
         Page(perPage: \$perPage) {
           media(type: ANIME, sort: POPULARITY_DESC) {
@@ -223,7 +230,10 @@ class AniListProvider implements AnimeProvider {
         orElse: () => episodes.first,
       );
 
-      return await _hianime.getVideoSourcesForType(targetEpisode.id, type: type);
+      return await _hianime.getVideoSourcesForType(
+        targetEpisode.id,
+        type: type,
+      );
     } catch (e, st) {
       AppLogger.error('AniList', 'getVideoSourcesForType failed', e, st);
       return [];
@@ -255,9 +265,12 @@ class AniListProvider implements AnimeProvider {
     return AnimeItem(
       id: '${value['id']}',
       title: displayTitle,
-      description: (value['description'] as String? ?? '')
-          .replaceAll(RegExp(r'<[^>]*>'), ''),
-      coverUrl: coverImage['extraLarge'] as String? ??
+      description: (value['description'] as String? ?? '').replaceAll(
+        RegExp(r'<[^>]*>'),
+        '',
+      ),
+      coverUrl:
+          coverImage['extraLarge'] as String? ??
           coverImage['large'] as String? ??
           '',
       status: status,
@@ -339,13 +352,8 @@ class AniListProvider implements AnimeProvider {
 }
 
 class _AniListMediaMeta {
-  const _AniListMediaMeta({
-    required this.titles,
-    required this.episodeCount,
-  });
+  const _AniListMediaMeta({required this.titles, required this.episodeCount});
 
   final List<String> titles;
   final int episodeCount;
 }
-
-

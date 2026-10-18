@@ -20,12 +20,20 @@ void showSuccessSnackbar(BuildContext context, String message) {
                 gradient: tokens.heroGradient,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(Icons.check, color: theme.colorScheme.onPrimary, size: 18),
+              child: Icon(
+                Icons.check,
+                color: theme.colorScheme.onPrimary,
+                size: 18,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: theme.colorScheme.onSurface)),
+              child: Text(
+                message,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: theme.colorScheme.onSurface),
+              ),
             ),
           ],
         ),
@@ -51,15 +59,19 @@ void showErrorSnackbar(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         content: Row(
           children: [
-            Icon(Icons.error_outline_rounded,
-                color: theme.colorScheme.onErrorContainer, size: 20),
+            Icon(
+              Icons.error_outline_rounded,
+              color: theme.colorScheme.onErrorContainer,
+              size: 20,
+            ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(message,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style:
-                      TextStyle(color: theme.colorScheme.onErrorContainer)),
+              child: Text(
+                message,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: theme.colorScheme.onErrorContainer),
+              ),
             ),
           ],
         ),
@@ -74,7 +86,12 @@ void showErrorSnackbar(
     );
 }
 
-void showUndoSnackbar(BuildContext context, String message, VoidCallback onUndo) {  final theme = Theme.of(context);
+void showUndoSnackbar(
+  BuildContext context,
+  String message,
+  VoidCallback onUndo,
+) {
+  final theme = Theme.of(context);
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
@@ -83,7 +100,7 @@ void showUndoSnackbar(BuildContext context, String message, VoidCallback onUndo)
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         content: Text(message),
         action: SnackBarAction(
-          label: 'Undo', // TODO(i18n): wrap with AppLocalizations
+          label: 'Undo',
           textColor: theme.colorScheme.tertiary,
           onPressed: onUndo,
         ),

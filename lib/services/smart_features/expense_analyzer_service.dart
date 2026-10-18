@@ -1,7 +1,6 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 
-
 class ExpenseItem {
   final String id;
   final String title;
@@ -22,24 +21,24 @@ class ExpenseItem {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'amount': amount,
-        'category': category,
-        'date': date.toIso8601String(),
-        'merchant': merchant,
-        'notes': notes,
-      };
+    'id': id,
+    'title': title,
+    'amount': amount,
+    'category': category,
+    'date': date.toIso8601String(),
+    'merchant': merchant,
+    'notes': notes,
+  };
 
   factory ExpenseItem.fromJson(Map<String, dynamic> json) => ExpenseItem(
-        id: json['id'],
-        title: json['title'],
-        amount: json['amount'].toDouble(),
-        category: json['category'],
-        date: DateTime.parse(json['date']),
-        merchant: json['merchant'],
-        notes: json['notes'],
-      );
+    id: json['id'],
+    title: json['title'],
+    amount: json['amount'].toDouble(),
+    category: json['category'],
+    date: DateTime.parse(json['date']),
+    merchant: json['merchant'],
+    notes: json['notes'],
+  );
 }
 
 class ExpenseSummary {
@@ -107,8 +106,9 @@ class ExpenseAnalyzerService {
     final targetYear = year ?? now.year;
 
     final expenses = await getExpenses();
-    final filtered = expenses.where((e) =>
-        e.date.month == targetMonth && e.date.year == targetYear).toList();
+    final filtered = expenses
+        .where((e) => e.date.month == targetMonth && e.date.year == targetYear)
+        .toList();
 
     final byCategory = <String, double>{};
     for (final e in filtered) {
@@ -130,8 +130,9 @@ class ExpenseAnalyzerService {
 
     for (int i = 0; i < months; i++) {
       final date = DateTime(now.year, now.month - i, 1);
-      final monthExpenses = expenses.where((e) =>
-          e.date.month == date.month && e.date.year == date.year);
+      final monthExpenses = expenses.where(
+        (e) => e.date.month == date.month && e.date.year == date.year,
+      );
       final total = monthExpenses.fold(0.0, (sum, e) => sum + e.amount);
       result['${date.month}/${date.year}'] = total;
     }

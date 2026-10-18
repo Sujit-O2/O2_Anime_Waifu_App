@@ -19,53 +19,53 @@ class _BlockBlastState extends State<BlockBlastPage> {
     [
       [0, 0],
       [0, 1],
-      [0, 2]
+      [0, 2],
     ],
     [
       [0, 0],
       [1, 0],
-      [2, 0]
+      [2, 0],
     ],
     [
       [0, 0],
       [0, 1],
       [1, 0],
-      [1, 1]
+      [1, 1],
     ],
     [
       [0, 0],
       [0, 1],
       [0, 2],
-      [1, 0]
+      [1, 0],
     ],
     [
       [0, 0],
       [0, 1],
       [0, 2],
-      [1, 2]
+      [1, 2],
     ],
     [
       [0, 0],
       [1, 0],
       [1, 1],
-      [2, 1]
+      [2, 1],
     ],
     [
       [0, 1],
       [1, 0],
       [1, 1],
-      [2, 0]
+      [2, 0],
     ],
     [
       [0, 0],
-      [0, 1]
+      [0, 1],
     ],
     [
       [0, 0],
-      [1, 0]
+      [1, 0],
     ],
     [
-      [0, 0]
+      [0, 0],
     ],
   ];
 
@@ -100,8 +100,9 @@ class _BlockBlastState extends State<BlockBlastPage> {
     super.initState();
     _bgAsset = randomO2GameBackground();
     _loadDB();
-    GameSoundsService.instance
-        .playBackgroundMusic('sounds/game_puzzle_bgm.ogg');
+    GameSoundsService.instance.playBackgroundMusic(
+      'sounds/game_puzzle_bgm.ogg',
+    );
   }
 
   @override
@@ -124,16 +125,21 @@ class _BlockBlastState extends State<BlockBlastPage> {
   Future<void> _saveDB() async {
     _totalPlayed++;
     if (_score > _bestScore) _bestScore = _score;
-    await GameProgressDB.instance.save('block_blast',
-        level: _level, bestScore: _bestScore, totalPlayed: _totalPlayed);
+    await GameProgressDB.instance.save(
+      'block_blast',
+      level: _level,
+      bestScore: _bestScore,
+      totalPlayed: _totalPlayed,
+    );
   }
 
   void _newGame() {
     _grid = List.generate(_rows, (_) => List.filled(_cols, -1));
     final prefill = min((_level - 1) * 3, 20);
     for (int i = 0; i < prefill; i++) {
-      _grid[_rng.nextInt(_rows)][_rng.nextInt(_cols)] =
-          _rng.nextInt(_pieceColors.length);
+      _grid[_rng.nextInt(_rows)][_rng.nextInt(_cols)] = _rng.nextInt(
+        _pieceColors.length,
+      );
     }
     _spawnPieces();
     _gameOver = false;
@@ -141,12 +147,15 @@ class _BlockBlastState extends State<BlockBlastPage> {
 
   void _spawnPieces({int depth = 0}) {
     _pieces = List.generate(
-        3,
-        (_) => _shapes[_rng.nextInt(_shapes.length)]
-            .map((r) => List<int>.from(r))
-            .toList());
+      3,
+      (_) => _shapes[_rng.nextInt(_shapes.length)]
+          .map((r) => List<int>.from(r))
+          .toList(),
+    );
     _pieceColorList = List.generate(
-        3, (_) => _pieceColors[_rng.nextInt(_pieceColors.length)]);
+      3,
+      (_) => _pieceColors[_rng.nextInt(_pieceColors.length)],
+    );
     _hoverPiece = null;
     if (!_canPlaceAny()) {
       if (depth == 0) _lives--;
@@ -220,10 +229,14 @@ class _BlockBlastState extends State<BlockBlastPage> {
     final box = _boardKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return (0, 0);
     final local = box.globalToLocal(global);
-    final col =
-        ((local.dx - _cellSize / 2) / _cellSize).round().clamp(0, _cols - 1);
-    final row =
-        ((local.dy - _cellSize / 2) / _cellSize).round().clamp(0, _rows - 1);
+    final col = ((local.dx - _cellSize / 2) / _cellSize).round().clamp(
+      0,
+      _cols - 1,
+    );
+    final row = ((local.dy - _cellSize / 2) / _cellSize).round().clamp(
+      0,
+      _rows - 1,
+    );
     return (row, col);
   }
 
@@ -257,26 +270,30 @@ class _BlockBlastState extends State<BlockBlastPage> {
       width: maxC * cellSize,
       height: maxR * cellSize,
       child: Stack(
-          children: shape
-              .map((cell) => Positioned(
-                    left: cell[1] * cellSize,
-                    top: cell[0] * cellSize,
-                    child: Container(
-                      width: cellSize - 2,
-                      height: cellSize - 2,
-                      decoration: BoxDecoration(
-                        color: _pieceColorList[pi],
-                        borderRadius: BorderRadius.circular(4),
-                        boxShadow: [
-                          BoxShadow(
-                              color: _pieceColorList[pi].withValues(alpha: 0.5),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2))
-                        ],
+        children: shape
+            .map(
+              (cell) => Positioned(
+                left: cell[1] * cellSize,
+                top: cell[0] * cellSize,
+                child: Container(
+                  width: cellSize - 2,
+                  height: cellSize - 2,
+                  decoration: BoxDecoration(
+                    color: _pieceColorList[pi],
+                    borderRadius: BorderRadius.circular(4),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _pieceColorList[pi].withValues(alpha: 0.5),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
                       ),
-                    ),
-                  ))
-              .toList()),
+                    ],
+                  ),
+                ),
+              ),
+            )
+            .toList(),
+      ),
     );
   }
 
@@ -291,182 +308,248 @@ class _BlockBlastState extends State<BlockBlastPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                color: Colors.white),
-            onPressed: () => Navigator.pop(context)),
-        title: Text(/* TODO(i18n) */ 'Block Blast — $_score pts',
-            style: GoogleFonts.outfit(
-                color: Colors.orangeAccent, fontWeight: FontWeight.w800)),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          /* TODO(i18n) */ 'Block Blast — $_score pts',
+          style: GoogleFonts.outfit(
+            color: Colors.orangeAccent,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ),
-      body: Stack(children: [
-        GameBackdrop(
+      body: Stack(
+        children: [
+          GameBackdrop(
             asset: _bgAsset,
             glowColor: Colors.orangeAccent,
-            surfaceTint: const Color(0xFF120800)),
-        _gameOver
-            ? Center(
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(/* TODO(i18n) */ 'Game Over!',
-                    style: GoogleFonts.outfit(
-                        color: Colors.redAccent,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w900)),
-                const SizedBox(height: 8),
-                Text(/* TODO(i18n) */ 'Score: $_score',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700)),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orangeAccent,
-                      foregroundColor: Colors.black,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20)),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 36, vertical: 14)),
-                  onPressed: () => setState(() {
-                    _lives = 3;
-                    _score = 0;
-                    _level = 1;
-                    _newGame();
-                  }),
-                  child: Text(/* TODO(i18n) */ 'Play Again',
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w800, fontSize: 16)),
-                ),
-              ]))
-            : Column(children: [
-                Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
+            surfaceTint: const Color(0xFF120800),
+          ),
+          _gameOver
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        /* TODO(i18n) */ 'Game Over!',
+                        style: GoogleFonts.outfit(
+                          color: Colors.redAccent,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        /* TODO(i18n) */ 'Score: $_score',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.orangeAccent,
+                          foregroundColor: Colors.black,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 36,
+                            vertical: 14,
+                          ),
+                        ),
+                        onPressed: () => setState(() {
+                          _lives = 3;
+                          _score = 0;
+                          _level = 1;
+                          _newGame();
+                        }),
+                        child: Text(
+                          /* TODO(i18n) */ 'Play Again',
+                          style: GoogleFonts.outfit(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           for (int i = 0; i < 3; i++)
-                            Text(i < _lives ? '❤️' : '🖤',
-                                style: const TextStyle(fontSize: 18)),
+                            Text(
+                              i < _lives ? '❤️' : '🖤',
+                              style: const TextStyle(fontSize: 18),
+                            ),
                           const SizedBox(width: 12),
                           Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 3),
-                              decoration: BoxDecoration(
-                                  color: Colors.orangeAccent
-                                      .withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(12)),
-                              child: Text(/* TODO(i18n) */ 'LVL $_level',
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.orangeAccent,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w800))),
-                          const SizedBox(width: 8),
-                          Text(/* TODO(i18n) */ '🏆 $_bestScore',
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.orangeAccent.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              /* TODO(i18n) */ 'LVL $_level',
                               style: GoogleFonts.outfit(
-                                  color: Colors.amberAccent,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700)),
-                        ])),
-                Center(
-                    child: Container(
-                  key: _boardKey,
-                  width: boardSize,
-                  height: boardSize,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
-                  ),
-                  child: Stack(children: [
-                    Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
-                        mainAxisSize: MainAxisSize.min,
-                        children: List.generate(
-                          _rows,
-                          (r) => Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: List.generate(_cols, (c) {
-                                final colorIdx = _grid[r][c];
-                                bool isGhost = false;
-                                bool ghostOk = false;
-                                if (_hoverPiece != null) {
-                                  for (final cell in _pieces[_hoverPiece!]) {
-                                    if (_ghostRow + cell[0] == r &&
-                                        _ghostCol + cell[1] == c) {
-                                      isGhost = true;
-                                      ghostOk = _ghostValid;
-                                      break;
-                                    }
-                                  }
-                                }
-                                return Container(
-                                  width: _cellSize,
-                                  height: _cellSize,
-                                  margin: const EdgeInsets.all(1),
-                                  decoration: BoxDecoration(
-                                    color: isGhost
-                                        ? (ghostOk
-                                            ? _pieceColorList[_hoverPiece!]
-                                                .withValues(alpha: 0.55)
-                                            : Colors.redAccent
-                                                .withValues(alpha: 0.35))
-                                        : colorIdx >= 0
-                                            ? _pieceColors[colorIdx]
-                                            : Colors.white
-                                                .withValues(alpha: 0.04),
-                                    borderRadius: BorderRadius.circular(4),
-                                    border: Border.all(
-                                      color: isGhost
-                                          ? (ghostOk
-                                              ? _pieceColorList[_hoverPiece!]
-                                              : Colors.redAccent)
-                                          : Colors.white
-                                              .withValues(alpha: 0.08),
-                                      width: isGhost ? 1.5 : 0.5,
-                                    ),
-                                  ),
-                                );
-                              })),
-                        )),
-                  ]),
-                )),
-                const SizedBox(height: 20),
-                Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: List.generate(3, (pi) {
-                      if (_pieces[pi].isEmpty)
-                        return const SizedBox(width: 80, height: 80);
-                      return Draggable<int>(
-                        data: pi,
-                        onDragUpdate: (d) =>
-                            _onDragUpdate(pi, d.globalPosition),
-                        onDragEnd: (d) => _onDragEnd(pi, d.offset),
-                        onDraggableCanceled: (_, _) =>
-                            setState(() => _hoverPiece = null),
-                        feedback: Opacity(
-                            opacity: 0.85,
-                            child: _buildPieceWidget(pi, cellSize: _cellSize)),
-                        childWhenDragging: Opacity(
-                            opacity: 0.25, child: _buildPieceWidget(pi)),
-                        child: Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                                color:
-                                    _pieceColorList[pi].withValues(alpha: 0.4),
-                                width: 1.5),
+                                color: Colors.orangeAccent,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ),
-                          child: _buildPieceWidget(pi),
+                          const SizedBox(width: 8),
+                          Text(
+                            /* TODO(i18n) */ '🏆 $_bestScore',
+                            style: GoogleFonts.outfit(
+                              color: Colors.amberAccent,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Center(
+                      child: Container(
+                        key: _boardKey,
+                        width: boardSize,
+                        height: boardSize,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.24),
+                          ),
                         ),
-                      );
-                    })),
-                const SizedBox(height: 12),
-                Text(/* TODO(i18n) */ 'Drag pieces onto the board',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-                const SizedBox(height: 16),
-              ]),
-      ]),
+                        child: Stack(
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: List.generate(
+                                _rows,
+                                (r) => Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: List.generate(_cols, (c) {
+                                    final colorIdx = _grid[r][c];
+                                    bool isGhost = false;
+                                    bool ghostOk = false;
+                                    if (_hoverPiece != null) {
+                                      for (final cell
+                                          in _pieces[_hoverPiece!]) {
+                                        if (_ghostRow + cell[0] == r &&
+                                            _ghostCol + cell[1] == c) {
+                                          isGhost = true;
+                                          ghostOk = _ghostValid;
+                                          break;
+                                        }
+                                      }
+                                    }
+                                    return Container(
+                                      width: _cellSize,
+                                      height: _cellSize,
+                                      margin: const EdgeInsets.all(1),
+                                      decoration: BoxDecoration(
+                                        color: isGhost
+                                            ? (ghostOk
+                                                  ? _pieceColorList[_hoverPiece!]
+                                                        .withValues(alpha: 0.55)
+                                                  : Colors.redAccent.withValues(
+                                                      alpha: 0.35,
+                                                    ))
+                                            : colorIdx >= 0
+                                            ? _pieceColors[colorIdx]
+                                            : Colors.white.withValues(
+                                                alpha: 0.04,
+                                              ),
+                                        borderRadius: BorderRadius.circular(4),
+                                        border: Border.all(
+                                          color: isGhost
+                                              ? (ghostOk
+                                                    ? _pieceColorList[_hoverPiece!]
+                                                    : Colors.redAccent)
+                                              : Colors.white.withValues(
+                                                  alpha: 0.08,
+                                                ),
+                                          width: isGhost ? 1.5 : 0.5,
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: List.generate(3, (pi) {
+                        if (_pieces[pi].isEmpty)
+                          return const SizedBox(width: 80, height: 80);
+                        return Draggable<int>(
+                          data: pi,
+                          onDragUpdate: (d) =>
+                              _onDragUpdate(pi, d.globalPosition),
+                          onDragEnd: (d) => _onDragEnd(pi, d.offset),
+                          onDraggableCanceled: (_, _) =>
+                              setState(() => _hoverPiece = null),
+                          feedback: Opacity(
+                            opacity: 0.85,
+                            child: _buildPieceWidget(pi, cellSize: _cellSize),
+                          ),
+                          childWhenDragging: Opacity(
+                            opacity: 0.25,
+                            child: _buildPieceWidget(pi),
+                          ),
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: _pieceColorList[pi].withValues(
+                                  alpha: 0.4,
+                                ),
+                                width: 1.5,
+                              ),
+                            ),
+                            child: _buildPieceWidget(pi),
+                          ),
+                        );
+                      }),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      /* TODO(i18n) */ 'Drag pieces onto the board',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 11,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
+        ],
+      ),
     );
   }
 }

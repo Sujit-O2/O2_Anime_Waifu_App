@@ -1,0 +1,3 @@
+class CharacterArcService {
+  void advanceArc() {}
+}

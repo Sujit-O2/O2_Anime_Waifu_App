@@ -26,17 +26,40 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
   late AnimationController _matchBounceCtrl;
   late Animation<double> _matchBounce;
 
-  static const _emojis = ['🌸', '⭐', '🌙', '🔥', '💎', '🎵', '🎮', '🌸', '💜', '🎯', '🌊', '🦋'];
+  static const _emojis = [
+    '🌸',
+    '⭐',
+    '🌙',
+    '🔥',
+    '💎',
+    '🎵',
+    '🎮',
+    '🌸',
+    '💜',
+    '🎯',
+    '🌊',
+    '🦋',
+  ];
 
   @override
   void initState() {
     super.initState();
-    _confettiCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
-    _levelGlowCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..repeat(reverse: true);
-    _levelGlow = Tween<double>(begin: 0.3, end: 1.0).animate(
-      CurvedAnimation(parent: _levelGlowCtrl, curve: Curves.easeInOut),
+    _confettiCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
     );
-    _matchBounceCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+    _levelGlowCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat(reverse: true);
+    _levelGlow = Tween<double>(
+      begin: 0.3,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _levelGlowCtrl, curve: Curves.easeInOut));
+    _matchBounceCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
     _matchBounce = Tween<double>(begin: 1.0, end: 1.3).animate(
       CurvedAnimation(parent: _matchBounceCtrl, curve: Curves.elasticOut),
     );
@@ -54,7 +77,10 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
   void _initBoard() {
     final pairs = _level + 3;
     final emojiSubset = _emojis.take(pairs).toList();
-    final tiles = [...emojiSubset, ...emojiSubset].map((e) => _CardTile(emoji: e)).toList();
+    final tiles = [
+      ...emojiSubset,
+      ...emojiSubset,
+    ].map((e) => _CardTile(emoji: e)).toList();
     tiles.shuffle(Random());
     setState(() {
       _cards = tiles;
@@ -117,13 +143,23 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text('🎉 Level $_level Complete!', style: GoogleFonts.outfit(color: const Color(0xFFFFD700) /* TODO(i18n) */, fontSize: 22)),
+        title: Text(
+          '🎉 Level $_level Complete!',
+          style: GoogleFonts.outfit(
+            color: const Color(0xFFFFD700) /* TODO(i18n) */,
+            fontSize: 22,
+          ),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             _statRow('Moves', '$_moves', const Color(0xFF2196F3)),
             _statRow('Score', '$_score', const Color(0xFF4CAF50)),
-            _statRow('Bonus', '+${bonus > 0 ? bonus : 0}', const Color(0xFFFFEB3B)),
+            _statRow(
+              'Bonus',
+              '+${bonus > 0 ? bonus : 0}',
+              const Color(0xFFFFEB3B),
+            ),
           ],
         ),
         actions: [
@@ -133,7 +169,10 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
               setState(() => _level++);
               _initBoard();
             },
-            child: Text('Level ${_level + 1}', style: const TextStyle(color: Color(0xFFFFD700) /* TODO(i18n) */)),
+            child: Text(
+              'Level ${_level + 1}',
+              style: const TextStyle(color: Color(0xFFFFD700) /* TODO(i18n) */),
+            ),
           ),
         ],
       ),
@@ -146,8 +185,19 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
-          Text(value, style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w700)),
+          Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.7),
+            ),
+          ),
+          Text(
+            value,
+            style: GoogleFonts.outfit(
+              color: color,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );
@@ -157,7 +207,11 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
   Widget build(BuildContext context) {
     final AppDesignTokens tokens = context.appTokens;
     final ThemeData theme = Theme.of(context);
-    final cols = _cards.length <= 8 ? 4 : _cards.length <= 12 ? 4 : 4;
+    final cols = _cards.length <= 8
+        ? 4
+        : _cards.length <= 12
+        ? 4
+        : 4;
 
     return Scaffold(
       body: Container(
@@ -169,7 +223,9 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Padding(
                 padding: const EdgeInsets.all(16),
@@ -177,12 +233,27 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
                   children: [
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+                      icon: Icon(
+                        Icons.arrow_back_ios_new,
+                        color: tokens.onSurface,
+                        size: 20,
+                      ),
                     ),
                     const SizedBox(width: 8),
-                    Icon(Icons.grid_view, color: theme.colorScheme.primary, size: 24),
+                    Icon(
+                      Icons.grid_view,
+                      color: theme.colorScheme.primary,
+                      size: 24,
+                    ),
                     const SizedBox(width: 8),
-                    Text('Memory Match', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800) /* TODO(i18n) */),
+                    Text(
+                      'Memory Match',
+                      style: GoogleFonts.outfit(
+                        color: tokens.onSurface,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                      ) /* TODO(i18n) */,
+                    ),
                     const Spacer(),
                     _stat('🏆', '$_score', tokens),
                     _stat('🔄', '$_moves', tokens),
@@ -194,12 +265,17 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
               AnimatedBuilder(
                 animation: _levelGlow,
                 builder: (_, child) => Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFFFD700).withValues(alpha: _levelGlow.value * 0.3),
+                        color: const Color(
+                          0xFFFFD700,
+                        ).withValues(alpha: _levelGlow.value * 0.3),
                         blurRadius: 16,
                         spreadRadius: 2,
                       ),
@@ -210,9 +286,20 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.star, color: Color(0xFFFFD700), size: 16),
+                        const Icon(
+                          Icons.star,
+                          color: Color(0xFFFFD700),
+                          size: 16,
+                        ),
                         const SizedBox(width: 6),
-                        Text('Level $_level • ${_cards.length ~/ 2} Pairs', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14) /* TODO(i18n) */),
+                        Text(
+                          'Level $_level • ${_cards.length ~/ 2} Pairs',
+                          style: GoogleFonts.outfit(
+                            color: tokens.onSurface,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ) /* TODO(i18n) */,
+                        ),
                       ],
                     ),
                   ),
@@ -245,7 +332,14 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
   Widget _stat(String emoji, String value, AppDesignTokens tokens) {
     return Padding(
       padding: const EdgeInsets.only(left: 8),
-      child: Text('$emoji $value', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14) /* TODO(i18n) */),
+      child: Text(
+        '$emoji $value',
+        style: GoogleFonts.outfit(
+          color: tokens.onSurface,
+          fontWeight: FontWeight.w700,
+          fontSize: 14,
+        ) /* TODO(i18n) */,
+      ),
     );
   }
 
@@ -260,10 +354,7 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
         builder: (_, child) {
           final isMatched = card.matched;
           final bounce = isMatched ? _matchBounce.value : 1.0;
-          return Transform.scale(
-            scale: bounce,
-            child: child,
-          );
+          return Transform.scale(scale: bounce, child: child);
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
@@ -275,8 +366,14 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: card.matched
-                        ? [const Color(0xFF4CAF50).withValues(alpha: 0.3), const Color(0xFF4CAF50).withValues(alpha: 0.1)]
-                        : [theme.colorScheme.primary.withValues(alpha: 0.3), theme.colorScheme.primary.withValues(alpha: 0.1)],
+                        ? [
+                            const Color(0xFF4CAF50).withValues(alpha: 0.3),
+                            const Color(0xFF4CAF50).withValues(alpha: 0.1),
+                          ]
+                        : [
+                            theme.colorScheme.primary.withValues(alpha: 0.3),
+                            theme.colorScheme.primary.withValues(alpha: 0.1),
+                          ],
                   )
                 : LinearGradient(
                     begin: Alignment.topLeft,
@@ -285,12 +382,23 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
                   ),
             border: Border.all(
               color: revealed
-                  ? card.matched ? const Color(0xFF4CAF50) : theme.colorScheme.primary
+                  ? card.matched
+                        ? const Color(0xFF4CAF50)
+                        : theme.colorScheme.primary
                   : tokens.outline,
               width: revealed ? 2 : 1,
             ),
             boxShadow: revealed
-                ? [BoxShadow(color: (card.matched ? const Color(0xFF4CAF50) : theme.colorScheme.primary).withValues(alpha: 0.2), blurRadius: 12)]
+                ? [
+                    BoxShadow(
+                      color:
+                          (card.matched
+                                  ? const Color(0xFF4CAF50)
+                                  : theme.colorScheme.primary)
+                              .withValues(alpha: 0.2),
+                      blurRadius: 12,
+                    ),
+                  ]
                 : null,
           ),
           child: Center(
@@ -307,16 +415,34 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
                         ..setEntry(3, 2, 0.001)
                         ..rotateY(animation.value * pi),
                       child: animation.value < 0.5
-                          ? Icon(Icons.question_mark, color: tokens.textMuted, size: 24)
-                          : Text(card.emoji, style: TextStyle(fontSize: card.matched ? 28 : 32)),
+                          ? Icon(
+                              Icons.question_mark,
+                              color: tokens.textMuted,
+                              size: 24,
+                            )
+                          : Text(
+                              card.emoji,
+                              style: TextStyle(
+                                fontSize: card.matched ? 28 : 32,
+                              ),
+                            ),
                     ),
                   );
                 }
                 return child;
               },
               child: revealed
-                  ? Text(card.emoji, key: const ValueKey('emoji'), style: TextStyle(fontSize: card.matched ? 28 : 32))
-                  : Icon(Icons.question_mark, key: const ValueKey('hidden'), color: tokens.textMuted, size: 24),
+                  ? Text(
+                      card.emoji,
+                      key: const ValueKey('emoji'),
+                      style: TextStyle(fontSize: card.matched ? 28 : 32),
+                    )
+                  : Icon(
+                      Icons.question_mark,
+                      key: const ValueKey('hidden'),
+                      color: tokens.textMuted,
+                      size: 24,
+                    ),
             ),
           ),
         ),

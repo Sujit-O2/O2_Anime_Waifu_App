@@ -1,4 +1,4 @@
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:anime_waifu/core/observability/crashlytics_reporter.dart';
 import 'dart:async' as dart_async;
 import 'dart:async' show unawaited;
 import 'dart:io' show HandshakeException, HttpException, SocketException;
@@ -149,7 +149,9 @@ class CancelledException extends AppException {
 
 /// Central error handler for the application
 class ErrorHandler {
-  static void handle(Object e, StackTrace st) { AppLogger.error('ErrorHandler', 'Unhandled error', e, st); }
+  static void handle(Object e, StackTrace st) {
+    AppLogger.error('ErrorHandler', 'Unhandled error', e, st);
+  }
 
   static final ErrorHandler _instance = ErrorHandler._internal();
 
@@ -170,65 +172,65 @@ class ErrorHandler {
   ) {
     return switch (kind) {
       _ExceptionKind.forbidden => ForbiddenException(
-          message: message,
-          code: code,
-          originalError: originalError,
-          stackTrace: stackTrace,
-        ),
+        message: message,
+        code: code,
+        originalError: originalError,
+        stackTrace: stackTrace,
+      ),
       _ExceptionKind.unauthorized => UnauthorizedException(
-          message: message,
-          code: code,
-          originalError: originalError,
-          stackTrace: stackTrace,
-        ),
+        message: message,
+        code: code,
+        originalError: originalError,
+        stackTrace: stackTrace,
+      ),
       _ExceptionKind.validation => ValidationException(
-          message: message,
-          code: code,
-          originalError: originalError,
-          stackTrace: stackTrace,
-        ),
+        message: message,
+        code: code,
+        originalError: originalError,
+        stackTrace: stackTrace,
+      ),
       _ExceptionKind.notFound => NotFoundException(
-          message: message,
-          code: code,
-          originalError: originalError,
-          stackTrace: stackTrace,
-        ),
+        message: message,
+        code: code,
+        originalError: originalError,
+        stackTrace: stackTrace,
+      ),
       _ExceptionKind.network => NetworkException(
-          message: message,
-          code: code,
-          originalError: originalError,
-          stackTrace: stackTrace,
-        ),
+        message: message,
+        code: code,
+        originalError: originalError,
+        stackTrace: stackTrace,
+      ),
       _ExceptionKind.unavailable => ServiceUnavailableException(
-          message: message,
-          code: code,
-          originalError: originalError,
-          stackTrace: stackTrace,
-        ),
+        message: message,
+        code: code,
+        originalError: originalError,
+        stackTrace: stackTrace,
+      ),
       _ExceptionKind.timeout => TimeoutException(
-          message: message,
-          code: code,
-          originalError: originalError,
-          stackTrace: stackTrace,
-        ),
+        message: message,
+        code: code,
+        originalError: originalError,
+        stackTrace: stackTrace,
+      ),
       _ExceptionKind.rateLimit => RateLimitException(
-          message: message,
-          code: code,
-          originalError: originalError,
-          stackTrace: stackTrace,
-        ),
+        message: message,
+        code: code,
+        originalError: originalError,
+        stackTrace: stackTrace,
+      ),
       _ExceptionKind.cancelled => CancelledException(
-          message: message,
-          code: code,
-          originalError: originalError,
-          stackTrace: stackTrace,
-        ),
+        message: message,
+        code: code,
+        originalError: originalError,
+        stackTrace: stackTrace,
+      ),
       _ExceptionKind.database => DatabaseException(
-          message: message,
-          code: code,
-          originalError: originalError,
-          stackTrace: stackTrace,
-        ),
+        message: message,
+        code: code,
+        originalError: originalError,
+        stackTrace: stackTrace,
+      ),
     };
   }
 
@@ -238,7 +240,9 @@ class ErrorHandler {
   /// message text) so TLS/certificate failures are reported separately from a
   /// plain connectivity loss.
   static AppException handleNetworkException(
-      dynamic error, StackTrace? stackTrace) {
+    dynamic error,
+    StackTrace? stackTrace,
+  ) {
     if (error is AppException) {
       return error;
     } else if (error is dart_async.TimeoutException) {
@@ -283,7 +287,9 @@ class ErrorHandler {
   /// Handle Firebase exceptions using the typed [FirebaseException] contract
   /// (`error.code`) instead of brittle string matching.
   static AppException handleFirebaseException(
-      dynamic error, StackTrace? stackTrace) {
+    dynamic error,
+    StackTrace? stackTrace,
+  ) {
     if (error is AppException) {
       return error;
     }
@@ -311,25 +317,41 @@ class ErrorHandler {
   ) {
     final (String, _ExceptionKind)? mapping = switch (code) {
       // ---- cloud_firestore / google.rpc codes ----
-      'permission-denied' =>
-        (ErrorMessages.permissionDenied, _ExceptionKind.forbidden),
-      'unauthenticated' =>
-        (ErrorMessages.signInRequired, _ExceptionKind.unauthorized),
+      'permission-denied' => (
+        ErrorMessages.permissionDenied,
+        _ExceptionKind.forbidden,
+      ),
+      'unauthenticated' => (
+        ErrorMessages.signInRequired,
+        _ExceptionKind.unauthorized,
+      ),
       'not-found' => (ErrorMessages.notFound, _ExceptionKind.notFound),
-      'invalid-argument' || 'out-of-range' =>
-        (ErrorMessages.invalidInput, _ExceptionKind.validation),
-      'already-exists' =>
-        (ErrorMessages.alreadyExists, _ExceptionKind.validation),
-      'failed-precondition' =>
-        (ErrorMessages.failedPrecondition, _ExceptionKind.validation),
-      'unavailable' =>
-        (ErrorMessages.serviceUnavailable, _ExceptionKind.unavailable),
-      'deadline-exceeded' =>
-        (ErrorMessages.deadlineExceeded, _ExceptionKind.timeout),
-      'resource-exhausted' || 'quota-exceeded' || 'too-many-requests' =>
-        (ErrorMessages.tooManyRequests, _ExceptionKind.rateLimit),
-      'network-request-failed' =>
-        (ErrorMessages.networkRequestFailed, _ExceptionKind.network),
+      'invalid-argument' ||
+      'out-of-range' => (ErrorMessages.invalidInput, _ExceptionKind.validation),
+      'already-exists' => (
+        ErrorMessages.alreadyExists,
+        _ExceptionKind.validation,
+      ),
+      'failed-precondition' => (
+        ErrorMessages.failedPrecondition,
+        _ExceptionKind.validation,
+      ),
+      'unavailable' => (
+        ErrorMessages.serviceUnavailable,
+        _ExceptionKind.unavailable,
+      ),
+      'deadline-exceeded' => (
+        ErrorMessages.deadlineExceeded,
+        _ExceptionKind.timeout,
+      ),
+      'resource-exhausted' || 'quota-exceeded' || 'too-many-requests' => (
+        ErrorMessages.tooManyRequests,
+        _ExceptionKind.rateLimit,
+      ),
+      'network-request-failed' => (
+        ErrorMessages.networkRequestFailed,
+        _ExceptionKind.network,
+      ),
       'cancelled' => (ErrorMessages.cancelled, _ExceptionKind.cancelled),
       'aborted' => (ErrorMessages.aborted, _ExceptionKind.cancelled),
       'data-loss' => (ErrorMessages.dataLoss, _ExceptionKind.database),
@@ -337,32 +359,43 @@ class ErrorHandler {
       'unimplemented' => (ErrorMessages.notSupported, _ExceptionKind.database),
       'unknown' => (ErrorMessages.databaseError, _ExceptionKind.database),
       // ---- firebase_auth codes ----
-      'user-not-found' =>
-        (ErrorMessages.userNotFound, _ExceptionKind.notFound),
+      'user-not-found' => (ErrorMessages.userNotFound, _ExceptionKind.notFound),
       'invalid-credential' ||
       'invalid-login-credentials' ||
       'wrong-password' ||
-      'wrong-email' =>
-        (ErrorMessages.invalidCredential, _ExceptionKind.unauthorized),
-      'user-disabled' =>
-        (ErrorMessages.accountDisabled, _ExceptionKind.forbidden),
-      'session-expired' || 'requires-recent-login' =>
-        (ErrorMessages.unauthorized, _ExceptionKind.unauthorized),
-      'invalid-email' || 'weak-password' ||
+      'wrong-email' => (
+        ErrorMessages.invalidCredential,
+        _ExceptionKind.unauthorized,
+      ),
+      'user-disabled' => (
+        ErrorMessages.accountDisabled,
+        _ExceptionKind.forbidden,
+      ),
+      'session-expired' || 'requires-recent-login' => (
+        ErrorMessages.unauthorized,
+        _ExceptionKind.unauthorized,
+      ),
+      'invalid-email' ||
+      'weak-password' ||
       'invalid-verification-code' ||
       'invalid-verification-id' ||
-      'invalid-phone-number' =>
-        (ErrorMessages.invalidInput, _ExceptionKind.validation),
+      'invalid-phone-number' => (
+        ErrorMessages.invalidInput,
+        _ExceptionKind.validation,
+      ),
       'email-already-in-use' ||
       'account-exists-with-different-credential' ||
-      'credential-already-in-use' =>
-        (ErrorMessages.alreadyExists, _ExceptionKind.validation),
-      'operation-not-allowed' || 'popup-blocked' =>
-        (ErrorMessages.permissionDenied, _ExceptionKind.forbidden),
+      'credential-already-in-use' => (
+        ErrorMessages.alreadyExists,
+        _ExceptionKind.validation,
+      ),
+      'operation-not-allowed' || 'popup-blocked' => (
+        ErrorMessages.permissionDenied,
+        _ExceptionKind.forbidden,
+      ),
       'popup-closed-by-user' ||
       'cancelled-popup-request' ||
-      'user-cancelled' =>
-        (ErrorMessages.cancelled, _ExceptionKind.cancelled),
+      'user-cancelled' => (ErrorMessages.cancelled, _ExceptionKind.cancelled),
       _ => null,
     };
 
@@ -418,33 +451,44 @@ class ErrorHandler {
     final platformMessage = error.message;
 
     final (String, _ExceptionKind)? mapping = switch (normalized) {
-      'permission_denied' ||
-      'error_permission_denied' ||
-      'access_denied' =>
-        (ErrorMessages.permissionDenied, _ExceptionKind.forbidden),
-      'unauthenticated' || 'unauthorized' =>
-        (ErrorMessages.signInRequired, _ExceptionKind.unauthorized),
-      'not_found' || 'file_not_found' =>
-        (ErrorMessages.notFound, _ExceptionKind.notFound),
-      'invalid_argument' || 'invalid_parameters' || 'bad_request' =>
-        (ErrorMessages.invalidInput, _ExceptionKind.validation),
-      'already_exists' =>
-        (ErrorMessages.alreadyExists, _ExceptionKind.validation),
-      'failed_precondition' || 'error_not_allowed' =>
-        (ErrorMessages.failedPrecondition, _ExceptionKind.validation),
-      'deadline_exceeded' || 'request_timeout' || 'timeout' =>
-        (ErrorMessages.deadlineExceeded, _ExceptionKind.timeout),
-      'unavailable' || 'service_unavailable' ||
-      'network_error' || 'io_error' =>
+      'permission_denied' || 'error_permission_denied' || 'access_denied' => (
+        ErrorMessages.permissionDenied,
+        _ExceptionKind.forbidden,
+      ),
+      'unauthenticated' || 'unauthorized' => (
+        ErrorMessages.signInRequired,
+        _ExceptionKind.unauthorized,
+      ),
+      'not_found' ||
+      'file_not_found' => (ErrorMessages.notFound, _ExceptionKind.notFound),
+      'invalid_argument' ||
+      'invalid_parameters' ||
+      'bad_request' => (ErrorMessages.invalidInput, _ExceptionKind.validation),
+      'already_exists' => (
+        ErrorMessages.alreadyExists,
+        _ExceptionKind.validation,
+      ),
+      'failed_precondition' || 'error_not_allowed' => (
+        ErrorMessages.failedPrecondition,
+        _ExceptionKind.validation,
+      ),
+      'deadline_exceeded' ||
+      'request_timeout' ||
+      'timeout' => (ErrorMessages.deadlineExceeded, _ExceptionKind.timeout),
+      'unavailable' || 'service_unavailable' || 'network_error' || 'io_error' =>
         (ErrorMessages.serviceUnavailable, _ExceptionKind.unavailable),
-      'resource_exhausted' || 'quota_exceeded' ||
-      'too_many_requests' =>
-        (ErrorMessages.tooManyRequests, _ExceptionKind.rateLimit),
-      'cancelled' || 'canceled' || 'user_cancelled' =>
-        (ErrorMessages.cancelled, _ExceptionKind.cancelled),
+      'resource_exhausted' || 'quota_exceeded' || 'too_many_requests' => (
+        ErrorMessages.tooManyRequests,
+        _ExceptionKind.rateLimit,
+      ),
+      'cancelled' ||
+      'canceled' ||
+      'user_cancelled' => (ErrorMessages.cancelled, _ExceptionKind.cancelled),
       'aborted' => (ErrorMessages.aborted, _ExceptionKind.cancelled),
-      'internal' || 'internal_error' =>
-        (ErrorMessages.internalError, _ExceptionKind.database),
+      'internal' || 'internal_error' => (
+        ErrorMessages.internalError,
+        _ExceptionKind.database,
+      ),
       _ => null,
     };
 
@@ -543,30 +587,37 @@ class ErrorHandler {
       ServiceUnavailableException() => ErrorMessages.serviceUnavailable,
       RateLimitException() => ErrorMessages.tooManyRequests,
       CancelledException() => ErrorMessages.cancelled,
-      _ => exception.message.isEmpty
-          ? ErrorMessages.unexpectedError
-          : exception.message,
+      _ =>
+        exception.message.isEmpty
+            ? ErrorMessages.unexpectedError
+            : exception.message,
     };
   }
 
   /// Log error to console (development only)
   /// AB28: [fatal] marks crashes (vs handled non-fatals) in Crashlytics.
   static void logError(AppException exception, {bool fatal = false}) {
-    AppLogger.error('ErrorHandler', exception.message, exception.originalError, exception.stackTrace);
+    AppLogger.error(
+      'ErrorHandler',
+      exception.message,
+      exception.originalError,
+      exception.stackTrace,
+    );
     if (exception.code != null) {
       AppLogger.error('ErrorHandler', 'Code: ${exception.code}');
     }
-    
+
     // Sanitize reason before sending to Crashlytics to prevent PII/API key leaks
     final sanitizedReason = PiiSanitizer.sanitize(exception.message);
-    
-    unawaited(// TODO(Architecture): Migrate FirebaseCrashlytics.instance to DI
-FirebaseCrashlytics.instance.recordError(
-      exception.originalError ?? exception,
-      exception.stackTrace,
-      reason: sanitizedReason,
-      fatal: fatal,
-    ));
+
+    unawaited(
+      CrashlyticsReporter.recordError(
+        exception.originalError ?? exception,
+        exception.stackTrace,
+        reason: sanitizedReason,
+        fatal: fatal,
+      ),
+    );
   }
 
   /// Log error with context
@@ -576,18 +627,26 @@ FirebaseCrashlytics.instance.recordError(
     String context, {
     bool fatal = false,
   }) {
-    AppLogger.error(context, exception.message, exception.originalError, exception.stackTrace);
-    
-    // Sanitize reason before sending to Crashlytics
-    final sanitizedReason = PiiSanitizer.sanitize('[$context] ${exception.message}');
-    
-    unawaited(// TODO(Architecture): Migrate FirebaseCrashlytics.instance to DI
-FirebaseCrashlytics.instance.recordError(
-      exception.originalError ?? exception,
+    AppLogger.error(
+      context,
+      exception.message,
+      exception.originalError,
       exception.stackTrace,
-      reason: sanitizedReason,
-      fatal: fatal,
-    ));
+    );
+
+    // Sanitize reason before sending to Crashlytics
+    final sanitizedReason = PiiSanitizer.sanitize(
+      '[$context] ${exception.message}',
+    );
+
+    unawaited(
+      CrashlyticsReporter.recordError(
+        exception.originalError ?? exception,
+        exception.stackTrace,
+        reason: sanitizedReason,
+        fatal: fatal,
+      ),
+    );
   }
 }
 
@@ -604,7 +663,8 @@ sealed class Result<T> {
   bool get isFailure => this is Failure<T>;
 
   T? get data => this is Success<T> ? (this as Success<T>).data : null;
-  AppException? get error => this is Failure<T> ? (this as Failure<T>).error : null;
+  AppException? get error =>
+      this is Failure<T> ? (this as Failure<T>).error : null;
 
   /// Execute callback on success — passes [Success.data] even when nullable.
   void onSuccess(void Function(T) callback) {
@@ -668,8 +728,11 @@ sealed class Result<T> {
   }
 
   /// Get error message or null
-  String? getErrorMessage() =>
-      isSuccess ? null : (error != null ? ErrorHandler.getUserMessage(error!) : ErrorMessages.unexpectedError);
+  String? getErrorMessage() => isSuccess
+      ? null
+      : (error != null
+            ? ErrorHandler.getUserMessage(error!)
+            : ErrorMessages.unexpectedError);
 }
 
 /// Success holds [data]. Use [Result.success] factory.
@@ -698,9 +761,7 @@ Future<Result<T>> safeAsync<T>(Future<T> Function() operation) async {
     final result = await operation();
     return Result.success(result);
   } on Exception catch (e, stackTrace) {
-    return Result.failure(
-      ErrorHandler.handleException(e, stackTrace),
-    );
+    return Result.failure(ErrorHandler.handleException(e, stackTrace));
   }
 }
 
@@ -710,8 +771,6 @@ Result<T> safe<T>(T Function() operation) {
     final result = operation();
     return Result.success(result);
   } on Exception catch (e, stackTrace) {
-    return Result.failure(
-      ErrorHandler.handleException(e, stackTrace),
-    );
+    return Result.failure(ErrorHandler.handleException(e, stackTrace));
   }
 }

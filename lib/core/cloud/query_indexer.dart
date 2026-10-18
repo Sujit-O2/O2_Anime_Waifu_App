@@ -1,0 +1,3 @@
+class QueryIndexer {
+  void indexQueries() {}
+}

@@ -9,7 +9,7 @@ import 'package:anime_waifu/services/utilities_core/adaptive_performance_engine.
 /// re-exports these widgets for backward compatibility.
 class AdaptiveWidget extends StatelessWidget {
   final Widget Function(BuildContext context, PerformanceProfile profile)
-      builder;
+  builder;
 
   const AdaptiveWidget({super.key, required this.builder});
 
@@ -17,8 +17,7 @@ class AdaptiveWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: AdaptivePerformanceEngine(),
-      builder: (ctx, _) =>
-          builder(ctx, AdaptivePerformanceEngine().profile),
+      builder: (ctx, _) => builder(ctx, AdaptivePerformanceEngine().profile),
     );
   }
 }

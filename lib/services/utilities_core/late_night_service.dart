@@ -2,9 +2,8 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 
-
-/// Late Night Service — makes late night mode actually work `lib/screens/rituals/late_night_mode_page.dart:16`
-/// Checks every minute if current time is within user’s window and exposes `isNightActive`.
+/// Late Night Service — makes late night mode actually work
+/// Uses adaptive next-boundary scheduling instead of redundant 1-minute wake loops (PERF-009, PERF-010).
 /// App can listen to `notifier` to apply dark filter / reduce animations / cozy voice.
 /// Singleton with ValueNotifier for reactive UI.
 class LateNightService {
@@ -21,12 +20,10 @@ class LateNightService {
   Timer? _timer;
   bool _lastActive = false;
 
-  bool get isEnabled => // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool(_enabledKey) ?? true;
-  bool get cozyVoiceEnabled => // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool(_cozyVoiceKey) ?? true;
-  bool get reduceAnimationsEnabled => // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool(_reduceAnimationsKey) ?? false;
+  bool get isEnabled => PrefsCache.instance.getBool(_enabledKey) ?? false;
+  bool get cozyVoiceEnabled => PrefsCache.instance.getBool(_cozyVoiceKey) ?? false;
+  bool get reduceAnimationsEnabled =>
+      PrefsCache.instance.getBool(_reduceAnimationsKey) ?? false;
 
   TimeOfDay _decode(String? raw, TimeOfDay fallback) {
     if (raw == null || !raw.contains(':')) return fallback;
@@ -41,19 +38,21 @@ PrefsCache.instance.getBool(_reduceAnimationsKey) ?? false;
     if (!isEnabled) return false;
     final now = TimeOfDay.now();
     final nowMin = now.hour * 60 + now.minute;
-    final start = _decode(// TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(_startKey), const TimeOfDay(hour: 23, minute: 0));
-    final end = _decode(// TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(_endKey), const TimeOfDay(hour: 6, minute: 0));
+    final start = _decode(
+      PrefsCache.instance.getString(_startKey),
+      const TimeOfDay(hour: 23, minute: 0),
+    );
+    final end = _decode(
+      PrefsCache.instance.getString(_endKey),
+      const TimeOfDay(hour: 6, minute: 0),
+    );
     final s = start.hour * 60 + start.minute;
     final e = end.hour * 60 + end.minute;
     return s > e ? (nowMin >= s || nowMin <= e) : (nowMin >= s && nowMin <= e);
   }
 
   void start() {
-    _timer?.cancel();
-    _check();
-    _timer = Timer.periodic(const Duration(minutes: 1), (_) => _check());
+    _scheduleNextCheck();
   }
 
   void stop() {
@@ -71,7 +70,52 @@ PrefsCache.instance.getString(_endKey), const TimeOfDay(hour: 6, minute: 0));
     }
   }
 
-  void refresh() => _check();
+  Duration _calculateNextDelay() {
+    if (!isEnabled) return const Duration(minutes: 15);
+    final now = TimeOfDay.now();
+    final nowMin = now.hour * 60 + now.minute;
+    final start = _decode(
+      PrefsCache.instance.getString(_startKey),
+      const TimeOfDay(hour: 23, minute: 0),
+    );
+    final end = _decode(
+      PrefsCache.instance.getString(_endKey),
+      const TimeOfDay(hour: 6, minute: 0),
+    );
+    final s = start.hour * 60 + start.minute;
+    final e = end.hour * 60 + end.minute;
+
+    int minutesToBoundary;
+    final active = s > e ? (nowMin >= s || nowMin <= e) : (nowMin >= s && nowMin <= e);
+    if (active) {
+      minutesToBoundary = e >= nowMin ? (e - nowMin) : (1440 - nowMin + e);
+    } else {
+      minutesToBoundary = s >= nowMin ? (s - nowMin) : (1440 - nowMin + s);
+    }
+
+    if (minutesToBoundary <= 1) {
+      return const Duration(seconds: 30);
+    }
+    // Cap next wake to 15 minutes max, but sleep longer when hours away (PERF-009, PERF-010)
+    final delayMinutes = minutesToBoundary.clamp(1, 15);
+    return Duration(minutes: delayMinutes);
+  }
+
+  void _scheduleNextCheck() {
+    _timer?.cancel();
+    _check();
+    if (!isEnabled) {
+      // If disabled, check on refresh or after 15 minutes
+      _timer = Timer(const Duration(minutes: 15), _scheduleNextCheck);
+      return;
+    }
+    final delay = _calculateNextDelay();
+    _timer = Timer(delay, _scheduleNextCheck);
+  }
+
+  void refresh() {
+    _scheduleNextCheck();
+  }
 
   void dispose() {
     stop();

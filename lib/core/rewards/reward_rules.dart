@@ -1,0 +1,3 @@
+class RewardRules {
+  void checkRules() {}
+}

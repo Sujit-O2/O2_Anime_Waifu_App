@@ -69,8 +69,8 @@ class _WellnessDashboardWidgetState extends State<WellnessDashboardWidget> {
     final focusTip = hour < 12
         ? 'Morning focus session'
         : hour < 17
-            ? 'Afternoon energy boost'
-            : 'Evening wind-down';
+        ? 'Afternoon energy boost'
+        : 'Evening wind-down';
     final wellnessScore = (80 + (hour % 20)).clamp(0, 100);
 
     return PremiumGlassCard(
@@ -104,7 +104,8 @@ class _WellnessDashboardWidgetState extends State<WellnessDashboardWidget> {
                 decoration: BoxDecoration(
                   color: _green.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(
-                      LauncherWidgetSpacing.radiusMedium),
+                    LauncherWidgetSpacing.radiusMedium,
+                  ),
                 ),
                 child: Text(
                   '$wellnessScore%',
@@ -149,13 +150,17 @@ class _WellnessDashboardWidgetState extends State<WellnessDashboardWidget> {
             padding: const EdgeInsets.all(LauncherWidgetSpacing.small),
             decoration: BoxDecoration(
               color: _green.withValues(alpha: 0.06),
-              borderRadius:
-                  BorderRadius.circular(LauncherWidgetSpacing.radiusMedium),
+              borderRadius: BorderRadius.circular(
+                LauncherWidgetSpacing.radiusMedium,
+              ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.lightbulb_outline,
-                    size: LauncherWidgetSpacing.iconSmall, color: _green),
+                const Icon(
+                  Icons.lightbulb_outline,
+                  size: LauncherWidgetSpacing.iconSmall,
+                  color: _green,
+                ),
                 const SizedBox(width: LauncherWidgetSpacing.small),
                 Expanded(
                   child: Text(
@@ -201,8 +206,7 @@ class _StatItem extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Icon(icon,
-              size: LauncherWidgetSpacing.iconMedium, color: color),
+          Icon(icon, size: LauncherWidgetSpacing.iconMedium, color: color),
           const SizedBox(height: LauncherWidgetSpacing.tiny),
           Text(
             value,

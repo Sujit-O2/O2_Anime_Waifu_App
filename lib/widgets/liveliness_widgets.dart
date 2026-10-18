@@ -40,7 +40,7 @@ class EmotionBubbleTheme {
       '❤',
       '💕',
       '💗',
-      'kisses'
+      'kisses',
     ])) {
       return EmotionBubbleTheme(
         glowColor: tokens.glowColor,
@@ -60,7 +60,7 @@ class EmotionBubbleTheme {
       '🤣',
       'hilarious',
       'joke',
-      'tease'
+      'tease',
     ])) {
       return _amused;
     }
@@ -74,7 +74,7 @@ class EmotionBubbleTheme {
       'broken',
       '😢',
       '😭',
-      'depressed'
+      'depressed',
     ])) {
       return _sad;
     }
@@ -87,7 +87,7 @@ class EmotionBubbleTheme {
       'possessive',
       '😠',
       '😤',
-      'frustrated'
+      'frustrated',
     ])) {
       return _angry;
     }
@@ -100,7 +100,7 @@ class EmotionBubbleTheme {
       '🎉',
       '✨',
       'awesome',
-      'fantastic'
+      'fantastic',
     ])) {
       return EmotionBubbleTheme(
         glowColor: tokens.tertiary,
@@ -117,7 +117,7 @@ class EmotionBubbleTheme {
       'embarrassed',
       'flustered',
       'b-baka',
-      'uwu'
+      'uwu',
     ])) {
       return _shy;
     }
@@ -143,7 +143,7 @@ class EmotionBubbleTheme {
       'sleepy',
       '🌙',
       '💤',
-      'good night'
+      'good night',
     ])) {
       return _sleepy;
     }
@@ -157,7 +157,7 @@ class EmotionBubbleTheme {
       '😏',
       'naughty',
       'tease',
-      'seduc'
+      'seduc',
     ])) {
       return EmotionBubbleTheme(
         glowColor: tokens.glowColor,
@@ -175,7 +175,7 @@ class EmotionBubbleTheme {
       'what if',
       '🤔',
       'think',
-      'ponder'
+      'ponder',
     ])) {
       return _curious;
     }
@@ -281,9 +281,10 @@ class _EmotionBubbleWrapperState extends State<EmotionBubbleWrapper>
     _scaleAnim = Tween<double>(begin: 0.82, end: 1.0).animate(
       CurvedAnimation(parent: _ctrl, curve: widget.theme.entranceCurve),
     );
-    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeOut),
-    );
+    _fadeAnim = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
     _slideAnim = Tween<Offset>(
       begin: widget.isAi ? const Offset(-0.08, 0) : const Offset(0.08, 0),
       end: Offset.zero,
@@ -361,76 +362,76 @@ class _MoodGradientBackgroundState extends State<MoodGradientBackground>
       return [
         const Color(0xFF1A0A1E),
         const Color(0xFF2D0A24),
-        const Color(0xFF1A0A1E)
+        const Color(0xFF1A0A1E),
       ];
     }
     if (l.contains('playful')) {
       return [
         const Color(0xFF1A0D00),
         const Color(0xFF2A1500),
-        const Color(0xFF0D0A00)
+        const Color(0xFF0D0A00),
       ];
     }
     if (l.contains('clingy')) {
       return [
         const Color(0xFF1E0015),
         const Color(0xFF3A0030),
-        const Color(0xFF1A0015)
+        const Color(0xFF1A0015),
       ];
     }
     if (l.contains('jealous')) {
       return [
         const Color(0xFF1A0800),
         const Color(0xFF2A1000),
-        const Color(0xFF150600)
+        const Color(0xFF150600),
       ];
     }
     if (l.contains('cold')) {
       return [
         const Color(0xFF001629),
         const Color(0xFF00203D),
-        const Color(0xFF001020)
+        const Color(0xFF001020),
       ];
     }
     if (l.contains('guarded')) {
       return [
         const Color(0xFF120020),
         const Color(0xFF1E0035),
-        const Color(0xFF0E0018)
+        const Color(0xFF0E0018),
       ];
     }
     if (l.contains('sad')) {
       return [
         const Color(0xFF080E1A),
         const Color(0xFF0F1628),
-        const Color(0xFF060A14)
+        const Color(0xFF060A14),
       ];
     }
     if (l.contains('sleepy')) {
       return [
         const Color(0xFF050810),
         const Color(0xFF0A0E1B),
-        const Color(0xFF040609)
+        const Color(0xFF040609),
       ];
     }
     if (l.contains('flirty') || l.contains('romantic')) {
       return [
         const Color(0xFF1A0515),
         const Color(0xFF2D0820),
-        const Color(0xFF1A0515)
+        const Color(0xFF1A0515),
       ];
     }
     if (l.contains('excited') || l.contains('energetic')) {
       return [
         const Color(0xFF1A0A2E),
         const Color(0xFF2D0F3E),
-        tokens.panelMuted
+        tokens.panelMuted,
       ];
     }
     return [
       const Color(0xFF0D0D19),
       const Color(0xFF16161E),
-      const Color(0xFF0D0D19)
+      const Color(0xFF0D0D19),
     ];
   }
 
@@ -509,16 +510,17 @@ class _Particle {
   double rotation;
   double rotationSpeed;
   String emoji;
-  _Particle(
-      {required this.x,
-      required this.y,
-      required this.vx,
-      required this.vy,
-      required this.size,
-      required this.opacity,
-      required this.rotation,
-      required this.rotationSpeed,
-      required this.emoji});
+  _Particle({
+    required this.x,
+    required this.y,
+    required this.vx,
+    required this.vy,
+    required this.size,
+    required this.opacity,
+    required this.rotation,
+    required this.rotationSpeed,
+    required this.emoji,
+  });
 }
 
 class ParticleOverlay extends StatefulWidget {
@@ -540,9 +542,10 @@ class ParticleOverlayState extends State<ParticleOverlay>
     // #220: the controller is only used as a frame ticker (its value is never
     // read), so a short 5s loop is enough — a 60s duration kept a very
     // long-lived animation registered with the scheduler.
-    _ctrl =
-        AnimationController(vsync: this, duration: const Duration(seconds: 5))
-          ..addListener(_tick);
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 5),
+    )..addListener(_tick);
   }
 
   void trigger(String emotion) {
@@ -550,17 +553,19 @@ class ParticleOverlayState extends State<ParticleOverlay>
     final numParticles = 10 + _rand.nextInt(6); // Slightly fewer for perf
     setState(() {
       for (int i = 0; i < numParticles; i++) {
-        _particles.add(_Particle(
-          x: 0.1 + _rand.nextDouble() * 0.8,
-          y: 1.1,
-          vx: (_rand.nextDouble() - 0.5) * 0.006,
-          vy: -(0.004 + _rand.nextDouble() * 0.005),
-          size: 16 + _rand.nextDouble() * 20,
-          opacity: 0.75 + _rand.nextDouble() * 0.25,
-          rotation: _rand.nextDouble() * 6.28,
-          rotationSpeed: (_rand.nextDouble() - 0.5) * 0.08,
-          emoji: emojis[_rand.nextInt(emojis.length)],
-        ));
+        _particles.add(
+          _Particle(
+            x: 0.1 + _rand.nextDouble() * 0.8,
+            y: 1.1,
+            vx: (_rand.nextDouble() - 0.5) * 0.006,
+            vy: -(0.004 + _rand.nextDouble() * 0.005),
+            size: 16 + _rand.nextDouble() * 20,
+            opacity: 0.75 + _rand.nextDouble() * 0.25,
+            rotation: _rand.nextDouble() * 6.28,
+            rotationSpeed: (_rand.nextDouble() - 0.5) * 0.08,
+            emoji: emojis[_rand.nextInt(emojis.length)],
+          ),
+        );
       }
     });
     // Start animation loop only when we have particles
@@ -729,25 +734,41 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
       vsync: this,
       duration: Duration(milliseconds: speed * 3),
     )..repeat();
-    
+
     _dotAnims = List.generate(3, (i) {
       final start = (i * 0.2);
       final end = start + 0.6;
       return TweenSequence<double>([
-        TweenSequenceItem(tween: Tween(begin: 0.0, end: -8.0).chain(CurveTween(curve: Curves.easeOut)), weight: 50),
-        TweenSequenceItem(tween: Tween(begin: -8.0, end: 0.0).chain(CurveTween(curve: Curves.easeIn)), weight: 50),
-      ]).animate(CurvedAnimation(
-        parent: _syncCtrl,
-        curve: Interval(start, end.clamp(0.0, 1.0)),
-      ));
+        TweenSequenceItem(
+          tween: Tween(
+            begin: 0.0,
+            end: -8.0,
+          ).chain(CurveTween(curve: Curves.easeOut)),
+          weight: 50,
+        ),
+        TweenSequenceItem(
+          tween: Tween(
+            begin: -8.0,
+            end: 0.0,
+          ).chain(CurveTween(curve: Curves.easeIn)),
+          weight: 50,
+        ),
+      ]).animate(
+        CurvedAnimation(
+          parent: _syncCtrl,
+          curve: Interval(start, end.clamp(0.0, 1.0)),
+        ),
+      );
     });
 
     _blushCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..repeat(reverse: true);
-    _blushAnim = Tween<double>(begin: 0.3, end: 0.7).animate(
-        CurvedAnimation(parent: _blushCtrl, curve: Curves.easeInOutSine));
+    _blushAnim = Tween<double>(
+      begin: 0.3,
+      end: 0.7,
+    ).animate(CurvedAnimation(parent: _blushCtrl, curve: Curves.easeInOutSine));
   }
 
   @override
@@ -788,50 +809,58 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
             ),
           ],
         ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          // Animated blush circle with glow
-          AnimatedBuilder(
-            animation: _blushAnim,
-            builder: (_, _) => Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                color: dotColor.withValues(alpha: _blushAnim.value),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: dotColor.withValues(alpha: _blushAnim.value * 0.6),
-                    blurRadius: 8,
-                    spreadRadius: 1,
-                  ),
-                ],
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Animated blush circle with glow
+            AnimatedBuilder(
+              animation: _blushAnim,
+              builder: (_, _) => Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: dotColor.withValues(alpha: _blushAnim.value),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: dotColor.withValues(alpha: _blushAnim.value * 0.6),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          ...List.generate(
+            const SizedBox(width: 8),
+            ...List.generate(
               3,
               (i) => AnimatedBuilder(
-                    animation: _dotAnims[i],
-                    builder: (_, _) => Transform.translate(
-                      offset: Offset(0, _dotAnims[i].value),
-                      child: Container(
-                        width: 7,
-                        height: 7,
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        decoration: BoxDecoration(
-                            color: dotColor.withValues(alpha: 0.85),
-                            shape: BoxShape.circle),
-                      ),
+                animation: _dotAnims[i],
+                builder: (_, _) => Transform.translate(
+                  offset: Offset(0, _dotAnims[i].value),
+                  child: Container(
+                    width: 7,
+                    height: 7,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(
+                      color: dotColor.withValues(alpha: 0.85),
+                      shape: BoxShape.circle,
                     ),
-                  )),
-          const SizedBox(width: 8),
-          Text(text,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              text,
               style: GoogleFonts.outfit(
-                  color: Colors.white38,
-                  fontSize: 11,
-                  fontStyle: FontStyle.italic)),
-        ]),
+                color: Colors.white38,
+                fontSize: 11,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -861,7 +890,9 @@ class _AnimatedStreakBadgeState extends State<AnimatedStreakBadge>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 500));
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
     _scaleAnim = TweenSequence([
       TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.35), weight: 40),
       TweenSequenceItem(tween: Tween(begin: 1.35, end: 1.0), weight: 60),
@@ -891,27 +922,34 @@ class _AnimatedStreakBadgeState extends State<AnimatedStreakBadge>
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-              colors: isHot
-                  ? [const Color(0xFFFF6B35), tokens.glowColor]
-                  : [const Color(0xFFFF5252), const Color(0xFFD50000)]),
+            colors: isHot
+                ? [const Color(0xFFFF6B35), tokens.glowColor]
+                : [const Color(0xFFFF5252), const Color(0xFFD50000)],
+          ),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
               color: (isHot ? tokens.glowColor : const Color(0xFFFF5252))
                   .withValues(alpha: 0.4),
               blurRadius: 8,
-            )
+            ),
           ],
         ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(isHot ? '🔥' : '⚡', style: const TextStyle(fontSize: 13)),
-          const SizedBox(width: 4),
-          Text('${widget.streak}d',
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(isHot ? '🔥' : '⚡', style: const TextStyle(fontSize: 13)),
+            const SizedBox(width: 4),
+            Text(
+              '${widget.streak}d',
               style: GoogleFonts.outfit(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12)),
-        ]),
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -966,7 +1004,7 @@ class _MessageReactionBarState extends State<MessageReactionBar>
               color: Colors.black.withValues(alpha: 0.4),
               blurRadius: 12,
               offset: const Offset(0, 4),
-            )
+            ),
           ],
         ),
         child: Row(
@@ -975,8 +1013,10 @@ class _MessageReactionBarState extends State<MessageReactionBar>
             final emoji = MessageReactionBar._reactions[i];
             // Staggered entrance: each emoji pops in 60ms apart
             final delay = i * 0.1;
-            final progress =
-                ((_ctrl.value - delay) / (1 - delay)).clamp(0.0, 1.0);
+            final progress = ((_ctrl.value - delay) / (1 - delay)).clamp(
+              0.0,
+              1.0,
+            );
             final scale = Curves.elasticOut.transform(progress);
             return GestureDetector(
               onTap: () {
@@ -988,8 +1028,10 @@ class _MessageReactionBarState extends State<MessageReactionBar>
               child: Transform.scale(
                 scale: scale,
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   child: Text(emoji, style: const TextStyle(fontSize: 22)),
                 ),
               ),
@@ -1022,10 +1064,13 @@ class _SurpriseMeButtonState extends State<SurpriseMeButton>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1500))
-      ..repeat(reverse: true);
-    _glowAnim = Tween<double>(begin: 0.4, end: 1.0)
-        .animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOutSine));
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat(reverse: true);
+    _glowAnim = Tween<double>(
+      begin: 0.4,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOutSine));
   }
 
   @override
@@ -1053,26 +1098,31 @@ class _SurpriseMeButtonState extends State<SurpriseMeButton>
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: tokens.tertiary
-                    .withValues(alpha: _glowAnim.value * 0.5),
+                color: tokens.tertiary.withValues(alpha: _glowAnim.value * 0.5),
                 blurRadius: 14,
                 spreadRadius: 2,
-              )
+              ),
             ],
           ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            AnimatedRotation(
-              turns: _glowAnim.value * 0.1,
-              duration: const Duration(milliseconds: 100),
-              child: const Text('🎲', style: TextStyle(fontSize: 15)),
-            ),
-            const SizedBox(width: 6),
-            Text('Surprise me!',
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedRotation(
+                turns: _glowAnim.value * 0.1,
+                duration: const Duration(milliseconds: 100),
+                child: const Text('🎲', style: TextStyle(fontSize: 15)),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'Surprise me!',
                 style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12)),
-          ]),
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1088,8 +1138,11 @@ class EmotionStickerBar extends StatefulWidget {
   final String emotion;
   final Function(String sticker) onSend;
 
-  const EmotionStickerBar(
-      {super.key, required this.emotion, required this.onSend});
+  const EmotionStickerBar({
+    super.key,
+    required this.emotion,
+    required this.onSend,
+  });
 
   static List<String> stickersFor(String emotion) {
     switch (emotion.toLowerCase()) {
@@ -1104,7 +1157,11 @@ class EmotionStickerBar extends StatefulWidget {
       case 'angry':
         return ['😌 Calm down~', '🫂 I get it', '🙏 Sorry~'];
       case 'flirty':
-        return ['😘 Kiss back~', '😏 Oh really?', '💋 ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~'];
+        return [
+          '😘 Kiss back~',
+          '😏 Oh really?',
+          '💋 ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~',
+        ];
       case 'curious':
         return ['🤔 Tell me more', '💡 Interesting!', '🔍 Go on~'];
       case 'shy':
@@ -1149,8 +1206,10 @@ class _EmotionStickerBarState extends State<EmotionStickerBar>
             final s = stickers[i];
             // Staggered slide-in from right
             final delay = i * 0.2;
-            final progress =
-                ((_ctrl.value - delay) / (1 - delay)).clamp(0.0, 1.0);
+            final progress = ((_ctrl.value - delay) / (1 - delay)).clamp(
+              0.0,
+              1.0,
+            );
             final slide = Curves.easeOutCubic.transform(progress);
             final opacity = progress;
             return Transform.translate(
@@ -1208,9 +1267,13 @@ class _StickerChipState extends State<_StickerChip> {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
           ),
-          child: Text(widget.label,
-              style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.9), fontSize: 13)),
+          child: Text(
+            widget.label,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.9),
+              fontSize: 13,
+            ),
+          ),
         ),
       ),
     );

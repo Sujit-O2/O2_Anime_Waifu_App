@@ -31,6 +31,7 @@ class AssistantWidgetProvider : AppWidgetProvider() {
             // Get the layout for the App Widget and attach an on-click listener
             // to the button
             val views = RemoteViews(context.packageName, R.layout.widget_assistant)
+            WidgetSupport.setWaifuBackground(context, views, R.id.widget_bg)
             views.setOnClickPendingIntent(R.id.widget_button, pendingIntent)
 
             // Tell the AppWidgetManager to perform an update on the current app widget

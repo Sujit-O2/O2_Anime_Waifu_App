@@ -37,15 +37,19 @@ const String _kWhyTable = 'why_snapshots';
 
 /// Minimum history for model to be considered accurate.
 const Duration _kRequiredHistory = Duration(days: 3);
-const int _kMinSamplesForAccurate = 200; // ~ 16 h of perfect 5-min samples, but spaced → 3d heuristic
+const int _kMinSamplesForAccurate =
+    200; // ~ 16 h of perfect 5-min samples, but spaced → 3d heuristic
 const int _kMinSamplesForTraining = 20; // absolute floor to even attempt OLS
 const Duration _kHistoryWindow = Duration(days: 7);
 
 /// AB31–AB60 hardening knobs (see ENHANCEMENT_PLAN.md).
-const Duration _kIsolateTimeout = Duration(seconds: 15); // AB34: compute timeout
+const Duration _kIsolateTimeout = Duration(
+  seconds: 15,
+); // AB34: compute timeout
 const int _kMaxGapMs = 3 * 3600 * 1000; // AB36: phone-off gap skewing baseline
 const double _kBlipThreshold = 0.5; // AB41: +0.5% bump invalidates the window
-const int _kMinWindowMs = 3 * 60 * 1000; // AB43: min sample window (noise floor)
+const int _kMinWindowMs =
+    3 * 60 * 1000; // AB43: min sample window (noise floor)
 const int _kMaxWindowMs = 15 * 60 * 1000; // AB43: max window (doze/jitter cap)
 const String _kHeuristicOverrideKey =
     'battery_sim_heuristic_override_v1'; // AB47: remote-config coeffs
@@ -164,18 +168,18 @@ class RegressionCoefficients {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'beta0': beta0,
-        'beta1Screen': beta1Screen,
-        'beta2Bt': beta2Bt,
-        'beta3Gps': beta3Gps,
-        'beta4Cpu': beta4Cpu,
-        'avgDrainPerHour': avgDrainPerHour,
-        'sampleCount': sampleCount,
-        'historySpanMs': historySpanMs,
-        'isHeuristic': isHeuristic,
-        'trainedAtMs': trainedAt.millisecondsSinceEpoch,
-        'rSquared': rSquared,
-      };
+    'beta0': beta0,
+    'beta1Screen': beta1Screen,
+    'beta2Bt': beta2Bt,
+    'beta3Gps': beta3Gps,
+    'beta4Cpu': beta4Cpu,
+    'avgDrainPerHour': avgDrainPerHour,
+    'sampleCount': sampleCount,
+    'historySpanMs': historySpanMs,
+    'isHeuristic': isHeuristic,
+    'trainedAtMs': trainedAt.millisecondsSinceEpoch,
+    'rSquared': rSquared,
+  };
 
   factory RegressionCoefficients.fromJson(Map<String, dynamic> j) =>
       RegressionCoefficients(
@@ -274,7 +278,8 @@ class WhatIfResult {
     final hrs = h >= 1
         ? '${h.toStringAsFixed(1)} h'
         : '${(h * 60).toStringAsFixed(0)} min';
-    final range = '(${(lowHours.abs() * 60).toStringAsFixed(0)}–${(highHours.abs() * 60).toStringAsFixed(0)} min)';
+    final range =
+        '(${(lowHours.abs() * 60).toStringAsFixed(0)}–${(highHours.abs() * 60).toStringAsFixed(0)} min)';
     final acc = isAccurate ? 'model' : 'heuristic';
     final gainLoss = deltaHours >= 0 ? 'longer' : 'shorter';
     return '$sign$hrs $gainLoss $range • $acc';
@@ -285,39 +290,43 @@ class WhatIfResult {
     final buf = StringBuffer();
     final action = fromValue > toValue ? 'turning off' : 'turning on';
     buf.write(
-        'Simulating $action ${featureLabel.toLowerCase()} (${fromValue.toStringAsFixed(1)}→${toValue.toStringAsFixed(1)}): ');
+      'Simulating $action ${featureLabel.toLowerCase()} (${fromValue.toStringAsFixed(1)}→${toValue.toStringAsFixed(1)}): ',
+    );
     buf.write('saves ~${savingPerHour.toStringAsFixed(2)} %/h ');
     buf.write('at ${avgDrainPerHour.toStringAsFixed(2)} %/h avg drain → ');
-    buf.write('Δh = ${deltaHours.toStringAsFixed(2)} h '
-        '[${lowHours.toStringAsFixed(2)} – ${highHours.toStringAsFixed(2)}] ±15%.');
+    buf.write(
+      'Δh = ${deltaHours.toStringAsFixed(2)} h '
+      '[${lowHours.toStringAsFixed(2)} – ${highHours.toStringAsFixed(2)}] ±15%.',
+    );
     if (extendedLifeHours != null) {
       buf.write(
-          ' At current level, battery lasts ${extendedLifeHours!.toStringAsFixed(2)} h longer '
-          '[${extendedLow!.toStringAsFixed(2)}–${extendedHigh!.toStringAsFixed(2)}].');
+        ' At current level, battery lasts ${extendedLifeHours!.toStringAsFixed(2)} h longer '
+        '[${extendedLow!.toStringAsFixed(2)}–${extendedHigh!.toStringAsFixed(2)}].',
+      );
     }
     buf.write(isHeuristic ? ' (heuristic)' : ' (learned model)');
     return buf.toString();
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'feature': feature,
-        'featureLabel': featureLabel,
-        'fromValue': fromValue,
-        'toValue': toValue,
-        'deltaHours': deltaHours,
-        'lowHours': lowHours,
-        'highHours': highHours,
-        'savingPerHour': savingPerHour,
-        'avgDrainPerHour': avgDrainPerHour,
-        'isHeuristic': isHeuristic,
-        'isAccurate': isAccurate,
-        'extendedLifeHours': extendedLifeHours,
-        'extendedLow': extendedLow,
-        'extendedHigh': extendedHigh,
-        'note': note,
-        'coefficients': coefficients.toJson(),
-        'summary': summary,
-      };
+    'feature': feature,
+    'featureLabel': featureLabel,
+    'fromValue': fromValue,
+    'toValue': toValue,
+    'deltaHours': deltaHours,
+    'lowHours': lowHours,
+    'highHours': highHours,
+    'savingPerHour': savingPerHour,
+    'avgDrainPerHour': avgDrainPerHour,
+    'isHeuristic': isHeuristic,
+    'isAccurate': isAccurate,
+    'extendedLifeHours': extendedLifeHours,
+    'extendedLow': extendedLow,
+    'extendedHigh': extendedHigh,
+    'note': note,
+    'coefficients': coefficients.toJson(),
+    'summary': summary,
+  };
 }
 
 /// Status snapshot for settings/debug UI.
@@ -341,15 +350,15 @@ class BatterySimStatus {
   });
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'snapshotCount': snapshotCount,
-        'historySpanMs': historySpan.inMilliseconds,
-        'historyDays': historySpan.inHours / 24.0,
-        'isAccurate': isAccurate,
-        'isHeuristic': isHeuristic,
-        'coefficients': coefficients?.toJson(),
-        'lastTrainedAt': lastTrainedAt?.toIso8601String(),
-        'permissions': permissions,
-      };
+    'snapshotCount': snapshotCount,
+    'historySpanMs': historySpan.inMilliseconds,
+    'historyDays': historySpan.inHours / 24.0,
+    'isAccurate': isAccurate,
+    'isHeuristic': isHeuristic,
+    'coefficients': coefficients?.toJson(),
+    'lastTrainedAt': lastTrainedAt?.toIso8601String(),
+    'permissions': permissions,
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -370,10 +379,11 @@ Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
   } else {
     raw = payload as List<dynamic>;
   }
-  final snaps = raw
-      .map((e) => WhySnapshot.fromMap(Map<String, dynamic>.from(e as Map)))
-      .toList()
-    ..sort((a, b) => a.timestampMs.compareTo(b.timestampMs));
+  final snaps =
+      raw
+          .map((e) => WhySnapshot.fromMap(Map<String, dynamic>.from(e as Map)))
+          .toList()
+        ..sort((a, b) => a.timestampMs.compareTo(b.timestampMs));
 
   if (snaps.length < 2) {
     return _heuristicFallbackMap(
@@ -402,7 +412,8 @@ Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
 
   // Build samples: y = batteryΔ/h, x1..x4
   final List<double> ys = <double>[];
-  final List<List<double>> xs = <List<double>>[]; // each row: [screen, bt, gps, cpu]
+  final List<List<double>> xs =
+      <List<double>>[]; // each row: [screen, bt, gps, cpu]
   final List<double> drains = <double>[]; // for avgDrain magnitude
 
   for (int i = 1; i < snaps.length; i++) {
@@ -525,14 +536,16 @@ Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
       historySpanMs: historySpanMs,
       avgDrain: avgDrain,
       rSquared: 0,
-      warning: isolateWarning ??
+      warning:
+          isolateWarning ??
           'singular XtX even at ridge $ridgeUsed '
-          '(cond~${condProxy.toStringAsExponential(1)})',
+              '(cond~${condProxy.toStringAsExponential(1)})',
       maxGapMs: maxGapMs,
     );
   }
   if (ridgeUsed > 1e-6) {
-    isolateWarning = '${isolateWarning != null ? '$isolateWarning; ' : ''}'
+    isolateWarning =
+        '${isolateWarning != null ? '$isolateWarning; ' : ''}'
         'elevated ridge $ridgeUsed (cond~${condProxy.toStringAsExponential(1)})';
   }
 
@@ -565,12 +578,13 @@ Map<String, dynamic> _regressionIsolate(Map<String, dynamic> args) {
     }
     if (ssTot <= 1e-9) {
       r2 = ssRes <= 1e-9 ? 1.0 : 0.0;
-      isolateWarning = '${isolateWarning != null ? '$isolateWarning; ' : ''}'
+      isolateWarning =
+          '${isolateWarning != null ? '$isolateWarning; ' : ''}'
           'zero-variance dataset (ssTot~0) — R²=${r2.toStringAsFixed(1)} by definition';
     } else {
       r2 = (1 - ssRes / ssTot).clamp(0.0, 1.0);
     }
-  } catch (_, st) {
+  } catch (_) {
     r2 = 0.0;
   }
 
@@ -739,11 +753,10 @@ class BatterySimulatorService {
     final cached = _liteModeCache;
     if (cached != null) return cached;
     try {
-      final v = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? false;
+      final v = PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? false;
       _liteModeCache = v;
       return v;
-    } catch (_, st) {
+    } catch (_) {
       return false;
     }
   }
@@ -780,7 +793,10 @@ PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? false;
     try {
       await _loadCachedCoeffs();
       _initialized = true;
-      AppLogger.debug(_kTag, 'init cached=${_cachedCoeffs != null} heuristic=${_cachedCoeffs?.isHeuristic}');
+      AppLogger.debug(
+        _kTag,
+        'init cached=${_cachedCoeffs != null} heuristic=${_cachedCoeffs?.isHeuristic}',
+      );
 
       // Periodic refresh every 6h (respects liteMode)
       _refreshTimer?.cancel();
@@ -789,7 +805,7 @@ PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? false;
           if (_disposed || _isLiteMode || _isTraining) return;
           try {
             await trainModel();
-          } catch (e, st) {
+          } catch (e) {
             AppLogger.debug(_kTag, 'periodic train failed: $e');
           }
         });
@@ -799,13 +815,16 @@ PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? false;
       unawaited(scheduleBackgroundTraining());
 
       // Kick off a training pass in background if we have no cache or cache is old (>12h)
-      final needsTrain = _cachedCoeffs == null ||
+      final needsTrain =
+          _cachedCoeffs == null ||
           DateTime.now().difference(_cachedCoeffs!.trainedAt).inHours > 12;
       if (needsTrain) {
         // Don't block init; train async.
-        unawaited(trainModel().then((c) {
-          AppLogger.debug(_kTag, 'background train done: $c');
-        }));
+        unawaited(
+          trainModel().then((c) {
+            AppLogger.debug(_kTag, 'background train done: $c');
+          }),
+        );
       }
     } catch (e, st) {
       AppLogger.error(_kTag, 'init failed', e, st);
@@ -819,18 +838,21 @@ PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? false;
       if (raw == null || raw.isEmpty) return;
       final j = jsonDecode(raw) as Map<String, dynamic>;
       final coeffs = RegressionCoefficients.fromJson(j);
-      
+
       // AB37: Maximum TTL of 7 days before falling back to heuristics.
       final age = DateTime.now().difference(coeffs.trainedAt);
       if (age.inDays > 7 && !coeffs.isHeuristic) {
-        AppLogger.warn(_kTag, 'cached coeffs expired (age: ${age.inDays} days). Falling back to heuristic/retrain.');
+        AppLogger.warn(
+          _kTag,
+          'cached coeffs expired (age: ${age.inDays} days). Falling back to heuristic/retrain.',
+        );
         _cachedCoeffs = null;
         return;
       }
-      
+
       _cachedCoeffs = coeffs;
       AppLogger.debug(_kTag, 'loaded cached coeffs: $_cachedCoeffs');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'load cached coeffs failed: $e');
       _cachedCoeffs = null;
     }
@@ -842,19 +864,29 @@ PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? false;
       try {
         final prefs = PrefsCache.instance;
         await prefs.setString(_kCoeffCacheKey, jsonEncode(c.toJson()));
-        await prefs.setInt(_kLastTrainedKey, c.trainedAt.millisecondsSinceEpoch);
+        await prefs.setInt(
+          _kLastTrainedKey,
+          c.trainedAt.millisecondsSinceEpoch,
+        );
         _cachedCoeffs = c;
         // AB49: push reactive update (guarded — controller may be closed).
         try {
           if (_coeffsController?.isClosed == false) _coeffsController!.add(c);
-        } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+        } catch (e, st) {
+          AppLogger.error('Error', '', e, st);
+        }
         return; // Success, exit
       } catch (e, st) {
         retryCount++;
-        AppLogger.warn(_kTag, 'save cached coeffs failed (attempt $retryCount): $e');
+        AppLogger.warn(
+          _kTag,
+          'save cached coeffs failed (attempt $retryCount): $e',
+        );
         if (retryCount >= 3) {
           AppLogger.error(_kTag, 'save cached coeffs exhausted retries', e, st);
-          throw Exception('Failed to save cached battery coeffs after 3 attempts: $e');
+          throw Exception(
+            'Failed to save cached battery coeffs after 3 attempts: $e',
+          );
         }
         await Future.delayed(Duration(milliseconds: 500 * retryCount));
       }
@@ -868,9 +900,12 @@ PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? false;
     if (_disposed) return;
     try {
       _liteModeCache =
-          // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? _liteModeCache ?? false;
-    } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+          PrefsCache.instance.getBool('lite_mode_enabled_v1') ??
+          _liteModeCache ??
+          false;
+    } catch (e, st) {
+      AppLogger.error('Error', '', e, st);
+    }
     await _applyLiteModeChanged();
   }
 
@@ -908,9 +943,11 @@ PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? _liteModeCache ?? false;
         backoffPolicyDelay: const Duration(minutes: 15),
       );
       AppLogger.info(_kTag, 'background training scheduled via Workmanager');
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(
-          _kTag, 'Workmanager schedule failed — foreground Timer remains: $e');
+        _kTag,
+        'Workmanager schedule failed — foreground Timer remains: $e',
+      );
     }
   }
 
@@ -918,7 +955,7 @@ PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? _liteModeCache ?? false;
   Future<void> cancelBackgroundTraining() async {
     try {
       await Workmanager().cancelByUniqueName(_kBgTrainUniqueName);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'cancel background training failed: $e');
     }
   }
@@ -937,7 +974,9 @@ PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? _liteModeCache ?? false;
     await cancelBackgroundTraining();
     try {
       await _coeffsController?.close();
-    } catch (e, st) { AppLogger.error("Error", error: e, stackTrace: st); }
+    } catch (e, st) {
+      AppLogger.error('Error', '', e, st);
+    }
     _coeffsController = null;
     AppLogger.debug(_kTag, 'disposed');
   }
@@ -954,9 +993,8 @@ PrefsCache.instance.getBool('lite_mode_enabled_v1') ?? _liteModeCache ?? false;
 
       // Usage stats (screen time) — via AndroidBridge
       try {
-        out['usageAccess'] = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.hasUsageAccess();
-      } catch (_, st) {
+        out['usageAccess'] = await AndroidBridge.instance.hasUsageAccess();
+      } catch (_) {
         out['usageAccess'] = false;
       }
 
@@ -964,7 +1002,7 @@ AndroidBridge.instance.hasUsageAccess();
       try {
         final s = await Permission.locationWhenInUse.status;
         out['location'] = s.isGranted || s.isLimited;
-      } catch (_, st) {
+      } catch (_) {
         out['location'] = false;
       }
 
@@ -973,18 +1011,19 @@ AndroidBridge.instance.hasUsageAccess();
         // permission_handler exposes bluetoothConnect on Android
         final s = await Permission.bluetoothConnect.status;
         out['bluetooth'] = s.isGranted || s.isLimited;
-      } catch (_, st) {
+      } catch (_) {
         // Fallback: try bluetooth permission name via AndroidBridge check
         try {
-          out['bluetooth'] = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.isBluetoothEnabled().then((_) => true);
-        } catch (_, st) {
+          out['bluetooth'] = await AndroidBridge.instance
+              .isBluetoothEnabled()
+              .then((_) => true);
+        } catch (_) {
           out['bluetooth'] = true; // best-effort, don't block model
         }
       }
 
       // Notifications not needed for this service — skip.
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'checkPermissions failed: $e');
     }
     AppLogger.debug(_kTag, 'permissions: $out');
@@ -1002,7 +1041,7 @@ AndroidBridge.instance.isBluetoothEnabled().then((_) => true);
         try {
           final s = await Permission.locationWhenInUse.request();
           result['location'] = s.isGranted || s.isLimited;
-        } catch (e, st) {
+        } catch (e) {
           // AB39: warn instead of swallowing — caller/UI can react.
           AppLogger.warn(_kTag, 'location permission request failed: $e');
         }
@@ -1012,17 +1051,18 @@ AndroidBridge.instance.isBluetoothEnabled().then((_) => true);
         try {
           final s = await Permission.bluetoothConnect.request();
           result['bluetooth'] = s.isGranted || s.isLimited;
-        } catch (e, st) {
+        } catch (e) {
           // AB39: warn instead of swallowing.
           AppLogger.warn(_kTag, 'bluetooth permission request failed: $e');
         }
       }
       // Usage access has no runtime dialog — guide user to settings if needed.
       if (result['usageAccess'] == false) {
-        AppLogger.warn(_kTag,
-            'usageAccess requires system settings grant — screen-time signal degraded until enabled');
-        // Caller can invoke // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openUsageAccessSettings() if desired.
+        AppLogger.warn(
+          _kTag,
+          'usageAccess requires system settings grant — screen-time signal degraded until enabled',
+        );
+        // Caller can invokeAndroidBridge.instance.openUsageAccessSettings() if desired.
       }
       // AB39: summarize anything still missing as a warning, not silence.
       final missing = result.entries
@@ -1031,7 +1071,9 @@ AndroidBridge.instance.openUsageAccessSettings() if desired.
           .toList();
       if (missing.isNotEmpty) {
         AppLogger.warn(
-            _kTag, 'requestPermissions incomplete — still missing: ${missing.join(', ')}');
+          _kTag,
+          'requestPermissions incomplete — still missing: ${missing.join(', ')}',
+        );
       }
     } catch (e, st) {
       AppLogger.error(_kTag, 'requestPermissions failed', e, st);
@@ -1042,9 +1084,8 @@ AndroidBridge.instance.openUsageAccessSettings() if desired.
   /// Convenience: open system Usage Access settings (screen time).
   Future<void> openUsageAccessSettings() async {
     try {
-      await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.openUsageAccessSettings();
-    } catch (e, st) {
+      await AndroidBridge.instance.openUsageAccessSettings();
+    } catch (e) {
       AppLogger.warn(_kTag, 'openUsageAccessSettings failed: $e');
     }
   }
@@ -1056,14 +1097,14 @@ AndroidBridge.instance.openUsageAccessSettings();
     try {
       // Prefer WhyEngine's count if initialized, else direct DB query.
       try {
-        if (// TODO(Architecture): Migrate WhyEngine.instance to DI
-WhyEngine.instance.isInitialized) {
-          return await // TODO(Architecture): Migrate WhyEngine.instance to DI
-WhyEngine.instance.getSnapshotCount();
+        if (WhyEngine.instance.isInitialized) {
+          return await WhyEngine.instance.getSnapshotCount();
         }
-      } catch (e, st) { AppLogger.warn('BatterySimulator', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('BatterySimulator', 'Caught: $e', e, st);
+      }
       return await _directSnapshotCount();
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'getSnapshotCount failed: $e');
       return 0;
     }
@@ -1073,14 +1114,18 @@ WhyEngine.instance.getSnapshotCount();
     try {
       final dir = await getDatabasesPath();
       final path = p.join(dir, _kWhyDbName);
-      final db = await openDatabase(path, readOnly: true, singleInstance: false);
+      final db = await openDatabase(
+        path,
+        readOnly: true,
+        singleInstance: false,
+      );
       try {
         final r = await db.rawQuery('SELECT COUNT(*) as c FROM $_kWhyTable');
         return (r.first['c'] as num?)?.toInt() ?? 0;
       } finally {
         await db.close();
       }
-    } catch (_, st) {
+    } catch (_) {
       return 0;
     }
   }
@@ -1088,22 +1133,27 @@ WhyEngine.instance.getSnapshotCount();
   Future<List<WhySnapshot>> _fetchSnapshots(Duration window) async {
     // Try WhyEngine API first (handles DB init, pruning, etc.)
     try {
-      if (// TODO(Architecture): Migrate WhyEngine.instance to DI
-WhyEngine.instance.isInitialized) {
-        final snaps = await // TODO(Architecture): Migrate WhyEngine.instance to DI
-WhyEngine.instance.getRecentSnapshots(window: window);
+      if (WhyEngine.instance.isInitialized) {
+        final snaps = await WhyEngine.instance.getRecentSnapshots(
+          window: window,
+        );
         if (snaps.isNotEmpty) return snaps;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug(_kTag, 'WhyEngine fetch failed, trying direct DB: $e');
     }
     // Direct DB fallback
     try {
       final dir = await getDatabasesPath();
       final path = p.join(dir, _kWhyDbName);
-      final db = await openDatabase(path, readOnly: true, singleInstance: false);
+      final db = await openDatabase(
+        path,
+        readOnly: true,
+        singleInstance: false,
+      );
       try {
-        final since = DateTime.now().millisecondsSinceEpoch - window.inMilliseconds;
+        final since =
+            DateTime.now().millisecondsSinceEpoch - window.inMilliseconds;
         final rows = await db.query(
           _kWhyTable,
           where: 'timestampMs >= ?',
@@ -1114,7 +1164,7 @@ WhyEngine.instance.getRecentSnapshots(window: window);
       } finally {
         await db.close();
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'direct DB fetch failed: $e');
       return <WhySnapshot>[];
     }
@@ -1124,12 +1174,16 @@ WhyEngine.instance.getRecentSnapshots(window: window);
   Future<({int count, Duration span, bool isAccurate})> getHistoryInfo() async {
     try {
       final snaps = await _fetchSnapshots(_kHistoryWindow);
-      if (snaps.isEmpty) return (count: 0, span: Duration.zero, isAccurate: false);
+      if (snaps.isEmpty)
+        return (count: 0, span: Duration.zero, isAccurate: false);
       snaps.sort((a, b) => a.timestampMs.compareTo(b.timestampMs));
-      final span = Duration(milliseconds: snaps.last.timestampMs - snaps.first.timestampMs);
-      final isAccurate = span >= _kRequiredHistory && snaps.length >= _kMinSamplesForAccurate;
+      final span = Duration(
+        milliseconds: snaps.last.timestampMs - snaps.first.timestampMs,
+      );
+      final isAccurate =
+          span >= _kRequiredHistory && snaps.length >= _kMinSamplesForAccurate;
       return (count: snaps.length, span: span, isAccurate: isAccurate);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'getHistoryInfo failed: $e');
       return (count: 0, span: Duration.zero, isAccurate: false);
     }
@@ -1150,7 +1204,8 @@ WhyEngine.instance.getRecentSnapshots(window: window);
     if (_disposed) {
       AppLogger.warn(_kTag, 'trainModel called after dispose');
       return _applyRemoteHeuristicOverrides(
-          _heuristicCoeffs(historySpanMs: 0, sampleCount: 0));
+        _heuristicCoeffs(historySpanMs: 0, sampleCount: 0),
+      );
     }
     if (_isTraining) {
       AppLogger.debug(_kTag, 'train already in progress — returning cached');
@@ -1166,24 +1221,34 @@ WhyEngine.instance.getRecentSnapshots(window: window);
         backoffUntil != null &&
         DateTime.now().isBefore(backoffUntil)) {
       AppLogger.debug(
-          _kTag, 'train backoff active until $backoffUntil — returning cached/heuristic');
+        _kTag,
+        'train backoff active until $backoffUntil — returning cached/heuristic',
+      );
       if (_cachedCoeffs != null) return _cachedCoeffs!;
       return _applyRemoteHeuristicOverrides(
-          _heuristicCoeffs(historySpanMs: 0, sampleCount: 0));
+        _heuristicCoeffs(historySpanMs: 0, sampleCount: 0),
+      );
     }
     _isTraining = true;
     try {
       // Respect liteMode: still allow training on demand, but log.
       if (_isLiteMode) {
-        AppLogger.debug(_kTag, 'trainModel in liteMode — will still compute but may be stale');
+        AppLogger.debug(
+          _kTag,
+          'trainModel in liteMode — will still compute but may be stale',
+        );
       }
 
       final snaps = await _fetchSnapshots(_kHistoryWindow);
-      AppLogger.debug(_kTag, 'training with ${snaps.length} snapshots (window 7d)');
+      AppLogger.debug(
+        _kTag,
+        'training with ${snaps.length} snapshots (window 7d)',
+      );
 
       if (snaps.length < 2) {
         final h = _applyRemoteHeuristicOverrides(
-            _heuristicCoeffs(historySpanMs: 0, sampleCount: snaps.length));
+          _heuristicCoeffs(historySpanMs: 0, sampleCount: snaps.length),
+        );
         await _saveCachedCoeffs(h);
         return h;
       }
@@ -1197,16 +1262,24 @@ WhyEngine.instance.getRecentSnapshots(window: window);
       try {
         // AB34: bound isolate work — a crash or hang degrades to heuristic,
         // never to a stuck training mutex (finally below always releases).
-        raw = await compute(_regressionIsolate, payload)
-            .timeout(_kIsolateTimeout);
-      } on TimeoutException catch (e, st) {
+        raw = await compute(
+          _regressionIsolate,
+          payload,
+        ).timeout(_kIsolateTimeout);
+      } on TimeoutException catch (e) {
         _noteTrainFailure();
         return await _fallbackHeuristic(
-            snaps, 'regression isolate timeout after ${_kIsolateTimeout.inSeconds}s ($e)');
+          snaps,
+          'regression isolate timeout after ${_kIsolateTimeout.inSeconds}s ($e)',
+        );
       } catch (e, st) {
         _noteTrainFailure();
         AppLogger.error(
-            _kTag, 'isolate regression failed, using heuristic', e, st);
+          _kTag,
+          'isolate regression failed, using heuristic',
+          e,
+          st,
+        );
         return await _fallbackHeuristic(snaps, 'regression isolate crash: $e');
       }
 
@@ -1218,8 +1291,10 @@ WhyEngine.instance.getRecentSnapshots(window: window);
       // AB36: flag phone-off gaps that skew the baseline span.
       final maxGapMs = (raw['maxGapMs'] as num?)?.toInt() ?? 0;
       if (maxGapMs > _kMaxGapMs) {
-        AppLogger.warn(_kTag,
-            'battery history has ${(maxGapMs / 3600000).toStringAsFixed(1)}h gap — baseline may be skewed');
+        AppLogger.warn(
+          _kTag,
+          'battery history has ${(maxGapMs / 3600000).toStringAsFixed(1)}h gap — baseline may be skewed',
+        );
       }
 
       var coeffs = RegressionCoefficients(
@@ -1228,7 +1303,10 @@ WhyEngine.instance.getRecentSnapshots(window: window);
         beta2Bt: (raw['beta2Bt'] as num).toDouble(),
         beta3Gps: (raw['beta3Gps'] as num).toDouble(),
         beta4Cpu: (raw['beta4Cpu'] as num).toDouble(),
-        avgDrainPerHour: (raw['avgDrainPerHour'] as num).toDouble().clamp(0.5, 30.0),
+        avgDrainPerHour: (raw['avgDrainPerHour'] as num).toDouble().clamp(
+          0.5,
+          30.0,
+        ),
         sampleCount: (raw['sampleCount'] as num).toInt(),
         historySpanMs: (raw['historySpanMs'] as num).toInt(),
         isHeuristic: raw['isHeuristic'] as bool? ?? false,
@@ -1254,10 +1332,11 @@ WhyEngine.instance.getRecentSnapshots(window: window);
       _noteTrainFailure();
       AppLogger.error(_kTag, 'trainModel failed', e, st);
       final h = _applyRemoteHeuristicOverrides(
-          _heuristicCoeffs(historySpanMs: 0, sampleCount: 0));
+        _heuristicCoeffs(historySpanMs: 0, sampleCount: 0),
+      );
       try {
         await _saveCachedCoeffs(h);
-      } catch (saveErr, st) {
+      } catch (saveErr) {
         AppLogger.warn(_kTag, 'fallback heuristic cache save failed: $saveErr');
       }
       return h;
@@ -1274,13 +1353,15 @@ WhyEngine.instance.getRecentSnapshots(window: window);
     String reason,
   ) async {
     AppLogger.warn(_kTag, 'trainModel fallback ($reason)');
-    final span =
-        snaps.isNotEmpty ? snaps.last.timestampMs - snaps.first.timestampMs : 0;
+    final span = snaps.isNotEmpty
+        ? snaps.last.timestampMs - snaps.first.timestampMs
+        : 0;
     final h = _applyRemoteHeuristicOverrides(
-        _heuristicCoeffs(historySpanMs: span, sampleCount: snaps.length));
+      _heuristicCoeffs(historySpanMs: span, sampleCount: snaps.length),
+    );
     try {
       await _saveCachedCoeffs(h);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'fallback heuristic cache save failed: $e');
     }
     return h;
@@ -1289,36 +1370,43 @@ WhyEngine.instance.getRecentSnapshots(window: window);
   /// AB50: exponential backoff 1m → 2m → … capped at 1h.
   void _noteTrainFailure() {
     _trainFailures++;
-    final minutes = math.min(1 << math.min(_trainFailures, 6),
-        _kMaxTrainBackoff.inMinutes);
+    final minutes = math.min(
+      1 << math.min(_trainFailures, 6),
+      _kMaxTrainBackoff.inMinutes,
+    );
     _trainBackoffUntil = DateTime.now().add(Duration(minutes: minutes));
-    AppLogger.warn(_kTag,
-        'train failure #$_trainFailures — backing off until $_trainBackoffUntil');
+    AppLogger.warn(
+      _kTag,
+      'train failure #$_trainFailures — backing off until $_trainBackoffUntil',
+    );
   }
 
   /// AB47: remote-config overrides for heuristic fallback coefficients.
   /// Ops can push e.g. {"beta2Bt": -0.9, "avgDrainPerHour": 4.2} via prefs /
   /// a remote-config bridge without an app release. Invalid JSON is ignored.
   RegressionCoefficients _applyRemoteHeuristicOverrides(
-      RegressionCoefficients c) {
+    RegressionCoefficients c,
+  ) {
     if (!c.isHeuristic) return c;
     try {
-      final raw = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(_kHeuristicOverrideKey);
+      final raw = PrefsCache.instance.getString(_kHeuristicOverrideKey);
       if (raw == null || raw.isEmpty) return c;
       final j = jsonDecode(raw) as Map<String, dynamic>;
       double pick(String k, double cur) {
         final v = j[k];
         return v is num ? v.toDouble() : cur;
       }
+
       final out = RegressionCoefficients(
         beta0: pick('beta0', c.beta0),
         beta1Screen: pick('beta1Screen', c.beta1Screen),
         beta2Bt: pick('beta2Bt', c.beta2Bt),
         beta3Gps: pick('beta3Gps', c.beta3Gps),
         beta4Cpu: pick('beta4Cpu', c.beta4Cpu),
-        avgDrainPerHour:
-            pick('avgDrainPerHour', c.avgDrainPerHour).clamp(0.5, 30.0),
+        avgDrainPerHour: pick(
+          'avgDrainPerHour',
+          c.avgDrainPerHour,
+        ).clamp(0.5, 30.0),
         sampleCount: c.sampleCount,
         historySpanMs: c.historySpanMs,
         isHeuristic: true,
@@ -1327,8 +1415,11 @@ PrefsCache.instance.getString(_kHeuristicOverrideKey);
       );
       AppLogger.info(_kTag, 'applied remote heuristic overrides');
       return out;
-    } catch (e, st) {
-      AppLogger.warn(_kTag, 'remote heuristic overrides ignored (bad JSON): $e');
+    } catch (e) {
+      AppLogger.warn(
+        _kTag,
+        'remote heuristic overrides ignored (bad JSON): $e',
+      );
       return c;
     }
   }
@@ -1363,7 +1454,9 @@ PrefsCache.instance.getString(_kHeuristicOverrideKey);
     if (_cachedCoeffs == null) {
       await _loadCachedCoeffs();
       if (_cachedCoeffs != null) {
-        final ageH = DateTime.now().difference(_cachedCoeffs!.trainedAt).inHours;
+        final ageH = DateTime.now()
+            .difference(_cachedCoeffs!.trainedAt)
+            .inHours;
         if (ageH < 12) return _cachedCoeffs!;
       }
     }
@@ -1391,7 +1484,11 @@ PrefsCache.instance.getString(_kHeuristicOverrideKey);
       AppLogger.warn(_kTag, 'simulateWhatIf after dispose — using heuristic');
     }
     if (!SimFeature.all.contains(feature)) {
-      throw ArgumentError.value(feature, 'feature', 'Must be one of ${SimFeature.all}');
+      throw ArgumentError.value(
+        feature,
+        'feature',
+        'Must be one of ${SimFeature.all}',
+      );
     }
 
     final coeffs = coefficients ?? await getCoefficients();
@@ -1417,7 +1514,9 @@ PrefsCache.instance.getString(_kHeuristicOverrideKey);
     final saving = coeffs.savingPerHour(feature, from, to); // %/h
 
     // avgDrain must be positive magnitude; guard against zero
-    final avgDrain = coeffs.avgDrainPerHour > 0.1 ? coeffs.avgDrainPerHour : _Heuristic.avgDrainFallback;
+    final avgDrain = coeffs.avgDrainPerHour > 0.1
+        ? coeffs.avgDrainPerHour
+        : _Heuristic.avgDrainFallback;
 
     // Spec formula: Δh = saving / avgDrain
     // saving is positive when drain reduces → positive Δh (more hours)
@@ -1450,10 +1549,10 @@ PrefsCache.instance.getString(_kHeuristicOverrideKey);
     final note = isAccurate
         ? 'Model trained on ${info.count} samples over ${(info.span.inHours / 24).toStringAsFixed(1)} days (R²=${coeffs.rSquared.toStringAsFixed(2)}).'
         : coeffs.isHeuristic
-            ? 'Heuristic estimate — needs 3 days history for personalized model '
-                '(${info.count} snapshots, ${(info.span.inHours / 24).toStringAsFixed(1)} days collected).'
-            : 'Low-confidence model — only ${(info.span.inHours / 24).toStringAsFixed(1)} days history; '
-                'range is wider than shown. Collect 3 days for accuracy.';
+        ? 'Heuristic estimate — needs 3 days history for personalized model '
+              '(${info.count} snapshots, ${(info.span.inHours / 24).toStringAsFixed(1)} days collected).'
+        : 'Low-confidence model — only ${(info.span.inHours / 24).toStringAsFixed(1)} days history; '
+              'range is wider than shown. Collect 3 days for accuracy.';
 
     final label = SimFeature.labelOf(feature);
 
@@ -1526,13 +1625,12 @@ PrefsCache.instance.getString(_kHeuristicOverrideKey);
   Future<WhatIfResult> simulateScreenOff({
     double fromFraction = 1.0,
     double? currentBatteryLevel,
-  }) =>
-      simulateWhatIf(
-        feature: SimFeature.screen,
-        fromValue: fromFraction,
-        toValue: 0.0,
-        currentBatteryLevel: currentBatteryLevel,
-      );
+  }) => simulateWhatIf(
+    feature: SimFeature.screen,
+    fromValue: fromFraction,
+    toValue: 0.0,
+    currentBatteryLevel: currentBatteryLevel,
+  );
 
   Future<WhatIfResult> simulateGpsOff({double? currentBatteryLevel}) =>
       simulateWhatIf(
@@ -1546,13 +1644,12 @@ PrefsCache.instance.getString(_kHeuristicOverrideKey);
     double from = 1.0,
     double to = 0.3,
     double? currentBatteryLevel,
-  }) =>
-      simulateWhatIf(
-        feature: SimFeature.cpu,
-        fromValue: from,
-        toValue: to,
-        currentBatteryLevel: currentBatteryLevel,
-      );
+  }) => simulateWhatIf(
+    feature: SimFeature.cpu,
+    fromValue: from,
+    toValue: to,
+    currentBatteryLevel: currentBatteryLevel,
+  );
 
   /// Simulate multiple toggles together (e.g. bt+gps off) — sums savings.
   /// Shows combined Δh and ±15% band.
@@ -1652,7 +1749,7 @@ PrefsCache.instance.getString(_kHeuristicOverrideKey);
       final src = r.isAccurate ? 'model' : 'heuristic';
       if (r.deltaHours.abs() < 0.01) return 'No measurable BT saving ($src)';
       return 'BT off: +$mins min ($lo–$hi min) • $src';
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.warn(_kTag, 'getQuickSummary failed: $e');
       return 'Battery simulator unavailable';
     }

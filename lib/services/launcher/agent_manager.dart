@@ -45,13 +45,15 @@ class AgentManager {
     final agent = _agents[intent.agentType];
     if (agent == null) return null;
 
-    AppLogger.info('AgentManager',
-        'Routing to ${intent.agentType} (confidence: ${intent.confidence.toStringAsFixed(2)})');
+    AppLogger.info(
+      'AgentManager',
+      'Routing to ${intent.agentType} (confidence: ${intent.confidence.toStringAsFixed(2)})',
+    );
 
     try {
       final response = await agent.handle(intent);
       return response;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.info('AgentManager', 'Agent ${intent.agentType} failed: $e');
       return null;
     }
@@ -64,13 +66,31 @@ class AgentManager {
     // ── Fast pattern matching (no LLM needed) ─────────────────────────
     // Device control
     if (_matchesAny(lower, [
-      'open ', 'launch ', 'start ', 'close ',
-      'flashlight', 'torch', 'wifi', 'bluetooth',
-      'volume', 'brightness', 'battery',
-      'call ', 'dial ', 'sms ', 'text ',
-      'clipboard', 'copy', 'paste',
-      'alarm', 'timer',
-      'media', 'play ', 'pause ', 'next track', 'previous track',
+      'open ',
+      'launch ',
+      'start ',
+      'close ',
+      'flashlight',
+      'torch',
+      'wifi',
+      'bluetooth',
+      'volume',
+      'brightness',
+      'battery',
+      'call ',
+      'dial ',
+      'sms ',
+      'text ',
+      'clipboard',
+      'copy',
+      'paste',
+      'alarm',
+      'timer',
+      'media',
+      'play ',
+      'pause ',
+      'next track',
+      'previous track',
     ])) {
       return UserIntent(
         agentType: 'device',
@@ -82,9 +102,16 @@ class AgentManager {
 
     // Calendar
     if (_matchesAny(lower, [
-      'calendar', 'event', 'meeting', 'schedule',
-      'appointment', 'deadline', 'reminder',
-      'today', 'tomorrow', 'this week',
+      'calendar',
+      'event',
+      'meeting',
+      'schedule',
+      'appointment',
+      'deadline',
+      'reminder',
+      'today',
+      'tomorrow',
+      'this week',
     ])) {
       return UserIntent(
         agentType: 'calendar',
@@ -96,9 +123,13 @@ class AgentManager {
 
     // Notifications
     if (_matchesAny(lower, [
-      'notification', 'message came', 'messages came',
-      'what messages', 'recent notifications',
-      'summary of notif', 'summarize notif',
+      'notification',
+      'message came',
+      'messages came',
+      'what messages',
+      'recent notifications',
+      'summary of notif',
+      'summarize notif',
     ])) {
       return UserIntent(
         agentType: 'notification',
@@ -110,9 +141,17 @@ class AgentManager {
 
     // Planner
     if (_matchesAny(lower, [
-      'plan', 'task', 'todo', 'study', 'routine',
-      'remind me', 'set a reminder', 'add task',
-      'daily plan', 'weekly plan', 'focus',
+      'plan',
+      'task',
+      'todo',
+      'study',
+      'routine',
+      'remind me',
+      'set a reminder',
+      'add task',
+      'daily plan',
+      'weekly plan',
+      'focus',
     ])) {
       return UserIntent(
         agentType: 'planner',
@@ -124,10 +163,20 @@ class AgentManager {
 
     // Coding
     if (_matchesAny(lower, [
-      'leetcode', 'code', 'coding', 'programming',
-      'github', 'git ', 'commit', 'push',
-      'algorithm', 'data structure', 'dsa',
-      'debug', 'function', 'class ',
+      'leetcode',
+      'code',
+      'coding',
+      'programming',
+      'github',
+      'git ',
+      'commit',
+      'push',
+      'algorithm',
+      'data structure',
+      'dsa',
+      'debug',
+      'function',
+      'class ',
     ])) {
       return UserIntent(
         agentType: 'coding',
@@ -139,9 +188,16 @@ class AgentManager {
 
     // Search
     if (_matchesAny(lower, [
-      'search', 'google', 'look up', 'find out',
-      'what is', 'who is', 'how to', 'news',
-      'latest', 'today\'s news',
+      'search',
+      'google',
+      'look up',
+      'find out',
+      'what is',
+      'who is',
+      'how to',
+      'news',
+      'latest',
+      'today\'s news',
     ])) {
       return UserIntent(
         agentType: 'search',
@@ -160,7 +216,8 @@ class AgentManager {
 
   String _extractDeviceAction(String lower) {
     if (lower.contains('open ') || lower.contains('launch ')) return 'open_app';
-    if (lower.contains('flashlight') || lower.contains('torch')) return 'flashlight';
+    if (lower.contains('flashlight') || lower.contains('torch'))
+      return 'flashlight';
     if (lower.contains('wifi')) return 'wifi';
     if (lower.contains('bluetooth')) return 'bluetooth';
     if (lower.contains('volume')) return 'volume';
@@ -169,28 +226,39 @@ class AgentManager {
     if (lower.contains('call ') || lower.contains('dial ')) return 'call';
     if (lower.contains('sms') || lower.contains('text ')) return 'sms';
     if (lower.contains('alarm')) return 'alarm';
-    if (lower.contains('clipboard') || lower.contains('copy')) return 'clipboard';
+    if (lower.contains('clipboard') || lower.contains('copy'))
+      return 'clipboard';
     if (lower.contains('play')) return 'media_play';
     if (lower.contains('pause')) return 'media_pause';
     return 'open_app';
   }
 
   String _extractCalendarAction(String lower) {
-    if (lower.contains('add') || lower.contains('create') || lower.contains('new')) return 'add_event';
+    if (lower.contains('add') ||
+        lower.contains('create') ||
+        lower.contains('new'))
+      return 'add_event';
     if (lower.contains('today')) return 'today_events';
     if (lower.contains('tomorrow')) return 'tomorrow_events';
     return 'read_events';
   }
 
   String _extractPlannerAction(String lower) {
-    if (lower.contains('add') || lower.contains('create') || lower.contains('new')) return 'add_task';
+    if (lower.contains('add') ||
+        lower.contains('create') ||
+        lower.contains('new'))
+      return 'add_task';
     if (lower.contains('today') || lower.contains('daily')) return 'daily_plan';
-    if (lower.contains('weekly') || lower.contains('this week')) return 'weekly_plan';
+    if (lower.contains('weekly') || lower.contains('this week'))
+      return 'weekly_plan';
     return 'read_tasks';
   }
 
   String _extractCodingAction(String lower) {
-    if (lower.contains('leetcode') || lower.contains('dsa') || lower.contains('algorithm')) return 'study';
+    if (lower.contains('leetcode') ||
+        lower.contains('dsa') ||
+        lower.contains('algorithm'))
+      return 'study';
     if (lower.contains('github') || lower.contains('git')) return 'git';
     return 'general';
   }
@@ -226,11 +294,7 @@ class AgentResponse {
   final bool success;
   final Map<String, dynamic>? data;
 
-  const AgentResponse({
-    required this.text,
-    this.success = true,
-    this.data,
-  });
+  const AgentResponse({required this.text, this.success = true, this.data});
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -255,14 +319,23 @@ abstract class O2Agent {
 
 class DeviceAgent extends O2Agent {
   DeviceAgent()
-      : super(
-          name: 'DeviceAgent',
-          capabilities: [
-            'open_app', 'flashlight', 'wifi', 'bluetooth',
-            'volume', 'brightness', 'battery', 'call',
-            'sms', 'alarm', 'clipboard', 'media',
-          ],
-        );
+    : super(
+        name: 'DeviceAgent',
+        capabilities: [
+          'open_app',
+          'flashlight',
+          'wifi',
+          'bluetooth',
+          'volume',
+          'brightness',
+          'battery',
+          'call',
+          'sms',
+          'alarm',
+          'clipboard',
+          'media',
+        ],
+      );
 
   @override
   Future<AgentResponse> handle(UserIntent intent) async {
@@ -271,7 +344,6 @@ class DeviceAgent extends O2Agent {
     switch (intent.action) {
       case 'battery':
         return const AgentResponse(
-      // TODO(i18n): Translate this string
           text: 'Checking battery status...',
           data: {'action': 'BATTERY_STATUS'},
         );
@@ -282,7 +354,6 @@ class DeviceAgent extends O2Agent {
         );
       case 'wifi':
         return const AgentResponse(
-      // TODO(i18n): Translate this string
           text: 'Checking WiFi status...',
           data: {'action': 'WIFI_CHECK'},
         );
@@ -311,13 +382,16 @@ class DeviceAgent extends O2Agent {
 
 class CalendarAgent extends O2Agent {
   CalendarAgent()
-      : super(
-          name: 'CalendarAgent',
-          capabilities: [
-            'read_events', 'add_event', 'today_events',
-            'tomorrow_events', 'upcoming',
-          ],
-        );
+    : super(
+        name: 'CalendarAgent',
+        capabilities: [
+          'read_events',
+          'add_event',
+          'today_events',
+          'tomorrow_events',
+          'upcoming',
+        ],
+      );
 
   @override
   Future<AgentResponse> handle(UserIntent intent) async {
@@ -334,21 +408,16 @@ class CalendarAgent extends O2Agent {
 
 class NotificationAgent extends O2Agent {
   NotificationAgent()
-      : super(
-          name: 'NotificationAgent',
-          capabilities: [
-            'read', 'summarize', 'filter', 'reply',
-          ],
-        );
+    : super(
+        name: 'NotificationAgent',
+        capabilities: ['read', 'summarize', 'filter', 'reply'],
+      );
 
   @override
   Future<AgentResponse> handle(UserIntent intent) async {
     return AgentResponse(
       text: 'Processing notifications...',
-      data: {
-        'action': 'READ_NOTIFICATIONS',
-        'message': intent.rawMessage,
-      },
+      data: {'action': 'READ_NOTIFICATIONS', 'message': intent.rawMessage},
     );
   }
 }
@@ -361,13 +430,16 @@ class PlannerAgent extends O2Agent {
   final List<Map<String, dynamic>> _tasks = [];
 
   PlannerAgent()
-      : super(
-          name: 'PlannerAgent',
-          capabilities: [
-            'add_task', 'read_tasks', 'daily_plan',
-            'weekly_plan', 'set_reminder',
-          ],
-        );
+    : super(
+        name: 'PlannerAgent',
+        capabilities: [
+          'add_task',
+          'read_tasks',
+          'daily_plan',
+          'weekly_plan',
+          'set_reminder',
+        ],
+      );
 
   @override
   Future<AgentResponse> handle(UserIntent intent) async {
@@ -388,7 +460,9 @@ class PlannerAgent extends O2Agent {
         if (pending.isEmpty) {
           return const AgentResponse(text: 'No pending tasks for today! 🎉');
         }
-        final list = pending.asMap().entries
+        final list = pending
+            .asMap()
+            .entries
             .map((e) => '${e.key + 1}. ${e.value['text']}')
             .join('\n');
         return AgentResponse(text: 'Today\'s plan:\n$list');
@@ -407,21 +481,16 @@ class PlannerAgent extends O2Agent {
 
 class CodingAgent extends O2Agent {
   CodingAgent()
-      : super(
-          name: 'CodingAgent',
-          capabilities: [
-            'study', 'git', 'general', 'leetcode',
-          ],
-        );
+    : super(
+        name: 'CodingAgent',
+        capabilities: ['study', 'git', 'general', 'leetcode'],
+      );
 
   @override
   Future<AgentResponse> handle(UserIntent intent) async {
     return AgentResponse(
       text: 'Processing coding request: ${intent.action}',
-      data: {
-        'action': intent.action,
-        'message': intent.rawMessage,
-      },
+      data: {'action': intent.action, 'message': intent.rawMessage},
     );
   }
 }
@@ -432,19 +501,13 @@ class CodingAgent extends O2Agent {
 
 class SearchAgent extends O2Agent {
   SearchAgent()
-      : super(
-          name: 'SearchAgent',
-          capabilities: ['search', 'news', 'lookup'],
-        );
+    : super(name: 'SearchAgent', capabilities: ['search', 'news', 'lookup']);
 
   @override
   Future<AgentResponse> handle(UserIntent intent) async {
     return AgentResponse(
       text: 'Searching for: ${intent.rawMessage}',
-      data: {
-        'action': 'WEB_SEARCH',
-        'query': intent.rawMessage,
-      },
+      data: {'action': 'WEB_SEARCH', 'query': intent.rawMessage},
     );
   }
 }

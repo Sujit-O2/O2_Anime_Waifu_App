@@ -482,4 +482,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminToolSystemLogsSubtitle =>
       'Real-time logs & diagnostic stream';
+
+  @override
+  String get no_connection => 'No connection';
+
+  @override
+  String get recording_started => 'Recording started';
+
+  @override
+  String get recording_stopped => 'Recording stopped';
+
+  @override
+  String get sending => 'Sending...';
+
+  @override
+  String get sent => 'Sent';
+
+  @override
+  String get failed_to_send => 'Failed to send';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get error_generic => 'Something went wrong. Please try again.';
+
+  @override
+  String itemCount(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString items',
+      one: 'One item',
+      zero: 'No items',
+    );
+    return '$_temp0';
+  }
 }

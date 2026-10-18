@@ -1,0 +1,3 @@
+class CommunityService {
+  void shareExperience() {}
+}

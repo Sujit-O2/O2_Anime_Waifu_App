@@ -6,12 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/services/games_gamification/game_sounds_service.dart';
 
-
 /// Tournament Management System
 /// Ranked battles, brackets, leaderboards, prizes
 /// 🎮 Features: Tournament sounds, victory fanfares, championship sounds
 class TournamentManagementSystem {
-  static final TournamentManagementSystem _instance = TournamentManagementSystem._internal();
+  static final TournamentManagementSystem _instance =
+      TournamentManagementSystem._internal();
 
   factory TournamentManagementSystem() {
     return _instance;
@@ -32,7 +32,8 @@ class TournamentManagementSystem {
   // ===== TOURNAMENT CREATION =====
   Future<Tournament> createTournament({
     required String tournamentName,
-    required String tournamentType, // 'single_elim', 'double_elim', 'round_robin'
+    required String
+    tournamentType, // 'single_elim', 'double_elim', 'round_robin'
     required int maxParticipants,
     required int entryFee,
     required int totalPrizePool,
@@ -73,17 +74,24 @@ class TournamentManagementSystem {
   }
 
   // ===== PARTICIPANT MANAGEMENT =====
-  Future<bool> joinTournament(String userId, String userName, String tournamentId) async {
+  Future<bool> joinTournament(
+    String userId,
+    String userName,
+    String tournamentId,
+  ) async {
     final tournament = _tournaments[tournamentId];
-    if (tournament != null && tournament.participants.length < tournament.maxParticipants) {
+    if (tournament != null &&
+        tournament.participants.length < tournament.maxParticipants) {
       if (!tournament.participants.any((p) => p.userId == userId)) {
-        tournament.participants.add(TournamentParticipant(
-          userId: userId,
-          userName: userName,
-          seed: tournament.participants.length + 1,
-          wins: 0,
-          losses: 0,
-        ));
+        tournament.participants.add(
+          TournamentParticipant(
+            userId: userId,
+            userName: userName,
+            seed: tournament.participants.length + 1,
+            wins: 0,
+            losses: 0,
+          ),
+        );
         await _saveTournaments();
         return true;
       }
@@ -95,10 +103,10 @@ class TournamentManagementSystem {
     final tournament = _tournaments[tournamentId];
     if (tournament != null && tournament.participants.length > 1) {
       tournament.status = 'ongoing';
-      
+
       // 🎮 SOUND: Tournament begins!
       await GameSoundsService.instance.playTournamentStart();
-      
+
       // Generate bracket
       final bracket = _generateBracket(tournament);
       tournament.bracket = bracket;
@@ -115,7 +123,10 @@ class TournamentManagementSystem {
     return _brackets[tournamentId];
   }
 
-  Future<List<TournamentMatch>> getRoundMatches(String tournamentId, int roundNumber) async {
+  Future<List<TournamentMatch>> getRoundMatches(
+    String tournamentId,
+    int roundNumber,
+  ) async {
     return _matches[tournamentId] ?? [];
   }
 
@@ -131,8 +142,12 @@ class TournamentManagementSystem {
     if (tournament == null) return;
 
     // Update participants
-    final winner = tournament.participants.firstWhere((p) => p.userId == winnerId);
-    final loser = tournament.participants.firstWhere((p) => p.userId == loserId);
+    final winner = tournament.participants.firstWhere(
+      (p) => p.userId == winnerId,
+    );
+    final loser = tournament.participants.firstWhere(
+      (p) => p.userId == loserId,
+    );
 
     winner.wins++;
     loser.losses++;
@@ -157,14 +172,16 @@ class TournamentManagementSystem {
     _matches.putIfAbsent(tournamentId, () => []).add(match);
 
     // Check if tournament is finished
-    final activePlayers = tournament.participants.where((p) => p.losses == 0).length;
+    final activePlayers = tournament.participants
+        .where((p) => p.losses == 0)
+        .length;
     if (activePlayers == 1) {
       tournament.status = 'finished';
       tournament.winner = winner.userName;
-      
+
       // 🎮 SOUND: Tournament champion - ultimate victory!
       await GameSoundsService.instance.playTournamentChampion();
-      
+
       // Distribute prizes
       await _distributePrizes(tournament);
     }
@@ -173,19 +190,23 @@ class TournamentManagementSystem {
   }
 
   // ===== LEADERBOARD =====
-  Future<List<TournamentLeaderboardEntry>> getTournamentLeaderboard(String tournamentId) async {
+  Future<List<TournamentLeaderboardEntry>> getTournamentLeaderboard(
+    String tournamentId,
+  ) async {
     final tournament = _tournaments[tournamentId];
     if (tournament == null) return [];
 
     final entries = tournament.participants
-        .map((p) => TournamentLeaderboardEntry(
-          rank: 0,
-          userId: p.userId,
-          userName: p.userName,
-          wins: p.wins,
-          losses: p.losses,
-          pointsEarned: p.wins * 100,
-        ))
+        .map(
+          (p) => TournamentLeaderboardEntry(
+            rank: 0,
+            userId: p.userId,
+            userName: p.userName,
+            wins: p.wins,
+            losses: p.losses,
+            pointsEarned: p.wins * 100,
+          ),
+        )
         .toList();
 
     entries.sort((a, b) {
@@ -202,32 +223,40 @@ class TournamentManagementSystem {
   }
 
   // ===== REWARDS =====
-  Future<List<TournamentPrize>> getPrizeDistribution(String tournamentId) async {
+  Future<List<TournamentPrize>> getPrizeDistribution(
+    String tournamentId,
+  ) async {
     final tournament = _tournaments[tournamentId];
     if (tournament == null) return [];
 
     final prizes = <TournamentPrize>[];
-    
+
     // 1st place: 50% of pool
-    prizes.add(TournamentPrize(
-      placement: '1st',
-      prizeAmount: (tournament.totalPrizePool * 0.5).toInt(),
-      premiumCurrency: 500,
-    ));
+    prizes.add(
+      TournamentPrize(
+        placement: '1st',
+        prizeAmount: (tournament.totalPrizePool * 0.5).toInt(),
+        premiumCurrency: 500,
+      ),
+    );
 
     // 2nd place: 30% of pool
-    prizes.add(TournamentPrize(
-      placement: '2nd',
-      prizeAmount: (tournament.totalPrizePool * 0.3).toInt(),
-      premiumCurrency: 300,
-    ));
+    prizes.add(
+      TournamentPrize(
+        placement: '2nd',
+        prizeAmount: (tournament.totalPrizePool * 0.3).toInt(),
+        premiumCurrency: 300,
+      ),
+    );
 
     // 3rd place: 20% of pool
-    prizes.add(TournamentPrize(
-      placement: '3rd',
-      prizeAmount: (tournament.totalPrizePool * 0.2).toInt(),
-      premiumCurrency: 200,
-    ));
+    prizes.add(
+      TournamentPrize(
+        placement: '3rd',
+        prizeAmount: (tournament.totalPrizePool * 0.2).toInt(),
+        premiumCurrency: 200,
+      ),
+    );
 
     return prizes;
   }
@@ -272,7 +301,10 @@ class TournamentManagementSystem {
     return rounds;
   }
 
-  Future<void> _generateRoundMatches(String tournamentId, int roundNumber) async {
+  Future<void> _generateRoundMatches(
+    String tournamentId,
+    int roundNumber,
+  ) async {
     final tournament = _tournaments[tournamentId];
     if (tournament == null) return;
 
@@ -281,18 +313,20 @@ class TournamentManagementSystem {
 
     for (int i = 0; i < participants.length; i += 2) {
       if (i + 1 < participants.length) {
-        matchList.add(TournamentMatch(
-          matchId: 'match_${tournamentId}_R${roundNumber}_${i ~/ 2}',
-          tournamentId: tournamentId,
-          player1Id: participants[i].userId,
-          player1Name: participants[i].userName,
-          player2Id: participants[i + 1].userId,
-          player2Name: participants[i + 1].userName,
-          winnerId: null,
-          scorePlayer1: 0,
-          scorePlayer2: 0,
-          completedAt: null,
-        ));
+        matchList.add(
+          TournamentMatch(
+            matchId: 'match_${tournamentId}_R${roundNumber}_${i ~/ 2}',
+            tournamentId: tournamentId,
+            player1Id: participants[i].userId,
+            player1Name: participants[i].userName,
+            player2Id: participants[i + 1].userId,
+            player2Name: participants[i + 1].userName,
+            winnerId: null,
+            scorePlayer1: 0,
+            scorePlayer2: 0,
+            completedAt: null,
+          ),
+        );
       }
     }
 
@@ -469,5 +503,3 @@ class TournamentStatistics {
     required this.totalPrizePool,
   });
 }
-
-

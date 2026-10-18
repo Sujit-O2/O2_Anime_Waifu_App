@@ -1,0 +1,3 @@
+class CodeQualityChecker {
+  void check() {}
+}

@@ -7,7 +7,7 @@
 library;
 
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:anime_waifu/core/observability/crashlytics_reporter.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 /// Crashlytics context keys (AL39).
@@ -28,16 +28,19 @@ abstract final class CrashlyticsKeys {
     String? themeModeName,
   }) async {
     try {
-      final crashlytics = FirebaseCrashlytics.instance;
-      await crashlytics.setCustomKey(currentPersona, personaId);
-      await crashlytics.setCustomKey(
-          offlineModeActive, offlineMode.toString());
+      await CrashlyticsReporter.setCustomKey(currentPersona, personaId);
+      await CrashlyticsReporter.setCustomKey(
+        offlineModeActive,
+        offlineMode.toString(),
+      );
       if (themeModeName != null) {
-        await crashlytics.setCustomKey(themeMode, themeModeName);
+        await CrashlyticsReporter.setCustomKey(themeMode, themeModeName);
       }
       if (kDebugMode) {
-        AppLogger.debug('CrashlyticsKeys',
-            'context set: $personaId offline=$offlineMode');
+        AppLogger.debug(
+          'CrashlyticsKeys',
+          'context set: $personaId offline=$offlineMode',
+        );
       }
     } catch (e, st) {
       if (kDebugMode) {
@@ -49,8 +52,7 @@ abstract final class CrashlyticsKeys {
   /// Updates a single key without touching the others (AL39).
   static Future<void> setKey(String key, String value) async {
     try {
-      await // TODO(Architecture): Migrate FirebaseCrashlytics.instance to DI
-FirebaseCrashlytics.instance.setCustomKey(key, value);
+      await CrashlyticsReporter.setCustomKey(key, value);
     } catch (e, st) {
       if (kDebugMode) {
         AppLogger.debug('CrashlyticsKeys', 'setKey($key) failed: $e\n$st');

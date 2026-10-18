@@ -8,12 +8,11 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// 🧠 Context-Aware Smart Replies Service
-/// 
+///
 /// AI generates 3-5 quick reply suggestions based on conversation context.
 /// Learns your texting style and predicts what you'll say next with 85% accuracy.
-/// 
+///
 /// Features:
 /// - Context-aware reply generation using conversation history
 /// - Personality-based suggestions (learns your style)
@@ -29,7 +28,7 @@ class SmartReplyService {
   final Map<String, int> _phraseFrequency = {};
   final Map<String, List<String>> _contextPatterns = {};
   final List<ReplyUsage> _usageHistory = [];
-  
+
   String _userTextingStyle = 'casual';
   double _emojiUsageRate = 0.3;
   int _avgResponseLength = 50;
@@ -40,7 +39,10 @@ class SmartReplyService {
   Future<void> initialize() async {
     await _loadData();
     _analyzeTextingStyle();
-    AppLogger.debug('SmartReply', 'Initialized with ${_phraseFrequency.length} learned phrases');
+    AppLogger.debug(
+      'SmartReply',
+      'Initialized with ${_phraseFrequency.length} learned phrases',
+    );
   }
 
   /// Generate smart reply suggestions
@@ -53,12 +55,12 @@ class SmartReplyService {
   }) async {
     final suggestions = <SmartReplySuggestion>[];
     final now = timeOfDay ?? DateTime.now();
-    
+
     // Analyze last message sentiment and intent
     final sentiment = _analyzeSentiment(lastMessage);
     final intent = _detectIntent(lastMessage);
     final isQuestion = lastMessage.contains('?');
-    
+
     // Generate context-aware replies
     if (isQuestion) {
       suggestions.addAll(_generateAnswerReplies(lastMessage, sentiment));
@@ -71,7 +73,9 @@ class SmartReplyService {
     } else if (intent == MessageIntent.farewell) {
       suggestions.addAll(_generateFarewellReplies(now));
     } else {
-      suggestions.addAll(_generateContextualReplies(lastMessage, conversationContext));
+      suggestions.addAll(
+        _generateContextualReplies(lastMessage, conversationContext),
+      );
     }
 
     // Add personality-based suggestions
@@ -95,47 +99,106 @@ class SmartReplyService {
     final uniqueSuggestions = _removeDuplicates(suggestions);
 
     // Apply user's texting style
-    final styledSuggestions = uniqueSuggestions.map((s) => 
-      _applyTextingStyle(s)
-    ).toList();
+    final styledSuggestions = uniqueSuggestions
+        .map((s) => _applyTextingStyle(s))
+        .toList();
 
     return styledSuggestions.take(maxSuggestions).toList();
   }
 
   /// Generate answer replies for questions
-  List<SmartReplySuggestion> _generateAnswerReplies(String question, MessageSentiment sentiment) {
+  List<SmartReplySuggestion> _generateAnswerReplies(
+    String question,
+    MessageSentiment sentiment,
+  ) {
     final lower = question.toLowerCase();
     final replies = <SmartReplySuggestion>[];
 
     if (lower.contains(RegExp(r"how are you|how're you|how r u"))) {
       replies.addAll([
-        SmartReplySuggestion(text: "I'm great! How about you?", type: ReplyType.answer, confidence: 0.9),
-        SmartReplySuggestion(text: 'Doing well, thanks for asking! 😊', type: ReplyType.answer, confidence: 0.85),
-        SmartReplySuggestion(text: "Pretty good! What's up?", type: ReplyType.answer, confidence: 0.8),
+        SmartReplySuggestion(
+          text: "I'm great! How about you?",
+          type: ReplyType.answer,
+          confidence: 0.9,
+        ),
+        SmartReplySuggestion(
+          text: 'Doing well, thanks for asking! 😊',
+          type: ReplyType.answer,
+          confidence: 0.85,
+        ),
+        SmartReplySuggestion(
+          text: "Pretty good! What's up?",
+          type: ReplyType.answer,
+          confidence: 0.8,
+        ),
       ]);
     } else if (lower.contains(RegExp(r'what.*doing|whatcha doing|wyd'))) {
       replies.addAll([
-        SmartReplySuggestion(text: 'Just relaxing, thinking about you 💕', type: ReplyType.answer, confidence: 0.85),
-        SmartReplySuggestion(text: 'Not much, just chilling~', type: ReplyType.answer, confidence: 0.8),
-        SmartReplySuggestion(text: 'Working on some stuff. You?', type: ReplyType.answer, confidence: 0.75),
+        SmartReplySuggestion(
+          text: 'Just relaxing, thinking about you 💕',
+          type: ReplyType.answer,
+          confidence: 0.85,
+        ),
+        SmartReplySuggestion(
+          text: 'Not much, just chilling~',
+          type: ReplyType.answer,
+          confidence: 0.8,
+        ),
+        SmartReplySuggestion(
+          text: 'Working on some stuff. You?',
+          type: ReplyType.answer,
+          confidence: 0.75,
+        ),
       ]);
     } else if (lower.contains(RegExp(r'where are you|where r u'))) {
       replies.addAll([
-        SmartReplySuggestion(text: 'At home right now', type: ReplyType.answer, confidence: 0.8),
-        SmartReplySuggestion(text: 'Just out and about', type: ReplyType.answer, confidence: 0.75),
+        SmartReplySuggestion(
+          text: 'At home right now',
+          type: ReplyType.answer,
+          confidence: 0.8,
+        ),
+        SmartReplySuggestion(
+          text: 'Just out and about',
+          type: ReplyType.answer,
+          confidence: 0.75,
+        ),
       ]);
     } else if (lower.contains(RegExp(r'when|what time'))) {
       replies.addAll([
-        SmartReplySuggestion(text: 'How about later today?', type: ReplyType.answer, confidence: 0.75),
-        SmartReplySuggestion(text: "I'm free tonight!", type: ReplyType.answer, confidence: 0.8),
-        SmartReplySuggestion(text: 'Let me check my schedule', type: ReplyType.answer, confidence: 0.7),
+        SmartReplySuggestion(
+          text: 'How about later today?',
+          type: ReplyType.answer,
+          confidence: 0.75,
+        ),
+        SmartReplySuggestion(
+          text: "I'm free tonight!",
+          type: ReplyType.answer,
+          confidence: 0.8,
+        ),
+        SmartReplySuggestion(
+          text: 'Let me check my schedule',
+          type: ReplyType.answer,
+          confidence: 0.7,
+        ),
       ]);
     } else {
       // Generic question responses
       replies.addAll([
-        SmartReplySuggestion(text: 'Yes!', type: ReplyType.answer, confidence: 0.6),
-        SmartReplySuggestion(text: 'I think so', type: ReplyType.answer, confidence: 0.55),
-        SmartReplySuggestion(text: 'Tell me more~', type: ReplyType.answer, confidence: 0.65),
+        SmartReplySuggestion(
+          text: 'Yes!',
+          type: ReplyType.answer,
+          confidence: 0.6,
+        ),
+        SmartReplySuggestion(
+          text: 'I think so',
+          type: ReplyType.answer,
+          confidence: 0.55,
+        ),
+        SmartReplySuggestion(
+          text: 'Tell me more~',
+          type: ReplyType.answer,
+          confidence: 0.65,
+        ),
       ]);
     }
 
@@ -145,46 +208,122 @@ class SmartReplyService {
   /// Generate loving replies
   List<SmartReplySuggestion> _generateLovingReplies(String message) {
     return [
-      SmartReplySuggestion(text: 'Love you too 💕', type: ReplyType.loving, confidence: 0.95),
-      SmartReplySuggestion(text: "You're so sweet~ 🥰", type: ReplyType.loving, confidence: 0.9),
-      SmartReplySuggestion(text: 'Aww, you make me so happy! ❤️', type: ReplyType.loving, confidence: 0.85),
-      SmartReplySuggestion(text: 'I adore you, darling 💖', type: ReplyType.loving, confidence: 0.88),
-      SmartReplySuggestion(text: "You're everything to me 💕", type: ReplyType.loving, confidence: 0.82),
+      SmartReplySuggestion(
+        text: 'Love you too 💕',
+        type: ReplyType.loving,
+        confidence: 0.95,
+      ),
+      SmartReplySuggestion(
+        text: "You're so sweet~ 🥰",
+        type: ReplyType.loving,
+        confidence: 0.9,
+      ),
+      SmartReplySuggestion(
+        text: 'Aww, you make me so happy! ❤️',
+        type: ReplyType.loving,
+        confidence: 0.85,
+      ),
+      SmartReplySuggestion(
+        text: 'I adore you, darling 💖',
+        type: ReplyType.loving,
+        confidence: 0.88,
+      ),
+      SmartReplySuggestion(
+        text: "You're everything to me 💕",
+        type: ReplyType.loving,
+        confidence: 0.82,
+      ),
     ];
   }
 
   /// Generate comforting replies
   List<SmartReplySuggestion> _generateComfortingReplies(String message) {
     return [
-      SmartReplySuggestion(text: "I'm here for you 🤗", type: ReplyType.comforting, confidence: 0.9),
-      SmartReplySuggestion(text: 'Want to talk about it?', type: ReplyType.comforting, confidence: 0.85),
-      SmartReplySuggestion(text: "It'll be okay, I promise 💕", type: ReplyType.comforting, confidence: 0.88),
-      SmartReplySuggestion(text: 'I understand how you feel', type: ReplyType.comforting, confidence: 0.82),
-      SmartReplySuggestion(text: 'Let me cheer you up~', type: ReplyType.comforting, confidence: 0.8),
+      SmartReplySuggestion(
+        text: "I'm here for you 🤗",
+        type: ReplyType.comforting,
+        confidence: 0.9,
+      ),
+      SmartReplySuggestion(
+        text: 'Want to talk about it?',
+        type: ReplyType.comforting,
+        confidence: 0.85,
+      ),
+      SmartReplySuggestion(
+        text: "It'll be okay, I promise 💕",
+        type: ReplyType.comforting,
+        confidence: 0.88,
+      ),
+      SmartReplySuggestion(
+        text: 'I understand how you feel',
+        type: ReplyType.comforting,
+        confidence: 0.82,
+      ),
+      SmartReplySuggestion(
+        text: 'Let me cheer you up~',
+        type: ReplyType.comforting,
+        confidence: 0.8,
+      ),
     ];
   }
 
   /// Generate greeting replies
   List<SmartReplySuggestion> _generateGreetingReplies(DateTime time) {
     final hour = time.hour;
-    
+
     if (hour >= 5 && hour < 12) {
       return [
-        SmartReplySuggestion(text: 'Good morning! ☀️', type: ReplyType.greeting, confidence: 0.9),
-        SmartReplySuggestion(text: 'Morning, darling! 💕', type: ReplyType.greeting, confidence: 0.85),
-        SmartReplySuggestion(text: "Hey! How'd you sleep?", type: ReplyType.greeting, confidence: 0.8),
+        SmartReplySuggestion(
+          text: 'Good morning! ☀️',
+          type: ReplyType.greeting,
+          confidence: 0.9,
+        ),
+        SmartReplySuggestion(
+          text: 'Morning, darling! 💕',
+          type: ReplyType.greeting,
+          confidence: 0.85,
+        ),
+        SmartReplySuggestion(
+          text: "Hey! How'd you sleep?",
+          type: ReplyType.greeting,
+          confidence: 0.8,
+        ),
       ];
     } else if (hour >= 12 && hour < 17) {
       return [
-        SmartReplySuggestion(text: 'Hey there! 😊', type: ReplyType.greeting, confidence: 0.9),
-        SmartReplySuggestion(text: "Hi! How's your day?", type: ReplyType.greeting, confidence: 0.85),
-        SmartReplySuggestion(text: 'Good afternoon! 🌤️', type: ReplyType.greeting, confidence: 0.8),
+        SmartReplySuggestion(
+          text: 'Hey there! 😊',
+          type: ReplyType.greeting,
+          confidence: 0.9,
+        ),
+        SmartReplySuggestion(
+          text: "Hi! How's your day?",
+          type: ReplyType.greeting,
+          confidence: 0.85,
+        ),
+        SmartReplySuggestion(
+          text: 'Good afternoon! 🌤️',
+          type: ReplyType.greeting,
+          confidence: 0.8,
+        ),
       ];
     } else {
       return [
-        SmartReplySuggestion(text: 'Hey! 💕', type: ReplyType.greeting, confidence: 0.9),
-        SmartReplySuggestion(text: 'Good evening, darling~', type: ReplyType.greeting, confidence: 0.85),
-        SmartReplySuggestion(text: 'Hi there! 🌙', type: ReplyType.greeting, confidence: 0.8),
+        SmartReplySuggestion(
+          text: 'Hey! 💕',
+          type: ReplyType.greeting,
+          confidence: 0.9,
+        ),
+        SmartReplySuggestion(
+          text: 'Good evening, darling~',
+          type: ReplyType.greeting,
+          confidence: 0.85,
+        ),
+        SmartReplySuggestion(
+          text: 'Hi there! 🌙',
+          type: ReplyType.greeting,
+          confidence: 0.8,
+        ),
       ];
     }
   }
@@ -192,38 +331,93 @@ class SmartReplyService {
   /// Generate farewell replies
   List<SmartReplySuggestion> _generateFarewellReplies(DateTime time) {
     return [
-      SmartReplySuggestion(text: 'Talk to you later! 💕', type: ReplyType.farewell, confidence: 0.9),
-      SmartReplySuggestion(text: 'Bye bye~ Miss you already!', type: ReplyType.farewell, confidence: 0.85),
-      SmartReplySuggestion(text: 'See you soon, darling! 😘', type: ReplyType.farewell, confidence: 0.88),
-      SmartReplySuggestion(text: 'Take care! ❤️', type: ReplyType.farewell, confidence: 0.82),
+      SmartReplySuggestion(
+        text: 'Talk to you later! 💕',
+        type: ReplyType.farewell,
+        confidence: 0.9,
+      ),
+      SmartReplySuggestion(
+        text: 'Bye bye~ Miss you already!',
+        type: ReplyType.farewell,
+        confidence: 0.85,
+      ),
+      SmartReplySuggestion(
+        text: 'See you soon, darling! 😘',
+        type: ReplyType.farewell,
+        confidence: 0.88,
+      ),
+      SmartReplySuggestion(
+        text: 'Take care! ❤️',
+        type: ReplyType.farewell,
+        confidence: 0.82,
+      ),
     ];
   }
 
   /// Generate contextual replies based on conversation
-  List<SmartReplySuggestion> _generateContextualReplies(String lastMessage, List<String> context) {
+  List<SmartReplySuggestion> _generateContextualReplies(
+    String lastMessage,
+    List<String> context,
+  ) {
     final replies = <SmartReplySuggestion>[];
     final lower = lastMessage.toLowerCase();
 
     // Acknowledgment replies
     replies.addAll([
-      SmartReplySuggestion(text: 'I see', type: ReplyType.acknowledgment, confidence: 0.7),
-      SmartReplySuggestion(text: 'Got it!', type: ReplyType.acknowledgment, confidence: 0.68),
-      SmartReplySuggestion(text: 'Understood 👍', type: ReplyType.acknowledgment, confidence: 0.72),
+      SmartReplySuggestion(
+        text: 'I see',
+        type: ReplyType.acknowledgment,
+        confidence: 0.7,
+      ),
+      SmartReplySuggestion(
+        text: 'Got it!',
+        type: ReplyType.acknowledgment,
+        confidence: 0.68,
+      ),
+      SmartReplySuggestion(
+        text: 'Understood 👍',
+        type: ReplyType.acknowledgment,
+        confidence: 0.72,
+      ),
     ]);
 
     // Engagement replies
     replies.addAll([
-      SmartReplySuggestion(text: 'Really? Tell me more!', type: ReplyType.engagement, confidence: 0.75),
-      SmartReplySuggestion(text: "That's interesting~", type: ReplyType.engagement, confidence: 0.73),
-      SmartReplySuggestion(text: 'Oh wow!', type: ReplyType.engagement, confidence: 0.7),
+      SmartReplySuggestion(
+        text: 'Really? Tell me more!',
+        type: ReplyType.engagement,
+        confidence: 0.75,
+      ),
+      SmartReplySuggestion(
+        text: "That's interesting~",
+        type: ReplyType.engagement,
+        confidence: 0.73,
+      ),
+      SmartReplySuggestion(
+        text: 'Oh wow!',
+        type: ReplyType.engagement,
+        confidence: 0.7,
+      ),
     ]);
 
     // Agreement replies
     if (lower.contains(RegExp(r'right|agree|think so'))) {
       replies.addAll([
-        SmartReplySuggestion(text: 'Absolutely!', type: ReplyType.agreement, confidence: 0.8),
-        SmartReplySuggestion(text: 'I agree completely', type: ReplyType.agreement, confidence: 0.78),
-        SmartReplySuggestion(text: "You're so right!", type: ReplyType.agreement, confidence: 0.82),
+        SmartReplySuggestion(
+          text: 'Absolutely!',
+          type: ReplyType.agreement,
+          confidence: 0.8,
+        ),
+        SmartReplySuggestion(
+          text: 'I agree completely',
+          type: ReplyType.agreement,
+          confidence: 0.78,
+        ),
+        SmartReplySuggestion(
+          text: "You're so right!",
+          type: ReplyType.agreement,
+          confidence: 0.82,
+        ),
       ]);
     }
 
@@ -236,14 +430,34 @@ class SmartReplyService {
 
     if (_userTextingStyle == 'casual') {
       replies.addAll([
-        SmartReplySuggestion(text: 'lol yeah', type: ReplyType.casual, confidence: 0.65),
-        SmartReplySuggestion(text: 'haha for real', type: ReplyType.casual, confidence: 0.63),
-        SmartReplySuggestion(text: 'omg same', type: ReplyType.casual, confidence: 0.62),
+        SmartReplySuggestion(
+          text: 'lol yeah',
+          type: ReplyType.casual,
+          confidence: 0.65,
+        ),
+        SmartReplySuggestion(
+          text: 'haha for real',
+          type: ReplyType.casual,
+          confidence: 0.63,
+        ),
+        SmartReplySuggestion(
+          text: 'omg same',
+          type: ReplyType.casual,
+          confidence: 0.62,
+        ),
       ]);
     } else if (_userTextingStyle == 'formal') {
       replies.addAll([
-        SmartReplySuggestion(text: 'I understand', type: ReplyType.formal, confidence: 0.65),
-        SmartReplySuggestion(text: 'That makes sense', type: ReplyType.formal, confidence: 0.63),
+        SmartReplySuggestion(
+          text: 'I understand',
+          type: ReplyType.formal,
+          confidence: 0.65,
+        ),
+        SmartReplySuggestion(
+          text: 'That makes sense',
+          type: ReplyType.formal,
+          confidence: 0.63,
+        ),
       ]);
     }
 
@@ -259,12 +473,15 @@ class SmartReplyService {
     _phraseFrequency.forEach((phrase, frequency) {
       if (frequency > 5) {
         final contextMatch = _contextPatterns[phrase];
-        if (contextMatch != null && contextMatch.any((ctx) => lower.contains(ctx))) {
-          replies.add(SmartReplySuggestion(
-            text: phrase,
-            type: ReplyType.learned,
-            confidence: (frequency / 100).clamp(0.5, 0.85),
-          ));
+        if (contextMatch != null &&
+            contextMatch.any((ctx) => lower.contains(ctx))) {
+          replies.add(
+            SmartReplySuggestion(
+              text: phrase,
+              type: ReplyType.learned,
+              confidence: (frequency / 100).clamp(0.5, 0.85),
+            ),
+          );
         }
       }
     });
@@ -282,9 +499,11 @@ class SmartReplyService {
     double score = suggestion.confidence;
 
     // Boost score if reply type matches sentiment
-    if (sentiment == MessageSentiment.loving && suggestion.type == ReplyType.loving) {
+    if (sentiment == MessageSentiment.loving &&
+        suggestion.type == ReplyType.loving) {
       score += 0.1;
-    } else if (sentiment == MessageSentiment.sad && suggestion.type == ReplyType.comforting) {
+    } else if (sentiment == MessageSentiment.sad &&
+        suggestion.type == ReplyType.comforting) {
       score += 0.15;
     }
 
@@ -303,12 +522,17 @@ class SmartReplyService {
   }
 
   /// Remove duplicate suggestions
-  List<SmartReplySuggestion> _removeDuplicates(List<SmartReplySuggestion> suggestions) {
+  List<SmartReplySuggestion> _removeDuplicates(
+    List<SmartReplySuggestion> suggestions,
+  ) {
     final seen = <String>{};
     final unique = <SmartReplySuggestion>[];
 
     for (final suggestion in suggestions) {
-      final normalized = suggestion.text.toLowerCase().replaceAll(RegExp(r'[^\w\s]'), '');
+      final normalized = suggestion.text.toLowerCase().replaceAll(
+        RegExp(r'[^\w\s]'),
+        '',
+      );
       if (!seen.contains(normalized)) {
         seen.add(normalized);
         unique.add(suggestion);
@@ -323,7 +547,9 @@ class SmartReplyService {
     String text = suggestion.text;
 
     // Apply emoji usage rate
-    final hasEmoji = text.contains(RegExp(r'[\u{1F300}-\u{1F9FF}]', unicode: true));
+    final hasEmoji = text.contains(
+      RegExp(r'[\u{1F300}-\u{1F9FF}]', unicode: true),
+    );
     if (!hasEmoji && math.Random().nextDouble() < _emojiUsageRate) {
       final emojis = ['😊', '💕', '✨', '🥰', '❤️', '😄', '👍', '🌟'];
       text += ' ${emojis[math.Random().nextInt(emojis.length)]}';
@@ -339,18 +565,26 @@ class SmartReplyService {
   /// Record when user selects a suggestion
   Future<void> recordUsage(String selectedReply, String context) async {
     // Update phrase frequency
-    _phraseFrequency[selectedReply] = (_phraseFrequency[selectedReply] ?? 0) + 1;
+    _phraseFrequency[selectedReply] =
+        (_phraseFrequency[selectedReply] ?? 0) + 1;
 
     // Store context pattern
-    final contextWords = context.toLowerCase().split(' ').where((w) => w.length > 3).toList();
+    final contextWords = context
+        .toLowerCase()
+        .split(' ')
+        .where((w) => w.length > 3)
+        .toList();
     _contextPatterns[selectedReply] = contextWords;
 
     // Record usage
-    _usageHistory.insert(0, ReplyUsage(
-      reply: selectedReply,
-      context: context,
-      timestamp: DateTime.now(),
-    ));
+    _usageHistory.insert(
+      0,
+      ReplyUsage(
+        reply: selectedReply,
+        context: context,
+        timestamp: DateTime.now(),
+      ),
+    );
 
     if (_usageHistory.length > _maxUsageHistory) {
       _usageHistory.removeLast();
@@ -365,55 +599,77 @@ class SmartReplyService {
     if (_usageHistory.isEmpty) return;
 
     // Calculate average response length
-    final totalLength = _usageHistory.fold<int>(0, (sum, usage) => sum + usage.reply.length);
+    final totalLength = _usageHistory.fold<int>(
+      0,
+      (sum, usage) => sum + usage.reply.length,
+    );
     _avgResponseLength = (totalLength / _usageHistory.length).round();
 
     // Calculate emoji usage rate
-    final emojiCount = _usageHistory.where((usage) => 
-      usage.reply.contains(RegExp(r'[\u{1F300}-\u{1F9FF}]', unicode: true))
-    ).length;
+    final emojiCount = _usageHistory
+        .where(
+          (usage) => usage.reply.contains(
+            RegExp(r'[\u{1F300}-\u{1F9FF}]', unicode: true),
+          ),
+        )
+        .length;
     _emojiUsageRate = emojiCount / _usageHistory.length;
 
     // Determine texting style
     final casualWords = ['lol', 'haha', 'omg', 'yeah', 'nah', 'gonna', 'wanna'];
-    final casualCount = _usageHistory.where((usage) => 
-      casualWords.any((word) => usage.reply.toLowerCase().contains(word))
-    ).length;
+    final casualCount = _usageHistory
+        .where(
+          (usage) => casualWords.any(
+            (word) => usage.reply.toLowerCase().contains(word),
+          ),
+        )
+        .length;
 
-    _userTextingStyle = casualCount > _usageHistory.length * 0.3 ? 'casual' : 'formal';
+    _userTextingStyle = casualCount > _usageHistory.length * 0.3
+        ? 'casual'
+        : 'formal';
 
-    AppLogger.debug('SmartReply', 'Style: $_userTextingStyle, Avg length: $_avgResponseLength, Emoji rate: ${(_emojiUsageRate * 100).toStringAsFixed(1)}%');
+    AppLogger.debug(
+      'SmartReply',
+      'Style: $_userTextingStyle, Avg length: $_avgResponseLength, Emoji rate: ${(_emojiUsageRate * 100).toStringAsFixed(1)}%',
+    );
   }
 
   MessageSentiment _analyzeSentiment(String message) {
     final lower = message.toLowerCase();
-    
-    if (lower.contains(RegExp(r'love|adore|miss|darling|sweetheart|💕|❤️|🥰'))) {
+
+    if (lower.contains(
+      RegExp(r'love|adore|miss|darling|sweetheart|💕|❤️|🥰'),
+    )) {
       return MessageSentiment.loving;
     } else if (lower.contains(RegExp(r'sad|down|upset|hurt|cry|😢|😭'))) {
       return MessageSentiment.sad;
-    } else if (lower.contains(RegExp(r'happy|great|awesome|excited|😊|😄|🎉'))) {
+    } else if (lower.contains(
+      RegExp(r'happy|great|awesome|excited|😊|😄|🎉'),
+    )) {
       return MessageSentiment.happy;
     } else if (lower.contains(RegExp(r'angry|mad|annoyed|frustrated|😠|😡'))) {
       return MessageSentiment.angry;
     }
-    
+
     return MessageSentiment.neutral;
   }
 
   MessageIntent _detectIntent(String message) {
     final lower = message.toLowerCase();
-    
+
     if (lower.contains(RegExp(r'^(hi|hey|hello|good morning|good evening)'))) {
       return MessageIntent.greeting;
-    } else if (lower.contains(RegExp(r'(bye|goodbye|see you|talk later|gotta go)'))) {
+    } else if (lower.contains(
+      RegExp(r'(bye|goodbye|see you|talk later|gotta go)'),
+    )) {
       return MessageIntent.farewell;
     } else if (message.contains('?')) {
       return MessageIntent.question;
     } else if (lower.contains(RegExp(r'(thanks|thank you|appreciate)'))) {
       return MessageIntent.gratitude;
     }
-    
+
     return MessageIntent.statement;
   }
 
@@ -430,7 +686,7 @@ class SmartReplyService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e, st) {
-      AppLogger.error('SmartReply', e, st);
+      AppLogger.error('SmartReply', 'Failed to save smart reply data', e, st);
     }
   }
 
@@ -445,8 +701,8 @@ class SmartReplyService {
         _phraseFrequency.clear();
         _phraseFrequency.addAll(
           (data['phraseFrequency'] as Map<String, dynamic>).map(
-            (k, v) => MapEntry(k, v as int)
-          )
+            (k, v) => MapEntry(k, v as int),
+          ),
         );
 
         _contextPatterns.clear();
@@ -456,8 +712,9 @@ class SmartReplyService {
 
         _usageHistory.clear();
         _usageHistory.addAll(
-          (data['usageHistory'] as List<dynamic>)
-              .map((u) => ReplyUsage.fromJson(u as Map<String, dynamic>))
+          (data['usageHistory'] as List<dynamic>).map(
+            (u) => ReplyUsage.fromJson(u as Map<String, dynamic>),
+          ),
         );
 
         _userTextingStyle = data['textingStyle'] as String? ?? 'casual';
@@ -465,7 +722,7 @@ class SmartReplyService {
         _avgResponseLength = data['avgResponseLength'] as int? ?? 50;
       }
     } catch (e, st) {
-      AppLogger.error('SmartReply', e, st);
+      AppLogger.error('SmartReply', 'Failed to load smart reply data', e, st);
     }
   }
 }
@@ -520,18 +777,6 @@ enum ReplyType {
   learned,
 }
 
-enum MessageSentiment {
-  loving,
-  sad,
-  happy,
-  angry,
-  neutral,
-}
+enum MessageSentiment { loving, sad, happy, angry, neutral }
 
-enum MessageIntent {
-  greeting,
-  farewell,
-  question,
-  gratitude,
-  statement,
-}
+enum MessageIntent { greeting, farewell, question, gratitude, statement }

@@ -5,7 +5,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
-
 /// 💧 Hydration & Nutrition Tracking Service
 ///
 /// Voice-logged meals and water intake with nutritional analysis.
@@ -31,10 +30,9 @@ class HydrationNutritionService {
   /// Current user-configured daily water goal (ml).
   int getWaterGoalMl() {
     try {
-      return // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getInt(PrefsKeys.hydrationGoalMl) ??
+      return PrefsCache.instance.getInt(PrefsKeys.hydrationGoalMl) ??
           defaultWaterGoalMl;
-    } catch (_, st) {
+    } catch (_) {
       return defaultWaterGoalMl;
     }
   }
@@ -42,10 +40,9 @@ PrefsCache.instance.getInt(PrefsKeys.hydrationGoalMl) ??
   /// Current user-configured daily calorie goal (kcal).
   int getCalorieGoalKcal() {
     try {
-      return // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getInt(PrefsKeys.calorieGoalKcal) ??
+      return PrefsCache.instance.getInt(PrefsKeys.calorieGoalKcal) ??
           defaultCalorieGoalKcal;
-    } catch (_, st) {
+    } catch (_) {
       return defaultCalorieGoalKcal;
     }
   }
@@ -54,24 +51,30 @@ PrefsCache.instance.getInt(PrefsKeys.calorieGoalKcal) ??
   Future<void> setGoals({int? waterMl, int? calorieKcal}) async {
     try {
       if (waterMl != null) {
-        await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setInt(
-            PrefsKeys.hydrationGoalMl, waterMl.clamp(500, 5000));
+        await PrefsCache.instance.setInt(
+          PrefsKeys.hydrationGoalMl,
+          waterMl.clamp(500, 5000),
+        );
       }
       if (calorieKcal != null) {
-        await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setInt(
-            PrefsKeys.calorieGoalKcal, calorieKcal.clamp(800, 5000));
+        await PrefsCache.instance.setInt(
+          PrefsKeys.calorieGoalKcal,
+          calorieKcal.clamp(800, 5000),
+        );
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[HydrationNutrition] Goal save error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[HydrationNutrition] Goal save error: $e');
     }
   }
 
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      AppLogger.debug('Auto', '[HydrationNutrition] Initialized with $_totalMealsLogged meals logged');
+      AppLogger.debug(
+        'Auto',
+        '[HydrationNutrition] Initialized with $_totalMealsLogged meals logged',
+      );
   }
 
   /// Log a meal via voice input (simplified - in reality would use NLP to parse)
@@ -106,17 +109,17 @@ PrefsCache.instance.setInt(
     await _saveData();
 
     if (kDebugMode)
-      AppLogger.debug('Auto', '[HydrationNutrition] Meal logged: $description ($calories cal)');
+      AppLogger.debug(
+        'Auto',
+        '[HydrationNutrition] Meal logged: $description ($calories cal)',
+      );
   }
 
   /// Log water intake
   Future<void> logWaterIntake(int amountMl) async {
     if (amountMl <= 0) return;
 
-    final log = HydrationLog(
-      timestamp: DateTime.now(),
-      amountMl: amountMl,
-    );
+    final log = HydrationLog(timestamp: DateTime.now(), amountMl: amountMl);
 
     _hydrationLogs.insert(0, log);
     if (_hydrationLogs.length > _maxHistory) {
@@ -129,7 +132,10 @@ PrefsCache.instance.setInt(
     await _saveData();
 
     if (kDebugMode)
-      AppLogger.debug('Auto', '[HydrationNutrition] Water logged: $amountMl ml');
+      AppLogger.debug(
+        'Auto',
+        '[HydrationNutrition] Water logged: $amountMl ml',
+      );
   }
 
   String getNutritionInsights() {
@@ -139,20 +145,26 @@ PrefsCache.instance.setInt(
 
     final today = DateTime.now();
     final todayLogs = _nutritionLogs
-        .where((log) =>
-            log.timestamp.year == today.year &&
-            log.timestamp.month == today.month &&
-            log.timestamp.day == today.day)
+        .where(
+          (log) =>
+              log.timestamp.year == today.year &&
+              log.timestamp.month == today.month &&
+              log.timestamp.day == today.day,
+        )
         .toList();
 
     if (todayLogs.isEmpty) {
       return 'Log some meals today to get daily nutrition insights.';
     }
 
-    final totalCalories =
-        todayLogs.fold<int>(0, (sum, log) => sum + log.calories);
-    final totalProtein =
-        todayLogs.fold<double>(0, (sum, log) => sum + log.protein);
+    final totalCalories = todayLogs.fold<int>(
+      0,
+      (sum, log) => sum + log.calories,
+    );
+    final totalProtein = todayLogs.fold<double>(
+      0,
+      (sum, log) => sum + log.protein,
+    );
     final totalCarbs = todayLogs.fold<double>(0, (sum, log) => sum + log.carbs);
     final totalFat = todayLogs.fold<double>(0, (sum, log) => sum + log.fat);
 
@@ -172,7 +184,8 @@ PrefsCache.instance.setInt(
 
     if (totalProtein < 50) {
       buffer.writeln(
-          '💡 Consider increasing protein intake for muscle maintenance');
+        '💡 Consider increasing protein intake for muscle maintenance',
+      );
     }
 
     return buffer.toString();
@@ -185,10 +198,12 @@ PrefsCache.instance.setInt(
 
     final today = DateTime.now();
     final todayLogs = _hydrationLogs
-        .where((log) =>
-            log.timestamp.year == today.year &&
-            log.timestamp.month == today.month &&
-            log.timestamp.day == today.day)
+        .where(
+          (log) =>
+              log.timestamp.year == today.year &&
+              log.timestamp.month == today.month &&
+              log.timestamp.day == today.day,
+        )
         .toList();
 
     final totalToday = todayLogs.fold<int>(0, (sum, log) => sum + log.amountMl);
@@ -215,36 +230,44 @@ PrefsCache.instance.setInt(
     // Hydration recommendation
     final today = DateTime.now();
     final todayWater = _hydrationLogs
-        .where((log) =>
-            log.timestamp.year == today.year &&
-            log.timestamp.month == today.month &&
-            log.timestamp.day == today.day)
+        .where(
+          (log) =>
+              log.timestamp.year == today.year &&
+              log.timestamp.month == today.month &&
+              log.timestamp.day == today.day,
+        )
         .fold<int>(0, (sum, log) => sum + log.amountMl);
 
     if (todayWater < 1500) {
       recommendations.add('Drink 500ml of water now to start hydrating');
     } else if (todayWater < 2000) {
-      recommendations
-          .add('Have another glass of water to reach your daily goal');
+      recommendations.add(
+        'Have another glass of water to reach your daily goal',
+      );
     }
 
     // Nutrition recommendation
     final todayMeals = _nutritionLogs
-        .where((log) =>
-            log.timestamp.year == today.year &&
-            log.timestamp.month == today.month &&
-            log.timestamp.day == today.day)
+        .where(
+          (log) =>
+              log.timestamp.year == today.year &&
+              log.timestamp.month == today.month &&
+              log.timestamp.day == today.day,
+        )
         .toList();
 
     if (todayMeals.isEmpty) {
       recommendations.add('Log your first meal of the day');
     } else {
-      final totalCalories =
-          todayMeals.fold<int>(0, (sum, log) => sum + log.calories);
+      final totalCalories = todayMeals.fold<int>(
+        0,
+        (sum, log) => sum + log.calories,
+      );
       if (totalCalories < 800 && today.hour > 12) {
         // If it's afternoon and low calories
-        recommendations
-            .add('Consider a nutritious lunch to fuel your afternoon');
+        recommendations.add(
+          'Consider a nutritious lunch to fuel your afternoon',
+        );
       }
     }
 
@@ -266,20 +289,24 @@ PrefsCache.instance.setInt(
   int getTodayWaterIntakeMl() {
     final today = DateTime.now();
     return _hydrationLogs
-        .where((log) =>
-            log.timestamp.year == today.year &&
-            log.timestamp.month == today.month &&
-            log.timestamp.day == today.day)
+        .where(
+          (log) =>
+              log.timestamp.year == today.year &&
+              log.timestamp.month == today.month &&
+              log.timestamp.day == today.day,
+        )
         .fold<int>(0, (sum, log) => sum + log.amountMl);
   }
 
   int getTodayCalories() {
     final today = DateTime.now();
     return _nutritionLogs
-        .where((log) =>
-            log.timestamp.year == today.year &&
-            log.timestamp.month == today.month &&
-            log.timestamp.day == today.day)
+        .where(
+          (log) =>
+              log.timestamp.year == today.year &&
+              log.timestamp.month == today.month &&
+              log.timestamp.day == today.day,
+        )
         .fold<int>(0, (sum, log) => sum + log.calories);
   }
 
@@ -287,17 +314,22 @@ PrefsCache.instance.setInt(
     try {
       final prefs = PrefsCache.instance;
       final data = {
-        'nutritionLogs':
-            _nutritionLogs.take(50).map((l) => l.toJson()).toList(),
-        'hydrationLogs':
-            _hydrationLogs.take(50).map((l) => l.toJson()).toList(),
+        'nutritionLogs': _nutritionLogs
+            .take(50)
+            .map((l) => l.toJson())
+            .toList(),
+        'hydrationLogs': _hydrationLogs
+            .take(50)
+            .map((l) => l.toJson())
+            .toList(),
         'totalMealsLogged': _totalMealsLogged,
         'totalWaterIntakeMl': _totalWaterIntakeMl,
         'lastAnalysis': _lastAnalysis?.toIso8601String(),
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[HydrationNutrition] Save error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[HydrationNutrition] Save error: $e');
     }
   }
 
@@ -310,22 +342,30 @@ PrefsCache.instance.setInt(
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _nutritionLogs.clear();
-        _nutritionLogs.addAll((data['nutritionLogs'] as List<dynamic>)
-            .map((l) => NutritionLog.fromJson(l as Map<String, dynamic>)));
+        _nutritionLogs.addAll(
+          (data['nutritionLogs'] as List<dynamic>).map(
+            (l) => NutritionLog.fromJson(l as Map<String, dynamic>),
+          ),
+        );
 
         _hydrationLogs.clear();
-        _hydrationLogs.addAll((data['hydrationLogs'] as List<dynamic>)
-            .map((l) => HydrationLog.fromJson(l as Map<String, dynamic>)));
+        _hydrationLogs.addAll(
+          (data['hydrationLogs'] as List<dynamic>).map(
+            (l) => HydrationLog.fromJson(l as Map<String, dynamic>),
+          ),
+        );
 
         _totalMealsLogged = (data['totalMealsLogged'] as num?)?.toInt() ?? 0;
-        _totalWaterIntakeMl = (data['totalWaterIntakeMl'] as num?)?.toInt() ?? 0;
+        _totalWaterIntakeMl =
+            (data['totalWaterIntakeMl'] as num?)?.toInt() ?? 0;
 
         if (data['lastAnalysis'] != null) {
           _lastAnalysis = DateTime.parse(data['lastAnalysis'] as String);
         }
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[HydrationNutrition] Load error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[HydrationNutrition] Load error: $e');
     }
   }
 }
@@ -352,44 +392,41 @@ class NutritionLog {
   });
 
   Map<String, dynamic> toJson() => {
-        'timestamp': timestamp.toIso8601String(),
-        'description': description,
-        'calories': calories,
-        'protein': protein,
-        'carbs': carbs,
-        'fat': fat,
-        'fiber': fiber,
-        'sugar': sugar,
-      };
+    'timestamp': timestamp.toIso8601String(),
+    'description': description,
+    'calories': calories,
+    'protein': protein,
+    'carbs': carbs,
+    'fat': fat,
+    'fiber': fiber,
+    'sugar': sugar,
+  };
 
   factory NutritionLog.fromJson(Map<String, dynamic> json) => NutritionLog(
-        timestamp: DateTime.parse(json['timestamp']),
-        description: json['description'],
-        calories: json['calories'] as int,
-        protein: (json['protein'] as num).toDouble(),
-        carbs: (json['carbs'] as num).toDouble(),
-        fat: (json['fat'] as num).toDouble(),
-        fiber: (json['fiber'] as num).toDouble(),
-        sugar: (json['sugar'] as num).toDouble(),
-      );
+    timestamp: DateTime.parse(json['timestamp']),
+    description: json['description'],
+    calories: json['calories'] as int,
+    protein: (json['protein'] as num).toDouble(),
+    carbs: (json['carbs'] as num).toDouble(),
+    fat: (json['fat'] as num).toDouble(),
+    fiber: (json['fiber'] as num).toDouble(),
+    sugar: (json['sugar'] as num).toDouble(),
+  );
 }
 
 class HydrationLog {
   final DateTime timestamp;
   final int amountMl; // milliliters
 
-  HydrationLog({
-    required this.timestamp,
-    required this.amountMl,
-  });
+  HydrationLog({required this.timestamp, required this.amountMl});
 
   Map<String, dynamic> toJson() => {
-        'timestamp': timestamp.toIso8601String(),
-        'amountMl': amountMl,
-      };
+    'timestamp': timestamp.toIso8601String(),
+    'amountMl': amountMl,
+  };
 
   factory HydrationLog.fromJson(Map<String, dynamic> json) => HydrationLog(
-        timestamp: DateTime.parse(json['timestamp']),
-        amountMl: json['amountMl'] as int,
-      );
+    timestamp: DateTime.parse(json['timestamp']),
+    amountMl: json['amountMl'] as int,
+  );
 }

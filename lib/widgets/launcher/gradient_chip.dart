@@ -60,14 +60,16 @@ class GradientChipState extends State<GradientChip>
                 ),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
-                  color: LauncherColors.secondary
-                      .withValues(alpha: 0.12 + t * 0.1),
+                  color: LauncherColors.secondary.withValues(
+                    alpha: 0.12 + t * 0.1,
+                  ),
                   width: 0.8,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: LauncherColors.secondary
-                        .withValues(alpha: 0.05 + t * 0.05),
+                    color: LauncherColors.secondary.withValues(
+                      alpha: 0.05 + t * 0.05,
+                    ),
                     blurRadius: 8 + t * 4,
                     spreadRadius: -2,
                   ),

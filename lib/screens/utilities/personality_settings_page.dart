@@ -14,8 +14,8 @@ class PersonalitySettingsPage extends StatefulWidget {
 }
 
 class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
-  AlterEgoMode _selectedMode =AlterEgoService.instance.currentMode;
-  bool _autoMode =AlterEgoService.instance.isAutoMode;
+  AlterEgoMode _selectedMode = AlterEgoService.instance.currentMode;
+  bool _autoMode = AlterEgoService.instance.isAutoMode;
 
   @override
   void initState() {
@@ -30,8 +30,8 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
     }
     if (!mounted) return;
     setState(() {
-      _selectedMode =AlterEgoService.instance.currentMode;
-      _autoMode =AlterEgoService.instance.isAutoMode;
+      _selectedMode = AlterEgoService.instance.currentMode;
+      _autoMode = AlterEgoService.instance.isAutoMode;
     });
   }
 
@@ -75,8 +75,7 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
         final mood = switch (engine.mood) {
           WaifuMood.clingy ||
           WaifuMood.playful ||
-          WaifuMood.happy =>
-            'achievement',
+          WaifuMood.happy => 'achievement',
           WaifuMood.jealous || WaifuMood.guarded => 'motivated',
           _ => 'relaxed',
         };
@@ -97,16 +96,32 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
                   children: <Widget>[
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Colors.white.withValues(alpha: 0.08), Colors.white.withValues(alpha: 0.035)],
+                          colors: [
+                            Colors.white.withValues(alpha: 0.08),
+                            Colors.white.withValues(alpha: 0.035),
+                          ],
                         ),
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: V2Theme.primaryColor.withValues(alpha: 0.14), width: 0.9),
-                        boxShadow: [BoxShadow(color: V2Theme.primaryColor.withValues(alpha: 0.08), blurRadius: 18, spreadRadius: -8, offset: const Offset(0, 8))],
+                        border: Border.all(
+                          color: V2Theme.primaryColor.withValues(alpha: 0.14),
+                          width: 0.9,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: V2Theme.primaryColor.withValues(alpha: 0.08),
+                            blurRadius: 18,
+                            spreadRadius: -8,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
                       ),
                       child: Row(
                         children: <Widget>[
@@ -114,15 +129,29 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
                             width: 42,
                             height: 42,
                             decoration: BoxDecoration(
-                              color: V2Theme.primaryColor.withValues(alpha: 0.12),
+                              color: V2Theme.primaryColor.withValues(
+                                alpha: 0.12,
+                              ),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: V2Theme.primaryColor.withValues(alpha: 0.18), width: 0.8),
+                              border: Border.all(
+                                color: V2Theme.primaryColor.withValues(
+                                  alpha: 0.18,
+                                ),
+                                width: 0.8,
+                              ),
                             ),
                             child: IconButton(
                               padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(minWidth: 42, minHeight: 42),
+                              constraints: const BoxConstraints(
+                                minWidth: 42,
+                                minHeight: 42,
+                              ),
                               onPressed: () => Navigator.of(context).pop(),
-                              icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.85), size: 18),
+                              icon: Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                color: Colors.white.withValues(alpha: 0.85),
+                                size: 18,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -154,13 +183,26 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: V2Theme.secondaryColor.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: V2Theme.secondaryColor.withValues(alpha: 0.18)),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
                             ),
-                            child: const Icon(Icons.psychology_rounded, color: V2Theme.secondaryColor, size: 14),
+                            decoration: BoxDecoration(
+                              color: V2Theme.secondaryColor.withValues(
+                                alpha: 0.14,
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: V2Theme.secondaryColor.withValues(
+                                  alpha: 0.18,
+                                ),
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.psychology_rounded,
+                              color: V2Theme.secondaryColor,
+                              size: 14,
+                            ),
                           ),
                         ],
                       ),
@@ -178,8 +220,9 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
                               shape: BoxShape.circle,
                               color: engine.mood.color.withValues(alpha: 0.18),
                               border: Border.all(
-                                color:
-                                    engine.mood.color.withValues(alpha: 0.42),
+                                color: engine.mood.color.withValues(
+                                  alpha: 0.42,
+                                ),
                               ),
                             ),
                             child: Center(
@@ -237,8 +280,8 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
                             color: V2Theme.primaryColor,
                           ),
                         ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                        const SizedBox(width: 8),
+                        Expanded(
                           child: StatCard(
                             title: 'Current Mood',
                             value: engine.mood.label.split(' ').first,
@@ -258,8 +301,8 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
                             color: Color(_selectedMode.color),
                           ),
                         ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                        const SizedBox(width: 8),
+                        Expanded(
                           child: StatCard(
                             title: 'Auto Mode',
                             value: _autoMode ? 'On' : 'Off',
@@ -308,18 +351,20 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
                                 trait: trait,
                                 value: value,
                                 onChanged: (next) async {
-                                  await // TODO(Architecture): Migrate PersonalityEngine.instance to DI
-PersonalityEngine.instance.setTrait(
-                                    affection:
-                                        trait.key == 'affection' ? next : null,
-                                    jealousy:
-                                        trait.key == 'jealousy' ? next : null,
+                                  await PersonalityEngine.instance.setTrait(
+                                    affection: trait.key == 'affection'
+                                        ? next
+                                        : null,
+                                    jealousy: trait.key == 'jealousy'
+                                        ? next
+                                        : null,
                                     trust: trait.key == 'trust' ? next : null,
                                     playfulness: trait.key == 'playfulness'
                                         ? next
                                         : null,
-                                    dependency:
-                                        trait.key == 'dependency' ? next : null,
+                                    dependency: trait.key == 'dependency'
+                                        ? next
+                                        : null,
                                   );
                                 },
                               ),
@@ -379,8 +424,9 @@ PersonalityEngine.instance.setTrait(
                                       borderRadius: BorderRadius.circular(18),
                                       color: isSelected
                                           ? color.withValues(alpha: 0.16)
-                                          : Colors.white
-                                              .withValues(alpha: 0.04),
+                                          : Colors.white.withValues(
+                                              alpha: 0.04,
+                                            ),
                                       border: Border.all(
                                         color: isSelected
                                             ? color.withValues(alpha: 0.42)
@@ -393,16 +439,19 @@ PersonalityEngine.instance.setTrait(
                                           width: 44,
                                           height: 44,
                                           decoration: BoxDecoration(
-                                            color:
-                                                color.withValues(alpha: 0.18),
-                                            borderRadius:
-                                                BorderRadius.circular(14),
+                                            color: color.withValues(
+                                              alpha: 0.18,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
                                           ),
                                           child: Center(
                                             child: Text(
                                               mode.emoji,
-                                              style:
-                                                  const TextStyle(fontSize: 22),
+                                              style: const TextStyle(
+                                                fontSize: 22,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -425,7 +474,8 @@ PersonalityEngine.instance.setTrait(
                                               Text(
                                                 mode.description,
                                                 style: GoogleFonts.outfit(
-                                                  color: Colors.white.withValues(alpha: 0.60),
+                                                  color: Colors.white
+                                                      .withValues(alpha: 0.60),
                                                   fontSize: 12,
                                                 ),
                                               ),
@@ -551,12 +601,7 @@ class _TraitSliderCard extends StatelessWidget {
               thumbColor: trait.color,
               overlayColor: trait.color.withValues(alpha: 0.14),
             ),
-            child: Slider(
-              value: value,
-              min: 0,
-              max: 100,
-              onChanged: onChanged,
-            ),
+            child: Slider(value: value, min: 0, max: 100, onChanged: onChanged),
           ),
         ],
       ),

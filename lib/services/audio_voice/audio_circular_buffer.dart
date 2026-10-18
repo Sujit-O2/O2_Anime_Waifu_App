@@ -47,8 +47,8 @@ class AudioCircularBuffer {
   ///
   /// [capacity] must be positive.
   AudioCircularBuffer(this.capacity)
-      : assert(capacity > 0, 'capacity must be positive'),
-        _buf = Float32List(capacity);
+    : assert(capacity > 0, 'capacity must be positive'),
+      _buf = Float32List(capacity);
 
   // ── Public properties ────────────────────────────────────────────────────
 

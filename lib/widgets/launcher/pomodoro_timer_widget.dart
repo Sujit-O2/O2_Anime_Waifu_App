@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -45,16 +44,14 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
 
   int _loadSessionCount() {
     try {
-      return // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getInt(_sessionsKey) ?? 0;
-    } catch (_, st) {
+      return PrefsCache.instance.getInt(_sessionsKey) ?? 0;
+    } catch (_) {
       return 0;
     }
   }
 
   Future<void> _saveSessions() async {
-    await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setInt(_sessionsKey, _sessionsCompleted);
+    await PrefsCache.instance.setInt(_sessionsKey, _sessionsCompleted);
   }
 
   @override
@@ -70,7 +67,10 @@ PrefsCache.instance.setInt(_sessionsKey, _sessionsCompleted);
     _progressController.duration = Duration(seconds: _remainingSeconds);
     _progressController.reverse(from: 1.0);
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted) { timer.cancel(); return; }
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
       if (_remainingSeconds <= 0) {
         _onTimerComplete();
         return;
@@ -112,7 +112,9 @@ PrefsCache.instance.setInt(_sessionsKey, _sessionsCompleted);
         _totalSeconds = _breakMinutes * 60;
         _isRunning = false;
       });
-      _progressController.duration = const Duration(seconds: _breakMinutes * 60);
+      _progressController.duration = const Duration(
+        seconds: _breakMinutes * 60,
+      );
       _progressController.value = 1.0;
       _progressController.reverse(from: 1.0);
     } else {
@@ -133,15 +135,15 @@ PrefsCache.instance.setInt(_sessionsKey, _sessionsCompleted);
     return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
-  Color get _accent => _isBreak
-      ? LauncherColors.cyan
-      : LauncherColors.accent;
+  Color get _accent => _isBreak ? LauncherColors.cyan : LauncherColors.accent;
 
   @override
   Widget build(BuildContext context) {
     return PremiumGlassCard(
       accentColor: _accent,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           // Header
           Row(
@@ -184,7 +186,8 @@ PrefsCache.instance.setInt(_sessionsKey, _sessionsCompleted);
                         boxShadow: [
                           BoxShadow(
                             color: _accent.withValues(
-                                alpha: 0.1 + _progressController.value * 0.1),
+                              alpha: 0.1 + _progressController.value * 0.1,
+                            ),
                             blurRadius: 20,
                             spreadRadius: -5,
                           ),
@@ -300,11 +303,7 @@ PrefsCache.instance.setInt(_sessionsKey, _sessionsCompleted);
             width: 0.5,
           ),
         ),
-        child: Icon(
-          icon,
-          color: Colors.white.withValues(alpha: 0.5),
-          size: 15,
-        ),
+        child: Icon(icon, color: Colors.white.withValues(alpha: 0.5), size: 15),
       ),
     );
   }

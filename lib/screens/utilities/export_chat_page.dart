@@ -37,13 +37,17 @@ class _ExportChatPageState extends State<ExportChatPage> {
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _buildFormatSelector(tokens, theme),
                       const SizedBox(height: 12),
@@ -76,7 +80,11 @@ class _ExportChatPageState extends State<ExportChatPage> {
           IconButton(
             onPressed: () => Navigator.pop(context),
             tooltip: 'Back',
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Container(
@@ -85,11 +93,21 @@ class _ExportChatPageState extends State<ExportChatPage> {
               borderRadius: BorderRadius.circular(10),
               color: theme.colorScheme.primary.withValues(alpha: 0.12),
             ),
-            child: Icon(Icons.ios_share, color: theme.colorScheme.primary, size: 20),
+            child: Icon(
+              Icons.ios_share,
+              color: theme.colorScheme.primary,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 10),
-          // TODO(i18n): Wrap with AppLocalizations
-          Text('Export Chat', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            'Export Chat',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );
@@ -100,8 +118,14 @@ class _ExportChatPageState extends State<ExportChatPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // TODO(i18n): Wrap with AppLocalizations
-          Text('Export Format', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+          Text(
+            'Export Format',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
+          ),
           const SizedBox(height: 8),
           ..._formats.map((String f) {
             final bool selected = _format == f;
@@ -117,20 +141,43 @@ class _ExportChatPageState extends State<ExportChatPage> {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   margin: const EdgeInsets.only(bottom: 6),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   constraints: const BoxConstraints(minHeight: 48),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    color: selected ? theme.colorScheme.primary.withValues(alpha: 0.15) : null,
-                    border: Border.all(color: selected ? theme.colorScheme.primary : tokens.outline),
+                    color: selected
+                        ? theme.colorScheme.primary.withValues(alpha: 0.15)
+                        : null,
+                    border: Border.all(
+                      color: selected
+                          ? theme.colorScheme.primary
+                          : tokens.outline,
+                    ),
                   ),
                   child: Row(
                     children: [
-                      Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                          color: selected ? theme.colorScheme.primary : tokens.textMuted, size: 18),
+                      Icon(
+                        selected
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_unchecked,
+                        color: selected
+                            ? theme.colorScheme.primary
+                            : tokens.textMuted,
+                        size: 18,
+                      ),
                       const SizedBox(width: 10),
-                      // TODO(i18n): Wrap with AppLocalizations
-                      Text(f, style: GoogleFonts.outfit(color: selected ? theme.colorScheme.primary : tokens.textSoft, fontSize: 14)),
+                      Text(
+                        f,
+                        style: GoogleFonts.outfit(
+                          color: selected
+                              ? theme.colorScheme.primary
+                              : tokens.textSoft,
+                          fontSize: 14,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -144,17 +191,37 @@ class _ExportChatPageState extends State<ExportChatPage> {
 
   Widget _buildOptions(AppDesignTokens tokens, ThemeData theme) {
     return GlassCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _optionRow('Include timestamps', _includeTimestamps, (bool v) => setState(() => _includeTimestamps = v), tokens, theme),
+          _optionRow(
+            'Include timestamps',
+            _includeTimestamps,
+            (bool v) => setState(() => _includeTimestamps = v),
+            tokens,
+            theme,
+          ),
           Divider(color: tokens.outline),
-          _optionRow('Include labels', _includeUserLabels, (bool v) => setState(() => _includeUserLabels = v), tokens, theme),
+          _optionRow(
+            'Include labels',
+            _includeUserLabels,
+            (bool v) => setState(() => _includeUserLabels = v),
+            tokens,
+            theme,
+          ),
         ],
       ),
     );
   }
 
-  Widget _optionRow(String label, bool value, ValueChanged<bool> onChanged, AppDesignTokens tokens, ThemeData theme) {
+  Widget _optionRow(
+    String label,
+    bool value,
+    ValueChanged<bool> onChanged,
+    AppDesignTokens tokens,
+    ThemeData theme,
+  ) {
     // MergeSemantics binds the label to the switch so it is announced as
     // "Include timestamps, on" with a single tap target.
     return MergeSemantics(
@@ -163,8 +230,10 @@ class _ExportChatPageState extends State<ExportChatPage> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // TODO(i18n): Wrap with AppLocalizations
-            Text(label, style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14)),
+            Text(
+              label,
+              style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14),
+            ),
             Switch(
               value: value,
               onChanged: onChanged,
@@ -185,8 +254,14 @@ class _ExportChatPageState extends State<ExportChatPage> {
             children: [
               Icon(Icons.preview, size: 16, color: tokens.textMuted),
               const SizedBox(width: 6),
-              // TODO(i18n): Wrap with AppLocalizations
-              Text('Preview', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+              Text(
+                'Preview',
+                style: GoogleFonts.outfit(
+                  color: tokens.onSurface,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -195,14 +270,17 @@ class _ExportChatPageState extends State<ExportChatPage> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              color: theme.colorScheme.surfaceContainerHighest
-                  .withValues(alpha: 0.35),
+              color: theme.colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.35,
+              ),
               border: Border.all(color: tokens.outline),
             ),
-            // TODO(i18n): Wrap with AppLocalizations
             child: Text(
               _generatePreview(),
-              style: GoogleFonts.firaCode(color: theme.colorScheme.primary, fontSize: 11),
+              style: GoogleFonts.firaCode(
+                color: theme.colorScheme.primary,
+                fontSize: 11,
+              ),
               maxLines: 10,
               overflow: TextOverflow.ellipsis,
             ),
@@ -219,10 +297,15 @@ class _ExportChatPageState extends State<ExportChatPage> {
       final buffer = StringBuffer();
       for (final ChatMessage m in preview) {
         if (_includeTimestamps) buffer.write('[${m.timestamp}] ');
-          if (_includeUserLabels) buffer.write('${m.role == "user" ? "You" : WaifuProfiles.current.name}: ');
+        if (_includeUserLabels)
+          buffer.write(
+            '${m.role == "user" ? "You" : WaifuProfiles.current.name}: ',
+          );
         buffer.writeln(m.content);
       }
-      return buffer.toString().isEmpty ? 'No messages to export.' : buffer.toString();
+      return buffer.toString().isEmpty
+          ? 'No messages to export.'
+          : buffer.toString();
     } catch (e, st) {
       AppLogger.warn('ExportChat', 'preview generation failed', e, st);
       return 'No messages to export.';
@@ -245,14 +328,19 @@ class _ExportChatPageState extends State<ExportChatPage> {
           buffer.write('"role": "${m.role}"');
           if (_includeTimestamps) buffer.write(', "time": "${m.timestamp}"');
           buffer.write('}');
-          if (i < messages.length - 1) buffer.writeln(',');
-          else buffer.writeln();
+          if (i < messages.length - 1)
+            buffer.writeln(',');
+          else
+            buffer.writeln();
         }
         buffer.write(']');
       } else {
         for (final ChatMessage m in messages) {
           if (_includeTimestamps) buffer.write('[${m.timestamp}] ');
-        if (_includeUserLabels) buffer.write('${m.role == "user" ? "You" : WaifuProfiles.current.name}: ');
+          if (_includeUserLabels)
+            buffer.write(
+              '${m.role == "user" ? "You" : WaifuProfiles.current.name}: ',
+            );
           buffer.writeln(m.content);
           buffer.writeln();
         }
@@ -261,20 +349,25 @@ class _ExportChatPageState extends State<ExportChatPage> {
       final String exported = buffer.toString();
       final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
       await Clipboard.setData(ClipboardData(text: exported));
-      // TODO(i18n): Wrap with AppLocalizations
       messenger.showSnackBar(
         // TODO(i18n): Wrap with AppLocalizations
-        // TODO(i18n): Wrap with AppLocalizations
-        SnackBar(content: Text('Chat exported to clipboard!', style: GoogleFonts.outfit(color: theme.colorScheme.onPrimary)), backgroundColor: theme.colorScheme.primary),
+        SnackBar(
+          content: Text(
+            'Chat exported to clipboard!',
+            style: GoogleFonts.outfit(color: theme.colorScheme.onPrimary),
+          ),
+          backgroundColor: theme.colorScheme.primary,
+        ),
       );
     } catch (e, st) {
       AppLogger.error('ExportChat', 'export failed', e, st);
       if (!mounted) return;
-      // TODO(i18n): Wrap with AppLocalizations
       ScaffoldMessenger.of(context).showSnackBar(
         // TODO(i18n): Wrap with AppLocalizations
-        // TODO(i18n): Wrap with AppLocalizations
-        SnackBar(content: Text('Error: $e', style: GoogleFonts.outfit()), backgroundColor: tokens.glowColor),
+        SnackBar(
+          content: Text('Error: $e', style: GoogleFonts.outfit()),
+          backgroundColor: tokens.glowColor,
+        ),
       );
     }
   }

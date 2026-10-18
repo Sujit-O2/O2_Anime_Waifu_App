@@ -1,0 +1,3 @@
+class GroupInteractionService {
+  void handleGroupChat() {}
+}

@@ -8,36 +8,22 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/widgets/launcher/section_header.dart';
 import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
 import 'package:anime_waifu/widgets/launcher/tasks_widget.dart';
-import 'package:anime_waifu/widgets/launcher/countdown_widget.dart';
-import 'package:anime_waifu/widgets/launcher/quick_settings_grid.dart';
-import 'package:anime_waifu/widgets/launcher/ai_quick_actions_widget.dart';
-import 'package:anime_waifu/widgets/launcher/conversation_context_widget.dart';
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/music_player_widget.dart';
 import 'package:anime_waifu/widgets/launcher/activity_rings_widget.dart';
-import 'package:anime_waifu/widgets/launcher/world_clock_widget.dart';
 import 'package:anime_waifu/widgets/launcher/battery_tips_widget.dart';
-import 'package:anime_waifu/widgets/launcher/quick_notes_widget.dart';
 import 'package:anime_waifu/widgets/launcher/pomodoro_timer_widget.dart';
 import 'package:anime_waifu/widgets/launcher/daily_quote_widget.dart';
 import 'package:anime_waifu/widgets/launcher/recent_apps_widget.dart';
 import 'package:anime_waifu/widgets/launcher/magic_eight_ball.dart';
-import 'package:anime_waifu/widgets/launcher/system_stats_widget.dart';
-import 'package:anime_waifu/widgets/launcher/mini_calendar_widget.dart';
 import 'package:anime_waifu/widgets/launcher/quick_contacts_widget.dart';
-import 'package:anime_waifu/widgets/launcher/upcoming_events_widget.dart';
-import 'package:anime_waifu/widgets/launcher/clock_face_widget.dart';
 import 'package:anime_waifu/widgets/launcher/habit_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/news_headlines_widget.dart';
-import 'package:anime_waifu/widgets/launcher/focus_mode_widget.dart';
 import 'package:anime_waifu/widgets/launcher/screen_time_widget.dart';
-import 'package:anime_waifu/widgets/launcher/date_widget.dart';
 import 'package:anime_waifu/widgets/launcher/analytics_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/crypto_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/ai_insights_widget.dart';
 import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
-import 'package:anime_waifu/widgets/launcher/system_monitor_widget.dart';
-import 'package:anime_waifu/widgets/launcher/notes_widget.dart';
 import 'package:anime_waifu/widgets/launcher/smart_search_widget.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
@@ -67,40 +53,22 @@ class LauncherWidgetGrid extends StatelessWidget {
     final Map<String, Widget Function()> widgetRegistry = {
       'zero_two_companion': () => const ZeroTwoCompanionWidget(),
       'tasks': () => const TasksWidget(),
-      'countdown': () => const CountdownWidget(),
-      'quick_settings': () => const QuickSettingsGrid(),
-      'ai_quick_actions': () => AiQuickActionsWidget(
-        onOpenChat: onOpenChat,
-        onVoiceActivate: onVoiceActivate,
-        onCommand: onCommand,
-      ),
-      'conversation_context': () => const ConversationContextWidget(),
       'wellness_dashboard': () => const WellnessDashboardWidget(),
       'music_player': () => const MusicPlayerWidget(),
       'activity_rings': () => const ActivityRingsWidget(),
-      'world_clock': () => const WorldClockWidget(),
       'battery_tips': () => const BatteryTipsWidget(),
-      'quick_notes': () => const QuickNotesWidget(),
       'pomodoro': () => const PomodoroTimerWidget(),
       'daily_quote': () => const DailyQuoteWidget(),
       'recent_apps': () => const RecentAppsWidget(),
       'magic_ball': () => const MagicEightBall(),
-      'system_stats': () => const SystemStatsWidget(),
-      'mini_calendar': () => const MiniCalendarWidget(),
       'quick_contacts': () => const QuickContactsWidget(),
-      'upcoming_events': () => const UpcomingEventsWidget(),
-      'clock_face': () => const ClockFaceWidget(),
       'habit_tracker': () => const HabitTrackerWidget(),
       'news_headlines': () => const NewsHeadlinesWidget(),
-      'focus_mode': () => const FocusModeWidget(),
       'screen_time': () => const ScreenTimeTrackerWidget(),
-      'date': () => const DateWidget(),
       'analytics_dashboard': () => const AnalyticsDashboardWidget(),
       'crypto_tracker': () => const CryptoTrackerWidget(),
       'ai_insights': () => const AIInsightsWidget(),
       'expense_tracker': () => const ExpenseTrackerWidget(),
-      'system_monitor': () => const SystemMonitorWidget(),
-      'notes': () => const NotesWidget(),
       'smart_search': () => const SmartSearchWidget(),
     };
 
@@ -310,7 +278,12 @@ class LauncherWidgetGrid extends StatelessWidget {
     Widget tile(String key) {
       final builder = registry[key];
       if (builder == null) return const SizedBox.shrink();
-      final content = builder();
+      final content = key == 'music_player'
+          ? ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 340),
+              child: builder(),
+            )
+          : builder();
       final accent =
           _catalogAccents[order.indexOf(key) % _catalogAccents.length];
       return LongPressDraggable<String>(
@@ -392,7 +365,9 @@ class LauncherWidgetGrid extends StatelessWidget {
 
     for (final key in order) {
       if (!registry.containsKey(key)) continue;
-      final size = sizes[key] ?? 'small';
+      // Keep the music controls readable and full-width even if an older
+      // saved layout had the widget set to half-width.
+      final size = key == 'music_player' ? 'large' : sizes[key] ?? 'small';
       if (size == 'small') {
         pendingSmall.add(key);
         if (pendingSmall.length == 2) flushSmall();
@@ -419,11 +394,7 @@ class LauncherWidgetGrid extends StatelessWidget {
 
 String _widgetDragId(String key) => 'wid:$key';
 
-void _swapWidgetDrag(
-  String dragId,
-  String targetKey,
-  SettingsProvider sp,
-) {
+void _swapWidgetDrag(String dragId, String targetKey, SettingsProvider sp) {
   if (!dragId.startsWith('wid:')) return;
   final fromKey = dragId.substring(4);
   if (fromKey == targetKey) return;
@@ -485,79 +456,45 @@ Widget _dragFeedbackPill(String label, IconData icon, Color accent) {
 final Map<String, String> _widgetLabels = {
   'zero_two_companion': '${WaifuProfiles.current.name} Companion',
   'tasks': 'Tasks',
-  'countdown': 'Countdown',
-  'quick_settings': 'Quick Settings',
-  'ai_quick_actions': 'AI Quick Actions',
-  'conversation_context': 'Conversation Context',
   'wellness_dashboard': 'Wellness Dashboard',
   'music_player': 'Music Player',
   'activity_rings': 'Activity Rings',
-  'world_clock': 'World Clock',
   'battery_tips': 'Battery Tips',
-  'quick_notes': 'Quick Notes',
   'pomodoro': 'Pomodoro',
   'daily_quote': 'Daily Quote',
   'recent_apps': 'Recent Apps',
   'magic_ball': 'Magic 8 Ball',
-  'system_stats': 'System Stats',
-  'mini_calendar': 'Mini Calendar',
   'quick_contacts': 'Quick Contacts',
-  'upcoming_events': 'Upcoming Events',
-  'clock_face': 'Clock Face',
   'habit_tracker': 'Habit Tracker',
-  'weather_forecast': 'Weather Forecast',
   'news_headlines': 'News Headlines',
-  'weather_card': 'Weather Card',
-  'focus_mode': 'Focus Mode',
   'screen_time': 'Screen Time',
-  'date': 'Date',
   'analytics_dashboard': 'Analytics Dashboard',
   'crypto_tracker': 'Crypto Tracker',
   'ai_insights': 'AI Insights',
   'expense_tracker': 'Expense Tracker',
-  'system_monitor': 'System Monitor',
-  'notes': 'Notes',
   'smart_search': 'Smart Search',
-  'smart_home': 'Smart Home',
 };
 
 const Map<String, IconData> _widgetIcons = {
   'zero_two_companion': Icons.favorite_rounded,
   'tasks': Icons.checklist_rounded,
-  'countdown': Icons.timer_rounded,
-  'quick_settings': Icons.settings_rounded,
-  'ai_quick_actions': Icons.auto_awesome_rounded,
-  'conversation_context': Icons.forum_rounded,
   'wellness_dashboard': Icons.spa_rounded,
   'music_player': Icons.music_note_rounded,
   'activity_rings': Icons.donut_large_rounded,
-  'world_clock': Icons.public_rounded,
   'battery_tips': Icons.battery_charging_full_rounded,
-  'quick_notes': Icons.sticky_note_2_rounded,
   'pomodoro': Icons.timelapse_rounded,
   'daily_quote': Icons.format_quote_rounded,
   'recent_apps': Icons.history_rounded,
   'magic_ball': Icons.circle_rounded,
-  'system_stats': Icons.memory_rounded,
-  'mini_calendar': Icons.calendar_month_rounded,
   'quick_contacts': Icons.contacts_rounded,
-  'upcoming_events': Icons.event_rounded,
-  'clock_face': Icons.schedule_rounded,
   'habit_tracker': Icons.repeat_rounded,
-  'weather_forecast': Icons.cloud_rounded,
   'news_headlines': Icons.newspaper_rounded,
-  'weather_card': Icons.cloud_queue_rounded,
-  'focus_mode': Icons.center_focus_strong_rounded,
   'screen_time': Icons.insights_rounded,
-  'date': Icons.today_rounded,
   'analytics_dashboard': Icons.bar_chart_rounded,
   'crypto_tracker': Icons.currency_bitcoin_rounded,
   'ai_insights': Icons.psychology_rounded,
   'expense_tracker': Icons.account_balance_wallet_rounded,
-  'system_monitor': Icons.monitor_heart_rounded,
-  'notes': Icons.note_alt_rounded,
   'smart_search': Icons.travel_explore_rounded,
-  'smart_home': Icons.home_rounded,
 };
 
 const List<Color> _catalogAccents = [

@@ -42,8 +42,10 @@ class _ABTestingPageState extends State<ABTestingPage> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: // TODO(i18n): A/B Testing
-Text('A/B Testing', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+        title: Text(
+          'A/B Testing',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.add_rounded),
@@ -63,8 +65,14 @@ Text('A/B Testing', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
                   if (_tests.isEmpty)
                     _buildEmptyState()
                   else ...[
-                    // TODO(i18n): Active Tests
-Text('Active Tests', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
+                    Text(
+                      'Active Tests',
+                      style: GoogleFonts.outfit(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white.withValues(alpha: 0.7),
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     ..._tests.map((t) => _buildTestCard(t)),
                   ],
@@ -79,17 +87,30 @@ Text('Active Tests', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWei
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [const Color(0xFF10B981).withValues(alpha: 0.1), Colors.transparent],
+          colors: [
+            const Color(0xFF10B981).withValues(alpha: 0.1),
+            Colors.transparent,
+          ],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.15)),
+        border: Border.all(
+          color: const Color(0xFF10B981).withValues(alpha: 0.15),
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _stat(Icons.science_rounded, '${_tests.length}', 'Active'),
-          _stat(Icons.people_rounded, '${_tests.fold<int>(0, (s, t) => s + t.audienceSize)}', 'Audience'),
-          _stat(Icons.analytics_rounded, '${_tests.fold<int>(0, (s, t) => s + t.participantsA + t.participantsB)}', 'Participants'),
+          _stat(
+            Icons.people_rounded,
+            '${_tests.fold<int>(0, (s, t) => s + t.audienceSize)}',
+            'Audience',
+          ),
+          _stat(
+            Icons.analytics_rounded,
+            '${_tests.fold<int>(0, (s, t) => s + t.participantsA + t.participantsB)}',
+            'Participants',
+          ),
         ],
       ),
     );
@@ -98,10 +119,27 @@ Text('Active Tests', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWei
   Widget _stat(IconData icon, String value, String label) {
     return Column(
       children: [
-        Icon(icon, color: const Color(0xFF10B981).withValues(alpha: 0.7), size: 20),
+        Icon(
+          icon,
+          color: const Color(0xFF10B981).withValues(alpha: 0.7),
+          size: 20,
+        ),
         const SizedBox(height: 4),
-        Text(value, style: GoogleFonts.orbitron(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
-        Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
+        Text(
+          value,
+          style: GoogleFonts.orbitron(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        ),
+        Text(
+          label,
+          style: GoogleFonts.outfit(
+            fontSize: 10,
+            color: Colors.white.withValues(alpha: 0.38),
+          ),
+        ),
       ],
     );
   }
@@ -113,13 +151,27 @@ Text('Active Tests', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWei
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.science_outlined, size: 48, color: Colors.white.withValues(alpha: 0.24)),
+            Icon(
+              Icons.science_outlined,
+              size: 48,
+              color: Colors.white.withValues(alpha: 0.24),
+            ),
             const SizedBox(height: 8),
-            // TODO(i18n): No active tests
-Text('No active tests', style: GoogleFonts.outfit(fontSize: 14, color: Colors.white.withValues(alpha: 0.38))),
+            Text(
+              'No active tests',
+              style: GoogleFonts.outfit(
+                fontSize: 14,
+                color: Colors.white.withValues(alpha: 0.38),
+              ),
+            ),
             const SizedBox(height: 4),
-            // TODO(i18n): Tap + to create one
-Text('Tap + to create one', style: GoogleFonts.outfit(fontSize: 11, color: Colors.white.withValues(alpha: 0.24))),
+            Text(
+              'Tap + to create one',
+              style: GoogleFonts.outfit(
+                fontSize: 11,
+                color: Colors.white.withValues(alpha: 0.24),
+              ),
+            ),
           ],
         ),
       ),
@@ -128,7 +180,9 @@ Text('Tap + to create one', style: GoogleFonts.outfit(fontSize: 11, color: Color
 
   Widget _buildTestCard(ABTest t) {
     final total = t.participantsA + t.participantsB;
-    final pctA = total > 0 ? (t.participantsA / total * 100).toStringAsFixed(0) : '50';
+    final pctA = total > 0
+        ? (t.participantsA / total * 100).toStringAsFixed(0)
+        : '50';
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
@@ -143,17 +197,42 @@ Text('Tap + to create one', style: GoogleFonts.outfit(fontSize: 11, color: Color
           Row(
             children: [
               Expanded(
-                child: Text(t.testName, style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+                child: Text(
+                  t.testName,
+                  style: GoogleFonts.outfit(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: const Color(0xFF10B981).withValues(alpha: 0.2), borderRadius: BorderRadius.circular(4)),
-                child: Text(t.status.toUpperCase(), style: GoogleFonts.outfit(fontSize: 8, fontWeight: FontWeight.w700, color: const Color(0xFF10B981))),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  t.status.toUpperCase(),
+                  style: GoogleFonts.outfit(
+                    fontSize: 8,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF10B981),
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 4),
-          Text(t.description, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38)), maxLines: 2, overflow: TextOverflow.ellipsis),
+          Text(
+            t.description,
+            style: GoogleFonts.outfit(
+              fontSize: 10,
+              color: Colors.white.withValues(alpha: 0.38),
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
           const SizedBox(height: 10),
           Row(
             children: [
@@ -161,11 +240,22 @@ Text('Tap + to create one', style: GoogleFonts.outfit(fontSize: 11, color: Color
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // TODO(i18n): Variant A ($pctA%)
-Text('Variant A ($pctA%)', style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.54))),
+                    Text(
+                      'Variant A ($pctA%)',
+                      style: GoogleFonts.outfit(
+                        fontSize: 9,
+                        color: Colors.white.withValues(alpha: 0.54),
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    // TODO(i18n): ${t.participantsA} users
-Text('${t.participantsA} users', style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.white)),
+                    Text(
+                      '${t.participantsA} users',
+                      style: GoogleFonts.outfit(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -173,11 +263,22 @@ Text('${t.participantsA} users', style: GoogleFonts.outfit(fontSize: 10, fontWei
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // TODO(i18n): Variant B (${100 - int.parse(pctA)}%)
-Text('Variant B (${100 - int.parse(pctA)}%)', style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.54))),
+                    Text(
+                      'Variant B (${100 - int.parse(pctA)}%)',
+                      style: GoogleFonts.outfit(
+                        fontSize: 9,
+                        color: Colors.white.withValues(alpha: 0.54),
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    // TODO(i18n): ${t.participantsB} users
-Text('${t.participantsB} users', style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.white)),
+                    Text(
+                      '${t.participantsB} users',
+                      style: GoogleFonts.outfit(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -190,12 +291,18 @@ Text('${t.participantsB} users', style: GoogleFonts.outfit(fontSize: 10, fontWei
               children: [
                 Expanded(
                   flex: t.participantsA + 1,
-                  child: Container(height: 4, color: LauncherColors.secondary.withValues(alpha: 0.6)),
+                  child: Container(
+                    height: 4,
+                    color: LauncherColors.secondary.withValues(alpha: 0.6),
+                  ),
                 ),
-                          const SizedBox(width: 8),
-                          Expanded(
+                const SizedBox(width: 8),
+                Expanded(
                   flex: t.participantsB + 1,
-                  child: Container(height: 4, color: const Color(0xFF3B82F6).withValues(alpha: 0.6)),
+                  child: Container(
+                    height: 4,
+                    color: const Color(0xFF3B82F6).withValues(alpha: 0.6),
+                  ),
                 ),
               ],
             ),
@@ -224,18 +331,30 @@ Text('${t.participantsB} users', style: GoogleFonts.outfit(fontSize: 10, fontWei
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // TODO(i18n): Create A/B Test
-Text('Create A/B Test', style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+            Text(
+              'Create A/B Test',
+              style: GoogleFonts.outfit(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: nameCtrl,
               style: GoogleFonts.outfit(fontSize: 13, color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'Test name',
-                hintStyle: GoogleFonts.outfit(fontSize: 13, color: Colors.white.withValues(alpha: 0.24)),
+                hintStyle: GoogleFonts.outfit(
+                  fontSize: 13,
+                  color: Colors.white.withValues(alpha: 0.24),
+                ),
                 filled: true,
                 fillColor: Colors.white.withValues(alpha: 0.05),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -245,10 +364,16 @@ Text('Create A/B Test', style: GoogleFonts.outfit(fontSize: 16, fontWeight: Font
               style: GoogleFonts.outfit(fontSize: 13, color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'Description',
-                hintStyle: GoogleFonts.outfit(fontSize: 13, color: Colors.white.withValues(alpha: 0.24)),
+                hintStyle: GoogleFonts.outfit(
+                  fontSize: 13,
+                  color: Colors.white.withValues(alpha: 0.24),
+                ),
                 filled: true,
                 fillColor: Colors.white.withValues(alpha: 0.05),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -272,12 +397,20 @@ Text('Create A/B Test', style: GoogleFonts.outfit(fontSize: 16, fontWeight: Font
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF10B981), Color(0xFF059669)]),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF10B981), Color(0xFF059669)],
+                  ),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
-                  child: // TODO(i18n): Create Test
-Text('Create Test', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                  child: Text(
+                    'Create Test',
+                    style: GoogleFonts.outfit(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ),

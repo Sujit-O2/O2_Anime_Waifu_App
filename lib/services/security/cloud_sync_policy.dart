@@ -1,3 +1,5 @@
+import 'package:anime_waifu/core/prefs_keys.dart';
+
 /// AO15–AO18 (+AO37) — cloud sync allowlist policy.
 ///
 /// * AO15: never sync plaintext secrets (`devApiKeyOverride`, tokens, vault).

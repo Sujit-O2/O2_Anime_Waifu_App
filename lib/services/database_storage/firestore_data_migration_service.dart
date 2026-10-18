@@ -23,9 +23,9 @@ class FirestoreDataMigrationService {
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
     SharedPreferences? prefs,
-  })  : _db = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance,
-        _prefsOverride = prefs;
+  }) : _db = firestore ?? FirebaseFirestore.instance,
+       _auth = auth ?? FirebaseAuth.instance,
+       _prefsOverride = prefs;
 
   final FirebaseFirestore _db;
   final FirebaseAuth _auth;
@@ -76,11 +76,17 @@ class FirestoreDataMigrationService {
       }
       await _storeVersion(currentVersion);
       AppLogger.debug(
-          'Migration', 'Firestore schema migrated $stored → $currentVersion');
+        'Migration',
+        'Firestore schema migrated $stored → $currentVersion',
+      );
       return currentVersion;
     } catch (e, st) {
       AppLogger.warn(
-          'Migration', 'Firestore migration $stored → $currentVersion failed: $e', e, st);
+        'Migration',
+        'Firestore migration $stored → $currentVersion failed: $e',
+        e,
+        st,
+      );
       return stored;
     }
   }
@@ -142,7 +148,11 @@ class FirestoreDataMigrationService {
         }
       } catch (e, st) {
         AppLogger.warn(
-            'Migration', 'field migration failed for $collection: $e', e, st);
+          'Migration',
+          'field migration failed for $collection: $e',
+          e,
+          st,
+        );
       }
     }
   }
@@ -153,7 +163,7 @@ class FirestoreDataMigrationService {
     try {
       final prefs = _prefsOverride ?? await SharedPreferences.getInstance();
       return prefs.getInt(versionKey) ?? 0;
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Migration', 'version read failed: $e');
       return 0;
     }
@@ -163,7 +173,7 @@ class FirestoreDataMigrationService {
     try {
       final prefs = _prefsOverride ?? await SharedPreferences.getInstance();
       await prefs.setInt(versionKey, version);
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('Migration', 'version write failed: $e');
     }
   }

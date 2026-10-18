@@ -32,12 +32,42 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
   late final AnimationController _entranceCtrl;
 
   static const _styles = [
-    {'name': 'Ghibli', 'emoji': '🌸', 'desc': 'Soft watercolor Studio Ghibli style', 'color': Color(0xFFFF8A80)},
-    {'name': 'Shonen', 'emoji': '⚔️', 'desc': 'Bold lines, dynamic action hero style', 'color': Color(0xFFFF5252)},
-    {'name': 'Shoujo', 'emoji': '💖', 'desc': 'Sparkly, romantic manga style', 'color': Color(0xFFE040FB)},
-    {'name': 'Cyberpunk', 'emoji': '🌃', 'desc': 'Neon-lit futuristic anime style', 'color': Color(0xFF00E5FF)},
-    {'name': 'Chibi', 'emoji': '🌟', 'desc': 'Cute, small-headed kawaii style', 'color': Color(0xFFFFB74D)},
-    {'name': 'Watercolor', 'emoji': '🎨', 'desc': 'Soft painted watercolor anime', 'color': Color(0xFF81C784)},
+    {
+      'name': 'Ghibli',
+      'emoji': '🌸',
+      'desc': 'Soft watercolor Studio Ghibli style',
+      'color': Color(0xFFFF8A80),
+    },
+    {
+      'name': 'Shonen',
+      'emoji': '⚔️',
+      'desc': 'Bold lines, dynamic action hero style',
+      'color': Color(0xFFFF5252),
+    },
+    {
+      'name': 'Shoujo',
+      'emoji': '💖',
+      'desc': 'Sparkly, romantic manga style',
+      'color': Color(0xFFE040FB),
+    },
+    {
+      'name': 'Cyberpunk',
+      'emoji': '🌃',
+      'desc': 'Neon-lit futuristic anime style',
+      'color': Color(0xFF00E5FF),
+    },
+    {
+      'name': 'Chibi',
+      'emoji': '🌟',
+      'desc': 'Cute, small-headed kawaii style',
+      'color': Color(0xFFFFB74D),
+    },
+    {
+      'name': 'Watercolor',
+      'emoji': '🎨',
+      'desc': 'Soft painted watercolor anime',
+      'color': Color(0xFF81C784),
+    },
   ];
 
   @override
@@ -63,7 +93,7 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
   Future<void> _pickImage(ImageSource source) async {
     try {
       final picker = ImagePicker();
-      final picked = await picker.pickImage(source: source, maxWidth: 1200, imageQuality: 90);
+      final picked = await picker.pickImage(source: source, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
       if (picked != null) {
         setState(() {
           _originalImage = File(picked.path);
@@ -71,7 +101,9 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
         });
         _transformCtrl.reset();
       }
-    } catch (e, st) { AppLogger.warn('AiPhotoAnimeifier', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('AiPhotoAnimeifier', 'Caught: $e', e, st);
+    }
   }
 
   void _transform() {
@@ -107,7 +139,9 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                   child: child,
                 ),
               ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // Header
                   Padding(
@@ -116,8 +150,11 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                       children: [
                         IconButton(
                           onPressed: () => Navigator.pop(context),
-                          icon: Icon(Icons.arrow_back_ios_new_rounded,
-                              color: Colors.white.withValues(alpha: 0.5), size: 20),
+                          icon: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: Colors.white.withValues(alpha: 0.5),
+                            size: 20,
+                          ),
                         ),
                         const Spacer(),
                         Text(
@@ -152,8 +189,11 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Row(
                         children: [
-                          Icon(Icons.brush_rounded,
-                              color: Colors.white.withValues(alpha: 0.4), size: 14),
+                          Icon(
+                            Icons.brush_rounded,
+                            color: Colors.white.withValues(alpha: 0.4),
+                            size: 14,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             'STYLE',
@@ -200,7 +240,8 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                                 boxShadow: selected
                                     ? [
                                         BoxShadow(
-                                          color: (s['color'] as Color).withValues(alpha: 0.25),
+                                          color: (s['color'] as Color)
+                                              .withValues(alpha: 0.25),
                                           blurRadius: 12,
                                           spreadRadius: -2,
                                         ),
@@ -210,7 +251,10 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text(s['emoji'] as String, style: const TextStyle(fontSize: 20)),
+                                  Text(
+                                    s['emoji'] as String,
+                                    style: const TextStyle(fontSize: 20),
+                                  ),
                                   const SizedBox(height: 4),
                                   Text(
                                     s['name'] as String,
@@ -242,13 +286,16 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                             gradient: LinearGradient(
                               colors: [
                                 _styles[_selectedStyle]['color'] as Color,
-                                (_styles[_selectedStyle]['color'] as Color).withValues(alpha: 0.7),
+                                (_styles[_selectedStyle]['color'] as Color)
+                                    .withValues(alpha: 0.7),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
-                                color: (_styles[_selectedStyle]['color'] as Color).withValues(alpha: 0.3),
+                                color:
+                                    (_styles[_selectedStyle]['color'] as Color)
+                                        .withValues(alpha: 0.3),
                                 blurRadius: 16,
                                 spreadRadius: -4,
                                 offset: const Offset(0, 6),
@@ -262,13 +309,18 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                                     height: 22,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2.5,
-                                      color: Colors.white.withValues(alpha: 0.9),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.9,
+                                      ),
                                     ),
                                   )
                                 : Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Text('✨', style: TextStyle(fontSize: 18)),
+                                      const Text(
+                                        '✨',
+                                        style: TextStyle(fontSize: 18),
+                                      ),
                                       const SizedBox(width: 8),
                                       Text(
                                         'ANIME-IFY NOW',
@@ -390,7 +442,9 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: (style['color'] as Color).withValues(alpha: 0.15 + t * 0.2),
+                color: (style['color'] as Color).withValues(
+                  alpha: 0.15 + t * 0.2,
+                ),
                 blurRadius: 24,
                 spreadRadius: -4,
               ),
@@ -402,10 +456,7 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
               fit: StackFit.expand,
               children: [
                 // Original image
-                Image.file(
-                  _originalImage!,
-                  fit: BoxFit.cover,
-                ),
+                Image.file(_originalImage!, fit: BoxFit.cover),
 
                 // Anime overlay effect during transformation
                 if (_isTransforming)
@@ -420,9 +471,15 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                             end: Alignment(-shimmerOffset, 0),
                             colors: [
                               Colors.transparent,
-                              (style['color'] as Color).withValues(alpha: 0.4 * t2),
-                              (style['color'] as Color).withValues(alpha: 0.6 * t2),
-                              (style['color'] as Color).withValues(alpha: 0.4 * t2),
+                              (style['color'] as Color).withValues(
+                                alpha: 0.4 * t2,
+                              ),
+                              (style['color'] as Color).withValues(
+                                alpha: 0.6 * t2,
+                              ),
+                              (style['color'] as Color).withValues(
+                                alpha: 0.4 * t2,
+                              ),
                               Colors.transparent,
                             ],
                             stops: const [0.0, 0.3, 0.5, 0.7, 1.0],
@@ -483,7 +540,10 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                   bottom: 12,
                   left: 12,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(10),
@@ -491,7 +551,10 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(style['emoji'] as String, style: const TextStyle(fontSize: 14)),
+                        Text(
+                          style['emoji'] as String,
+                          style: const TextStyle(fontSize: 14),
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           style['name'] as String,
@@ -522,18 +585,38 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: SafeArea(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.center,
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 ListTile(
-                                  leading: const Icon(Icons.camera_alt_rounded, color: Color(0xFF00E5FF)),
-                                  title: Text('Camera', style: GoogleFonts.outfit()),
-                                  onTap: () { Navigator.pop(ctx); _pickImage(ImageSource.camera); },
+                                  leading: const Icon(
+                                    Icons.camera_alt_rounded,
+                                    color: Color(0xFF00E5FF),
+                                  ),
+                                  title: Text(
+                                    'Camera',
+                                    style: GoogleFonts.outfit(),
+                                  ),
+                                  onTap: () {
+                                    Navigator.pop(ctx);
+                                    _pickImage(ImageSource.camera);
+                                  },
                                 ),
                                 ListTile(
-                                  leading: const Icon(Icons.photo_library_rounded, color: Color(0xFFE040FB)),
-                                  title: Text('Gallery', style: GoogleFonts.outfit()),
-                                  onTap: () { Navigator.pop(ctx); _pickImage(ImageSource.gallery); },
+                                  leading: const Icon(
+                                    Icons.photo_library_rounded,
+                                    color: Color(0xFFE040FB),
+                                  ),
+                                  title: Text(
+                                    'Gallery',
+                                    style: GoogleFonts.outfit(),
+                                  ),
+                                  onTap: () {
+                                    Navigator.pop(ctx);
+                                    _pickImage(ImageSource.gallery);
+                                  },
                                 ),
                               ],
                             ),
@@ -547,8 +630,11 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                         color: Colors.black.withValues(alpha: 0.5),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.camera_alt_rounded,
-                          color: Colors.white.withValues(alpha: 0.8), size: 18),
+                      child: Icon(
+                        Icons.camera_alt_rounded,
+                        color: Colors.white.withValues(alpha: 0.8),
+                        size: 18,
+                      ),
                     ),
                   ),
                 ),

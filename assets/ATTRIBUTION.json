@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "comment": "ASSET-006 — attribution and usage terms for every bundled asset. Enforced by `dart run tool/asset_manifest.dart audit`: every asset must be covered by an entry, and unverified licenses surface as warnings.",
+  "entries": [
+    {
+      "path": "assets/img/",
+      "source": "third-party",
+      "license": "unknown",
+      "attribution": "Anime character artwork (Zero Two, Mikasa, Rem, Celty). Fan art of copyrighted characters — verify usage rights with the original holders before commercial distribution.",
+      "verified": false
+    },
+    {
+      "path": "assets/sounds/",
+      "source": "in-house",
+      "license": "unknown",
+      "attribution": "Game UI sound effects and background music (OGG Vorbis, 44.1 kHz mono). No external source recorded — confirm generation/licensing provenance.",
+      "verified": false
+    },
+    {
+      "path": "assets/wakeword/zerotwo.onnx",
+      "source": "in-house",
+      "license": "proprietary (trained in-house)",
+      "attribution": "Wake-word classifier trained via the livekit-wakeword pipeline; see assets/wakeword/MODEL_CARD.md for training data, procedure, and performance.",
+      "verified": true
+    },
+    {
+      "path": "assets/wakeword/melspectrogram.onnx",
+      "source": "third-party",
+      "license": "unknown",
+      "attribution": "Frozen mel-spectrogram frontend model bundled with the livekit-wakeword package. Confirm the package license before release.",
+      "verified": false
+    },
+    {
+      "path": "assets/wakeword/embedding_model.onnx",
+      "source": "third-party",
+      "license": "unknown",
+      "attribution": "Frozen speech-embedding frontend model bundled with the livekit-wakeword package. Confirm the package license before release.",
+      "verified": false
+    },
+    {
+      "path": "assets/template/",
+      "source": "in-house",
+      "license": "proprietary (in-house)",
+      "attribution": "Email HTML templates owned by the app.",
+      "verified": true
+    },
+    {
+      "path": "assets/data/",
+      "source": "in-house",
+      "license": "proprietary (in-house)",
+      "attribution": "Offline AI response catalog owned by the app.",
+      "verified": true
+    }
+  ]
+}

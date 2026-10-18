@@ -23,15 +23,16 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
     'Achievement',
     'Milestone',
     'Special',
-    'Daily'
+    'Daily',
   ];
 
   @override
   void initState() {
     super.initState();
     _animController = AnimationController(
-        duration: const Duration(milliseconds: 600), vsync: this)
-      ..forward();
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    )..forward();
     _loadMemories();
   }
 
@@ -60,40 +61,45 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
   List<MemoryEntry> _generateSampleMemories() {
     return [
       MemoryEntry(
-          id: '1',
-          title: 'First Login',
-          description: 'Welcome to the app!',
-          date: DateTime.now().subtract(const Duration(days: 30)),
-          category: 'Milestone',
-          emoji: '🎉'),
+        id: '1',
+        title: 'First Login',
+        description: 'Welcome to the app!',
+        date: DateTime.now().subtract(const Duration(days: 30)),
+        category: 'Milestone',
+        emoji: '🎉',
+      ),
       MemoryEntry(
-          id: '2',
-          title: '100 Day Streak',
-          description: 'Amazing consistency!',
-          date: DateTime.now().subtract(const Duration(days: 10)),
-          category: 'Achievement',
-          emoji: '🔥'),
+        id: '2',
+        title: '100 Day Streak',
+        description: 'Amazing consistency!',
+        date: DateTime.now().subtract(const Duration(days: 10)),
+        category: 'Achievement',
+        emoji: '🔥',
+      ),
       MemoryEntry(
-          id: '3',
-          title: 'Waifu Level Up',
-          description: 'Reached level 15',
-          date: DateTime.now().subtract(const Duration(days: 5)),
-          category: 'Special',
-          emoji: '⭐'),
+        id: '3',
+        title: 'Waifu Level Up',
+        description: 'Reached level 15',
+        date: DateTime.now().subtract(const Duration(days: 5)),
+        category: 'Special',
+        emoji: '⭐',
+      ),
       MemoryEntry(
-          id: '4',
-          title: 'Daily Check-in',
-          description: 'Kept the streak alive',
-          date: DateTime.now().subtract(const Duration(days: 1)),
-          category: 'Daily',
-          emoji: '✅'),
+        id: '4',
+        title: 'Daily Check-in',
+        description: 'Kept the streak alive',
+        date: DateTime.now().subtract(const Duration(days: 1)),
+        category: 'Daily',
+        emoji: '✅',
+      ),
       MemoryEntry(
-          id: '5',
-          title: 'First Task Done',
-          description: 'Completed first task',
-          date: DateTime.now().subtract(const Duration(days: 25)),
-          category: 'Milestone',
-          emoji: '🎯'),
+        id: '5',
+        title: 'First Task Done',
+        description: 'Completed first task',
+        date: DateTime.now().subtract(const Duration(days: 25)),
+        category: 'Milestone',
+        emoji: '🎯',
+      ),
     ];
   }
 
@@ -126,30 +132,39 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
             children: [
               Center(
                 child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.24),
-                        borderRadius: BorderRadius.circular(2))),
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.24),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
               ),
               const SizedBox(height: 20),
-              const Text('Save a Memory',
-                  style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white)),
+              const Text(
+                'Save a Memory',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
               const SizedBox(height: 24),
               TextField(
                 controller: titleController,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
-                    hintText: 'Title',
-                    hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
-                    filled: true,
-                    fillColor: V2Theme.darkGlass,
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none)),
+                  hintText: 'Title',
+                  hintStyle: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.38),
+                  ),
+                  filled: true,
+                  fillColor: V2Theme.darkGlass,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
               TextField(
@@ -157,58 +172,72 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
                 style: const TextStyle(color: Colors.white),
                 maxLines: 3,
                 decoration: InputDecoration(
-                    hintText: 'Description',
-                    hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
-                    filled: true,
-                    fillColor: V2Theme.darkGlass,
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none)),
+                  hintText: 'Description',
+                  hintStyle: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.38),
+                  ),
+                  filled: true,
+                  fillColor: V2Theme.darkGlass,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
-              Text('Category', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
+              Text(
+                'Category',
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 children: _categories
                     .where((c) => c != 'All')
-                    .map((cat) => ChoiceChip(
-                          label: Text(cat),
-                          selected: selectedCat == cat,
-                          onSelected: (s) =>
-                              setModalState(() => selectedCat = cat),
-                          selectedColor: V2Theme.primaryColor,
-                          backgroundColor: V2Theme.darkGlass,
-                          labelStyle: TextStyle(
-                              color: selectedCat == cat
-                                  ? Colors.white
-                                  : Colors.white.withValues(alpha: 0.7)),
-                        ))
+                    .map(
+                      (cat) => ChoiceChip(
+                        label: Text(cat),
+                        selected: selectedCat == cat,
+                        onSelected: (s) =>
+                            setModalState(() => selectedCat = cat),
+                        selectedColor: V2Theme.primaryColor,
+                        backgroundColor: V2Theme.darkGlass,
+                        labelStyle: TextStyle(
+                          color: selectedCat == cat
+                              ? Colors.white
+                              : Colors.white.withValues(alpha: 0.7),
+                        ),
+                      ),
+                    )
                     .toList(),
               ),
               const SizedBox(height: 16),
-              Text('Emoji', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
+              Text(
+                'Emoji',
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 children: ['💭', '🎉', '⭐', '🔥', '💪', '🌟', '🎯', '💖']
-                    .map((e) => GestureDetector(
-                          onTap: () => setModalState(() => selectedEmoji = e),
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: selectedEmoji == e
-                                  ? V2Theme.primaryColor.withValues(alpha: 0.3)
-                                  : V2Theme.darkGlass,
-                              borderRadius: BorderRadius.circular(12),
-                              border: selectedEmoji == e
-                                  ? Border.all(color: V2Theme.primaryColor)
-                                  : null,
-                            ),
-                            child:
-                                Text(e, style: const TextStyle(fontSize: 24)),
+                    .map(
+                      (e) => GestureDetector(
+                        onTap: () => setModalState(() => selectedEmoji = e),
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: selectedEmoji == e
+                                ? V2Theme.primaryColor.withValues(alpha: 0.3)
+                                : V2Theme.darkGlass,
+                            borderRadius: BorderRadius.circular(12),
+                            border: selectedEmoji == e
+                                ? Border.all(color: V2Theme.primaryColor)
+                                : null,
                           ),
-                        ))
+                          child: Text(e, style: const TextStyle(fontSize: 24)),
+                        ),
+                      ),
+                    )
                     .toList(),
               ),
               const Spacer(),
@@ -235,11 +264,13 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
                     backgroundColor: V2Theme.primaryColor,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16)),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
-                  child: const Text('Save Memory',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'Save Memory',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
             ],
@@ -264,7 +295,7 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
     return _memories.where((m) {
       final matchesSearch =
           m.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-              m.description.toLowerCase().contains(_searchQuery.toLowerCase());
+          m.description.toLowerCase().contains(_searchQuery.toLowerCase());
       final matchesCategory =
           _selectedCategory == 'All' || m.category == _selectedCategory;
       return matchesSearch && matchesCategory;
@@ -296,8 +327,10 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
       flexibleSpace: FlexibleSpaceBar(
         title: FadeTransition(
           opacity: _animController,
-          child: const Text('Memory Vault',
-              style: TextStyle(fontWeight: FontWeight.bold)),
+          child: const Text(
+            'Memory Vault',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
         background: Container(
           decoration: BoxDecoration(
@@ -306,15 +339,16 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
               end: Alignment.bottomCenter,
               colors: [
                 V2Theme.secondaryColor.withValues(alpha: 0.4),
-                Colors.transparent
+                Colors.transparent,
               ],
             ),
           ),
         ),
       ),
       leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context)),
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () => Navigator.pop(context),
+      ),
       actions: [IconButton(icon: const Icon(Icons.tune), onPressed: () {})],
     );
   }
@@ -353,7 +387,10 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
                   selectedColor: V2Theme.primaryColor,
                   backgroundColor: V2Theme.darkGlass,
                   labelStyle: TextStyle(
-                      color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7)),
+                    color: isSelected
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.7),
+                  ),
                   checkmarkColor: Colors.white,
                 ),
               );
@@ -366,8 +403,9 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
 
   Widget _buildStats() {
     final total = _memories.length;
-    final thisMonth =
-        _memories.where((m) => m.date.month == DateTime.now().month).length;
+    final thisMonth = _memories
+        .where((m) => m.date.month == DateTime.now().month)
+        .length;
 
     return SliverToBoxAdapter(
       child: AnimatedEntry(
@@ -377,18 +415,22 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
           child: Row(
             children: [
               Expanded(
-                  child: StatCard(
-                      title: 'Total Memories',
-                      value: '$total',
-                      icon: Icons.photo_library,
-                      color: V2Theme.primaryColor)),
-                          const SizedBox(width: 8),
-                          Expanded(
-                  child: StatCard(
-                      title: 'This Month',
-                      value: '$thisMonth',
-                      icon: Icons.calendar_month,
-                      color: V2Theme.secondaryColor)),
+                child: StatCard(
+                  title: 'Total Memories',
+                  value: '$total',
+                  icon: Icons.photo_library,
+                  color: V2Theme.primaryColor,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: StatCard(
+                  title: 'This Month',
+                  value: '$thisMonth',
+                  icon: Icons.calendar_month,
+                  color: V2Theme.secondaryColor,
+                ),
+              ),
             ],
           ),
         ),
@@ -399,8 +441,10 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
   Widget _buildMemoryList() {
     if (_isLoading) {
       return const SliverFillRemaining(
-          child: Center(
-              child: CircularProgressIndicator(color: V2Theme.primaryColor)));
+        child: Center(
+          child: CircularProgressIndicator(color: V2Theme.primaryColor),
+        ),
+      );
     }
 
     if (_filteredMemories.isEmpty) {
@@ -420,21 +464,18 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
     return SliverPadding(
       padding: const EdgeInsets.only(top: 16, bottom: 100),
       sliver: SliverList(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final memory = _filteredMemories[index];
-            return AnimatedEntry(
-              index: index + 3,
-              child: SwipeToDismissItem(
-                onDismissed: () => _deleteMemory(memory.id),
-                dismissText: 'Archive',
-                dismissColor: Colors.orange,
-                child: _buildMemoryCard(memory),
-              ),
-            );
-          },
-          childCount: _filteredMemories.length,
-        ),
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final memory = _filteredMemories[index];
+          return AnimatedEntry(
+            index: index + 3,
+            child: SwipeToDismissItem(
+              onDismissed: () => _deleteMemory(memory.id),
+              dismissText: 'Archive',
+              dismissColor: Colors.orange,
+              child: _buildMemoryCard(memory),
+            ),
+          );
+        }, childCount: _filteredMemories.length),
       ),
     );
   }
@@ -452,28 +493,43 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
               color: V2Theme.surfaceLight,
               borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(memory.emoji, style: const TextStyle(fontSize: 64)),
                 const SizedBox(height: 16),
-                Text(memory.title,
-                    style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white)),
+                Text(
+                  memory.title,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
                 const SizedBox(height: 8),
-                Text(memory.description,
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
-                    textAlign: TextAlign.center),
+                Text(
+                  memory.description,
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.calendar_today, size: 16, color: Colors.white.withValues(alpha: 0.54)),
+                    Icon(
+                      Icons.calendar_today,
+                      size: 16,
+                      color: Colors.white.withValues(alpha: 0.54),
+                    ),
                     const SizedBox(width: 8),
-                    Text(_formatDate(memory.date),
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
+                    Text(
+                      _formatDate(memory.date),
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.54),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -497,42 +553,61 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(memory.title,
-                    style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white)),
+                Text(
+                  memory.title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(memory.description,
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        fontSize: 13),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis),
+                Text(
+                  memory.description,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 13,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: V2Theme.secondaryColor.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Text(memory.category,
-                          style: const TextStyle(
-                              fontSize: 11, color: V2Theme.secondaryColor)),
+                      child: Text(
+                        memory.category,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: V2Theme.secondaryColor,
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 8),
-                    Text(_formatDate(memory.date),
-                        style: TextStyle(
-                            fontSize: 11, color: Colors.white.withValues(alpha: 0.54))),
+                    Text(
+                      _formatDate(memory.date),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.white.withValues(alpha: 0.54),
+                      ),
+                    ),
                   ],
                 ),
               ],
             ),
           ),
-          Icon(Icons.chevron_right, color: Colors.white.withValues(alpha: 0.24)),
+          Icon(
+            Icons.chevron_right,
+            color: Colors.white.withValues(alpha: 0.24),
+          ),
         ],
       ),
     );
@@ -551,13 +626,14 @@ class MemoryEntry {
   final String category;
   final String emoji;
 
-  MemoryEntry(
-      {required this.id,
-      required this.title,
-      required this.description,
-      required this.date,
-      required this.category,
-      required this.emoji});
+  MemoryEntry({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.date,
+    required this.category,
+    required this.emoji,
+  });
 
   factory MemoryEntry.fromJson(Map<String, dynamic> json) {
     return MemoryEntry(
@@ -571,14 +647,11 @@ class MemoryEntry {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'date': date.toIso8601String(),
-        'category': category,
-        'emoji': emoji,
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'date': date.toIso8601String(),
+    'category': category,
+    'emoji': emoji,
+  };
 }
-
-
-

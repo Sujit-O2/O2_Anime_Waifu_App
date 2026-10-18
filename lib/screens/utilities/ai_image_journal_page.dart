@@ -7,6 +7,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as path;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/utilities_core/image_gen_service.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class AiImageJournalPage extends StatefulWidget {
   const AiImageJournalPage({super.key});
@@ -29,7 +30,7 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
     'melancholic',
     'adventurous',
     'romantic',
-    'surreal'
+    'surreal',
   ];
 
   @override
@@ -55,16 +56,21 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
         ''');
       },
     );
-    _loadEntries();
+    safeUnawaited(
+      () => _loadEntries(),
+      context: 'ai_image_journal_page.reloadAfterInit',
+    );
   }
 
   Future<void> _loadEntries() async {
     if (_db == null) return;
     final data = await _db!.query('entries', orderBy: 'timestamp DESC');
     if (mounted)
-      setState(() => _entries
-        ..clear()
-        ..addAll(data));
+      setState(
+        () => _entries
+          ..clear()
+          ..addAll(data),
+      );
   }
 
   Future<void> _generate() async {
@@ -75,7 +81,9 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
       final result = await ImageGenService.generateImage(prompt);
       if (result == null) throw Exception('Generation failed');
       final dir = await getApplicationDocumentsDirectory();
-      final file = File('${dir.path}/img_${DateTime.now().millisecondsSinceEpoch}.png');
+      final file = File(
+        '${dir.path}/img_${DateTime.now().millisecondsSinceEpoch}.png',
+      );
       await file.writeAsBytes(result.bytes);
       await _db?.insert('entries', {
         'prompt': prompt,
@@ -84,14 +92,17 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
         'timestamp': DateTime.now().millisecondsSinceEpoch,
       });
       _promptCtrl.clear();
-      _loadEntries();
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[AiImageJournal] _generate failed: $e');
+      safeUnawaited(
+        () => _loadEntries(),
+        context: 'ai_image_journal_page.reloadAfterGenerate',
+      );
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[AiImageJournal] _generate failed: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: // TODO(i18n):
- Text('Generation failed')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Generation failed')));
       }
     } finally {
       if (mounted) setState(() => _generating = false);
@@ -109,7 +120,10 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('AI Image Journal', style: GoogleFonts.outfit(fontWeight: FontWeight.w800)),
+        title: Text(
+          'AI Image Journal',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w800),
+        ),
         backgroundColor: Colors.transparent,
       ),
       body: Column(
@@ -122,31 +136,40 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: _moods.map((mood) => GestureDetector(
-                    onTap: () => setState(() => _selectedMood = mood),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: _selectedMood == mood
-                            ? Colors.purpleAccent.withValues(alpha: 0.2)
-                            : Colors.white.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: _selectedMood == mood
-                              ? Colors.purpleAccent
-                              : Colors.white12,
+                  children: _moods
+                      .map(
+                        (mood) => GestureDetector(
+                          onTap: () => setState(() => _selectedMood = mood),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _selectedMood == mood
+                                  ? Colors.purpleAccent.withValues(alpha: 0.2)
+                                  : Colors.white.withValues(alpha: 0.05),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: _selectedMood == mood
+                                    ? Colors.purpleAccent
+                                    : Colors.white12,
+                              ),
+                            ),
+                            child: Text(
+                              mood,
+                              style: GoogleFonts.outfit(
+                                color: _selectedMood == mood
+                                    ? Colors.purpleAccent
+                                    : Colors.white.withValues(alpha: 0.7),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        mood,
-                        style: GoogleFonts.outfit(
-                          color: _selectedMood == mood ? Colors.purpleAccent : Colors.white.withValues(alpha: 0.7),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  )).toList(),
+                      )
+                      .toList(),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -157,7 +180,9 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
                         decoration: InputDecoration(
                           hintText: 'Describe your vision...',
                           filled: true,
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                         onSubmitted: (_) => _generate(),
                       ),
@@ -166,7 +191,11 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
                     IconButton.filled(
                       onPressed: _generating ? null : _generate,
                       icon: _generating
-                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : const Icon(Icons.auto_awesome),
                     ),
                   ],
@@ -177,16 +206,21 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
           Expanded(
             child: _entries.isEmpty
                 ? Center(
-                    child: Text('No entries yet',
-                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))))
+                    child: Text(
+                      'No entries yet',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.54),
+                      ),
+                    ),
+                  )
                 : GridView.builder(
                     padding: const EdgeInsets.all(16),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                    ),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                        ),
                     itemCount: _entries.length,
                     itemBuilder: (_, i) {
                       final e = _entries[i];
@@ -208,7 +242,7 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
                                     end: Alignment.bottomCenter,
                                     colors: [
                                       Colors.transparent,
-                                      Colors.black.withValues(alpha: 0.8)
+                                      Colors.black.withValues(alpha: 0.8),
                                     ],
                                   ),
                                 ),
@@ -219,12 +253,17 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
                                     Text(
                                       e['mood']?.toString().toUpperCase() ?? '',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.purpleAccent, fontSize: 10, fontWeight: FontWeight.bold),
+                                        color: Colors.purpleAccent,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                     Text(
                                       e['prompt'],
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white, fontSize: 11),
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                      ),
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                     ),

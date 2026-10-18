@@ -46,10 +46,10 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
-    _slideAnim =
-        Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero).animate(
-      CurvedAnimation(parent: _slideCtrl, curve: Curves.easeOut),
-    );
+    _slideAnim = Tween<Offset>(
+      begin: const Offset(1, 0),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _slideCtrl, curve: Curves.easeOut));
     _load();
   }
 
@@ -70,7 +70,7 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
         _slideCtrl.forward();
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.error('Auto', error: e, stackTrace: st);
+      if (kDebugMode) AppLogger.error('Auto', '', e, st);
       if (mounted) {
         setState(() => _loading = false);
       }
@@ -161,8 +161,9 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                       ? 'No dilemmas available'
                                       : '${_idx + 1} / ${_questions.length} questions',
                                   style: GoogleFonts.outfit(
-                                    color: V2Theme.secondaryColor
-                                        .withValues(alpha: 0.7),
+                                    color: V2Theme.secondaryColor.withValues(
+                                      alpha: 0.7,
+                                    ),
                                     fontSize: 11,
                                   ),
                                 ),
@@ -184,7 +185,9 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                   Text(
                                     'Decision board',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.7),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.7,
+                                      ),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -204,7 +207,9 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                   Text(
                                     'Keep voting through the deck and watch your session split drift between option A and option B.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.60),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.60,
+                                      ),
                                       fontSize: 12,
                                       height: 1.35,
                                     ),
@@ -236,7 +241,9 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                   Text(
                                     'Votes',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.54),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -330,7 +337,9 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                   child: Text(
                                     'VS',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.38),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.38,
+                                      ),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w900,
                                     ),
@@ -361,7 +370,9 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                         Text(
                                           'Session split',
                                           style: GoogleFonts.outfit(
-                                            color: Colors.white.withValues(alpha: 0.24),
+                                            color: Colors.white.withValues(
+                                              alpha: 0.24,
+                                            ),
                                             fontSize: 11,
                                           ),
                                         ),
@@ -382,8 +393,9 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                         backgroundColor: V2Theme.primaryColor
                                             .withValues(alpha: 0.35),
                                         valueColor: AlwaysStoppedAnimation(
-                                          V2Theme.secondaryColor
-                                              .withValues(alpha: 0.8),
+                                          V2Theme.secondaryColor.withValues(
+                                            alpha: 0.8,
+                                          ),
                                         ),
                                         minHeight: 6,
                                       ),
@@ -395,7 +407,9 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                   onPressed: _next,
                                   style: FilledButton.styleFrom(
                                     backgroundColor: V2Theme.surfaceLight,
-                                    foregroundColor: Colors.white.withValues(alpha: 0.7),
+                                    foregroundColor: Colors.white.withValues(
+                                      alpha: 0.7,
+                                    ),
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 32,
                                       vertical: 14,
@@ -403,7 +417,8 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(14),
                                       side: const BorderSide(
-                                          color: Colors.white12),
+                                        color: Colors.white12,
+                                      ),
                                     ),
                                   ),
                                   child: Text(
@@ -440,14 +455,14 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
           color: selected
               ? color.withValues(alpha: 0.12)
               : notSelected
-                  ? Colors.white.withValues(alpha: 0.02)
-                  : Colors.white.withValues(alpha: 0.05),
+              ? Colors.white.withValues(alpha: 0.02)
+              : Colors.white.withValues(alpha: 0.05),
           border: Border.all(
             color: selected
                 ? color
                 : notSelected
-                    ? Colors.white12
-                    : color.withValues(alpha: 0.3),
+                ? Colors.white12
+                : color.withValues(alpha: 0.3),
             width: selected ? 2 : 1,
           ),
         ),
@@ -482,8 +497,8 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                   color: selected
                       ? Colors.white
                       : notSelected
-                          ? Colors.white.withValues(alpha: 0.38)
-                          : Colors.white.withValues(alpha: 0.7),
+                      ? Colors.white.withValues(alpha: 0.38)
+                      : Colors.white.withValues(alpha: 0.7),
                   fontSize: 14,
                   height: 1.5,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -496,7 +511,3 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
     );
   }
 }
-
-
-
-

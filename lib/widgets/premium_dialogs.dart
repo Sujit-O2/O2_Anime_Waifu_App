@@ -23,15 +23,9 @@ class PremiumDialogs {
       builder: (context) => AlertDialog(
         title: Text(
           title,
-          style: GoogleFonts.outfit(
-            fontWeight: FontWeight.w800,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w800, fontSize: 18),
         ),
-        content: Text(
-          message,
-          style: GoogleFonts.outfit(fontSize: 14),
-        ),
+        content: Text(message, style: GoogleFonts.outfit(fontSize: 14)),
         actions: [
           PremiumButton(
             text: cancelText,
@@ -61,15 +55,9 @@ class PremiumDialogs {
       builder: (context) => AlertDialog(
         title: Text(
           title,
-          style: GoogleFonts.outfit(
-            fontWeight: FontWeight.w800,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w800, fontSize: 18),
         ),
-        content: Text(
-          message,
-          style: GoogleFonts.outfit(fontSize: 14),
-        ),
+        content: Text(message, style: GoogleFonts.outfit(fontSize: 14)),
         actions: [
           PremiumButton(
             text: buttonText,
@@ -94,8 +82,11 @@ class PremiumDialogs {
       builder: (context) => AlertDialog(
         title: Row(
           children: [
-            Icon(Icons.error_outline_rounded,
-                color: theme.colorScheme.error, size: 24),
+            Icon(
+              Icons.error_outline_rounded,
+              color: theme.colorScheme.error,
+              size: 24,
+            ),
             const SizedBox(width: 12),
             Text(
               title,
@@ -106,10 +97,7 @@ class PremiumDialogs {
             ),
           ],
         ),
-        content: Text(
-          message,
-          style: GoogleFonts.outfit(fontSize: 14),
-        ),
+        content: Text(message, style: GoogleFonts.outfit(fontSize: 14)),
         actions: [
           PremiumButton(
             text: buttonText,
@@ -132,8 +120,11 @@ class PremiumDialogs {
       builder: (context) => AlertDialog(
         title: Row(
           children: [
-            const Icon(Icons.check_circle_rounded,
-                color: Colors.green, size: 24),
+            const Icon(
+              Icons.check_circle_rounded,
+              color: Colors.green,
+              size: 24,
+            ),
             const SizedBox(width: 12),
             Text(
               title,
@@ -144,10 +135,7 @@ class PremiumDialogs {
             ),
           ],
         ),
-        content: Text(
-          message,
-          style: GoogleFonts.outfit(fontSize: 14),
-        ),
+        content: Text(message, style: GoogleFonts.outfit(fontSize: 14)),
         actions: [
           PremiumButton(
             text: buttonText,
@@ -162,10 +150,7 @@ class PremiumDialogs {
   ///
   /// #229: [message] defaults to the localized "Loading…" string instead of a
   /// hardcoded English literal.
-  static void showLoading({
-    required BuildContext context,
-    String? message,
-  }) {
+  static void showLoading({required BuildContext context, String? message}) {
     final tokens = context.appTokens;
     final label = message ?? AppLocalizations.of(context).loading;
 
@@ -214,20 +199,14 @@ class PremiumDialogs {
       builder: (context) => AlertDialog(
         title: Text(
           title,
-          style: GoogleFonts.outfit(
-            fontWeight: FontWeight.w800,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.outfit(fontWeight: FontWeight.w800, fontSize: 18),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (message != null) ...[
-              Text(
-                message,
-                style: GoogleFonts.outfit(fontSize: 14),
-              ),
+              Text(message, style: GoogleFonts.outfit(fontSize: 14)),
               const SizedBox(height: 16),
             ],
             PremiumTextField(
@@ -270,7 +249,9 @@ class PremiumDialogs {
         margin: const EdgeInsets.all(16),
         child: GlassCard(
           margin: EdgeInsets.zero,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
@@ -292,8 +273,10 @@ class PremiumDialogs {
                   title: item.label,
                   subtitle: item.subtitle,
                   trailing: isSelected
-                      ? Icon(Icons.check_circle_rounded,
-                          color: theme.colorScheme.primary)
+                      ? Icon(
+                          Icons.check_circle_rounded,
+                          color: theme.colorScheme.primary,
+                        )
                       : null,
                   onTap: () => Navigator.pop(context, item.value),
                 );
@@ -326,12 +309,16 @@ class PremiumDialogs {
           children: [
             GlassCard(
               margin: EdgeInsets.zero,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Padding(
                     padding: const EdgeInsets.all(20),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
                           title,
@@ -360,8 +347,9 @@ class PremiumDialogs {
                     return PremiumListTile(
                       leadingIcon: action.icon,
                       title: action.label,
-                      iconColor:
-                          action.isDestructive ? theme.colorScheme.error : null,
+                      iconColor: action.isDestructive
+                          ? theme.colorScheme.error
+                          : null,
                       onTap: () => Navigator.pop(context, action.value),
                     );
                   }),
@@ -438,11 +426,8 @@ class PremiumBottomSheet extends StatelessWidget {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => PremiumBottomSheet(
-        title: title,
-        actions: actions,
-        child: child,
-      ),
+      builder: (context) =>
+          PremiumBottomSheet(title: title, actions: actions, child: child),
     );
   }
 
@@ -458,7 +443,9 @@ class PremiumBottomSheet extends StatelessWidget {
       child: GlassCard(
         margin: EdgeInsets.zero,
         padding: EdgeInsets.zero,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(

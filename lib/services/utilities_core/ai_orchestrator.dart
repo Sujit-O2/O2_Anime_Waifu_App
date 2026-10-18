@@ -37,7 +37,7 @@ class AiOrchestrator {
 
     _track('AI Copilot', 'AI', 'Sentiment Analysis & Conversation Memory');
     _track('Emotional AI', 'AI', 'Emotion Detection & Wellness Support');
-    _track('Personalization', 'AI', 'Adaptive UI & Behavior Prediction');
+    _track('Personalization', 'AI', 'UI preferences (no content source)');
   }
 
   /// Sentiment step of `processMegaInteraction` (chat/message branch).
@@ -69,10 +69,15 @@ class AiOrchestrator {
   }
 
   /// `personalization` slice of `generateMegaDashboard`.
+  ///
+  /// `recommendations` is empty whenever no content source is configured — the
+  /// engine returns an empty list rather than inventing similar-content ids.
   Future<Map<String, dynamic>> buildPersonalizationSection() async {
+    final recommendations = await _personalization.getRecommendedAnime();
     return {
       'ui_config': await _personalization.getPersonalizedUI(),
-      'recommendations': await _personalization.getRecommendedAnime(),
+      'recommendations': recommendations,
+      'recommendations_available': recommendations.isNotEmpty,
     };
   }
 

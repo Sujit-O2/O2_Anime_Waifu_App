@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 
-
 /// 🤝 Conflict Resolution Coach Service
 ///
 /// Help navigate disagreements with communication strategies.
@@ -23,7 +22,10 @@ class ConflictResolutionService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      AppLogger.debug('Auto', '[ConflictResolution] Initialized with $_totalSessions sessions');
+      AppLogger.debug(
+        'Auto',
+        '[ConflictResolution] Initialized with $_totalSessions sessions',
+      );
   }
 
   Future<ConflictSession> createSession({
@@ -52,7 +54,8 @@ class ConflictResolutionService {
 
     await _saveData();
 
-    if (kDebugMode) AppLogger.debug('Auto', '[ConflictResolution] Created session: $title');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[ConflictResolution] Created session: $title');
     return session;
   }
 
@@ -242,18 +245,20 @@ class ConflictResolutionService {
 
     // Party count strategies
     if (involvedParties.length > 2) {
-      strategies.add(CommunicationStrategy(
-        name: 'Structured Discussion',
-        description: 'Ensure everyone has a chance to speak',
-        category: StrategyCategory.communication,
-        effectiveness: 8,
-        steps: [
-          'Set speaking order or time limits',
-          'Use a talking object if helpful',
-          'Summarize each person\'s view',
-          'Look for common themes',
-        ],
-      ));
+      strategies.add(
+        CommunicationStrategy(
+          name: 'Structured Discussion',
+          description: 'Ensure everyone has a chance to speak',
+          category: StrategyCategory.communication,
+          effectiveness: 8,
+          steps: [
+            'Set speaking order or time limits',
+            'Use a talking object if helpful',
+            'Summarize each person\'s view',
+            'Look for common themes',
+          ],
+        ),
+      );
     }
 
     // Store strategies
@@ -263,7 +268,9 @@ class ConflictResolutionService {
   }
 
   Future<void> addStrategyToSession(
-      String sessionId, CommunicationStrategy strategy) async {
+    String sessionId,
+    CommunicationStrategy strategy,
+  ) async {
     final sessionIndex = _sessions.indexWhere((s) => s.id == sessionId);
     if (sessionIndex == -1) return;
 
@@ -275,8 +282,11 @@ class ConflictResolutionService {
     await _saveData();
   }
 
-  Future<void> updateSessionStatus(String sessionId, ConflictStatus status,
-      {String? notes}) async {
+  Future<void> updateSessionStatus(
+    String sessionId,
+    ConflictStatus status, {
+    String? notes,
+  }) async {
     final sessionIndex = _sessions.indexWhere((s) => s.id == sessionId);
     if (sessionIndex == -1) return;
 
@@ -294,7 +304,10 @@ class ConflictResolutionService {
     await _saveData();
 
     if (kDebugMode)
-      AppLogger.debug('Auto', '[ConflictResolution] Session updated: $sessionId -> $status');
+      AppLogger.debug(
+        'Auto',
+        '[ConflictResolution] Session updated: $sessionId -> $status',
+      );
   }
 
   String getDeEscalationTechniques() {
@@ -353,17 +366,19 @@ as soon as you know there might be a change."
       return 'No conflict sessions recorded yet.';
     }
 
-    final resolved =
-        _sessions.where((s) => s.status == ConflictStatus.resolved).length;
-    final inProgress =
-        _sessions.where((s) => s.status == ConflictStatus.inProgress).length;
+    final resolved = _sessions
+        .where((s) => s.status == ConflictStatus.resolved)
+        .length;
+    final inProgress = _sessions
+        .where((s) => s.status == ConflictStatus.inProgress)
+        .length;
     final resolutionRate = _totalSessions > 0
         ? (resolved / _totalSessions * 100).toStringAsFixed(0)
         : '0';
 
     final avgIntensity =
         _sessions.fold<double>(0, (sum, s) => sum + s.intensity) /
-            _sessions.length;
+        _sessions.length;
 
     final byType = <ConflictType, int>{};
     for (final session in _sessions) {
@@ -376,8 +391,9 @@ as soon as you know there might be a change."
     buffer.writeln('• Resolved: $resolved');
     buffer.writeln('• In Progress: $inProgress');
     buffer.writeln('• Resolution Rate: $resolutionRate%');
-    buffer
-        .writeln('• Average Intensity: ${avgIntensity.toStringAsFixed(1)}/10');
+    buffer.writeln(
+      '• Average Intensity: ${avgIntensity.toStringAsFixed(1)}/10',
+    );
     buffer.writeln('');
     buffer.writeln('Conflicts by Type:');
     for (final entry in byType.entries) {
@@ -397,8 +413,9 @@ as soon as you know there might be a change."
         'resolvedConflicts': _resolvedConflicts,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[ConflictResolution] Save error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[ConflictResolution] Save error: $e');
     }
   }
 
@@ -411,20 +428,27 @@ as soon as you know there might be a change."
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _sessions.clear();
-        _sessions.addAll((data['sessions'] as List<dynamic>)
-            .map((s) => ConflictSession.fromJson(s as Map<String, dynamic>)));
+        _sessions.addAll(
+          (data['sessions'] as List<dynamic>).map(
+            (s) => ConflictSession.fromJson(s as Map<String, dynamic>),
+          ),
+        );
 
         _strategies.clear();
         if (data['strategies'] != null) {
-          _strategies.addAll((data['strategies'] as List<dynamic>).map((s) =>
-              CommunicationStrategy.fromJson(s as Map<String, dynamic>)));
+          _strategies.addAll(
+            (data['strategies'] as List<dynamic>).map(
+              (s) => CommunicationStrategy.fromJson(s as Map<String, dynamic>),
+            ),
+          );
         }
 
         _totalSessions = data['totalSessions'] as int;
         _resolvedConflicts = data['resolvedConflicts'] as int;
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[ConflictResolution] Load error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[ConflictResolution] Load error: $e');
     }
   }
 }
@@ -482,19 +506,19 @@ class ConflictSession {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'type': type.name,
-        'intensity': intensity,
-        'involvedParties': involvedParties,
-        'status': status.name,
-        'strategies': strategies.map((s) => s.toJson()).toList(),
-        'outcome': outcome,
-        'resolutionNotes': resolutionNotes,
-        'resolvedAt': resolvedAt?.toIso8601String(),
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'type': type.name,
+    'intensity': intensity,
+    'involvedParties': involvedParties,
+    'status': status.name,
+    'strategies': strategies.map((s) => s.toJson()).toList(),
+    'outcome': outcome,
+    'resolutionNotes': resolutionNotes,
+    'resolvedAt': resolvedAt?.toIso8601String(),
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory ConflictSession.fromJson(Map<String, dynamic> json) =>
       ConflictSession(
@@ -512,8 +536,9 @@ class ConflictSession {
           orElse: () => ConflictStatus.identified,
         ),
         strategies: (json['strategies'] as List<dynamic>? ?? [])
-            .map((s) =>
-                CommunicationStrategy.fromJson(s as Map<String, dynamic>))
+            .map(
+              (s) => CommunicationStrategy.fromJson(s as Map<String, dynamic>),
+            )
             .toList(),
         outcome: json['outcome'],
         resolutionNotes: json['resolutionNotes'] ?? '',
@@ -540,12 +565,12 @@ class CommunicationStrategy {
   });
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'description': description,
-        'category': category.name,
-        'effectiveness': effectiveness,
-        'steps': steps,
-      };
+    'name': name,
+    'description': description,
+    'category': category.name,
+    'effectiveness': effectiveness,
+    'steps': steps,
+  };
 
   factory CommunicationStrategy.fromJson(Map<String, dynamic> json) =>
       CommunicationStrategy(

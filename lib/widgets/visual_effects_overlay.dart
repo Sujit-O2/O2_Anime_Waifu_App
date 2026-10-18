@@ -24,10 +24,7 @@ class VisualEffectsOverlay extends StatelessWidget {
         if (intensity > 0)
           Positioned.fill(
             child: RepaintBoundary(
-              child: _AnimatedGlowBorder(
-                intensity: intensity,
-                theme: theme,
-              ),
+              child: _AnimatedGlowBorder(intensity: intensity, theme: theme),
             ),
           ),
 
@@ -53,10 +50,7 @@ class _AnimatedGlowBorder extends StatelessWidget {
   final double intensity;
   final ThemeData theme;
 
-  const _AnimatedGlowBorder({
-    required this.intensity,
-    required this.theme,
-  });
+  const _AnimatedGlowBorder({required this.intensity, required this.theme});
 
   @override
   Widget build(BuildContext context) {
@@ -116,5 +110,3 @@ class _CinemaPainter extends CustomPainter {
   bool shouldRepaint(covariant _CinemaPainter oldDelegate) =>
       oldDelegate.mode != mode;
 }
-
-

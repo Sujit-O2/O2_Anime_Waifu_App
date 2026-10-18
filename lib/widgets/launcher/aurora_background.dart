@@ -12,7 +12,11 @@ class AuroraBackground extends StatefulWidget {
   /// Current scroll offset — particles react to this velocity.
   final double scrollOffset;
 
-  const AuroraBackground({super.key, required this.child, this.scrollOffset = 0});
+  const AuroraBackground({
+    super.key,
+    required this.child,
+    this.scrollOffset = 0,
+  });
 
   @override
   State<AuroraBackground> createState() => _AuroraBackgroundState();
@@ -180,27 +184,34 @@ class _AuroraPainter extends CustomPainter {
       final baseY = (random.nextDouble() * h);
 
       // Particles orbit slowly, accelerated by scroll
-      final px = baseX +
+      final px =
+          baseX +
           math.sin((progress * speedFactor * 2 * math.pi) + seed * 6) *
               w *
               0.12 +
           driftX * math.sin(seed * 3);
-      final py = baseY +
-          math.cos((progress * speedFactor * 1.5 * math.pi) + seed * 4) * h * 0.08 -
+      final py =
+          baseY +
+          math.cos((progress * speedFactor * 1.5 * math.pi) + seed * 4) *
+              h *
+              0.08 -
           velocity * 0.05 * math.cos(seed * 2); // react to scroll direction
 
       final particleSize = 1.0 + (i % 3).toDouble();
       final alpha = 0.08 + speedFactor * 0.02 + (i % 2) * 0.03;
 
       final paint = Paint()
-        ..shader = RadialGradient(
-          colors: [
-            particleColors[i % particleColors.length].withValues(alpha: alpha),
-            Colors.transparent,
-          ],
-        ).createShader(
-          Rect.fromCircle(center: Offset(px, py), radius: particleSize * 3),
-        );
+        ..shader =
+            RadialGradient(
+              colors: [
+                particleColors[i % particleColors.length].withValues(
+                  alpha: alpha,
+                ),
+                Colors.transparent,
+              ],
+            ).createShader(
+              Rect.fromCircle(center: Offset(px, py), radius: particleSize * 3),
+            );
 
       canvas.drawCircle(Offset(px, py), particleSize * 3, paint);
     }
@@ -222,9 +233,7 @@ class _AuroraPainter extends CustomPainter {
           color.withValues(alpha: opacity * 0.3),
           Colors.transparent,
         ],
-      ).createShader(
-        Rect.fromCircle(center: center, radius: radius),
-      );
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
 
     canvas.drawCircle(center, radius, paint);
   }

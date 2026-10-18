@@ -6,7 +6,8 @@ import 'package:flutter/rendering.dart' show debugProfilePaintsEnabled;
 // #261/#292: Debouncer/Throttler live in lib/utils/o2_async_utils.dart. The
 // duplicate copies that used to be defined here were removed; this re-export
 // keeps existing `optimized_performance.dart` imports working.
-export 'package:anime_waifu/utils/o2_async_utils.dart' show Debouncer, Throttler;
+export 'package:anime_waifu/utils/o2_async_utils.dart'
+    show Debouncer, Throttler;
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// PERFORMANCE OPTIMIZATION CONFIG
@@ -50,7 +51,8 @@ class PerformanceConfig {
   // ── Animation Performance ──────────────────────────────────────────────
   static const bool enableHeroAnimations = false; // disable hero for speed
   static const bool enablePageTransitions = true;
-  static const bool enableMicroAnimations = false; // disable micro-anims for speed
+  static const bool enableMicroAnimations =
+      false; // disable micro-anims for speed
 
   // ── Debug Settings ─────────────────────────────────────────────────────
   static const bool showPerformanceOverlay = false;
@@ -67,9 +69,7 @@ class PerformanceConfig {
 
   /// Get optimized scroll physics
   static ScrollPhysics getScrollPhysics() {
-    return const BouncingScrollPhysics(
-      parent: AlwaysScrollableScrollPhysics(),
-    );
+    return const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
   }
 
   /// Get optimized page transition
@@ -105,7 +105,9 @@ class PerformanceConfig {
 
   /// Get adaptive blur sigma based on device capability
   static double getAdaptiveBlurSigma(BuildContext context) {
-    return canHandleHeavyAnimations(context) ? maxBlurSigma : maxBlurSigma * 0.6;
+    return canHandleHeavyAnimations(context)
+        ? maxBlurSigma
+        : maxBlurSigma * 0.6;
   }
 
   /// Get adaptive particle count based on device capability
@@ -123,10 +125,8 @@ class PerformanceConfig {
   // ── Image cache (single source of truth — see #244) ─────────────────────
   /// Applies the image-cache limits declared above to the running engine.
   static void configureImageCache() {
-    // TODO(Architecture): Migrate PaintingBinding.instance to DI
-PaintingBinding.instance.imageCache.maximumSize = imageCacheCount;
-    // TODO(Architecture): Migrate PaintingBinding.instance to DI
-PaintingBinding.instance.imageCache.maximumSizeBytes =
+    PaintingBinding.instance.imageCache.maximumSize = imageCacheCount;
+    PaintingBinding.instance.imageCache.maximumSizeBytes =
         imageCacheSize * 1024 * 1024;
   }
 }
@@ -183,11 +183,7 @@ class LazyLoadWidget extends StatefulWidget {
   final Widget child;
   final Duration? delay;
 
-  const LazyLoadWidget({
-    super.key,
-    required this.child,
-    this.delay,
-  });
+  const LazyLoadWidget({super.key, required this.child, this.delay});
 
   @override
   State<LazyLoadWidget> createState() => _LazyLoadWidgetState();
@@ -254,9 +250,7 @@ class OptimizedListView extends StatelessWidget {
       cacheExtent: PerformanceConfig.listCacheExtent,
       itemCount: itemCount,
       itemBuilder: (context, index) {
-        return OptimizedRepaintBoundary(
-          child: itemBuilder(context, index),
-        );
+        return OptimizedRepaintBoundary(child: itemBuilder(context, index));
       },
     );
   }

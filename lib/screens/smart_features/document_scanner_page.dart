@@ -10,6 +10,7 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class DocumentScannerPage extends StatefulWidget {
   const DocumentScannerPage({super.key});
@@ -46,12 +47,15 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('document_scanner'));
+    unawaited(AppDB.instance.recordUsage('document_scanner'));
     _fadeCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 800))
-      ..forward();
-    _loadDocuments();
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    )..forward();
+    safeUnawaited(
+      () => _loadDocuments(),
+      context: 'document_scanner_page.initialLoad',
+    );
     _searchCtrl.addListener(_onSearchChanged);
   }
 
@@ -84,8 +88,9 @@ AppDB.instance.recordUsage('document_scanner'));
   }
 
   Future<void> _filterDocuments() async {
-    final results =
-        await DocumentScannerService.instance.searchDocuments(_searchQuery);
+    final results = await DocumentScannerService.instance.searchDocuments(
+      _searchQuery,
+    );
     if (mounted) {
       setState(() => _filteredDocuments = results);
     }
@@ -94,12 +99,7 @@ AppDB.instance.recordUsage('document_scanner'));
   Future<void> _pickImage(ImageSource source) async {
     try {
       final picker = ImagePicker();
-      final picked = await picker.pickImage(
-        source: source,
-        maxWidth: 1920,
-        maxHeight: 1920,
-        imageQuality: 85,
-      );
+      final picked = await picker.pickImage(source: source, imageQuality: 80, maxWidth: 1024, maxHeight: 1024);
       if (picked != null) {
         final file = File(picked.path);
         final bytes = await file.readAsBytes();
@@ -109,67 +109,89 @@ AppDB.instance.recordUsage('document_scanner'));
         });
         HapticGate.run(HapticFeedback.mediumImpact);
         if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          // TODO(i18n): Extract hardcoded string
-          content: Text('Scanning image for text~',
-              style: GoogleFonts.outfit(color: Colors.white)),
-          backgroundColor: const Color(0xFF00BCD4),
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Scanning image for text~',
+              style: GoogleFonts.outfit(color: Colors.white),
+            ),
+            backgroundColor: const Color(0xFF00BCD4),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
         try {
-          final result = await DocumentScannerService.instance.scanImageFromBytes(bytes);
+          final result = await DocumentScannerService.instance
+              .scanImageFromBytes(bytes);
           if (mounted) {
             setState(() {
               _isScanning = false;
               _textCtrl.text = result;
             });
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              // TODO(i18n): Extract hardcoded string
-              content: Text('Text extracted~ Review and save below',
-                  style: GoogleFonts.outfit(color: Colors.white)),
-              backgroundColor: Colors.green.shade700,
-              behavior: SnackBarBehavior.floating,
-              shape:
-                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Text extracted~ Review and save below',
+                  style: GoogleFonts.outfit(color: Colors.white),
+                ),
+                backgroundColor: Colors.green.shade700,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            );
           }
         } catch (e, st) {
-      AppLogger.error('Auto', 'Error in document_scanner_page.dart', e, st);
-          if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] scanImageFromBytes failed: $e');
+          AppLogger.error('Auto', 'Error in document_scanner_page.dart', e, st);
+          if (kDebugMode)
+            AppLogger.debug(
+              'Auto',
+              '[DocScanner] scanImageFromBytes failed: $e',
+            );
           if (mounted) {
             setState(() {
               _isScanning = false;
               _textCtrl.text =
                   '[Image captured: ${picked.name} - ${bytes.length ~/ 1024}KB]\n(Paste or type the text content below)';
             });
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              // TODO(i18n): Extract hardcoded string
-              content: Text('Auto-scan failed~ Enter text manually',
-                  style: GoogleFonts.outfit(color: Colors.white)),
-              backgroundColor: Colors.orange.shade700,
-              behavior: SnackBarBehavior.floating,
-              shape:
-                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Auto-scan failed~ Enter text manually',
+                  style: GoogleFonts.outfit(color: Colors.white),
+                ),
+                backgroundColor: Colors.orange.shade700,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            );
           }
         }
       }
     } catch (e, st) {
       AppLogger.error('Auto', 'Error in document_scanner_page.dart', e, st);
-      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] _pickImage failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DocScanner] _pickImage failed: $e');
       if (mounted) {
         setState(() => _isScanning = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content:
-              // TODO(i18n): Extract hardcoded string
-              Text('Could not pick image~ Try again', style: GoogleFonts.outfit(color: Colors.white)),
-          backgroundColor: Colors.redAccent.shade700,
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Could not pick image~ Try again',
+              style: GoogleFonts.outfit(color: Colors.white),
+            ),
+            backgroundColor: Colors.redAccent.shade700,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
       }
     }
   }
@@ -179,15 +201,19 @@ AppDB.instance.recordUsage('document_scanner'));
     final text = _textCtrl.text.trim();
 
     if (title.isEmpty || text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        // TODO(i18n): Extract hardcoded string
-        content: Text('Please enter a title and document text~',
-            style: GoogleFonts.outfit(color: Colors.white)),
-        backgroundColor: const Color(0xFF00BCD4),
-        behavior: SnackBarBehavior.floating,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Please enter a title and document text~',
+            style: GoogleFonts.outfit(color: Colors.white),
+          ),
+          backgroundColor: const Color(0xFF00BCD4),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
       return;
     }
 
@@ -198,8 +224,7 @@ AppDB.instance.recordUsage('document_scanner'));
     });
 
     try {
-      final doc =
-          await DocumentScannerService.instance.analyzeAndSaveDocument(
+      final doc = await DocumentScannerService.instance.analyzeAndSaveDocument(
         title: title,
         text: text,
         docType: _selectedDocType,
@@ -210,20 +235,28 @@ AppDB.instance.recordUsage('document_scanner'));
         });
         _titleCtrl.clear();
         _textCtrl.clear();
-        _loadDocuments();
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          // TODO(i18n): Extract hardcoded string
-          content: Text('Document "${doc.title}" saved and analyzed~',
-              style: GoogleFonts.outfit(color: Colors.white)),
-          backgroundColor: const Color(0xFF00BCD4),
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ));
+        safeUnawaited(
+          () => _loadDocuments(),
+          context: 'document_scanner_page.reloadAfterSave',
+        );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Document "${doc.title}" saved and analyzed~',
+              style: GoogleFonts.outfit(color: Colors.white),
+            ),
+            backgroundColor: const Color(0xFF00BCD4),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
       }
     } catch (e, st) {
       AppLogger.error('Auto', 'Error in document_scanner_page.dart', e, st);
-      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] _scanAndAnalyze AI failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DocScanner] _scanAndAnalyze AI failed: $e');
       if (mounted) {
         await DocumentScannerService.instance.addDocument(
           title: title,
@@ -235,7 +268,10 @@ AppDB.instance.recordUsage('document_scanner'));
         });
         _titleCtrl.clear();
         _textCtrl.clear();
-        _loadDocuments();
+        safeUnawaited(
+          () => _loadDocuments(),
+          context: 'document_scanner_page.reloadAfterSave',
+        );
       }
     } finally {
       if (mounted) {
@@ -252,7 +288,10 @@ AppDB.instance.recordUsage('document_scanner'));
           _selectedDocument = null;
         }
       });
-      _loadDocuments();
+      safeUnawaited(
+        () => _loadDocuments(),
+        context: 'document_scanner_page.reloadAfterDelete',
+      );
       HapticGate.run(HapticFeedback.lightImpact);
     }
   }
@@ -265,12 +304,15 @@ AppDB.instance.recordUsage('document_scanner'));
       builder: (ctx) {
         return Container(
           constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(ctx).size.height * 0.85),
+            maxHeight: MediaQuery.of(ctx).size.height * 0.85,
+          ),
           decoration: BoxDecoration(
             color: Theme.of(context).scaffoldBackgroundColor,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
@@ -292,7 +334,9 @@ AppDB.instance.recordUsage('document_scanner'));
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF00BCD4).withValues(alpha: 0.15),
+                            color: const Color(
+                              0xFF00BCD4,
+                            ).withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(
@@ -378,18 +422,26 @@ AppDB.instance.recordUsage('document_scanner'));
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF00BCD4).withValues(alpha: 0.06),
+                          color: const Color(
+                            0xFF00BCD4,
+                          ).withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                              color: const Color(0xFF00BCD4).withValues(alpha: 0.2)),
+                            color: const Color(
+                              0xFF00BCD4,
+                            ).withValues(alpha: 0.2),
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.auto_awesome,
-                                    color: Color(0xFF00BCD4), size: 16),
+                                const Icon(
+                                  Icons.auto_awesome,
+                                  color: Color(0xFF00BCD4),
+                                  size: 16,
+                                ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'AI SUMMARY',
@@ -423,15 +475,19 @@ AppDB.instance.recordUsage('document_scanner'));
                           color: Colors.purple.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                              color: Colors.purple.withValues(alpha: 0.2)),
+                            color: Colors.purple.withValues(alpha: 0.2),
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.info_outline,
-                                    color: Colors.purple, size: 16),
+                                const Icon(
+                                  Icons.info_outline,
+                                  color: Colors.purple,
+                                  size: 16,
+                                ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'EXTRACTED KEY INFO',
@@ -485,23 +541,28 @@ AppDB.instance.recordUsage('document_scanner'));
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            // TODO(i18n): Extract hardcoded string
-            child: Text('Cancel',
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+              ),
+            ),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Colors.redAccent,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             onPressed: () {
               Navigator.pop(ctx);
               _deleteDocument(doc.id);
             },
-            // TODO(i18n): Extract hardcoded string
-            child: Text('Delete',
-                style: GoogleFonts.outfit(color: Colors.white)),
+            child: Text(
+              'Delete',
+              style: GoogleFonts.outfit(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -553,18 +614,24 @@ AppDB.instance.recordUsage('document_scanner'));
                   borderRadius: BorderRadius.circular(14),
                   color: const Color(0xFF00BCD4).withValues(alpha: 0.06),
                   border: Border.all(
-                      color: const Color(0xFF00BCD4).withValues(alpha: 0.2)),
+                    color: const Color(0xFF00BCD4).withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.document_scanner,
-                        color: Color(0xFF00BCD4), size: 22),
+                    const Icon(
+                      Icons.document_scanner,
+                      color: Color(0xFF00BCD4),
+                      size: 22,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'Capture or paste document text for AI analysis~',
                         style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ],
@@ -596,15 +663,19 @@ AppDB.instance.recordUsage('document_scanner'));
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.camera_alt_outlined,
-                                color: Color(0xFF00BCD4), size: 18),
+                            const Icon(
+                              Icons.camera_alt_outlined,
+                              color: Color(0xFF00BCD4),
+                              size: 18,
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               'Camera',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.7),
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600),
+                                color: Colors.white.withValues(alpha: 0.7),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ],
                         ),
@@ -625,15 +696,19 @@ AppDB.instance.recordUsage('document_scanner'));
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.photo_library_outlined,
-                                color: Color(0xFF00BCD4), size: 18),
+                            const Icon(
+                              Icons.photo_library_outlined,
+                              color: Color(0xFF00BCD4),
+                              size: 18,
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               'Gallery',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.7),
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600),
+                                color: Colors.white.withValues(alpha: 0.7),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ],
                         ),
@@ -657,8 +732,9 @@ AppDB.instance.recordUsage('document_scanner'));
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.circular(14),
-                  border:
-                      Border.all(color: const Color(0xFF00BCD4).withValues(alpha: 0.15)),
+                  border: Border.all(
+                    color: const Color(0xFF00BCD4).withValues(alpha: 0.15),
+                  ),
                 ),
                 child: TextField(
                   controller: _titleCtrl,
@@ -668,7 +744,9 @@ AppDB.instance.recordUsage('document_scanner'));
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.all(14),
                     hintText: 'e.g. Electricity Bill March 2026',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
+                    hintStyle: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.24),
+                    ),
                   ),
                 ),
               ),
@@ -695,20 +773,28 @@ AppDB.instance.recordUsage('document_scanner'));
                     value: _selectedDocType,
                     isExpanded: true,
                     dropdownColor: Theme.of(context).scaffoldBackgroundColor,
-                    icon:
-                        Icon(Icons.arrow_drop_down, color: Colors.white.withValues(alpha: 0.54)),
+                    icon: Icon(
+                      Icons.arrow_drop_down,
+                      color: Colors.white.withValues(alpha: 0.54),
+                    ),
                     items: _docTypes.map((t) {
                       return DropdownMenuItem<String>(
                         value: t['value'] as String? ?? '',
                         child: Row(
                           children: [
-                            Icon(t['icon'] as IconData? ?? Icons.help,
-                                color: Colors.white.withValues(alpha: 0.54), size: 16),
+                            Icon(
+                              t['icon'] as IconData? ?? Icons.help,
+                              color: Colors.white.withValues(alpha: 0.54),
+                              size: 16,
+                            ),
                             const SizedBox(width: 10),
-                            // TODO(i18n): Extract hardcoded string
-                            Text(t['label'] as String? ?? '',
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
+                            Text(
+                              t['label'] as String? ?? '',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                fontSize: 13,
+                              ),
+                            ),
                           ],
                         ),
                       );
@@ -737,8 +823,9 @@ AppDB.instance.recordUsage('document_scanner'));
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.circular(14),
-                  border:
-                      Border.all(color: const Color(0xFF00BCD4).withValues(alpha: 0.15)),
+                  border: Border.all(
+                    color: const Color(0xFF00BCD4).withValues(alpha: 0.15),
+                  ),
                 ),
                 child: TextField(
                   controller: _textCtrl,
@@ -748,9 +835,10 @@ AppDB.instance.recordUsage('document_scanner'));
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.all(14),
-                    hintText:
-                        'Paste or type the document content here...',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
+                    hintText: 'Paste or type the document content here...',
+                    hintStyle: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.24),
+                    ),
                   ),
                 ),
               ),
@@ -780,17 +868,23 @@ AppDB.instance.recordUsage('document_scanner'));
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: Colors.white),
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
                             )
-                          : const Icon(Icons.auto_awesome,
-                              color: Colors.white, size: 18),
+                          : const Icon(
+                              Icons.auto_awesome,
+                              color: Colors.white,
+                              size: 18,
+                            ),
                       const SizedBox(width: 8),
                       Text(
                         _isScanning ? 'Analyzing...' : 'Scan & Analyze',
                         style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800),
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ],
                   ),
@@ -803,18 +897,25 @@ AppDB.instance.recordUsage('document_scanner'));
                   decoration: BoxDecoration(
                     color: Colors.green.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.green.withValues(alpha: 0.2)),
+                    border: Border.all(
+                      color: Colors.green.withValues(alpha: 0.2),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.check_circle_outline,
-                          color: Colors.green, size: 18),
+                      const Icon(
+                        Icons.check_circle_outline,
+                        color: Colors.green,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _scanResult,
                           style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                            color: Colors.white.withValues(alpha: 0.7),
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ],
@@ -837,7 +938,9 @@ AppDB.instance.recordUsage('document_scanner'));
                   Text(
                     '${_filteredDocuments.length} / ${_documents.length}',
                     style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.30), fontSize: 10),
+                      color: Colors.white.withValues(alpha: 0.30),
+                      fontSize: 10,
+                    ),
                   ),
                 ],
               ),
@@ -854,20 +957,30 @@ AppDB.instance.recordUsage('document_scanner'));
                   cursorColor: const Color(0xFF00BCD4),
                   decoration: InputDecoration(
                     border: InputBorder.none,
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     hintText: 'Search documents...',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
-                    prefixIcon: Icon(Icons.search,
-                        color: Colors.white.withValues(alpha: 0.38), size: 20),
+                    hintStyle: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.24),
+                    ),
+                    prefixIcon: Icon(
+                      Icons.search,
+                      color: Colors.white.withValues(alpha: 0.38),
+                      size: 20,
+                    ),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? GestureDetector(
                             onTap: () {
                               _searchCtrl.clear();
                               setState(() => _filteredDocuments = _documents);
                             },
-                            child: Icon(Icons.clear,
-                                color: Colors.white.withValues(alpha: 0.38), size: 20),
+                            child: Icon(
+                              Icons.clear,
+                              color: Colors.white.withValues(alpha: 0.38),
+                              size: 20,
+                            ),
                           )
                         : null,
                   ),
@@ -880,9 +993,13 @@ AppDB.instance.recordUsage('document_scanner'));
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.02),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.05),
+                    ),
                   ),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
                         _searchQuery.isNotEmpty
@@ -897,7 +1014,9 @@ AppDB.instance.recordUsage('document_scanner'));
                             ? 'No documents match your search'
                             : 'No documents yet~',
                         style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
+                          color: Colors.white.withValues(alpha: 0.38),
+                          fontSize: 13,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -905,7 +1024,9 @@ AppDB.instance.recordUsage('document_scanner'));
                             ? 'Try a different query'
                             : 'Scan your first document above',
                         style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.24), fontSize: 11),
+                          color: Colors.white.withValues(alpha: 0.24),
+                          fontSize: 11,
+                        ),
                       ),
                     ],
                   ),
@@ -939,8 +1060,9 @@ AppDB.instance.recordUsage('document_scanner'));
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF00BCD4)
-                                    .withValues(alpha: 0.1),
+                                color: const Color(
+                                  0xFF00BCD4,
+                                ).withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Icon(
@@ -972,7 +1094,11 @@ AppDB.instance.recordUsage('document_scanner'));
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.54,
+                                      ),
+                                      fontSize: 11,
+                                    ),
                                   ),
                                   const SizedBox(height: 6),
                                   Row(
@@ -980,8 +1106,9 @@ AppDB.instance.recordUsage('document_scanner'));
                                       Text(
                                         _getDocTypeLabel(doc.docType),
                                         style: GoogleFonts.outfit(
-                                          color: const Color(0xFF00BCD4)
-                                              .withValues(alpha: 0.6),
+                                          color: const Color(
+                                            0xFF00BCD4,
+                                          ).withValues(alpha: 0.6),
                                           fontSize: 10,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -989,31 +1116,45 @@ AppDB.instance.recordUsage('document_scanner'));
                                       Text(
                                         ' • ',
                                         style: GoogleFonts.outfit(
-                                            color: Colors.white.withValues(alpha: 0.24),
-                                            fontSize: 10),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.24,
+                                          ),
+                                          fontSize: 10,
+                                        ),
                                       ),
                                       Text(
                                         _formatDate(doc.createdAt),
                                         style: GoogleFonts.outfit(
-                                            color: Colors.white.withValues(alpha: 0.30),
-                                            fontSize: 10),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.30,
+                                          ),
+                                          fontSize: 10,
+                                        ),
                                       ),
                                       if (doc.summary.isNotEmpty) ...[
                                         Text(
                                           ' • ',
                                           style: GoogleFonts.outfit(
-                                              color: Colors.white.withValues(alpha: 0.24),
-                                              fontSize: 10),
+                                            color: Colors.white.withValues(
+                                              alpha: 0.24,
+                                            ),
+                                            fontSize: 10,
+                                          ),
                                         ),
-                                        const Icon(Icons.auto_awesome,
-                                            color: Colors.purple, size: 10),
+                                        const Icon(
+                                          Icons.auto_awesome,
+                                          color: Colors.purple,
+                                          size: 10,
+                                        ),
                                         const SizedBox(width: 3),
                                         Text(
                                           'AI analyzed',
                                           style: GoogleFonts.outfit(
-                                              color: Colors.purple
-                                                  .withValues(alpha: 0.6),
-                                              fontSize: 10),
+                                            color: Colors.purple.withValues(
+                                              alpha: 0.6,
+                                            ),
+                                            fontSize: 10,
+                                          ),
                                         ),
                                       ],
                                     ],
@@ -1021,8 +1162,11 @@ AppDB.instance.recordUsage('document_scanner'));
                                 ],
                               ),
                             ),
-                            Icon(Icons.chevron_right,
-                                color: Colors.white.withValues(alpha: 0.24), size: 18),
+                            Icon(
+                              Icons.chevron_right,
+                              color: Colors.white.withValues(alpha: 0.24),
+                              size: 18,
+                            ),
                           ],
                         ),
                       ),
@@ -1036,24 +1180,33 @@ AppDB.instance.recordUsage('document_scanner'));
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.03),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.06),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.storage_outlined,
-                          color: Colors.white.withValues(alpha: 0.38), size: 16),
+                      Icon(
+                        Icons.storage_outlined,
+                        color: Colors.white.withValues(alpha: 0.38),
+                        size: 16,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           '${_documents.length} documents stored locally',
                           style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
+                            color: Colors.white.withValues(alpha: 0.54),
+                            fontSize: 11,
+                          ),
                         ),
                       ),
                       Text(
                         '~${(_documents.length * 2).clamp(1, 999)}KB',
                         style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.30), fontSize: 10),
+                          color: Colors.white.withValues(alpha: 0.30),
+                          fontSize: 10,
+                        ),
                       ),
                     ],
                   ),

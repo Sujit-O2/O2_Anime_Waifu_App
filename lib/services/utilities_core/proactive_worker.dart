@@ -4,7 +4,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -35,7 +34,10 @@ const Duration _maxInterval = Duration(hours: 3);
 void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     if (kDebugMode)
-      AppLogger.debug('Auto', '[ProactiveWorker] Native background task triggered: $task');
+      AppLogger.debug(
+        'Auto',
+        '[ProactiveWorker] Native background task triggered: $task',
+      );
 
     if (task != proactiveTaskName) {
       return true;
@@ -50,33 +52,42 @@ void callbackDispatcher() {
       final enabled = prefs.getBool(_bgEnabledPrefKey) ?? true;
       if (!enabled) {
         if (kDebugMode)
-          AppLogger.debug('Auto', '[ProactiveWorker] Background check-ins disabled. Skipping.');
+          AppLogger.debug(
+            'Auto',
+            '[ProactiveWorker] Background check-ins disabled. Skipping.',
+          );
         return true;
       }
 
       final nowEpochMs = DateTime.now().millisecondsSinceEpoch;
       final lastRunEpochMs = prefs.getInt(_lastBgRunEpochMsKey) ?? 0;
       final minIntervalSecs =
-          (prefs.getInt(_proactiveIntervalSecondsPrefKey) ?? _minInterval.inSeconds)
+          (prefs.getInt(_proactiveIntervalSecondsPrefKey) ??
+                  _minInterval.inSeconds)
               .clamp(_minInterval.inSeconds, _maxInterval.inSeconds);
       final elapsedSecs = (nowEpochMs - lastRunEpochMs) ~/ 1000;
 
       if (elapsedSecs < minIntervalSecs) {
-        if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] Skipping due to min interval.');
+        if (kDebugMode)
+          AppLogger.debug(
+            'Auto',
+            '[ProactiveWorker] Skipping due to min interval.',
+          );
         return true;
       }
       await prefs.setInt(_lastBgRunEpochMsKey, nowEpochMs);
 
       String apiKey = prefs.getString('dev_api_key_override') ?? '';
-      if (apiKey.isEmpty) apiKey = dotenv.env['GROQ_API_KEY'] ?? '';
+      if (apiKey.isEmpty) apiKey = (const bool.hasEnvironment('GROQ_API_KEY') ? const String.fromEnvironment('GROQ_API_KEY') : null) ?? '';
       if (apiKey.isEmpty) {
-        if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] No API key found.');
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[ProactiveWorker] No API key found.');
         return true;
       }
 
       String apiUrl = prefs.getString('dev_api_url_override') ?? '';
       if (apiUrl.isEmpty) {
-        apiUrl = dotenv.env['API_URL'] ?? ApiConfig.groqChatUrl;
+        apiUrl = (const bool.hasEnvironment('API_URL') ? const String.fromEnvironment('API_URL') : null) ?? ApiConfig.groqChatUrl;
       }
 
       String systemOverride = prefs.getString('dev_system_query') ?? '';
@@ -96,13 +107,13 @@ void callbackDispatcher() {
                 Uri.parse(apiUrl),
                 headers: {
                   'Authorization': 'Bearer $apiKey',
-                  'Content-Type': 'application/json'
+                  'Content-Type': 'application/json',
                 },
                 body: jsonEncode({
                   'model': 'openai/gpt-oss-120b',
                   'messages': [
                     {'role': 'system', 'content': activeSysPrompt},
-                    {'role': 'user', 'content': prompt}
+                    {'role': 'user', 'content': prompt},
                   ],
                   'temperature': 0.8,
                   'max_tokens': 50,
@@ -111,35 +122,51 @@ void callbackDispatcher() {
               .timeout(_apiTimeout);
           if (resp.statusCode == 200) break;
           await Future.delayed(Duration(seconds: 1 << attempt));
-        } on TimeoutException catch (e, st) {
-          if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] API timeout attempt ${attempt + 1}: $e');
+        } on TimeoutException catch (e) {
+          if (kDebugMode)
+            AppLogger.debug(
+              'Auto',
+              '[ProactiveWorker] API timeout attempt ${attempt + 1}: $e',
+            );
           if (attempt == _maxApiRetries - 1) rethrow;
         }
       }
 
       if (resp != null && resp.statusCode == 200) {
-        final data = (jsonDecode(resp.body) as Map<String, dynamic>).cast<String, dynamic>();
+        final data = (jsonDecode(resp.body) as Map<String, dynamic>)
+            .cast<String, dynamic>();
         final choices = data['choices'] as List?;
         if (choices != null && choices.isNotEmpty) {
           final choice = choices[0];
-          final choiceMap = choice is Map<String, dynamic> ? choice : <String, dynamic>{};
+          final choiceMap = choice is Map<String, dynamic>
+              ? choice
+              : <String, dynamic>{};
           final messageMap = (choiceMap['message'] is Map<String, dynamic>)
               ? choiceMap['message'] as Map<String, dynamic>
               : <String, dynamic>{};
           final aiMessage = messageMap['content'] ?? '';
-          if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] Generated message: $aiMessage');
+          if (kDebugMode)
+            AppLogger.debug(
+              'Auto',
+              '[ProactiveWorker] Generated message: $aiMessage',
+            );
           await prefs.setInt(_lastBgSuccessEpochMsKey, nowEpochMs);
           await prefs.setString(_lastBgMessageKey, aiMessage.toString());
           await prefs.remove(_lastBgErrorKey);
         }
       } else {
-        if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] API error: ${resp?.statusCode}');
+        if (kDebugMode)
+          AppLogger.debug(
+            'Auto',
+            '[ProactiveWorker] API error: ${resp?.statusCode}',
+          );
         await prefs.setString(_lastBgErrorKey, 'API ${resp?.statusCode}');
       }
 
       return true;
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] Background task error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[ProactiveWorker] Background task error: $e');
       return false;
     }
   });
@@ -149,7 +176,8 @@ Future<Map<String, Object?>> getProactiveBackgroundTelemetry() async {
   final prefs = PrefsCache.instance;
   return <String, Object?>{
     'enabled': prefs.getBool(_bgEnabledPrefKey) ?? false,
-    'intervalSeconds': prefs.getInt(_proactiveIntervalSecondsPrefKey) ??
+    'intervalSeconds':
+        prefs.getInt(_proactiveIntervalSecondsPrefKey) ??
         _minInterval.inSeconds,
     'lastRunEpochMs': prefs.getInt(_lastBgRunEpochMsKey) ?? 0,
     'lastSuccessEpochMs': prefs.getInt(_lastBgSuccessEpochMsKey) ?? 0,
@@ -187,10 +215,9 @@ Future<void> ensureProactiveBackgroundHealthy() async {
 
 Future<void> syncProactiveBackgroundSchedule() async {
   final prefs = PrefsCache.instance;
-  final enabled = prefs.getBool(_bgEnabledPrefKey) ?? true; // Default to enabled
-  await configureProactiveBackgroundTask(
-    enabled: enabled,
-  );
+  final enabled =
+      prefs.getBool(_bgEnabledPrefKey) ?? true; // Default to enabled
+  await configureProactiveBackgroundTask(enabled: enabled);
 }
 
 Future<void> configureProactiveBackgroundTask({
@@ -221,7 +248,11 @@ Future<void> configureProactiveBackgroundTask({
     backoffPolicyDelay: const Duration(minutes: 15),
   );
 
-  if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] Scheduled every ${safeMinutes}min');
+  if (kDebugMode)
+    AppLogger.debug(
+      'Auto',
+      '[ProactiveWorker] Scheduled every ${safeMinutes}min',
+    );
 }
 
 /// Singleton notification plugin to avoid creating a new instance per call.
@@ -247,7 +278,9 @@ Future<void> _showNotification(String message) async {
   // Only initialize once
   if (!_notifInitialized) {
     await flutterLocalNotificationsPlugin.initialize(
-      settings: const InitializationSettings(android: initializationSettingsAndroid),
+      settings: const InitializationSettings(
+        android: initializationSettingsAndroid,
+      ),
       onDidReceiveNotificationResponse: (details) {
         // Tap opens the app
       },
@@ -260,10 +293,13 @@ Future<void> _showNotification(String message) async {
   String waifuName = WaifuProfiles.current.name;
   try {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('selected_persona_v1') ?? WaifuProfiles.defaultId;
+    final raw =
+        prefs.getString('selected_persona_v1') ?? WaifuProfiles.defaultId;
     waifuId = WaifuProfiles.normalize(raw);
     waifuName = WaifuProfiles.getById(waifuId).name;
-  } catch (e, st) { AppLogger.warn('ProactiveWorker', 'Caught: $e', e, st); }
+  } catch (e, st) {
+    AppLogger.warn('ProactiveWorker', 'Caught: $e', e, st);
+  }
 
   final channel = AndroidNotificationChannel(
     '${waifuId}_checkin_v2',
@@ -279,7 +315,8 @@ Future<void> _showNotification(String message) async {
 
   await flutterLocalNotificationsPlugin
       .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>()
+        AndroidFlutterLocalNotificationsPlugin
+      >()
       ?.createNotificationChannel(channel);
   final titles = [
     waifuName,
@@ -290,30 +327,39 @@ Future<void> _showNotification(String message) async {
   ];
   final title = titles[DateTime.now().millisecondsSinceEpoch % titles.length];
 
+  // Resolve assets through the profile (single source of truth) rather than
+  // rebuilding paths from $waifuId: not every waifu ships every file, and a
+  // hardcoded path fails for some of them.
+  final profile = WaifuProfiles.getById(waifuId);
+
   // Load the large icon image (safe fallback if rootBundle unavailable in isolate)
   Uint8List? largeIconBytes;
   try {
     ByteData? largeIconAsset;
     try {
-      largeIconAsset = await rootBundle.load('assets/img/$waifuId/avatar.jpg');
-    } catch (_, st) {
+      largeIconAsset = await rootBundle.load(profile.avatar);
+    } catch (_) {
       try {
         largeIconAsset = await rootBundle.load(WaifuProfiles.current.avatar);
-      } catch (_, st) {
+      } catch (_) {
         largeIconAsset = null;
       }
     }
-    if (largeIconAsset != null) largeIconBytes = largeIconAsset.buffer.asUint8List();
-  } catch (_, st) {
+    if (largeIconAsset != null)
+      largeIconBytes = largeIconAsset.buffer.asUint8List();
+  } catch (_) {
     largeIconBytes = null;
   }
 
-  // Load notification.gif for expanded BigPicture style
+  // Expanded BigPicture style uses the profile's notification image, which
+  // falls back to another bundled animation for waifus without a dedicated one.
   Uint8List? bigPictureBytes;
   try {
-    final notifAsset = await rootBundle.load('assets/img/$waifuId/notification.gif');
+    final notifAsset = await rootBundle.load(profile.notificationGif);
     bigPictureBytes = notifAsset.buffer.asUint8List();
-  } catch (e, st) { AppLogger.warn('ProactiveWorker', 'Caught: $e', e, st); }
+  } catch (e, st) {
+    AppLogger.warn('ProactiveWorker', 'Caught: $e', e, st);
+  }
 
   final accentColor = WaifuProfiles.getById(waifuId).accentColor;
   final androidDetails = AndroidNotificationDetails(
@@ -329,7 +375,9 @@ Future<void> _showNotification(String message) async {
     ledOnMs: 300,
     ledOffMs: 700,
     ticker: message,
-    largeIcon: largeIconBytes != null ? ByteArrayAndroidBitmap(largeIconBytes) : null,
+    largeIcon: largeIconBytes != null
+        ? ByteArrayAndroidBitmap(largeIconBytes)
+        : null,
     styleInformation: bigPictureBytes != null
         ? BigPictureStyleInformation(
             ByteArrayAndroidBitmap(bigPictureBytes),
@@ -337,12 +385,12 @@ Future<void> _showNotification(String message) async {
             summaryText: message,
           )
         : largeIconBytes != null
-            ? BigPictureStyleInformation(
-                ByteArrayAndroidBitmap(largeIconBytes),
-                contentTitle: title,
-                summaryText: message,
-              )
-            : null,
+        ? BigPictureStyleInformation(
+            ByteArrayAndroidBitmap(largeIconBytes),
+            contentTitle: title,
+            summaryText: message,
+          )
+        : null,
     vibrationPattern: Int64List.fromList([0, 120, 80, 120, 200, 400]),
     when: DateTime.now().millisecondsSinceEpoch,
     showWhen: true,
@@ -385,9 +433,17 @@ Future<void> _saveToNotifHistory(String title, String message) async {
       'content': message,
       'ts': DateTime.now().toIso8601String(),
     });
-    if (pendingList.length > 50) pendingList.removeRange(0, pendingList.length - 50);
-    await prefs.setString('pending_proactive_messages', jsonEncode(pendingList));
-  } catch (e, st) {
-    if (kDebugMode) AppLogger.debug('Auto', '[ProactiveWorker] _saveToNotifHistory failed: $e');
+    if (pendingList.length > 50)
+      pendingList.removeRange(0, pendingList.length - 50);
+    await prefs.setString(
+      'pending_proactive_messages',
+      jsonEncode(pendingList),
+    );
+  } catch (e) {
+    if (kDebugMode)
+      AppLogger.debug(
+        'Auto',
+        '[ProactiveWorker] _saveToNotifHistory failed: $e',
+      );
   }
 }

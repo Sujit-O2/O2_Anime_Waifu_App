@@ -63,8 +63,9 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
 
   Future<void> _loadHabits() async {
     try {
-      final saved =
-          await LauncherMemoryService.instance.getPreference('habits_data');
+      final saved = await LauncherMemoryService.instance.getPreference(
+        'habits_data',
+      );
       if (saved != null && mounted) {
         final parts = saved.split('|');
         String? datePart;
@@ -85,7 +86,9 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
         }
         setState(() {});
       }
-    } catch (e, st) { AppLogger.warn('HabitTrackerWidget', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('HabitTrackerWidget', 'Caught: $e', e, st);
+    }
   }
 
   Future<void> _saveHabits() async {
@@ -93,9 +96,13 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
       final data = _habits.entries
           .map((e) => '${e.key}:${e.value}:${_streaks[e.key] ?? 0}')
           .join('|');
-      await LauncherMemoryService.instance
-          .setPreference('habits_data', '$data|_date:${_todayKey()}');
-    } catch (e, st) { AppLogger.warn('HabitTrackerWidget', 'Caught: $e', e, st); }
+      await LauncherMemoryService.instance.setPreference(
+        'habits_data',
+        '$data|_date:${_todayKey()}',
+      );
+    } catch (e, st) {
+      AppLogger.warn('HabitTrackerWidget', 'Caught: $e', e, st);
+    }
   }
 
   String _todayKey() {
@@ -144,7 +151,8 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
                 decoration: BoxDecoration(
                   color: GlassAccents.green.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(
-                      LauncherWidgetSpacing.radiusSmall),
+                    LauncherWidgetSpacing.radiusSmall,
+                  ),
                 ),
                 child: Text(
                   '$_completedCount/${_habits.length}',
@@ -184,7 +192,8 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
                 builder: (context, _) {
                   return Padding(
                     padding: const EdgeInsets.only(
-                        bottom: LauncherWidgetSpacing.itemSpacing - 2),
+                      bottom: LauncherWidgetSpacing.itemSpacing - 2,
+                    ),
                     child: Row(
                       children: [
                         // Animated checkmark circle
@@ -205,9 +214,11 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
                             ),
                           ),
                           child: isDone
-                              ? Icon(Icons.check_rounded,
+                              ? Icon(
+                                  Icons.check_rounded,
                                   color: color,
-                                  size: LauncherWidgetSpacing.iconSmall + 1)
+                                  size: LauncherWidgetSpacing.iconSmall + 1,
+                                )
                               : null,
                         ),
                         const SizedBox(width: LauncherWidgetSpacing.small),
@@ -230,8 +241,9 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
                                   : Colors.white.withValues(alpha: 0.40),
                               fontSize: LauncherWidgetSpacing.fontBody,
                               fontWeight: FontWeight.w500,
-                              decoration:
-                                  isDone ? TextDecoration.lineThrough : null,
+                              decoration: isDone
+                                  ? TextDecoration.lineThrough
+                                  : null,
                               decorationColor: color.withValues(alpha: 0.40),
                             ),
                           ),
@@ -246,7 +258,8 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
                             decoration: BoxDecoration(
                               color: color.withValues(alpha: 0.08),
                               borderRadius: BorderRadius.circular(
-                                  LauncherWidgetSpacing.radiusTiny),
+                                LauncherWidgetSpacing.radiusTiny,
+                              ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -254,11 +267,13 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
                                 const Text(
                                   '🔥',
                                   style: TextStyle(
-                                      fontSize:
-                                          LauncherWidgetSpacing.fontTiny - 1),
+                                    fontSize:
+                                        LauncherWidgetSpacing.fontTiny - 1,
+                                  ),
                                 ),
                                 const SizedBox(
-                                    width: LauncherWidgetSpacing.tiny - 2),
+                                  width: LauncherWidgetSpacing.tiny - 2,
+                                ),
                                 Text(
                                   '$streak',
                                   style: GoogleFonts.orbitron(

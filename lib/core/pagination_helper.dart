@@ -10,7 +10,7 @@ class PaginationHelper<T> {
   final String collectionName;
   final T Function(DocumentSnapshot) converter;
   final FirebaseFirestore firestore;
-  
+
   DocumentSnapshot? _lastDocument;
   DocumentSnapshot? _firstDocument;
   bool _hasNextPage = true;
@@ -24,8 +24,8 @@ class PaginationHelper<T> {
     required this.converter,
     FirebaseFirestore? firestore,
     int pageSize = AppLimits.pageSize,
-  })  : firestore = firestore ?? FirebaseFirestore.instance,
-        _pageSize = pageSize;
+  }) : firestore = firestore ?? FirebaseFirestore.instance,
+       _pageSize = pageSize;
 
   /// Get first page of results
   Future<Result<List<T>>> getFirstPage({
@@ -46,9 +46,7 @@ class PaginationHelper<T> {
         descending: descending,
       );
     } catch (e, stackTrace) {
-      return Result.failure(
-        ErrorHandler.handleException(e, stackTrace),
-      );
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
 
@@ -59,9 +57,7 @@ class PaginationHelper<T> {
     bool descending = true,
   }) async {
     if (!_hasNextPage) {
-      return Result.failure(
-        AppException(message: 'No more pages available'),
-      );
+      return Result.failure(AppException(message: 'No more pages available'));
     }
 
     try {
@@ -72,9 +68,7 @@ class PaginationHelper<T> {
         startAfter: _lastDocument,
       );
     } catch (e, stackTrace) {
-      return Result.failure(
-        ErrorHandler.handleException(e, stackTrace),
-      );
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
 
@@ -98,9 +92,7 @@ class PaginationHelper<T> {
         endBefore: _firstDocument,
       );
     } catch (e, stackTrace) {
-      return Result.failure(
-        ErrorHandler.handleException(e, stackTrace),
-      );
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
 
@@ -154,10 +146,12 @@ class PaginationHelper<T> {
           _currentPage.add(item);
         } on FormatException catch (e, st) {
           AppLogger.warn('Pagination', 'Skipping doc with bad format: $e');
-          if (kDebugMode) AppLogger.debug('Auto', '⚠️ Error converting document: $e\n$st');
+          if (kDebugMode)
+            AppLogger.debug('Auto', '⚠️ Error converting document: $e\n$st');
         } catch (e, st) {
           AppLogger.warn('Pagination', 'Skipping doc convert failed: $e');
-          if (kDebugMode) AppLogger.debug('Auto', '⚠️ Error converting document: $e\n$st');
+          if (kDebugMode)
+            AppLogger.debug('Auto', '⚠️ Error converting document: $e\n$st');
         }
       }
 
@@ -178,14 +172,15 @@ class PaginationHelper<T> {
       }
 
       if (kDebugMode) {
-        AppLogger.debug('Auto', '✅ Fetched page (${_currentPage.length} items, hasMore: $_hasNextPage)',);
+        AppLogger.debug(
+          'Auto',
+          '✅ Fetched page (${_currentPage.length} items, hasMore: $_hasNextPage)',
+        );
       }
 
       return Result.success(_currentPage);
     } catch (e, stackTrace) {
-      return Result.failure(
-        ErrorHandler.handleException(e, stackTrace),
-      );
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
 
@@ -275,11 +270,7 @@ class RangeConstraint extends QueryConstraint {
   final dynamic min;
   final dynamic max;
 
-  RangeConstraint({
-    required this.field,
-    required this.min,
-    required this.max,
-  });
+  RangeConstraint({required this.field, required this.min, required this.max});
 
   @override
   Query apply(Query query) {
@@ -294,10 +285,7 @@ class InConstraint extends QueryConstraint {
   final String field;
   final List<dynamic> values;
 
-  InConstraint({
-    required this.field,
-    required this.values,
-  });
+  InConstraint({required this.field, required this.values});
 
   @override
   Query apply(Query query) {
@@ -324,6 +312,3 @@ class PaginationInfo {
     return 'PaginationInfo(size: $currentPageSize, nextPage: $hasNextPage, prevPage: $hasPreviousPage)';
   }
 }
-
-
-

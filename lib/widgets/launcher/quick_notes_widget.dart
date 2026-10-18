@@ -36,22 +36,26 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
 
   Future<void> _loadNote() async {
     try {
-      final note = await LauncherMemoryService.instance
-          .getPreference('launcher_quick_note');
+      final note = await LauncherMemoryService.instance.getPreference(
+        'launcher_quick_note',
+      );
       if (note != null && mounted) {
         setState(() {
           _savedNote = note;
           _hasNote = true;
         });
       }
-    } catch (e, st) { AppLogger.warn('QuickNotesWidget', 'Caught: $e', e, st); }
+    } catch (e, st) {
+      AppLogger.warn('QuickNotesWidget', 'Caught: $e', e, st);
+    }
   }
 
   Future<void> _saveNote() async {
     final text = _controller.text.trim();
     if (text.isEmpty) {
-      await LauncherMemoryService.instance
-          .removePreference('launcher_quick_note');
+      await LauncherMemoryService.instance.removePreference(
+        'launcher_quick_note',
+      );
       setState(() {
         _savedNote = '';
         _hasNote = false;
@@ -59,8 +63,10 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
       });
       return;
     }
-    await LauncherMemoryService.instance
-        .setPreference('launcher_quick_note', text);
+    await LauncherMemoryService.instance.setPreference(
+      'launcher_quick_note',
+      text,
+    );
     setState(() {
       _savedNote = text;
       _hasNote = true;
@@ -131,31 +137,68 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
               TextField(
                 controller: _controller,
                 autofocus: true,
-                maxLines: null,
+                minLines: 3,
+                maxLines: 4,
+                maxLength: 500,
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.8),
                   fontSize: LauncherWidgetSpacing.fontSubtitle,
                   height: 1.45,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Type a quick note...',
+                  hintText: 'Write a thought, reminder, or idea…',
                   hintStyle: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.3),
                     fontSize: LauncherWidgetSpacing.fontSubtitle,
                   ),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
-                  isDense: true,
+                  filled: true,
+                  fillColor: LauncherColors.gold.withValues(alpha: 0.07),
+                  counterStyle: GoogleFonts.outfit(
+                    color: Colors.white38,
+                    fontSize: LauncherWidgetSpacing.fontTiny,
+                  ),
+                  contentPadding: const EdgeInsets.all(12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(
+                      color: LauncherColors.gold.withValues(alpha: 0.16),
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(
+                      color: LauncherColors.gold.withValues(alpha: 0.16),
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(
+                      color: LauncherColors.gold.withValues(alpha: 0.5),
+                    ),
+                  ),
                 ),
                 onSubmitted: (_) => _saveNote(),
               )
             else if (_hasNote)
-              Text(
-                _savedNote,
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.7),
-                  fontSize: LauncherWidgetSpacing.fontSubtitle,
-                  height: 1.45,
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: LauncherColors.gold.withValues(alpha: 0.07),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: LauncherColors.gold.withValues(alpha: 0.13),
+                  ),
+                ),
+                child: Text(
+                  _savedNote,
+                  maxLines: 5,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.78),
+                    fontSize: LauncherWidgetSpacing.fontSubtitle,
+                    height: 1.45,
+                  ),
                 ),
               )
             else

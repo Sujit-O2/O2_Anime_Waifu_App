@@ -31,15 +31,16 @@ class OpenAppActionResult {
 
 /// Handles all structured AI assistant actions parsed from reply text.
 class OpenAppService {
-  static const MethodChannel _nativeChannel =
-      MethodChannel('anime_waifu/assistant_mode');
+  static const MethodChannel _nativeChannel = MethodChannel(
+    'anime_waifu/assistant_mode',
+  );
 
   // ─── Regex helpers ──────────────────────────────────────────────────────────
 
   static RegExp _actionPattern(String actionName) => RegExp(
-        r'Action\s*:\s*' + RegExp.escape(actionName),
-        caseSensitive: false,
-      );
+    r'Action\s*:\s*' + RegExp.escape(actionName),
+    caseSensitive: false,
+  );
 
   static String? _extractField(String reply, String fieldName) {
     final pattern = RegExp(
@@ -53,41 +54,57 @@ class OpenAppService {
 
   // ─── 1. OPEN_APP ────────────────────────────────────────────────────────────
 
-  static final RegExp _openActionPattern =
-      RegExp(r'Action\s*:\s*open[\s_-]*app', caseSensitive: false);
-  static final RegExp _appLinePattern =
-      RegExp(r'^\s*App\s*:\s*(.+?)\s*$', caseSensitive: false, multiLine: true);
+  static final RegExp _openActionPattern = RegExp(
+    r'Action\s*:\s*open[\s_-]*app',
+    caseSensitive: false,
+  );
+  static final RegExp _appLinePattern = RegExp(
+    r'^\s*App\s*:\s*(.+?)\s*$',
+    caseSensitive: false,
+    multiLine: true,
+  );
   static final RegExp _appInlinePattern = RegExp(
-      r'Action\s*:\s*open[\s_-]*app[\s\S]*?App\s*:\s*([^\r\n]+)',
-      caseSensitive: false);
+    r'Action\s*:\s*open[\s_-]*app[\s\S]*?App\s*:\s*([^\r\n]+)',
+    caseSensitive: false,
+  );
 
   static Future<OpenAppActionResult?> handleAssistantReply(String reply) async {
     if (!_openActionPattern.hasMatch(reply)) return null;
     final appName = _extractAppName(reply);
     if (appName == null || appName.isEmpty) {
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage: 'Which app, Darling? I need a name.');
+        launched: false,
+        assistantMessage: 'Which app, Darling? I need a name.',
+      );
     }
     if (!Platform.isAndroid) {
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage: 'App launching only works on Android.');
+        launched: false,
+        assistantMessage: 'App launching only works on Android.',
+      );
     }
     try {
-      final res = await _nativeChannel
-          .invokeMethod<String>('openAppByName', {'query': appName});
+      final res = await _nativeChannel.invokeMethod<String>('openAppByName', {
+        'query': appName,
+      });
       if (res != null && res.trim().isNotEmpty) {
         return OpenAppActionResult(
-            launched: true, assistantMessage: 'Opened ${_titleCase(appName)}.');
+          launched: true,
+          assistantMessage: 'Opened ${_titleCase(appName)}.',
+        );
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] openAppByName failed for $appName: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[OpenApp] openAppByName failed for $appName: $e',
+        );
     }
     return OpenAppActionResult(
-        launched: false,
-        assistantMessage:
-            'Could not open ${_titleCase(appName)}. Is it installed?');
+      launched: false,
+      assistantMessage:
+          'Could not open ${_titleCase(appName)}. Is it installed?',
+    );
   }
 
   static String? _extractAppName(String reply) {
@@ -103,34 +120,38 @@ class OpenAppService {
   static Future<OpenAppActionResult?> handleSendMailAction(String reply) async {
     if (!_actionPattern('SEND_MAIL').hasMatch(reply)) return null;
     final mail = _extractField(reply, 'Mail') ?? _extractField(reply, 'To');
-    final subject = _extractField(reply, 'Subject') ?? WaifuProfiles.current.name;
+    final subject =
+        _extractField(reply, 'Subject') ?? WaifuProfiles.current.name;
     final body = _extractField(reply, 'Body');
     if (mail == null || mail.isEmpty) {
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage: 'Who should I send that to, Darling?');
+        launched: false,
+        assistantMessage: 'Who should I send that to, Darling?',
+      );
     }
     if (body == null || body.isEmpty) {
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage: 'What should I write, Darling?');
+        launched: false,
+        assistantMessage: 'What should I write, Darling?',
+      );
     }
     try {
       final res = await ApiService().sendMail(mail, body, subject);
       if (res.startsWith('✅')) {
         return OpenAppActionResult(
-            launched: true,
-            assistantMessage: 'Sent your mail to $mail~ 💌');
+          launched: true,
+          assistantMessage: 'Sent your mail to $mail~ 💌',
+        );
       }
       return OpenAppActionResult(launched: false, assistantMessage: res);
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] sendMail failed: $e');
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage: 'Could not send the mail, Darling.');
+        launched: false,
+        assistantMessage: 'Could not send the mail, Darling.',
+      );
     }
   }
-
 
   // ─── 2. CALL_NUMBER ─────────────────────────────────────────────────────────
 
@@ -139,7 +160,9 @@ class OpenAppService {
     final number = _extractField(reply, 'Number');
     if (number == null || number.isEmpty) {
       return const OpenAppActionResult(
-          launched: false, assistantMessage: 'Who should I call, Darling?');
+        launched: false,
+        assistantMessage: 'Who should I call, Darling?',
+      );
     }
 
     // Resolve name → phone number via contacts
@@ -160,15 +183,18 @@ class OpenAppService {
     if (permStatus.isGranted) {
       // Directly initiate the call via native channel (ACTION_CALL)
       try {
-        final ok = await _nativeChannel.invokeMethod<bool>(
-            'makePhoneCall', {'number': dialTarget});
+        final ok = await _nativeChannel.invokeMethod<bool>('makePhoneCall', {
+          'number': dialTarget,
+        });
         if (ok == true) {
           return OpenAppActionResult(
-              launched: true,
-              assistantMessage: 'Calling $number now~ 📞');
+            launched: true,
+            assistantMessage: 'Calling $number now~ 📞',
+          );
         }
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] makePhoneCall failed: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[OpenApp] makePhoneCall failed: $e');
       }
     }
 
@@ -178,41 +204,51 @@ class OpenAppService {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri);
         return OpenAppActionResult(
-            launched: true,
-            assistantMessage: 'Opening dialer for $number — tap call to dial~ 📞');
+          launched: true,
+          assistantMessage: 'Opening dialer for $number — tap call to dial~ 📞',
+        );
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] dialer launch failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[OpenApp] dialer launch failed: $e');
     }
     return OpenAppActionResult(
-        launched: false,
-        assistantMessage: 'Could not open the dialer for $number.');
+      launched: false,
+      assistantMessage: 'Could not open the dialer for $number.',
+    );
   }
 
   // ─── 3. WEB_SEARCH ──────────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleWebSearchAction(
-      String reply) async {
+    String reply,
+  ) async {
     if (!_actionPattern('WEB_SEARCH').hasMatch(reply)) return null;
     final query = _extractField(reply, 'Query');
     if (query == null || query.isEmpty) {
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage: 'What should I search for, Darling?');
+        launched: false,
+        assistantMessage: 'What should I search for, Darling?',
+      );
     }
     try {
       final uri = Uri.parse(
-          'https://www.google.com/search?q=${Uri.encodeQueryComponent(query)}');
+        'https://www.google.com/search?q=${Uri.encodeQueryComponent(query)}',
+      );
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
         return OpenAppActionResult(
-            launched: true, assistantMessage: 'Searching for "$query".');
+          launched: true,
+          assistantMessage: 'Searching for "$query".',
+        );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] webSearch failed: $e');
     }
     return const OpenAppActionResult(
-        launched: false, assistantMessage: 'Could not open the browser.');
+      launched: false,
+      assistantMessage: 'Could not open the browser.',
+    );
   }
 
   // ─── 4. OPEN_URL ────────────────────────────────────────────────────────────
@@ -222,7 +258,9 @@ class OpenAppService {
     var url = _extractField(reply, 'Url') ?? _extractField(reply, 'URL');
     if (url == null || url.isEmpty) {
       return const OpenAppActionResult(
-          launched: false, assistantMessage: 'Which website, Darling?');
+        launched: false,
+        assistantMessage: 'Which website, Darling?',
+      );
     }
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
       url = 'https://$url';
@@ -232,26 +270,32 @@ class OpenAppService {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
         return OpenAppActionResult(
-            launched: true, assistantMessage: 'Opening $url.');
+          launched: true,
+          assistantMessage: 'Opening $url.',
+        );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] openUrl failed: $e');
     }
     return const OpenAppActionResult(
-        launched: false, assistantMessage: 'Could not open that URL.');
+      launched: false,
+      assistantMessage: 'Could not open that URL.',
+    );
   }
 
   // ─── 5. MAPS_NAVIGATE ───────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleMapsAction(String reply) async {
     if (!_actionPattern('MAPS_NAVIGATE').hasMatch(reply)) return null;
-    final place = _extractField(reply, 'Place') ??
+    final place =
+        _extractField(reply, 'Place') ??
         _extractField(reply, 'Location') ??
         _extractField(reply, 'Destination');
     if (place == null || place.isEmpty) {
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage: 'Where do you want to go, Darling?');
+        launched: false,
+        assistantMessage: 'Where do you want to go, Darling?',
+      );
     }
     try {
       final encoded = Uri.encodeQueryComponent(place);
@@ -259,17 +303,24 @@ class OpenAppService {
       if (await canLaunchUrl(geoUri)) {
         await launchUrl(geoUri, mode: LaunchMode.externalApplication);
         return OpenAppActionResult(
-            launched: true, assistantMessage: 'Navigating to $place.');
+          launched: true,
+          assistantMessage: 'Navigating to $place.',
+        );
       }
       final mapsUri = Uri.parse('https://www.google.com/maps/search/$encoded');
       await launchUrl(mapsUri, mode: LaunchMode.externalApplication);
       return OpenAppActionResult(
-          launched: true, assistantMessage: 'Opening maps for $place.');
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] mapsNavigate failed: $e');
+        launched: true,
+        assistantMessage: 'Opening maps for $place.',
+      );
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[OpenApp] mapsNavigate failed: $e');
     }
     return OpenAppActionResult(
-        launched: false, assistantMessage: 'Could not open maps for $place.');
+      launched: false,
+      assistantMessage: 'Could not open maps for $place.',
+    );
   }
 
   // ─── 6. SET_ALARM ───────────────────────────────────────────────────────────
@@ -279,7 +330,9 @@ class OpenAppService {
     final timeStr = _extractField(reply, 'Time');
     if (timeStr == null || timeStr.isEmpty) {
       return const OpenAppActionResult(
-          launched: false, assistantMessage: 'What time, Darling?');
+        launched: false,
+        assistantMessage: 'What time, Darling?',
+      );
     }
 
     int hour, minute;
@@ -299,9 +352,10 @@ class OpenAppService {
       final parsed = _parseTime(timeStr);
       if (parsed == null) {
         return OpenAppActionResult(
-            launched: false,
-            assistantMessage:
-                'I didn\'t understand "$timeStr". Try "7:30 AM" or "in 10 minutes".');
+          launched: false,
+          assistantMessage:
+              'I didn\'t understand "$timeStr". Try "7:30 AM" or "in 10 minutes".',
+        );
       }
       hour = parsed.$1;
       minute = parsed.$2;
@@ -309,19 +363,24 @@ class OpenAppService {
     }
 
     try {
-      final ok = await _nativeChannel.invokeMethod<bool>('setAlarm',
-          {'hour': hour, 'minute': minute, 'message': 'Zero Two Alarm'});
+      final ok = await _nativeChannel.invokeMethod<bool>('setAlarm', {
+        'hour': hour,
+        'minute': minute,
+        'message': 'Zero Two Alarm',
+      });
       if (ok == true) {
         return OpenAppActionResult(
-            launched: true,
-            assistantMessage: 'Alarm set $displayStr, Darling.');
+          launched: true,
+          assistantMessage: 'Alarm set $displayStr, Darling.',
+        );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] setAlarm failed: $e');
     }
     return OpenAppActionResult(
-        launched: false,
-        assistantMessage: 'Could not set alarm for $displayStr.');
+      launched: false,
+      assistantMessage: 'Could not set alarm for $displayStr.',
+    );
   }
 
   /// Parses relative duration strings like "in 10 minutes", "after 1 hour 30 min"
@@ -352,27 +411,36 @@ class OpenAppService {
     final durationStr = _extractField(reply, 'Duration');
     if (durationStr == null || durationStr.isEmpty) {
       return const OpenAppActionResult(
-          launched: false, assistantMessage: 'For how long, Darling?');
+        launched: false,
+        assistantMessage: 'For how long, Darling?',
+      );
     }
     final seconds = _parseDurationToSeconds(durationStr);
     if (seconds == null || seconds <= 0) {
       return OpenAppActionResult(
-          launched: false,
-          assistantMessage:
-              'I didn\'t understand "$durationStr". Try "5 minutes".');
+        launched: false,
+        assistantMessage:
+            'I didn\'t understand "$durationStr". Try "5 minutes".',
+      );
     }
     try {
-      final ok = await _nativeChannel.invokeMethod<bool>(
-          'setTimer', {'seconds': seconds, 'message': 'Zero Two Timer'});
+      final ok = await _nativeChannel.invokeMethod<bool>('setTimer', {
+        'seconds': seconds,
+        'message': 'Zero Two Timer',
+      });
       if (ok == true) {
         return OpenAppActionResult(
-            launched: true, assistantMessage: 'Timer set for $durationStr.');
+          launched: true,
+          assistantMessage: 'Timer set for $durationStr.',
+        );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] setTimer failed: $e');
     }
     return const OpenAppActionResult(
-        launched: false, assistantMessage: 'Could not set timer.');
+      launched: false,
+      assistantMessage: 'Could not set timer.',
+    );
   }
 
   // ─── 8. SHARE_TEXT ──────────────────────────────────────────────────────────
@@ -383,53 +451,66 @@ class OpenAppService {
         _extractField(reply, 'Text') ?? _extractField(reply, 'Content');
     if (text == null || text.isEmpty) {
       return const OpenAppActionResult(
-          launched: false, assistantMessage: 'What should I share, Darling?');
+        launched: false,
+        assistantMessage: 'What should I share, Darling?',
+      );
     }
     try {
       await _nativeChannel.invokeMethod('shareText', {'text': text});
       return const OpenAppActionResult(
-          launched: true, assistantMessage: 'Sharing that for you.');
-    } catch (e, st) {
+        launched: true,
+        assistantMessage: 'Sharing that for you.',
+      );
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] shareText failed: $e');
     }
     return const OpenAppActionResult(
-        launched: false, assistantMessage: 'Could not open the share menu.');
+      launched: false,
+      assistantMessage: 'Could not open the share menu.',
+    );
   }
 
   // ─── 11. OPEN_CALENDAR ──────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleOpenCalendarAction(
-      String reply) async {
+    String reply,
+  ) async {
     if (!_actionPattern('OPEN_CALENDAR').hasMatch(reply)) return null;
     try {
-      final ok = await _nativeChannel.invokeMethod<bool>(
-        'openResolvedIntent',
-        {
-          'action': 'android.intent.action.MAIN',
-          'category': 'android.intent.category.APP_CALENDAR',
-          'data': null
-        },
-      );
+      final ok = await _nativeChannel.invokeMethod<bool>('openResolvedIntent', {
+        'action': 'android.intent.action.MAIN',
+        'category': 'android.intent.category.APP_CALENDAR',
+        'data': null,
+      });
       if (ok == true) {
         return const OpenAppActionResult(
-            launched: true, assistantMessage: 'Opening calendar.');
+          launched: true,
+          assistantMessage: 'Opening calendar.',
+        );
       }
       // Fallback to package name
-      await _nativeChannel
-          .invokeMethod<String>('openAppByName', {'query': 'calendar'});
+      await _nativeChannel.invokeMethod<String>('openAppByName', {
+        'query': 'calendar',
+      });
       return const OpenAppActionResult(
-          launched: true, assistantMessage: 'Opening calendar.');
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] openCalendar failed: $e');
+        launched: true,
+        assistantMessage: 'Opening calendar.',
+      );
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[OpenApp] openCalendar failed: $e');
     }
     return const OpenAppActionResult(
-        launched: false, assistantMessage: 'Could not open the calendar.');
+      launched: false,
+      assistantMessage: 'Could not open the calendar.',
+    );
   }
 
   // ─── 12. FLASHLIGHT ─────────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleFlashlightAction(
-      String reply) async {
+    String reply,
+  ) async {
     final turnOn = _actionPattern('FLASHLIGHT_ON').hasMatch(reply);
     final turnOff = _actionPattern('FLASHLIGHT_OFF').hasMatch(reply);
     if (!turnOn && !turnOff) return null;
@@ -441,28 +522,33 @@ class OpenAppService {
         final result = await Permission.camera.request();
         if (!result.isGranted) {
           return const OpenAppActionResult(
-              launched: false,
-              assistantMessage:
-                  'Camera permission is needed to control the flashlight. Please grant it in Settings.');
+            launched: false,
+            assistantMessage:
+                'Camera permission is needed to control the flashlight. Please grant it in Settings.',
+          );
         }
       }
     }
 
     try {
-      final ok = await _nativeChannel
-          .invokeMethod<bool>('toggleFlashlight', {'on': turnOn});
+      final ok = await _nativeChannel.invokeMethod<bool>('toggleFlashlight', {
+        'on': turnOn,
+      });
       if (ok == true) {
         return OpenAppActionResult(
-            launched: true,
-            assistantMessage: turnOn ? 'Flashlight on.' : 'Flashlight off.');
+          launched: true,
+          assistantMessage: turnOn ? 'Flashlight on.' : 'Flashlight off.',
+        );
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] flashlight failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[OpenApp] flashlight failed: $e');
     }
     return OpenAppActionResult(
-        launched: false,
-        assistantMessage:
-            'Could not ${turnOn ? 'turn on' : 'turn off'} the flashlight.');
+      launched: false,
+      assistantMessage:
+          'Could not ${turnOn ? 'turn on' : 'turn off'} the flashlight.',
+    );
   }
 
   // ─── 13. BATTERY_STATUS ─────────────────────────────────────────────────────
@@ -475,16 +561,21 @@ class OpenAppService {
         final emoji = level >= 80
             ? '🔋'
             : level >= 40
-                ? '⚡'
-                : '🪫';
+            ? '⚡'
+            : '🪫';
         return OpenAppActionResult(
-            launched: true, assistantMessage: '$emoji Battery is at $level%.');
+          launched: true,
+          assistantMessage: '$emoji Battery is at $level%.',
+        );
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] batteryStatus failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[OpenApp] batteryStatus failed: $e');
     }
     return const OpenAppActionResult(
-        launched: false, assistantMessage: 'Could not read battery level.');
+      launched: false,
+      assistantMessage: 'Could not read battery level.',
+    );
   }
 
   // ─── 14. VOLUME_SET ─────────────────────────────────────────────────────────
@@ -494,42 +585,54 @@ class OpenAppService {
     final levelStr = _extractField(reply, 'Level');
     if (levelStr == null) {
       return const OpenAppActionResult(
-          launched: false, assistantMessage: 'What volume level, Darling?');
+        launched: false,
+        assistantMessage: 'What volume level, Darling?',
+      );
     }
     final level = int.tryParse(levelStr.replaceAll('%', '').trim());
     if (level == null || level < 0 || level > 100) {
       return const OpenAppActionResult(
-          launched: false, assistantMessage: 'Volume must be 0–100%.');
+        launched: false,
+        assistantMessage: 'Volume must be 0–100%.',
+      );
     }
     try {
       await _nativeChannel.invokeMethod('setVolume', {'level': level});
       return OpenAppActionResult(
-          launched: true, assistantMessage: 'Volume set to $level%.');
-    } catch (e, st) {
+        launched: true,
+        assistantMessage: 'Volume set to $level%.',
+      );
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] volumeSet failed: $e');
     }
     return const OpenAppActionResult(
-        launched: false, assistantMessage: 'Could not change the volume.');
+      launched: false,
+      assistantMessage: 'Could not change the volume.',
+    );
   }
 
   // ─── 15. WIFI_CHECK ─────────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleWifiCheckAction(
-      String reply) async {
+    String reply,
+  ) async {
     if (!_actionPattern('WIFI_CHECK').hasMatch(reply)) return null;
     try {
       final connected =
           await _nativeChannel.invokeMethod<bool>('isWifiConnected') ?? false;
       return OpenAppActionResult(
-          launched: true,
-          assistantMessage: connected
-              ? '📶 Connected to WiFi.'
-              : '📵 Not connected to WiFi right now.');
-    } catch (e, st) {
+        launched: true,
+        assistantMessage: connected
+            ? '📶 Connected to WiFi.'
+            : '📵 Not connected to WiFi right now.',
+      );
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] wifiCheck failed: $e');
     }
     return const OpenAppActionResult(
-        launched: false, assistantMessage: 'Could not check WiFi status.');
+      launched: false,
+      assistantMessage: 'Could not check WiFi status.',
+    );
   }
 
   // ─── 16. MUSIC (play/pause/next/prev) ───────────────────────────────────────
@@ -571,7 +674,9 @@ class OpenAppService {
         if (await canLaunchUrl(uri)) {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
           return OpenAppActionResult(
-              launched: true, assistantMessage: 'Playing "$query".');
+            launched: true,
+            assistantMessage: 'Playing "$query".',
+          );
         }
       }
       // Media key control
@@ -579,16 +684,19 @@ class OpenAppService {
       final msg = action == 'pause'
           ? 'Music paused.'
           : action == 'next'
-              ? 'Next track.'
-              : action == 'prev'
-                  ? 'Previous track.'
-                  : 'Music control applied.';
+          ? 'Next track.'
+          : action == 'prev'
+          ? 'Previous track.'
+          : 'Music control applied.';
       return OpenAppActionResult(launched: true, assistantMessage: msg);
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] musicControl failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[OpenApp] musicControl failed: $e');
     }
     return const OpenAppActionResult(
-        launched: false, assistantMessage: 'Could not control music.');
+      launched: false,
+      assistantMessage: 'Could not control music.',
+    );
   }
 
   // ─── 17. GET_WEATHER ────────────────────────────────────────────────────────
@@ -608,72 +716,92 @@ class OpenAppService {
         _extractField(reply, 'Text') ?? _extractField(reply, 'Message');
     final delayStr =
         _extractField(reply, 'Delay') ?? _extractField(reply, 'In');
+    final context = ReminderService.parseContext(
+      _extractField(reply, 'Context') ?? _extractField(reply, 'Type'),
+    );
     if (text == null || text.isEmpty) {
       return const OpenAppActionResult(
-          launched: false, assistantMessage: 'What should I remind you about?');
+        launched: false,
+        assistantMessage: 'What should I remind you about?',
+      );
     }
-    final delayMinutes =
-        delayStr != null ? ReminderService.parseDelayMinutes(delayStr) : null;
+    final delayMinutes = delayStr != null
+        ? ReminderService.parseDelayMinutes(delayStr)
+        : null;
     if (delayMinutes == null) {
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage: 'When should I remind you? Try "in 30 minutes".');
+        launched: false,
+        assistantMessage: 'When should I remind you? Try "in 30 minutes".',
+      );
     }
     final result = await ReminderService.scheduleReminder(
-        text: text, delayMinutes: delayMinutes);
+      text: text,
+      delayMinutes: delayMinutes,
+      context: context,
+    );
     return OpenAppActionResult(launched: true, assistantMessage: result);
   }
 
   // ─── 19. MEMORY_SAVE ────────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleMemorySaveAction(
-      String reply) async {
+    String reply,
+  ) async {
     if (!_actionPattern('MEMORY_SAVE').hasMatch(reply)) return null;
     final key = _extractField(reply, 'Key') ?? _extractField(reply, 'Fact');
     final value = _extractField(reply, 'Value') ?? _extractField(reply, 'Info');
     if (key == null || value == null) {
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage: 'Could not parse what to remember.');
+        launched: false,
+        assistantMessage: 'Could not parse what to remember.',
+      );
     }
     await MemoryService.saveFact(key, value);
     return OpenAppActionResult(
-        launched: true,
-        assistantMessage: 'I will remember that "$key" is "$value".');
+      launched: true,
+      assistantMessage: 'I will remember that "$key" is "$value".',
+    );
   }
 
   // ─── 20. MEMORY_RECALL ──────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleMemoryRecallAction(
-      String reply) async {
+    String reply,
+  ) async {
     if (!_actionPattern('MEMORY_RECALL').hasMatch(reply)) return null;
     final key = _extractField(reply, 'Key') ?? _extractField(reply, 'Fact');
     if (key == null) {
       final all = await MemoryService.getAllFacts();
       if (all.isEmpty) {
         return const OpenAppActionResult(
-            launched: true,
-            assistantMessage:
-                'I don\'t remember anything special yet, Darling.');
+          launched: true,
+          assistantMessage: 'I don\'t remember anything special yet, Darling.',
+        );
       }
       final text = all.entries.map((e) => '• ${e.key}: ${e.value}').join('\n');
       return OpenAppActionResult(
-          launched: true, assistantMessage: 'Here\'s what I remember:\n$text');
+        launched: true,
+        assistantMessage: 'Here\'s what I remember:\n$text',
+      );
     }
     final value = await MemoryService.getFact(key);
     if (value == null) {
       return OpenAppActionResult(
-          launched: true,
-          assistantMessage: 'I don\'t remember anything about "$key" yet.');
+        launched: true,
+        assistantMessage: 'I don\'t remember anything about "$key" yet.',
+      );
     }
     return OpenAppActionResult(
-        launched: true, assistantMessage: '"$key" is "$value".');
+      launched: true,
+      assistantMessage: '"$key" is "$value".',
+    );
   }
 
   // ─── 21. DAILY_SUMMARY ──────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleDailySummaryAction(
-      String reply) async {
+    String reply,
+  ) async {
     if (!_actionPattern('DAILY_SUMMARY').hasMatch(reply)) return null;
     final city = _extractField(reply, 'City') ?? 'Bhubaneswar';
     final now = DateTime.now();
@@ -691,7 +819,8 @@ class OpenAppService {
         ? 'No pending reminders.'
         : pending.map((r) => '• ${r.text}').join('\n');
 
-    final summary = '''📅 $dateStr
+    final summary =
+        '''📅 $dateStr
 🕐 Time: $timeStr
 
 🌤️ Weather: $weather
@@ -709,46 +838,59 @@ $reminderText''';
     final newsText = await NewsService.getTopHeadlines();
     if (newsText == null || newsText.isEmpty) {
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage: 'I could not fetch the latest news at the moment.');
+        launched: false,
+        assistantMessage: 'I could not fetch the latest news at the moment.',
+      );
     }
     return OpenAppActionResult(
-        launched: true,
-        assistantMessage: 'Here are the top headlines:\n$newsText');
+      launched: true,
+      assistantMessage: 'Here are the top headlines:\n$newsText',
+    );
   }
 
   // ─── 23. YOUTUBE_PLAY ───────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleYoutubeAction(String reply) async {
     if (!_actionPattern('YOUTUBE_PLAY').hasMatch(reply)) return null;
-    final query = _extractField(reply, 'Query') ??
+    final query =
+        _extractField(reply, 'Query') ??
         _extractField(reply, 'Song') ??
         _extractField(reply, 'Video');
     if (query == null || query.isEmpty) {
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage: 'What should I play on YouTube, Darling?');
+        launched: false,
+        assistantMessage: 'What should I play on YouTube, Darling?',
+      );
     }
     try {
       // Try YouTube app deep link first
       final ytApp = Uri.parse(
-          'vnd.youtube://results?search_query=${Uri.encodeQueryComponent(query)}');
+        'vnd.youtube://results?search_query=${Uri.encodeQueryComponent(query)}',
+      );
       if (await canLaunchUrl(ytApp)) {
         await launchUrl(ytApp, mode: LaunchMode.externalApplication);
         return OpenAppActionResult(
-            launched: true, assistantMessage: 'Searching "$query" on YouTube.');
+          launched: true,
+          assistantMessage: 'Searching "$query" on YouTube.',
+        );
       }
       // Fallback to browser
       final ytWeb = Uri.parse(
-          'https://www.youtube.com/results?search_query=${Uri.encodeQueryComponent(query)}');
+        'https://www.youtube.com/results?search_query=${Uri.encodeQueryComponent(query)}',
+      );
       await launchUrl(ytWeb, mode: LaunchMode.externalApplication);
       return OpenAppActionResult(
-          launched: true, assistantMessage: 'Opening YouTube for "$query".');
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] youtubePlay failed: $e');
+        launched: true,
+        assistantMessage: 'Opening YouTube for "$query".',
+      );
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[OpenApp] youtubePlay failed: $e');
     }
     return const OpenAppActionResult(
-        launched: false, assistantMessage: 'Could not open YouTube.');
+      launched: false,
+      assistantMessage: 'Could not open YouTube.',
+    );
   }
 
   // ─── 23. WHATSAPP_MSG ───────────────────────────────────────────────────────
@@ -767,7 +909,9 @@ $reminderText''';
         if (await canLaunchUrl(uri)) {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
           return OpenAppActionResult(
-              launched: true, assistantMessage: 'Opening WhatsApp to $to.');
+            launched: true,
+            assistantMessage: 'Opening WhatsApp to $to.',
+          );
         }
       }
       // Fallback: open WhatsApp share sheet with just text
@@ -775,14 +919,17 @@ $reminderText''';
       if (await canLaunchUrl(shareUri)) {
         await launchUrl(shareUri, mode: LaunchMode.externalApplication);
         return const OpenAppActionResult(
-            launched: true, assistantMessage: 'Opening WhatsApp.');
+          launched: true,
+          assistantMessage: 'Opening WhatsApp.',
+        );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] whatsapp failed: $e');
     }
     return const OpenAppActionResult(
-        launched: false,
-        assistantMessage: 'Could not open WhatsApp. Is it installed?');
+      launched: false,
+      assistantMessage: 'Could not open WhatsApp. Is it installed?',
+    );
   }
 
   // ─── 24. DND_TOGGLE ─────────────────────────────────────────────────────────
@@ -794,31 +941,32 @@ $reminderText''';
     try {
       // Open notification policy access settings — user must toggle manually
       // (Programmatic DND requires MANAGE_NOTIFICATION_POLICY permission)
-      final ok = await _nativeChannel.invokeMethod<bool>(
-        'openResolvedIntent',
-        {
-          'action': 'android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS',
-          'category': null
-        },
-      );
+      final ok = await _nativeChannel.invokeMethod<bool>('openResolvedIntent', {
+        'action': 'android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS',
+        'category': null,
+      });
       if (ok == true) {
         return OpenAppActionResult(
-            launched: true,
-            assistantMessage: enable
-                ? 'Opening DND settings. Toggle it on there, Darling.'
-                : 'Opening DND settings. Toggle it off there, Darling.');
+          launched: true,
+          assistantMessage: enable
+              ? 'Opening DND settings. Toggle it on there, Darling.'
+              : 'Opening DND settings. Toggle it off there, Darling.',
+        );
       }
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] dndToggle failed: $e');
     }
     return const OpenAppActionResult(
-        launched: false, assistantMessage: 'Could not open DND settings.');
+      launched: false,
+      assistantMessage: 'Could not open DND settings.',
+    );
   }
 
   // ─── 25. ADD_CALENDAR_EVENT ─────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleCalendarEventAction(
-      String reply) async {
+    String reply,
+  ) async {
     if (!_actionPattern('ADD_CALENDAR_EVENT').hasMatch(reply)) return null;
     final title =
         _extractField(reply, 'Title') ?? _extractField(reply, 'Event');
@@ -826,37 +974,41 @@ $reminderText''';
     final time = _extractField(reply, 'Time');
     if (title == null || title.isEmpty) {
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage: 'What event should I add, Darling?');
+        launched: false,
+        assistantMessage: 'What event should I add, Darling?',
+      );
     }
     try {
       // Build calendar insert intent via platform channel
-      final ok = await _nativeChannel.invokeMethod<bool>(
-        'addCalendarEvent',
-        {'title': title, 'date': date ?? '', 'time': time ?? ''},
-      );
+      final ok = await _nativeChannel.invokeMethod<bool>('addCalendarEvent', {
+        'title': title,
+        'date': date ?? '',
+        'time': time ?? '',
+      });
       if (ok == true) {
         return OpenAppActionResult(
-            launched: true,
-            assistantMessage: 'Adding "$title" to your calendar.');
+          launched: true,
+          assistantMessage: 'Adding "$title" to your calendar.',
+        );
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] addCalendarEvent failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[OpenApp] addCalendarEvent failed: $e');
     }
     // Fallback: open calendar
     try {
-      await _nativeChannel.invokeMethod<bool>(
-        'openResolvedIntent',
-        {
-          'action': 'android.intent.action.MAIN',
-          'category': 'android.intent.category.APP_CALENDAR'
-        },
-      );
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] calendar fallback failed: $e');
+      await _nativeChannel.invokeMethod<bool>('openResolvedIntent', {
+        'action': 'android.intent.action.MAIN',
+        'category': 'android.intent.category.APP_CALENDAR',
+      });
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[OpenApp] calendar fallback failed: $e');
     }
     return OpenAppActionResult(
-        launched: true, assistantMessage: 'Opening calendar for "$title".');
+      launched: true,
+      assistantMessage: 'Opening calendar for "$title".',
+    );
   }
 
   /// Parses many time formats: "7am", "7:30 AM", "7 30 pm", "730", "19:00", "7.30PM"
@@ -914,37 +1066,47 @@ $reminderText''';
   // ─── TRANSLATE ───────────────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleTranslateAction(
-      String reply) async {
+    String reply,
+  ) async {
     if (!_actionPattern('TRANSLATE').hasMatch(reply)) return null;
     final text = _extractField(reply, 'Text');
-    final lang = _extractField(reply, 'Language') ??
+    final lang =
+        _extractField(reply, 'Language') ??
         _extractField(reply, 'Lang') ??
         'en';
     if (text == null || text.isEmpty) {
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage: 'What should I translate, Darling?');
+        launched: false,
+        assistantMessage: 'What should I translate, Darling?',
+      );
     }
     try {
       final encoded = Uri.encodeQueryComponent(text);
       final uri = Uri.parse(
-          'https://api.mymemory.translated.net/get?q=$encoded&langpair=auto|${Uri.encodeQueryComponent(lang)}');
-      final res = await secureHttpClient.get(uri).timeout(const Duration(seconds: 8));
+        'https://api.mymemory.translated.net/get?q=$encoded&langpair=auto|${Uri.encodeQueryComponent(lang)}',
+      );
+      final res = await secureHttpClient
+          .get(uri)
+          .timeout(const Duration(seconds: 8));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         final translated =
             data['responseData']?['translatedText']?.toString() ?? '';
         if (translated.isNotEmpty && translated != text) {
           return OpenAppActionResult(
-              launched: true, assistantMessage: 'Translation: **$translated**');
+            launched: true,
+            assistantMessage: 'Translation: **$translated**',
+          );
         }
-      }    } catch (e, st) {
+      }
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] translate failed: $e');
     }
     return const OpenAppActionResult(
-        launched: false,
-        assistantMessage:
-            'Sorry Darling, translation failed. Check your internet connection.');
+      launched: false,
+      assistantMessage:
+          'Sorry Darling, translation failed. Check your internet connection.',
+    );
   }
 
   // ─── POMODORO ────────────────────────────────────────────────────────────────
@@ -963,30 +1125,34 @@ $reminderText''';
         'label': 'Pomodoro Session Complete 🍅',
       });
       return OpenAppActionResult(
-          launched: true,
-          assistantMessage:
-              '🍅 Pomodoro started! I\'ll remind you in $minutes minutes, Darling. Stay focused~ 💪');
-    } catch (e, st) {
+        launched: true,
+        assistantMessage:
+            '🍅 Pomodoro started! I\'ll remind you in $minutes minutes, Darling. Stay focused~ 💪',
+      );
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] pomodoro failed: $e');
     }
     return OpenAppActionResult(
-        launched: false,
-        assistantMessage:
-            'Starting your $minutes-minute focus session now, Darling! Go get \'em~ 🍅');
+      launched: false,
+      assistantMessage:
+          'Starting your $minutes-minute focus session now, Darling! Go get \'em~ 🍅',
+    );
   }
 
   // ─── TRACK_MOOD ──────────────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleMoodAction(String reply) async {
     if (!_actionPattern('TRACK_MOOD').hasMatch(reply)) return null;
-    final mood = _extractField(reply, 'Mood') ??
+    final mood =
+        _extractField(reply, 'Mood') ??
         _extractField(reply, 'Feeling') ??
         'Neutral';
     await MoodService.saveMood(mood);
     return OpenAppActionResult(
-        launched: true,
-        assistantMessage:
-            'Noted, Darling! I\'ve logged your mood as "$mood". I\'ll keep track of how you\'re feeling 💕');
+      launched: true,
+      assistantMessage:
+          'Noted, Darling! I\'ve logged your mood as "$mood". I\'ll keep track of how you\'re feeling 💕',
+    );
   }
 
   // ─── GET_QUOTE ───────────────────────────────────────────────────────────────
@@ -1003,70 +1169,88 @@ $reminderText''';
   // ─── CLIPBOARD_READ ──────────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleClipboardAction(
-      String reply) async {
+    String reply,
+  ) async {
     if (!_actionPattern('CLIPBOARD_READ').hasMatch(reply)) return null;
     try {
       final data = await _nativeChannel.invokeMethod<String>('getClipboard');
       if (data != null && data.isNotEmpty) {
         return OpenAppActionResult(
-            launched: true, assistantMessage: 'Your clipboard says: "$data"');
+          launched: true,
+          assistantMessage: 'Your clipboard says: "$data"',
+        );
       }
       return const OpenAppActionResult(
-          launched: true,
-          assistantMessage: 'Your clipboard is empty, Darling.');
-    } catch (e, st) {
+        launched: true,
+        assistantMessage: 'Your clipboard is empty, Darling.',
+      );
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] clipboard failed: $e');
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage:
-              'I couldn\'t read your clipboard this time, Darling.');
+        launched: false,
+        assistantMessage: 'I couldn\'t read your clipboard this time, Darling.',
+      );
     }
   }
 
   // ─── SUMMARIZE_CHAT ──────────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleSummarizeChatAction(
-      String reply) async {
+    String reply,
+  ) async {
     if (!_actionPattern('SUMMARIZE_CHAT').hasMatch(reply)) return null;
     // Returns a trigger — actual summarization is done in main.dart
     return const OpenAppActionResult(
-        launched: true, assistantMessage: '__SUMMARIZE_CHAT__');
+      launched: true,
+      assistantMessage: '__SUMMARIZE_CHAT__',
+    );
   }
 
   // ─── EXPORT_CHAT ─────────────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleExportChatAction(
-      String reply) async {
+    String reply,
+  ) async {
     if (!_actionPattern('EXPORT_CHAT').hasMatch(reply)) return null;
     // Returns a trigger — actual export is done in main.dart with access to _messages
     return const OpenAppActionResult(
-        launched: true, assistantMessage: '__EXPORT_CHAT__');
+      launched: true,
+      assistantMessage: '__EXPORT_CHAT__',
+    );
   }
 
   // ─── READ_NOTIFICATIONS ──────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleReadNotificationsAction(
-      String reply) async {
+    String reply,
+  ) async {
     if (!_actionPattern('READ_NOTIFICATIONS').hasMatch(reply)) return null;
     try {
-      final List<dynamic>? notifs =
-          await _nativeChannel.invokeMethod('getRecentNotifications');
+      final List<dynamic>? notifs = await _nativeChannel.invokeMethod(
+        'getRecentNotifications',
+      );
       if (notifs == null || notifs.isEmpty) {
         return const OpenAppActionResult(
-            launched: true,
-            assistantMessage: 'No recent notifications, Darling.');
-      }
-      final lines =
-          notifs.take(5).map((n) => '• ${n['app']}: ${n['text']}').join('\n');
-      return OpenAppActionResult(
           launched: true,
-          assistantMessage: 'Here are your recent notifications:\n$lines');
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] readNotifications failed: $e');
+          assistantMessage: 'No recent notifications, Darling.',
+        );
+      }
+      final lines = notifs
+          .take(5)
+          .map((n) => '• ${n['app']}: ${n['text']}')
+          .join('\n');
+      return OpenAppActionResult(
+        launched: true,
+        assistantMessage: 'Here are your recent notifications:\n$lines',
+      );
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[OpenApp] readNotifications failed: $e');
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage:
-              'I need notification access to read those. Please grant it in Settings → Notification Access.');
+        launched: false,
+        assistantMessage:
+            'I need notification access to read those. Please grant it in Settings → Notification Access.',
+      );
     }
   }
 
@@ -1078,51 +1262,70 @@ $reminderText''';
         _extractField(reply, 'Contact') ?? _extractField(reply, 'From');
     try {
       final Map<dynamic, dynamic>? result = await _nativeChannel.invokeMethod(
-          'getLastSms', contact != null ? {'contact': contact} : null);
+        'getLastSms',
+        contact != null ? {'contact': contact} : null,
+      );
       if (result != null) {
         final from = result['from']?.toString() ?? 'Unknown';
         final body = result['body']?.toString() ?? '';
         return OpenAppActionResult(
-            launched: true, assistantMessage: 'Last SMS from $from: "$body"');
+          launched: true,
+          assistantMessage: 'Last SMS from $from: "$body"',
+        );
       }
       return const OpenAppActionResult(
-          launched: true, assistantMessage: 'No messages found, Darling.');
-    } catch (e, st) {
+        launched: true,
+        assistantMessage: 'No messages found, Darling.',
+      );
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] readSms failed: $e');
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage:
-              'I need SMS read permission. Please grant READ_SMS in app permissions.');
+        launched: false,
+        assistantMessage:
+            'I need SMS read permission. Please grant READ_SMS in app permissions.',
+      );
     }
   }
 
   // ─── LOOKUP_CONTACT ──────────────────────────────────────────────────────────
 
   static Future<OpenAppActionResult?> handleContactLookupAction(
-      String reply) async {
+    String reply,
+  ) async {
     if (!_actionPattern('LOOKUP_CONTACT').hasMatch(reply)) return null;
     final name =
         _extractField(reply, 'Name') ?? _extractField(reply, 'Contact');
     if (name == null || name.isEmpty) {
       return const OpenAppActionResult(
-          launched: false, assistantMessage: 'Who should I look up, Darling?');
+        launched: false,
+        assistantMessage: 'Who should I look up, Darling?',
+      );
     }
     try {
-      final Map<dynamic, dynamic>? result =
-          await _nativeChannel.invokeMethod('lookupContact', {'name': name});
+      final Map<dynamic, dynamic>? result = await _nativeChannel.invokeMethod(
+        'lookupContact',
+        {'name': name},
+      );
       if (result != null) {
         final fullName = result['name']?.toString() ?? name;
         final phone = result['phone']?.toString() ?? 'No number';
         return OpenAppActionResult(
-            launched: true, assistantMessage: '$fullName: $phone');
+          launched: true,
+          assistantMessage: '$fullName: $phone',
+        );
       }
       return OpenAppActionResult(
-          launched: true,
-          assistantMessage:
-              'I couldn\'t find anyone named "$name" in your contacts.');    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] contactLookup failed: $e');
+        launched: true,
+        assistantMessage:
+            'I couldn\'t find anyone named "$name" in your contacts.',
+      );
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[OpenApp] contactLookup failed: $e');
       return const OpenAppActionResult(
-          launched: false, assistantMessage: 'I need contacts permission to look that up.');
+        launched: false,
+        assistantMessage: 'I need contacts permission to look that up.',
+      );
     }
   }
 
@@ -1142,19 +1345,19 @@ $reminderText''';
       ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][wd - 1];
 
   static String _monthName(int m) => [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec'
-      ][m - 1];
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ][m - 1];
 
   static String _sanitizeValue(String value) {
     return value
@@ -1168,10 +1371,14 @@ $reminderText''';
 
   static String _titleCase(String input) {
     if (input.isEmpty) return input;
-    return input.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).map((word) {
-      final lower = word.toLowerCase();
-      return '${lower[0].toUpperCase()}${lower.length > 1 ? lower.substring(1) : ''}';
-    }).join(' ');
+    return input
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .map((word) {
+          final lower = word.toLowerCase();
+          return '${lower[0].toUpperCase()}${lower.length > 1 ? lower.substring(1) : ''}';
+        })
+        .join(' ');
   }
 
   // ─── 42. MORNING_ROUTINE ──────────────────────────────────────────────────
@@ -1183,25 +1390,28 @@ $reminderText''';
     try {
       final w = await WeatherService.getWeather('Bhubaneswar');
       weatherInfo = w;
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] morningRoutine weather failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[OpenApp] morningRoutine weather failed: $e');
     }
 
     String quoteInfo = '';
     try {
       final q = QuoteService.getDailyQuote();
       quoteInfo = '\n\nQuote for today: "$q"';
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[OpenApp] morningRoutine quote failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[OpenApp] morningRoutine quote failed: $e');
     }
 
     // Reward for checking in morning
     await AffectionService.instance.addPoints(10);
 
     return OpenAppActionResult(
-        launched: false,
-        assistantMessage:
-            "Good morning, Darling! ☀️\n\nWeather today: $weatherInfo$quoteInfo\n\nLet's make today wonderful!");
+      launched: false,
+      assistantMessage:
+          "Good morning, Darling! ☀️\n\nWeather today: $weatherInfo$quoteInfo\n\nLet's make today wonderful!",
+    );
   }
 
   // ─── 43. NIGHT_ROUTINE ────────────────────────────────────────────────────
@@ -1213,10 +1423,9 @@ $reminderText''';
     await AffectionService.instance.addPoints(10);
 
     return const OpenAppActionResult(
-        launched: false,
-        assistantMessage:
-            "Good night, Darling. 🌙 You did great today. Get some rest, and I'll be right here waiting for you tomorrow.");
+      launched: false,
+      assistantMessage:
+          "Good night, Darling. 🌙 You did great today. Get some rest, and I'll be right here waiting for you tomorrow.",
+    );
   }
 }
-
-

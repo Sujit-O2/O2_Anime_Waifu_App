@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -55,21 +54,26 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
     if (_coins.isEmpty && mounted) setState(() => _isLoading = true);
     try {
       final uri = Uri.parse(
-          'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true');
-      final res = await secureHttpClient.get(uri).timeout(const Duration(seconds: 10));
+        'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true',
+      );
+      final res = await secureHttpClient
+          .get(uri)
+          .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         final coins = <CryptoCoin>[];
         void add(String id, String sym, String name) {
           final m = data[id] as Map<String, dynamic>?;
           if (m == null) return;
-          coins.add(CryptoCoin(
-            symbol: sym,
-            name: name,
-            price: (m['usd'] as num?)?.toDouble() ?? 0,
-            change24h: (m['usd_24h_change'] as num?)?.toDouble() ?? 0,
-            sparkline: const [],
-          ));
+          coins.add(
+            CryptoCoin(
+              symbol: sym,
+              name: name,
+              price: (m['usd'] as num?)?.toDouble() ?? 0,
+              change24h: (m['usd_24h_change'] as num?)?.toDouble() ?? 0,
+              sparkline: const [],
+            ),
+          );
         }
 
         add('bitcoin', 'BTC', 'Bitcoin');
@@ -83,7 +87,7 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
           return;
         }
       }
-    } catch (_, st) {
+    } catch (_) {
       // Network/API failure — keep last good data, just stop the spinner.
     }
     if (mounted) setState(() => _isLoading = false);
@@ -111,10 +115,7 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
               icon: Icons.currency_bitcoin_rounded,
             ),
             const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
-            if (_isLoading)
-              _buildSkeleton()
-            else
-              _buildCoinList(),
+            if (_isLoading) _buildSkeleton() else _buildCoinList(),
           ],
         ),
       ),
@@ -130,8 +131,9 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
           margin: const EdgeInsets.only(bottom: LauncherWidgetSpacing.small),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.08 + (i * 0.02)),
-            borderRadius:
-                BorderRadius.circular(LauncherWidgetSpacing.radiusTiny),
+            borderRadius: BorderRadius.circular(
+              LauncherWidgetSpacing.radiusTiny,
+            ),
           ),
         ),
       ),
@@ -143,7 +145,9 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
       children: _coins
           .asMap()
           .entries
-          .map((e) => _buildCoinItem(e.value, isLast: e.key == _coins.length - 1))
+          .map(
+            (e) => _buildCoinItem(e.value, isLast: e.key == _coins.length - 1),
+          )
           .toList(),
     );
   }
@@ -162,8 +166,9 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
             height: LauncherWidgetSpacing.iconContainerMedium,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
-              borderRadius:
-                  BorderRadius.circular(LauncherWidgetSpacing.radiusTiny),
+              borderRadius: BorderRadius.circular(
+                LauncherWidgetSpacing.radiusTiny,
+              ),
             ),
             child: Center(
               child: Text(
@@ -212,9 +217,7 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
               Text(
                 '${isUp ? '+' : ''}${coin.change24h.toStringAsFixed(2)}%',
                 style: GoogleFonts.outfit(
-                  color: isUp
-                      ? LauncherColors.green
-                      : const Color(0xFFFF3B30),
+                  color: isUp ? LauncherColors.green : const Color(0xFFFF3B30),
                   fontSize: LauncherWidgetSpacing.fontTiny,
                   fontWeight: FontWeight.w600,
                 ),

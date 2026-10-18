@@ -103,25 +103,32 @@ class UltimatesHubPage extends StatelessWidget {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text('⚡ Ultimate Abilities',
-            style: GoogleFonts.orbitron(
-                color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text(
+          '⚡ Ultimate Abilities',
+          style: GoogleFonts.orbitron(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         iconTheme: const IconThemeData(color: Colors.white),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(height: 1, color: Colors.white12),
         ),
       ),
-      body: Column(children: [
-        _buildHeader(),
-        Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: _ultimates.length,
-            itemBuilder: (context, i) => _buildCard(context, _ultimates[i], i),
+      body: Column(
+        children: [
+          _buildHeader(),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: _ultimates.length,
+              itemBuilder: (context, i) =>
+                  _buildCard(context, _ultimates[i], i),
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 
@@ -135,14 +142,19 @@ class UltimatesHubPage extends StatelessWidget {
           end: Alignment.bottomCenter,
         ),
       ),
-      child: Row(children: [
-        const Icon(Icons.bolt, color: Color(0xFFFFDD44), size: 18),
-        const SizedBox(width: 8),
-        Text(
-          '${_ultimates.length} Ultimate Abilities — Tap to play',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
-        ),
-      ]),
+      child: Row(
+        children: [
+          const Icon(Icons.bolt, color: Color(0xFFFFDD44), size: 18),
+          const SizedBox(width: 8),
+          Text(
+            '${_ultimates.length} Ultimate Abilities — Tap to play',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.54),
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -172,64 +184,87 @@ class UltimatesHubPage extends StatelessWidget {
                   end: Alignment.centerRight,
                 ),
               ),
-              child: Row(children: [
-                // Index badge
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color.withAlpha(30),
-                    border: Border.all(color: color.withAlpha(120)),
-                  ),
-                  child: Center(
-                    child: Text('${index + 1}',
+              child: Row(
+                children: [
+                  // Index badge
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: color.withAlpha(30),
+                      border: Border.all(color: color.withAlpha(120)),
+                    ),
+                    child: Center(
+                      child: Text(
+                        '${index + 1}',
                         style: TextStyle(
-                            color: color,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold)),
+                          color: color,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                // Icon
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color.withAlpha(25),
+                  const SizedBox(width: 12),
+                  // Icon
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: color.withAlpha(25),
+                    ),
+                    child: Icon(
+                      ult['icon'] as IconData,
+                      color: color,
+                      size: 26,
+                    ),
                   ),
-                  child: Icon(ult['icon'] as IconData, color: color, size: 26),
-                ),
-                const SizedBox(width: 14),
-                // Text
-                Expanded(
-                  child: Column(
+                  const SizedBox(width: 14),
+                  // Text
+                  Expanded(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(ult['title'] as String,
-                            style: GoogleFonts.orbitron(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold)),
+                        Text(
+                          ult['title'] as String,
+                          style: GoogleFonts.orbitron(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         const SizedBox(height: 3),
-                        Text(ult['subtitle'] as String,
-                            style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+                        Text(
+                          ult['subtitle'] as String,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.54),
+                            fontSize: 11,
+                          ),
+                        ),
                         const SizedBox(height: 6),
                         Wrap(
                           spacing: 4,
                           children: [
                             _tag('Impact: ${ult['impact']}', color),
-                            ...tags.map((t) => _tag(t, Colors.white.withValues(alpha: 0.24))),
+                            ...tags.map(
+                              (t) =>
+                                  _tag(t, Colors.white.withValues(alpha: 0.24)),
+                            ),
                           ],
                         ),
-                      ]),
-                ),
-                const SizedBox(width: 8),
-                Icon(Icons.chevron_right,
-                    color: color.withAlpha(150), size: 20),
-              ]),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.chevron_right,
+                    color: color.withAlpha(150),
+                    size: 20,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -245,11 +280,16 @@ class UltimatesHubPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
         border: Border.all(color: color.withAlpha(80)),
       ),
-      child: Text(label,
-          style: TextStyle(
-              color: color == Colors.white.withValues(alpha: 0.24) ? Colors.white.withValues(alpha: 0.38) : color,
-              fontSize: 9,
-              fontWeight: FontWeight.bold)),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color == Colors.white.withValues(alpha: 0.24)
+              ? Colors.white.withValues(alpha: 0.38)
+              : color,
+          fontSize: 9,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
     );
   }
 }

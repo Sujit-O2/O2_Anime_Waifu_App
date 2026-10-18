@@ -30,7 +30,8 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
 
   final _riddles = [
     {
-      'riddle': 'I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. What am I?',
+      'riddle':
+          'I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. What am I?',
       'hint': 'You might find me on a desk...',
       'answer': 'map',
       'emoji': '🗺️',
@@ -42,19 +43,22 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
       'emoji': '👣',
     },
     {
-      'riddle': 'I speak without a mouth and hear without ears. I have no body, but I come alive when called. What am I?',
+      'riddle':
+          'I speak without a mouth and hear without ears. I have no body, but I come alive when called. What am I?',
       'hint': 'When you call someone...',
       'answer': 'echo',
       'emoji': '🔊',
     },
     {
-      'riddle': 'What has keys but no locks, space but no room, and you can enter but can\'t go inside?',
+      'riddle':
+          'What has keys but no locks, space but no room, and you can enter but can\'t go inside?',
       'hint': 'You\'re using one right now...',
       'answer': 'keyboard',
       'emoji': '⌨️',
     },
     {
-      'riddle': 'I am not alive, but I grow; I don\'t have lungs, but I need air; I don\'t have a mouth, but water kills me. What am I?',
+      'riddle':
+          'I am not alive, but I grow; I don\'t have lungs, but I need air; I don\'t have a mouth, but water kills me. What am I?',
       'hint': 'Blow on me gently...',
       'answer': 'fire',
       'emoji': '🔥',
@@ -67,20 +71,36 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
   @override
   void initState() {
     super.initState();
-    _glowCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat(reverse: true);
-    _shakeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
-    _riddlePulseCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat(reverse: true);
+    _glowCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
+    _shakeCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
+    _riddlePulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat(reverse: true);
     _riddlePulse = Tween<double>(begin: 0.8, end: 1.0).animate(
       CurvedAnimation(parent: _riddlePulseCtrl, curve: Curves.easeInOut),
     );
-    _timerBadgeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 500))..repeat(reverse: true);
+    _timerBadgeCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    )..repeat(reverse: true);
     _timerBadgeScale = Tween<double>(begin: 1.0, end: 1.15).animate(
       CurvedAnimation(parent: _timerBadgeCtrl, curve: Curves.easeInOut),
     );
-    _particleCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
-    _particleAnim = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _particleCtrl, curve: Curves.linear),
-    );
+    _particleCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 4),
+    )..repeat();
+    _particleAnim = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _particleCtrl, curve: Curves.linear));
     _startTimer();
   }
 
@@ -98,7 +118,10 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
 
   void _startTimer() {
     _countdown = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       if (_timer > 0 && !_escaped) {
         setState(() => _timer--);
       } else if (_timer <= 0) {
@@ -138,11 +161,15 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
       setState(() => _hints--);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          // TODO(i18n): Localize string
-          content: Text('💡 ${_riddles[_currentRiddle]['hint']}', style: GoogleFonts.outfit()),
+          content: Text(
+            '💡 ${_riddles[_currentRiddle]['hint']}',
+            style: GoogleFonts.outfit(),
+          ),
           backgroundColor: const Color(0xFFFFEB3B).withValues(alpha: 0.9),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
     }
@@ -154,16 +181,32 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
       barrierDismissible: false,
       builder: (_) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        // TODO(i18n): Localize string
-        title: Text('🎉 Escaped!', style: GoogleFonts.outfit(color: const Color(0xFFFFD700), fontSize: 24)),
+        title: Text(
+          '🎉 Escaped!',
+          style: GoogleFonts.outfit(
+            color: const Color(0xFFFFD700),
+            fontSize: 24,
+          ),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // TODO(i18n): Localize string
-            Text('Score: $_score', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18)),
-            Text('Time left: ${_timer}s', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
-            // TODO(i18n): Localize string
-            Text('Hints remaining: $_hints', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
+            Text(
+              'Score: $_score',
+              style: GoogleFonts.outfit(color: Colors.white, fontSize: 18),
+            ),
+            Text(
+              'Time left: ${_timer}s',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.7),
+              ),
+            ),
+            Text(
+              'Hints remaining: $_hints',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.7),
+              ),
+            ),
           ],
         ),
         actions: [
@@ -172,8 +215,10 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
               Navigator.pop(context);
               _resetGame();
             },
-            // TODO(i18n): Localize string
-            child: const Text('Play Again', style: TextStyle(color: Color(0xFFFFD700))),
+            child: const Text(
+              'Play Again',
+              style: TextStyle(color: Color(0xFFFFD700)),
+            ),
           ),
         ],
       ),
@@ -186,17 +231,27 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
       barrierDismissible: false,
       builder: (_) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        // TODO(i18n): Localize string
-        title: Text('⏰ Time\'s Up!', style: GoogleFonts.outfit(color: context.appTokens.glowColor, fontSize: 24)),
-        content: Text('Score: $_score', style: GoogleFonts.outfit(color: Colors.white)),
+        title: Text(
+          '⏰ Time\'s Up!',
+          style: GoogleFonts.outfit(
+            color: context.appTokens.glowColor,
+            fontSize: 24,
+          ),
+        ),
+        content: Text(
+          'Score: $_score',
+          style: GoogleFonts.outfit(color: Colors.white),
+        ),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.pop(context);
               _resetGame();
             },
-            // TODO(i18n): Localize string
-            child: Text('Try Again', style: TextStyle(color: context.appTokens.glowColor)),
+            child: Text(
+              'Try Again',
+              style: TextStyle(color: context.appTokens.glowColor),
+            ),
           ),
         ],
       ),
@@ -227,11 +282,17 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Theme.of(context).scaffoldBackgroundColor, tokens.panel, Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.5)],
+            colors: [
+              Theme.of(context).scaffoldBackgroundColor,
+              tokens.panel,
+              Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.5),
+            ],
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               // Header
               Padding(
@@ -240,13 +301,27 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
                   children: [
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+                      icon: Icon(
+                        Icons.arrow_back_ios_new,
+                        color: tokens.onSurface,
+                        size: 20,
+                      ),
                     ),
                     const SizedBox(width: 8),
-                    Icon(Icons.lock_open, color: theme.colorScheme.primary, size: 24),
+                    Icon(
+                      Icons.lock_open,
+                      color: theme.colorScheme.primary,
+                      size: 24,
+                    ),
                     const SizedBox(width: 8),
-                    // TODO(i18n): Localize string
-                    Text('Escape Room', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+                    Text(
+                      'Escape Room',
+                      style: GoogleFonts.outfit(
+                        color: tokens.onSurface,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     const Spacer(),
                     AnimatedBuilder(
                       animation: _timerBadgeScale,
@@ -257,7 +332,11 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
                           child: child,
                         );
                       },
-                      child: _badge('⏱ $mins:${secs.toString().padLeft(2, '0')}', _timer < 60 ? tokens.glowColor : tokens.onSurface, tokens),
+                      child: _badge(
+                        '⏱ $mins:${secs.toString().padLeft(2, '0')}',
+                        _timer < 60 ? tokens.glowColor : tokens.onSurface,
+                        tokens,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     _badge('💡 $_hints', const Color(0xFFFFEB3B), tokens),
@@ -281,8 +360,13 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
                 ),
               ),
               const SizedBox(height: 8),
-              // TODO(i18n): Localize string
-              Text('Room ${_currentRiddle + 1}/${_riddles.length}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+              Text(
+                'Room ${_currentRiddle + 1}/${_riddles.length}',
+                style: GoogleFonts.outfit(
+                  color: tokens.textMuted,
+                  fontSize: 12,
+                ),
+              ),
               const SizedBox(height: 16),
 
               // Riddle display
@@ -293,14 +377,20 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
                       AnimatedBuilder(
                         animation: _particleAnim,
                         builder: (_, _) => CustomPaint(
-                          painter: _ParticlePainter(progress: _particleAnim.value, color: Theme.of(context).colorScheme.primary),
+                          painter: _ParticlePainter(
+                            progress: _particleAnim.value,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                           size: Size.infinite,
                         ),
                       ),
                     AnimatedBuilder(
                       animation: Listenable.merge([_shakeCtrl, _riddlePulse]),
                       builder: (_, child) {
-                        final offset = sin(_shakeCtrl.value * pi * 4) * 8 * (1 - _shakeCtrl.value);
+                        final offset =
+                            sin(_shakeCtrl.value * pi * 4) *
+                            8 *
+                            (1 - _shakeCtrl.value);
                         final isCritical = _timer < 60;
                         return Transform.translate(
                           offset: Offset(offset, 0),
@@ -313,16 +403,29 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
                       child: GlassCard(
                         margin: const EdgeInsets.symmetric(horizontal: 16),
                         glow: true,
-                        glowColor: _timer < 60 ? tokens.glowColor : const Color(0xFFFFD700),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+                        glowColor: _timer < 60
+                            ? tokens.glowColor
+                            : const Color(0xFFFFD700),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
                             Text(
-                              _currentRiddle < _riddles.length ? _riddles[_currentRiddle]['emoji'] as String : '🎉',
+                              _currentRiddle < _riddles.length
+                                  ? _riddles[_currentRiddle]['emoji'] as String
+                                  : '🎉',
                               style: const TextStyle(fontSize: 64),
                             ),
                             const SizedBox(height: 20),
                             Text(
-                              _currentRiddle < _riddles.length ? _riddles[_currentRiddle]['riddle'] as String : 'You escaped!',
-                              style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 18, height: 1.5),
+                              _currentRiddle < _riddles.length
+                                  ? _riddles[_currentRiddle]['riddle'] as String
+                                  : 'You escaped!',
+                              style: GoogleFonts.outfit(
+                                color: tokens.onSurface,
+                                fontSize: 18,
+                                height: 1.5,
+                              ),
                               textAlign: TextAlign.center,
                             ),
                           ],
@@ -343,12 +446,20 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
                         padding: const EdgeInsets.all(4),
                         child: TextField(
                           controller: _answerCtrl,
-                          style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 16),
+                          style: GoogleFonts.outfit(
+                            color: tokens.onSurface,
+                            fontSize: 16,
+                          ),
                           decoration: InputDecoration(
                             hintText: 'Type your answer...',
-                            hintStyle: GoogleFonts.outfit(color: tokens.textMuted),
+                            hintStyle: GoogleFonts.outfit(
+                              color: tokens.textMuted,
+                            ),
                             border: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
                           ),
                           onSubmitted: (_) => _checkAnswer(),
                         ),
@@ -389,7 +500,14 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
         borderRadius: BorderRadius.circular(10),
         color: color.withValues(alpha: 0.15),
       ),
-      child: Text(text, style: GoogleFonts.outfit(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
+      child: Text(
+        text,
+        style: GoogleFonts.outfit(
+          color: color,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }
@@ -397,7 +515,10 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
 class _ParticlePainter extends CustomPainter {
   final double progress;
   final Color color;
-  _ParticlePainter({required this.progress, this.color = const Color(0xFF7C4DFF)});
+  _ParticlePainter({
+    required this.progress,
+    this.color = const Color(0xFF7C4DFF),
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -415,5 +536,6 @@ class _ParticlePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ParticlePainter old) => old.progress != progress || old.color != color;
+  bool shouldRepaint(covariant _ParticlePainter old) =>
+      old.progress != progress || old.color != color;
 }

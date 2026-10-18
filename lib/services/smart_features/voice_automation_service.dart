@@ -23,19 +23,18 @@ class VoiceCommandEntry {
   });
 
   Map<String, dynamic> toJson() => {
-        'rawText': rawText,
-        'actionType': actionType,
-        'parameters': parameters,
-        'timestamp': timestamp.toIso8601String(),
-        'success': success,
-      };
+    'rawText': rawText,
+    'actionType': actionType,
+    'parameters': parameters,
+    'timestamp': timestamp.toIso8601String(),
+    'success': success,
+  };
 
   factory VoiceCommandEntry.fromJson(Map<String, dynamic> json) =>
       VoiceCommandEntry(
         rawText: json['rawText'] as String? ?? '',
         actionType: json['actionType'] as String? ?? '',
-        parameters:
-            Map<String, dynamic>.from(json['parameters'] as Map? ?? {}),
+        parameters: Map<String, dynamic>.from(json['parameters'] as Map? ?? {}),
         timestamp: json['timestamp'] != null
             ? DateTime.parse(json['timestamp'] as String)
             : DateTime.now(),
@@ -146,8 +145,12 @@ class VoiceAutomationService {
           final decoded = jsonDecode(item) as Map<String, dynamic>;
           _localHistory.add(VoiceCommandEntry.fromJson(decoded));
         }
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', 'VoiceAutomationService history load error: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug(
+            'Auto',
+            'VoiceAutomationService history load error: $e',
+          );
       }
     }
   }
@@ -160,8 +163,12 @@ class VoiceAutomationService {
           .map((e) => jsonEncode(e.toJson()))
           .toList();
       await prefs.setStringList(_historyKey, raw);
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'VoiceAutomationService history save error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          'VoiceAutomationService history save error: $e',
+        );
     }
   }
 
@@ -173,8 +180,7 @@ class VoiceAutomationService {
     final entry = VoiceCommandEntry(
       rawText: command,
       actionType: result['actionType'] as String,
-      parameters:
-          Map<String, dynamic>.from(result['parameters'] as Map? ?? {}),
+      parameters: Map<String, dynamic>.from(result['parameters'] as Map? ?? {}),
       timestamp: DateTime.now(),
       success: result['actionType'] != 'unknown',
     );
@@ -188,7 +194,10 @@ class VoiceAutomationService {
     return result;
   }
 
-  Future<bool> executeAction(String actionType, Map<String, dynamic> params) async {
+  Future<bool> executeAction(
+    String actionType,
+    Map<String, dynamic> params,
+  ) async {
     try {
       switch (actionType) {
         case 'call':
@@ -214,8 +223,9 @@ class VoiceAutomationService {
         default:
           return false;
       }
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', 'VoiceAutomationService execute error: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', 'VoiceAutomationService execute error: $e');
       return false;
     }
   }
@@ -241,9 +251,9 @@ class VoiceAutomationService {
     }
 
     final callMatch = RegExp(
-            r'(?:call|dial|ring)\s+(.+?)(?:\s+please|\s+now|\s*$)',
-            caseSensitive: false)
-        .firstMatch(text);
+      r'(?:call|dial|ring)\s+(.+?)(?:\s+please|\s+now|\s*$)',
+      caseSensitive: false,
+    ).firstMatch(text);
     if (callMatch != null) {
       return {
         'actionType': 'call',
@@ -252,9 +262,9 @@ class VoiceAutomationService {
     }
 
     final msgMatch = RegExp(
-            r'(?:message|msg|send message|text)\s+(?:to\s+)?(\w+)\s+(.*)',
-            caseSensitive: false)
-        .firstMatch(text);
+      r'(?:message|msg|send message|text)\s+(?:to\s+)?(\w+)\s+(.*)',
+      caseSensitive: false,
+    ).firstMatch(text);
     if (msgMatch != null) {
       return {
         'actionType': 'message',
@@ -266,9 +276,9 @@ class VoiceAutomationService {
     }
 
     final openMatch = RegExp(
-            r'(?:open|launch|start)\s+(.+?)(?:\s+please|\s+now|\s*$)',
-            caseSensitive: false)
-        .firstMatch(text);
+      r'(?:open|launch|start)\s+(.+?)(?:\s+please|\s+now|\s*$)',
+      caseSensitive: false,
+    ).firstMatch(text);
     if (openMatch != null &&
         !openMatch.group(1)!.contains(RegExp(r'gmail|mail|email'))) {
       return {
@@ -278,9 +288,9 @@ class VoiceAutomationService {
     }
 
     final reminderMatch = RegExp(
-            r'(?:remind|reminder|set reminder)\s+(?:me\s+)?(?:to\s+)?(.+?)(?:\s+in\s+(\d+\s*\w+))?',
-            caseSensitive: false)
-        .firstMatch(text);
+      r'(?:remind|reminder|set reminder)\s+(?:me\s+)?(?:to\s+)?(.+?)(?:\s+in\s+(\d+\s*\w+))?',
+      caseSensitive: false,
+    ).firstMatch(text);
     if (reminderMatch != null) {
       return {
         'actionType': 'set_reminder',
@@ -292,9 +302,9 @@ class VoiceAutomationService {
     }
 
     final musicMatch = RegExp(
-            r'(?:play|listen to)\s+(?:some\s+|the\s+)?(?:music|song|songs)?\s*(.+?)(?:\s+on\s+(\w+))?$',
-            caseSensitive: false)
-        .firstMatch(text);
+      r'(?:play|listen to)\s+(?:some\s+|the\s+)?(?:music|song|songs)?\s*(.+?)(?:\s+on\s+(\w+))?$',
+      caseSensitive: false,
+    ).firstMatch(text);
     if (musicMatch != null &&
         (text.contains('play') || text.contains('listen'))) {
       return {
@@ -307,9 +317,9 @@ class VoiceAutomationService {
     }
 
     final searchMatch = RegExp(
-            r'(?:search|google|look up|find)\s+(?:for\s+|on google\s+)?(.+)$',
-            caseSensitive: false)
-        .firstMatch(text);
+      r'(?:search|google|look up|find)\s+(?:for\s+|on google\s+)?(.+)$',
+      caseSensitive: false,
+    ).firstMatch(text);
     if (searchMatch != null) {
       return {
         'actionType': 'search',
@@ -318,9 +328,9 @@ class VoiceAutomationService {
     }
 
     final weatherMatch = RegExp(
-            r'(?:weather|temperature|mausam)(?:\s+in\s+(.+?))?(?:\s+today|\s+now)?$',
-            caseSensitive: false)
-        .firstMatch(text);
+      r'(?:weather|temperature|mausam)(?:\s+in\s+(.+?))?(?:\s+today|\s+now)?$',
+      caseSensitive: false,
+    ).firstMatch(text);
     if (weatherMatch != null) {
       return {
         'actionType': 'weather',
@@ -331,9 +341,9 @@ class VoiceAutomationService {
     }
 
     final alarmMatch = RegExp(
-            r'(?:set alarm|alarm|wake me)\s+(?:at|for)?\s*(.+?)(?:\s+am|\s+pm|\s*$)',
-            caseSensitive: false)
-        .firstMatch(text);
+      r'(?:set alarm|alarm|wake me)\s+(?:at|for)?\s*(.+?)(?:\s+am|\s+pm|\s*$)',
+      caseSensitive: false,
+    ).firstMatch(text);
     if (alarmMatch != null) {
       var timeStr = alarmMatch.group(1)?.trim() ?? '';
       if (text.contains('am') && !timeStr.toLowerCase().endsWith('am')) {
@@ -349,9 +359,9 @@ class VoiceAutomationService {
     }
 
     final noteMatch = RegExp(
-            r'(?:note|save note|take note)\s+(?:down\s+)?(.+)$',
-            caseSensitive: false)
-        .firstMatch(text);
+      r'(?:note|save note|take note)\s+(?:down\s+)?(.+)$',
+      caseSensitive: false,
+    ).firstMatch(text);
     if (noteMatch != null) {
       return {
         'actionType': 'note',
@@ -360,9 +370,9 @@ class VoiceAutomationService {
     }
 
     final emailMatch = RegExp(
-            r'(?:email|mail|gmail)(?:\s+(?:to\s+)?(\w+))?(?:\s+(?:about|regarding|say)\s+(.+))?$',
-            caseSensitive: false)
-        .firstMatch(text);
+      r'(?:email|mail|gmail)(?:\s+(?:to\s+)?(\w+))?(?:\s+(?:about|regarding|say)\s+(.+))?$',
+      caseSensitive: false,
+    ).firstMatch(text);
     if (emailMatch != null) {
       return {
         'actionType': 'email',
@@ -383,18 +393,26 @@ class VoiceAutomationService {
     // Check if it's already a number
     if (RegExp(r'^\+?[\d\s\-\(\)]+$').hasMatch(query)) {
       final cleanNum = query.replaceAll(RegExp(r'[^\d\+]'), '');
-      return launchUrl(Uri.parse('tel:$cleanNum'), mode: LaunchMode.externalApplication);
+      return launchUrl(
+        Uri.parse('tel:$cleanNum'),
+        mode: LaunchMode.externalApplication,
+      );
     }
 
     // Try resolving from contacts
     final phone = await ContactsLookupService.resolvePhoneNumber(query);
     if (phone != null && phone.isNotEmpty) {
       final cleanNum = phone.replaceAll(RegExp(r'[^\d\+]'), '');
-      return launchUrl(Uri.parse('tel:$cleanNum'), mode: LaunchMode.externalApplication);
+      return launchUrl(
+        Uri.parse('tel:$cleanNum'),
+        mode: LaunchMode.externalApplication,
+      );
     }
 
     // Fallback to web search
-    final uri = Uri.parse('https://www.google.com/search?q=call+${Uri.encodeComponent(query)}');
+    final uri = Uri.parse(
+      'https://www.google.com/search?q=call+${Uri.encodeComponent(query)}',
+    );
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
@@ -405,26 +423,36 @@ class VoiceAutomationService {
 
     // Try resolving from contacts
     final phone = await ContactsLookupService.resolvePhoneNumber(recipient);
-    
+
     if (phone != null && phone.isNotEmpty) {
       final cleanNum = phone.replaceAll(RegExp(r'[^\d\+]'), '');
       // If we found a number, open WhatsApp with that number pre-filled
-      final uri = Uri.parse('https://wa.me/$cleanNum?text=${Uri.encodeComponent(body)}');
+      final uri = Uri.parse(
+        'https://wa.me/$cleanNum?text=${Uri.encodeComponent(body)}',
+      );
       try {
         if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-            return true;
+          return true;
         }
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[VoiceAutomation] WhatsApp launch failed: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug(
+            'Auto',
+            '[VoiceAutomation] WhatsApp launch failed: $e',
+          );
       }
-      
+
       // Fallback to regular SMS
-      final smsUri = Uri.parse('sms:$cleanNum?body=${Uri.encodeComponent(body)}');
+      final smsUri = Uri.parse(
+        'sms:$cleanNum?body=${Uri.encodeComponent(body)}',
+      );
       return launchUrl(smsUri, mode: LaunchMode.externalApplication);
     }
 
     // Fallback if no contact found
-    final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent('$body - for $recipient')}');
+    final uri = Uri.parse(
+      'https://wa.me/?text=${Uri.encodeComponent('$body - for $recipient')}',
+    );
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
@@ -452,14 +480,18 @@ class VoiceAutomationService {
     };
     for (final entry in appUrls.entries) {
       if (lowerName.contains(entry.key)) {
-        return launchUrl(Uri.parse(entry.value),
-            mode: LaunchMode.externalApplication);
+        return launchUrl(
+          Uri.parse(entry.value),
+          mode: LaunchMode.externalApplication,
+        );
       }
     }
     return launchUrl(
-        Uri.parse(
-            'https://www.google.com/search?q=${Uri.encodeComponent(appName)}+app'),
-        mode: LaunchMode.externalApplication);
+      Uri.parse(
+        'https://www.google.com/search?q=${Uri.encodeComponent(appName)}+app',
+      ),
+      mode: LaunchMode.externalApplication,
+    );
   }
 
   Future<bool> _executeReminder(Map<String, dynamic> params) async {
@@ -467,7 +499,8 @@ class VoiceAutomationService {
     final delay = params['delay'] as String? ?? 'in 30 minutes';
     if (reminderText.isEmpty) return false;
     final uri = Uri.parse(
-        'https://calendar.google.com/calendar/render?action=TEMPLATE&text=${Uri.encodeComponent('Reminder: $reminderText')}&details=${Uri.encodeComponent('Set via voice: $delay')}');
+      'https://calendar.google.com/calendar/render?action=TEMPLATE&text=${Uri.encodeComponent('Reminder: $reminderText')}&details=${Uri.encodeComponent('Set via voice: $delay')}',
+    );
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
@@ -476,7 +509,9 @@ class VoiceAutomationService {
     final platform = params['platform'] as String? ?? 'spotify';
     final encodedQuery = Uri.encodeComponent(query);
     final uri = platform.contains('youtube')
-        ? Uri.parse('https://www.youtube.com/results?search_query=$encodedQuery')
+        ? Uri.parse(
+            'https://www.youtube.com/results?search_query=$encodedQuery',
+          )
         : Uri.parse('https://open.spotify.com/search/$encodedQuery');
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
@@ -484,15 +519,17 @@ class VoiceAutomationService {
   Future<bool> _executeSearch(Map<String, dynamic> params) async {
     final query = params['query'] as String? ?? '';
     if (query.isEmpty) return false;
-    final uri =
-        Uri.parse('https://www.google.com/search?q=${Uri.encodeComponent(query)}');
+    final uri = Uri.parse(
+      'https://www.google.com/search?q=${Uri.encodeComponent(query)}',
+    );
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   Future<bool> _executeWeather(Map<String, dynamic> params) async {
     final location = params['location'] as String? ?? 'current location';
     final uri = Uri.parse(
-        'https://www.google.com/search?q=weather+${Uri.encodeComponent(location)}');
+      'https://www.google.com/search?q=weather+${Uri.encodeComponent(location)}',
+    );
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
@@ -500,7 +537,8 @@ class VoiceAutomationService {
     final time = params['time'] as String? ?? '';
     if (time.isEmpty) return false;
     final uri = Uri.parse(
-        'https://www.google.com/search?q=set+alarm+for+${Uri.encodeComponent(time)}');
+      'https://www.google.com/search?q=set+alarm+for+${Uri.encodeComponent(time)}',
+    );
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
@@ -508,7 +546,8 @@ class VoiceAutomationService {
     final content = params['content'] as String? ?? '';
     if (content.isEmpty) return false;
     final uri = Uri.parse(
-        'https://keep.google.com/#/note/new?title=${Uri.encodeComponent('Voice Note')}&text=${Uri.encodeComponent(content)}');
+      'https://keep.google.com/#/note/new?title=${Uri.encodeComponent('Voice Note')}&text=${Uri.encodeComponent(content)}',
+    );
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
@@ -516,7 +555,8 @@ class VoiceAutomationService {
     final recipient = params['recipient'] as String? ?? '';
     final subject = params['subject'] as String? ?? '';
     final uri = Uri.parse(
-        'mailto:${Uri.encodeComponent(recipient)}?subject=${Uri.encodeComponent(subject)}');
+      'mailto:${Uri.encodeComponent(recipient)}?subject=${Uri.encodeComponent(subject)}',
+    );
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 }

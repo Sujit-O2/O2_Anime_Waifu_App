@@ -46,14 +46,15 @@ class PinboardWidget extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                     child: moment.imageUrl != null
                         ? Image.network(
-                            moment.imageUrl!, cacheWidth: 300,
+                            moment.imageUrl!,
                             fit: BoxFit.cover,
                             // AQ67: full-bleed card image — cap the decode at
                             // one screen width instead of the source size.
                             cacheWidth: ImageDecodeBudget.widthFor(
                               MediaQuery.sizeOf(context).width,
-                              devicePixelRatio:
-                                  MediaQuery.devicePixelRatioOf(context),
+                              devicePixelRatio: MediaQuery.devicePixelRatioOf(
+                                context,
+                              ),
                             ),
                           )
                         : Container(color: Colors.transparent),

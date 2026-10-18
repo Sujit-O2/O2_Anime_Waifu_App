@@ -5,11 +5,11 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 /// Enhanced User Profile Service
 /// Advanced personalization, AI persona training, preference learning
 class EnhancedUserProfileService {
-  static final EnhancedUserProfileService _instance = EnhancedUserProfileService._internal();
+  static final EnhancedUserProfileService _instance =
+      EnhancedUserProfileService._internal();
 
   factory EnhancedUserProfileService() {
     return _instance;
@@ -67,10 +67,15 @@ class EnhancedUserProfileService {
     _personaTraining[key] = trait;
 
     // Update aggregated behavior patterns
-    _behaviorPatterns[action] = (_behaviorPatterns[action] ?? 0.5) * 0.8 + value * 0.2;
+    _behaviorPatterns[action] =
+        (_behaviorPatterns[action] ?? 0.5) * 0.8 + value * 0.2;
 
     await _savePersonaTraining();
-    if (kDebugMode) AppLogger.debug('Auto', '[UserProfile] Recorded: $category -> $action ($value)');
+    if (kDebugMode)
+      AppLogger.debug(
+        'Auto',
+        '[UserProfile] Recorded: $category -> $action ($value)',
+      );
   }
 
   /// Get trained persona traits
@@ -129,7 +134,11 @@ class EnhancedUserProfileService {
     _behaviorPatterns[item] = score;
 
     await _saveProfile();
-    if (kDebugMode) AppLogger.debug('Auto', '[UserProfile] Learned preference: $category -> $item ($score)');
+    if (kDebugMode)
+      AppLogger.debug(
+        'Auto',
+        '[UserProfile] Learned preference: $category -> $item ($score)',
+      );
   }
 
   /// Get recommendations based on learned preferences
@@ -137,10 +146,11 @@ class EnhancedUserProfileService {
     required String category,
     int count = 5,
   }) async {
-    final categoryPrefs = _profile.preferences.entries
-        .where((e) => e.key.startsWith('$category:'))
-        .toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+    final categoryPrefs =
+        _profile.preferences.entries
+            .where((e) => e.key.startsWith('$category:'))
+            .toList()
+          ..sort((a, b) => b.value.compareTo(a.value));
 
     return categoryPrefs
         .take(count)
@@ -152,7 +162,8 @@ class EnhancedUserProfileService {
   /// Get user's current mood/state
   Future<String> getCurrentState() async {
     final avgMood = _profile.moodHistory.isNotEmpty
-        ? _profile.moodHistory.values.fold<double>(0, (a, b) => a + b) / _profile.moodHistory.length
+        ? _profile.moodHistory.values.fold<double>(0, (a, b) => a + b) /
+              _profile.moodHistory.length
         : 0.5;
 
     if (avgMood > 0.7) return 'happy';
@@ -164,29 +175,26 @@ class EnhancedUserProfileService {
   Future<void> updateMood(double mood) async {
     // 0-1 scale, 0=sad, 1=happy
     _profile.moodHistory[DateTime.now().toString()] = mood;
-    
+
     // Keep last 30 moods
     if (_profile.moodHistory.length > 30 && _profile.moodHistory.isNotEmpty) {
       _profile.moodHistory.remove(_profile.moodHistory.keys.first);
     }
 
     await _saveProfile();
-    if (kDebugMode) AppLogger.debug('Auto', '[UserProfile] Mood updated: $mood');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[UserProfile] Mood updated: $mood');
   }
 
   /// Get mood trend
   Future<MoodTrend> getMoodTrend() async {
     if (_profile.moodHistory.isEmpty) {
-      return MoodTrend(
-        average: 0.5,
-        trend: 'stable',
-        recentMoods: [],
-      );
+      return MoodTrend(average: 0.5, trend: 'stable', recentMoods: []);
     }
 
     final moods = _profile.moodHistory.values.toList();
     final average = moods.fold<double>(0, (a, b) => a + b) / moods.length;
-    
+
     String trend = 'stable';
     if (moods.length > 5) {
       final recent = moods.sublist(moods.length - 5);
@@ -207,7 +215,10 @@ class EnhancedUserProfileService {
 
   // ===== ACTIVITY TRACKING =====
   /// Record activity
-  Future<void> recordActivity(String activity, {Map<String, dynamic>? metadata}) async {
+  Future<void> recordActivity(
+    String activity, {
+    Map<String, dynamic>? metadata,
+  }) async {
     _profile.activityLog.add(
       ActivityRecord(
         activity: activity,
@@ -227,7 +238,7 @@ class EnhancedUserProfileService {
   /// Get activity statistics
   Future<ActivityStats> getActivityStats() async {
     final stats = <String, int>{};
-    
+
     for (final record in _profile.activityLog) {
       stats[record.activity] = (stats[record.activity] ?? 0) + 1;
     }
@@ -244,7 +255,11 @@ class EnhancedUserProfileService {
 
   // ===== ACHIEVEMENT TRACKING =====
   /// Unlock achievement
-  Future<void> unlockAchievement(String id, String title, String description) async {
+  Future<void> unlockAchievement(
+    String id,
+    String title,
+    String description,
+  ) async {
     final achievement = Achievement(
       id: id,
       title: title,
@@ -254,7 +269,8 @@ class EnhancedUserProfileService {
     );
 
     _profile.achievements.add(achievement);
-    if (kDebugMode) AppLogger.debug('Auto', '[UserProfile] Achievement unlocked: $title');
+    if (kDebugMode)
+      AppLogger.debug('Auto', '[UserProfile] Achievement unlocked: $title');
   }
 
   Future<List<Achievement>> getAchievements() async {
@@ -324,22 +340,24 @@ ACCOUNT AGE:
   // ===== INTERNAL HELPERS =====
   String _getDominantTrait() {
     if (_personaTraining.isEmpty) return 'balanced';
-    
+
     final traits = _personaTraining.values.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    
+
     return traits.first.action;
   }
 
   List<String> _analyzePersonalityType() {
     final types = <String>[];
-    final comm = _personaTraining.values
-        .where((t) => t.category == 'communication')
-        .fold<double>(0, (a, b) => a + b.value) / 3;
+    final comm =
+        _personaTraining.values
+            .where((t) => t.category == 'communication')
+            .fold<double>(0, (a, b) => a + b.value) /
+        3;
 
     if (comm > 0.6) types.add('Communicative');
     if (comm < 0.4) types.add('Reserved');
-    
+
     types.add('Analytical');
     return types;
   }
@@ -362,7 +380,7 @@ ACCOUNT AGE:
     if (stored != null) {
       try {
         _profile = UserProfile.fromJson(jsonDecode(stored));
-      } catch (e, st) {
+      } catch (e) {
         _profile = UserProfile.empty();
       }
     } else {
@@ -372,10 +390,7 @@ ACCOUNT AGE:
 
   Future<void> _savePersonaTraining() async {
     final data = _personaTraining.entries
-        .map((e) => jsonEncode({
-          'key': e.key,
-          'value': e.value.toJson(),
-        }))
+        .map((e) => jsonEncode({'key': e.key, 'value': e.value.toJson()}))
         .toList();
     await _prefs.setStringList('persona_training', data);
   }
@@ -387,10 +402,13 @@ ACCOUNT AGE:
     for (final item in data) {
       try {
         final decoded = jsonDecode(item) as Map<String, dynamic>;
-        final trait = PersonaTraits.fromJson(decoded['value'] as Map<String, dynamic>);
+        final trait = PersonaTraits.fromJson(
+          decoded['value'] as Map<String, dynamic>,
+        );
         _personaTraining[decoded['key'] as String] = trait;
-      } catch (e, st) {
-        if (kDebugMode) AppLogger.debug('Auto', '[UserProfile] Error loading persona: $e');
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('Auto', '[UserProfile] Error loading persona: $e');
       }
     }
   }
@@ -463,10 +481,24 @@ class UserProfile {
       bio: json['bio'] as String? ?? '',
       avatarUrl: json['avatar'] as String?,
       favoriteAnime: json['favorite'] as String?,
-      joinDate: DateTime.parse(json['joinDate'] as String? ?? DateTime.now().toIso8601String()),
-      lastUpdated: DateTime.parse(json['lastUpdated'] as String? ?? DateTime.now().toIso8601String()),
-      preferences: Map<String, double>.from((json['preferences'] as Map?)?.map((k, v) => MapEntry(k as String, (v as num).toDouble())) ?? {}),
-      moodHistory: Map<String, double>.from((json['moods'] as Map?)?.map((k, v) => MapEntry(k as String, (v as num).toDouble())) ?? {}),
+      joinDate: DateTime.parse(
+        json['joinDate'] as String? ?? DateTime.now().toIso8601String(),
+      ),
+      lastUpdated: DateTime.parse(
+        json['lastUpdated'] as String? ?? DateTime.now().toIso8601String(),
+      ),
+      preferences: Map<String, double>.from(
+        (json['preferences'] as Map?)?.map(
+              (k, v) => MapEntry(k as String, (v as num).toDouble()),
+            ) ??
+            {},
+      ),
+      moodHistory: Map<String, double>.from(
+        (json['moods'] as Map?)?.map(
+              (k, v) => MapEntry(k as String, (v as num).toDouble()),
+            ) ??
+            {},
+      ),
       activityLog: ((json['activities'] as List?) ?? [])
           .map((a) => ActivityRecord.fromJson(a as Map<String, dynamic>))
           .toList(),
@@ -648,5 +680,3 @@ class UserStatistics {
     required this.generatedAt,
   });
 }
-
-

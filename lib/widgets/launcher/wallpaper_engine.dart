@@ -31,14 +31,7 @@ class WallpaperEngine extends StatefulWidget {
   State<WallpaperEngine> createState() => _WallpaperEngineState();
 }
 
-enum WallpaperStyle {
-  gradient,
-  particles,
-  wave,
-  cosmic,
-  aurora,
-  minimal,
-}
+enum WallpaperStyle { gradient, particles, wave, cosmic, aurora, minimal }
 
 class _WallpaperEngineState extends State<WallpaperEngine>
     with TickerProviderStateMixin {
@@ -68,13 +61,15 @@ class _WallpaperEngineState extends State<WallpaperEngine>
     _particles.clear();
     final random = DateTime.now().millisecondsSinceEpoch;
     for (int i = 0; i < 40; i++) {
-      _particles.add(Particle(
-        x: ((random + i * 137) % 100) / 100,
-        y: ((random + i * 251) % 100) / 100,
-        size: 1.0 + ((random + i * 73) % 30) / 10.0,
-        speed: 0.2 + ((random + i * 53) % 10) / 20.0,
-        opacity: 0.1 + ((random + i * 97) % 40) / 100.0,
-      ));
+      _particles.add(
+        Particle(
+          x: ((random + i * 137) % 100) / 100,
+          y: ((random + i * 251) % 100) / 100,
+          size: 1.0 + ((random + i * 73) % 30) / 10.0,
+          speed: 0.2 + ((random + i * 53) % 10) / 20.0,
+          opacity: 0.1 + ((random + i * 97) % 40) / 100.0,
+        ),
+      );
     }
   }
 
@@ -194,9 +189,7 @@ class _WallpaperEngineState extends State<WallpaperEngine>
   }
 
   Widget _buildMinimal() {
-    return Container(
-      color: widget.primaryColor,
-    );
+    return Container(color: widget.primaryColor);
   }
 
   Widget _buildParticles() {
@@ -272,7 +265,9 @@ class _ParticlePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     for (final p in particles) {
       final paint = Paint()
-        ..color = color.withValues(alpha: p.opacity * (0.5 + 0.5 * (progress * 2 - 1).abs()))
+        ..color = color.withValues(
+          alpha: p.opacity * (0.5 + 0.5 * (progress * 2 - 1).abs()),
+        )
         ..style = PaintingStyle.fill;
 
       final x = p.x * size.width;
@@ -303,8 +298,10 @@ class _WavePainter extends CustomPainter {
     path.moveTo(0, size.height);
 
     for (double x = 0; x <= size.width; x += 1) {
-      final y = size.height * 0.5 +
-          (size.height * 0.3) * _sin((x / size.width * 2 * 3.14159) + (progress * 3.14159));
+      final y =
+          size.height * 0.5 +
+          (size.height * 0.3) *
+              _sin((x / size.width * 2 * 3.14159) + (progress * 3.14159));
       path.lineTo(x, y);
     }
 

@@ -94,8 +94,14 @@ class _SleepStoryPageState extends State<SleepStoryPage>
   @override
   void initState() {
     super.initState();
-    _breathCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 6))..repeat();
-    _starCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 20))..repeat();
+    _breathCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 6),
+    )..repeat();
+    _starCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 20),
+    )..repeat();
   }
 
   @override
@@ -124,8 +130,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
     final meta = story['stepSeconds'];
     if (meta is List && step < meta.length && meta[step] is num) {
       final s = (meta[step] as num).toDouble() / _speechRate;
-      return Duration(
-          milliseconds: (s * 1000).clamp(2000, 30000).toInt());
+      return Duration(milliseconds: (s * 1000).clamp(2000, 30000).toInt());
     }
     final steps = story['steps'] as List;
     final text = steps[step].toString();
@@ -134,11 +139,12 @@ class _SleepStoryPageState extends State<SleepStoryPage>
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty)
         .length;
-    final secs =
-        (_kBasePauseSecs + words * _kSecsPerWord) / _speechRate;
+    final secs = (_kBasePauseSecs + words * _kSecsPerWord) / _speechRate;
     return Duration(
-        milliseconds:
-            (secs * 1000).clamp(_kMinStepSecs * 1000, _kMaxStepSecs * 1000).toInt());
+      milliseconds: (secs * 1000)
+          .clamp(_kMinStepSecs * 1000, _kMaxStepSecs * 1000)
+          .toInt(),
+    );
   }
 
   int _totalStorySecs(Map<String, dynamic> story) {
@@ -169,7 +175,9 @@ class _SleepStoryPageState extends State<SleepStoryPage>
 
   void _cycleSpeed() {
     setState(() {
-      _speechRate = _speechRate == 1.0 ? 1.25 : (_speechRate == 1.25 ? 0.75 : 1.0);
+      _speechRate = _speechRate == 1.0
+          ? 1.25
+          : (_speechRate == 1.25 ? 0.75 : 1.0);
     });
     // Re-time the current step at the new rate.
     if (_playing) {
@@ -196,11 +204,17 @@ class _SleepStoryPageState extends State<SleepStoryPage>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Theme.of(context).scaffoldBackgroundColor, tokens.panel, Theme.of(context).scaffoldBackgroundColor],
+            colors: [
+              Theme.of(context).scaffoldBackgroundColor,
+              tokens.panel,
+              Theme.of(context).scaffoldBackgroundColor,
+            ],
           ),
         ),
         child: SafeArea(
-          child: _playing ? _buildPlayer(tokens, theme, story, color) : _buildLibrary(tokens, theme),
+          child: _playing
+              ? _buildPlayer(tokens, theme, story, color)
+              : _buildLibrary(tokens, theme),
         ),
       ),
     );
@@ -210,21 +224,44 @@ class _SleepStoryPageState extends State<SleepStoryPage>
     return Stack(
       children: [
         _buildStarBackground(tokens),
-        Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20)),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: Icon(
+                      Icons.arrow_back_ios_new,
+                      color: tokens.onSurface,
+                      size: 20,
+                    ),
+                  ),
                   const SizedBox(width: 8),
-                  Icon(Icons.nights_stay, color: theme.colorScheme.primary, size: 24),
+                  Icon(
+                    Icons.nights_stay,
+                    color: theme.colorScheme.primary,
+                    size: 24,
+                  ),
                   const SizedBox(width: 8),
-                  Text('Sleep Stories', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+                  Text(
+                    'Sleep Stories',
+                    style: GoogleFonts.outfit(
+                      color: tokens.onSurface,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ],
               ),
             ),
-            Text('Choose a story to help you relax', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
+            Text(
+              'Choose a story to help you relax',
+              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
+            ),
             const SizedBox(height: 16),
             Expanded(
               child: ListView.builder(
@@ -241,17 +278,44 @@ class _SleepStoryPageState extends State<SleepStoryPage>
                     child: Row(
                       children: [
                         Container(
-                          width: 60, height: 60,
-                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), gradient: LinearGradient(colors: [c.withValues(alpha: 0.3), c.withValues(alpha: 0.1)])),
-                          child: Center(child: Text(s['emoji'] as String, style: const TextStyle(fontSize: 32))),
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            gradient: LinearGradient(
+                              colors: [
+                                c.withValues(alpha: 0.3),
+                                c.withValues(alpha: 0.1),
+                              ],
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              s['emoji'] as String,
+                              style: const TextStyle(fontSize: 32),
+                            ),
+                          ),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(s['title'] as String, style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 16)),
-                              Text('${(s['steps'] as List).length} steps • ~${_totalStorySecs(s as Map<String, dynamic>)}s at ${_speechRate}x', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+                              Text(
+                                s['title'] as String,
+                                style: GoogleFonts.outfit(
+                                  color: tokens.onSurface,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              Text(
+                                '${(s['steps'] as List).length} steps • ~${_totalStorySecs(s as Map<String, dynamic>)}s at ${_speechRate}x',
+                                style: GoogleFonts.outfit(
+                                  color: tokens.textMuted,
+                                  fontSize: 12,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -280,7 +344,12 @@ class _SleepStoryPageState extends State<SleepStoryPage>
     );
   }
 
-  Widget _buildPlayer(AppDesignTokens tokens, ThemeData theme, Map<String, dynamic> story, Color color) {
+  Widget _buildPlayer(
+    AppDesignTokens tokens,
+    ThemeData theme,
+    Map<String, dynamic> story,
+    Color color,
+  ) {
     final steps = story['steps'] as List;
     final progress = (_currentStep + 1) / steps.length;
 
@@ -290,22 +359,41 @@ class _SleepStoryPageState extends State<SleepStoryPage>
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              IconButton(onPressed: _stopStory, icon: Icon(Icons.arrow_back, color: tokens.onSurface, size: 20)),
+              IconButton(
+                onPressed: _stopStory,
+                icon: Icon(Icons.arrow_back, color: tokens.onSurface, size: 20),
+              ),
               const SizedBox(width: 8),
-              Expanded(child: Text(story['title'] as String, style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 18, fontWeight: FontWeight.w700))),
+              Expanded(
+                child: Text(
+                  story['title'] as String,
+                  style: GoogleFonts.outfit(
+                    color: tokens.onSurface,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
               // V19 — narration speed scales dynamic step timing.
               GestureDetector(
                 onTap: _cycleSpeed,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8)),
-                  child: Text('${_speechRate}x',
-                      style: GoogleFonts.outfit(
-                          color: tokens.onSurface,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700)),
+                    color: color.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '${_speechRate}x',
+                    style: GoogleFonts.outfit(
+                      color: tokens.onSurface,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -323,13 +411,34 @@ class _SleepStoryPageState extends State<SleepStoryPage>
                   child: Transform.scale(
                     scale: scale,
                     child: Container(
-                      width: 160, height: 160,
+                      width: 160,
+                      height: 160,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: RadialGradient(colors: [color.withValues(alpha: 0.3), color.withValues(alpha: 0.05)]),
-                        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.2 * (1 + sin(_breathCtrl.value * pi * 2) * 0.5)), blurRadius: 60, spreadRadius: 20)],
+                        gradient: RadialGradient(
+                          colors: [
+                            color.withValues(alpha: 0.3),
+                            color.withValues(alpha: 0.05),
+                          ],
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: color.withValues(
+                              alpha:
+                                  0.2 *
+                                  (1 + sin(_breathCtrl.value * pi * 2) * 0.5),
+                            ),
+                            blurRadius: 60,
+                            spreadRadius: 20,
+                          ),
+                        ],
                       ),
-                      child: Center(child: Text(story['emoji'] as String, style: const TextStyle(fontSize: 64))),
+                      child: Center(
+                        child: Text(
+                          story['emoji'] as String,
+                          style: const TextStyle(fontSize: 64),
+                        ),
+                      ),
                     ),
                   ),
                 );
@@ -344,7 +453,11 @@ class _SleepStoryPageState extends State<SleepStoryPage>
             child: Text(
               _currentText,
               key: ValueKey(_currentStep),
-              style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 18, height: 1.6),
+              style: GoogleFonts.outfit(
+                color: tokens.onSurface,
+                fontSize: 18,
+                height: 1.6,
+              ),
               textAlign: TextAlign.center,
             ),
           ),
@@ -360,7 +473,9 @@ class _SleepStoryPageState extends State<SleepStoryPage>
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: [
                     BoxShadow(
-                      color: color.withValues(alpha: 0.15 + sin(_breathCtrl.value * pi * 2) * 0.08),
+                      color: color.withValues(
+                        alpha: 0.15 + sin(_breathCtrl.value * pi * 2) * 0.08,
+                      ),
                       blurRadius: 12 + sin(_breathCtrl.value * pi * 2) * 4,
                       spreadRadius: 1,
                     ),
@@ -368,7 +483,12 @@ class _SleepStoryPageState extends State<SleepStoryPage>
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(value: progress, minHeight: 4, backgroundColor: tokens.panelElevated, valueColor: AlwaysStoppedAnimation(color)),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 4,
+                    backgroundColor: tokens.panelElevated,
+                    valueColor: AlwaysStoppedAnimation(color),
+                  ),
                 ),
               );
             },
@@ -377,7 +497,13 @@ class _SleepStoryPageState extends State<SleepStoryPage>
         const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.all(32),
-          child: PremiumButton(text: 'Stop & Sleep', icon: Icons.stop, isSecondary: true, onPressed: _stopStory, width: double.infinity),
+          child: PremiumButton(
+            text: 'Stop & Sleep',
+            icon: Icons.stop,
+            isSecondary: true,
+            onPressed: _stopStory,
+            width: double.infinity,
+          ),
         ),
       ],
     );
@@ -399,7 +525,10 @@ class _StarPainter extends CustomPainter {
       final yOffset = sin((progress * 2 * pi) + i * 0.5) * 15;
       final y = baseY + yOffset;
       final starSize = 1.0 + random.nextDouble() * 2.0;
-      final opacity = (0.2 + sin((progress * 2 * pi) + i) * 0.15).clamp(0.0, 0.5);
+      final opacity = (0.2 + sin((progress * 2 * pi) + i) * 0.15).clamp(
+        0.0,
+        0.5,
+      );
 
       paint.color = Colors.white.withValues(alpha: opacity);
       canvas.drawCircle(Offset(x, y), starSize, paint);
@@ -407,5 +536,6 @@ class _StarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_StarPainter oldDelegate) => oldDelegate.progress != progress;
+  bool shouldRepaint(_StarPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }

@@ -23,9 +23,7 @@ class LauncherSelectionDialog extends StatelessWidget {
       backgroundColor: const Color(0xFF120024),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: BorderSide(
-          color: LauncherColors.accent.withValues(alpha: 0.3),
-        ),
+        side: BorderSide(color: LauncherColors.accent.withValues(alpha: 0.3)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(24),

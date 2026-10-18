@@ -33,8 +33,10 @@ class _AnimatedHeartState extends State<AnimatedHeart>
       duration: const Duration(milliseconds: 1800),
     )..repeat(reverse: true);
 
-    _opacityAnim = Tween<double>(begin: 0.30, end: 0.75)
-        .animate(CurvedAnimation(parent: _glowCtrl, curve: Curves.easeInOut));
+    _opacityAnim = Tween<double>(
+      begin: 0.30,
+      end: 0.75,
+    ).animate(CurvedAnimation(parent: _glowCtrl, curve: Curves.easeInOut));
   }
 
   @override
@@ -63,10 +65,12 @@ class _AnimatedHeartState extends State<AnimatedHeart>
                 spreadRadius: 2.0,
               ),
             ],
-            gradient: RadialGradient(colors: [
-              primary.withValues(alpha: 0.22),
-              primary.withValues(alpha: 0.04),
-            ]),
+            gradient: RadialGradient(
+              colors: [
+                primary.withValues(alpha: 0.22),
+                primary.withValues(alpha: 0.04),
+              ],
+            ),
             border: Border.all(
               color: primary.withValues(alpha: _opacityAnim.value * 0.65),
               width: 1.8,

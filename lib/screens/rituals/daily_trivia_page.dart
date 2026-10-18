@@ -66,7 +66,7 @@ class _TriviaQuestion {
 /// can never land on an unanswerable card.
 class _TriviaQuiz {
   _TriviaQuiz({required List<_TriviaQuestion> questions})
-      : _questions = _usable(questions);
+    : _questions = _usable(questions);
 
   static List<_TriviaQuestion> _usable(List<_TriviaQuestion> questions) =>
       questions.where((_TriviaQuestion q) => q.options.isNotEmpty).toList();
@@ -148,63 +148,100 @@ class _DailyTriviaPageState extends State<DailyTriviaPage>
   static const List<Map<String, dynamic>> _fallbackTrivia = [
     {
       'q': 'What is Zero Two’s true species?',
-      'options': ['Human', 'Klaxosaur-Princess hybrid', 'Parasite', 'Nines member'],
+      'options': [
+        'Human',
+        'Klaxosaur-Princess hybrid',
+        'Parasite',
+        'Nines member',
+      ],
       'answer': 'B',
-      'explanation': 'Zero Two is a human-Klaxosaur hybrid — the Klaxosaur Princess’s clone — hence her horns.'
+      'explanation':
+          'Zero Two is a human-Klaxosaur hybrid — the Klaxosaur Princess’s clone — hence her horns.',
     },
     {
       'q': 'What is Hiro’s code number as a child?',
       'options': ['016', '002', '015', '666'],
       'answer': 'A',
-      'explanation': 'Hiro was Code:016 before meeting Zero Two and becoming her darling.'
+      'explanation':
+          'Hiro was Code:016 before meeting Zero Two and becoming her darling.',
     },
     {
       'q': 'Which Franxx does Zero Two pilot?',
       'options': ['Strelizia', 'Delphinium', 'Argentea', 'Genista'],
       'answer': 'A',
-      'explanation': 'Strelizia — the red, horned Franxx that only she can tame with Hiro.'
+      'explanation':
+          'Strelizia — the red, horned Franxx that only she can tame with Hiro.',
     },
     {
       'q': 'What does Zero Two always call Hiro?',
       'options': ['Senpai', 'Darling', 'Honey', 'Master'],
       'answer': 'B',
-      'explanation': 'Darling~ is her iconic, possessive love call for Hiro.'
+      'explanation': 'Darling~ is her iconic, possessive love call for Hiro.',
     },
     {
       'q': 'Who leads Squad 13?',
       'options': ['Nana & Hachi', 'Kokoro', 'Ikuno', 'Futoshi'],
       'answer': 'A',
-      'explanation': 'Nana and Hachi are the adult caretakers of Squad 13.'
+      'explanation': 'Nana and Hachi are the adult caretakers of Squad 13.',
     },
     {
       'q': 'What are the Nines?',
-      'options': ['Elite parasites in black Franxx', 'Klaxosaurs', 'Teachers', 'Kids'],
+      'options': [
+        'Elite parasites in black Franxx',
+        'Klaxosaurs',
+        'Teachers',
+        'Kids',
+      ],
       'answer': 'A',
-      'explanation': 'The Nines are elite APE specials in black Franxx, Zero Two’s “siblings”.'
+      'explanation':
+          'The Nines are elite APE specials in black Franxx, Zero Two’s “siblings”.',
     },
     {
-      'q': 'What happens when a male parasite rides with Zero Two without Hiro?',
-      'options': ['Gets stronger', 'Becomes statue-like / drained', 'Falls asleep', 'Turns into Klaxosaur'],
+      'q':
+          'What happens when a male parasite rides with Zero Two without Hiro?',
+      'options': [
+        'Gets stronger',
+        'Becomes statue-like / drained',
+        'Falls asleep',
+        'Turns into Klaxosaur',
+      ],
       'answer': 'B',
-      'explanation': 'Most partners wither — only Hiro can endure her.'
+      'explanation': 'Most partners wither — only Hiro can endure her.',
     },
     {
       'q': 'What is the Garden?',
-      'options': ['Hiro’s house', 'Parasite training facility', 'Flower shop', 'Battlefield'],
+      'options': [
+        'Hiro’s house',
+        'Parasite training facility',
+        'Flower shop',
+        'Battlefield',
+      ],
       'answer': 'B',
-      'explanation': 'The Garden is where parasites are raised and trained.'
+      'explanation': 'The Garden is where parasites are raised and trained.',
     },
     {
       'q': 'What does VIRM represent?',
-      'options': ['Klaxosaur queen', 'Human resistance', 'Alien hive mind behind APE', 'Plantation AI'],
+      'options': [
+        'Klaxosaur queen',
+        'Human resistance',
+        'Alien hive mind behind APE',
+        'Plantation AI',
+      ],
       'answer': 'C',
-      'explanation': 'VIRM is the alien collective behind APE, fearing Klaxosaur evolution.'
+      'explanation':
+          'VIRM is the alien collective behind APE, fearing Klaxosaur evolution.',
     },
     {
       'q': 'How does DARLING in the FRANXX end for Zero Two & Hiro?',
-      'options': ['Become teachers', 'Sacrifice to protect Earth, reincarnate later', 'Run away', 'Become Klaxosaur king'],
+      'options': [
+        'Become teachers',
+        'Sacrifice to protect Earth, reincarnate later',
+        'Run away',
+        'Become Klaxosaur king',
+      ],
       'answer': 'B',
-      'explanation': 'They sacrifice as Strelizia True Apus, then reincarnate as kids and meet again.'
+      'explanation':
+          'They sacrifice as Strelizia True Apus, then reincarnate as kids and meet again.',
     },
   ];
 
@@ -226,8 +263,7 @@ class _DailyTriviaPageState extends State<DailyTriviaPage>
       duration: const Duration(milliseconds: 320),
     )..forward();
     _quiz = _TriviaQuiz(questions: _parseQuestions(_fallbackTrivia));
-    // TODO(Architecture): Migrate WidgetsBinding.instance to DI
-WidgetsBinding.instance.addPostFrameCallback((_) => _refreshFromAi());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshFromAi());
   }
 
   @override
@@ -236,24 +272,26 @@ WidgetsBinding.instance.addPostFrameCallback((_) => _refreshFromAi());
     super.dispose();
   }
 
-  static List<_TriviaQuestion> _parseQuestions(List<Map<String, dynamic>> raw) =>
-      raw.map(_TriviaQuestion.fromMap).toList();
+  static List<_TriviaQuestion> _parseQuestions(
+    List<Map<String, dynamic>> raw,
+  ) => raw.map(_TriviaQuestion.fromMap).toList();
 
   /// Swaps in AI-generated questions when they arrive quickly enough. Any
   /// failure (offline, slow model, malformed payload) keeps the bundled
   /// fallback quiz — the page is always playable.
   Future<void> _refreshFromAi() async {
     try {
-      final List<Map<String, dynamic>> list =
-          await AiContentService.getTrivia().timeout(
-        const Duration(seconds: 2),
-        onTimeout: () => _fallbackTrivia,
-      );
+      final List<Map<String, dynamic>> list = await AiContentService.getTrivia()
+          .timeout(
+            const Duration(seconds: 2),
+            onTimeout: () => _fallbackTrivia,
+          );
       if (!mounted || list.isEmpty || _quiz.isEmpty) return;
       final List<_TriviaQuestion> parsed = _parseQuestions(list);
       // Keep the fallback when the AI returns a stub or the same first
       // question we are already showing.
-      if (parsed.length < 5 || parsed.first.prompt == _quiz.questions.first.prompt) {
+      if (parsed.length < 5 ||
+          parsed.first.prompt == _quiz.questions.first.prompt) {
         return;
       }
       setState(() => _quiz.replaceQuestions(parsed));
@@ -288,49 +326,61 @@ WidgetsBinding.instance.addPostFrameCallback((_) => _refreshFromAi());
     return FeaturePageV2(
       title: 'DAILY TRIVIA',
       onBack: () => Navigator.pop(context),
-      content: Column(children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: AnimatedEntry(
-            index: 1,
-            child: WaifuCommentary(
-              mood: _quiz.score >= 3 ? 'achievement' : 'neutral',
+      content: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: AnimatedEntry(
+              index: 1,
+              child: WaifuCommentary(
+                mood: _quiz.score >= 3 ? 'achievement' : 'neutral',
+              ),
             ),
           ),
-        ),
-        AnimatedEntry(
-          index: 2,
-          child: Row(
-            children: [
-              Expanded(
-                child: StatCard(
-                  title: 'Score',
-                  value: '${_quiz.score}',
-                  icon: Icons.stars_rounded,
-                  color: accent,
+          AnimatedEntry(
+            index: 2,
+            child: Row(
+              children: [
+                Expanded(
+                  child: StatCard(
+                    title: 'Score',
+                    value: '${_quiz.score}',
+                    icon: Icons.stars_rounded,
+                    color: accent,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: StatCard(
-                  title: 'Question',
-                  value: _quiz.isEmpty ? '0' : '${_quiz.index + 1}',
-                  icon: Icons.help_rounded,
-                  color: V2Theme.secondaryColorOf(context),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: StatCard(
+                    title: 'Question',
+                    value: _quiz.isEmpty ? '0' : '${_quiz.index + 1}',
+                    icon: Icons.help_rounded,
+                    color: V2Theme.secondaryColorOf(context),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
 
-        Expanded(child: _quiz.isEmpty
-            // TODO(i18n): Extract hardcoded string
-            ? Center(child: Text('Could not load trivia. Try again.',
-                style: GoogleFonts.outfit(color: context.appTokens.textSoft)))
-            : _quiz.finished
+          Expanded(
+            child: _quiz.isEmpty
+                ? Center(
+                    child: Text(
+                      'Could not load trivia. Try again.',
+                      style: GoogleFonts.outfit(
+                        color: context.appTokens.textSoft,
+                      ),
+                    ),
+                  )
+                : _quiz.finished
                 ? _buildResult(context)
-                : FadeTransition(opacity: _fadeCtrl, child: _buildQuestion(context))),
-      ]),
+                : FadeTransition(
+                    opacity: _fadeCtrl,
+                    child: _buildQuestion(context),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -338,7 +388,8 @@ WidgetsBinding.instance.addPostFrameCallback((_) => _refreshFromAi());
     final AppDesignTokens tokens = context.appTokens;
     final Color accent = Theme.of(context).colorScheme.tertiary;
     final _TriviaQuestion q = _quiz.current;
-    final double gutter = MediaQuery.sizeOf(context).width < _narrowScreenBreakpoint
+    final double gutter =
+        MediaQuery.sizeOf(context).width < _narrowScreenBreakpoint
         ? 16.0
         : 20.0;
 
@@ -347,66 +398,96 @@ WidgetsBinding.instance.addPostFrameCallback((_) => _refreshFromAi());
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: _maxContentWidth),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: _quiz.progress,
-                backgroundColor: tokens.outline,
-                valueColor: AlwaysStoppedAnimation(accent),
-                minHeight: 3,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Semantics(
-              header: true,
-              child: GlassCard(
-                margin: EdgeInsets.zero,
-                glow: true,
-                child: Text(q.prompt,
-                    style: GoogleFonts.outfit(
-                        color: tokens.onSurface, fontSize: 16, height: 1.6, fontWeight: FontWeight.w700)),
-              ),
-            ),
-            const SizedBox(height: 16),
-            ...List.generate(
-                q.options.length, (int i) => _buildOption(context, q, i)),
-            if (_quiz.answered) ...[
-              if (q.explanation.isNotEmpty)
-                Semantics(
-                  label: 'Answer explanation',
-                  child: GlassCard(
-                    margin: EdgeInsets.zero,
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Icon(Icons.lightbulb_outline, color: accent, size: 18),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(q.explanation,
-                          style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12, height: 1.5))),
-                    ]),
-                  ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: _quiz.progress,
+                  backgroundColor: tokens.outline,
+                  valueColor: AlwaysStoppedAnimation(accent),
+                  minHeight: 3,
                 ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _next,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: accent.withValues(alpha: 0.15),
-                    foregroundColor: accent,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        side: BorderSide(color: accent.withValues(alpha: 0.4))),
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
+              ),
+              const SizedBox(height: 20),
+              Semantics(
+                header: true,
+                child: GlassCard(
+                  margin: EdgeInsets.zero,
+                  glow: true,
                   child: Text(
-                    _quiz.isLast ? 'See Results ✨' : 'Next Question →',
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 15),
+                    q.prompt,
+                    style: GoogleFonts.outfit(
+                      color: tokens.onSurface,
+                      fontSize: 16,
+                      height: 1.6,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
+              const SizedBox(height: 16),
+              ...List.generate(
+                q.options.length,
+                (int i) => _buildOption(context, q, i),
+              ),
+              if (_quiz.answered) ...[
+                if (q.explanation.isNotEmpty)
+                  Semantics(
+                    label: 'Answer explanation',
+                    child: GlassCard(
+                      margin: EdgeInsets.zero,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.lightbulb_outline,
+                            color: accent,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              q.explanation,
+                              style: GoogleFonts.outfit(
+                                color: tokens.textMuted,
+                                fontSize: 12,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _next,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: accent.withValues(alpha: 0.15),
+                      foregroundColor: accent,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        side: BorderSide(color: accent.withValues(alpha: 0.4)),
+                      ),
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: Text(
+                      _quiz.isLast ? 'See Results ✨' : 'Next Question →',
+                      style: GoogleFonts.outfit(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ]),
+          ),
         ),
       ),
     );
@@ -457,26 +538,48 @@ WidgetsBinding.instance.addPostFrameCallback((_) => _refreshFromAi());
             color: bgColor,
             border: Border.all(color: borderColor),
           ),
-          child: Row(children: [
-            Container(
-              width: 26, height: 26,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: borderColor.withValues(alpha: 0.15),
-                border: Border.all(color: borderColor.withValues(alpha: 0.5)),
+          child: Row(
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: borderColor.withValues(alpha: 0.15),
+                  border: Border.all(color: borderColor.withValues(alpha: 0.5)),
+                ),
+                child: Center(
+                  child: Text(
+                    letter,
+                    style: GoogleFonts.outfit(
+                      color: textColor,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
               ),
-              child: Center(child: Text(letter,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  q.options[i],
                   style: GoogleFonts.outfit(
-                      color: textColor, fontSize: 11, fontWeight: FontWeight.w800))),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: Text(q.options[i], style: GoogleFonts.outfit(
-                color: textColor, fontSize: 13, fontWeight: FontWeight.w600))),
-            if (isCorrect)
-              Icon(Icons.check_circle_rounded, color: scheme.tertiary, size: 18),
-            if (isWrongPick)
-              Icon(Icons.cancel_rounded, color: scheme.error, size: 18),
-          ]),
+                    color: textColor,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (isCorrect)
+                Icon(
+                  Icons.check_circle_rounded,
+                  color: scheme.tertiary,
+                  size: 18,
+                ),
+              if (isWrongPick)
+                Icon(Icons.cancel_rounded, color: scheme.error, size: 18),
+            ],
+          ),
         ),
       ),
     );
@@ -490,43 +593,70 @@ WidgetsBinding.instance.addPostFrameCallback((_) => _refreshFromAi());
     final String title = pct >= 0.9
         ? 'Perfect Score, ${WaifuProfiles.currentPetName}!'
         : pct >= 0.7
-            ? 'Great Job!'
-            : pct >= 0.5
-                ? 'Not Bad~'
-                : 'Keep Learning!';
-    return Center(child: SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(
-          pct >= 0.9 ? Icons.emoji_events : pct >= 0.5 ? Icons.thumb_up : Icons.school,
-          color: scheme.tertiary,
-          size: 64,
+        ? 'Great Job!'
+        : pct >= 0.5
+        ? 'Not Bad~'
+        : 'Keep Learning!';
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              pct >= 0.9
+                  ? Icons.emoji_events
+                  : pct >= 0.5
+                  ? Icons.thumb_up
+                  : Icons.school,
+              color: scheme.tertiary,
+              size: 64,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              style: GoogleFonts.outfit(
+                color: tokens.onSurface,
+                fontSize: 22,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${_quiz.score} / $total correct',
+              style: GoogleFonts.outfit(color: scheme.tertiary, fontSize: 16),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '${(pct * 100).round()}% accuracy',
+              style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 13),
+            ),
+            const SizedBox(height: 28),
+            ElevatedButton(
+              onPressed: _reset,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: scheme.tertiary,
+                foregroundColor: scheme.onTertiary,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 14,
+                ),
+              ),
+              child: Text(
+                AppLocalizations.of(context).tryAgain,
+                style: GoogleFonts.outfit(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 16),
-        Text(title, style: GoogleFonts.outfit(
-            color: tokens.onSurface, fontSize: 22, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 8),
-        // TODO(i18n): Extract hardcoded string
-        Text('${_quiz.score} / $total correct',
-            style: GoogleFonts.outfit(color: scheme.tertiary, fontSize: 16)),
-        const SizedBox(height: 6),
-        // TODO(i18n): Extract hardcoded string
-        Text('${(pct * 100).round()}% accuracy',
-            style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 13)),
-        const SizedBox(height: 28),
-        ElevatedButton(
-          onPressed: _reset,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: scheme.tertiary,
-            foregroundColor: scheme.onTertiary,
-            elevation: 0,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-          ),
-          child: Text(AppLocalizations.of(context).tryAgain, style: GoogleFonts.outfit(
-              fontWeight: FontWeight.w800, fontSize: 15)),
-        ),
-      ]),
-    ));
+      ),
+    );
   }
 }

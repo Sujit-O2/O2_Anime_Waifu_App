@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:anime_waifu/services/smart_features/voice_automation_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/core/async/safe_async.dart';
 
 class VoiceAutomationPage extends StatefulWidget {
   const VoiceAutomationPage({super.key});
@@ -36,20 +38,25 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('voice_automation'));
-    _pulseCtrl =
-        AnimationController(vsync: this, duration: const Duration(seconds: 2))
-          ..repeat(reverse: true);
+    unawaited(AppDB.instance.recordUsage('voice_automation'));
+    _pulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
     _resultCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 400));
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
     _initSpeech();
     _loadData();
   }
 
   @override
   void dispose() {
-    _speech.stop();
+      safeUnawaited(
+        () => _speech.stop(),
+        context: 'voice_automation_page.speechStop',
+      );
     _textCtrl.dispose();
     _tabCtrl?.dispose();
     _pulseCtrl.dispose();
@@ -95,7 +102,10 @@ AppDB.instance.recordUsage('voice_automation'));
   Future<void> _toggleListening() async {
     HapticGate.run(HapticFeedback.lightImpact);
     if (_isListening) {
-      _speech.stop();
+      safeUnawaited(
+        () => _speech.stop(),
+        context: 'voice_automation_page.speechStop',
+      );
       setState(() => _isListening = false);
       if (_recognizedText.isNotEmpty) {
         await _processCommand(_recognizedText);
@@ -109,7 +119,7 @@ AppDB.instance.recordUsage('voice_automation'));
       _lastResult = '';
     });
 
-    _speech.listen(
+    final started = await _speech.listen(
       onResult: (val) {
         if (!mounted) return;
         setState(() {
@@ -120,14 +130,24 @@ AppDB.instance.recordUsage('voice_automation'));
       pauseFor: const Duration(seconds: 5),
       partialResults: true,
     );
+
+    if (started != true && mounted) {
+      AppLogger.warn('VoiceAutomation', 'speech_to_text.listen returned false');
+      setState(() {
+        _isListening = false;
+        _lastSuccess = false;
+        _lastResult = 'Failed to start listening. Check microphone permission.';
+      });
+    }
   }
 
   Future<void> _processCommand(String text) async {
     if (text.trim().isEmpty) return;
     final result = await _service.processVoiceCommand(text);
     final actionType = result['actionType'] as String? ?? 'unknown';
-    final params =
-        Map<String, dynamic>.from(result['parameters'] as Map? ?? {});
+    final params = Map<String, dynamic>.from(
+      result['parameters'] as Map? ?? {},
+    );
 
     if (actionType == 'unknown') {
       setState(() {
@@ -215,23 +235,30 @@ AppDB.instance.recordUsage('voice_automation'));
               child: Row(
                 children: [
                   IconButton(
-                    icon: Icon(Icons.arrow_back_ios_new,
-                        color: Colors.white.withValues(alpha: 0.7), size: 20),
+                    icon: Icon(
+                      Icons.arrow_back_ios_new,
+                      color: Colors.white.withValues(alpha: 0.7),
+                      size: 20,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const Spacer(),
-                  // TODO(i18n): wrap with AppLocalizations
-                  // TODO(i18n): wrap with AppLocalizations
-                  Text('VOICE AUTOMATION',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.5)),
+                  Text(
+                    'VOICE AUTOMATION',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
                   const Spacer(),
                   IconButton(
-                    icon: Icon(Icons.refresh_rounded,
-                        color: Colors.white.withValues(alpha: 0.54), size: 20),
+                    icon: Icon(
+                      Icons.refresh_rounded,
+                      color: Colors.white.withValues(alpha: 0.54),
+                      size: 20,
+                    ),
                     onPressed: _loadData,
                   ),
                 ],
@@ -245,14 +272,18 @@ AppDB.instance.recordUsage('voice_automation'));
               indicatorColor: const Color(0xFF00BCD4),
               indicatorWeight: 2,
               labelStyle: GoogleFonts.outfit(
-                  fontWeight: FontWeight.w700, fontSize: 14),
-              unselectedLabelStyle:
-                  GoogleFonts.outfit(fontWeight: FontWeight.w500),
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+              ),
+              unselectedLabelStyle: GoogleFonts.outfit(
+                fontWeight: FontWeight.w500,
+              ),
               tabs: const [
                 Tab(text: 'Commands', icon: Icon(Icons.mic_rounded, size: 16)),
                 Tab(
-                    text: 'History',
-                    icon: Icon(Icons.history_rounded, size: 16)),
+                  text: 'History',
+                  icon: Icon(Icons.history_rounded, size: 16),
+                ),
               ],
             ),
             Expanded(
@@ -275,11 +306,13 @@ AppDB.instance.recordUsage('voice_automation'));
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Center(
-            child: // TODO(i18n): wrap with AppLocalizations
- // TODO(i18n): wrap with AppLocalizations
- Text('Tap a command or use voice input',
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
+            child: Text(
+              'Tap a command or use voice input',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 12,
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           GridView.builder(
@@ -309,8 +342,9 @@ AppDB.instance.recordUsage('voice_automation'));
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.04),
                     borderRadius: BorderRadius.circular(16),
-                    border:
-                        Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.12),
+                    ),
                   ),
                   padding: const EdgeInsets.all(14),
                   child: Column(
@@ -322,21 +356,31 @@ AppDB.instance.recordUsage('voice_automation'));
                           color: color.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Icon(_getCommandIcon(cmd),
-                            color: color, size: 24),
+                        child: Icon(
+                          _getCommandIcon(cmd),
+                          color: color,
+                          size: 24,
+                        ),
                       ),
                       const SizedBox(height: 10),
-                      Text(cmd['label'] as String? ?? '',
-                          style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700)),
+                      Text(
+                        cmd['label'] as String? ?? '',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(cmd['description'] as String? ?? '',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+                      Text(
+                        cmd['description'] as String? ?? '',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.54),
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -349,20 +393,20 @@ AppDB.instance.recordUsage('voice_automation'));
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(16),
-              border:
-                  Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // TODO(i18n): wrap with AppLocalizations
-                // TODO(i18n): wrap with AppLocalizations
-                Text('QUICK EXAMPLES',
-                    style: GoogleFonts.outfit(
-                        color: const Color(0xFF00BCD4),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1)),
+                Text(
+                  'QUICK EXAMPLES',
+                  style: GoogleFonts.outfit(
+                    color: const Color(0xFF00BCD4),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 6,
@@ -396,11 +440,16 @@ AppDB.instance.recordUsage('voice_automation'));
           color: Colors.white.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-              color: const Color(0xFF00BCD4).withValues(alpha: 0.3)),
+            color: const Color(0xFF00BCD4).withValues(alpha: 0.3),
+          ),
         ),
-        child: Text('"$example"',
-            style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.7), fontSize: 11)),
+        child: Text(
+          '"$example"',
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.7),
+            fontSize: 11,
+          ),
+        ),
       ),
     );
   }
@@ -408,21 +457,31 @@ AppDB.instance.recordUsage('voice_automation'));
   Widget _buildHistoryTab() {
     return _history.isEmpty
         ? Center(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-                const Icon(Icons.history_rounded,
-                    color: Colors.white12, size: 64),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.history_rounded,
+                  color: Colors.white12,
+                  size: 64,
+                ),
                 const SizedBox(height: 12),
-                // TODO(i18n): wrap with AppLocalizations
-                // TODO(i18n): wrap with AppLocalizations
-                Text('No commands yet',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.38), fontSize: 16)),
+                Text(
+                  'No commands yet',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 16,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                // TODO(i18n): wrap with AppLocalizations
-                // TODO(i18n): wrap with AppLocalizations
-                Text('Your voice commands will appear here',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
+                Text(
+                  'Your voice commands will appear here',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.24),
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
           )
@@ -432,15 +491,17 @@ AppDB.instance.recordUsage('voice_automation'));
             separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (_, i) {
               final entry = _history[i];
-              final color =
-                  entry.success ? const Color(0xFF4CAF50) : Colors.redAccent;
+              final color = entry.success
+                  ? const Color(0xFF4CAF50)
+                  : Colors.redAccent;
               return Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.circular(16),
-                  border:
-                      Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.12),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -451,11 +512,12 @@ AppDB.instance.recordUsage('voice_automation'));
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
-                          entry.success
-                              ? Icons.check_rounded
-                              : Icons.close_rounded,
-                          color: color,
-                          size: 18),
+                        entry.success
+                            ? Icons.check_rounded
+                            : Icons.close_rounded,
+                        color: color,
+                        size: 18,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -463,21 +525,29 @@ AppDB.instance.recordUsage('voice_automation'));
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                              '"${entry.rawText.length > 40 ? '${entry.rawText.substring(0, 40)}...' : entry.rawText}"',
-                              style: GoogleFonts.outfit(
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600)),
+                            '"${entry.rawText.length > 40 ? '${entry.rawText.substring(0, 40)}...' : entry.rawText}"',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           const SizedBox(height: 4),
                           Text(
-                              '${_formatActionName(entry.actionType)} • ${_formatTimestamp(entry.timestamp)}',
-                              style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
+                            '${_formatActionName(entry.actionType)} • ${_formatTimestamp(entry.timestamp)}',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.38),
+                              fontSize: 11,
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.arrow_forward_ios_rounded,
-                        color: Colors.white12, size: 12),
+                    const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: Colors.white12,
+                      size: 12,
+                    ),
                   ],
                 ),
               );
@@ -498,24 +568,31 @@ AppDB.instance.recordUsage('voice_automation'));
           ],
         ),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
           if (_lastResult.isNotEmpty)
             SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.5),
-                end: Offset.zero,
-              ).animate(CurvedAnimation(
-                parent: _resultCtrl,
-                curve: Curves.easeOutCubic,
-              )),
+              position:
+                  Tween<Offset>(
+                    begin: const Offset(0, 0.5),
+                    end: Offset.zero,
+                  ).animate(
+                    CurvedAnimation(
+                      parent: _resultCtrl,
+                      curve: Curves.easeOutCubic,
+                    ),
+                  ),
               child: FadeTransition(
                 opacity: _resultCtrl,
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 12),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: _lastSuccess
                         ? const Color(0xFF4CAF50).withValues(alpha: 0.12)
@@ -530,22 +607,26 @@ AppDB.instance.recordUsage('voice_automation'));
                   child: Row(
                     children: [
                       Icon(
-                          _lastSuccess
-                              ? Icons.check_circle_rounded
-                              : Icons.error_rounded,
-                          color: _lastSuccess
-                              ? const Color(0xFF4CAF50)
-                              : Colors.redAccent,
-                          size: 18),
+                        _lastSuccess
+                            ? Icons.check_circle_rounded
+                            : Icons.error_rounded,
+                        color: _lastSuccess
+                            ? const Color(0xFF4CAF50)
+                            : Colors.redAccent,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(_lastResult,
-                            style: GoogleFonts.outfit(
-                                color: _lastSuccess
-                                    ? const Color(0xFF4CAF50)
-                                    : Colors.redAccent,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600)),
+                        child: Text(
+                          _lastResult,
+                          style: GoogleFonts.outfit(
+                            color: _lastSuccess
+                                ? const Color(0xFF4CAF50)
+                                : Colors.redAccent,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -561,20 +642,28 @@ AppDB.instance.recordUsage('voice_automation'));
                     color: Colors.white.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.12)),
+                      color: Colors.white.withValues(alpha: 0.12),
+                    ),
                   ),
                   child: TextField(
                     controller: _textCtrl,
                     style: GoogleFonts.outfit(
-                        color: Colors.white, fontSize: 14),
+                      color: Colors.white,
+                      fontSize: 14,
+                    ),
                     decoration: InputDecoration(
                       hintText: 'Type a command...',
                       hintStyle: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
+                        color: Colors.white.withValues(alpha: 0.38),
+                        fontSize: 13,
+                      ),
                       border: InputBorder.none,
                       suffixIcon: IconButton(
-                        icon: const Icon(Icons.send_rounded,
-                            color: Color(0xFF00BCD4), size: 20),
+                        icon: const Icon(
+                          Icons.send_rounded,
+                          color: Color(0xFF00BCD4),
+                          size: 20,
+                        ),
                         onPressed: _submitTextInput,
                       ),
                     ),
@@ -588,8 +677,9 @@ AppDB.instance.recordUsage('voice_automation'));
                 child: AnimatedBuilder(
                   animation: _pulseCtrl,
                   builder: (_, _) {
-                    final scale =
-                        _isListening ? 1.0 + _pulseCtrl.value * 0.12 : 1.0;
+                    final scale = _isListening
+                        ? 1.0 + _pulseCtrl.value * 0.12
+                        : 1.0;
                     final pulseOpacity = _isListening
                         ? 0.3 * (1 - _pulseCtrl.value)
                         : 0.0;
@@ -602,8 +692,9 @@ AppDB.instance.recordUsage('voice_automation'));
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: const Color(0xFF00BCD4)
-                                  .withValues(alpha: pulseOpacity),
+                              color: const Color(
+                                0xFF00BCD4,
+                              ).withValues(alpha: pulseOpacity),
                               width: 2,
                             ),
                           ),
@@ -618,33 +709,38 @@ AppDB.instance.recordUsage('voice_automation'));
                               gradient: RadialGradient(
                                 colors: _isListening
                                     ? [
-                                        const Color(0xFF00BCD4)
-                                            .withValues(alpha: 0.4),
-                                        const Color(0xFF00BCD4)
-                                            .withValues(alpha: 0.1),
+                                        const Color(
+                                          0xFF00BCD4,
+                                        ).withValues(alpha: 0.4),
+                                        const Color(
+                                          0xFF00BCD4,
+                                        ).withValues(alpha: 0.1),
                                       ]
                                     : [
-                                        const Color(0xFF00BCD4)
-                                            .withValues(alpha: 0.25),
-                                        const Color(0xFF00BCD4)
-                                            .withValues(alpha: 0.05),
+                                        const Color(
+                                          0xFF00BCD4,
+                                        ).withValues(alpha: 0.25),
+                                        const Color(
+                                          0xFF00BCD4,
+                                        ).withValues(alpha: 0.05),
                                       ],
                               ),
                               border: Border.all(
-                                color: const Color(0xFF00BCD4)
-                                    .withValues(
-                                        alpha: _isListening ? 0.8 : 0.4),
+                                color: const Color(
+                                  0xFF00BCD4,
+                                ).withValues(alpha: _isListening ? 0.8 : 0.4),
                                 width: 2,
                               ),
                             ),
                             child: Icon(
-                                _isListening
-                                    ? Icons.mic_rounded
-                                    : Icons.mic_none_rounded,
-                                color: _speechReady
-                                    ? const Color(0xFF00BCD4)
-                                    : Colors.white.withValues(alpha: 0.24),
-                                size: 28),
+                              _isListening
+                                  ? Icons.mic_rounded
+                                  : Icons.mic_none_rounded,
+                              color: _speechReady
+                                  ? const Color(0xFF00BCD4)
+                                  : Colors.white.withValues(alpha: 0.24),
+                              size: 28,
+                            ),
                           ),
                         ),
                       ],
@@ -656,25 +752,30 @@ AppDB.instance.recordUsage('voice_automation'));
           ),
           const SizedBox(height: 4),
           Text(
-              _isListening
-                  ? 'Listening... tap to stop'
-                  : _speechReady
-                      ? 'Tap mic to speak'
-                      : 'Speech not available',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
-                  color: _isListening
-                      ? const Color(0xFF00BCD4)
-                      : Colors.white.withValues(alpha: 0.38),
-                  fontSize: 11)),
+            _isListening
+                ? 'Listening... tap to stop'
+                : _speechReady
+                ? 'Tap mic to speak'
+                : 'Speech not available',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(
+              color: _isListening
+                  ? const Color(0xFF00BCD4)
+                  : Colors.white.withValues(alpha: 0.38),
+              fontSize: 11,
+            ),
+          ),
           if (_recognizedText.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text('"$_recognizedText"',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.60),
-                      fontSize: 12,
-                      fontStyle: FontStyle.italic)),
+              child: Text(
+                '"$_recognizedText"',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.60),
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
             ),
         ],
       ),

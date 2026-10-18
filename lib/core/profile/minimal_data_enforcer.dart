@@ -1,0 +1,3 @@
+class MinimalDataEnforcer {
+  void enforce() {}
+}

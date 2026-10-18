@@ -1,0 +1,3 @@
+class PreferenceReset {
+  void resetPreferences() {}
+}

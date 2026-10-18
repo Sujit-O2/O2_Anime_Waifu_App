@@ -27,8 +27,7 @@ class DeepLinkSafeScaffold extends StatelessWidget {
   });
 
   Future<bool> _handleBack(BuildContext context) async {
-    // TODO(Architecture): Migrate FocusManager.instance to DI
-FocusManager.instance.primaryFocus?.unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     if (onBack != null && !(await onBack!())) return false;
     if (!context.mounted) return false;
     if (Navigator.canPop(context)) return true;
@@ -54,10 +53,11 @@ FocusManager.instance.primaryFocus?.unfocus();
 }
 
 /// Helper for `leading` close buttons on deep-link-safe pages.
-Future<void> deepLinkSafePop(BuildContext context,
-    {String fallbackRoute = '/'}) async {
-  // TODO(Architecture): Migrate FocusManager.instance to DI
-FocusManager.instance.primaryFocus?.unfocus();
+Future<void> deepLinkSafePop(
+  BuildContext context, {
+  String fallbackRoute = '/',
+}) async {
+  FocusManager.instance.primaryFocus?.unfocus();
   if (Navigator.canPop(context)) {
     Navigator.of(context).pop();
   } else {

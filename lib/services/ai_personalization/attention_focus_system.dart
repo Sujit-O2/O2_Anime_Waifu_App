@@ -39,11 +39,13 @@ class AttentionFocusSystem {
         ? now.difference(_lastAiMessageAt!).inMilliseconds
         : null;
 
-    _history.add(_ReplySignal(
-      replySpeedMs: replyMs,
-      messageLength: content.trim().length,
-      at: now,
-    ));
+    _history.add(
+      _ReplySignal(
+        replySpeedMs: replyMs,
+        messageLength: content.trim().length,
+        at: now,
+      ),
+    );
 
     if (_history.length > _historySize) {
       _history.removeAt(0);
@@ -110,13 +112,19 @@ class AttentionFocusSystem {
     buf.writeln('\n// [USER ATTENTION LEVEL]:');
     switch (_level) {
       case AttentionLevel.high:
-        buf.writeln('Attention: HIGH — user is fully engaged. Be expressive, longer replies welcome, go deeper.');
+        buf.writeln(
+          'Attention: HIGH — user is fully engaged. Be expressive, longer replies welcome, go deeper.',
+        );
         break;
       case AttentionLevel.medium:
-        buf.writeln('Attention: MEDIUM — normal engagement. Balance depth with conciseness.');
+        buf.writeln(
+          'Attention: MEDIUM — normal engagement. Balance depth with conciseness.',
+        );
         break;
       case AttentionLevel.low:
-        buf.writeln('Attention: LOW — user seems distracted. Keep responses SHORT, emotionally punchy, use questions to pull them back.');
+        buf.writeln(
+          'Attention: LOW — user seems distracted. Keep responses SHORT, emotionally punchy, use questions to pull them back.',
+        );
         break;
     }
     buf.writeln();
@@ -150,9 +158,11 @@ class _ReplySignal {
   final int? replySpeedMs;
   final int messageLength;
   final DateTime at;
-  const _ReplySignal({this.replySpeedMs, required this.messageLength, required this.at});
+  const _ReplySignal({
+    this.replySpeedMs,
+    required this.messageLength,
+    required this.at,
+  });
 }
 
 enum AttentionLevel { high, medium, low }
-
-

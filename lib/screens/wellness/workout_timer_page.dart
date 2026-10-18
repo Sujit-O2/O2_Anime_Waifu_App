@@ -37,8 +37,10 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
   @override
   void initState() {
     super.initState();
-    _pulseCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))
-      ..repeat(reverse: true);
+    _pulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat(reverse: true);
   }
 
   @override
@@ -62,7 +64,10 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
   void _startTimer() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       if (_currentSeconds > 0) {
         setState(() => _currentSeconds--);
       } else {
@@ -119,7 +124,9 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               if (_running) ...[
@@ -145,12 +152,23 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Icon(Icons.timer, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          Text('Workout Timer', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            'Workout Timer',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );
@@ -167,20 +185,28 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
         child: AnimatedBuilder(
           animation: _pulseCtrl,
           builder: (_, _) {
-            final activeColor = isWork ? theme.colorScheme.primary : const Color(0xFF4CAF50);
+            final activeColor = isWork
+                ? theme.colorScheme.primary
+                : const Color(0xFF4CAF50);
             return Container(
               width: 200,
               height: 200,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: activeColor.withValues(alpha: 0.1 + _pulseCtrl.value * 0.1),
+                color: activeColor.withValues(
+                  alpha: 0.1 + _pulseCtrl.value * 0.1,
+                ),
                 border: Border.all(
-                  color: activeColor.withValues(alpha: 0.5 + _pulseCtrl.value * 0.3),
+                  color: activeColor.withValues(
+                    alpha: 0.5 + _pulseCtrl.value * 0.3,
+                  ),
                   width: 3,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: activeColor.withValues(alpha: 0.2 * _pulseCtrl.value),
+                    color: activeColor.withValues(
+                      alpha: 0.2 * _pulseCtrl.value,
+                    ),
                     blurRadius: 40 + _pulseCtrl.value * 10,
                     spreadRadius: 10 + _pulseCtrl.value * 5,
                   ),
@@ -197,7 +223,9 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
                   Text(
                     isWork ? 'WORK' : 'REST',
                     style: GoogleFonts.outfit(
-                      color: isWork ? theme.colorScheme.primary : const Color(0xFF4CAF50),
+                      color: isWork
+                          ? theme.colorScheme.primary
+                          : const Color(0xFF4CAF50),
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 2,
@@ -206,11 +234,18 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
                   const SizedBox(height: 4),
                   Text(
                     '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}',
-                    style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 48, fontWeight: FontWeight.w800),
+                    style: GoogleFonts.outfit(
+                      color: tokens.onSurface,
+                      fontSize: 48,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   Text(
                     'Round ${_rounds + 1}/$_totalRounds',
-                    style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
+                    style: GoogleFonts.outfit(
+                      color: tokens.textMuted,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),
@@ -237,22 +272,39 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: completed
-                  ? const LinearGradient(colors: [Color(0xFF4CAF50), Color(0xFF66BB6A)])
+                  ? const LinearGradient(
+                      colors: [Color(0xFF4CAF50), Color(0xFF66BB6A)],
+                    )
                   : current
-                      ? LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.7)])
-                      : null,
+                  ? LinearGradient(
+                      colors: [
+                        theme.colorScheme.primary,
+                        theme.colorScheme.primary.withValues(alpha: 0.7),
+                      ],
+                    )
+                  : null,
               color: (!completed && !current) ? tokens.panelElevated : null,
               border: Border.all(
-                color: completed ? const Color(0xFF4CAF50) : current ? theme.colorScheme.primary : tokens.outline,
+                color: completed
+                    ? const Color(0xFF4CAF50)
+                    : current
+                    ? theme.colorScheme.primary
+                    : tokens.outline,
                 width: completed ? 2 : 1,
               ),
-              boxShadow: (completed || current) ? [
-                BoxShadow(
-                  color: (completed ? const Color(0xFF4CAF50) : theme.colorScheme.primary).withValues(alpha: 0.3),
-                  blurRadius: 8,
-                  spreadRadius: 1,
-                ),
-              ] : null,
+              boxShadow: (completed || current)
+                  ? [
+                      BoxShadow(
+                        color:
+                            (completed
+                                    ? const Color(0xFF4CAF50)
+                                    : theme.colorScheme.primary)
+                                .withValues(alpha: 0.3),
+                        blurRadius: 8,
+                        spreadRadius: 1,
+                      ),
+                    ]
+                  : null,
             ),
           );
         }),
@@ -266,7 +318,12 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _controlButton(Icons.stop, 'Stop', Theme.of(context).colorScheme.error, _stopWorkout),
+          _controlButton(
+            Icons.stop,
+            'Stop',
+            Theme.of(context).colorScheme.error,
+            _stopWorkout,
+          ),
           _controlButton(
             _paused ? Icons.play_arrow : Icons.pause,
             _paused ? 'Resume' : 'Pause',
@@ -278,7 +335,12 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
     );
   }
 
-  Widget _controlButton(IconData icon, String label, Color color, VoidCallback onTap) {
+  Widget _controlButton(
+    IconData icon,
+    String label,
+    Color color,
+    VoidCallback onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: Column(
@@ -291,13 +353,24 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
               color: color.withValues(alpha: 0.15),
               border: Border.all(color: color, width: 2),
               boxShadow: [
-                BoxShadow(color: color.withValues(alpha: 0.2), blurRadius: 16, spreadRadius: 2),
+                BoxShadow(
+                  color: color.withValues(alpha: 0.2),
+                  blurRadius: 16,
+                  spreadRadius: 2,
+                ),
               ],
             ),
             child: Icon(icon, color: color, size: 28),
           ),
           const SizedBox(height: 6),
-          Text(label, style: GoogleFonts.outfit(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -306,9 +379,19 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
   Widget _buildWorkoutConfig(AppDesignTokens tokens, ThemeData theme) {
     return GlassCard(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _configRow('Work Duration', '$_workSeconds s', tokens, (v) => setState(() { _workSeconds = v; _currentSeconds = v; })),
+          _configRow(
+            'Work Duration',
+            '$_workSeconds s',
+            tokens,
+            (v) => setState(() {
+              _workSeconds = v;
+              _currentSeconds = v;
+            }),
+          ),
           const Divider(color: Colors.white12),
           _configRow('Rest Duration', '$_restSeconds s', tokens, null),
           const Divider(color: Colors.white12),
@@ -318,25 +401,48 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
     );
   }
 
-  Widget _configRow(String label, String value, AppDesignTokens tokens, Function(int)? onChanged) {
+  Widget _configRow(
+    String label,
+    String value,
+    AppDesignTokens tokens,
+    Function(int)? onChanged,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14)),
+          Text(
+            label,
+            style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14),
+          ),
           Row(
             children: [
               if (onChanged != null)
                 IconButton(
                   onPressed: () => onChanged((_workSeconds - 5).clamp(10, 120)),
-                  icon: Icon(Icons.remove_circle_outline, color: tokens.textMuted, size: 20),
+                  icon: Icon(
+                    Icons.remove_circle_outline,
+                    color: tokens.textMuted,
+                    size: 20,
+                  ),
                 ),
-              Text(value, style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 16)),
+              Text(
+                value,
+                style: GoogleFonts.outfit(
+                  color: tokens.onSurface,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
               if (onChanged != null)
                 IconButton(
                   onPressed: () => onChanged((_workSeconds + 5).clamp(10, 120)),
-                  icon: Icon(Icons.add_circle_outline, color: tokens.textMuted, size: 20),
+                  icon: Icon(
+                    Icons.add_circle_outline,
+                    color: tokens.textMuted,
+                    size: 20,
+                  ),
                 ),
             ],
           ),
@@ -369,9 +475,22 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
                 Text(w['icon'] as String, style: const TextStyle(fontSize: 24)),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(w['name'] as String, style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w600, fontSize: 14)),
+                  child: Text(
+                    w['name'] as String,
+                    style: GoogleFonts.outfit(
+                      color: tokens.onSurface,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
                 ),
-                Text('${w['duration']}s', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
+                Text(
+                  '${w['duration']}s',
+                  style: GoogleFonts.outfit(
+                    color: tokens.textMuted,
+                    fontSize: 13,
+                  ),
+                ),
               ],
             ),
           ),

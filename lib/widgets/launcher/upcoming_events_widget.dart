@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -56,8 +55,7 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
         return;
       }
 
-      final events = await // TODO(Architecture): Migrate AndroidBridge.instance to DI
-AndroidBridge.instance.getTodayEvents();
+      final events = await AndroidBridge.instance.getTodayEvents();
       if (mounted) {
         // Filter to upcoming only
         final now = DateTime.now();
@@ -71,7 +69,7 @@ AndroidBridge.instance.getTodayEvents();
           _isLoading = false;
         });
       }
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -126,7 +124,8 @@ AndroidBridge.instance.getTodayEvents();
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(
-                        LauncherWidgetSpacing.radiusSmall),
+                      LauncherWidgetSpacing.radiusSmall,
+                    ),
                   ),
                   child: Text(
                     '${_events.length}',
@@ -144,7 +143,8 @@ AndroidBridge.instance.getTodayEvents();
             Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                    vertical: LauncherWidgetSpacing.large),
+                  vertical: LauncherWidgetSpacing.large,
+                ),
                 child: SizedBox(
                   width: LauncherWidgetSpacing.iconLarge,
                   height: LauncherWidgetSpacing.iconLarge,
@@ -164,12 +164,13 @@ AndroidBridge.instance.getTodayEvents();
                   await openAppSettings();
                 } else if (s.isGranted && mounted) {
                   setState(() => _isLoading = true);
-                  _loadEvents();
+                  await _loadEvents();
                 }
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                    vertical: LauncherWidgetSpacing.medium),
+                  vertical: LauncherWidgetSpacing.medium,
+                ),
                 child: Row(
                   children: [
                     Icon(
@@ -195,7 +196,8 @@ AndroidBridge.instance.getTodayEvents();
             Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                    vertical: LauncherWidgetSpacing.medium),
+                  vertical: LauncherWidgetSpacing.medium,
+                ),
                 child: Text(
                   'No upcoming events today ✨',
                   style: GoogleFonts.outfit(
@@ -246,8 +248,7 @@ AndroidBridge.instance.getTodayEvents();
                                       color: color,
                                       boxShadow: [
                                         BoxShadow(
-                                          color:
-                                              color.withValues(alpha: 0.4),
+                                          color: color.withValues(alpha: 0.4),
                                           blurRadius: 6,
                                         ),
                                       ],
@@ -257,25 +258,25 @@ AndroidBridge.instance.getTodayEvents();
                                     Container(
                                       width: 1,
                                       height: LauncherWidgetSpacing.large,
-                                      color: Colors.white
-                                          .withValues(alpha: 0.08),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.08,
+                                      ),
                                     ),
                                 ],
                               ),
                             ),
-                            const SizedBox(
-                                width: LauncherWidgetSpacing.small),
+                            const SizedBox(width: LauncherWidgetSpacing.small),
                             // Event title + description
                             Expanded(
                               child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     event.title,
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white
-                                          .withValues(alpha: 0.85),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.85,
+                                      ),
                                       fontSize:
                                           LauncherWidgetSpacing.fontSubtitle,
                                       fontWeight: FontWeight.w600,
@@ -284,14 +285,16 @@ AndroidBridge.instance.getTodayEvents();
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   const SizedBox(
-                                      height: LauncherWidgetSpacing.tiny),
+                                    height: LauncherWidgetSpacing.tiny,
+                                  ),
                                   Text(
                                     event.description.isNotEmpty
                                         ? event.description
                                         : 'No description',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white
-                                          .withValues(alpha: 0.35),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.35,
+                                      ),
                                       fontSize:
                                           LauncherWidgetSpacing.fontMedium,
                                     ),
@@ -301,8 +304,7 @@ AndroidBridge.instance.getTodayEvents();
                                 ],
                               ),
                             ),
-                            const SizedBox(
-                                width: LauncherWidgetSpacing.small),
+                            const SizedBox(width: LauncherWidgetSpacing.small),
                             // Time + countdown badge
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
@@ -311,23 +313,23 @@ AndroidBridge.instance.getTodayEvents();
                                   timeStr,
                                   style: GoogleFonts.orbitron(
                                     color: color.withValues(alpha: 0.8),
-                                    fontSize:
-                                        LauncherWidgetSpacing.fontMedium,
+                                    fontSize: LauncherWidgetSpacing.fontMedium,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 const SizedBox(
-                                    height: LauncherWidgetSpacing.tiny),
+                                  height: LauncherWidgetSpacing.tiny,
+                                ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal:
-                                        LauncherWidgetSpacing.small - 2,
+                                    horizontal: LauncherWidgetSpacing.small - 2,
                                     vertical: LauncherWidgetSpacing.tiny / 2,
                                   ),
                                   decoration: BoxDecoration(
                                     color: color.withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(
-                                        LauncherWidgetSpacing.radiusTiny),
+                                      LauncherWidgetSpacing.radiusTiny,
+                                    ),
                                   ),
                                   child: Text(
                                     countdown,

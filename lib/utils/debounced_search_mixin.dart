@@ -14,15 +14,19 @@ import 'package:flutter/widgets.dart';
 
 /// Mixin for State classes performing debounced async search.
 mixin DebouncedSearchMixin<T extends StatefulWidget> on State<T> {
-  late final Debouncer _searchDebouncer =
-      Debouncer(delay: AppDurations.searchDebounce);
+  late final Debouncer _searchDebouncer = Debouncer(
+    delay: AppDurations.searchDebounce,
+  );
   int _searchToken = 0;
   bool _searchDisposed = false;
 
   /// Call from `onChanged` / chip taps. Only [query]s with
   /// length >= [AppDurations.searchMinQueryLength] (or empty-clear) run.
   @protected
-  void debouncedSearch(String query, Future<void> Function(String q, int token) run) {
+  void debouncedSearch(
+    String query,
+    Future<void> Function(String q, int token) run,
+  ) {
     _searchDebouncer.run(() {
       if (_searchDisposed || !mounted) return;
       final token = ++_searchToken;

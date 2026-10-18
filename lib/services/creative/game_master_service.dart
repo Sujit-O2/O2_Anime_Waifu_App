@@ -2,7 +2,6 @@ import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-
 /// 🎮 Game Master Mode Service
 ///
 /// For tabletop RPGs - generate NPCs, plot twists, and world-building elements.
@@ -22,7 +21,10 @@ class GameMasterService {
 
   Future<void> initialize() async {
     await _loadData();
-    AppLogger.debug('GameMaster', 'Initialized with $_totalCampaigns campaigns');
+    AppLogger.debug(
+      'GameMaster',
+      'Initialized with $_totalCampaigns campaigns',
+    );
   }
 
   Future<RPGCampaign> createCampaign({
@@ -219,7 +221,10 @@ class GameMasterService {
   }
 
   Future<void> addSession(
-      String campaignId, String title, String description) async {
+    String campaignId,
+    String title,
+    String description,
+  ) async {
     final campaignIndex = _campaigns.indexWhere((c) => c.id == campaignId);
     if (campaignIndex == -1) return;
 
@@ -382,8 +387,9 @@ class GameMasterService {
       greetings.add('"I have just the thing you\'ve been searching for."');
     } else if (npc.role == NPCRole.villain) {
       greetings.add('"Ah, so you\'ve finally arrived. I expected you sooner."');
-      greetings
-          .add('"We meet again, though not under the best circumstances."');
+      greetings.add(
+        '"We meet again, though not under the best circumstances."',
+      );
     } else {
       greetings.add('"Greetings, traveler. What brings you to these parts?"');
       greetings.add('"It\'s not often we see strangers in these lands."');
@@ -403,8 +409,9 @@ class GameMasterService {
       threats.add('"You should reconsider before things get ugly."');
     } else {
       threats.add('"Please, let\'s not do this. There must be another way."');
-      threats
-          .add('"I don\'t want to fight, but I will defend myself if I must."');
+      threats.add(
+        '"I don\'t want to fight, but I will defend myself if I must."',
+      );
     }
 
     return threats[DateTime.now().millisecondsSinceEpoch % threats.length];
@@ -415,15 +422,18 @@ class GameMasterService {
 
     if (npc.role == NPCRole.questGiver) {
       requests.add(
-          '"There\'s a task that needs doing, and I think you\'re the one for it."');
-      requests
-          .add('"I have a proposition that could benefit us both greatly."');
+        '"There\'s a task that needs doing, and I think you\'re the one for it."',
+      );
+      requests.add(
+        '"I have a proposition that could benefit us both greatly."',
+      );
     } else if (npc.role == NPCRole.informant) {
       requests.add('"I have information you need, but it comes at a price."');
       requests.add('"I know things, but sharing knowledge requires trust."');
     } else {
-      requests
-          .add('"Could you help me with something? I\'m in a bit of a bind."');
+      requests.add(
+        '"Could you help me with something? I\'m in a bit of a bind."',
+      );
       requests.add('"There\'s something I need, but I can\'t get it myself."');
     }
 
@@ -532,10 +542,10 @@ class GameMasterService {
     final difficultyMod = difficulty == DifficultyLevel.easy
         ? 'Beginner-Friendly'
         : difficulty == DifficultyLevel.medium
-            ? 'Moderate Challenge'
-            : difficulty == DifficultyLevel.hard
-                ? 'Experienced Players'
-                : 'Veterans Only';
+        ? 'Moderate Challenge'
+        : difficulty == DifficultyLevel.hard
+        ? 'Experienced Players'
+        : 'Veterans Only';
 
     return '🎲 Campaign Ideas (${genre.name} - $difficultyMod, $playerCount players):\n${ideas.asMap().entries.map((e) => '${e.key + 1}. ${e.value}').join('\n')}';
   }
@@ -562,8 +572,9 @@ class GameMasterService {
       return 'No campaigns created yet. Start your first RPG adventure!';
     }
 
-    final active =
-        _campaigns.where((c) => c.status == CampaignStatus.inProgress).length;
+    final active = _campaigns
+        .where((c) => c.status == CampaignStatus.inProgress)
+        .length;
 
     final byGenre = <RPGGenre, int>{};
     for (final campaign in _campaigns) {
@@ -591,7 +602,8 @@ class GameMasterService {
   List<NPC> getNpcs({String? campaignId}) {
     if (campaignId == null) return List.unmodifiable(_npcs);
     return List.unmodifiable(
-        _npcs.where((npc) => npc.campaignId == campaignId));
+      _npcs.where((npc) => npc.campaignId == campaignId),
+    );
   }
 
   Future<void> _saveData() async {
@@ -601,13 +613,15 @@ class GameMasterService {
         'campaigns': _campaigns.take(20).map((c) => c.toJson()).toList(),
         'npcs': _npcs.take(100).map((n) => n.toJson()).toList(),
         'plotTwists': _plotTwists.take(50).map((p) => p.toJson()).toList(),
-        'worldElements':
-            _worldElements.take(50).map((w) => w.toJson()).toList(),
+        'worldElements': _worldElements
+            .take(50)
+            .map((w) => w.toJson())
+            .toList(),
         'totalCampaigns': _totalCampaigns,
         'totalNPCs': _totalNPCs,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('GameMaster', 'Save error: $e');
     }
   }
@@ -621,25 +635,37 @@ class GameMasterService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _campaigns.clear();
-        _campaigns.addAll((data['campaigns'] as List<dynamic>? ?? [])
-            .map((c) => RPGCampaign.fromJson(c as Map<String, dynamic>)));
+        _campaigns.addAll(
+          (data['campaigns'] as List<dynamic>? ?? []).map(
+            (c) => RPGCampaign.fromJson(c as Map<String, dynamic>),
+          ),
+        );
 
         _npcs.clear();
-        _npcs.addAll((data['npcs'] as List<dynamic>? ?? [])
-            .map((n) => NPC.fromJson(n as Map<String, dynamic>)));
+        _npcs.addAll(
+          (data['npcs'] as List<dynamic>? ?? []).map(
+            (n) => NPC.fromJson(n as Map<String, dynamic>),
+          ),
+        );
 
         _plotTwists.clear();
-        _plotTwists.addAll((data['plotTwists'] as List<dynamic>? ?? [])
-            .map((p) => PlotTwist.fromJson(p as Map<String, dynamic>)));
+        _plotTwists.addAll(
+          (data['plotTwists'] as List<dynamic>? ?? []).map(
+            (p) => PlotTwist.fromJson(p as Map<String, dynamic>),
+          ),
+        );
 
         _worldElements.clear();
-        _worldElements.addAll((data['worldElements'] as List<dynamic>? ?? [])
-            .map((w) => WorldElement.fromJson(w as Map<String, dynamic>)));
+        _worldElements.addAll(
+          (data['worldElements'] as List<dynamic>? ?? []).map(
+            (w) => WorldElement.fromJson(w as Map<String, dynamic>),
+          ),
+        );
 
         _totalCampaigns = data['totalCampaigns'] as int? ?? 0;
         _totalNPCs = data['totalNPCs'] as int? ?? 0;
       }
-    } catch (e, st) {
+    } catch (e) {
       AppLogger.debug('GameMaster', 'Load error: $e');
     }
   }
@@ -713,51 +739,51 @@ class RPGCampaign {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'genre': genre.name,
-        'description': description,
-        'setting': setting,
-        'playerCount': playerCount,
-        'difficulty': difficulty.name,
-        'status': status.name,
-        'sessions': sessions,
-        'npcs': npcs,
-        'plotTwists': plotTwists,
-        'worldElements': worldElements,
-        'currentSession': currentSession,
-        'mainPlot': mainPlot,
-        'themes': themes,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'genre': genre.name,
+    'description': description,
+    'setting': setting,
+    'playerCount': playerCount,
+    'difficulty': difficulty.name,
+    'status': status.name,
+    'sessions': sessions,
+    'npcs': npcs,
+    'plotTwists': plotTwists,
+    'worldElements': worldElements,
+    'currentSession': currentSession,
+    'mainPlot': mainPlot,
+    'themes': themes,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory RPGCampaign.fromJson(Map<String, dynamic> json) => RPGCampaign(
-        id: json['id'],
-        title: json['title'],
-        genre: RPGGenre.values.firstWhere(
-          (e) => e.name == json['genre'],
-          orElse: () => RPGGenre.fantasy,
-        ),
-        description: json['description'],
-        setting: json['setting'],
-        playerCount: json['playerCount'],
-        difficulty: DifficultyLevel.values.firstWhere(
-          (e) => e.name == json['difficulty'],
-          orElse: () => DifficultyLevel.medium,
-        ),
-        status: CampaignStatus.values.firstWhere(
-          (e) => e.name == json['status'],
-          orElse: () => CampaignStatus.planning,
-        ),
-        sessions: List<String>.from(json['sessions'] ?? []),
-        npcs: List<String>.from(json['npcs'] ?? []),
-        plotTwists: List<String>.from(json['plotTwists'] ?? []),
-        worldElements: List<String>.from(json['worldElements'] ?? []),
-        currentSession: json['currentSession'] ?? 0,
-        mainPlot: json['mainPlot'] ?? '',
-        themes: List<String>.from(json['themes'] ?? []),
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    title: json['title'],
+    genre: RPGGenre.values.firstWhere(
+      (e) => e.name == json['genre'],
+      orElse: () => RPGGenre.fantasy,
+    ),
+    description: json['description'],
+    setting: json['setting'],
+    playerCount: json['playerCount'],
+    difficulty: DifficultyLevel.values.firstWhere(
+      (e) => e.name == json['difficulty'],
+      orElse: () => DifficultyLevel.medium,
+    ),
+    status: CampaignStatus.values.firstWhere(
+      (e) => e.name == json['status'],
+      orElse: () => CampaignStatus.planning,
+    ),
+    sessions: List<String>.from(json['sessions'] ?? []),
+    npcs: List<String>.from(json['npcs'] ?? []),
+    plotTwists: List<String>.from(json['plotTwists'] ?? []),
+    worldElements: List<String>.from(json['worldElements'] ?? []),
+    currentSession: json['currentSession'] ?? 0,
+    mainPlot: json['mainPlot'] ?? '',
+    themes: List<String>.from(json['themes'] ?? []),
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class NPC {
@@ -788,35 +814,35 @@ class NPC {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'campaignId': campaignId,
-        'name': name,
-        'role': role.name,
-        'description': description,
-        'personality': personality,
-        'motivations': motivations,
-        'secrets': secrets,
-        'relationships': relationships,
-        'dialogueStyle': dialogueStyle,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'campaignId': campaignId,
+    'name': name,
+    'role': role.name,
+    'description': description,
+    'personality': personality,
+    'motivations': motivations,
+    'secrets': secrets,
+    'relationships': relationships,
+    'dialogueStyle': dialogueStyle,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory NPC.fromJson(Map<String, dynamic> json) => NPC(
-        id: json['id'],
-        campaignId: json['campaignId'],
-        name: json['name'],
-        role: NPCRole.values.firstWhere(
-          (e) => e.name == json['role'],
-          orElse: () => NPCRole.neutral,
-        ),
-        description: json['description'],
-        personality: json['personality'],
-        motivations: List<String>.from(json['motivations'] ?? []),
-        secrets: List<String>.from(json['secrets'] ?? []),
-        relationships: json['relationships'],
-        dialogueStyle: json['dialogueStyle'] ?? '',
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    campaignId: json['campaignId'],
+    name: json['name'],
+    role: NPCRole.values.firstWhere(
+      (e) => e.name == json['role'],
+      orElse: () => NPCRole.neutral,
+    ),
+    description: json['description'],
+    personality: json['personality'],
+    motivations: List<String>.from(json['motivations'] ?? []),
+    secrets: List<String>.from(json['secrets'] ?? []),
+    relationships: json['relationships'],
+    dialogueStyle: json['dialogueStyle'] ?? '',
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class PlotTwist {
@@ -842,9 +868,7 @@ class PlotTwist {
     required this.createdAt,
   });
 
-  PlotTwist copyWith({
-    bool? revealed,
-  }) {
+  PlotTwist copyWith({bool? revealed}) {
     return PlotTwist(
       id: id,
       campaignId: campaignId,
@@ -859,31 +883,31 @@ class PlotTwist {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'campaignId': campaignId,
-        'title': title,
-        'description': description,
-        'type': type.name,
-        'sessionHint': sessionHint,
-        'foreshadowing': foreshadowing,
-        'revealed': revealed,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'campaignId': campaignId,
+    'title': title,
+    'description': description,
+    'type': type.name,
+    'sessionHint': sessionHint,
+    'foreshadowing': foreshadowing,
+    'revealed': revealed,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory PlotTwist.fromJson(Map<String, dynamic> json) => PlotTwist(
-        id: json['id'],
-        campaignId: json['campaignId'],
-        title: json['title'],
-        description: json['description'],
-        type: TwistType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => TwistType.betrayal,
-        ),
-        sessionHint: json['sessionHint'],
-        foreshadowing: json['foreshadowing'] ?? '',
-        revealed: json['revealed'] ?? false,
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    campaignId: json['campaignId'],
+    title: json['title'],
+    description: json['description'],
+    type: TwistType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => TwistType.betrayal,
+    ),
+    sessionHint: json['sessionHint'],
+    foreshadowing: json['foreshadowing'] ?? '',
+    revealed: json['revealed'] ?? false,
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class WorldElement {
@@ -911,9 +935,7 @@ class WorldElement {
     required this.createdAt,
   });
 
-  WorldElement copyWith({
-    bool? discovered,
-  }) {
+  WorldElement copyWith({bool? discovered}) {
     return WorldElement(
       id: id,
       campaignId: campaignId,
@@ -929,33 +951,33 @@ class WorldElement {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'campaignId': campaignId,
-        'name': name,
-        'type': type.name,
-        'description': description,
-        'significance': significance,
-        'locations': locations,
-        'lore': lore,
-        'discovered': discovered,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'campaignId': campaignId,
+    'name': name,
+    'type': type.name,
+    'description': description,
+    'significance': significance,
+    'locations': locations,
+    'lore': lore,
+    'discovered': discovered,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory WorldElement.fromJson(Map<String, dynamic> json) => WorldElement(
-        id: json['id'],
-        campaignId: json['campaignId'],
-        name: json['name'],
-        type: ElementType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => ElementType.location,
-        ),
-        description: json['description'],
-        significance: json['significance'] ?? '',
-        locations: List<String>.from(json['locations'] ?? []),
-        lore: List<String>.from(json['lore'] ?? []),
-        discovered: json['discovered'] ?? false,
-        createdAt: DateTime.parse(json['createdAt']),
-      );
+    id: json['id'],
+    campaignId: json['campaignId'],
+    name: json['name'],
+    type: ElementType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => ElementType.location,
+    ),
+    description: json['description'],
+    significance: json['significance'] ?? '',
+    locations: List<String>.from(json['locations'] ?? []),
+    lore: List<String>.from(json['lore'] ?? []),
+    discovered: json['discovered'] ?? false,
+    createdAt: DateTime.parse(json['createdAt']),
+  );
 }
 
 class CampaignSession {
@@ -978,14 +1000,14 @@ class CampaignSession {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'sessionNumber': sessionNumber,
-        'date': date.toIso8601String(),
-        'notes': notes,
-        'events': events,
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'sessionNumber': sessionNumber,
+    'date': date.toIso8601String(),
+    'notes': notes,
+    'events': events,
+  };
 
   factory CampaignSession.fromJson(Map<String, dynamic> json) =>
       CampaignSession(

@@ -1,6 +1,60 @@
 import 'package:uuid/uuid.dart';
 import 'package:equatable/equatable.dart';
 
+/// Where a chat message's text came from (P13 / SAFETY-001).
+///
+/// Consumers use this to label AI output so a user is never left guessing
+/// whether a sentence was written by them or produced by a model. The default
+/// for an existing `ChatMessage(...)` call site is derived from [role] via
+/// [MessageSource.forRole], so adding this did not require touching any of the
+/// app's construction sites.
+enum MessageSource {
+  /// Typed by the user.
+  user('user'),
+
+  /// Produced by the companion model (the in-character persona replies).
+  companion('companion'),
+
+  /// An engine/system notice, not a conversational turn.
+  system('system'),
+
+  /// Produced by a model but *not* as the in-character companion — e.g. a
+  /// utility answer, a summarisation, a generated list. This is the source
+  /// that always carries a visible "AI-generated" badge, because it is the one
+  /// a user could mistake for their own or for a human's words.
+  aiGenerated('ai_generated');
+
+  const MessageSource(this.wireName);
+
+  /// Stable identifier used by [ChatMessage.toJson]. Never localise or
+  /// reorder these — persisted chats depend on them.
+  final String wireName;
+
+  /// Sensible default for a message that does not state its own source.
+  static MessageSource forRole(String role) {
+    switch (role) {
+      case 'user':
+        return MessageSource.user;
+      case 'system':
+        return MessageSource.system;
+      default:
+        return MessageSource.companion;
+    }
+  }
+
+  /// Tolerant parser: an unknown or missing value falls back to [forRole] so a
+  /// chat exported by a newer/older build still restores with a sane source.
+  static MessageSource fromWire(Object? raw, {required String role}) {
+    final fallback = forRole(role);
+    if (raw is MessageSource) return raw;
+    if (raw is! String || raw.isEmpty) return fallback;
+    for (final value in MessageSource.values) {
+      if (value.wireName == raw) return value;
+    }
+    return fallback;
+  }
+}
+
 /// Model for chat messages in the conversation
 class ChatMessage extends Equatable {
   /// #273: reuse a single [Uuid] instance instead of constructing one on every
@@ -46,6 +100,10 @@ class ChatMessage extends Equatable {
   /// Optional internal thought (hidden reasoning/internal monologue)
   final String? internalThought;
 
+  /// Provenance of [content] (P13). Defaults to [MessageSource.forRole] so the
+  /// many existing construction sites keep working untouched.
+  final MessageSource source;
+
   /// Create a new chat message
   ChatMessage({
     String? id,
@@ -59,15 +117,18 @@ class ChatMessage extends Equatable {
     this.imageUrl,
     this.audioUrl,
     this.videoUrl,
+    MessageSource? source,
     DateTime? timestamp,
-  })  : id = id ?? _uuid.v4(),
-        timestamp = timestamp ?? DateTime.now();
+  }) : id = id ?? _uuid.v4(),
+       source = source ?? MessageSource.forRole(role),
+       timestamp = timestamp ?? DateTime.now();
 
   /// Restore a chat message from stored JSON (preserves timestamp if present)
   factory ChatMessage.fromJson(Map<String, dynamic> map) {
+    final role = (map['role'] ?? 'user').toString();
     return ChatMessage(
       id: map['id'] as String? ?? _uuid.v4(),
-      role: (map['role'] ?? 'user').toString(),
+      role: role,
       content: (map['content'] ?? '').toString(),
       isPinned: map['isPinned'] as bool? ?? false,
       isGhost: map['isGhost'] as bool? ?? false,
@@ -77,6 +138,7 @@ class ChatMessage extends Equatable {
       imageUrl: map['imageUrl'] as String?,
       audioUrl: map['audioUrl'] as String?,
       videoUrl: map['videoUrl'] as String?,
+      source: MessageSource.fromWire(map['source'], role: role),
       timestamp: _parseTimestamp(map['timestamp']),
     );
   }
@@ -98,22 +160,23 @@ class ChatMessage extends Equatable {
     String? imageUrl,
     String? audioUrl,
     String? videoUrl,
+    MessageSource? source,
     DateTime? timestamp,
-  }) =>
-      ChatMessage(
-        id: id ?? this.id,
-        role: role ?? this.role,
-        content: content ?? this.content,
-        internalThought: internalThought ?? this.internalThought,
-        isPinned: isPinned ?? this.isPinned,
-        isGhost: isGhost ?? this.isGhost,
-        reaction: reaction == _unset ? this.reaction : reaction as String?,
-        imagePath: imagePath ?? this.imagePath,
-        imageUrl: imageUrl ?? this.imageUrl,
-        audioUrl: audioUrl ?? this.audioUrl,
-        videoUrl: videoUrl ?? this.videoUrl,
-        timestamp: timestamp ?? this.timestamp,
-      );
+  }) => ChatMessage(
+    id: id ?? this.id,
+    role: role ?? this.role,
+    content: content ?? this.content,
+    internalThought: internalThought ?? this.internalThought,
+    isPinned: isPinned ?? this.isPinned,
+    isGhost: isGhost ?? this.isGhost,
+    reaction: reaction == _unset ? this.reaction : reaction as String?,
+    imagePath: imagePath ?? this.imagePath,
+    imageUrl: imageUrl ?? this.imageUrl,
+    audioUrl: audioUrl ?? this.audioUrl,
+    videoUrl: videoUrl ?? this.videoUrl,
+    source: source ?? this.source,
+    timestamp: timestamp ?? this.timestamp,
+  );
 
   @override
   String toString() =>
@@ -121,19 +184,22 @@ class ChatMessage extends Equatable {
 
   /// Convert to JSON for storage (includes timestamp)
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'role': role,
-        'content': content,
-        'timestamp': timestamp.toIso8601String(),
-        'isPinned': isPinned,
-        'isGhost': isGhost,
-        if (internalThought != null) 'internalThought': internalThought,
-        if (reaction != null) 'reaction': reaction,
-        if (imagePath != null) 'imagePath': imagePath,
-        if (imageUrl != null) 'imageUrl': imageUrl,
-        if (audioUrl != null) 'audioUrl': audioUrl,
-        if (videoUrl != null) 'videoUrl': videoUrl,
-      };
+    'id': id,
+    'role': role,
+    'content': content,
+    'timestamp': timestamp.toIso8601String(),
+    'isPinned': isPinned,
+    'isGhost': isGhost,
+    if (internalThought != null) 'internalThought': internalThought,
+    if (reaction != null) 'reaction': reaction,
+    if (imagePath != null) 'imagePath': imagePath,
+    if (imageUrl != null) 'imageUrl': imageUrl,
+    if (videoUrl != null) 'videoUrl': videoUrl,
+    // Only persisted when it differs from the role-derived default, so existing
+    // stored chats do not grow a redundant field — [fromJson] restores the
+    // default for those, and an explicit value round-trips exactly.
+    if (source != MessageSource.forRole(role)) 'source': source.wireName,
+  };
 
   /// Robustly parse timestamps from various sources (ISO string, Firestore
   /// Timestamp, epoch int in milliseconds *or* seconds).
@@ -162,10 +228,7 @@ class ChatMessage extends Equatable {
   }
 
   /// Convert to JSON for API (role and content only — no metadata/thoughts)
-  Map<String, dynamic> toApiJson() => {
-        'role': role,
-        'content': content,
-      };
+  Map<String, dynamic> toApiJson() => {'role': role, 'content': content};
 
   /// Sanitize message content — strips control chars, limits length
   static String sanitize(String input, {int maxLength = 10000}) {
@@ -180,5 +243,18 @@ class ChatMessage extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, role, content, timestamp, isPinned, reaction, imagePath, imageUrl, audioUrl, videoUrl, internalThought];
+  List<Object?> get props => [
+    id,
+    role,
+    content,
+    timestamp,
+    isPinned,
+    reaction,
+    imagePath,
+    imageUrl,
+    audioUrl,
+    videoUrl,
+    internalThought,
+    source,
+  ];
 }

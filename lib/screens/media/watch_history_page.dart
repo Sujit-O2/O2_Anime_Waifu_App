@@ -49,8 +49,7 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
     // Telemetry must not break the page, nor surface an unhandled error when
     // the local DB is unavailable.
     unawaited(
-      // TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('watch_history').catchError((Object e) {
+      AppDB.instance.recordUsage('watch_history').catchError((Object e) {
         AppLogger.debug(_tag, 'recordUsage failed: $e');
       }),
     );
@@ -63,18 +62,22 @@ AppDB.instance.recordUsage('watch_history').catchError((Object e) {
     if (!mounted) return;
     setState(() => _loading = true);
     try {
-      final List<WatchHistoryEntry> cw = await WatchHistoryService.getContinueWatching();
-      final List<WatchHistoryEntry> hist = await WatchHistoryService.getHistory();
+      final List<WatchHistoryEntry> cw =
+          await WatchHistoryService.getContinueWatching();
+      final List<WatchHistoryEntry> hist =
+          await WatchHistoryService.getHistory();
       if (!mounted) return;
       setState(() {
         _continueWatching = cw;
         _history = hist;
         _rows = hist
-            .map((entry) => _HistoryRow(
-                  entry: entry,
-                  searchableTitle: entry.animeTitle.toLowerCase(),
-                  episodeLabel: 'episode ${entry.episodeNumber}',
-                ))
+            .map(
+              (entry) => _HistoryRow(
+                entry: entry,
+                searchableTitle: entry.animeTitle.toLowerCase(),
+                episodeLabel: 'episode ${entry.episodeNumber}',
+              ),
+            )
             .toList();
         _loading = false;
       });
@@ -91,16 +94,20 @@ AppDB.instance.recordUsage('watch_history').catchError((Object e) {
     }
     final String query = _searchQuery.toLowerCase();
     return _rows
-        .where((row) =>
-            row.searchableTitle.contains(query) ||
-            row.episodeLabel.contains(query))
+        .where(
+          (row) =>
+              row.searchableTitle.contains(query) ||
+              row.episodeLabel.contains(query),
+        )
         .map((row) => row.entry)
         .toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    final AppDesignTokens tokens = Theme.of(context).extension<AppDesignTokens>() !;
+    final AppDesignTokens tokens = Theme.of(
+      context,
+    ).extension<AppDesignTokens>()!;
     final List<WatchHistoryEntry> filtered = _filteredHistory;
     return Scaffold(
       backgroundColor: const Color(0xFF09111A),
@@ -126,7 +133,6 @@ AppDB.instance.recordUsage('watch_history').catchError((Object e) {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            // TODO(i18n):
                             'WATCH HISTORY',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
@@ -136,7 +142,6 @@ AppDB.instance.recordUsage('watch_history').catchError((Object e) {
                             ),
                           ),
                           Text(
-                            // TODO(i18n):
                             'Pick up exactly where you left off',
                             style: GoogleFonts.outfit(
                               color: Colors.cyanAccent.withValues(alpha: 0.7),
@@ -160,7 +165,6 @@ AppDB.instance.recordUsage('watch_history').catchError((Object e) {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: V2SearchBar(
-                  // TODO(i18n):
                   hintText: 'Search by anime or episode...',
                   onChanged: (String value) =>
                       setState(() => _searchQuery = value.trim()),
@@ -172,7 +176,6 @@ AppDB.instance.recordUsage('watch_history').catchError((Object e) {
                   children: <Widget>[
                     Expanded(
                       child: _StatCard(
-                        // TODO(i18n):
                         label: 'Continue',
                         value: '${_continueWatching.length}',
                         color: Colors.cyanAccent,
@@ -181,7 +184,6 @@ AppDB.instance.recordUsage('watch_history').catchError((Object e) {
                     const SizedBox(width: 8),
                     Expanded(
                       child: _StatCard(
-                        // TODO(i18n):
                         label: 'History',
                         value: '${_history.length}',
                         color: tokens.glowColor,
@@ -190,7 +192,6 @@ AppDB.instance.recordUsage('watch_history').catchError((Object e) {
                     const SizedBox(width: 8),
                     Expanded(
                       child: _StatCard(
-                        // TODO(i18n):
                         label: 'Tracked',
                         value: '${filtered.length}',
                         color: Colors.greenAccent,
@@ -199,86 +200,83 @@ AppDB.instance.recordUsage('watch_history').catchError((Object e) {
                   ],
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-
-              ),
+              const Padding(padding: EdgeInsets.fromLTRB(16, 12, 16, 0)),
               const SizedBox(height: 12),
               Expanded(
                 child: _loading
                     ? const Center(
-                        child:
-                            CircularProgressIndicator(color: Colors.cyanAccent),
+                        child: CircularProgressIndicator(
+                          color: Colors.cyanAccent,
+                        ),
                       )
                     : filtered.isEmpty
-                        ? EmptyState(
-                            icon: Icons.history_toggle_off_rounded,
-                            // TODO(i18n):
-                            title: _history.isEmpty
-                                ? 'No watch history yet'
-                                : 'No history matches your search',
-                            // TODO(i18n):
-                            subtitle: _history.isEmpty
-                                ? 'Start watching anime and I will keep your progress ready for later.'
-                                : 'Try a different title or clear the search.',
-                            // TODO(i18n):
-                            buttonText:
-                                _history.isEmpty ? null : 'Clear Search',
-                            onButtonPressed: _history.isEmpty
-                                ? null
-                                : () => setState(() => _searchQuery = ''),
-                          )
-                        : RefreshIndicator(
-                            onRefresh: _load,
-                            color: Colors.cyanAccent,
-                            child: ListView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              padding: const EdgeInsets.all(12),
-                              children: <Widget>[
-                                if (_continueWatching.isNotEmpty) ...<Widget>[
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                        left: 4, bottom: 8),
-                                    child: Text(
-                                      // TODO(i18n):
-                                      'Continue Watching',
-                                      style: GoogleFonts.outfit(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    height: 180,
-                                    child: ListView.builder(
-                                      scrollDirection: Axis.horizontal,
-                                      itemCount: _continueWatching.length,
-                                      itemBuilder: (_, int i) => _ContinueCard(
-                                        entry: _continueWatching[i],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 16),
-                                ],
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.only(left: 4, bottom: 8),
-                                  child: Text(
-                                    // TODO(i18n):
-                                    'All History',
-                                    style: GoogleFonts.outfit(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 16,
-                                    ),
+                    ? EmptyState(
+                        icon: Icons.history_toggle_off_rounded,
+                        title: _history.isEmpty
+                            ? 'No watch history yet'
+                            : 'No history matches your search',
+                        subtitle: _history.isEmpty
+                            ? 'Start watching anime and I will keep your progress ready for later.'
+                            : 'Try a different title or clear the search.',
+                        buttonText: _history.isEmpty ? null : 'Clear Search',
+                        onButtonPressed: _history.isEmpty
+                            ? null
+                            : () => setState(() => _searchQuery = ''),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: _load,
+                        color: Colors.cyanAccent,
+                        child: ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.all(12),
+                          children: <Widget>[
+                            if (_continueWatching.isNotEmpty) ...<Widget>[
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 4,
+                                  bottom: 8,
+                                ),
+                                child: Text(
+                                  'Continue Watching',
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 16,
                                   ),
                                 ),
-                                ...filtered
-                                    .map((entry) => _HistoryTile(entry: entry)),
-                              ],
+                              ),
+                              SizedBox(
+                                height: 180,
+                                child: ListView.builder(
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount: _continueWatching.length,
+                                  itemBuilder: (_, int i) => _ContinueCard(
+                                    entry: _continueWatching[i],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                            ],
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                left: 4,
+                                bottom: 8,
+                              ),
+                              child: Text(
+                                'All History',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                ),
+                              ),
                             ),
-                          ),
+                            ...filtered.map(
+                              (entry) => _HistoryTile(entry: entry),
+                            ),
+                          ],
+                        ),
+                      ),
               ),
             ],
           ),
@@ -302,14 +300,18 @@ AppDB.instance.recordUsage('watch_history').catchError((Object e) {
         ),
         content: Text(
           /* TODO(i18n) */ 'This will remove your continue watching queue and history list.',
-          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60)),
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.60),
+          ),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               /* TODO(i18n) */ 'Cancel',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+              ),
             ),
           ),
           TextButton(
@@ -351,28 +353,37 @@ class _StatCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white12),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
           if (value != null)
-            Text(value!,
-                style: GoogleFonts.outfit(
-                    color: color ?? Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800)),
+            Text(
+              value!,
+              style: GoogleFonts.outfit(
+                color: color ?? Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           if (label != null) ...[
             const SizedBox(height: 2),
-            Text(label!,
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.54),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              label!,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.54),
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ],
       ),
     );
   }
 }
+
 class _ContinueCard extends StatelessWidget {
   const _ContinueCard({required this.entry});
 
@@ -393,75 +404,79 @@ class _ContinueCard extends StatelessWidget {
         child: Container(
           width: 132,
           margin: const EdgeInsets.only(right: 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: <Widget>[
-                    entry.animeCoverUrl.isNotEmpty
-                        ? AppCachedImage(
-                            url: entry.animeCoverUrl,
-                            width: double.infinity,
-                            height: double.infinity,
-                            fit: BoxFit.cover,
-                          )
-                        : Container(color: Colors.grey.shade900),
-                    Positioned(
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      child: LinearProgressIndicator(
-                        value: entry.progress,
-                        backgroundColor: Colors.black54,
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                            Colors.cyanAccent),
-                        minHeight: 4,
-                        semanticsLabel: '$watchedPercent percent watched',
-                      ),
-                    ),
-                    Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.55),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.play_arrow_rounded,
-                          color: Colors.white,
-                          size: 24,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      entry.animeCoverUrl.isNotEmpty
+                          ? AppCachedImage(
+                              url: entry.animeCoverUrl,
+                              width: double.infinity,
+                              height: double.infinity,
+                              fit: BoxFit.cover,
+                            )
+                          : Container(color: Colors.grey.shade900),
+                      Positioned(
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        child: LinearProgressIndicator(
+                          value: entry.progress,
+                          backgroundColor: Colors.black54,
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            Colors.cyanAccent,
+                          ),
+                          minHeight: 4,
+                          semanticsLabel: '$watchedPercent percent watched',
                         ),
                       ),
-                    ),
-                  ],
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.play_arrow_rounded,
+                            color: Colors.white,
+                            size: 24,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 6),
-            ExcludeSemantics(
-              child: Text(
-                entry.animeTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.outfit(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+              const SizedBox(height: 6),
+              ExcludeSemantics(
+                child: Text(
+                  entry.animeTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-            ExcludeSemantics(
-              child: Text(
-                /* TODO(i18n) */ 'Ep ${entry.episodeNumber} • ${entry.progressText}',
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
+              ExcludeSemantics(
+                child: Text(
+                  /* TODO(i18n) */ 'Ep ${entry.episodeNumber} • ${entry.progressText}',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 10,
+                  ),
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
     );
@@ -479,8 +494,8 @@ class _HistoryTile extends StatelessWidget {
     final timeAgo = ago.inMinutes < 60
         ? '${ago.inMinutes}m ago'
         : ago.inHours < 24
-            ? '${ago.inHours}h ago'
-            : '${ago.inDays}d ago';
+        ? '${ago.inHours}h ago'
+        : '${ago.inDays}d ago';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
@@ -506,16 +521,19 @@ class _HistoryTile extends StatelessWidget {
         ),
         subtitle: Text(
           /* TODO(i18n) */ 'Episode ${entry.episodeNumber} • ${entry.progressText}',
-          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.38),
+            fontSize: 11,
+          ),
         ),
         trailing: Text(
           timeAgo,
-          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10),
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.30),
+            fontSize: 10,
+          ),
         ),
       ),
     );
   }
 }
-
-
-

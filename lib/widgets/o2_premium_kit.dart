@@ -60,19 +60,32 @@ class NeumorphicCard extends StatelessWidget {
         boxShadow: inset
             ? [
                 BoxShadow(
-                    color: dark, blurRadius: 8, offset: const Offset(3, 3)),
+                  color: dark,
+                  blurRadius: 8,
+                  offset: const Offset(3, 3),
+                ),
                 BoxShadow(
-                    color: light, blurRadius: 8, offset: const Offset(-3, -3)),
+                  color: light,
+                  blurRadius: 8,
+                  offset: const Offset(-3, -3),
+                ),
               ]
             : [
                 BoxShadow(
-                    color: dark, blurRadius: 16, offset: const Offset(6, 6)),
+                  color: dark,
+                  blurRadius: 16,
+                  offset: const Offset(6, 6),
+                ),
                 BoxShadow(
-                    color: light, blurRadius: 16, offset: const Offset(-6, -6)),
+                  color: light,
+                  blurRadius: 16,
+                  offset: const Offset(-6, -6),
+                ),
                 BoxShadow(
-                    color: glow.withValues(alpha: 0.18),
-                    blurRadius: 24,
-                    spreadRadius: -4),
+                  color: glow.withValues(alpha: 0.18),
+                  blurRadius: 24,
+                  spreadRadius: -4,
+                ),
               ],
       ),
       child: child,
@@ -129,10 +142,13 @@ class _NeonGlowBorderState extends State<NeonGlowBorder>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(seconds: 2))
-      ..repeat(reverse: true);
-    _glow = Tween<double>(begin: 0.3, end: 1.0).animate(
-        CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
+    _glow = Tween<double>(
+      begin: 0.3,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
   }
 
   @override
@@ -144,7 +160,8 @@ class _NeonGlowBorderState extends State<NeonGlowBorder>
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppDesignTokens>();
-    final resolvedColor = widget.color ?? tokens?.glowColor ?? O2Colors.neonPink;
+    final resolvedColor =
+        widget.color ?? tokens?.glowColor ?? O2Colors.neonPink;
     if (!widget.animate) {
       return _buildBorder(1.0, resolvedColor);
     }
@@ -175,11 +192,12 @@ class _NeonGlowBorderState extends State<NeonGlowBorder>
           width: widget.strokeWidth,
         ),
       ),
-        child: ClipRRect(
-          borderRadius:
-              BorderRadius.circular((widget.radius - widget.strokeWidth / 2).clamp(0.0, double.infinity)),
-          child: widget.child,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(
+          (widget.radius - widget.strokeWidth / 2).clamp(0.0, double.infinity),
         ),
+        child: widget.child,
+      ),
     );
   }
 }
@@ -190,7 +208,11 @@ class HolographicShimmer extends StatefulWidget {
   final Widget child;
   final bool active;
 
-  const HolographicShimmer({super.key, required this.child, this.active = true});
+  const HolographicShimmer({
+    super.key,
+    required this.child,
+    this.active = true,
+  });
 
   @override
   State<HolographicShimmer> createState() => _HolographicShimmerState();
@@ -204,8 +226,9 @@ class _HolographicShimmerState extends State<HolographicShimmer>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1800))
-      ..repeat();
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    )..repeat();
   }
 
   @override
@@ -284,10 +307,18 @@ class _PulseRingState extends State<PulseRing> with TickerProviderStateMixin {
         if (mounted) ctrl.forward();
       });
       _ctrls.add(ctrl);
-      _scales.add(Tween<double>(begin: 0.5, end: 1.8).animate(
-          CurvedAnimation(parent: ctrl, curve: Curves.easeOut)));
-      _opacities.add(Tween<double>(begin: 0.7, end: 0.0).animate(
-          CurvedAnimation(parent: ctrl, curve: Curves.easeOut)));
+      _scales.add(
+        Tween<double>(
+          begin: 0.5,
+          end: 1.8,
+        ).animate(CurvedAnimation(parent: ctrl, curve: Curves.easeOut)),
+      );
+      _opacities.add(
+        Tween<double>(
+          begin: 0.7,
+          end: 0.0,
+        ).animate(CurvedAnimation(parent: ctrl, curve: Curves.easeOut)),
+      );
     }
   }
 
@@ -318,7 +349,9 @@ class _PulseRingState extends State<PulseRing> with TickerProviderStateMixin {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: widget.color.withValues(alpha: _opacities[i].value),
+                      color: widget.color.withValues(
+                        alpha: _opacities[i].value,
+                      ),
                       width: 2,
                     ),
                   ),
@@ -363,7 +396,9 @@ class _FloatingActionChipState extends State<FloatingActionChip>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 400));
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
     _scale = CurvedAnimation(parent: _ctrl, curve: Curves.elasticOut);
     _ctrl.forward();
   }
@@ -401,18 +436,21 @@ class _FloatingActionChipState extends State<FloatingActionChip>
                     ? [widget.color, widget.color.withValues(alpha: 0.7)]
                     : [
                         widget.color.withValues(alpha: 0.15),
-                        widget.color.withValues(alpha: 0.08)
+                        widget.color.withValues(alpha: 0.08),
                       ],
               ),
               border: Border.all(
-                color: widget.color.withValues(alpha: widget.active ? 0.8 : 0.4),
+                color: widget.color.withValues(
+                  alpha: widget.active ? 0.8 : 0.4,
+                ),
               ),
               boxShadow: widget.active
                   ? [
                       BoxShadow(
-                          color: widget.color.withValues(alpha: 0.4),
-                          blurRadius: 12,
-                          spreadRadius: -2)
+                        color: widget.color.withValues(alpha: 0.4),
+                        blurRadius: 12,
+                        spreadRadius: -2,
+                      ),
                     ]
                   : [],
             ),
@@ -420,9 +458,11 @@ class _FloatingActionChipState extends State<FloatingActionChip>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(widget.icon,
-                    size: 16,
-                    color: widget.active ? Colors.white : widget.color),
+                Icon(
+                  widget.icon,
+                  size: 16,
+                  color: widget.active ? Colors.white : widget.color,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   widget.label,
@@ -474,10 +514,7 @@ class GlassPanel extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0x22FFFFFF),
-                Color(0x0AFFFFFF),
-              ],
+              colors: [Color(0x22FFFFFF), Color(0x0AFFFFFF)],
             ),
             border: Border.all(
               color: showTopAccent ? accent : O2Colors.glassEdge,
@@ -520,10 +557,13 @@ class _NeonTextState extends State<NeonText>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(seconds: 3))
-      ..repeat(reverse: true);
-    _intensity = Tween<double>(begin: 0.5, end: 1.0).animate(
-        CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
+    _intensity = Tween<double>(
+      begin: 0.5,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
   }
 
   @override
@@ -551,14 +591,17 @@ class _NeonTextState extends State<NeonText>
         color: widget.glowColor,
         shadows: [
           Shadow(
-              color: widget.glowColor.withValues(alpha: 0.9 * intensity),
-              blurRadius: 8 * intensity),
+            color: widget.glowColor.withValues(alpha: 0.9 * intensity),
+            blurRadius: 8 * intensity,
+          ),
           Shadow(
-              color: widget.glowColor.withValues(alpha: 0.5 * intensity),
-              blurRadius: 20 * intensity),
+            color: widget.glowColor.withValues(alpha: 0.5 * intensity),
+            blurRadius: 20 * intensity,
+          ),
           Shadow(
-              color: widget.glowColor.withValues(alpha: 0.2 * intensity),
-              blurRadius: 40 * intensity),
+            color: widget.glowColor.withValues(alpha: 0.2 * intensity),
+            blurRadius: 40 * intensity,
+          ),
         ],
       ),
     );
@@ -613,9 +656,11 @@ class _DepthCardState extends State<DepthCard> {
             begin: Alignment(-1 + _tilt.dx * 2, -1 + _tilt.dy * 2),
             end: Alignment(1 + _tilt.dx * 2, 1 + _tilt.dy * 2),
             colors: [
-              Color.lerp(widget.baseColor, Colors.white, 0.15) ?? widget.baseColor,
+              Color.lerp(widget.baseColor, Colors.white, 0.15) ??
+                  widget.baseColor,
               widget.baseColor,
-              Color.lerp(widget.baseColor, Colors.black, 0.2) ?? widget.baseColor,
+              Color.lerp(widget.baseColor, Colors.black, 0.2) ??
+                  widget.baseColor,
             ],
           ),
           boxShadow: [
@@ -628,10 +673,7 @@ class _DepthCardState extends State<DepthCard> {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(widget.radius),
-          child: Align(
-            alignment: Alignment.center,
-            child: widget.child,
-          ),
+          child: Align(alignment: Alignment.center, child: widget.child),
         ),
       ),
     );
@@ -667,9 +709,13 @@ class _O2StatBadgeState extends State<O2StatBadge>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1200));
-    _count = IntTween(begin: 0, end: widget.value).animate(
-        CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+    _count = IntTween(
+      begin: 0,
+      end: widget.value,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
     _ctrl.forward();
   }
 
@@ -741,8 +787,9 @@ class _AuroraGradientState extends State<AuroraGradient>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(seconds: 8))
-      ..repeat();
+      vsync: this,
+      duration: const Duration(seconds: 8),
+    )..repeat();
   }
 
   @override
@@ -753,7 +800,8 @@ class _AuroraGradientState extends State<AuroraGradient>
 
   @override
   Widget build(BuildContext context) {
-    final colors = widget.colors ??
+    final colors =
+        widget.colors ??
         [
           O2Colors.neonPink,
           O2Colors.neonPurple,
@@ -765,10 +813,7 @@ class _AuroraGradientState extends State<AuroraGradient>
       animation: _ctrl,
       builder: (_, child) {
         final t = _ctrl.value;
-        return CustomPaint(
-          painter: _AuroraPainter(t, colors),
-          child: child,
-        );
+        return CustomPaint(painter: _AuroraPainter(t, colors), child: child);
       },
       child: widget.child,
     );
@@ -792,10 +837,7 @@ class _AuroraPainter extends CustomPainter {
       paint.shader = RadialGradient(
         center: Alignment(math.cos(phase * math.pi * 2) * 0.5, 0),
         radius: 1.2,
-        colors: [
-          colors[i].withValues(alpha: 0.15),
-          Colors.transparent,
-        ],
+        colors: [colors[i].withValues(alpha: 0.15), Colors.transparent],
       ).createShader(rect);
       canvas.drawRect(rect, paint);
     }

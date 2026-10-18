@@ -17,7 +17,9 @@ class LauncherGreeting extends StatelessWidget {
 
   String get _waifuSubtitle {
     final hour = now.hour;
-    final pcc = WaifuProfiles.currentPetName[0].toUpperCase() + WaifuProfiles.currentPetName.substring(1);
+    final pcc =
+        WaifuProfiles.currentPetName[0].toUpperCase() +
+        WaifuProfiles.currentPetName.substring(1);
     if (hour >= 5 && hour < 12) return 'Rise and shine, $pcc ♡';
     if (hour >= 12 && hour < 17) return 'Missed me, $pcc?';
     if (hour >= 17 && hour < 21) return 'Welcome home, $pcc ♡';
@@ -52,7 +54,7 @@ class LauncherGreeting extends StatelessWidget {
               shaderCallback: (bounds) => LinearGradient(
                 colors: [
                   _greetingIconColor,
-                  _greetingIconColor.withValues(alpha: 0.6)
+                  _greetingIconColor.withValues(alpha: 0.6),
                 ],
               ).createShader(bounds),
               child: Icon(_greetingIcon, color: Colors.white, size: 28),
@@ -64,7 +66,7 @@ class LauncherGreeting extends StatelessWidget {
                   colors: [
                     Color(0xFFE8E0FF),
                     LauncherColors.accent,
-                    LauncherColors.secondary
+                    LauncherColors.secondary,
                   ],
                 ).createShader(bounds),
                 child: Text(

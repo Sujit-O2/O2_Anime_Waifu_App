@@ -7,10 +7,13 @@ class LongDistanceRelationshipPage extends StatefulWidget {
   const LongDistanceRelationshipPage({super.key});
 
   @override
-  State<LongDistanceRelationshipPage> createState() => _LongDistanceRelationshipPageState();
+  State<LongDistanceRelationshipPage> createState() =>
+      _LongDistanceRelationshipPageState();
 }
 
-class _LongDistanceRelationshipPageState extends State<LongDistanceRelationshipPage> with SingleTickerProviderStateMixin {
+class _LongDistanceRelationshipPageState
+    extends State<LongDistanceRelationshipPage>
+    with SingleTickerProviderStateMixin {
   final _service = LongDistanceRelationshipService.instance;
   late TabController _tabController;
   final _formKey = GlobalKey<FormState>();
@@ -75,11 +78,7 @@ class _LongDistanceRelationshipPageState extends State<LongDistanceRelationshipP
       ),
       body: TabBarView(
         controller: _tabController,
-        children: [
-          _buildScheduleTab(),
-          _buildDatesTab(),
-          _buildIdeasTab(),
-        ],
+        children: [_buildScheduleTab(), _buildDatesTab(), _buildIdeasTab()],
       ),
     );
   }
@@ -140,7 +139,9 @@ class _LongDistanceRelationshipPageState extends State<LongDistanceRelationshipP
                           context: context,
                           initialDate: _selectedDate,
                           firstDate: DateTime.now(),
-                          lastDate: DateTime.now().add(const Duration(days: 365)),
+                          lastDate: DateTime.now().add(
+                            const Duration(days: 365),
+                          ),
                         );
                         if (date != null && mounted) {
                           final time = await showTimePicker(
@@ -190,44 +191,42 @@ class _LongDistanceRelationshipPageState extends State<LongDistanceRelationshipP
       padding: const EdgeInsets.all(16),
       children: [
         if (upcoming.isNotEmpty) ...[
-          Text(
-            'Upcoming Dates',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          Text('Upcoming Dates', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
-          ...upcoming.map((date) => Card(
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: Colors.purple.shade700,
-                child: const Icon(Icons.favorite, color: Colors.white),
+          ...upcoming.map(
+            (date) => Card(
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: Colors.purple.shade700,
+                  child: const Icon(Icons.favorite, color: Colors.white),
+                ),
+                title: Text(date.title),
+                subtitle: Text(
+                  '${date.type.label} • ${date.scheduledTime.toString().substring(0, 16)}',
+                ),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               ),
-              title: Text(date.title),
-              subtitle: Text(
-                '${date.type.label} • ${date.scheduledTime.toString().substring(0, 16)}',
-              ),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
             ),
-          )),
+          ),
         ],
         if (past.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text(
-            'Past Dates',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          Text('Past Dates', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
-          ...past.map((date) => Card(
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: Colors.grey.shade400,
-                child: const Icon(Icons.check, color: Colors.white),
-              ),
-              title: Text(date.title),
-              subtitle: Text(
-                '${date.type.label} • Rating: ${'⭐' * date.rating}',
+          ...past.map(
+            (date) => Card(
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: Colors.grey.shade400,
+                  child: const Icon(Icons.check, color: Colors.white),
+                ),
+                title: Text(date.title),
+                subtitle: Text(
+                  '${date.type.label} • Rating: ${'⭐' * date.rating}',
+                ),
               ),
             ),
-          )),
+          ),
         ],
         if (upcoming.isEmpty && past.isEmpty)
           Center(

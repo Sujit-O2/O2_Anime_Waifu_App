@@ -66,10 +66,11 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('ai_writing_coach'));
+    unawaited(AppDB.instance.recordUsage('ai_writing_coach'));
     _fadeCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 400));
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
     _loadHistory();
   }
 
@@ -88,7 +89,7 @@ AppDB.instance.recordUsage('ai_writing_coach'));
       _history = (jsonDecode(raw) as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', '[WritingCoach] Load failed: $e');
     }
     if (mounted) setState(() {});
@@ -117,8 +118,9 @@ AppDB.instance.recordUsage('ai_writing_coach'));
     try {
       analysis = await _callAiApi(text, _selectedMode);
       _usedAi = true;
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[WritingCoach] API failed, using local: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[WritingCoach] API failed, using local: $e');
       analysis = _performLocalAnalysis(text, _selectedMode);
       _usedAi = false;
     }
@@ -139,7 +141,7 @@ AppDB.instance.recordUsage('ai_writing_coach'));
       'time': DateTime.now().millisecondsSinceEpoch,
     });
     if (_history.length > 50) _history = _history.sublist(0, 50);
-    _saveHistory();
+    await _saveHistory();
   }
 
   // ── Groq API call ────────────────────────────────────────────────────────
@@ -149,15 +151,22 @@ AppDB.instance.recordUsage('ai_writing_coach'));
     if (apiKey.isEmpty) throw Exception('No API key configured');
 
     final modeInstructions = {
-      'General': 'Provide overall writing feedback covering grammar, clarity, tone, and conciseness.',
-      'Grammar': 'Focus exclusively on grammar, punctuation, and spelling errors. List each issue found.',
-      'Clarity': 'Focus on clarity and readability. Identify confusing sentences and suggest clearer alternatives.',
-      'Tone': 'Analyze the tone and style. Suggest adjustments for consistency and impact.',
-      'Concise': 'Identify wordiness and suggest more concise alternatives. Reduce unnecessary words.',
-      'Creative': 'Evaluate creative expression. Suggest ways to make the writing more vivid and engaging.',
+      'General':
+          'Provide overall writing feedback covering grammar, clarity, tone, and conciseness.',
+      'Grammar':
+          'Focus exclusively on grammar, punctuation, and spelling errors. List each issue found.',
+      'Clarity':
+          'Focus on clarity and readability. Identify confusing sentences and suggest clearer alternatives.',
+      'Tone':
+          'Analyze the tone and style. Suggest adjustments for consistency and impact.',
+      'Concise':
+          'Identify wordiness and suggest more concise alternatives. Reduce unnecessary words.',
+      'Creative':
+          'Evaluate creative expression. Suggest ways to make the writing more vivid and engaging.',
     };
 
-    final systemPrompt = '''You are an expert writing coach. Analyze the user's writing and provide feedback.
+    final systemPrompt =
+        '''You are an expert writing coach. Analyze the user's writing and provide feedback.
 
 ${modeInstructions[mode] ?? modeInstructions['General']}
 
@@ -178,22 +187,24 @@ Score guidelines:
 
 Keep suggestions and strengths to 2-4 items each. Be specific and actionable.''';
 
-    final response = await secureHttpClient.post(
-      Uri.parse(ApiConfig.groqChatUrl),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $apiKey',
-      },
-      body: jsonEncode({
-        'model': 'openai/gpt-oss-120b',
-        'messages': [
-          {'role': 'system', 'content': systemPrompt},
-          {'role': 'user', 'content': text},
-        ],
-        'temperature': 0.3,
-        'max_tokens': 1024,
-      }),
-    ).timeout(const Duration(seconds: 30));
+    final response = await secureHttpClient
+        .post(
+          Uri.parse(ApiConfig.groqChatUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $apiKey',
+          },
+          body: jsonEncode({
+            'model': 'openai/gpt-oss-120b',
+            'messages': [
+              {'role': 'system', 'content': systemPrompt},
+              {'role': 'user', 'content': text},
+            ],
+            'temperature': 0.3,
+            'max_tokens': 1024,
+          }),
+        )
+        .timeout(const Duration(seconds: 30));
 
     if (response.statusCode != 200) {
       throw Exception('API error ${response.statusCode}');
@@ -224,16 +235,15 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
     return {
       'score': (aiJson['score'] as num? ?? 70).toInt().clamp(0, 100),
       'summary': aiJson['summary'] as String? ?? 'Analysis complete.',
-      'suggestions':
-          (aiJson['suggestions'] as List?)?.cast<String>() ?? [],
-      'strengths':
-          (aiJson['strengths'] as List?)?.cast<String>() ?? [],
+      'suggestions': (aiJson['suggestions'] as List?)?.cast<String>() ?? [],
+      'strengths': (aiJson['strengths'] as List?)?.cast<String>() ?? [],
       'improved_version': aiJson['improved_version'] as String?,
       'stats': {
         'words': words.length,
         'sentences': sentences.length,
-        'avgWordsPerSentence':
-            sentences.isEmpty ? 0 : (words.length / sentences.length).round(),
+        'avgWordsPerSentence': sentences.isEmpty
+            ? 0
+            : (words.length / sentences.length).round(),
         'uniqueWords': words.map((w) => w.toLowerCase()).toSet().length,
       },
       'mode': mode,
@@ -243,23 +253,29 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
   // ── Local heuristic fallback (used when API is unavailable) ──────────────
 
   Map<String, dynamic> _performLocalAnalysis(String text, String mode) {
-    final words = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
-    final sentences =
-        text.split(RegExp(r'[.!?]+')).where((s) => s.trim().isNotEmpty).toList();
-    final avgWordsPerSentence =
-        sentences.isEmpty ? 0.0 : words.length / sentences.length;
+    final words = text
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    final sentences = text
+        .split(RegExp(r'[.!?]+'))
+        .where((s) => s.trim().isNotEmpty)
+        .toList();
+    final avgWordsPerSentence = sentences.isEmpty
+        ? 0.0
+        : words.length / sentences.length;
 
     int score = 70;
     final suggestions = <String>[];
     final strengths = <String>[];
 
     if (words.length < 10) {
-      suggestions
-          .add('Your text is quite short. Consider expanding for more impact.');
+      suggestions.add(
+        'Your text is quite short. Consider expanding for more impact.',
+      );
       score -= 10;
     } else if (words.length > 300) {
-      suggestions
-          .add('Long text detected. Break it into shorter paragraphs.');
+      suggestions.add('Long text detected. Break it into shorter paragraphs.');
     } else {
       strengths.add('Good text length for readability.');
       score += 5;
@@ -267,7 +283,8 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
 
     if (avgWordsPerSentence > 25) {
       suggestions.add(
-          'Avg sentence length is ${avgWordsPerSentence.round()} words. Try shorter sentences.');
+        'Avg sentence length is ${avgWordsPerSentence.round()} words. Try shorter sentences.',
+      );
       score -= 10;
     } else if (avgWordsPerSentence > 0 && avgWordsPerSentence < 15) {
       strengths.add('Nice sentence length — easy to read.');
@@ -279,7 +296,8 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
     final repetitionRatio = 1 - (uniqueWords.length / words.length);
     if (repetitionRatio > 0.3) {
       suggestions.add(
-          'High word repetition (${(repetitionRatio * 100).round()}%). Use synonyms.');
+        'High word repetition (${(repetitionRatio * 100).round()}%). Use synonyms.',
+      );
       score -= 10;
     } else {
       strengths.add('Good vocabulary variety.');
@@ -307,23 +325,32 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
           score -= 5;
         }
         if (text.contains(
-            RegExp(r'\b(very|really|quite|just|actually)\b', caseSensitive: false))) {
+          RegExp(
+            r'\b(very|really|quite|just|actually)\b',
+            caseSensitive: false,
+          ),
+        )) {
           suggestions.add(
-              'Filler words detected. Removing them strengthens writing.');
+            'Filler words detected. Removing them strengthens writing.',
+          );
           score -= 5;
         }
         break;
       case 'Tone':
         if (text.contains(
-            RegExp(r'\b(maybe|perhaps|sort of|kind of)\b', caseSensitive: false))) {
+          RegExp(r'\b(maybe|perhaps|sort of|kind of)\b', caseSensitive: false),
+        )) {
           suggestions.add('Hedging language detected. Be more direct.');
           score -= 5;
         }
         break;
       case 'Concise':
-        if (text.contains(RegExp(
+        if (text.contains(
+          RegExp(
             r'\b(in order to|due to the fact that|at this point in time)\b',
-            caseSensitive: false))) {
+            caseSensitive: false,
+          ),
+        )) {
           suggestions.add('Wordy phrases detected. Use shorter alternatives.');
           score -= 10;
         }
@@ -377,12 +404,17 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: Colors.white12),
             ),
-            child: Icon(Icons.history_rounded,
-                color: Colors.white.withValues(alpha: 0.38), size: 20),
+            child: Icon(
+              Icons.history_rounded,
+              color: Colors.white.withValues(alpha: 0.38),
+              size: 20,
+            ),
           ),
         ),
       ],
-      content: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           // Mode selector
           SizedBox(
@@ -395,8 +427,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                 final mode = _analysisModes[i];
                 final selected = _selectedMode == mode['label'];
                 return GestureDetector(
-                  onTap: () =>
-                      setState(() => _selectedMode = mode['label']!),
+                  onTap: () => setState(() => _selectedMode = mode['label']!),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     margin: const EdgeInsets.only(right: 8),
@@ -416,11 +447,13 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                       child: Text(
                         '${mode['icon']} ${mode['label']}',
                         style: GoogleFonts.outfit(
-                          color:
-                              selected ? Colors.cyanAccent : Colors.white.withValues(alpha: 0.54),
+                          color: selected
+                              ? Colors.cyanAccent
+                              : Colors.white.withValues(alpha: 0.54),
                           fontSize: 12,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w400,
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w400,
                         ),
                       ),
                     ),
@@ -445,17 +478,25 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                 maxLines: 6,
                 minLines: 4,
                 style: GoogleFonts.outfit(
-                    color: Colors.white, fontSize: 14, height: 1.5),
+                  color: Colors.white,
+                  fontSize: 14,
+                  height: 1.5,
+                ),
                 cursorColor: Colors.cyanAccent,
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.all(16),
                   hintText: 'Paste or type your text here...',
-                  hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
+                  hintStyle: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.24),
+                  ),
                   suffixIcon: _inputCtrl.text.isNotEmpty
                       ? IconButton(
-                          icon: Icon(Icons.clear_rounded,
-                              color: Colors.white.withValues(alpha: 0.24), size: 18),
+                          icon: Icon(
+                            Icons.clear_rounded,
+                            color: Colors.white.withValues(alpha: 0.24),
+                            size: 18,
+                          ),
                           onPressed: () {
                             _inputCtrl.clear();
                             setState(() => _currentAnalysis = null);
@@ -482,7 +523,8 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                 decoration: BoxDecoration(
                   gradient: _inputCtrl.text.trim().isNotEmpty && !_analyzing
                       ? const LinearGradient(
-                          colors: [Color(0xFF00BCD4), Color(0xFF0097A7)])
+                          colors: [Color(0xFF00BCD4), Color(0xFF0097A7)],
+                        )
                       : null,
                   color: _inputCtrl.text.trim().isEmpty || _analyzing
                       ? Colors.white.withValues(alpha: 0.06)
@@ -500,7 +542,10 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.cyanAccent))
+                            strokeWidth: 2,
+                            color: Colors.cyanAccent,
+                          ),
+                        )
                       : Text(
                           'Analyze Writing',
                           style: GoogleFonts.outfit(
@@ -529,43 +574,60 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Recent Analyses',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.38),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600)),
+                child: Text(
+                  'Recent Analyses',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.38),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 8),
             ...List.generate(_history.length.clamp(0, 5), (i) {
               final h = _history[i];
               return Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 3,
+                ),
                 child: GlassCard(
                   child: Row(
                     children: [
-                      Text(h['mode']?.toString() ?? '',
-                          style: const TextStyle(fontSize: 14)),
+                      Text(
+                        h['mode']?.toString() ?? '',
+                        style: const TextStyle(fontSize: 14),
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(h['text']?.toString() ?? '',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
+                        child: Text(
+                          h['text']?.toString() ?? '',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.54),
+                            fontSize: 11,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       if (h['ai'] == true)
                         const Padding(
                           padding: EdgeInsets.only(right: 6),
-                          child: Icon(Icons.auto_awesome,
-                              color: Colors.cyanAccent, size: 12),
+                          child: Icon(
+                            Icons.auto_awesome,
+                            color: Colors.cyanAccent,
+                            size: 12,
+                          ),
                         ),
-                      Text('${h['score'] ?? 0}/100',
-                          style: GoogleFonts.outfit(
-                              color: _scoreColor(h['score'] ?? 0),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700)),
+                      Text(
+                        '${h['score'] ?? 0}/100',
+                        style: GoogleFonts.outfit(
+                          color: _scoreColor(h['score'] ?? 0),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -588,8 +650,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
     final score = analysis['score'] as int? ?? 0;
     final suggestions =
         (analysis['suggestions'] as List?)?.cast<String>() ?? [];
-    final strengths =
-        (analysis['strengths'] as List?)?.cast<String>() ?? [];
+    final strengths = (analysis['strengths'] as List?)?.cast<String>() ?? [];
     final stats = analysis['stats'] as Map<String, dynamic>? ?? {};
     final improved = analysis['improved_version'] as String?;
 
@@ -614,11 +675,14 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                         backgroundColor: Colors.white12,
                         color: _scoreColor(score),
                       ),
-                      Text('$score',
-                          style: GoogleFonts.outfit(
-                              color: _scoreColor(score),
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800)),
+                      Text(
+                        '$score',
+                        style: GoogleFonts.outfit(
+                          color: _scoreColor(score),
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -629,24 +693,34 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                     children: [
                       Row(
                         children: [
-                          Text('Writing Score',
-                              style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+                          Text(
+                            'Writing Score',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.54),
+                              fontSize: 11,
+                            ),
+                          ),
                           if (_usedAi) ...[
                             const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
-                                color:
-                                    Colors.cyanAccent.withValues(alpha: 0.15),
+                                color: Colors.cyanAccent.withValues(
+                                  alpha: 0.15,
+                                ),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: Text('AI',
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.cyanAccent,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w700)),
+                              child: Text(
+                                'AI',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.cyanAccent,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
                           ],
                         ],
@@ -677,25 +751,38 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(children: [
-                    const Icon(Icons.check_circle_outline_rounded,
-                        color: Colors.greenAccent, size: 16),
-                    const SizedBox(width: 6),
-                    Text('Strengths',
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.check_circle_outline_rounded,
+                        color: Colors.greenAccent,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Strengths',
                         style: GoogleFonts.outfit(
-                            color: Colors.greenAccent,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700)),
-                  ]),
+                          color: Colors.greenAccent,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 8),
-                  ...strengths.map((s) => Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text('• $s',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.54),
-                                fontSize: 12,
-                                height: 1.5)),
-                      )),
+                  ...strengths.map(
+                    (s) => Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        '• $s',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.54),
+                          fontSize: 12,
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -707,25 +794,38 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(children: [
-                    const Icon(Icons.lightbulb_outline_rounded,
-                        color: Colors.amberAccent, size: 16),
-                    const SizedBox(width: 6),
-                    Text('Suggestions',
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.lightbulb_outline_rounded,
+                        color: Colors.amberAccent,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Suggestions',
                         style: GoogleFonts.outfit(
-                            color: Colors.amberAccent,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700)),
-                  ]),
+                          color: Colors.amberAccent,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 8),
-                  ...suggestions.map((s) => Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text('• $s',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.54),
-                                fontSize: 12,
-                                height: 1.5)),
-                      )),
+                  ...suggestions.map(
+                    (s) => Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        '• $s',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.54),
+                          fontSize: 12,
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -743,58 +843,81 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            const Icon(Icons.compare_arrows_rounded,
-                color: Colors.greenAccent, size: 16),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text('Original → Improved',
+          Row(
+            children: [
+              const Icon(
+                Icons.compare_arrows_rounded,
+                color: Colors.greenAccent,
+                size: 16,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Original → Improved',
                   style: GoogleFonts.outfit(
-                      color: Colors.greenAccent,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700)),
-            ),
-            GestureDetector(
-              onTap: () {
-                HapticGate.run(HapticFeedback.mediumImpact);
-                _inputCtrl.text = improved;
-                _inputCtrl.selection = TextSelection.fromPosition(
-                    TextPosition(offset: improved.length));
-                setState(() {});
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Improved version loaded! Tap Analyze to refine further.',
-                        style: GoogleFonts.outfit(fontSize: 12)),
-                    backgroundColor: const Color(0xFF1A1830),
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                    color: Colors.greenAccent,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                   ),
-                );
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: Colors.greenAccent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.3)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.replay_rounded,
-                        color: Colors.greenAccent, size: 14),
-                    const SizedBox(width: 4),
-                    Text('Rewrite',
-                        style: GoogleFonts.outfit(
-                            color: Colors.greenAccent,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600)),
-                  ],
                 ),
               ),
-            ),
-          ]),
+              GestureDetector(
+                onTap: () {
+                  HapticGate.run(HapticFeedback.mediumImpact);
+                  _inputCtrl.text = improved;
+                  _inputCtrl.selection = TextSelection.fromPosition(
+                    TextPosition(offset: improved.length),
+                  );
+                  setState(() {});
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Improved version loaded! Tap Analyze to refine further.',
+                        style: GoogleFonts.outfit(fontSize: 12),
+                      ),
+                      backgroundColor: const Color(0xFF1A1830),
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.greenAccent.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: Colors.greenAccent.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.replay_rounded,
+                        color: Colors.greenAccent,
+                        size: 14,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Rewrite',
+                        style: GoogleFonts.outfit(
+                          color: Colors.greenAccent,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 8),
           // Word count & reading time comparison
           _buildComparisonStats(original, improved),
@@ -806,21 +929,31 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
             decoration: BoxDecoration(
               color: Colors.redAccent.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.redAccent.withValues(alpha: 0.15)),
+              border: Border.all(
+                color: Colors.redAccent.withValues(alpha: 0.15),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('ORIGINAL',
-                    style: GoogleFonts.outfit(
-                        color: Colors.redAccent.withValues(alpha: 0.7),
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1)),
+                Text(
+                  'ORIGINAL',
+                  style: GoogleFonts.outfit(
+                    color: Colors.redAccent.withValues(alpha: 0.7),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
+                  ),
+                ),
                 const SizedBox(height: 6),
-                Text(original,
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.54), fontSize: 13, height: 1.6)),
+                Text(
+                  original,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.54),
+                    fontSize: 13,
+                    height: 1.6,
+                  ),
+                ),
               ],
             ),
           ),
@@ -836,17 +969,29 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('${diff.added} added',
-                      style: GoogleFonts.outfit(
-                          color: Colors.greenAccent, fontSize: 10)),
+                  Text(
+                    '${diff.added} added',
+                    style: GoogleFonts.outfit(
+                      color: Colors.greenAccent,
+                      fontSize: 10,
+                    ),
+                  ),
                   const SizedBox(width: 8),
-                  Text('${diff.removed} removed',
-                      style: GoogleFonts.outfit(
-                          color: Colors.redAccent.withValues(alpha: 0.7), fontSize: 10)),
+                  Text(
+                    '${diff.removed} removed',
+                    style: GoogleFonts.outfit(
+                      color: Colors.redAccent.withValues(alpha: 0.7),
+                      fontSize: 10,
+                    ),
+                  ),
                   const SizedBox(width: 8),
-                  Text('${diff.unchanged} unchanged',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
+                  Text(
+                    '${diff.unchanged} unchanged',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.38),
+                      fontSize: 10,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -859,17 +1004,22 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
             decoration: BoxDecoration(
               color: Colors.greenAccent.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.15)),
+              border: Border.all(
+                color: Colors.greenAccent.withValues(alpha: 0.15),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('IMPROVED',
-                    style: GoogleFonts.outfit(
-                        color: Colors.greenAccent.withValues(alpha: 0.7),
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1)),
+                Text(
+                  'IMPROVED',
+                  style: GoogleFonts.outfit(
+                    color: Colors.greenAccent.withValues(alpha: 0.7),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
+                  ),
+                ),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 0,
@@ -882,19 +1032,27 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                           borderRadius: BorderRadius.circular(3),
                         ),
                         padding: const EdgeInsets.symmetric(horizontal: 1),
-                        child: Text(seg.text,
-                            style: GoogleFonts.outfit(
-                                color: Colors.greenAccent,
-                                fontSize: 13,
-                                height: 1.6,
-                                fontWeight: FontWeight.w600)),
+                        child: Text(
+                          seg.text,
+                          style: GoogleFonts.outfit(
+                            color: Colors.greenAccent,
+                            fontSize: 13,
+                            height: 1.6,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       );
                     } else if (seg.type == DiffSegmentType.removed) {
                       return const SizedBox.shrink(); // Hidden in improved view
                     }
-                    return Text(seg.text,
-                        style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.54), fontSize: 13, height: 1.6));
+                    return Text(
+                      seg.text,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.54),
+                        fontSize: 13,
+                        height: 1.6,
+                      ),
+                    );
                   }).toList(),
                 ),
               ],
@@ -906,22 +1064,41 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
   }
 
   Widget _buildComparisonStats(String original, String improved) {
-    final origWords = original.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
-    final impWords = improved.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+    final origWords = original
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .length;
+    final impWords = improved
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .length;
     final origReadingTime = (origWords / 250).ceil();
     final impReadingTime = (impWords / 250).ceil();
     final wordDiff = impWords - origWords;
-    final wordDiffPct = origWords > 0 ? ((wordDiff / origWords) * 100).round() : 0;
+    final wordDiffPct = origWords > 0
+        ? ((wordDiff / origWords) * 100).round()
+        : 0;
 
     return Row(
       children: [
-        _diffStatChip('$origWords words', '~${origReadingTime}min read', Colors.white.withValues(alpha: 0.54)),
+        _diffStatChip(
+          '$origWords words',
+          '~${origReadingTime}min read',
+          Colors.white.withValues(alpha: 0.54),
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Icon(Icons.arrow_forward_rounded,
-              color: Colors.greenAccent.withValues(alpha: 0.5), size: 14),
+          child: Icon(
+            Icons.arrow_forward_rounded,
+            color: Colors.greenAccent.withValues(alpha: 0.5),
+            size: 14,
+          ),
         ),
-        _diffStatChip('$impWords words', '~${impReadingTime}min read', Colors.greenAccent),
+        _diffStatChip(
+          '$impWords words',
+          '~${impReadingTime}min read',
+          Colors.greenAccent,
+        ),
         const SizedBox(width: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
@@ -929,8 +1106,8 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
             color: wordDiff > 0
                 ? Colors.greenAccent.withValues(alpha: 0.1)
                 : wordDiff < 0
-                    ? Colors.redAccent.withValues(alpha: 0.1)
-                    : Colors.white.withValues(alpha: 0.06),
+                ? Colors.redAccent.withValues(alpha: 0.1)
+                : Colors.white.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text(
@@ -939,8 +1116,8 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
               color: wordDiff > 0
                   ? Colors.greenAccent
                   : wordDiff < 0
-                      ? Colors.redAccent.withValues(alpha: 0.8)
-                      : Colors.white.withValues(alpha: 0.38),
+                  ? Colors.redAccent.withValues(alpha: 0.8)
+                  : Colors.white.withValues(alpha: 0.38),
               fontSize: 10,
               fontWeight: FontWeight.w600,
             ),
@@ -957,19 +1134,40 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
         color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: GoogleFonts.outfit(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
-          Text(sub, style: GoogleFonts.outfit(color: color.withValues(alpha: 0.6), fontSize: 9)),
+          Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          Text(
+            sub,
+            style: GoogleFonts.outfit(
+              color: color.withValues(alpha: 0.6),
+              fontSize: 9,
+            ),
+          ),
         ],
       ),
     );
   }
 
   _WordDiffResult _computeWordDiff(String original, String improved) {
-    final origWords = original.split(RegExp(r'(\s+)')).where((w) => w.isNotEmpty).toList();
-    final impWords = improved.split(RegExp(r'(\s+)')).where((w) => w.isNotEmpty).toList();
+    final origWords = original
+        .split(RegExp(r'(\s+)'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    final impWords = improved
+        .split(RegExp(r'(\s+)'))
+        .where((w) => w.isNotEmpty)
+        .toList();
 
     // Simple LCS-based word diff
     final lcs = _lcs(origWords, impWords);
@@ -977,13 +1175,23 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
     int oi = 0, ii = 0, li = 0;
 
     while (oi < origWords.length || ii < impWords.length) {
-      if (li < lcs.length && oi < origWords.length && origWords[oi] == lcs[li] && ii < impWords.length && impWords[ii] == lcs[li]) {
+      if (li < lcs.length &&
+          oi < origWords.length &&
+          origWords[oi] == lcs[li] &&
+          ii < impWords.length &&
+          impWords[ii] == lcs[li]) {
         segments.add(_DiffSegment(DiffSegmentType.unchanged, '${lcs[li]} '));
-        oi++; ii++; li++;
-      } else if (oi < origWords.length && (li >= lcs.length || origWords[oi] != lcs[li])) {
-        segments.add(_DiffSegment(DiffSegmentType.removed, '${origWords[oi]} '));
         oi++;
-      } else if (ii < impWords.length && (li >= lcs.length || impWords[ii] != lcs[li])) {
+        ii++;
+        li++;
+      } else if (oi < origWords.length &&
+          (li >= lcs.length || origWords[oi] != lcs[li])) {
+        segments.add(
+          _DiffSegment(DiffSegmentType.removed, '${origWords[oi]} '),
+        );
+        oi++;
+      } else if (ii < impWords.length &&
+          (li >= lcs.length || impWords[ii] != lcs[li])) {
         segments.add(_DiffSegment(DiffSegmentType.added, '${impWords[ii]} '));
         ii++;
       } else {
@@ -995,7 +1203,9 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
       segments: segments,
       added: segments.where((s) => s.type == DiffSegmentType.added).length,
       removed: segments.where((s) => s.type == DiffSegmentType.removed).length,
-      unchanged: segments.where((s) => s.type == DiffSegmentType.unchanged).length,
+      unchanged: segments
+          .where((s) => s.type == DiffSegmentType.unchanged)
+          .length,
     );
   }
 
@@ -1017,7 +1227,8 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
     while (i > 0 && j > 0) {
       if (a[i - 1] == b[j - 1]) {
         result.insert(0, a[i - 1]);
-        i--; j--;
+        i--;
+        j--;
       } else if (dp[i - 1][j] > dp[i][j - 1]) {
         i--;
       } else {
@@ -1034,8 +1245,13 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
         color: Colors.white.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(label,
-          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
+      child: Text(
+        label,
+        style: GoogleFonts.outfit(
+          color: Colors.white.withValues(alpha: 0.38),
+          fontSize: 10,
+        ),
+      ),
     );
   }
 }

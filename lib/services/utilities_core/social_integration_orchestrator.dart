@@ -40,11 +40,7 @@ class SocialIntegrationOrchestrator {
     ]);
 
     _track('Friend System', 'Social', 'Friends, Challenges & Leaderboards');
-    _track(
-      'Discord Integration',
-      'Integration',
-      'Webhooks & Rich Presence',
-    );
+    _track('Discord Integration', 'Integration', 'Webhooks & Rich Presence');
     _track(
       'Cloud Settings Sync',
       'Integration',

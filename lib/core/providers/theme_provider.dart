@@ -1,5 +1,5 @@
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:anime_waifu/core/prefs_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/config/app_themes.dart';
@@ -147,7 +147,12 @@ class ThemeProvider extends ChangeNotifier {
         );
       }
     } catch (e, st) {
-      AppLogger.error('ThemeProvider.restore: Failed to restore theme preferences', error: e, stackTrace: st);
+      AppLogger.error(
+        'ThemeProvider.restore: Failed to restore theme preferences',
+        '',
+        e,
+        st,
+      );
     }
     notifyListeners();
   }

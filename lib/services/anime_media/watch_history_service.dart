@@ -4,7 +4,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 
-
 /// Tracks watch history with position for auto-resume.
 class WatchHistoryService {
   static const String _key = 'watch_history';
@@ -12,7 +11,9 @@ class WatchHistoryService {
   static Future<List<WatchHistoryEntry>> getHistory() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getStringList(_key) ?? [];
-    final entries = raw.map((s) => WatchHistoryEntry.fromJson(jsonDecode(s))).toList();
+    final entries = raw
+        .map((s) => WatchHistoryEntry.fromJson(jsonDecode(s)))
+        .toList();
     entries.sort((a, b) => b.watchedAt.compareTo(a.watchedAt));
     return entries;
   }
@@ -30,12 +31,19 @@ class WatchHistoryService {
     final list = await getHistory();
     // Remove existing entry for same anime+episode
     list.removeWhere((e) => e.animeId == animeId && e.episodeId == episodeId);
-    list.insert(0, WatchHistoryEntry(
-      animeId: animeId, animeTitle: animeTitle, animeCoverUrl: animeCoverUrl,
-      episodeId: episodeId, episodeNumber: episodeNumber,
-      positionMs: positionMs, durationMs: durationMs,
-      watchedAt: DateTime.now(),
-    ));
+    list.insert(
+      0,
+      WatchHistoryEntry(
+        animeId: animeId,
+        animeTitle: animeTitle,
+        animeCoverUrl: animeCoverUrl,
+        episodeId: episodeId,
+        episodeNumber: episodeNumber,
+        positionMs: positionMs,
+        durationMs: durationMs,
+        watchedAt: DateTime.now(),
+      ),
+    );
     // Keep only last 100 entries
     if (list.length > 100) list.removeRange(100, list.length);
     await _save(list);
@@ -49,8 +57,9 @@ class WatchHistoryService {
       entry = list.firstWhere(
         (e) => e.animeId == animeId && e.episodeId == episodeId,
       );
-    } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[WatchHistory] getLastPosition failed: $e');
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[WatchHistory] getLastPosition failed: $e');
       entry = null;
     }
     return entry?.positionMs;
@@ -97,9 +106,14 @@ class WatchHistoryEntry {
   final DateTime watchedAt;
 
   WatchHistoryEntry({
-    required this.animeId, required this.animeTitle, required this.animeCoverUrl,
-    required this.episodeId, required this.episodeNumber,
-    required this.positionMs, required this.durationMs, required this.watchedAt,
+    required this.animeId,
+    required this.animeTitle,
+    required this.animeCoverUrl,
+    required this.episodeId,
+    required this.episodeNumber,
+    required this.positionMs,
+    required this.durationMs,
+    required this.watchedAt,
   });
 
   double get progress => durationMs > 0 ? positionMs / durationMs : 0;
@@ -110,19 +124,25 @@ class WatchHistoryEntry {
   }
 
   Map<String, dynamic> toJson() => {
-    'animeId': animeId, 'animeTitle': animeTitle, 'animeCoverUrl': animeCoverUrl,
-    'episodeId': episodeId, 'episodeNumber': episodeNumber,
-    'positionMs': positionMs, 'durationMs': durationMs,
+    'animeId': animeId,
+    'animeTitle': animeTitle,
+    'animeCoverUrl': animeCoverUrl,
+    'episodeId': episodeId,
+    'episodeNumber': episodeNumber,
+    'positionMs': positionMs,
+    'durationMs': durationMs,
     'watchedAt': watchedAt.toIso8601String(),
   };
 
-  factory WatchHistoryEntry.fromJson(Map<String, dynamic> j) => WatchHistoryEntry(
-    animeId: j['animeId'] ?? '', animeTitle: j['animeTitle'] ?? '',
-    animeCoverUrl: j['animeCoverUrl'] ?? '', episodeId: j['episodeId'] ?? '',
-    episodeNumber: j['episodeNumber'] ?? 0, positionMs: j['positionMs'] ?? 0,
-    durationMs: j['durationMs'] ?? 0,
-    watchedAt: DateTime.tryParse(j['watchedAt'] ?? '') ?? DateTime.now(),
-  );
+  factory WatchHistoryEntry.fromJson(Map<String, dynamic> j) =>
+      WatchHistoryEntry(
+        animeId: j['animeId'] ?? '',
+        animeTitle: j['animeTitle'] ?? '',
+        animeCoverUrl: j['animeCoverUrl'] ?? '',
+        episodeId: j['episodeId'] ?? '',
+        episodeNumber: j['episodeNumber'] ?? 0,
+        positionMs: j['positionMs'] ?? 0,
+        durationMs: j['durationMs'] ?? 0,
+        watchedAt: DateTime.tryParse(j['watchedAt'] ?? '') ?? DateTime.now(),
+      );
 }
-
-

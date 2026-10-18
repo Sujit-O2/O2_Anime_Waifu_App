@@ -1,0 +1,3 @@
+class WorldBuildingService {
+  void expandLore() {}
+}

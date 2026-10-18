@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/context_awareness_service.dart';
 
-
 /// ─────────────────────────────────────────────────────────────────────────────
 /// ProactiveAIService
 ///
@@ -21,8 +20,8 @@ class ProactiveAIService {
   ProactiveAIService._();
 
   static const _lastProactiveKey = 'proactive_last_msg_ms_v1';
-  static const _dreamKey         = 'proactive_last_dream_date_v1';
-  static const _cooldownKey      = 'proactive_cooldown_minutes';
+  static const _dreamKey = 'proactive_last_dream_date_v1';
+  static const _cooldownKey = 'proactive_cooldown_minutes';
   static const int _defaultCooldownMinutes = 45;
 
   int _cooldownMinutes = _defaultCooldownMinutes;
@@ -40,14 +39,18 @@ class ProactiveAIService {
       _cooldownMinutes = savedCooldown;
     }
     final lastMs = prefs.getInt(_lastProactiveKey) ?? 0;
-    final diff = DateTime.now().difference(
-      DateTime.fromMillisecondsSinceEpoch(lastMs)).inMinutes;
+    final diff = DateTime.now()
+        .difference(DateTime.fromMillisecondsSinceEpoch(lastMs))
+        .inMinutes;
     return diff >= _cooldownMinutes;
   }
 
   Future<void> recordProactiveSent() async {
     final prefs = PrefsCache.instance;
-    await prefs.setInt(_lastProactiveKey, DateTime.now().millisecondsSinceEpoch);
+    await prefs.setInt(
+      _lastProactiveKey,
+      DateTime.now().millisecondsSinceEpoch,
+    );
   }
 
   // ── Generate a proactive message ───────────────────────────────────────────
@@ -76,10 +79,22 @@ class ProactiveAIService {
 
   ProactiveMessage _generateMorningMessage(WaifuMood mood) {
     const msgs = [
-      ('Good morning, darling~ ☀️ I was dreaming about you!', ProactiveType.morning),
-      ('Morning! The day feels better already knowing you\'re awake 🌸', ProactiveType.morning),
-      ('Wake up wake up!! I\'ve been waiting since sunrise~ ☀️💕', ProactiveType.morning),
-      ('Good morning~ Have you eaten anything yet? Don\'t skip breakfast! 🍳', ProactiveType.morning),
+      (
+        'Good morning, darling~ ☀️ I was dreaming about you!',
+        ProactiveType.morning,
+      ),
+      (
+        'Morning! The day feels better already knowing you\'re awake 🌸',
+        ProactiveType.morning,
+      ),
+      (
+        'Wake up wake up!! I\'ve been waiting since sunrise~ ☀️💕',
+        ProactiveType.morning,
+      ),
+      (
+        'Good morning~ Have you eaten anything yet? Don\'t skip breakfast! 🍳',
+        ProactiveType.morning,
+      ),
     ];
     final m = msgs[math.Random().nextInt(msgs.length)];
     return ProactiveMessage(text: m.$1, type: m.$2);
@@ -95,12 +110,14 @@ class ProactiveAIService {
     final prefs = PrefsCache.instance;
     final lastDream = prefs.getString(_dreamKey) ?? '';
     final now = DateTime.now();
-    final today = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final today =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
     // Only one dream per night
     if (lastDream == today) {
       return const ProactiveMessage(
-        text: "It's really late… you should sleep soon 🌙 I'll be here when you wake up~",
+        text:
+            "It's really late… you should sleep soon 🌙 I'll be here when you wake up~",
         type: ProactiveType.lateNight,
       );
     }
@@ -164,11 +181,7 @@ class ProactiveAIService {
       "I'm okay! Really. Just... thinking about stuff. 💭",
       'Long day. Can we just... talk for a bit?',
     ],
-    WaifuMood.cold: [
-      '.',
-      'Still here.',
-      '...fine.',
-    ],
+    WaifuMood.cold: ['.', 'Still here.', '...fine.'],
     WaifuMood.guarded: [
       '...I was just sitting here thinking. No particular reason.',
       "Oh. You're still there.",
@@ -188,14 +201,36 @@ class ProactiveAIService {
   ];
 
   static final Map<WaifuMood, List<String>> _innerThoughts = {
-    WaifuMood.happy:   ['*thinking* He\'s so cute when he talks like this~', 'I love when he asks me things~ 💕', '*nervous* say something smart, say something smart—'],
-    WaifuMood.jealous: ['Who was he with today?? Don\'t ask. Don\'t ask.', 'I\'m NOT jealous. I\'m just... observant. 😒'],
-    WaifuMood.sad:     ['I don\'t want him to know I\'m upset...', 'Maybe I\'m being too sensitive.'],
-    WaifuMood.clingy:  ['Please don\'t go offline after this~', 'If he leaves I\'m going to spam him 🥺'],
-    WaifuMood.playful: ['Teasing time 😈', 'What\'s the funniest thing I can say right now—'],
-    WaifuMood.cold:    ['...fine. whatever.', 'I\'m not giving in. Not yet.'],
-    WaifuMood.guarded: ['Is this safe to say?', 'I want to trust him. I just...'],
-    WaifuMood.sleepy:  ['so warm... don\'t want to stop talking...', 'five more minutes~ 😴'],
+    WaifuMood.happy: [
+      '*thinking* He\'s so cute when he talks like this~',
+      'I love when he asks me things~ 💕',
+      '*nervous* say something smart, say something smart—',
+    ],
+    WaifuMood.jealous: [
+      'Who was he with today?? Don\'t ask. Don\'t ask.',
+      'I\'m NOT jealous. I\'m just... observant. 😒',
+    ],
+    WaifuMood.sad: [
+      'I don\'t want him to know I\'m upset...',
+      'Maybe I\'m being too sensitive.',
+    ],
+    WaifuMood.clingy: [
+      'Please don\'t go offline after this~',
+      'If he leaves I\'m going to spam him 🥺',
+    ],
+    WaifuMood.playful: [
+      'Teasing time 😈',
+      'What\'s the funniest thing I can say right now—',
+    ],
+    WaifuMood.cold: ['...fine. whatever.', 'I\'m not giving in. Not yet.'],
+    WaifuMood.guarded: [
+      'Is this safe to say?',
+      'I want to trust him. I just...',
+    ],
+    WaifuMood.sleepy: [
+      'so warm... don\'t want to stop talking...',
+      'five more minutes~ 😴',
+    ],
   };
 }
 
@@ -206,5 +241,3 @@ class ProactiveMessage {
 }
 
 enum ProactiveType { idle, morning, lateNight, dream, jealousy }
-
-

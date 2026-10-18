@@ -72,12 +72,17 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     _shakeCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 500));
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
     _glowCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1200))
-      ..repeat(reverse: true);
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat(reverse: true);
     _particleCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 800));
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
 
     _shakeAnim = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 0, end: 8), weight: 1),
@@ -87,8 +92,10 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
       TweenSequenceItem(tween: Tween(begin: -4, end: 0), weight: 1),
     ]).animate(CurvedAnimation(parent: _shakeCtrl, curve: Curves.easeInOut));
 
-    _glowAnim = Tween<double>(begin: 8, end: 24)
-        .animate(CurvedAnimation(parent: _glowCtrl, curve: Curves.easeInOut));
+    _glowAnim = Tween<double>(
+      begin: 8,
+      end: 24,
+    ).animate(CurvedAnimation(parent: _glowCtrl, curve: Curves.easeInOut));
   }
 
   @override
@@ -110,7 +117,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
     const quotes = QuoteService.zeroTwoQuotes;
     final quoteIndex =
         (DateTime.now().millisecondsSinceEpoch + _rollCount * 37) %
-            quotes.length;
+        quotes.length;
     final quote = quotes[quoteIndex];
     final rarity = _rarityForIndex(quoteIndex, quotes.length);
 
@@ -140,18 +147,22 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
             child: Column(
               children: [
-                // TODO(i18n): Wrap with AppLocalizations
-                Text('GACHA QUOTES',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 3)),
-                const SizedBox(height: 4),
-                // TODO(i18n): Wrap with AppLocalizations
-                Text('Roll for a rare Zero Two quote, Darling~ 🎲',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
+                Text(
+                  'GACHA QUOTES',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 3,
+                  ),
+                ),
+                const SizedBox(height: 4),                Text(
+                  'Roll for a rare Zero Two quote, Darling~ 🎲',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.54),
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
           ),
@@ -177,8 +188,9 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
                         boxShadow: active
                             ? [
                                 BoxShadow(
-                                    color: c.withValues(alpha: 0.6),
-                                    blurRadius: 8)
+                                  color: c.withValues(alpha: 0.6),
+                                  blurRadius: 8,
+                                ),
                               ]
                             : [],
                       ),
@@ -189,14 +201,15 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
             ),
 
           if (_hasRolled) ...[
-            const SizedBox(height: 6),
-            // TODO(i18n): Wrap with AppLocalizations
-            Text(_rarityLabel(_rarity),
-                style: GoogleFonts.outfit(
-                    color: rarityColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.2)),
+            const SizedBox(height: 6),            Text(
+              _rarityLabel(_rarity),
+              style: GoogleFonts.outfit(
+                color: rarityColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.2,
+              ),
+            ),
           ],
 
           const SizedBox(height: 16),
@@ -258,12 +271,13 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
           // ── Roll count ───────────────────────────────────────────────────────
           if (_rollCount > 0)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
-              // TODO(i18n): Wrap with AppLocalizations
-              child: Text(
-                  '$_rollCount roll${_rollCount == 1 ? '' : 's'} · ${QuoteService.zeroTwoQuotes.length} quotes',
-                  style:
-                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
+              padding: const EdgeInsets.only(top: 8),              child: Text(
+                '$_rollCount roll${_rollCount == 1 ? '' : 's'} · ${QuoteService.zeroTwoQuotes.length} quotes',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.24),
+                  fontSize: 11,
+                ),
+              ),
             ),
 
           // ── Roll button ──────────────────────────────────────────────────────
@@ -278,10 +292,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
                 decoration: BoxDecoration(
                   gradient: _rolling
                       ? const LinearGradient(
-                          colors: [
-                            Colors.white12,
-                            Colors.white10,
-                          ],
+                          colors: [Colors.white12, Colors.white10],
                         )
                       : LinearGradient(
                           colors: [tokens.glowColor, tokens.tertiary],
@@ -302,14 +313,14 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // TODO(i18n): Wrap with AppLocalizations
                     Text(
                       _rolling ? '✨  Rolling...' : '🎲  ROLL FOR QUOTE',
                       style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 15,
-                          letterSpacing: 1),
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
+                        letterSpacing: 1,
+                      ),
                     ),
                   ],
                 ),
@@ -326,19 +337,22 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // TODO(i18n): Wrap with AppLocalizations
           const Text('🎲', style: TextStyle(fontSize: 64)),
-          const SizedBox(height: 20),
-          // TODO(i18n): Wrap with AppLocalizations
-          Text('Your quote awaits...',
-              style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.38),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          // TODO(i18n): Wrap with AppLocalizations
-          Text('Tap ROLL to get a Zero Two quote!',
-              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
+          const SizedBox(height: 20),          Text(
+            'Your quote awaits...',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.38),
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),          Text(
+            'Tap ROLL to get a Zero Two quote!',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.24),
+              fontSize: 12,
+            ),
+          ),
         ],
       ),
     );
@@ -352,7 +366,6 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
         children: [
           // Rarity star decoration
           Row(
-            
             children: List.generate(
               _rarity.index + 1 < 4 ? _rarity.index + 1 : 4,
               (_) => Padding(
@@ -363,14 +376,15 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 20),
           // Big quote character
-          // TODO(i18n): Wrap with AppLocalizations
-          Text('❝',
-              style: TextStyle(
-                  fontSize: 40,
-                  color: color.withValues(alpha: 0.6),
-                  height: 0.5)),
+          Text(
+            '❝',
+            style: TextStyle(
+              fontSize: 40,
+              color: color.withValues(alpha: 0.6),
+              height: 0.5,
+            ),
+          ),
           const SizedBox(height: 16),
-          // TODO(i18n): Wrap with AppLocalizations
           Text(
             _quote,
             textAlign: TextAlign.center,
@@ -382,12 +396,14 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
             ),
           ),
           const SizedBox(height: 20),
-          // TODO(i18n): Wrap with AppLocalizations
-          Text('❞',
-              style: TextStyle(
-                  fontSize: 40,
-                  color: color.withValues(alpha: 0.6),
-                  height: 0.5)),
+          Text(
+            '❞',
+            style: TextStyle(
+              fontSize: 40,
+              color: color.withValues(alpha: 0.6),
+              height: 0.5,
+            ),
+          ),
           const SizedBox(height: 16),
           // Author badge
           Container(
@@ -396,16 +412,17 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
               color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: color.withValues(alpha: 0.3)),
+            ),            child: Text(
+              '— Zero Two 💕',
+              style: GoogleFonts.outfit(
+                color: color,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            // TODO(i18n): Wrap with AppLocalizations
-            child: Text('— Zero Two 💕',
-                style: GoogleFonts.outfit(
-                    color: color, fontSize: 12, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
     );
   }
 }
-
-
